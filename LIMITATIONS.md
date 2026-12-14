@@ -70,3 +70,19 @@
 
 ## Appendix — session arena-7fdb913a
 Also see `docs/limitations.html` + `docs/flagged.html` (F-01..F-10) from this session: pasted-key rotation, sandbox Kalshi network block, Pages-static signing limits, heuristic topics/ROI, Supabase writer + WS roadmap. Suite resolution log (Linear/Notion/Google/Vercel IDs) is in COORDINATION.md.
+
+## Session arena/95bbe5e6-zencoryx1 (2026-12-14) addendum
+
+### What improved
+- Dashboard now has a real LIVE demo-data code path (`GET /markets`, `GET /markets/{ticker}/orderbook`) with explicit SIMULATED fallback/default. It no longer depends only on the seeded simulator for the live-mode implementation.
+- Server order routes normalized to Kalshi Create Order V2 (`POST /portfolio/events/orders`) with legacy UI payload mapping.
+
+### Remaining limitations / manual review
+- **Sandbox egress** blocks `kalshi.co` and `vercel.app`: live Kalshi calls and Vercel endpoint checks could not be executed here. Browser/Vercel runtime verification required.
+- **"Dollar amount" metric**: interpreted as 24h contract volume (`volume_24h_fp`). Confirm intended metric; do not present as confirmed dollar-volume traded unless Kalshi field is cited.
+- **Topic classifier**: keyword-based; may miss/misclassify. Only 5 topics shown by design.
+- **Demo order execution**: not tested against live demo; requires rotated demo key and `KALSHI_ALLOW_DEMO_ORDERS=1` on backend. Demo only.
+- **Causal swing links**: topic-level official source links only; not proof of causation.
+- **Supabase sync**: schema exists but dashboard does not write to Supabase; service-key/RLS decision pending.
+- **WebSocket**: not implemented as a browser-direct WS (Kalshi WS needs auth handshake; private key must not be in browser). REST polling used.
+- **Exposed key**: private key pasted earlier in chat must be rotated before any authenticated use. Not stored in repo by this session.
