@@ -23,12 +23,27 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Check credentials (skip gracefully if not configured — F-10)
+        id: creds
+        env:
+          KALSHI_DEMO_KEY_ID: ${{ secrets.KALSHI_DEMO_KEY_ID }}
+          KALSHI_DEMO_PRIVATE_KEY: ${{ secrets.KALSHI_DEMO_PRIVATE_KEY }}
+        run: |
+          if [ -n "$KALSHI_DEMO_KEY_ID" ] && [ -n "$KALSHI_DEMO_PRIVATE_KEY" ]; then
+            echo "present=yes" >> "$GITHUB_OUTPUT"
+            echo "KALSHI secrets present — running signed sync."
+          else
+            echo "present=no" >> "$GITHUB_OUTPUT"
+            echo "::warning::KALSHI_DEMO_KEY_ID / KALSHI_DEMO_PRIVATE_KEY not configured (F-10) — skipping sync; data/portfolio.json stays blank (never inferred)."
+          fi
       - name: Fetch demo portfolio (signed, server-side)
+        if: steps.creds.outputs.present == 'yes'
         env:
           KALSHI_DEMO_KEY_ID: ${{ secrets.KALSHI_DEMO_KEY_ID }}
           KALSHI_DEMO_PRIVATE_KEY: ${{ secrets.KALSHI_DEMO_PRIVATE_KEY }}
         run: node tools/sync_portfolio.mjs
       - name: Commit snapshot
+        if: steps.creds.outputs.present == 'yes'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

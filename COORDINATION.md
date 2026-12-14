@@ -73,6 +73,10 @@ the Flagged for Review page and does not block anything.
 4. **F-04** — GitHub connector not available in this session (`list_connector_tools("github")` → unsupported); GitHub operations performed via authenticated `gh` CLI instead. Source: connector tool result.
 5. **F-05** — Demo market prices/behavior "may not be reflective of those in real markets" per official demo docs. All portfolio figures are demo-only. Source: https://docs.kalshi.com/getting_started/demo_env
 6. **F-06** — News/event links attached to price jumps are **search links** generated at jump time (Google News / Kalshi event page). Causation is not verified; correlation only. Flagged so no row claims an unverified causal source.
+7. **F-07** — Google Slides not populated (Docs + Sheets cover requirements); Drive hosts both. See flagged.html.
+8. **F-08** — Topic classification is keyword-based on live official API titles; no hardcoded tickers; no official taxonomy enum exists in the API. See flagged.html.
+9. **F-09** — WebSocket handshake requires KALSHI-ACCESS-* headers which browsers cannot send; dashboard attempts WS then falls back to REST polling. Measured in `data/cors-probe.json` (wsAnonymous). See flagged.html.
+10. **F-10** — GitHub secrets administration returns HTTP 403 with this session's integration token, and the demo private key material is not present in this session's context (never written to disk). Portfolio sync skips gracefully; a repo admin must run `gh secret set KALSHI_DEMO_KEY_ID` / `gh secret set KALSHI_DEMO_PRIVATE_KEY` then dispatch the sync workflow. See flagged.html.
 
 ---
 
