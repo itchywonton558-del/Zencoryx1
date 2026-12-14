@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a21">
+  <meta name="description" content="A research-first Kalshi demo market monitor with live public quotes, paper trading, and explicit source links.">
+  <title>Kalshi Signal Desk — Demo market monitor</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-page="dashboard">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="./index.html"><span class="brand-mark">K</span><span><strong>Signal Desk</strong><small>DEMO MARKET MONITOR</small></span></a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="primary-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="./index.html"><span>▦</span> Overview</a>
+        <a class="nav-link" href="./topics/gas.html"><span>◉</span> Gas prices</a>
+        <a class="nav-link" href="./topics/elections.html"><span>◎</span> Elections</a>
+        <a class="nav-link" href="./topics/culture.html"><span>✳</span> Culture</a>
+        <a class="nav-link" href="./topics/crypto.html"><span>₿</span> Crypto</a>
+        <a class="nav-link" href="./topics/golf.html"><span>◌</span> Golf</a><a class="nav-link" href="./performance.html"><span>↗</span> Trade analysis</a>
+      </nav>
+      <div class="nav-label secondary-label">RESEARCH</div>
+      <nav class="primary-nav" aria-label="Research navigation">
+        <a class="nav-link" href="./executive-summary.html"><span>▤</span> Executive summary</a>
+        <a class="nav-link" href="./flagged-review.html"><span>⚑</span> Flagged for review <b class="flag-count">8</b></a>
+        <a class="nav-link" href="./integrations.html"><span>⤴</span> Integrations</a>
+        <a class="nav-link" href="./sources.html"><span>↗</span> Sources &amp; methods</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="connection-card"><span class="live-dot"></span><div><strong id="connection-label">Connecting to demo</strong><small id="last-updated">Waiting for first market sync</small></div></div>
+        <div class="sidebar-note">Market data is read-only. Trading controls are simulated paper trades.</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar"><div class="breadcrumbs"><span>WORKSPACE</span><i>/</i><b id="page-crumb">Overview</b></div><div class="top-actions"><span class="env-pill"><span class="pulse-dot"></span> DEMO DATA</span><button class="icon-button" id="refresh-button" title="Refresh market data" aria-label="Refresh market data">↻</button><button class="avatar" title="Local paper portfolio">SD</button></div></header>
+      <div class="content-wrap">
+        <section class="page-heading"><div><div class="eyebrow"><span class="live-dot"></span> PUBLIC MARKET FEED <span class="eyebrow-divider">·</span> DEMO ENVIRONMENT</div><h1 id="page-title">Markets at a glance</h1><p id="page-description">A focused view of active Kalshi markets across five research categories.</p></div><div class="heading-date"><span>LOCAL TIME</span><strong id="clock">--:--:--</strong></div></section>
+
+        <section class="notice-bar" id="status-banner" role="status"><span class="notice-icon">i</span><span><strong>Read-only market data.</strong> This static site cannot sign authenticated account requests. Paper trades are local simulations, never orders sent to Kalshi.</span><a href="./flagged-review.html">Review limitations →</a></section>
+
+        <section class="metric-grid" aria-label="Market overview">
+          <article class="metric-card"><div class="metric-top"><span>OPEN MARKETS</span><span class="metric-icon blue">◈</span></div><strong id="metric-markets">—</strong><div class="metric-foot"><span class="metric-muted">Across selected topics</span></div></article>
+          <article class="metric-card"><div class="metric-top"><span>EVENTS TRACKED</span><span class="metric-icon violet">▦</span></div><strong id="metric-events">—</strong><div class="metric-foot"><span class="metric-muted">Unique active event groups</span></div></article>
+          <article class="metric-card"><div class="metric-top"><span>24H CONTRACT VOLUME</span><span class="metric-icon amber">↗</span></div><strong id="metric-volume">—</strong><div class="metric-foot"><span class="metric-muted">Contracts, not dollar turnover</span></div></article>
+          <article class="metric-card"><div class="metric-top"><span>PRICE SWINGS ≥ 10¢</span><span class="metric-icon coral">⌁</span></div><strong id="metric-alerts">0</strong><div class="metric-foot"><span class="metric-muted">Since this page was opened</span></div></article>
+        </section>
+
+        <section class="workspace-grid">
+          <div class="left-column">
+            <section class="panel market-panel">
+              <div class="panel-heading"><div><div class="section-kicker">LIVE SCANNER</div><h2 id="table-title">Highest activity markets</h2><p id="table-caption">Sorted by reported 24-hour contract volume. Dollar turnover is not displayed unless directly provided.</p></div><button class="text-button" id="sort-button">Volume ↓</button></div>
+              <div class="toolbar"><div class="search-wrap"><span>⌕</span><input id="market-search" type="search" placeholder="Search markets or tickers" aria-label="Search markets"></div><label class="select-wrap"><span class="sr-only">Sort markets</span><select id="category-filter"><option value="all">All topics</option><option value="gas">Gas prices</option><option value="elections">Elections</option><option value="culture">Culture</option><option value="crypto">Crypto</option><option value="golf">Golf</option></select></label><span class="result-count" id="result-count">Loading…</span></div>
+              <div class="table-scroll"><table><thead><tr><th>EVENT / MARKET</th><th>TOPIC</th><th>YES MID</th><th>24H VOL.</th><th>OPEN INT.</th><th>STATUS</th><th>SOURCE</th></tr></thead><tbody id="market-rows"><tr><td colspan="7" class="empty-row"><span class="loading-ring"></span> Fetching public Kalshi demo markets…</td></tr></tbody></table></div>
+              <div class="table-footer"><span id="feed-note">Public demo market data · API endpoint links on every row</span><button class="text-button" id="load-more">Load more markets</button></div>
+            </section>
+            <section class="panel chart-panel">
+              <div class="panel-heading chart-heading"><div><div class="section-kicker">PRICE HISTORY</div><h2 id="chart-title">Select a market</h2><p id="chart-subtitle">Live snapshots begin when this dashboard is opened.</p></div><div class="range-picker" role="group" aria-label="Chart history range"><button data-range="seconds" class="range-button">5M</button><button data-range="minutes" class="range-button active">1H</button><button data-range="hours" class="range-button">24H</button></div></div>
+              <div class="chart-legend"><span><i class="legend-dot yes-dot"></i> YES contract midpoint</span><span class="chart-current" id="chart-current">—</span></div>
+              <div class="chart-wrap"><svg id="price-chart" viewBox="0 0 800 260" role="img" aria-label="Market price over time chart"></svg></div>
+              <div class="axis-caption"><span>TIME <span id="chart-time-label">(minutes)</span></span><span>CONTRACT PRICE (USD)</span></div>
+            </section>
+            <section class="panel liquidity-panel"><div class="panel-heading"><div><div class="section-kicker">ORDER BOOK</div><h2>Available liquidity</h2><p id="book-label">Select a market to inspect current bid depth.</p></div><span class="quiet-tag">LIVE SNAPSHOT</span></div><div class="book-grid"><div class="book-side"><div class="book-head"><b>YES BIDS</b><span>PRICE / CONTRACTS</span></div><div id="yes-book" class="book-list"><div class="book-empty">Choose a market above</div></div></div><div class="book-side"><div class="book-head"><b>NO BIDS</b><span>PRICE / CONTRACTS</span></div><div id="no-book" class="book-list"><div class="book-empty">Choose a market above</div></div></div></div><div class="book-foot">Order book gives bid levels only; asks are represented by the opposite-side bid complement. Order counts are not supplied.</div></section>
+          </div>
+          <div class="right-column">
+            <section class="panel alert-panel"><div class="panel-heading"><div><div class="section-kicker">PRICE ALERTS <span class="live-badge">LIVE</span></div><h2>All market swings</h2></div><span class="count-badge" id="all-alert-count">0</span></div><p class="panel-hint">A quote midpoint changes by at least $0.10 between consecutive polls.</p><div class="chat-feed" id="all-alerts" aria-live="polite"><div class="empty-chat"><span>⌁</span><b>Watching for sharp moves</b><small>Alerts appear here when observed.</small></div></div></section>
+            <section class="panel alert-panel shortlist-panel"><div class="panel-heading"><div><div class="section-kicker">MODEL SHORTLIST <span class="sparkle">✦</span></div><h2>Higher-conviction watch</h2></div><span class="count-badge purple-count" id="shortlist-count">0</span></div><p class="panel-hint">Rule-based prioritization only—not a validated ROI forecast.</p><div class="chat-feed" id="shortlist-alerts" aria-live="polite"><div class="empty-chat"><span>✦</span><b>Shortlist is warming up</b><small>Signals appear after live price changes.</small></div></div></section>
+            <section class="panel portfolio-panel"><div class="panel-heading"><div><div class="section-kicker">PAPER PORTFOLIO</div><h2>Simulated performance</h2></div><span class="paper-tag">PAPER</span></div><div class="portfolio-balance"><div><small>SIMULATED CASH</small><strong id="paper-cash">$10,000.00</strong></div><div class="balance-change"><small>REALIZED P&amp;L</small><strong id="paper-pnl">$0.00</strong></div></div><div class="portfolio-stats"><div><small>OPEN POSITIONS</small><strong id="open-position-count">0</strong></div><div><small>WIN RATE</small><strong id="win-rate">—</strong></div><div><small>SIMULATED TRADES</small><strong id="trade-count">0</strong></div></div><div class="portfolio-actions"><button class="primary-button" id="auto-paper-toggle">Start auto-paper</button><button class="secondary-button" id="reset-paper">Reset</button></div><div id="auto-paper-status" class="auto-status">Auto-paper is off. Uses a capped rule-based demo strategy.</div></section>
+            <section class="panel simulate-panel"><div class="panel-heading"><div><div class="section-kicker">QUICK PAPER TRADE</div><h2 id="trade-market-title">Pick a market</h2></div></div><div class="trade-fields"><label>Side<select id="trade-side"><option value="yes">YES</option><option value="no">NO</option></select></label><label>Contracts<input id="trade-quantity" type="number" value="1" min="1" max="100" step="1"></label><label>Strategy tag<select id="trade-strategy"><option>Momentum</option><option>Mean reversion</option><option>Event catalyst</option><option>Liquidity test</option></select></label></div><div class="trade-price-line"><span>Indicative midpoint</span><b id="trade-price">—</b></div><button class="primary-button full-width" id="paper-buy" disabled>Simulate paper buy</button><div id="trade-feedback" class="trade-feedback">No order is sent to Kalshi.</div></section>
+            <section class="panel context-panel"><div class="panel-heading"><div><div class="section-kicker">EXTERNAL CONTEXT</div><h2>Research links</h2></div><span class="quiet-tag">NOT ATTRIBUTION</span></div><p class="panel-hint">A price jump alone does not establish what caused it. Use these links for independent research.</p><div class="context-links" id="context-links"><span>Select a market to search for coverage.</span></div></section>
+          </div>
+        </section>
+        <footer class="site-footer"><span>Signal Desk · Research tool, not investment advice.</span><span><a href="./sources.html">Sources &amp; methodology</a><span class="footer-sep">·</span><a href="./flagged-review.html">Limitations &amp; review log</a><span class="footer-sep">·</span><a href="https://docs.kalshi.com/" target="_blank" rel="noopener">Official Kalshi docs ↗</a></span></footer>
+      </div>
+    </main>
+  </div>
+  <script src="./app.js" defer></script>
+</body>
+</html>
