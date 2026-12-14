@@ -324,6 +324,11 @@ async function catalogV2(t0: number, cfg: any, force: boolean): Promise<any> {
   const summary: any = { phase: null, notes: [], series_total: 0, series_scanned: 0, events_upserted: 0, markets_upserted: 0, tracked_events: 0, tracked_markets: 0 };
   let st = state.cat2 || { phase: 'init', init_pending: ['gas', 'elections', 'culture', 'crypto', 'golf'], series_by_topic: {} };
 
+  // A finished cycle restarts on the next due call (catalog() already handled the not-due guard).
+  if (!st.phase || st.phase === 'done' || st.phase === 'idle') {
+    st = { phase: 'init', init_pending: ['gas', 'elections', 'culture', 'crypto', 'golf'], series_by_topic: {}, restart_of: st.last_complete_at || null };
+  }
+
   if (force && st.phase !== 'scan') {
     // restart a completed/idle sweep (keeps scan progress if mid-scan)
     if (st.phase === 'done' || st.phase === 'select' || !st.phase) {

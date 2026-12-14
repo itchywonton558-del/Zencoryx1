@@ -323,6 +323,9 @@ async function catalogV2(t0, cfg, force) {
   const tracking = Object.assign({ max_events_per_topic: { gas: 12, elections: 18, culture: 15, crypto: 18, golf: 10 }, max_markets_per_event: 5, series_per_topic: { gas: 14, elections: 16, culture: 14, crypto: 16, golf: 10 } }, cfg.tracking || {});
   const summary = { phase: null, notes: [], series_total: 0, series_scanned: 0, events_upserted: 0, markets_upserted: 0, tracked_events: 0, tracked_markets: 0 };
   let st = state.cat2 || { phase: "init", init_pending: ["gas", "elections", "culture", "crypto", "golf"], series_by_topic: {} };
+  if (!st.phase || st.phase === "done" || st.phase === "idle") {
+    st = { phase: "init", init_pending: ["gas", "elections", "culture", "crypto", "golf"], series_by_topic: {}, restart_of: st.last_complete_at || null };
+  }
   if (force && st.phase !== "scan") {
     if (st.phase === "done" || st.phase === "select" || !st.phase) {
       st = { phase: "init", init_pending: ["gas", "elections", "culture", "crypto", "golf"], series_by_topic: {} };

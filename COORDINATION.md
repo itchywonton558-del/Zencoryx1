@@ -439,3 +439,18 @@ Session `arena-d3f63fdc` on branch `arena/d3f63fdc-zencoryx1` claims the followi
 | T13 | Demo-account simulated trading engine (strategies) + trade log + performance analytics | in progress | arena-d3f63fdc | `api/**`, `supabase/**`, `docs/data/**` | Only executed if demo balance allows; otherwise flagged |
 | T14 | External mirrors: Linear project/issues, Notion page, Google Doc, Google Sheet, Google Drive folder | in progress | arena-d3f63fdc | `COORDINATION.md` (this append), `CONNECTIONS.md` | Record IDs/URLs here |
 | T15 | Integration: replace root `index.html` with redirect to `docs/`, PR → main, merge, confirm Pages deploy | in progress | arena-d3f63fdc | `index.html`, `COORDINATION.md`, this append | Root URL currently serves stale prototype (legacy Pages source `main:/`) |
+
+## Status update — session `arena-d3f63fdc` (2026-12-14, live engine + terminal)
+
+**Live now (verified with raw API values, see `LIVE_VERIFICATION.md`):**
+- Supabase Edge Function `engine` (ACTIVE, `verify_jwt=false`) at `https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/engine` — Ed25519 signing server-side (`key_imported:true`), Supabase reachable.
+- Schema v1 applied to project `feaxzaenefobyfiuyyur`: `tracked_event`, `tracked_market`, `price_tick`, `alert`, `sim_trade`, `demo_order`, `resolution`, `engine_run`, `engine_config`, `event_rank` (RLS on; service-role only).
+- Catalog (series-first): gas 138 series · elections 2,882 · culture 2,645 · crypto 339 · golf 134 → 70 series selected → 6,252 open events stored, 824 markets stored → **398 tracked markets (gas 65 · elections 98 · culture 78 · crypto 144 · golf 13) across 73 tracked events**, ranked by est. $ volume.
+- Engine ticks: `markets_seen: 398`, ticks 43/384/44 written; `engine_run` audit rows.
+- **Signed demo account verified live**: `/portfolio/balance` 200 → `257000` cents ($2,570.00); positions/fills/orders/settlements 200 (empty before the order).
+- **Real demo order executed via engine (Create Order V2)**: `POST /portfolio/events/orders` → HTTP 201, `order_id 01a276ec-14a8-77cf-9665-2446a8748ed0`, `KXBTCY-27JAN0100-B42500`, buy YES 5 @ `0.2600`, `average_fee_paid "0.0134"`, filled 5/5. Balance → `256863` cents; `position_fp "5.00"`; fill `072bad59-…57cf`; order `executed`.
+- **Live Terminal page** (`terminal/` in repo, mirrored to `docs/terminal/`): topic tabs → events → markets (bid/ask, size, volume, OI, source link), Chart 1 (≥ $0.10 swing feed) + Chart 2 (high-ROI filter), price chart with selectable window 1m/5m/15m/1h/6h/24h/7d (X=time, Y=YES price) with alert annotations + catalyst link list, orderbook depth (bids + derived asks), paper strategies/portfolio, demo account panel, resolution tracker, engine run log. Linked from root `index.html` and `docs/index.html`.
+
+**Still open at time of writing:** no alert/paper-trade/resolution rows yet — at recorded ticks the largest tracked move was $0.09, below the ±$0.10 threshold (empty, not filled). Engine ticks continue to be triggered by the terminal (`/tick?public=1`, throttled) and `catalog` refreshes every 15 min.
+
+**Files this session added/touched:** `supabase/functions/engine/*`, `LIVE_VERIFICATION.md`, `terminal/*`, `docs/terminal/*`, `docs/index.html` (nav only), `index.html` (nav + hero card only), `docs/flagged.html` (appended LV-01…LV-07 rows), `docs/verification.html` (appended LV-10…LV-16 rows), `docs/connections.html` (appended live-engine table), `COORDINATION.md` (this append).

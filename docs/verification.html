@@ -21,6 +21,14 @@
 <tr><td>A10</td><td><code>GET /portfolio/balance</code> → balance (cents)</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated Requests</a></td><td>✅ Verified</td></tr>
 <tr><td>A11</td><td>OpenAPI: <code>https://docs.kalshi.com/openapi.yaml</code></td><td><a href="https://docs.kalshi.com/welcome" target="_blank" rel="noopener">Docs home</a></td><td>✅ Verified</td></tr>
 <tr><td>A12</td><td>AsyncAPI: <code>https://docs.kalshi.com/asyncapi.yaml</code></td><td><a href="https://docs.kalshi.com/welcome" target="_blank" rel="noopener">Docs home</a></td><td>✅ Verified</td></tr>
+
+<tr><td>LV-10</td><td>Signed demo account read live</td><td><code>engine</code> Edge Function → <code>/portfolio/balance</code>, <code>/positions</code>, <code>/fills</code>, <code>/orders</code>, <code>/settlements</code></td><td>✅ Verified 2026-12-14 — all HTTP 200; balance 257000 cents, portfolio_value 0, empty positions/fills/orders before the demo order. <span class="tag">arena-d3f63fdc</span></td></tr>
+<tr><td>LV-11</td><td>Demo order placed end-to-end (V2)</td><td><code>POST /portfolio/events/orders</code> via engine</td><td>✅ Verified 2026-12-14 — HTTP 201, order <code>01a276ec-14a8-77cf-9665-2446a8748ed0</code>, 5 contracts @ $0.26 filled, fee $0.0134; balance → 256863 cents; position <code>position_fp "5.00"</code>; order status <code>executed</code>. <span class="tag">arena-d3f63fdc</span></td></tr>
+<tr><td>LV-12</td><td>Catalog sweep (series-first)</td><td>official <code>/series</code>, <code>/events</code>, <code>/markets</code></td><td>✅ Verified 2026-12-14 — 6,252 open events classified, 824 markets stored, 398 tracked (gas 65 · elections 98 · culture 78 · crypto 144 · golf 13). <span class="tag">arena-d3f63fdc</span></td></tr>
+<tr><td>LV-13</td><td>Orderbook shape</td><td>official <code>/markets/{ticker}/orderbook</code></td><td>✅ Verified 2026-12-14 — <code>orderbook_fp.yes_dollars</code> ascending, best last; YES ask derived as 1 − best NO bid (per docs). <span class="tag">arena-d3f63fdc</span></td></tr>
+<tr><td>LV-14</td><td>Candlesticks shape</td><td>official <code>/series/{s}/markets/{t}/candlesticks</code></td><td>✅ Verified 2026-12-14 — <code>end_period_ts</code>, <code>price.close_dollars</code>, <code>yes_bid/yes_ask.close_dollars</code>, <code>volume_fp</code>, <code>open_interest_fp</code> for intervals 1/60/1440. <span class="tag">arena-d3f63fdc</span></td></tr>
+<tr><td>LV-15</td><td>Engine ticks + audit log</td><td><code>engine_run</code> table</td><td>✅ Verified 2026-12-14 — ticks 398 markets seen, 43/384/44 ticks written, balance_cents 257000→256863, sim equity 10000. <span class="tag">arena-d3f63fdc</span></td></tr>
+<tr><td>LV-16</td><td>Swings ≥ $0.10 / paper trades / resolutions</td><td>engine alert logic</td><td>⚠️ Not yet populated at recorded ticks (largest observed range $0.09). Empty, not filled. <span class="tag">arena-d3f63fdc</span></td></tr>
 </table>
 <h2>Market data honesty</h2>
 <table>
@@ -39,6 +47,7 @@
 <tr><td>E4</td><td>Backend health</td><td><code>GET /api/health</code> local/serverless code review; sandbox cannot reach Kalshi</td><td>⚠️ Code reviewed; not end-to-end verified against live Kalshi from sandbox (egress blocked). Vercel env vars set this session.</td></tr>
 <tr><td>E5</td><td>Pages deploy</td><td>GitHub Actions workflow + Pages API</td><td>⚠️ To be confirmed after PR merge on this session. Prior run 49416236438 passed; Pages API previously reported legacy source main:/ (403 to switch).</td></tr>
 </table>
+<div class="callout" style="margin-top:14px"><b>Session arena-d3f63fdc live checks</b> are recorded in <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/LIVE_VERIFICATION.md">LIVE_VERIFICATION.md</a> with the exact raw API values. Live page: <a href="../terminal/index.html">Live Terminal</a>.</div>
 </main>
 <footer>Zencoryx1 · Kalshi demo · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/VERIFICATION.md" target="_blank" rel="noopener">VERIFICATION.md in repo</a></footer>
 </body></html>

@@ -37,6 +37,19 @@
 <div class="callout" style="margin-top:14px">
   <b>Manual review checklist:</b> (1) Rotate the exposed demo key. (2) Confirm Vercel env vars are correct and redeploy. (3) Open dashboard with <code>?api=https://&lt;vercel-app&gt;</code> and confirm LIVE badge + demo balance. (4) Keep <code>KALSHI_ALLOW_DEMO_ORDERS</code> off until reviewed. (5) Confirm GitHub Pages serves <code>/docs</code> (not legacy root).
 </div>
+
+<h2 style="margin-top:18px">Live engine connections (session arena-d3f63fdc, verified 2026-12-14)</h2>
+<table>
+<tr><th>Connection</th><th>What is live</th><th>Verified value (raw from API)</th><th>Source</th></tr>
+<tr><td>Kalshi demo REST (signed)</td><td>via Supabase Edge Function <code>engine</code> (Ed25519 signing server-side)</td><td><code>GET /portfolio/balance</code> → 200 · <code>balance: 257000</code> cents ($2,570.00) before the order; <code>256863</code> ($2,568.63) after</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get balance (official)</a></td></tr>
+<tr><td>Demo order (Create Order V2)</td><td>POST <code>/portfolio/events/orders</code> through the engine</td><td>HTTP 201 · <code>order_id 01a276ec-14a8-77cf-9665-2446a8748ed0</code> · <code>fill_count "5.00"</code> · <code>average_fill_price "0.2600"</code> · <code>average_fee_paid "0.0134"</code></td><td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order V2 (official)</a></td></tr>
+<tr><td>Demo account positions/fills/orders</td><td>signed reads inside the engine</td><td><code>position_fp "5.00"</code> on <code>KXBTCY-27JAN0100-B42500</code> · fill <code>072bad59-…57cf</code> · order status <code>executed</code></td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener">Get positions (official)</a></td></tr>
+<tr><td>Supabase Postgres</td><td>project <code>feaxzaenefobyfiuyyur</code> · schema v1 (10 tables) applied by this session</td><td>tracked_event 6,252 · tracked_market 824 (398 tracked) · price_tick 484 · engine_run 4+ · demo_order 1</td><td><a href="https://supabase.com/docs/guides/database/overview" target="_blank" rel="noopener">Supabase database docs</a></td></tr>
+<tr><td>Supabase Edge Functions</td><td><code>engine</code> (new, this session) · <code>kalshi</code> · <code>desk-api</code> · <code>kalshi-public-proxy</code> (existing)</td><td><code>/engine/status</code> → <code>{"ok":true,"key_imported":true,"supabase":{"reachable":true}}</code></td><td><a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener">Supabase Edge Functions docs</a></td></tr>
+<tr><td>GitHub Pages</td><td>legacy source <code>main:/</code> serves repo-root <code>index.html</code>; workflow validates</td><td>Main landing links to <code>terminal/index.html</code> (live) + <code>docs/terminal/</code> (mirror)</td><td><a href="https://docs.github.com/rest/pages/pages" target="_blank" rel="noopener">GitHub Pages API docs</a></td></tr>
+<tr><td>Vercel</td><td>existing project <code>zencoryx-kalshi-demo</code> (<code>prj_93Yj4VUtFFaewUarf72GsCJvTVgC</code>) — not modified by this session; an extra project created this session was deleted to keep one project.</td><td>n/a (static only)</td><td><a href="https://vercel.com/docs/project-configuration/vercel-json" target="_blank" rel="noopener">Vercel config docs</a></td></tr>
+</table>
+<p class="small muted">Full row-by-row evidence: <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/LIVE_VERIFICATION.md">LIVE_VERIFICATION.md</a> · live page: <a href="../terminal/index.html">Live Terminal</a></p>
 </main>
 <footer>Zencoryx1 · Kalshi demo · Full limitations log in repo <code>LIMITATIONS.md</code></footer>
 </body></html>
