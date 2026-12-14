@@ -87,3 +87,14 @@
 - .env.example union: scrubbed the API Key ID value present in main's example to a placeholder (treat pasted keypair as compromised, F-01).
 - Suite IDs (this session): Supabase zencoryx-kalshi-demo feaxzaenefobyfiuyyur (migration applied, 4 strategies); Linear project 5f64bdaa-1a86-46cc-a9fc-ebc4fea8bb92 issues X24-3/X24-4; Notion page 436f5ba3-4326-814a-a064-c6627d66767d; Google Doc 1DIruLbtW4ej1F3rNzCuUNzAV9RxqHevJ1b5gXUWKnRc; Google Sheet 1H3TVotpu3ciXXw7vUGMbwI3FNK_SPKVknZRLbv0TDCI; Vercel project prj_93Yj4VUtFFaewUarf72GsCJvTVgC preview dpl_4C51kGUyrC1EPjFA4yLbGwRJcNob READY.
 - Live-page limits from main sessions remain: no deployed backend feed (404 documented), polling not WS. Our server/server.js is the candidate backend to deploy to Vercel/Node host next.
+
+---
+## Session arena-70a85a7c — claim (branch `arena/70a85a7c-zencoryx1`, base `268a8ed`)
+
+Claimed on 2026-12-14 (UTC). Only this session's branch is used; no other branch is created or pushed.
+
+| # | Task | Status | Owner | Files (scope) |
+|---|---|---|---|---|
+| T9 | Official-source re-verification of Kalshi API routes/shapes; fix legacy/ungated order route and required V2 order fields; route-regression check; flagged-review additions | in progress | arena-70a85a7c | `server/index.js`, `server/server.js`, `docs/assets/app-zen.js` (order POST only), `docs/live/app.js`, `scripts/check-api-routes.js`, `package.json` (check script), `docs/api-verification.html` (new), `docs/flagged.html`, `docs/sources.html`, `COORDINATION.md` |
+
+Notes: sandbox egress cannot reach `*.kalshi.co` (HTTP 000), so no live market rows are asserted. Official docs were fetched via the fetch tool and are listed in `docs/api-verification.html`.
