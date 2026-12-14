@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>Zencoryx Live Terminal — Kalshi demo · gas, elections, culture, crypto, golf</title>
+<meta name="description" content="Live Kalshi demo terminal: highest-dollar open events in five topics, ≥ $0.10 swing chats (all + high-ROI), price chart with selectable time window, order-book depth, paper strategies, demo account, resolution tracker.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="mark">Z</span> Zencoryx Live Terminal <span class="pill"><span class="dot"></span><span class="muted">Kalshi DEMO</span></span></div>
+  <span class="pill" id="connPill"><i class="dot"></i><span id="connText">connecting…</span></span>
+  <nav>
+    <a href="../index.html">Site home</a>
+    <a href="../flagged.html">Flagged for Review</a>
+    <a href="../verification.html">Verification</a>
+    <a href="../connections.html">Connections</a>
+    <a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<main class="wrap">
+  <h1>Live demo terminal — five topics only</h1>
+  <div class="sub">Highest-dollar open events in <b>gas prices · elections · culture · crypto · golf</b>, tracked until they resolve YES/NO. Data comes from the Kalshi <b>demo</b> Trade API through a server-side signed proxy (Supabase Edge Function <code>engine</code>) — the Ed25519 key never reaches this page.</div>
+  <div class="banner">Every value below is a live Kalshi demo API response stored by the engine (blank “—” = not returned). Each row links to its official Kalshi endpoint. Alerts fire at <b>±$0.10</b> either direction. Catalyst links are topic/settlement sources for manual review — they are not proof of cause. <span id="provSource" class="mono small"></span></div>
+
+  <section class="kpis">
+    <div class="kpi"><label>Tracked markets</label><b id="kMarkets">—</b><small>five topics</small></div>
+    <div class="kpi"><label>Tracked events</label><b id="kEvents">—</b><small>highest est. $ volume</small></div>
+    <div class="kpi"><label>Swing alerts ≥ $0.10</label><b id="kAlerts">—</b><small>all events chat</small></div>
+    <div class="kpi"><label>High-ROI alerts</label><b id="kHighRoi">—</b><small>model-liked chat</small></div>
+    <div class="kpi"><label>Paper equity</label><b id="kEquity">—</b><small>sim $10,000 start</small></div>
+    <div class="kpi"><label>Paper realized P&amp;L</label><b id="kRealized">—</b><small>closed trades</small></div>
+    <div class="kpi"><label>Demo account cash</label><b id="kCash">—</b><small>signed /portfolio/balance</small></div>
+  </section>
+
+  <div class="grid cols-main">
+    <section class="card">
+      <div class="head"><h2>Events by topic</h2><span class="muted small">grouped: topic → event → contracts · last engine run <span id="kLastRun" class="mono">—</span></span></div>
+      <div class="tabs" id="topicTabs"></div>
+      <div id="eventsList"><p class="muted">loading…</p></div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <div class="head"><h2>Price chart</h2>
+          <div class="rowline"><span class="mono small" id="chartTicker">—</span>
+            <select id="windowSel" aria-label="Chart time window"></select></div></div>
+        <div class="sub" id="chartTitle">—</div>
+        <div class="chart-box"><svg class="chart" id="chart" viewBox="0 0 900 260" role="img" aria-label="Contract price over time"></svg></div>
+        <div class="small muted" id="chartNote">—</div>
+        <div class="small" id="chartCatalysts"></div>
+      </section>
+
+      <section class="card">
+        <div class="head"><h2>Order book / liquidity</h2><span class="mono small" id="bookTicker">—</span></div>
+        <div id="bookBody"><p class="muted small">Click “book” on any contract or a ticker to load its live order book (price levels × contracts available).</p></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid cols-2" style="margin-top:12px">
+    <section class="card">
+      <div class="head"><h2>Chat 1 — All events · swings ≥ $0.10</h2><span class="tag live">scrolling feed</span></div>
+      <div class="sub" style="margin-bottom:6px">Every alert ≥ ±$0.10 in either direction, newest first. Each message shows the move, whether volume confirmed it, and catalyst links to check.</div>
+      <div class="chat" id="chatAll"></div>
+    </section>
+    <section class="card">
+      <div class="head"><h2>Chat 2 — High-ROI only · “events our model likes”</h2><span class="tag sim">selective filter</span></div>
+      <div class="sub" style="margin-bottom:6px">Only alerts where the model's edge and ROI clear the thresholds below. Paper trades in the strategies table are opened from these alerts.</div>
+      <div class="small muted" id="modelRules" style="margin-bottom:6px"></div>
+      <div class="chat" id="chatRoi"></div>
+    </section>
+  </div>
+
+  <div class="grid cols-2" style="margin-top:12px">
+    <section class="card">
+      <div class="head"><h2>Paper portfolio &amp; strategies</h2><span class="tag sim">simulated</span></div>
+      <div id="portfolioBody"><p class="muted small">loading…</p></div>
+    </section>
+    <section class="card">
+      <div class="head"><h2>Kalshi demo account</h2><span class="tag live">signed · demo</span></div>
+      <div id="demoBody"><p class="muted small">loading…</p></div>
+    </section>
+  </div>
+
+  <div class="grid cols-2" style="margin-top:12px">
+    <section class="card">
+      <div class="head"><h2>Resolution tracker — YES / NO outcomes</h2></div>
+      <div id="resolutionsBody"><p class="muted small">loading…</p></div>
+    </section>
+    <section class="card">
+      <div class="head"><h2>Engine runs (audit log)</h2><span class="muted small">server-side, Supabase Postgres</span></div>
+      <div id="runsBody"><p class="muted small">loading…</p></div>
+    </section>
+  </div>
+
+  <div class="foot">
+    Zencoryx1 · Kalshi <b>demo</b> environment only — no real money · Simulated values are labeled SIMULATED ·
+    Sources: <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments</a> ·
+    <a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">request signing</a> ·
+    <a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">orderbook</a> ·
+    <a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">candlesticks</a> ·
+    <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">create order V2</a> ·
+    <a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">balance</a> ·
+    <button class="btn ghost" id="refreshBtn" style="padding:2px 10px">↻ Refresh now</button>
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
