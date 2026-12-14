@@ -60,3 +60,18 @@ Parallel-session integration: this session's dashboard variant is preserved at `
 - **Server bridges** (env-gated, keys never in browser/repo): `api/kalshi.js` public proxy, `api/sync.js` Supabase bridge, `api/portfolio.js` + `server/kalshi-server.mjs` authenticated demo signer. **Rotate the pasted key first** (Linear X24-2).
 - **Suite**: Supabase `zencoryx-kalshi-demo` (kalshi_* tables, strategies seeded), Linear project with X24-2/X24-5..X24-12, Notion + Google Doc addenda, Sheets headers. Details + honest limits: `flagged-review.html`, `docs/CONNECTIONS.md`.
 - **Not verified from the build sandbox** (kalshi.co TLS blocked): live prices/balances (F-06). The desk shows an honest error instead of fabricated data.
+
+---
+
+## Session `arena-1293bff5` — live Kalshi demo data pipeline + static live desk (2026-12-14)
+
+Additive build; nothing above was replaced. New paths: `scripts/kalshi/**`, `.github/workflows/kalshi-live.yml`, `data/live/**` (slim snapshots), `docs/kalshi-live/**` (the live site), Supabase `live_*` tables.
+
+- **Live data without a backend.** A scheduled GitHub Actions workflow (`Kalshi demo live collector`, every 15 min) calls the PUBLIC Kalshi **demo** REST API (no API key): `/exchange/status`, `/events?status=open&with_nested_markets=true` (paged), a targeted series sweep for golf/crypto/gas, `/markets?tickers=` refresh to catch settlements, and `/markets/{ticker}/orderbook?depth=10` for alert + top-dollar markets. A live run at 2026-12-14T23:39Z classified **2,958 open events / 21,505 markets** into the five topics (elections 2,768 · crypto 157 · culture 28 · golf 5 · **gas 0** — the demo exchange lists no gas-price events; honest empty state).
+- **Live in the browser too.** The collector records a CORS probe (`docs/kalshi-live/data/cors-probe.json`): public GETs return `access-control-allow-origin` echoing the Pages origin (6/6 reads, HTTP 200), while the signed `KALSHI-ACCESS-*` headers are NOT in the preflight allow-list. So the static site live-polls the demo API every 15 s directly and shows an honest "live poll blocked" badge if a visitor's network blocks it.
+- **Alerting (≥ $0.10 either direction).** Deterministic detector on last price and on two-sided quote midpoint (`scripts/kalshi/lib.mjs`), stored by the collector and mirrored live in the browser. Two scrolling chats on the dashboard: **All events** and **High-ROI model picks** (transparent reversion heuristic: edge ≥ $0.05 AND ROI ≥ 25% — not a trained model).
+- **Simulated trading (paper only).** Four strategies (`swing-reversion`, `model-high-roi`, `momentum`, `resolution-hold`), $10,000 paper cash each, 10 contracts per trade, held to YES/NO resolution; portfolio, by-strategy, open/closed trades, and P&L by strategy × topic on `docs/kalshi-live/portfolio.html`.
+- **Chart + liquidity.** Canvas price chart with selectable X windows (60s · 5m · 15m · 1h · 4h · 24h · 7d), Y = YES price in cents, alert markers with the dollar move; order-book depth panel from the official bids-only shape (yes ask = 1 − best no bid).
+- **Tests.** `node scripts/kalshi/selftest.mjs` (20 offline checks), mock-exchange end-to-end run (alerts → trades → settlement), jsdom render of all 15 pages in offline-fallback and live-poll modes, `node scripts/check-links.js` (0 broken).
+- **Not used:** the pasted Ed25519 key (treat as exposed — rotate; F-01) and any signed/portfolio/order endpoint. No real or demo-account orders are placed.
+- Live site: `docs/kalshi-live/index.html` (published with the rest of `docs/`).

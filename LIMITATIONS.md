@@ -70,3 +70,16 @@
 
 ## Appendix — session arena-7fdb913a
 Also see `docs/limitations.html` + `docs/flagged.html` (F-01..F-10) from this session: pasted-key rotation, sandbox Kalshi network block, Pages-static signing limits, heuristic topics/ROI, Supabase writer + WS roadmap. Suite resolution log (Linear/Notion/Google/Vercel IDs) is in COORDINATION.md.
+
+---
+
+## Appendix — session arena-1293bff5 (live desk, 2026-12-14)
+
+- **Gas prices topic has no demo inventory.** The collector swept every open event page it could paginate and probed gas-related series tickers (`KXGASPRICES`, `KXGASPRICE`, `KXGASOLINE`, `KXAAA`, `KXGAS`); the demo exchange returned none. The topic page shows an honest empty state; the classifier still recognises gas events (unit-tested).
+- **Heuristic, not a model.** The "high-ROI" filter is `fair_yes = to − 0.35 × Δ`, edge ≥ $0.05, ROI ≥ 25%. No backtest, no predictive claim, not financial advice.
+- **Fees and slippage excluded** from simulated P&L; entries use quoted ask at the alert run; exits use settlement value.
+- **News links are candidates only** (Google News RSS, max 6 alerts per run); causality is not established.
+- **Collector cadence 15 minutes** (GitHub Actions schedule minimum is 5 minutes; throttled commits keep git small). Browser live poll is 15 s while a data page is open. WebSocket would need signed handshake headers the browser cannot send (measured preflight allow-list omits `KALSHI-ACCESS-*`).
+- **Demo exchange only** — demo liquidity, demo strikes; not production Kalshi.
+- **Supabase mirror** (`live_*` tables) is server-side only (RLS on, no anon policies) and runs only when the workflow secrets `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` exist.
+- **Key exposure (F-01) remains user action** — rotate the key pasted in the original request; it is not used anywhere in the new code.
