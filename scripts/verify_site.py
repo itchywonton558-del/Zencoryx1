@@ -93,21 +93,27 @@ def check_js():
 
 def credential_scan():
     bad = []
-    private_re = re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |)?PRIVATE KEY-----")
+    # Detect an actual PEM key block or a long assigned secret value, not a literal
+    # header mentioned in docs or a `${wrapped}` template string in source code.
+    private_block_re = re.compile(
+        r"-----BEGIN (?:RSA |EC |OPENSSH |)?PRIVATE KEY-----\s*\n"
+        r"(?:[A-Za-z0-9+/=\s]{40,}?)\n"
+        r"-----END (?:RSA |EC |OPENSSH |)?PRIVATE KEY-----", re.S)
+    env_secret_re = re.compile(r"(?i)KALSHI(?:_API)?_PRIVATE_KEY(?:_PEM)?\s*[:=]\s*['\"]?([A-Za-z0-9+/=]{80,})")
     uuid = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
     # Require explicit key-ID context, not merely a Kalshi mention and an unrelated UUID.
     keyid_line = re.compile(r"(?i)(?:key\s*id|KALSHI_KEY_ID|KALSHI-ACCESS-KEY)[^0-9a-f]{0,100}" + uuid)
     for p in ROOT.rglob("*"):
         if not p.is_file() or ".git" in p.parts or "node_modules" in p.parts:
             continue
-        if p.suffix.lower() not in {".md", ".html", ".js", ".mjs", ".py", ".json", ".csv", ".yml", ".yaml", ".txt", ".sql", ".css", ".example"}:
+        if p.suffix.lower() not in {".md", ".html", ".js", ".mjs", ".py", ".json", ".csv", ".yml", ".yaml", ".txt", ".sql", ".css", ".example", ".pem", ".key"}:
             continue
         try:
             text = p.read_text(errors="ignore")
         except Exception:
             continue
-        if private_re.search(text):
-            bad.append(f"{p.relative_to(ROOT)}: private-key marker")
+        if private_block_re.search(text) or env_secret_re.search(text):
+            bad.append(f"{p.relative_to(ROOT)}: private-key block or assigned secret")
         for line in text.splitlines():
             if keyid_line.search(line) and "REDACTED" not in line:
                 bad.append(f"{p.relative_to(ROOT)}: possible exposed Kalshi key ID on line")
@@ -124,12 +130,16 @@ def main():
     if root_index.exists():
         canonical.append(root_index)
     missing, row_failures = check_html(canonical, True)
-    add("HTML parse and local links", "PASS" if not missing else "FAIL", f"{len(canonical)} canonical pages; {len(missing)} missing local targets", f"{GITHUB}/blob/main/site/index.html")
+    add("HTML parse and local links", "PASS" if not missing else "FAIL", f"{len(canonical)} canonical pages; {len(missing)} missing local targets", f"{GITHUB}/blob/main/site/a9/index.html")
     for m in missing:
-        add("broken local link", "FAIL", m, f"{GITHUB}/blob/main/site/index.html")
+        add("broken local link", "FAIL", m, f"{GITHUB}/blob/main/site/a9/index.html")
     add("official source link on every canonical table row", "PASS" if not row_failures else "FAIL", "; ".join(row_failures) or "all static table rows include an https official-source link", "https://docs.kalshi.com/getting_started/api_environments")
+    root = ROOT / "index.html"
+    a9_root = ROOT / "a9.html"
+    root_link_ok = root.exists() and a9_root.exists() and 'href="a9.html"' in root.read_text(errors="ignore")
+    add("root landing links to A9 view", "PASS" if root_link_ok else "FAIL", "a9.html exists and root index includes an additive A9 link" if root_link_ok else "missing a9.html or root index link", f"{GITHUB}/blob/main/a9.html")
     js_files, js_failures = check_js()
-    add("JavaScript syntax", "PASS" if not js_failures else "FAIL", f"node --check on {len(js_files)} files: " + (", ".join(f.name for f in js_files)), f"{GITHUB}/blob/main/site/assets/app.js")
+    add("JavaScript syntax", "PASS" if not js_failures else "FAIL", f"node --check on {len(js_files)} files: " + (", ".join(f.name for f in js_files)), f"{GITHUB}/blob/main/site/a9/assets/app.js")
     for f in js_failures:
         add("JavaScript syntax failure", "FAIL", f, f"{GITHUB}/blob/main/site/assets/app.js")
     cred = credential_scan()
@@ -150,7 +160,7 @@ def write_report():
     REPORT.mkdir(parents=True, exist_ok=True)
     out = REPORT / "site_verification.csv"
     with out.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["check", "result", "detail", "source_url"])
+        w = csv.DictWriter(f, fieldnames=["check", "result", "detail", "source_url"], lineterminator="\n")
         w.writeheader()
         w.writerows(results)
     (REPORT / "site_verification.json").write_text(json.dumps(results, indent=2) + "\n")
