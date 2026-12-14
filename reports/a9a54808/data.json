@@ -7,89 +7,589 @@
   "vercel_public_deployment": "dpl_9opgc1JofY5KEBYh8VZJwGShxkBL",
   "vercel_public_url": "https://zencoryx-kalshi-demo-2d7bhlgvy-vercx.vercel.app",
   "sources": [
-    {"id":"S01","claim":"Recommended demo REST base","value":"https://external-api.demo.kalshi.co/trade-api/v2","source":"https://docs.kalshi.com/getting_started/api_environments","status":"verified","note":"Official environment table"},
-    {"id":"S02","claim":"Also-supported demo REST base","value":"https://demo-api.kalshi.co/trade-api/v2","source":"https://docs.kalshi.com/getting_started/api_environments","status":"verified","note":"Official environment table"},
-    {"id":"S03","claim":"Recommended demo WebSocket base","value":"wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2","source":"https://docs.kalshi.com/getting_started/api_environments","status":"verified","note":"Official environment table"},
-    {"id":"S04","claim":"Also-supported demo WebSocket base","value":"wss://demo-api.kalshi.co/trade-api/ws/v2","source":"https://docs.kalshi.com/getting_started/api_environments","status":"verified","note":"Official environment table"},
-    {"id":"S05","claim":"Authenticated REST headers","value":"KALSHI-ACCESS-KEY, KALSHI-ACCESS-TIMESTAMP (ms), KALSHI-ACCESS-SIGNATURE (base64)","source":"https://docs.kalshi.com/getting_started/quick_start_authenticated_requests","status":"verified","note":"Three headers required"},
-    {"id":"S06","claim":"Signature pre-sign text","value":"timestamp + METHOD + path, with path from /trade-api/v2 and no query string","source":"https://docs.kalshi.com/getting_started/quick_start_authenticated_requests","status":"verified","note":"Sign path without query parameters"},
-    {"id":"S07","claim":"Key algorithms","value":"Ed25519 signs the message directly; RSA uses RSA-PSS/SHA-256","source":"https://docs.kalshi.com/getting_started/api_keys","status":"verified","note":"PEM header alone does not identify key type"},
-    {"id":"S08","claim":"Timestamp tolerance","value":"within 30 seconds of Kalshi clock","source":"https://docs.kalshi.com/getting_started/api_keys","status":"verified","note":"Expired timestamps return 401 header_timestamp_expired"},
-    {"id":"S09","claim":"Public unauthenticated market data","value":"series, events, markets, orderbook","source":"https://docs.kalshi.com/getting_started/quick_start_market_data","status":"verified","note":"No authentication headers required for these examples"},
-    {"id":"S10","claim":"REST data freshness","value":"cached; prices, sizes and status can lag several seconds; use WebSockets for current state","source":"https://docs.kalshi.com/api-reference/market/get-markets","status":"verified","note":"Filtered listings can lag longer"},
-    {"id":"S11","claim":"Order-book response","value":"yes bids and no bids only; no asks are returned","source":"https://docs.kalshi.com/api-reference/market/get-market-orderbook","status":"verified","note":"YES ask can be derived as 1 - best NO bid"},
-    {"id":"S12","claim":"Market price and volume fields","value":"yes_bid_dollars, yes_ask_dollars, last_price_dollars, volume_fp, volume_24h_fp","source":"https://docs.kalshi.com/api-reference/market/get-markets","status":"verified","note":"volume_fp fields are fixed-point contract counts"},
-    {"id":"S13","claim":"Per-contract notional value","value":"notional_value_dollars is the total value of a single contract at settlement in dollars","source":"https://docs.kalshi.com/api-reference/market/get-market","status":"verified","note":"Not a traded-dollar-volume field"},
-    {"id":"S14","claim":"Resolution outcome","value":"result can be yes or no; blank until determined","source":"https://docs.kalshi.com/api-reference/market/get-market","status":"verified","note":"Do not infer an outcome"},
-    {"id":"S15","claim":"WebSocket handshake","value":"same three auth headers; sign timestamp + GET + /trade-api/ws/v2","source":"https://docs.kalshi.com/getting_started/quick_start_websockets","status":"verified","note":"Public channels still require an authenticated session"},
-    {"id":"S16","claim":"Public WebSocket channels","value":"ticker, trade, market_lifecycle_v2, multivariate_market_lifecycle, cover_market_lifecycle","source":"https://docs.kalshi.com/getting_started/quick_start_websockets","status":"verified","note":"No additional channel-level auth"},
-    {"id":"S17","claim":"Private key exposure","value":"Never expose your private key in client-side code","source":"https://docs.kalshi.com/getting_started/quick_start_websockets","status":"verified","note":"Static Pages cannot safely hold signing keys"},
-    {"id":"S18","claim":"Balance endpoint","value":"GET /portfolio/balance returns balance and portfolio value","source":"https://docs.kalshi.com/api-reference/portfolio/get-balance","status":"verified","note":"Requires authentication and read::portfolio_balance scope"},
-    {"id":"S19","claim":"Positions endpoint","value":"GET /portfolio/positions returns market and event positions","source":"https://docs.kalshi.com/api-reference/portfolio/get-positions","status":"verified","note":"Requires authentication"},
-    {"id":"S20","claim":"Create order endpoint","value":"POST /portfolio/events/orders with client_order_id; 201 means accepted, not resting","source":"https://docs.kalshi.com/getting_started/quick_start_create_order","status":"verified","note":"Check remaining_count"},
-    {"id":"S21","claim":"Exact traded-dollar volume from unauthenticated REST","value":"","source":"https://docs.kalshi.com/api-reference/market/get-markets","status":"unverified — blank","note":"No unambiguous official dollar-volume field in Get Markets"},
-    {"id":"S22","claim":"High-ROI model definition","value":"","source":"https://docs.kalshi.com/api-reference/market/get-market","status":"unverified — blank","note":"Model probability is not supplied by Kalshi"},
-    {"id":"S23","claim":"Causal website link for a price jump","value":"","source":"https://docs.kalshi.com/api-reference/events/get-events","status":"unverified — blank","note":"Settlement sources are not causal evidence"},
-    {"id":"S24","claim":"GitHub Pages source","value":"main branch, root path; status built at check time","source":"https://github.com/itchywonton558-del/Zencoryx1","status":"verified","note":"GitHub Pages API via gh"},
-    {"id":"S25","claim":"GitHub Actions custom Pages workflow","value":"one earlier custom run failed; later built-in and custom deploy runs succeeded","source":"https://github.com/itchywonton558-del/Zencoryx1/actions","status":"needs review","note":"Verify final deployed content from public URL"}
+    {
+      "id": "S01",
+      "claim": "Recommended demo REST base",
+      "value": "https://external-api.demo.kalshi.co/trade-api/v2",
+      "source": "https://docs.kalshi.com/getting_started/api_environments",
+      "status": "verified",
+      "note": "Official environment table"
+    },
+    {
+      "id": "S02",
+      "claim": "Also-supported demo REST base",
+      "value": "https://demo-api.kalshi.co/trade-api/v2",
+      "source": "https://docs.kalshi.com/getting_started/api_environments",
+      "status": "verified",
+      "note": "Official environment table"
+    },
+    {
+      "id": "S03",
+      "claim": "Recommended demo WebSocket base",
+      "value": "wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2",
+      "source": "https://docs.kalshi.com/getting_started/api_environments",
+      "status": "verified",
+      "note": "Official environment table"
+    },
+    {
+      "id": "S04",
+      "claim": "Also-supported demo WebSocket base",
+      "value": "wss://demo-api.kalshi.co/trade-api/ws/v2",
+      "source": "https://docs.kalshi.com/getting_started/api_environments",
+      "status": "verified",
+      "note": "Official environment table"
+    },
+    {
+      "id": "S05",
+      "claim": "Authenticated REST headers",
+      "value": "KALSHI-ACCESS-KEY, KALSHI-ACCESS-TIMESTAMP (ms), KALSHI-ACCESS-SIGNATURE (base64)",
+      "source": "https://docs.kalshi.com/getting_started/quick_start_authenticated_requests",
+      "status": "verified",
+      "note": "Three headers required"
+    },
+    {
+      "id": "S06",
+      "claim": "Signature pre-sign text",
+      "value": "timestamp + METHOD + path, with path from /trade-api/v2 and no query string",
+      "source": "https://docs.kalshi.com/getting_started/quick_start_authenticated_requests",
+      "status": "verified",
+      "note": "Sign path without query parameters"
+    },
+    {
+      "id": "S07",
+      "claim": "Key algorithms",
+      "value": "Ed25519 signs the message directly; RSA uses RSA-PSS/SHA-256",
+      "source": "https://docs.kalshi.com/getting_started/api_keys",
+      "status": "verified",
+      "note": "PEM header alone does not identify key type"
+    },
+    {
+      "id": "S08",
+      "claim": "Timestamp tolerance",
+      "value": "within 30 seconds of Kalshi clock",
+      "source": "https://docs.kalshi.com/getting_started/api_keys",
+      "status": "verified",
+      "note": "Expired timestamps return 401 header_timestamp_expired"
+    },
+    {
+      "id": "S09",
+      "claim": "Public unauthenticated market data",
+      "value": "series, events, markets, orderbook",
+      "source": "https://docs.kalshi.com/getting_started/quick_start_market_data",
+      "status": "verified",
+      "note": "No authentication headers required for these examples"
+    },
+    {
+      "id": "S10",
+      "claim": "REST data freshness",
+      "value": "cached; prices, sizes and status can lag several seconds; use WebSockets for current state",
+      "source": "https://docs.kalshi.com/api-reference/market/get-markets",
+      "status": "verified",
+      "note": "Filtered listings can lag longer"
+    },
+    {
+      "id": "S11",
+      "claim": "Order-book response",
+      "value": "yes bids and no bids only; no asks are returned",
+      "source": "https://docs.kalshi.com/api-reference/market/get-market-orderbook",
+      "status": "verified",
+      "note": "YES ask can be derived as 1 - best NO bid"
+    },
+    {
+      "id": "S12",
+      "claim": "Market price and volume fields",
+      "value": "yes_bid_dollars, yes_ask_dollars, last_price_dollars, volume_fp, volume_24h_fp",
+      "source": "https://docs.kalshi.com/api-reference/market/get-markets",
+      "status": "verified",
+      "note": "volume_fp fields are fixed-point contract counts"
+    },
+    {
+      "id": "S13",
+      "claim": "Per-contract notional value",
+      "value": "notional_value_dollars is the total value of a single contract at settlement in dollars",
+      "source": "https://docs.kalshi.com/api-reference/market/get-market",
+      "status": "verified",
+      "note": "Not a traded-dollar-volume field"
+    },
+    {
+      "id": "S14",
+      "claim": "Resolution outcome",
+      "value": "result can be yes or no; blank until determined",
+      "source": "https://docs.kalshi.com/api-reference/market/get-market",
+      "status": "verified",
+      "note": "Do not infer an outcome"
+    },
+    {
+      "id": "S15",
+      "claim": "WebSocket handshake",
+      "value": "same three auth headers; sign timestamp + GET + /trade-api/ws/v2",
+      "source": "https://docs.kalshi.com/getting_started/quick_start_websockets",
+      "status": "verified",
+      "note": "Public channels still require an authenticated session"
+    },
+    {
+      "id": "S16",
+      "claim": "Public WebSocket channels",
+      "value": "ticker, trade, market_lifecycle_v2, multivariate_market_lifecycle, cover_market_lifecycle",
+      "source": "https://docs.kalshi.com/getting_started/quick_start_websockets",
+      "status": "verified",
+      "note": "No additional channel-level auth"
+    },
+    {
+      "id": "S17",
+      "claim": "Private key exposure",
+      "value": "Never expose your private key in client-side code",
+      "source": "https://docs.kalshi.com/getting_started/quick_start_websockets",
+      "status": "verified",
+      "note": "Static Pages cannot safely hold signing keys"
+    },
+    {
+      "id": "S18",
+      "claim": "Balance endpoint",
+      "value": "GET /portfolio/balance returns balance and portfolio value",
+      "source": "https://docs.kalshi.com/api-reference/portfolio/get-balance",
+      "status": "verified",
+      "note": "Requires authentication and read::portfolio_balance scope"
+    },
+    {
+      "id": "S19",
+      "claim": "Positions endpoint",
+      "value": "GET /portfolio/positions returns market and event positions",
+      "source": "https://docs.kalshi.com/api-reference/portfolio/get-positions",
+      "status": "verified",
+      "note": "Requires authentication"
+    },
+    {
+      "id": "S20",
+      "claim": "Create order endpoint",
+      "value": "POST /portfolio/events/orders with client_order_id; 201 means accepted, not resting",
+      "source": "https://docs.kalshi.com/getting_started/quick_start_create_order",
+      "status": "verified",
+      "note": "Check remaining_count"
+    },
+    {
+      "id": "S21",
+      "claim": "Exact traded-dollar volume from unauthenticated REST",
+      "value": "",
+      "source": "https://docs.kalshi.com/api-reference/market/get-markets",
+      "status": "unverified \u2014 blank",
+      "note": "No unambiguous official dollar-volume field in Get Markets"
+    },
+    {
+      "id": "S22",
+      "claim": "High-ROI model definition",
+      "value": "",
+      "source": "https://docs.kalshi.com/api-reference/market/get-market",
+      "status": "unverified \u2014 blank",
+      "note": "Model probability is not supplied by Kalshi"
+    },
+    {
+      "id": "S23",
+      "claim": "Causal website link for a price jump",
+      "value": "",
+      "source": "https://docs.kalshi.com/api-reference/events/get-events",
+      "status": "unverified \u2014 blank",
+      "note": "Settlement sources are not causal evidence"
+    },
+    {
+      "id": "S24",
+      "claim": "GitHub Pages source",
+      "value": "main branch, root path; status built at check time",
+      "source": "https://github.com/itchywonton558-del/Zencoryx1",
+      "status": "verified",
+      "note": "GitHub Pages API via gh"
+    },
+    {
+      "id": "S25",
+      "claim": "GitHub Actions custom Pages workflow",
+      "value": "one earlier custom run failed; later built-in and custom deploy runs succeeded",
+      "source": "https://github.com/itchywonton558-del/Zencoryx1/actions",
+      "status": "needs review",
+      "note": "Verify final deployed content from public URL"
+    }
   ],
   "requirements": [
-    {"id":"R01","requirement":"Full requirements list, organized and analyzed","value":"Requirements table on Sources page and source-linked register","source":"https://docs.kalshi.com/getting_started/api_environments","status":"verified","note":"Every row includes an official link"},
-    {"id":"R02","requirement":"Executive summary","value":"A9 source-verified executive summary on site and Google Docs","source":"https://docs.google.com/document/d/1IqP206T9bb2w8-UGZGvkYwpRfOabD5UkDwKzgftU5-s/edit","status":"verified","note":"Mirror of site summary"},
-    {"id":"R03","requirement":"Connected-tool limitations, resolutions, and issue log","value":"Connections page, Linear X24-14, A9 source register","source":"https://linear.app/x2412/issue/X24-14/a9-verify-ambiguous-kalshi-dashboard-metrics-before-live-trading","status":"verified","note":"Attempted resolutions logged"},
-    {"id":"R04","requirement":"Track live events in gas prices, elections, culture, crypto, golf only","value":"five topic pages and dashboard topic filter","source":"https://docs.kalshi.com/api-reference/events/get-events","status":"needs review","note":"Topic mapping is a heuristic over official fields and is labeled unverified"},
-    {"id":"R05","requirement":"Alert on contract-price swings >= $0.10 either direction","value":"absolute change in last_price_dollars >= 0.10 between official polls","source":"https://docs.kalshi.com/api-reference/market/get-market","status":"verified","note":"No alert is generated from invented data"},
-    {"id":"R06","requirement":"Two scrolling chats: all events and selective high-ROI model filter","value":"all-events chat active; high-ROI chat intentionally blank","source":"https://docs.kalshi.com/api-reference/market/get-market","status":"needs review","note":"Model undefined; no ranking inferred"},
-    {"id":"R07","requirement":"Track events until Yes/No resolution","value":"resolution table reads market result field","source":"https://docs.kalshi.com/api-reference/market/get-market","status":"verified","note":"Blank until result present"},
-    {"id":"R08","requirement":"Automate simulated trades and categorize by strategy type","value":"browser-local SIMULATED trades with momentum, mean-reversion, breakout tags","source":"https://docs.kalshi.com/getting_started/quick_start_create_order","status":"verified as simulated","note":"No exchange order submitted"},
-    {"id":"R09","requirement":"Execute trades on events and track demo-account portfolio","value":"","source":"https://docs.kalshi.com/api-reference/portfolio/get-balance","status":"unverified — blank","note":"Requires rotated server-side key and risk gate"},
-    {"id":"R10","requirement":"Price graph with x=time, y=current contract price, seconds/minutes/hours window","value":"SVG chart from official last_price_dollars observations","source":"https://docs.kalshi.com/api-reference/market/get-market","status":"verified","note":"History begins at first observed poll"},
-    {"id":"R11","requirement":"Current liquidity and contracts available at a given price","value":"orderbook_fp price/quantity rows; implied asks labeled derived","source":"https://docs.kalshi.com/api-reference/market/get-market-orderbook","status":"verified","note":"No asks are returned by the API"},
-    {"id":"R12","requirement":"Live charts include events and website links that may have caused >= $0.10 jumps","value":"","source":"https://docs.kalshi.com/api-reference/events/get-events","status":"unverified — blank","note":"Causal link remains blank and flagged"},
-    {"id":"R13","requirement":"Simplified charts and suggestions for a more live/interactive site","value":"simplified SVG and Suggestions page","source":"https://docs.kalshi.com/getting_started/quick_start_websockets","status":"verified","note":"Authenticated WS via secure backend suggested"},
-    {"id":"R14","requirement":"Clean landing page and subpages organized by category","value":"root landing plus site/ category pages","source":"https://github.com/itchywonton558-del/Zencoryx1","status":"verified","note":"Internal link check required"},
-    {"id":"R15","requirement":"All entries and findings in easy-to-read tables with analysis","value":"source, requirement, connection, flag, verification tables","source":"https://github.com/itchywonton558-del/Zencoryx1","status":"verified","note":"Static rows generated from data.json"},
-    {"id":"R16","requirement":"Every table row has an official-source link; unverified values blank and flagged","value":"generator enforces a source link per row and blank unverified values","source":"https://github.com/itchywonton558-del/Zencoryx1","status":"verified","note":"Verification script checks rows"},
-    {"id":"R17","requirement":"Keep topics separate and events within a topic grouped","value":"one page per topic and grouped table sections","source":"https://docs.kalshi.com/api-reference/events/get-events","status":"verified","note":"Heuristic classification flagged"},
-    {"id":"R18","requirement":"GitHub Pages live site and successful deploy","value":"Pages API status built; final deploy run verified after merge","source":"https://github.com/itchywonton558-del/Zencoryx1/actions","status":"verified after final integration","note":"Confirm after PR merge"}
+    {
+      "id": "R01",
+      "requirement": "Full requirements list, organized and analyzed",
+      "value": "Requirements table on Sources page and source-linked register",
+      "source": "https://docs.kalshi.com/getting_started/api_environments",
+      "status": "verified",
+      "note": "Every row includes an official link"
+    },
+    {
+      "id": "R02",
+      "requirement": "Executive summary",
+      "value": "A9 source-verified executive summary on site and Google Docs",
+      "source": "https://docs.google.com/document/d/1IqP206T9bb2w8-UGZGvkYwpRfOabD5UkDwKzgftU5-s/edit",
+      "status": "verified",
+      "note": "Mirror of site summary"
+    },
+    {
+      "id": "R03",
+      "requirement": "Connected-tool limitations, resolutions, and issue log",
+      "value": "Connections page, Linear X24-14, A9 source register",
+      "source": "https://linear.app/x2412/issue/X24-14/a9-verify-ambiguous-kalshi-dashboard-metrics-before-live-trading",
+      "status": "verified",
+      "note": "Attempted resolutions logged"
+    },
+    {
+      "id": "R04",
+      "requirement": "Track live events in gas prices, elections, culture, crypto, golf only",
+      "value": "five topic pages and dashboard topic filter",
+      "source": "https://docs.kalshi.com/api-reference/events/get-events",
+      "status": "needs review",
+      "note": "Topic mapping is a heuristic over official fields and is labeled unverified"
+    },
+    {
+      "id": "R05",
+      "requirement": "Alert on contract-price swings >= $0.10 either direction",
+      "value": "absolute change in last_price_dollars >= 0.10 between official polls",
+      "source": "https://docs.kalshi.com/api-reference/market/get-market",
+      "status": "verified",
+      "note": "No alert is generated from invented data"
+    },
+    {
+      "id": "R06",
+      "requirement": "Two scrolling chats: all events and selective high-ROI model filter",
+      "value": "all-events chat active; high-ROI chat intentionally blank",
+      "source": "https://docs.kalshi.com/api-reference/market/get-market",
+      "status": "needs review",
+      "note": "Model undefined; no ranking inferred"
+    },
+    {
+      "id": "R07",
+      "requirement": "Track events until Yes/No resolution",
+      "value": "resolution table reads market result field",
+      "source": "https://docs.kalshi.com/api-reference/market/get-market",
+      "status": "verified",
+      "note": "Blank until result present"
+    },
+    {
+      "id": "R08",
+      "requirement": "Automate simulated trades and categorize by strategy type",
+      "value": "browser-local SIMULATED trades with momentum, mean-reversion, breakout tags",
+      "source": "https://docs.kalshi.com/getting_started/quick_start_create_order",
+      "status": "verified as simulated",
+      "note": "No exchange order submitted"
+    },
+    {
+      "id": "R09",
+      "requirement": "Execute trades on events and track demo-account portfolio",
+      "value": "",
+      "source": "https://docs.kalshi.com/api-reference/portfolio/get-balance",
+      "status": "unverified \u2014 blank",
+      "note": "Requires rotated server-side key and risk gate"
+    },
+    {
+      "id": "R10",
+      "requirement": "Price graph with x=time, y=current contract price, seconds/minutes/hours window",
+      "value": "SVG chart from official last_price_dollars observations",
+      "source": "https://docs.kalshi.com/api-reference/market/get-market",
+      "status": "verified",
+      "note": "History begins at first observed poll"
+    },
+    {
+      "id": "R11",
+      "requirement": "Current liquidity and contracts available at a given price",
+      "value": "orderbook_fp price/quantity rows; implied asks labeled derived",
+      "source": "https://docs.kalshi.com/api-reference/market/get-market-orderbook",
+      "status": "verified",
+      "note": "No asks are returned by the API"
+    },
+    {
+      "id": "R12",
+      "requirement": "Live charts include events and website links that may have caused >= $0.10 jumps",
+      "value": "",
+      "source": "https://docs.kalshi.com/api-reference/events/get-events",
+      "status": "unverified \u2014 blank",
+      "note": "Causal link remains blank and flagged"
+    },
+    {
+      "id": "R13",
+      "requirement": "Simplified charts and suggestions for a more live/interactive site",
+      "value": "simplified SVG and Suggestions page",
+      "source": "https://docs.kalshi.com/getting_started/quick_start_websockets",
+      "status": "verified",
+      "note": "Authenticated WS via secure backend suggested"
+    },
+    {
+      "id": "R14",
+      "requirement": "Clean landing page and subpages organized by category",
+      "value": "root landing plus site/ category pages",
+      "source": "https://github.com/itchywonton558-del/Zencoryx1",
+      "status": "verified",
+      "note": "Internal link check required"
+    },
+    {
+      "id": "R15",
+      "requirement": "All entries and findings in easy-to-read tables with analysis",
+      "value": "source, requirement, connection, flag, verification tables",
+      "source": "https://github.com/itchywonton558-del/Zencoryx1",
+      "status": "verified",
+      "note": "Static rows generated from data.json"
+    },
+    {
+      "id": "R16",
+      "requirement": "Every table row has an official-source link; unverified values blank and flagged",
+      "value": "generator enforces a source link per row and blank unverified values",
+      "source": "https://github.com/itchywonton558-del/Zencoryx1",
+      "status": "verified",
+      "note": "Verification script checks rows"
+    },
+    {
+      "id": "R17",
+      "requirement": "Keep topics separate and events within a topic grouped",
+      "value": "one page per topic and grouped table sections",
+      "source": "https://docs.kalshi.com/api-reference/events/get-events",
+      "status": "verified",
+      "note": "Heuristic classification flagged"
+    },
+    {
+      "id": "R18",
+      "requirement": "GitHub Pages live site and successful deploy",
+      "value": "Pages API status built; final deploy run verified after merge",
+      "source": "https://github.com/itchywonton558-del/Zencoryx1/actions",
+      "status": "verified after final integration",
+      "note": "Confirm after PR merge"
+    }
   ],
   "connections": [
-    {"tool":"GitHub","observed":"git/gh authenticated; github connector unsupported","attempt":"used git/gh for status, PRs, Pages, Actions; preserved parallel-session boards","source":"https://github.com/itchywonton558-del/Zencoryx1","follow_up":"none for repo operations"},
-    {"tool":"Vercel","observed":"project prj_93Yj4VUtFFaewUarf72GsCJvTVgC READY; sensitive Kalshi env values empty","attempt":"deployed separate read-only public proxy dpl_9opgc1JofY5KEBYh8VZJwGShxkBL from files; no secrets provisioned","source":"https://vercel.com/docs","follow_up":"verify deployment READY; do not add exposed key"},
-    {"tool":"Supabase","observed":"project feaxzaenefobyfiuyyur ACTIVE_HEALTHY; 27 public tables from parallel sessions","attempt":"created a9_source_register migration and active kalshi-public-proxy Edge Function; verified function returns official demo JSON","source":"https://supabase.com/docs","follow_up":"wire persistence after model definition"},
-    {"tool":"Linear","observed":"project 81602790-3ff6-441f-9b6d-48e093e2ec8c and issue X24-14 exist","attempt":"logged ambiguous metrics and security follow-ups with official docs links","source":"https://linear.app/x2412/issue/X24-14/a9-verify-ambiguous-kalshi-dashboard-metrics-before-live-trading","follow_up":"keep open until model and metric are defined"},
-    {"tool":"Notion","observed":"A9 Verification Addendum created under existing Zencoryx page","attempt":"recorded official source checks and unresolved items without overwriting prior page","source":"https://app.notion.com/p/A9-Verification-Addendum-Official-Sources-and-Limits-436f5ba3432681df9b11cf227165c66a","follow_up":"manual review"},
-    {"tool":"Google Docs","observed":"A9 Source-Verified Executive Summary created","attempt":"appended source-linked executive summary; no key material","source":"https://docs.google.com/document/d/1IqP206T9bb2w8-UGZGvkYwpRfOabD5UkDwKzgftU5-s/edit","follow_up":"manual review"},
-    {"tool":"Google Sheets","observed":"A9 Source Register created with Sources, Requirements, Connections, Flagged tabs","attempt":"populated source-linked rows; corrected an argument-format error on first batch write","source":"https://docs.google.com/spreadsheets/d/1-sZcZMY6Z-0t7Tgx4gUz5WmWkWm3dxqucuvQ7lDhELg/edit","follow_up":"manual review"},
-    {"tool":"Google Slides","observed":"A9 Executive Summary deck created","attempt":"added executive-summary and flagged-review slides","source":"https://docs.google.com/presentation/d/1y17dThS1-m8Tl729rME7bEwiu1jCiCgJiMW-5AGw3T4/edit","follow_up":"manual review"},
-    {"tool":"Google Drive","observed":"credential validated","attempt":"uploaded A9 site verification CSV after local generation","source":"https://drive.google.com/","follow_up":"record returned file URL"},
-    {"tool":"Kalshi demo REST","observed":"public endpoint reachable through page-fetch service and Supabase proxy; direct sandbox TLS blocked","attempt":"fetched /markets, /events, /series; no authenticated call and no key sent","source":"https://docs.kalshi.com/getting_started/quick_start_market_data","follow_up":"browser/proxy path is the reliable static-site path"}
+    {
+      "tool": "GitHub",
+      "observed": "git/gh authenticated; github connector unsupported",
+      "attempt": "used git/gh for status, PRs, Pages, Actions; preserved parallel-session boards",
+      "source": "https://github.com/itchywonton558-del/Zencoryx1",
+      "follow_up": "none for repo operations"
+    },
+    {
+      "tool": "Vercel",
+      "observed": "project READY; sensitive Kalshi env values empty; preview deployment is SSO-protected",
+      "attempt": "deployed separate read-only public proxy dpl_9opgc1JofY5KEBYh8VZJwGShxkBL (READY); no secrets provisioned",
+      "source": "https://vercel.com/vercx/zencoryx-kalshi-demo/9opgc1JofY5KEBYh8VZJwGShxkBL",
+      "follow_up": "use Supabase proxy for public site; do not add exposed key"
+    },
+    {
+      "tool": "Supabase",
+      "observed": "project feaxzaenefobyfiuyyur ACTIVE_HEALTHY; 27 public tables from parallel sessions",
+      "attempt": "created a9_source_register migration and active kalshi-public-proxy Edge Function; verified function returns official demo JSON",
+      "source": "https://supabase.com/docs",
+      "follow_up": "wire persistence after model definition"
+    },
+    {
+      "tool": "Linear",
+      "observed": "project 81602790-3ff6-441f-9b6d-48e093e2ec8c and issue X24-14 exist",
+      "attempt": "logged ambiguous metrics and security follow-ups with official docs links",
+      "source": "https://linear.app/x2412/issue/X24-14/a9-verify-ambiguous-kalshi-dashboard-metrics-before-live-trading",
+      "follow_up": "keep open until model and metric are defined"
+    },
+    {
+      "tool": "Notion",
+      "observed": "A9 Verification Addendum created under existing Zencoryx page",
+      "attempt": "recorded official source checks and unresolved items without overwriting prior page",
+      "source": "https://app.notion.com/p/A9-Verification-Addendum-Official-Sources-and-Limits-436f5ba3432681df9b11cf227165c66a",
+      "follow_up": "manual review"
+    },
+    {
+      "tool": "Google Docs",
+      "observed": "A9 Source-Verified Executive Summary created",
+      "attempt": "appended source-linked executive summary; no key material",
+      "source": "https://docs.google.com/document/d/1IqP206T9bb2w8-UGZGvkYwpRfOabD5UkDwKzgftU5-s/edit",
+      "follow_up": "manual review"
+    },
+    {
+      "tool": "Google Sheets",
+      "observed": "A9 Source Register created with Sources, Requirements, Connections, Flagged tabs",
+      "attempt": "populated source-linked rows; corrected an argument-format error on first batch write",
+      "source": "https://docs.google.com/spreadsheets/d/1-sZcZMY6Z-0t7Tgx4gUz5WmWkWm3dxqucuvQ7lDhELg/edit",
+      "follow_up": "manual review"
+    },
+    {
+      "tool": "Google Slides",
+      "observed": "A9 Executive Summary deck created",
+      "attempt": "added executive-summary and flagged-review slides",
+      "source": "https://docs.google.com/presentation/d/1y17dThS1-m8Tl729rME7bEwiu1jCiCgJiMW-5AGw3T4/edit",
+      "follow_up": "manual review"
+    },
+    {
+      "tool": "Google Drive",
+      "observed": "credential validated; A9 verification CSV uploaded",
+      "attempt": "uploaded site_verification.csv with source-linked checks",
+      "source": "https://drive.google.com/file/d/1Q-zhJ1dBUCX-HU0VqqO7fdM6pmLiiSDF/view?usp=drivesdk",
+      "follow_up": "manual review"
+    },
+    {
+      "tool": "Kalshi demo REST",
+      "observed": "public endpoint reachable through page-fetch service and Supabase proxy; direct sandbox TLS blocked",
+      "attempt": "fetched /markets, /events, /series; no authenticated call and no key sent",
+      "source": "https://docs.kalshi.com/getting_started/quick_start_market_data",
+      "follow_up": "browser/proxy path is the reliable static-site path"
+    }
   ],
   "flags": [
-    {"id":"F-A9-01","issue":"Exposed Kalshi private key pasted in chat","blank":"key value omitted everywhere","source":"https://docs.kalshi.com/getting_started/api_keys","action":"rotate/revoke; store replacement server-side only"},
-    {"id":"F-A9-02","issue":"Exact meaning of highest-dollar live events","blank":"exact traded-dollar total","source":"https://docs.kalshi.com/api-reference/market/get-markets","action":"define metric; use authenticated ticker dollar_volume if required"},
-    {"id":"F-A9-03","issue":"High-ROI model undefined","blank":"model probability and ROI","source":"https://docs.kalshi.com/api-reference/market/get-market","action":"supply validated model before populating selective chat"},
-    {"id":"F-A9-04","issue":"Specific causal website links for >= $0.10 jumps","blank":"causal link","source":"https://docs.kalshi.com/api-reference/events/get-events","action":"do not treat settlement sources as causal evidence"},
-    {"id":"F-A9-05","issue":"Demo-account balance and live order execution","blank":"balance, fills, order id","source":"https://docs.kalshi.com/getting_started/quick_start_create_order","action":"rotate key, deploy signed backend, test risk gate"},
-    {"id":"F-A9-06","issue":"Authenticated WebSocket stream","blank":"live ticker dollar_volume","source":"https://docs.kalshi.com/getting_started/quick_start_websockets","action":"requires server-side signing; never expose key to browser"},
-    {"id":"F-A9-07","issue":"GitHub Pages source is legacy main:/ while workflow deploys docs artifact","blank":"deployed root content URL","source":"https://docs.github.com/en/pages","action":"confirm root index or change Pages source"},
-    {"id":"F-A9-08","issue":"Direct sandbox TLS to Kalshi demo host blocked","blank":"direct upstream HTTP status","source":"https://docs.kalshi.com/getting_started/quick_start_market_data","action":"use read-only proxy or browser fetch"},
-    {"id":"F-A9-09","issue":"Simulated fills are not exchange fills","blank":"real P&L","source":"https://docs.kalshi.com/getting_started/quick_start_create_order","action":"compare against demo-account fills only after key rotation"},
-    {"id":"F-A9-10","issue":"Parallel sessions created overlapping claims and duplicate site files","blank":"single canonical implementation","source":"https://github.com/itchywonton558-del/Zencoryx1","action":"final integration preserves files and adds canonical site/ hub"}
+    {
+      "id": "F-A9-01",
+      "issue": "Exposed Kalshi private key pasted in chat",
+      "blank": "key value omitted everywhere",
+      "source": "https://docs.kalshi.com/getting_started/api_keys",
+      "action": "rotate/revoke; store replacement server-side only"
+    },
+    {
+      "id": "F-A9-02",
+      "issue": "Exact meaning of highest-dollar live events",
+      "blank": "exact traded-dollar total",
+      "source": "https://docs.kalshi.com/api-reference/market/get-markets",
+      "action": "define metric; use authenticated ticker dollar_volume if required"
+    },
+    {
+      "id": "F-A9-03",
+      "issue": "High-ROI model undefined",
+      "blank": "model probability and ROI",
+      "source": "https://docs.kalshi.com/api-reference/market/get-market",
+      "action": "supply validated model before populating selective chat"
+    },
+    {
+      "id": "F-A9-04",
+      "issue": "Specific causal website links for >= $0.10 jumps",
+      "blank": "causal link",
+      "source": "https://docs.kalshi.com/api-reference/events/get-events",
+      "action": "do not treat settlement sources as causal evidence"
+    },
+    {
+      "id": "F-A9-05",
+      "issue": "Demo-account balance and live order execution",
+      "blank": "balance, fills, order id",
+      "source": "https://docs.kalshi.com/getting_started/quick_start_create_order",
+      "action": "rotate key, deploy signed backend, test risk gate"
+    },
+    {
+      "id": "F-A9-06",
+      "issue": "Authenticated WebSocket stream",
+      "blank": "live ticker dollar_volume",
+      "source": "https://docs.kalshi.com/getting_started/quick_start_websockets",
+      "action": "requires server-side signing; never expose key to browser"
+    },
+    {
+      "id": "F-A9-07",
+      "issue": "GitHub Pages source is legacy main:/ while workflow deploys docs artifact",
+      "blank": "deployed root content URL",
+      "source": "https://docs.github.com/en/pages",
+      "action": "confirm root index or change Pages source"
+    },
+    {
+      "id": "F-A9-08",
+      "issue": "Direct sandbox TLS to Kalshi demo host blocked",
+      "blank": "direct upstream HTTP status",
+      "source": "https://docs.kalshi.com/getting_started/quick_start_market_data",
+      "action": "use read-only proxy or browser fetch"
+    },
+    {
+      "id": "F-A9-09",
+      "issue": "Simulated fills are not exchange fills",
+      "blank": "real P&L",
+      "source": "https://docs.kalshi.com/getting_started/quick_start_create_order",
+      "action": "compare against demo-account fills only after key rotation"
+    },
+    {
+      "id": "F-A9-10",
+      "issue": "Parallel sessions created overlapping claims and duplicate site files",
+      "blank": "single canonical implementation",
+      "source": "https://github.com/itchywonton558-del/Zencoryx1",
+      "action": "final integration preserves files and adds canonical site/ hub"
+    }
   ],
   "snapshot": [
-    {"event_ticker":"KXELONMARS-99","title":"Will Elon Musk visit Mars in his lifetime?","category":"World","sub_title":"Before 2099","series_ticker":"KXELONMARS","source":"https://external-api.demo.kalshi.co/trade-api/v2/events?limit=5&status=open"},
-    {"event_ticker":"KXNEXTNATOSECGEN-99","title":"Who will be the next Secretary General of NATO?","category":"Elections","sub_title":"Before Jan 1, 2099","series_ticker":"KXNEXTNATOSECGEN","source":"https://external-api.demo.kalshi.co/trade-api/v2/events?limit=5&status=open"},
-    {"event_ticker":"KXNEWPOPE-70","title":"Who will the next Pope be?","category":"Elections","sub_title":"Before 2070","series_ticker":"KXNEWPOPE","source":"https://external-api.demo.kalshi.co/trade-api/v2/events?limit=5&status=open"},
-    {"event_ticker":"KXWARMING-50","title":"Will the world pass 2 degrees Celsius over pre-industrial levels before 2050?","category":"Climate and Weather","sub_title":"Before 2050","series_ticker":"KXWARMING","source":"https://external-api.demo.kalshi.co/trade-api/v2/events?limit=5&status=open"},
-    {"event_ticker":"KXMARSVRAIL-50","title":"Will a human land on Mars before California starts high-speed rail?","category":"Science and Technology","sub_title":"Before 2050","series_ticker":"KXMARSVRAIL","source":"https://external-api.demo.kalshi.co/trade-api/v2/events?limit=5&status=open"}
+    {
+      "event_ticker": "KXELONMARS-99",
+      "title": "Will Elon Musk visit Mars in his lifetime?",
+      "category": "World",
+      "sub_title": "Before 2099",
+      "series_ticker": "KXELONMARS",
+      "source": "https://external-api.demo.kalshi.co/trade-api/v2/events?limit=5&status=open"
+    },
+    {
+      "event_ticker": "KXNEXTNATOSECGEN-99",
+      "title": "Who will be the next Secretary General of NATO?",
+      "category": "Elections",
+      "sub_title": "Before Jan 1, 2099",
+      "series_ticker": "KXNEXTNATOSECGEN",
+      "source": "https://external-api.demo.kalshi.co/trade-api/v2/events?limit=5&status=open"
+    },
+    {
+      "event_ticker": "KXNEWPOPE-70",
+      "title": "Who will the next Pope be?",
+      "category": "Elections",
+      "sub_title": "Before 2070",
+      "series_ticker": "KXNEWPOPE",
+      "source": "https://external-api.demo.kalshi.co/trade-api/v2/events?limit=5&status=open"
+    },
+    {
+      "event_ticker": "KXWARMING-50",
+      "title": "Will the world pass 2 degrees Celsius over pre-industrial levels before 2050?",
+      "category": "Climate and Weather",
+      "sub_title": "Before 2050",
+      "series_ticker": "KXWARMING",
+      "source": "https://external-api.demo.kalshi.co/trade-api/v2/events?limit=5&status=open"
+    },
+    {
+      "event_ticker": "KXMARSVRAIL-50",
+      "title": "Will a human land on Mars before California starts high-speed rail?",
+      "category": "Science and Technology",
+      "sub_title": "Before 2050",
+      "series_ticker": "KXMARSVRAIL",
+      "source": "https://external-api.demo.kalshi.co/trade-api/v2/events?limit=5&status=open"
+    }
   ],
   "suggestions": [
-    {"id":"G01","suggestion":"Use a secure server-signed WebSocket bridge for ticker/trade channels","value":"public channels require an authenticated WebSocket session","source":"https://docs.kalshi.com/getting_started/quick_start_websockets","status":"recommended","note":"Never place the private key in browser code"},
-    {"id":"G02","suggestion":"Persist timestamped official prices, alerts, orders and resolutions in Supabase","value":"official REST responses are cached and can lag","source":"https://docs.kalshi.com/api-reference/market/get-markets","status":"recommended","note":"Show stale-data warnings"},
-    {"id":"G03","suggestion":"Add a validated model probability source before computing ROI","value":"","source":"https://docs.kalshi.com/api-reference/market/get-market","status":"unverified — blank","note":"Kalshi market data does not supply model probability"},
-    {"id":"G04","suggestion":"Align catalyst links by timestamp but keep causality blank until verified","value":"settlement_sources are official references, not causal evidence","source":"https://docs.kalshi.com/api-reference/events/get-events","status":"recommended","note":"Flag every unverified causal claim"},
-    {"id":"G05","suggestion":"Gate demo orders behind idempotency, kill switch, and explicit env configuration","value":"client_order_id deduplication; 201 means accepted, not resting","source":"https://docs.kalshi.com/getting_started/quick_start_create_order","status":"recommended","note":"No order submitted in this session"},
-    {"id":"G06","suggestion":"Replace 10-second REST polling with sub-second WS updates when backend is ready","value":"REST polling is for discovery/reference; WebSockets for current state","source":"https://docs.kalshi.com/getting_started/quick_start_market_data","status":"recommended","note":"Keep simplified SVG charts"}
-  ]
+    {
+      "id": "G01",
+      "suggestion": "Use a secure server-signed WebSocket bridge for ticker/trade channels",
+      "value": "public channels require an authenticated WebSocket session",
+      "source": "https://docs.kalshi.com/getting_started/quick_start_websockets",
+      "status": "recommended",
+      "note": "Never place the private key in browser code"
+    },
+    {
+      "id": "G02",
+      "suggestion": "Persist timestamped official prices, alerts, orders and resolutions in Supabase",
+      "value": "official REST responses are cached and can lag",
+      "source": "https://docs.kalshi.com/api-reference/market/get-markets",
+      "status": "recommended",
+      "note": "Show stale-data warnings"
+    },
+    {
+      "id": "G03",
+      "suggestion": "Add a validated model probability source before computing ROI",
+      "value": "",
+      "source": "https://docs.kalshi.com/api-reference/market/get-market",
+      "status": "unverified \u2014 blank",
+      "note": "Kalshi market data does not supply model probability"
+    },
+    {
+      "id": "G04",
+      "suggestion": "Align catalyst links by timestamp but keep causality blank until verified",
+      "value": "settlement_sources are official references, not causal evidence",
+      "source": "https://docs.kalshi.com/api-reference/events/get-events",
+      "status": "recommended",
+      "note": "Flag every unverified causal claim"
+    },
+    {
+      "id": "G05",
+      "suggestion": "Gate demo orders behind idempotency, kill switch, and explicit env configuration",
+      "value": "client_order_id deduplication; 201 means accepted, not resting",
+      "source": "https://docs.kalshi.com/getting_started/quick_start_create_order",
+      "status": "recommended",
+      "note": "No order submitted in this session"
+    },
+    {
+      "id": "G06",
+      "suggestion": "Replace 10-second REST polling with sub-second WS updates when backend is ready",
+      "value": "REST polling is for discovery/reference; WebSockets for current state",
+      "source": "https://docs.kalshi.com/getting_started/quick_start_market_data",
+      "status": "recommended",
+      "note": "Keep simplified SVG charts"
+    }
+  ],
+  "vercel_public_status": "READY; preview SSO-protected",
+  "google_drive_file_url": "https://drive.google.com/file/d/1Q-zhJ1dBUCX-HU0VqqO7fdM6pmLiiSDF/view?usp=drivesdk"
 }
