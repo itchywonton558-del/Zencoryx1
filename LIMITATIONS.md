@@ -75,7 +75,7 @@ Also see `docs/limitations.html` + `docs/flagged.html` (F-01..F-10) from this se
 
 ## Appendix — session arena-1293bff5 (live desk, 2026-12-14)
 
-- **Gas prices topic has no demo inventory.** The collector swept every open event page it could paginate and probed gas-related series tickers (`KXGASPRICES`, `KXGASPRICE`, `KXGASOLINE`, `KXAAA`, `KXGAS`); the demo exchange returned none. The topic page shows an honest empty state; the classifier still recognises gas events (unit-tested).
+- **Gas prices is the thinnest demo topic.** Only a handful of gas/oil events exist on the demo exchange (e.g. KXAAAGASD AAA national average gas price, KXWHENWTIHIT WTI $90), some with zero quotes; a 15-page sweep initially missed them and the deeper 45-page sweep found them. The topic page renders whatever the latest sweep classified, or an honest empty state — never invented rows.
 - **Heuristic, not a model.** The "high-ROI" filter is `fair_yes = to − 0.35 × Δ`, edge ≥ $0.05, ROI ≥ 25%. No backtest, no predictive claim, not financial advice.
 - **Fees and slippage excluded** from simulated P&L; entries use quoted ask at the alert run; exits use settlement value.
 - **News links are candidates only** (Google News RSS, max 6 alerts per run); causality is not established.

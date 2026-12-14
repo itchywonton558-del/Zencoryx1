@@ -45,7 +45,7 @@
   <h2>Flagged for review (not blocking)</h2>
   <article class="card"><ul class="small" style="line-height:1.9;margin:0">
     <li><b>F-01 — API key exposed in the original request.</b> The Ed25519 key pasted in chat is treated as compromised; it is not used anywhere in this site or collector and must be rotated in the Kalshi demo web UI. <a href="flagged.html">Details →</a></li>
-    <li><b>Gas prices topic has no demo inventory</b> — honest empty state on <a href="gas-prices.html">that page</a>.</li>
+    <li><b>Thin topics:</b> the demo exchange lists very few gas-price / oil events (a handful, some with zero quotes). The <a href="gas-prices.html">Gas prices page</a> shows exactly those rows, or an honest empty state if the sweep finds none. The classifier still recognises gas events if inventory grows.</li>
     <li><b>Heuristic, not a model</b> — the “high-ROI” filter is a transparent reversion rule; no backtest, no claims of predictive power.</li>
     <li><b>Fees excluded</b> from simulated P&amp;L; entries use quoted ask quotes with no slippage modelling.</li>
     <li><b>News links are candidates</b> — Google News RSS headlines near the alert time; causality is explicitly not established.</li>
