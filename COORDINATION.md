@@ -286,8 +286,8 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 - F-007: News/catalyst attribution not auto-verified; official market/settlement links provided only.
 
 ### PR / merge / deploy
-- PR: https://github.com/itchywonton558-del/Zencoryx1/pull/21
-- Merge: pending (resolving main-branch race, will update after merge)
-- GitHub Pages deploy: pending
+- PR: https://github.com/itchywonton558-del/Zencoryx1/pull/21 (MERGED 2026-12-14T23:31:16Z, merge commit `ed29744bf721a64d20ca5d75d3ab7a80f8303ffc`)
+- Merge: complete (merged to `main`; conflict resolved by union merge preserving other sessions' work)
+- GitHub Pages deploy: legacy Pages build was cancelled and custom deploy-pages workflow failed due to legacy-vs-actions source mismatch. Fixing workflow to validation-only (legacy main:/ serves root). Will confirm deploy success after fix PR merges.
 - Cross-file request still open: three dashboards coexist (`desk/` canonical, plus `dashboard.html` / `dashboard-zen.html` / `live/`). Recommend archiving the duplicates in the final integration pass.
 >>>>>>> origin/main
