@@ -49,3 +49,14 @@ See [COORDINATION.md](COORDINATION.md) for parallel task status and notes.
 
 ## Session arena-7fdb913a additions (2026-12-14, PR #11)
 Parallel-session integration: this session's dashboard variant is preserved at `docs/dashboard-zen.html` + `docs/portfolio-zen.html` (`docs/assets/app-zen.js`), topic-locked pages at `docs/topics/*.html`, a second signed proxy at `server/server.js` (env-gated demo orders via Create Order V2), applied Supabase migration in `supabase/migrations/`, page builders + link checker in `scripts/`, and review pages `docs/limitations.html` + `docs/sources.html`. The canonical live site remains main's `/docs` integration (GitHub Pages workflow). Rotate the pasted demo key before any authenticated use; no keys are committed.
+
+## Session arena/5c6fe56f — live desk (2026-12-14)
+
+- **Root desk**: `index.html` + `app.js` + `style.css` poll the Kalshi **demo** public REST (`https://external-api.demo.kalshi.co/trade-api/v2`, alt `demo-api.kalshi.co`) from your browser (or same-origin `/api/kalshi` proxy on Vercel). Five topics only — gas prices, elections, culture, crypto, golf — grouped, highest-dollar first.
+- **Alerts**: two scrolling chats (all events; model-selected). Fires on poll-to-poll |Δ| ≥ $0.10; basis printed on each alert. ROI watchlist score is an unvalidated heuristic (F-04).
+- **Chart**: seconds (live ticks) / minutes / hours (1-min & 60-min candlesticks per official docs); order book with contracts + $ liquidity per level (YES/NO bids only).
+- **Resolutions**: recorded only from the API `result` field; paper strategies (momentum-10, fade-10, volume-leader, manual) with per-strategy/per-topic P&L; CSV export for the Google Sheet.
+- **Pages**: `gas.html`, `elections.html`, `culture.html`, `crypto.html`, `golf.html`, `executive-summary.html`, `flagged-review.html`. The parallel sessions' `docs/` site (PRs #3–#14) is preserved on `main`.
+- **Server bridges** (env-gated, keys never in browser/repo): `api/kalshi.js` public proxy, `api/sync.js` Supabase bridge, `api/portfolio.js` + `server/kalshi-server.mjs` authenticated demo signer. **Rotate the pasted key first** (Linear X24-2).
+- **Suite**: Supabase `zencoryx-kalshi-demo` (kalshi_* tables, strategies seeded), Linear project with X24-2/X24-5..X24-12, Notion + Google Doc addenda, Sheets headers. Details + honest limits: `flagged-review.html`, `docs/CONNECTIONS.md`.
+- **Not verified from the build sandbox** (kalshi.co TLS blocked): live prices/balances (F-06). The desk shows an honest error instead of fabricated data.
