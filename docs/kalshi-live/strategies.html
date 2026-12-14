@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strategies — Kalshi Demo live desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="strategies">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Kalshi DEMO live desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span></div>
+  <nav class="main" id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <h1>Strategies — simulated trading rules</h1>
+  <p class="lead">Four strategies run automatically on the watcher/collector. Each is defined by trade type, a trigger, an entry rule, an exit rule and a fixed sizing rule. All trades are <b>paper</b> (simulated), 10 contracts each, starting with $10,000 per strategy.</p>
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>Strategy</th><th>Trade type</th><th>Trigger</th><th>Entry</th><th>Exit</th><th>Sizing</th><th class="num">Equity</th><th class="num">Realized P&amp;L</th><th class="num">Open / closed</th><th class="num">Win rate</th></tr></thead>
+    <tbody id="strategyTable"><tr><td colspan="10" class="muted">Loading…</td></tr></tbody>
+  </table></div>
+  <h2>Trade-type categories</h2>
+  <div class="tblwrap short"><table><thead><tr><th>Strategy id</th><th>Trade-type category</th></tr></thead><tbody id="tradeTypes"></tbody></table></div>
+  <h2>High-ROI heuristic — the exact rule</h2>
+  <article class="card">
+    <p class="small" style="margin-top:0">When a swing alert fires with move Δ = to − from (the last-price move in dollars) and new price <code>to</code>:</p>
+    <ul class="small" style="line-height:1.9">
+      <li><b>Side:</b> the side that just got cheaper — <code>NO</code> after an upswing (Δ &gt; 0), <code>YES</code> after a downswing (Δ &lt; 0).</li>
+      <li><b>Fair YES (heuristic):</b> <code>fair_yes = to − 0.35 × Δ</code>, clamped to [0.01, 0.99] — i.e. assume 35% of the move retraces.</li>
+      <li><b>Edge:</b> <code>fair_side − price_side</code>, where <code>price_side = to</code> for YES and <code>1 − to</code> for NO.</li>
+      <li><b>ROI:</b> <code>edge ÷ price_side</code>.</li>
+      <li><b>High-ROI flag:</b> edge ≥ <b>$0.05</b> AND ROI ≥ <b>25%</b> (and 0 &lt; price_side &lt; 1).</li>
+    </ul>
+    <p class="small muted" style="margin-bottom:0">This is a transparent, deterministic rule chosen for interpretability — not a trained predictive model, not a backtest, and not financial advice. It is labelled “heuristic” everywhere it appears.</p>
+  </article>
+  <h2>Alert rule — swing detection (≥ $0.10 either direction)</h2>
+  <article class="card">
+    <ul class="small" style="line-height:1.9;margin:0">
+      <li><b>Price basis 1 — last price:</b> |Δ last_price_dollars| ≥ $0.10 between two consecutive observations (both prices &gt; 0).</li>
+      <li><b>Price basis 2 — quote midpoint:</b> when both observations are two-sided (0 &lt; bid ≤ ask &lt; $1 on both), |Δ midpoint| ≥ $0.10, midpoint = (best YES bid + best YES ask) ÷ 2.</li>
+      <li>The collector runs every 15 minutes and the dashboard polls every 15 s in the browser, so the comparison window is the gap between observations (15 s to 15 min).</li>
+      <li>Each alert stores: from, to, delta, direction, basis, topic, market link, API source link, heuristic model score, and candidate headlines if the collector found any (causality <b>not</b> established).</li>
+    </ul>
+  </article>
+  <footer id="foot"></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

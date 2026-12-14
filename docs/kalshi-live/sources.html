@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sources & verification — Kalshi Demo live desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="sources">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Kalshi DEMO live desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span></div>
+  <nav class="main" id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <h1>Sources &amp; verification</h1>
+  <p class="lead">Every external value on this site comes from one of the official sources below or from a live response of the public Kalshi demo REST API captured by the collector. Nothing is inferred; unverifiable values are blank and flagged.</p>
+  <h2>Official Kalshi documentation used</h2>
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>Topic</th><th>What it establishes</th><th>Official source</th></tr></thead>
+    <tbody>
+      <tr><td>Demo REST + WebSocket URLs</td><td><code>https://external-api.demo.kalshi.co/trade-api/v2</code> (also <code>demo-api.kalshi.co</code>); <code>wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2</code></td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener noreferrer">API Environments and Endpoints</a></td></tr>
+      <tr><td>Authentication &amp; signing</td><td>Headers <code>KALSHI-ACCESS-KEY</code>, <code>KALSHI-ACCESS-TIMESTAMP</code> (ms), <code>KALSHI-ACCESS-SIGNATURE</code>; sign <code>timestamp + METHOD + path</code> without query string; Ed25519 signs directly, RSA uses RSA-PSS/SHA-256; timestamp within 30 s</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener noreferrer">Quick Start: Authenticated Requests</a> · <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener noreferrer">API Keys</a></td></tr>
+      <tr><td>Markets list fields</td><td><code>yes_bid_dollars</code>, <code>yes_ask_dollars</code>, <code>last_price_dollars</code>, <code>volume_fp</code>, <code>open_interest_fp</code>, <code>notional_value_dollars</code>, <code>close_time</code>, <code>status</code>, <code>result</code>, <code>settlement_value_dollars</code>, <code>settlement_ts</code>; filters <code>status</code>, <code>tickers</code>, <code>series_ticker</code>, <code>event_ticker</code>; limit max 1000</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener noreferrer">Get Markets</a></td></tr>
+      <tr><td>Events list</td><td><code>with_nested_markets</code>, <code>status</code> (open/settled), <code>series_ticker</code>, <code>cursor</code> pagination, limit max 200</td><td><a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener noreferrer">Get Events</a></td></tr>
+      <tr><td>Order book</td><td>Bids only: <code>orderbook_fp.yes_dollars</code> and <code>no_dollars</code> as [price, count] pairs ascending (best bid last); YES ask = 1 − best NO bid; depth 0–100</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener noreferrer">Get Market Orderbook</a></td></tr>
+      <tr><td>Candlesticks</td><td><code>/series/{series_ticker}/markets/{ticker}/candlesticks</code>; <code>period_interval</code> 1, 60, 1440 minutes; <code>start_ts</code>/<code>end_ts</code> in seconds; max 5,000 periods</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener noreferrer">Get Market Candlesticks</a></td></tr>
+      <tr><td>Balance / positions / fills</td><td><code>/portfolio/balance</code>, <code>/portfolio/positions</code>, <code>/portfolio/fills</code> — signed endpoints; not used by this site</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener noreferrer">Get Balance</a> · <a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener noreferrer">Get Positions</a> · <a href="https://docs.kalshi.com/api-reference/portfolio/get-fills" target="_blank" rel="noopener noreferrer">Get Fills</a></td></tr>
+      <tr><td>Order placement</td><td><code>POST /portfolio/events/orders</code> (V2) with <code>ticker</code>, <code>side</code> bid|ask, <code>count</code>, <code>price</code> — legacy <code>POST /portfolio/orders</code> removed (410). Documented for the server-side proxies; this site places no orders.</td><td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener noreferrer">Create Order (V2)</a></td></tr>
+      <tr><td>WebSocket</td><td>Signed handshake headers (<code>timestamp + "GET" + "/trade-api/ws/v2"</code>); public channels ticker / trade / orderbook_delta still require the authenticated session</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_websockets" target="_blank" rel="noopener noreferrer">Quick Start: WebSockets</a></td></tr>
+      <tr><td>Rate limits</td><td>Token buckets (Read/Write), default cost 10 tokens/request, <code>429 too_many_requests</code> with <code>X-RateLimit-*</code> headers; unauthenticated public requests have separate limits</td><td><a href="https://docs.kalshi.com/getting_started/rate_limits" target="_blank" rel="noopener noreferrer">Rate Limits and Tiers</a></td></tr>
+    </tbody>
+  </table></div>
+  <h2>Live browser-CORS measurement (evidence, not assumption)</h2>
+  <article class="card" id="corsProbe"><div class="muted small">Loading probe…</div></article>
+  <h2>Collector run log (last runs)</h2>
+  <div class="tblwrap short"><table>
+    <thead><tr><th>Run (UTC)</th><th class="num">Watch markets seen</th><th class="num">New alerts</th><th class="num">New resolutions</th><th class="num">Opened</th><th class="num">Settled</th><th class="num">Equity</th></tr></thead>
+    <tbody id="collectorRuns"></tbody>
+  </table></div>
+  <p class="small muted">Raw collector artifacts: <code>data/live/*.json</code> (full) and <code>docs/kalshi-live/data/*.json</code> (the copies this site reads, generated by <code>scripts/kalshi/collect.mjs</code> and committed by the <code>Kalshi demo live collector</code> workflow). Every market row carries its <code>api_url</code> (<code>https://external-api.demo.kalshi.co/trade-api/v2/markets/{ticker}</code>) and <code>kalshi_url</code> (<code>https://kalshi.com/events/{event}</code>).</p>
+  <footer id="foot"></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

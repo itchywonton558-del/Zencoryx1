@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Executive summary — Kalshi Demo live desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="index">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Kalshi DEMO live desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span></div>
+  <nav class="main" id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <h1>Executive summary</h1>
+  <p class="lead">One page: what this desk does, what the live demo data shows right now, what was verified against official sources, and what is flagged.</p>
+  <div class="kpi" id="homeKpis"></div>
+  <h2>What was built</h2>
+  <article class="card"><ul class="small" style="line-height:1.9;margin:0">
+    <li><b>Live data pipeline</b> — a scheduled GitHub Actions collector (<code>scripts/kalshi/collect.mjs</code>) calls the public Kalshi <b>demo</b> REST API (no API key) every 15 minutes: exchange status, all open events with nested markets (paginated), a targeted series sweep for golf/crypto/gas, order books for alert + top-dollar markets, and a refresh of watched tickers to catch settlements.</li>
+    <li><b>Five topics only</b> — gas prices, elections, culture, crypto, golf. Classification: official Kalshi event category → series ticker prefix → word rules. Unmatched events are dropped, never forced into a topic.</li>
+    <li><b>Swing alerts ≥ $0.10</b> either direction, on last price or two-sided quote midpoint — stored in the snapshot and also detected live in the browser.</li>
+    <li><b>Two scrolling alert chats</b> — All events, and High-ROI model picks (heuristic edge ≥ $0.05, ROI ≥ 25%).</li>
+    <li><b>Price chart</b> — X = time with selectable windows (60s · 5m · 15m · 1h · 4h · 24h · 7d), Y = YES contract price in cents. Alert markers show the dollar move.</li>
+    <li><b>Liquidity</b> — order-book bids (price · contracts available) for the selected market, from <code>GET /markets/{ticker}/orderbook</code>.</li>
+    <li><b>Simulated trading</b> — four strategies (swing reversion, high-ROI model picks, momentum, resolution hold) open paper trades automatically; portfolio shows equity, open/closed positions, P&amp;L by strategy &amp; topic.</li>
+    <li><b>Resolutions</b> — markets followed until settled YES/NO on the demo exchange, with settlement value and links.</li>
+    <li><b>Persistent storage</b> — Supabase tables <code>live_*</code> receive alerts, ticks, trades, resolutions and portfolio snapshots when the workflow's service-role secret is present (server-side only; RLS on, no anon policies).</li>
+  </ul></article>
+  <h2>What the live data shows (latest collector snapshot)</h2>
+  <div class="tblwrap short"><table>
+    <thead><tr><th>Topic</th><th class="num">Open events</th><th class="num">Open markets</th><th class="num">Est. traded $</th><th class="num">Vol × $1 notional</th><th class="num">Open interest $</th><th>Source</th></tr></thead>
+    <tbody id="topicSummary"></tbody>
+  </table></div>
+  <h2>Verified against official sources</h2>
+  <article class="card"><ul class="small" style="line-height:1.9;margin:0">
+    <li>Demo REST base and WebSocket URL confirmed on <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener noreferrer">API Environments and Endpoints</a>.</li>
+    <li>Signing scheme (timestamp + METHOD + path, no query string; Ed25519 or RSA-PSS) confirmed on <a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener noreferrer">Quick Start: Authenticated Requests</a> — documented for the server-side proxies, <b>not</b> used by this site.</li>
+    <li>Market fields (<code>yes_bid_dollars</code>, <code>last_price_dollars</code>, <code>volume_fp</code>, <code>open_interest_fp</code>, <code>notional_value_dollars</code>, <code>result</code>, <code>settlement_value_dollars</code>) confirmed on <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener noreferrer">Get Markets</a> and in live demo responses captured in <code>data/live/</code>.</li>
+    <li>Order book shape (bids only, <code>orderbook_fp.yes_dollars</code> / <code>no_dollars</code>, best bid last) confirmed on <a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener noreferrer">Get Market Orderbook</a> and live responses.</li>
+    <li>Candlestick endpoint (<code>/series/{series}/markets/{ticker}/candlesticks</code>, period 1/60/1440 min) confirmed on <a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener noreferrer">Get Market Candlesticks</a> and a live demo response.</li>
+    <li>Browser CORS: measured by the collector's probe — public GETs echo <code>access-control-allow-origin</code>; signed <code>KALSHI-ACCESS-*</code> headers are not in the preflight allow-list (see <a href="sources.html">Sources &amp; verification</a>).</li>
+  </ul></article>
+  <h2>Flagged for review (not blocking)</h2>
+  <article class="card"><ul class="small" style="line-height:1.9;margin:0">
+    <li><b>F-01 — API key exposed in the original request.</b> The Ed25519 key pasted in chat is treated as compromised; it is not used anywhere in this site or collector and must be rotated in the Kalshi demo web UI. <a href="flagged.html">Details →</a></li>
+    <li><b>Gas prices topic has no demo inventory</b> — honest empty state on <a href="gas-prices.html">that page</a>.</li>
+    <li><b>Heuristic, not a model</b> — the “high-ROI” filter is a transparent reversion rule; no backtest, no claims of predictive power.</li>
+    <li><b>Fees excluded</b> from simulated P&amp;L; entries use quoted ask quotes with no slippage modelling.</li>
+    <li><b>News links are candidates</b> — Google News RSS headlines near the alert time; causality is explicitly not established.</li>
+    <li><b>Simulated only</b> — no orders are placed on any Kalshi account; live-account order placement is out of scope until the key is rotated and a server-side signer is configured.</li>
+  </ul></article>
+  <h2>Open the live pages</h2>
+  <div class="grid k3">
+    <a class="card" style="display:block;color:inherit" href="dashboard.html"><h3>Live dashboard</h3><div class="small muted">Chart, order book, alerts, live market table.</div></a>
+    <a class="card" style="display:block;color:inherit" href="portfolio.html"><h3>Portfolio</h3><div class="small muted">Paper equity and trade performance.</div></a>
+    <a class="card" style="display:block;color:inherit" href="flagged.html"><h3>Flagged for review</h3><div class="small muted">Known limits and unverified items.</div></a>
+  </div>
+  <footer id="foot"></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
