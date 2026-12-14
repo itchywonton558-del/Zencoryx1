@@ -170,9 +170,11 @@ Arena fixes this session's branch; the separate `session-<id>/<task>` branch and
 - **F-01 remains open:** the pasted demo Ed25519 private key is not in the repo (grep-verified) but must be rotated; tracked as Linear X24-2.
 
 ### PR / merge / Pages (this session)
-- PR: https://github.com/itchywonton558-del/Zencoryx1/pull/17 (this branch → main). Merge result and Pages run recorded below after merge.
+- PR: https://github.com/itchywonton558-del/Zencoryx1/pull/17 (this branch → main) — **MERGED 2026-12-14T23:23:47Z, merge commit `743a8b90486de69830eee0c295b3582b6102b026`**.
+- GitHub Pages after merge: dynamic `pages-build-deployment` run `49418879528` **completed success**; `gh api .../pages` → `build_type=legacy, source=main:/, status=built`. Live site re-verified with cache-busting fetch: root landing serves the current full desk ("Kalshi Demo · Live Market Desk") which **scanned 1000 open demo markets in-browser and rendered real demo-API data** (e.g., Demo BTC market row) plus the two ≥$0.10 alert chats, topic tables, strategies, resolution tracker and limitations sections.
 - Linear issue for I-01: X24-15 https://linear.app/x2412/issue/X24-15/i-01-manual-set-github-pages-source-to-github-actions-api-put-returns
 - Notion: verification record appended to page `436f5ba3-4326-81a4-9b35-ddd5879de044`.
+- Open PRs left untouched at handoff (owned by active sessions): #15 (arena/70a85a7c), #9 (arena/c0ad92a2).
 
 ## Session `arena/1a467607-zencoryx1` (final interactive desk session, 2026-12-14)
 Claimed by session ID `arena-1a467607`. Scope is intentionally additive so no other session's files are overwritten:
