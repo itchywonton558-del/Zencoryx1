@@ -1044,6 +1044,8 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 
 | # | Task | Status | Owner | Non-overlapping file scope |
 |---|---|---|---|---|
-| T9 | Deployable Kalshi demo API, persistence adapters, official-schema verification tests | in progress | arena-7c04567a | `api/**`, `lib/**`, `tests/live-*.mjs`, `supabase/migrations/20261214_live_terminal.sql` |
-| T10 | Connected-suite reconciliation and isolated release evidence | unclaimed | — | `docs/release-7c04567a.md`, external Linear/Notion/Google/Vercel/Supabase resources (connector writes only) |
+| T9 | Deployable Kalshi demo API, persistence adapters, official-schema verification tests | in progress | arena-7c04567a | `backend/**`, `lib/desk-*.mjs`, `tests/desk-*.mjs`, `docs/desk/**`, `docs/desk-config.js`, `supabase/migrations/20261214_live_terminal.sql` |
+| T10 | Connected-suite reconciliation and isolated release evidence | in progress | arena-7c04567a | `docs/release-7c04567a.md`, external Linear/Notion/Google/Vercel/Supabase resources (connector writes only) |
 | T11 | Final shared-site integration, PR, merge, Pages + Vercel verification | unclaimed until parallel PR #9 is done/stale | — | Shared `docs/**`, `README.md`, `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `VERIFICATION.md`, `COORDINATION.md` |
+
+- 2026-12-14T23:17Z — Claimed T10. Isolated `backend/` Vercel project avoids editing the concurrently claimed root `vercel.json`; Supabase additions use `desk_*` tables to preserve earlier schemas.
