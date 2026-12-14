@@ -32,7 +32,7 @@ import {
   TOPICS, TOPIC_LABELS, classifyTopic, parseMarket, eventDollars, num, round,
   newsSearchUrl, parseRssItems, STRATEGIES,
 } from './lib.mjs';
-import { applySnapshot, newState, portfolioSummary, tradeBreakdown, CONFIG } from './engine.mjs';
+import { applySnapshot, newState, portfolioSummary, tradeBreakdown, CONFIG, TRADE_TYPE } from './engine.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -407,64 +407,50 @@ async function main() {
     for (const a of result.newAlerts) { if (alertIndex.has(a.id)) Object.assign(alertIndex.get(a.id), a); }
   }
 
-  // 10) Build trimmed output documents.
+  // 10) Build SLIM static-site documents (committed to git; GitHub Pages serves them).
+  //     Full engine state lives in STATE_FILE (data/live/state.json) which is gitignored
+  //     and persisted between runs by the workflow's actions/cache step.
   const topicsOut = {};
   for (const t of TOPICS) {
     topicsOut[t] = {
       topic: t, label: TOPIC_LABELS[t], counts: topicBuckets[t].counts,
-      events: topicBuckets[t].events.slice(0, 15).map((ev) => ({
+      events: topicBuckets[t].events.slice(0, 8).map((ev) => ({
         event_ticker: ev.event_ticker, series_ticker: ev.series_ticker, title: ev.title, sub_title: ev.sub_title,
         category: ev.category, mutually_exclusive: ev.mutually_exclusive, kalshi_url: ev.kalshi_url, api_url: ev.api_url,
         volume_notional: ev.volume_notional, est_traded_dollars: ev.est_traded_dollars, oi_notional: ev.oi_notional,
         volume: ev.volume, open_interest: ev.open_interest, last_updated_ts: ev.last_updated_ts,
         settlement_sources: ev.settlement_sources,
-        markets: ev._markets.slice(0, 15),
+        markets: ev._markets.slice(0, 12),
       })),
     };
   }
-  const marketList = watchTickers
+  const resByTicker = {};
+  for (const r of next.resolutions) resByTicker[r.ticker] = r;
+  const obsByTicker = next.lastObs || {};
+  const marketRows = watchTickers
     .map((t) => markets[t])
     .filter(Boolean)
-    .map((m) => ({
-      ticker: m.ticker, event_ticker: m.event_ticker, event_title: m.event_title, topic: m.topic,
-      title: m.title, yes_sub_title: m.yes_sub_title, no_sub_title: m.no_sub_title,
-      status: m.status, result: m.result, close_time: m.close_time, updated_time: m.updated_time,
-      last: m.last, yes_bid: m.yes_bid, yes_ask: m.yes_ask, no_bid: m.no_bid, no_ask: m.no_ask,
-      volume: m.volume, volume24h: m.volume24h, open_interest: m.open_interest,
-      volume_notional: m.volume_notional, est_traded_dollars: m.est_traded_dollars, oi_notional: m.oi_notional,
-      notional: m.notional, rules_primary: m.rules_primary, category: m.category,
-      kalshi_url: m.kalshi_url, api_url: m.api_url,
-    }))
-    .sort((a, b) => (b.est_traded_dollars - a.est_traded_dollars) || (b.volume_notional - a.volume_notional));
-
-  const trackedRows = Object.entries(next.tracked)
-    .map(([ticker, meta]) => {
-      const m = markets[ticker];
-      const obs = next.lastObs[ticker];
-      const res = next.resolutions.find((r) => r.ticker === ticker);
-      if (!m && !obs && !res) return null;
+    .map((m) => {
+      const tr = next.tracked[m.ticker] || {};
+      const res = resByTicker[m.ticker];
+      const obs = obsByTicker[m.ticker];
       return {
-        ticker, event_ticker: meta.event_ticker, topic: meta.topic, title: meta.title, event_title: meta.event_title,
-        kalshi_url: meta.kalshi_url, api_url: meta.api_url, watch: Boolean(meta.watch),
-        first_seen: meta.firstSeen, first_seen_iso: new Date(meta.firstSeen * 1000).toISOString(),
-        last_seen: meta.lastSeen || null,
-        last_obs_ts: obs ? obs.t : null, last: obs ? obs.last : (m ? m.last : null),
-        yes_bid: obs ? obs.bid : null, yes_ask: obs ? obs.yesAsk : null,
-        status: res ? 'finalized' : (m ? m.status : 'unseen'),
-        result: res ? res.result : (m ? m.result : ''),
+        ticker: m.ticker, event_ticker: m.event_ticker, event_title: m.event_title, topic: m.topic,
+        title: m.title, yes_sub_title: m.yes_sub_title, status: res ? 'finalized' : m.status,
+        result: res ? res.result : m.result, close_time: m.close_time,
+        last: obs && obs.last ? obs.last : m.last, yes_bid: m.yes_bid, yes_ask: m.yes_ask, no_bid: m.no_bid, no_ask: m.no_ask,
+        volume: m.volume, volume24h: m.volume24h, open_interest: m.open_interest,
+        volume_notional: m.volume_notional, est_traded_dollars: m.est_traded_dollars, oi_notional: m.oi_notional,
+        kalshi_url: m.kalshi_url, api_url: m.api_url,
+        rules_primary: (m.rules_primary || '').slice(0, 280),
+        first_seen_iso: tr.firstSeen ? new Date(tr.firstSeen * 1000).toISOString() : null,
         resolved_yes: res ? res.result === 'yes' : null,
         resolved_ts: res ? res.settlementTs : null,
-        first_tracked_iso: meta.firstSeen ? new Date(meta.firstSeen * 1000).toISOString() : null,
-        latest: m ? {
-          last: m.last, yes_bid: m.yes_bid, yes_ask: m.yes_ask, no_bid: m.no_bid, no_ask: m.no_ask,
-          volume: m.volume, volume24h: m.volume24h, open_interest: m.open_interest,
-          volume_notional: m.volume_notional, est_traded_dollars: m.est_traded_dollars, oi_notional: m.oi_notional,
-          close_time: m.close_time, status: m.status,
-        } : null,
       };
     })
-    .filter(Boolean)
-    .sort((a, b) => ((b.latest && b.latest.est_traded_dollars) || 0) - ((a.latest && a.latest.est_traded_dollars) || 0));
+    .sort((a, b) => (b.est_traded_dollars - a.est_traded_dollars) || (b.volume_notional - a.volume_notional));
+  const marketRowByTicker = {};
+  for (const m of marketRows) marketRowByTicker[m.ticker] = m;
 
   const totals = portfolioSummary(next);
   const breakdown = tradeBreakdown(next);
@@ -478,6 +464,17 @@ async function main() {
   openPositions.sort((a, b) => b.openedAt - a.openedAt);
   closedTrades.sort((a, b) => b.closedAt - a.closedAt);
 
+  // Chart set: markets whose price history is published (top-dollar watch markets + alerts + positions).
+  const chartSet = new Set();
+  for (const t of TOPICS) {
+    for (const m of marketRows.filter((x) => x.topic === t).slice(0, 12)) chartSet.add(m.ticker);
+  }
+  for (const a of next.alerts.slice(-60)) chartSet.add(a.ticker);
+  for (const p of openPositions) chartSet.add(p.ticker);
+  for (const r of next.resolutions.slice(-25)) chartSet.add(r.ticker);
+  const pinned = new Set();
+  for (const p of openPositions) pinned.add(p.ticker);
+
   const meta = {
     generatedAt: now, generatedIso: new Date(now * 1000).toISOString(),
     environment: /demo/i.test(API_BASE) ? 'demo' : 'custom',
@@ -487,7 +484,7 @@ async function main() {
     exchange: exchange ? { exchange_active: exchange.exchange_active, trading_active: exchange.trading_active } : null,
     topics: TOPICS.map((t) => ({ topic: t, label: TOPIC_LABELS[t], ...topicBuckets[t].counts })),
     counts: {
-      events: classifiedEvents, markets: classifiedMarkets, watch: marketList.length, tracked: trackedRows.length,
+      events: classifiedEvents, markets: classifiedMarkets, watch: marketRows.length,
       alerts: next.alerts.length, highRoiAlerts: next.alerts.filter((a) => a.model && a.model.highRoi).length,
       resolutions: next.resolutions.length, openPositions: openPositions.length, closedTrades: closedTrades.length, runs: next.runCount,
     },
@@ -505,46 +502,38 @@ async function main() {
     warnings: log.warnings,
   };
 
-  const trimmedTicks = trimTicks(next.history, 60);
-  const files = {
+  const slimTicks = {};
+  for (const tk of chartSet) {
+    const h = next.history[tk];
+    if (h && h.length) slimTicks[tk] = h.slice(-40);
+  }
+  const staticFiles = {
     'meta.json': meta,
-    'markets.json': marketList,
+    'markets.json': marketRows,
     'events.json': { generatedAt: now, topics: topicsOut },
-    'tracked.json': trackedRows,
-    'ticks.json': { generatedAt: now, cap: CONFIG.historyCap, markets: Object.keys(trimmedTicks).length, ticks: trimmedTicks },
+    'ticks.json': { generatedAt: now, cap: 40, note: 'Per-market [unixSeconds, last, yesBid, yesAsk] from the collector runs (watch markets + alerts + positions).', ticks: slimTicks },
     'alerts.json': { generatedAt: now, threshold: CONFIG.alertThreshold, alerts: [...next.alerts].reverse() },
     'resolutions.json': { generatedAt: now, resolutions: [...next.resolutions].sort((a, b) => b.resolvedAt - a.resolvedAt) },
     'portfolio.json': {
       generatedAt: now, summary: totals, breakdown, byStrategy: totals.byStrategy,
-      equityCurve: next.sim.equityCurve, openPositions, closedTrades: closedTrades.slice(0, 250),
+      equityCurve: next.sim.equityCurve.slice(-150), openPositions, closedTrades: closedTrades.slice(0, 150),
       note: 'Simulated paper trading only — no account orders, no money. Fees excluded (see flagged page). Entries use quoted ask prices from the public demo API.',
     },
-    'strategies.json': { generatedAt: now, strategies: STRATEGIES, stats: totals.byStrategy },
+    'strategies.json': { generatedAt: now, strategies: STRATEGIES, stats: totals.byStrategy, tradeTypes: TRADE_TYPE },
     'orderbooks.json': { generatedAt: now, note: 'Order book bids only (Kalshi returns yes bids + no bids; yes ask = 1 - best no bid). Captured by the collector for alert markets and top-dollar watch markets. Official: https://docs.kalshi.com/api-reference/market/get-market-orderbook', orderbooks: next.orderbooks || {} },
-    'runs.json': { generatedAt: now, runs: next.runs },
-    'state.json': next,
+    'runs.json': { generatedAt: now, runs: next.runs.slice(-40) },
   };
 
   if (!DRY) {
-    fs.mkdirSync(OUT_DIR, { recursive: true });
-    for (const [name, data] of Object.entries(files)) {
-      if (name === 'state.json') {
-        const nextState = JSON.stringify(data);
-        fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true });
-        fs.writeFileSync(STATE_FILE, nextState);
-        if (path.resolve(OUT_DIR, name) !== STATE_FILE) fs.writeFileSync(path.join(OUT_DIR, name), nextState);
-        continue;
-      }
-      fs.writeFileSync(path.join(OUT_DIR, name), JSON.stringify(data, null, name === 'ticks.json' ? 0 : 2));
-    }
-    if (WRITE_DOCS_COPY) {
-      fs.mkdirSync(DOCS_DATA_DIR, { recursive: true });
-      for (const [name, data] of Object.entries(files)) {
-        if (name === 'state.json') continue;
-        if (name === 'ticks.json') { fs.writeFileSync(path.join(DOCS_DATA_DIR, name), JSON.stringify({ generatedAt: now, cap: 60, ticks: trimTicks(next.history, 40) })); continue; }
-        fs.writeFileSync(path.join(DOCS_DATA_DIR, name), JSON.stringify(data));
+    fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true });
+    fs.writeFileSync(STATE_FILE, JSON.stringify(next));
+    for (const dir of [OUT_DIR, ...(WRITE_DOCS_COPY ? [DOCS_DATA_DIR] : [])]) {
+      fs.mkdirSync(dir, { recursive: true });
+      for (const [name, data] of Object.entries(staticFiles)) {
+        fs.writeFileSync(path.join(dir, name), name === 'ticks.json' ? JSON.stringify(data) : JSON.stringify(data));
       }
     }
+    fs.writeFileSync(path.join(OUT_DIR, 'run-last.json'), JSON.stringify({ ...log, stats: result.stats, equity: totals.equity, counts: meta.counts, supabase: null }, null, 2));
   }
 
   // 11) Optional Supabase mirror (service role; server-side only).
@@ -567,13 +556,17 @@ async function main() {
   const sync = DRY ? { synced: false, reason: 'dry-run' } : await supabaseSync({ state: next, now, newAlerts: result.newAlerts, newTicks: newTicksRows, openedTrades, closedUpdates, newResolutions });
   log.steps.push({ step: 'supabase_sync', ok: Boolean(sync.synced), reason: sync.reason || null });
 
-  // 12) Run record.
+  // 12) Run record (state already written above; patch the run row in place).
   const runRecord = { ...log, stats: result.stats, equity: totals.equity, counts: meta.counts, supabase: sync.synced };
   const lastRunIdx = next.runs.length - 1;
   if (lastRunIdx >= 0) next.runs[lastRunIdx] = { ...next.runs[lastRunIdx], warnings: log.warnings.length, supabase: sync.synced };
   if (!DRY) {
     fs.writeFileSync(STATE_FILE, JSON.stringify(next));
     fs.writeFileSync(path.join(OUT_DIR, 'run-last.json'), JSON.stringify(runRecord, null, 2));
+    for (const dir of [OUT_DIR, ...(WRITE_DOCS_COPY ? [DOCS_DATA_DIR] : [])]) {
+      fs.writeFileSync(path.join(dir, 'runs.json'), JSON.stringify({ generatedAt: now, runs: next.runs.slice(-40) }));
+      fs.writeFileSync(path.join(dir, 'state-meta.json'), JSON.stringify({ generatedAt: now, generatedIso: meta.generatedIso, counts: meta.counts, lastRun: meta.lastRun, warnings: log.warnings }));
+    }
   }
 
   console.log(JSON.stringify({

@@ -11,7 +11,7 @@ name: Kalshi demo live collector
 
 on:
   schedule:
-    - cron: '*/20 * * * *'
+    - cron: '*/15 * * * *'
   workflow_dispatch:
   push:
     branches: [main, arena/1293bff5-zencoryx1]
@@ -42,6 +42,17 @@ jobs:
       - name: Offline engine self-test (no network)
         run: node scripts/kalshi/selftest.mjs
 
+      # Engine state (price baselines, open positions, alerts, resolutions) persists between
+      # runs through the Actions cache — not through git — so history is not truncated by
+      # commit-size limits. Falls back to the last committed state on a cache miss.
+      - name: Restore collector state (actions cache)
+        uses: actions/cache/restore@v4
+        with:
+          path: data/live/state.json
+          key: kalshi-live-state-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            kalshi-live-state-${{ github.ref_name }}-
+
       - name: Collect live demo data + run simulated engine
         env:
           # Optional: when these repository secrets exist, rows are mirrored to Supabase.
@@ -69,32 +80,41 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Validate generated site data (JSON parse + local links)
+      - name: Save collector state (actions cache)
+        uses: actions/cache/save@v4
+        with:
+          path: data/live/state.json
+          key: kalshi-live-state-${{ github.ref_name }}-${{ github.run_id }}
+
+      - name: Validate generated site data (JSON parse)
         run: |
           node -e '
             const fs=require("fs");
-            for (const f of ["meta","markets","events","tracked","alerts","resolutions","portfolio","strategies","orderbooks","runs"]) {
+            for (const f of ["meta","markets","events","ticks","alerts","resolutions","portfolio","strategies","orderbooks","runs","state-meta"]) {
+              JSON.parse(fs.readFileSync(`docs/kalshi-live/data/${f}.json`,"utf8"));
               JSON.parse(fs.readFileSync(`data/live/${f}.json`,"utf8"));
-              JSON.parse(fs.readFileSync(`docs/kalshi-live/data/${f}.json`,"utf8"));
             }
-            for (const f of ["cors-probe","portfolio","alerts"]) {
-              JSON.parse(fs.readFileSync(`docs/kalshi-live/data/${f}.json`,"utf8"));
-            }
+            JSON.parse(fs.readFileSync("docs/kalshi-live/data/cors-probe.json","utf8"));
             console.log("generated JSON valid");
           '
 
-      - name: Commit snapshots if changed
+      # Commit the slim site data only when something meaningful changed (new alert,
+      # resolution, trade, orderbook, or a 45-minute heartbeat) so 15-minute runs do
+      # not bloat git history.
+      - name: Commit site data if meaningfully changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/live docs/kalshi-live/data
+          git add -A data/live docs/kalshi-live/data
           if git diff --cached --quiet; then
-            echo "No data changes this run."
-          else
-            git commit -m "data(live): Kalshi demo snapshot $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
-            git pull --rebase origin "${GITHUB_REF_NAME}" || true
-            git push origin "HEAD:${GITHUB_REF_NAME}"
+            echo "No data changes this run."; exit 0
           fi
+          if ! python3 scripts/kalshi/commit-gate.py; then
+            echo "Skipping commit (throttled; heartbeat not due)."; exit 0
+          fi
+          git commit -m "data(live): Kalshi demo snapshot $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
+          git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Upload run artifacts
         if: always()
@@ -109,4 +129,5 @@ jobs:
             data/live/portfolio.json
             data/live/resolutions.json
             data/live/cors-probe.json
+            data/live/state.json
           retention-days: 14
