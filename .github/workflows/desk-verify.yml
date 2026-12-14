@@ -1,0 +1,54 @@
+name: Desk live verification
+
+# Proves — from a runner with open internet access — what the deployed desk API
+# actually returns from the Kalshi demo Trade API. Results are printed to the job
+# log and uploaded as an artifact so they can be inspected without trusting a claim.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - arena/1a467607-zencoryx1
+    paths:
+      - 'api/**'
+      - 'docs/desk/**'
+      - '.github/workflows/desk-verify.yml'
+
+concurrency:
+  group: desk-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Query the deployed Kalshi demo proxy
+        run: |
+          set -u
+          BASE="https://zencoryx-kalshi-demo.vercel.app/api"
+          mkdir -p verification
+          for ep in "health:health" "selftest:selftest" "markets?status=open&limit=3:markets"; do
+            name="${ep%%:*}"; out="${ep##*:}"
+            code=$(curl -sS --max-time 45 -o "verification/$out.json" -w '%{http_code}' "$BASE/$name" || echo "000")
+            echo "$code" > "verification/$out.status"
+            echo "== /$name -> HTTP $code"
+          done
+          echo "### Desk API health" >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          head -c 2000 verification/health.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "### Selftest probes" >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          head -c 6000 verification/selftest.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "--- health ---"; head -c 1500 verification/health.json; echo
+          echo "--- selftest ---"; head -c 6000 verification/selftest.json; echo
+          echo "--- markets ---"; head -c 1500 verification/markets.json; echo
+      - name: Upload verification artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desk-live-verification
+          path: verification/
+          retention-days: 30

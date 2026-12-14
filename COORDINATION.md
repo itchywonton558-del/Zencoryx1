@@ -175,3 +175,20 @@ Arena fixes this session's branch; the separate `session-<id>/<task>` branch and
 - Linear issue for I-01: X24-15 https://linear.app/x2412/issue/X24-15/i-01-manual-set-github-pages-source-to-github-actions-api-put-returns
 - Notion: verification record appended to page `436f5ba3-4326-81a4-9b35-ddd5879de044`.
 - Open PRs left untouched at handoff (owned by active sessions): #15 (arena/70a85a7c), #9 (arena/c0ad92a2).
+
+## Session `arena/1a467607-zencoryx1` (final interactive desk session, 2026-12-14)
+Claimed by session ID `arena-1a467607`. Scope is intentionally additive so no other session's files are overwritten:
+- NEW `desk/` — the single live interactive trading desk (static SPA + Vercel serverless signed proxy) deployed to Vercel; served on Pages via `docs/desk/`.
+- NEW `api/` — Vercel Node function holding the Ed25519 signing and Kalshi demo REST routes.
+- NEW `docs/flagged-for-review.html`, `docs/desk/*` and additive rows in `docs/index.html` navigation only.
+- Docs updates appended (never replaced) in `README.md`, `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `VERIFICATION.md`.
+Status: **in progress**. Verification rules: every externally-sourced value must carry an official link; unreachable/unchecked values are blank + flagged.
+
+### Update — session `arena/1a467607-zencoryx1` (2026-12-14, desk built and verified)
+- **Live backend chosen:** `supabase/functions/kalshi` (public Edge Function, Ed25519 signing). Vercel previews turned out to be SSO-gated, so Vercel is static hosting only; `api/[...route].js` stays as a Node fallback.
+- **Proved live:** `/selftest` 6/6 signed 200s; `/universe?env=prod` → 17,952 series scanned, 872 open markets (elections 90, culture 131, crypto 400, gas 251, golf 0 between PGA events), `fetch_errors: []`; demo balance `257000` cents.
+- **UI:** `docs/desk/` (topic groups, ≥$0.10 swing chats ×2, price chart with 60s→24h windows, depth-aware book with derived asks, resolution tracker, paper strategies, gated demo order strip).
+- **Test:** `node scripts/desk-harness.mjs` 14/14.
+- **New shared files touched:** `docs/index.html` (nav link only), `vercel.json` (removed the `/api/*` → `server/index.js` rewrite that shadowed the functions; added function config). Other sessions' `api/kalshi.js`, `api/portfolio.js`, `api/sync.js`, `dashboard*.html`, `live/` left untouched.
+- **Open cross-file request:** the site now ships three dashboards (`desk/`, `dashboard.html`, `dashboard-zen.html`). Recommend the final integration session keeps `desk/` canonical and archives the others — logged here rather than edited by me.
+- **Flagged:** F-01 key rotation (user action), F-02 order placement untested, F-03 candles unobserved, F-05 positions/fills field names, F-10 Supabase persistence not wired. Full table: `docs/review-desk.html`.

@@ -68,3 +68,19 @@
 | F-03 | Browser CORS for Kalshi public REST unverified | Medium | Use backend proxy as primary authenticated path |
 | F-04 | Simulated fills ≠ exchange fills | Medium | Compare vs demo-account fills before trusting ROI |
 | F-05 | Specific news article causing a swing cannot be proven automatically | Low | Catalyst links are topic-level official sources; causality labeled unverified |
+
+---
+
+## Run 2026-12-14 — live desk (session `arena/1a467607`)
+
+| Check | Command | Result |
+|---|---|---|
+| Proxy health | `curl .../functions/v1/kalshi/health` | 200 · `keyConfigured: true` · `signingKeyImported: true` · demo orders gate on |
+| Signed probes | `curl .../functions/v1/kalshi/selftest` | 6/6 → exchange status, markets, market, order book, balance, positions (all `signed: true`) |
+| Demo balance | selftest sample | `balance_cents: 257000` |
+| Topic universe | `curl .../functions/v1/kalshi/universe?env=prod` | 17,952 series scanned · 872 open · elections 90 / culture 131 / crypto 400 / gas 251 / golf 0 · `fetch_errors: []` |
+| UI behaviour | `node scripts/desk-harness.mjs` | 14/14 assertions incl. $0.12 swing → both chats, derived asks, resolutions |
+| Order placement | not run | **unverified — F-02** |
+| Candlesticks live | not run | **unverified — F-03** |
+
+No value on the desk is typed in by hand: every number is a field from a Kalshi response or an arithmetic statement about those fields. Blanks stay blank and are listed in `docs/review-desk.html`.
