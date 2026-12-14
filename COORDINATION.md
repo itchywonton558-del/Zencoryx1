@@ -70,7 +70,8 @@
 - Verified official Kalshi documentation and links listed in `docs/SOURCES.md`; no upstream API response or current prices queried because host is outside sandbox allowlist. Key disclosed in initial prompt should be revoked/rotated.
 - Local checks: JS syntax; 27 HTML documents parse, all local href/src paths resolve; `git diff --check`; service status and static page HTTP 200 checked prior to rebase. Upstream data and published root delivery not verified.
 - Limitations: polling (10 seconds) not WebSocket; browser-only alert state and quote baseline; heuristic topic classification; no ROI model, account sync, market resolution or news causal analysis. Supabase schema remains a proposal. Connector tools were available but no app resources were changed.
-- PR #5: https://github.com/itchywonton558-del/Zencoryx1/pull/5. Rebased following concurrent main changes; re-check PR mergeability and Pages checks.
+- PR #5: https://github.com/itchywonton558-del/Zencoryx1/pull/5 — merged 2026-12-14 with merge commit `002547e71a9d6fff9fdb93b5d6c41032d8c30c6f`.
+- GitHub Pages workflow run `49416514736` succeeded (build + deploy). Official Pages API still shows legacy `main:/`; `fetch_page` confirmed main landing loads and `/live/index.html` is published. The live dashboard currently reports feed 404 because no backend is deployed/configured; this is documented and intentionally not shown as live data.
 
 ## arena-08753097 merge log
-- Merged origin/main (parallel sessions PR#4/#7 etc). Kept main's Publish GitHub Pages workflow (docs/**) instead of duplicate; preserved all parallel files. PR #3 + follow-up in progress.
+- Merged origin/main during rebase after parallel sessions' PRs; kept the shared Pages workflow and preserved all files.
