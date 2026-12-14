@@ -47,13 +47,14 @@ const API_BASE = String(flag('base', process.env.KALSHI_API_BASE || 'https://ext
 const OUT_DIR = path.resolve(ROOT, String(flag('out', 'data/live')));
 const STATE_FILE = path.resolve(ROOT, String(flag('state', 'data/live/state.json')));
 const DOCS_DATA_DIR = path.resolve(ROOT, 'docs/kalshi-live/data');
+const DRY = Boolean(flag('dry-run', false));
 const MAX_PAGES = Math.max(1, parseInt(flag('pages', '15'), 10));
 const MAX_WATCH_EVENTS = Math.max(1, parseInt(flag('max-watch', '12'), 10)); // per topic
 const MARKETS_PER_EVENT = 6;
 const MAX_REFRESH = 300;
 const MAX_ORDERBOOKS = 12;
 const MAX_NEWS = 6;
-const MAX_TRACKED_REFRESH = 400;
+const NO_NEWS = Boolean(flag('no-news', false));
 const UA = 'zencoryx1-kalshi-demo-collector/1.0 (public demo REST reads; github.com/itchywonton558-del/Zencoryx1)';
 /** Series swept explicitly so sparse topics (golf/crypto) are not missed by the open-events page cap. */
 const SERIES_SWEEP = {
@@ -507,7 +508,14 @@ async function main() {
   if (!DRY) {
     fs.mkdirSync(OUT_DIR, { recursive: true });
     for (const [name, data] of Object.entries(files)) {
-      fs.writeFileSync(path.join(OUT_DIR, name), JSON.stringify(data, null, name === 'state.json' || name === 'ticks.json' ? 0 : 2));
+      if (name === 'state.json') {
+        const nextState = JSON.stringify(data);
+        fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true });
+        fs.writeFileSync(STATE_FILE, nextState);
+        if (path.resolve(OUT_DIR, name) !== STATE_FILE) fs.writeFileSync(path.join(OUT_DIR, name), nextState);
+        continue;
+      }
+      fs.writeFileSync(path.join(OUT_DIR, name), JSON.stringify(data, null, name === 'ticks.json' ? 0 : 2));
     }
     fs.mkdirSync(DOCS_DATA_DIR, { recursive: true });
     for (const [name, data] of Object.entries(files)) {
@@ -542,7 +550,7 @@ async function main() {
   const lastRunIdx = next.runs.length - 1;
   if (lastRunIdx >= 0) next.runs[lastRunIdx] = { ...next.runs[lastRunIdx], warnings: log.warnings.length, supabase: sync.synced };
   if (!DRY) {
-    fs.writeFileSync(path.join(OUT_DIR, 'state.json'), JSON.stringify(next));
+    fs.writeFileSync(STATE_FILE, JSON.stringify(next));
     fs.writeFileSync(path.join(OUT_DIR, 'run-last.json'), JSON.stringify(runRecord, null, 2));
   }
 
