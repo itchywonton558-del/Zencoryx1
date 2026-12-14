@@ -204,7 +204,7 @@ async function kalshi(route, { method = 'GET', body, signed = false, timeoutMs =
   if (url.origin !== 'https://external-api.demo.kalshi.co' || !url.pathname.startsWith('/trade-api/v2/')) {
     throw new HttpError(400, 'demo_host_required', 'Only the official Kalshi demo host is permitted.');
   }
-  const maxAttempts = method === 'GET' ? 5 : 3;
+  const maxAttempts = method === 'GET' ? 6 : 3;
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     if (method === 'GET') await upstreamSlot();
     const headers = { Accept: 'application/json', ...(signed ? await authHeaders(method, url.pathname) : {}) };
@@ -229,8 +229,9 @@ async function kalshi(route, { method = 'GET', body, signed = false, timeoutMs =
     let data;
     try { data = text ? JSON.parse(text) : {}; } catch { data = { message: text.slice(0, 200) }; }
     if (response.status === 429 && attempt + 1 < maxAttempts) {
-      const retryAfter = Number(response.headers.get('retry-after'));
-      const delay = Number.isFinite(retryAfter) && retryAfter >= 0 ? retryAfter * 1000 : 800 * (2 ** attempt);
+      const retryHeader = response.headers.get('retry-after');
+      const retryAfter = retryHeader === null || retryHeader.trim() === '' ? null : Number(retryHeader);
+      const delay = retryAfter !== null && Number.isFinite(retryAfter) && retryAfter >= 0 ? retryAfter * 1000 : 1500 * (2 ** attempt);
       await sleep(Math.min(15_000, delay) + Math.floor(Math.random() * 150));
       continue;
     }
@@ -372,6 +373,53 @@ function seriesRow(series, classification) {
     source_url: `${DEMO_BASE}/series/${encodeURIComponent(series.ticker)}`,
     cataloged_at: new Date().toISOString(),
   };
+}
+
+function seriesFromRow(row) {
+  return {
+    series: {
+      ticker: row.ticker, title: row.title, category: row.primary_category,
+      categories: row.categories || [], tags: row.tags || [], fee_type: row.fee_type,
+      fee_multiplier: row.fee_multiplier, volume_fp: row.volume_fp,
+      settlement_sources: row.settlement_sources || [], contract_url: row.contract_url,
+      contract_terms_url: row.contract_terms_url,
+    },
+    classification: { topic: row.topic, method: row.classification_method, evidence: row.classification_evidence },
+  };
+}
+
+async function loadSeriesUniverse() {
+  const cached = await dbAll('z7_series', 'select=*&order=ticker.asc', { maxRows: 20_000 });
+  const catalogedAt = cached.reduce((latest, row) => Math.max(latest, Date.parse(row.cataloged_at) || 0), 0);
+  if (cached.length && Date.now() - catalogedAt < 6 * 3_600_000) {
+    return {
+      map: new Map(cached.map((row) => [row.ticker, seriesFromRow(row)])),
+      totalCount: null, cacheUsed: true, catalogedAt: new Date(catalogedAt).toISOString(),
+    };
+  }
+  try {
+    const result = await kalshi('/series?include_volume=true&include_product_metadata=true');
+    const all = Array.isArray(result.data.series) ? result.data.series : [];
+    const map = new Map();
+    const rows = [];
+    for (const series of all) {
+      const classification = classifySeries(series);
+      if (!classification) continue;
+      map.set(series.ticker, { series, classification });
+      rows.push(seriesRow(series, classification));
+    }
+    await dbUpsert('z7_series', rows, 'ticker');
+    return { map, totalCount: all.length, cacheUsed: false, catalogedAt: new Date().toISOString() };
+  } catch (error) {
+    if (cached.length) {
+      return {
+        map: new Map(cached.map((row) => [row.ticker, seriesFromRow(row)])),
+        totalCount: null, cacheUsed: true, staleAfterRefreshError: error.message,
+        catalogedAt: new Date(catalogedAt).toISOString(),
+      };
+    }
+    throw error;
+  }
 }
 
 function marketRow(market, event, series, quoteTracked, observedAt = new Date().toISOString()) {
@@ -526,19 +574,14 @@ export async function discoverOpenEvents() {
     const existingMap = new Map(existingEvents.map((event) => [event.event_ticker, event]));
     const unresolved = existingEvents.filter((event) => !event.all_finalized_at);
     // Sequential scans plus upstreamSlot avoid bursting into the shared demo
-    // rate budget used by other read-only sessions.
-    const seriesResult = await kalshi('/series?include_volume=true&include_product_metadata=true');
+    // rate budget used by other read-only sessions. The official series catalog
+    // is cached for six hours; open events and markets are always fully scanned.
+    const universe = await loadSeriesUniverse();
     const eventPages = await fetchAllPages('/events', { limit: '200', status: 'open', with_nested_markets: 'false' }, 'events', { maxPages: 200, deadline });
     const marketPages = await fetchAllPages('/markets', { limit: '1000', status: 'open', mve_filter: 'exclude' }, 'markets', { maxPages: 120, deadline });
-    const allSeries = Array.isArray(seriesResult.data.series) ? seriesResult.data.series : [];
-    const seriesMap = new Map();
+    const seriesMap = universe.map;
     const topicSeriesCounts = Object.fromEntries(TOPICS.map((topic) => [topic.slug, 0]));
-    for (const series of allSeries) {
-      const classification = classifySeries(series);
-      if (!classification) continue;
-      seriesMap.set(series.ticker, { series, classification });
-      topicSeriesCounts[classification.topic] += 1;
-    }
+    for (const { classification } of seriesMap.values()) topicSeriesCounts[classification.topic] += 1;
     const eventMap = new Map();
     for (const event of eventPages.rows) {
       if (/^KX(?:MVE|RFQ)/i.test(event.event_ticker || '')) continue;
@@ -611,16 +654,12 @@ export async function discoverOpenEvents() {
     const pinnedTickers = new Set(openPositions.map((row) => row.ticker));
     const eventRows = [];
     const marketRows = [];
-    const seriesRows = new Map();
     let quoteTickerCount = 0;
     for (const event of selectedEvents) {
       const rankInfo = rankById.get(event.event_ticker);
       const existing = existingMap.get(event.event_ticker);
       const row = eventRow(event, event._markets, rankInfo?.rank ?? null, selectedIds.has(event.event_ticker), existing, observedAt);
       eventRows.push(row);
-      if (event._series && classifySeries(event._series)) {
-        seriesRows.set(event.series_ticker, seriesRow(event._series, event._seriesEntry.classification));
-      }
       const sortedMarkets = [...event._markets].sort((a, b) => (finite(b.volume_24h_fp) || 0) - (finite(a.volume_24h_fp) || 0));
       const leaders = new Set(sortedMarkets.slice(0, MARKETS_PER_EVENT).map((market) => market.ticker));
       for (const market of sortedMarkets) {
@@ -630,7 +669,6 @@ export async function discoverOpenEvents() {
       }
     }
 
-    await dbUpsert('z7_series', [...seriesRows.values()], 'ticker');
     await dbUpsert('z7_events', eventRows, 'event_ticker');
     // Clear stale quote flags before setting the new complete tracked set.
     await dbRequest('z7_markets', { method: 'PATCH', query: 'is_quote_tracked=eq.true', body: { is_quote_tracked: false }, prefer: 'return=minimal' });
@@ -647,7 +685,9 @@ export async function discoverOpenEvents() {
     const backtests = await refreshBacktests();
     summary = {
       mode: 'discover', complete_scan: true, duration_ms: Date.now() - started,
-      series_catalog_count: allSeries.length, in_scope_series: topicSeriesCounts,
+      series_catalog_count: universe.totalCount, series_cataloged_at: universe.catalogedAt,
+      series_cache_used: universe.cacheUsed, series_refresh_warning: universe.staleAfterRefreshError || null,
+      in_scope_series: topicSeriesCounts,
       open_events_scanned: eventPages.rows.length, open_event_pages: eventPages.pages,
       open_markets_scanned: marketPages.rows.length, open_market_pages: marketPages.pages,
       in_scope_open_events: eventMap.size, in_scope_active_markets: inScopeActiveMarkets,
@@ -1327,7 +1367,7 @@ export async function handleRequest(req) {
       let detectedKeyType = null;
       try { detectedKeyType = await keyType(); } catch { detectedKeyType = 'invalid'; }
       return json(req, detectedKeyType === 'invalid' ? 500 : 200, {
-        ok: detectedKeyType !== 'invalid', service: 'zencoryx-desk-api', version: 4, demo_only: true,
+        ok: detectedKeyType !== 'invalid', service: 'zencoryx-desk-api', version: 5, demo_only: true,
         auth_configured: Boolean(env('KALSHI_KEY_ID') && detectedKeyType && detectedKeyType !== 'invalid'), key_type: detectedKeyType,
         persistence_configured: Boolean(env('SUPABASE_URL') && env('SUPABASE_SERVICE_ROLE_KEY')),
         demo_trading_enabled: env('DESK_DEMO_TRADING_ENABLED') === 'true',
