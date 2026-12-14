@@ -11,12 +11,12 @@ Session ID convention: `session-<id>`. Current integration session: **session-7f
 
 | ID | Task | Status | Owner session | Files touched |
 |----|------|--------|---------------|---------------|
-| T1 | Coordination board, executive summary, limitations log | in progress | session-7fdb913a | `COORDINATION.md`, `docs/executive-summary.html`, `docs/limitations.html`, `LIMITATIONS.md` |
-| T2 | Supabase schema (markets, ticks, alerts, trades, strategies, resolutions) | unclaimed | — | `supabase/migrations/*`, `docs/schema.html` |
-| T3 | Kalshi demo client + server proxy (Ed25519, env-only secrets) | unclaimed | — | `server/*`, `.env.example`, `.gitignore` |
-| T4 | GitHub Pages site: landing, live dashboard, 5 topic pages, portfolio, flagged page | unclaimed | — | `docs/*` |
-| T5 | External suite: Linear project/issues, Notion page, Google Doc, Google Sheet, Vercel project | unclaimed | — | external systems only (IDs logged below) |
-| T6 | Integration: verify line-by-line, link/build check, PR to main, merge, enable Pages | unclaimed | — | `docs/*`, `COORDINATION.md` |
+| T1 | Coordination board, executive summary, limitations log | done | session-7fdb913a | `COORDINATION.md`, `docs/executive-summary.html`, `docs/limitations.html`, `LIMITATIONS.md` |
+| T2 | Supabase schema (markets, ticks, alerts, trades, strategies, resolutions) | done | session-7fdb913a | `supabase/migrations/*`, `docs/schema.html` |
+| T3 | Kalshi demo client + server proxy (Ed25519, env-only secrets) | done | session-7fdb913a | `server/*`, `.env.example`, `.gitignore` |
+| T4 | GitHub Pages site: landing, live dashboard, 5 topic pages, portfolio, flagged page | done | session-7fdb913a | `docs/*` |
+| T5 | External suite: Linear project/issues, Notion page, Google Doc, Google Sheet, Vercel project | done | session-7fdb913a | external systems only (IDs logged below) |
+| T6 | Integration: verify line-by-line, link/build check, PR to main, merge, enable Pages | in progress | session-7fdb913a | `docs/*`, `COORDINATION.md` |
 
 Statuses: `unclaimed` · `in progress` · `done` · `needs review` (published on Flagged page, never blocks).
 
@@ -48,5 +48,13 @@ Statuses: `unclaimed` · `in progress` · `done` · `needs review` (published on
 - Kalshi demo hosts + auth + fields: verified against official docs (docs.kalshi.com) — see `docs/sources.html`.
 - Sandbox network: `demo-api.kalshi.co`, `external-api.demo.kalshi.co`, `docs.kalshi.com` all blocked from sandbox bash (TLS EOF; outbound allowlist = github/npm/pypi only). Browser/server-side fetch via `fetch_page`/`web_search` tools worked. Live API polling therefore runs in the user's browser or on Vercel, never from this sandbox. Flagged as FLAGGED-01.
 
+## Suite IDs (T5, verified 2026-12-14)
+- Supabase: project zencoryx-kalshi-demo ref feaxzaenefobyfiuyyur; migration zencoryx_kalshi_demo applied; strategies seeded (momentum/fade/longshot_value/favorite_hold).
+- Linear: project 5f64bdaa-1a86-46cc-a9fc-ebc4fea8bb92 (team X24); issues X24-3, X24-4.
+- Notion: page 436f5ba3-4326-814a-a064-c6627d66767d https://app.notion.com/p/Zencoryx-Kalshi-Demo-Executive-Summary-436f5ba34326814aa064c6627d66767d
+- Google Doc: 1DIruLbtW4ej1F3rNzCuUNzAV9RxqHevJ1b5gXUWKnRc (exec summary appended).
+- Google Sheet: 1H3TVotpu3ciXXw7vUGMbwI3FNK_SPKVknZRLbv0TDCI (Strategies + Trades Log written).
+- Vercel: project prj_93Yj4VUtFFaewUarf72GsCJvTVgC (outputDirectory=docs); preview deployment dpl_4C51kGUyrC1EPjFA4yLbGwRJcNob READY at zencoryx-kalshi-demo-57y9brx2w-vercx.vercel.app. Node proxy (server/server.js) is for Node hosts; Vercel serves the static mirror.
+
 ## PR / merge record
-- (filled by T6)
+- (filled by T6 as PRs merge)

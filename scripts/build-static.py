@@ -161,11 +161,11 @@ limitations_body=r'''
 <div id="suite-log">
 <table><thead><tr><th>System</th><th>Artifact</th><th>ID / URL</th><th>Verified</th></tr></thead><tbody>
 <tr><td>Supabase</td><td>Project + schema migration</td><td><code>zencoryx-kalshi-demo</code> ref <code>feaxzaenefobyfiuyyur</code></td><td>Yes — strategies query returned 4 rows</td></tr>
-<tr><td>Linear</td><td>Project + issues</td><td id="log-linear">pending</td><td>pending</td></tr>
-<tr><td>Notion</td><td>Executive summary page</td><td id="log-notion">pending</td><td>pending</td></tr>
-<tr><td>Google Docs</td><td>Executive summary doc</td><td id="log-gdoc">pending</td><td>pending</td></tr>
-<tr><td>Google Sheets</td><td>Trades &amp; strategies log</td><td id="log-gsheet">pending</td><td>pending</td></tr>
-<tr><td>Vercel</td><td>Proxy project + deployment</td><td id="log-vercel">pending</td><td>pending</td></tr>
+<tr><td>Linear</td><td>Project + issues</td><td id="log-linear"><a href="https://linear.app/x2412/issue/X24-3/t1-t4-dashboard-proxy-schema-site-session-7fdb913a" target="_blank" rel="noopener">Project 5f64bdaa… + X24-3/X24-4</a></td><td>Yes — created/verified this session</td></tr>
+<tr><td>Notion</td><td>Executive summary page</td><td id="log-notion"><a href="https://app.notion.com/p/Zencoryx-Kalshi-Demo-Executive-Summary-436f5ba34326814aa064c6627d66767d" target="_blank" rel="noopener">436f5ba3-4326-814a-a064-c6627d66767d</a></td><td>Yes — created/verified this session</td></tr>
+<tr><td>Google Docs</td><td>Executive summary doc</td><td id="log-gdoc">Document ID 1DIruLbtW4ej1F3rNzCuUNzAV9RxqHevJ1b5gXUWKnRc (title: Zencoryx Kalshi Demo — Executive Summary)</td><td>Yes — created/verified this session</td></tr>
+<tr><td>Google Sheets</td><td>Trades &amp; strategies log</td><td id="log-gsheet"><a href="https://docs.google.com/spreadsheets/d/1H3TVotpu3ciXXw7vUGMbwI3FNK_SPKVknZRLbv0TDCI/edit" target="_blank" rel="noopener">1H3TVotpu3ciXXw7vUGMbwI3FNK_SPKVknZRLbv0TDCI</a> (Strategies + Trades Log written)</td><td>Yes — created/verified this session</td></tr>
+<tr><td>Vercel</td><td>Proxy project + deployment</td><td id="log-vercel">Project prj_93Yj4VUtFFaewUarf72GsCJvTVgC · preview dpl_4C51kGUyrC1EPjFA4yLbGwRJcNob (zencoryx-kalshi-demo-57y9brx2w-vercx.vercel.app); static mirror of /docs — Node proxy runs via server/server.js</td><td>Yes — created/verified this session</td></tr>
 <tr><td>GitHub Pages</td><td>Live site (<code>/docs</code> on main)</td><td id="log-pages">pending</td><td>pending</td></tr>
 </tbody></table></div>
 </div>
