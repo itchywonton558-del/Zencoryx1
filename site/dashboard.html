@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kalshi Demo Dashboard — Live Monitor</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">K</div>
+        <div>
+          <h1>Kalshi Demo</h1>
+          <div class="sub">Market monitor + simulation</div>
+        </div>
+      </div>
+      <ul class="nav" id="nav"></ul>
+      <div class="sidebar-footer">
+        <div id="statusBar"></div>
+        <div style="margin-top:10px;font-size:.74rem;color:#9bbab1">
+          Polls public <span class="mono">/markets</span> & <span class="mono">/events</span>. No auth. 
+          <a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener" style="color:#9fd7c8">Docs</a>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h2>Live Market Dashboard</h2>
+          <p>Tracks highest dollar-amount live events across gas prices, elections, culture, crypto, and golf. Alerts on >= $0.10 yes-price swings. Uses public Kalshi API when reachable; otherwise a labeled simulated demo feed.</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn primary" id="btnConnectLive">Connect Live (Public API)</button>
+          <button class="btn" id="btnUseSim">Use Simulated Feed</button>
+          <button class="btn" id="btnRefresh">Refresh Now</button>
+        </div>
+      </div>
+
+      <div class="callout info section" id="modeBanner">
+        <strong>Mode:</strong> <span id="modeText">Initializing…</span>
+        <div class="small" style="margin-top:6px">
+          Live mode uses unauthenticated public endpoints (<code>/events</code>, <code>/markets</code>, <code>/markets/{ticker}/orderbook</code>). Authenticated portfolio/trade endpoints are not called from this static site. See <a href="limitations.html">limitations</a>.
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="control">
+          <label for="topicFilter">Topic</label>
+          <select id="topicFilter">
+            <option value="all">All 5 topics</option>
+            <option value="gas_prices">Gas Prices</option>
+            <option value="elections">Elections</option>
+            <option value="culture">Culture</option>
+            <option value="crypto">Crypto</option>
+            <option value="golf">Golf</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="baseUrl">API base URL</label>
+          <select id="baseUrl">
+            <option value="https://demo-api.kalshi.co/trade-api/v2">Demo (docs quickstart): https://demo-api.kalshi.co/trade-api/v2</option>
+            <option value="https://api.elections.kalshi.com/trade-api/v2">Prod read-only (public): https://api.elections.kalshi.com/trade-api/v2</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="windowSel">Chart window</label>
+          <select id="windowSel">
+            <option value="60s">Last 60 seconds</option>
+            <option value="5m">Last 5 minutes</option>
+            <option value="15m" selected>Last 15 minutes</option>
+            <option value="1h">Last 1 hour</option>
+            <option value="6h">Last 6 hours</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="pollMs">Poll interval</label>
+          <select id="pollMs">
+            <option value="5000">5s</option>
+            <option value="15000" selected>15s</option>
+            <option value="30000">30s</option>
+            <option value="60000">60s</option>
+          </select>
+        </div>
+        <div class="control">
+          <label>&nbsp;</label>
+          <button class="btn small" id="btnSimSwing">Simulate +$0.10 swing (demo)</button>
+        </div>
+      </div>
+
+      <div class="grid kpi">
+        <div class="card kpi-card"><div class="kpi-label">Tracked markets (filtered)</div><div class="kpi-value" id="kpiMarkets">0</div><div class="kpi-delta muted">Across selected topic</div></div>
+        <div class="card kpi-card"><div class="kpi-label">Top 24h $ volume (approx)</div><div class="kpi-value" id="kpiTopVol">$0</div><div class="kpi-delta muted">volume_24h × display price</div></div>
+        <div class="card kpi-card"><div class="kpi-label">Alerts (>= $0.10)</div><div class="kpi-value" id="kpiAlerts">0</div><div class="kpi-delta muted">All-events feed</div></div>
+        <div class="card kpi-card"><div class="kpi-label">High-ROI alerts</div><div class="kpi-value" id="kpiRoi">0</div><div class="kpi-delta muted">Heuristic model picks</div></div>
+        <div class="card kpi-card"><div class="kpi-label">Connection</div><div class="kpi-value" id="kpiConn" style="font-size:1.1rem">Simulated</div><div class="kpi-delta muted" id="kpiConnSub">No live API connection</div></div>
+      </div>
+
+      <div class="grid two section">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Highest dollar-amount live events (by 24h $ volume approx)</h3>
+              <div class="sub">Metric: <span class="mono">volume_24h_fp × display_price_dollars</span> (approx notional). Sorted desc. Topic-filtered.</div>
+            </div>
+            <div class="small">Source schema: <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a></div>
+          </div>
+          <div class="card-body compact">
+            <div class="table-wrap" style="max-height:420px;overflow:auto">
+              <table id="marketsTable">
+                <thead>
+                  <tr>
+                    <th>Topic</th><th>Market / Event</th><th>Status</th><th class="num">Yes price</th><th class="num">Δ prev</th><th class="num">24h vol</th><th class="num">24h $ vol (approx)</th><th class="num">OI</th><th>Link</th>
+                  </tr>
+                </thead>
+                <tbody id="marketsTbody">
+                  <tr><td colspan="9" class="empty">Loading…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="chart">
+          <div class="card-header">
+            <div>
+              <h3>Live price chart (selected market)</h3>
+              <div class="sub">X = time, Y = yes contract price ($). Updates on each poll/tick.</div>
+            </div>
+            <div class="control" style="min-width:260px">
+              <label for="marketSelect">Market</label>
+              <select id="marketSelect"></select>
+            </div>
+          </div>
+          <div class="card-body" style="padding-bottom:8px">
+            <div class="chart-wrap"><canvas id="priceChart"></canvas></div>
+            <div class="chart-legend">
+              <span><span class="legend-dot" style="background:#0b6b5a"></span>Yes price</span>
+              <span><span class="legend-dot" style="background:#e07a5f"></span>Swing threshold: ±$0.10</span>
+              <span id="chartMeta" class="small"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid two section" id="alerts">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Alert chat — All tracked events</h3>
+              <div class="sub">Real-time scroll. Emits when abs(price delta) >= $0.10.</div>
+            </div>
+            <div><span class="badge sim">Live-updating</span></div>
+          </div>
+          <div class="chat" id="allAlertsChat" aria-live="polite"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Alert chat — High-ROI model picks</h3>
+              <div class="sub">Subset filtered by transparent heuristic model (not financial advice).</div>
+            </div>
+            <div><span class="badge verified">Model-filtered</span></div>
+          </div>
+          <div class="chat" id="roiAlertsChat" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="grid two section" id="orderbook">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Orderbook / liquidity (selected market)</h3>
+              <div class="sub">Shows YES bids and NO bids from <span class="mono">/markets/{ticker}/orderbook</span>. Best bid is last (per docs). Implied YES ask = 1 − best NO bid.</div>
+            </div>
+            <div class="small"><a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">Orderbook docs</a></div>
+          </div>
+          <div class="card-body compact">
+            <div id="orderbookMeta" class="small" style="margin-bottom:10px"></div>
+            <div class="grid two">
+              <div>
+                <h4 style="margin:0 0 8px;font-size:.86rem">YES bids (price, contracts)</h4>
+                <div class="table-wrap"><table><thead><tr><th>Price</th><th class="num">Contracts</th></tr></thead><tbody id="yesBidsBody"><tr><td colspan="2" class="empty">No data</td></tr></tbody></table></div>
+              </div>
+              <div>
+                <h4 style="margin:0 0 8px;font-size:.86rem">NO bids (price, contracts)</h4>
+                <div class="table-wrap"><table><thead><tr><th>Price</th><th class="num">Contracts</th></tr></thead><tbody id="noBidsBody"><tr><td colspan="2" class="empty">No data</td></tr></tbody></table></div>
+              </div>
+            </div>
+            <div class="callout warn" style="margin-top:10px;font-size:.8rem">
+              <strong>Note:</strong> In live mode, orderbook is fetched from the public demo/prod endpoint. In simulated mode, orderbook is generated for demo display and labeled simulated.
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="resolved">
+          <div class="card-header">
+            <div>
+              <h3>Resolved / tracked outcomes</h3>
+              <div class="sub">Markets with known result (yes/no) or tracked until resolution. (Live API needed for real resolutions.)</div>
+            </div>
+          </div>
+          <div class="card-body compact">
+            <div class="table-wrap" style="max-height:320px;overflow:auto">
+              <table>
+                <thead><tr><th>Topic</th><th>Market</th><th>Status</th><th>Result</th><th>Close</th><th>Link</th></tr></thead>
+                <tbody id="resolvedBody"><tr><td colspan="6" class="empty">No resolved markets in current feed.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid two section">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Liquidity / dollar-volume chart (top tracked markets)</h3>
+              <div class="sub">Approx 24h $ volume (volume_24h × display price). Helps spot where money is concentrated.</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chart-wrap" style="height:260px"><canvas id="volumeChart"></canvas></div>
+            <div class="chart-legend">
+              <span><span class="legend-dot" style="background:#0b6b5a"></span>24h $ volume (approx)</span>
+              <span class="small">Source: Kalshi market fields (volume_24h_fp / volume_24h) when live; simulated when in demo mode.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Selected market detail (decision support)</h3>
+              <div class="sub">Consolidated view for a trader: price, liquidity, move, rules link, and suggested evidence links.</div>
+            </div>
+          </div>
+          <div class="card-body" id="marketDetail">
+            <div class="empty">Select a market.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-note" id="footerNote"></div>
+    </main>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/sim.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    (function () {
+      const cfg = window.KALSHI_CONFIG;
+      const API = window.KalshiAPI;
+      const Sim = window.SimFeed;
+      const UI = window.UI;
+      const engine = window.KalshiEngine.createEngine();
+      UI.renderNav('dashboard');
+      UI.renderFooterNote();
+
+      const els = {
+        topicFilter: document.getElementById('topicFilter'),
+        baseUrl: document.getElementById('baseUrl'),
+        windowSel: document.getElementById('windowSel'),
+        pollMs: document.getElementById('pollMs'),
+        marketSelect: document.getElementById('marketSelect'),
+        marketsTbody: document.getElementById('marketsTbody'),
+        allAlertsChat: document.getElementById('allAlertsChat'),
+        roiAlertsChat: document.getElementById('roiAlertsChat'),
+        yesBidsBody: document.getElementById('yesBidsBody'),
+        noBidsBody: document.getElementById('noBidsBody'),
+        orderbookMeta: document.getElementById('orderbookMeta'),
+        marketDetail: document.getElementById('marketDetail'),
+        modeText: document.getElementById('modeText'),
+        chart: document.getElementById('priceChart'),
+        chartMeta: document.getElementById('chartMeta'),
+        resolvedBody: document.getElementById('resolvedBody'),
+      };
+
+      let pollTimer = null;
+      let simTimer = null;
+      let currentMode = engine.state.mode || 'simulated';
+
+      function setModeText() {
+        const s = engine.state;
+        const base = engine.state.baseUrl || cfg.demoBaseUrl;
+        if (s.mode === 'live') {
+          els.modeText.innerHTML = `<span class="badge active">LIVE (public API)</span> Base: <code>${engine.escapeHtml(base)}</code>. Last error: ${s.lastLiveError ? engine.escapeHtml(s.lastLiveError) : 'none'}.`;
+          document.getElementById('kpiConn').textContent = 'Live';
+          document.getElementById('kpiConn').style.fontSize = '1.4rem';
+          document.getElementById('kpiConnSub').textContent = 'Public market endpoints';
+        } else {
+          els.modeText.innerHTML = `<span class="badge sim">SIMULATED DEMO FEED</span> Live API not connected. Prices/alerts shown are synthetic demo movements (labeled). Use "Connect Live" to attempt real public API fetch.`;
+          document.getElementById('kpiConn').textContent = 'Simulated';
+          document.getElementById('kpiConn').style.fontSize = '1.1rem';
+          document.getElementById('kpiConnSub').textContent = 'No live API connection';
+        }
+        UI.setStatusBar(engine);
+      }
+
+      function getFiltered() {
+        return engine.getFilteredMarkets(els.topicFilter.value);
+      }
+
+      function renderKpis() {
+        const list = getFiltered();
+        document.getElementById('kpiMarkets').textContent = list.length;
+        const top = list[0];
+        document.getElementById('kpiTopVol').textContent = top ? engine.fmtUsd(top.dollar_volume_24h_approx || 0, 0) : '$0';
+        document.getElementById('kpiAlerts').textContent = engine.state.alerts.length;
+        document.getElementById('kpiRoi').textContent = engine.state.roiAlerts.length;
+      }
+
+      function renderMarketsTable() {
+        const list = getFiltered();
+        if (!list.length) {
+          els.marketsTbody.innerHTML = `<tr><td colspan="9" class="empty">No markets matched this topic in the current feed. If live mode is connected, the selected topic may have no open markets at this moment.</td></tr>`;
+          return;
+        }
+        els.marketsTbody.innerHTML = list.slice(0, 40).map(m => {
+          const prev = m.previous_price_dollars;
+          const price = m.display_price_dollars;
+          const delta = (price !== null && prev !== null) ? (price - prev) : null;
+          const deltaCls = delta === null ? 'flat' : (delta > 0 ? 'up' : (delta < 0 ? 'down' : 'flat'));
+          const deltaTxt = delta === null ? '—' : `${delta>0?'+':''}${delta.toFixed(2)}`;
+          const selected = engine.state.selectedTicker === m.ticker ? ' style="background:#f3fbf8"' : '';
+          return `<tr${selected} data-ticker="${engine.escapeHtml(m.ticker)}" class="market-row">
+            <td><span class="topic-tag topic-${engine.escapeHtml(m.topic_id || 'other')}">${engine.escapeHtml(engine.topicLabel(m.topic_id))}</span></td>
+            <td>
+              <div style="font-weight:600">${engine.escapeHtml(m.title || m.ticker)}</div>
+              <div class="small">${engine.escapeHtml(m.event_title || '')} <span class="mono">${engine.escapeHtml(m.ticker)}</span></div>
+            </td>
+            <td><span class="badge ${m.status === 'open' ? 'open' : (m.status === 'settled' ? 'settled' : 'closed')}">${engine.escapeHtml(m.status || '—')}</span></td>
+            <td class="num mono">${engine.fmtPrice(price)}</td>
+            <td class="num mono ${deltaCls}">${deltaTxt}</td>
+            <td class="num mono">${engine.fmtInt(m.volume_24h_fp)}</td>
+            <td class="num mono">${engine.fmtUsd(m.dollar_volume_24h_approx || 0, 0)}</td>
+            <td class="num mono">${engine.fmtInt(m.open_interest_fp)}</td>
+            <td><a href="${engine.escapeHtml(m.kalshi_url || 'https://kalshi.com/markets')}" target="_blank" rel="noopener">Kalshi</a></td>
+          </tr>`;
+        }).join('');
+
+        document.querySelectorAll('.market-row').forEach(row => {
+          row.addEventListener('click', () => {
+            engine.state.selectedTicker = row.getAttribute('data-ticker');
+            engine.persist();
+            syncMarketSelect();
+            renderAll();
+          });
+        });
+      }
+
+      function syncMarketSelect() {
+        const list = getFiltered();
+        const current = engine.state.selectedTicker;
+        const opts = list.map(m => `<option value="${engine.escapeHtml(m.ticker)}" ${m.ticker===current?'selected':''}>[${engine.escapeHtml(engine.topicLabel(m.topic_id))}] ${engine.escapeHtml((m.title||m.ticker).slice(0,80))}</option>`);
+        els.marketSelect.innerHTML = opts.join('') || '<option value="">No markets</option>';
+        if (!current && list[0]) engine.state.selectedTicker = list[0].ticker;
+      }
+
+      function renderChart() {
+        const ticker = engine.state.selectedTicker;
+        const hist = engine.state.priceHistory[ticker] || [];
+        const windowKey = els.windowSel.value;
+        const pts = UI.filterPointsByWindow(hist, windowKey);
+        UI.drawLineChart(els.chart, pts, { color: '#0b6b5a', threshold: cfg.swingThresholdDollars });
+        const m = engine.state.markets.find(x=>x.ticker===ticker);
+        els.chartMeta.textContent = m ? `Selected: ${m.ticker} · ${pts.length} points in ${windowKey} · last ${engine.fmtPrice(m.display_price_dollars)}` : 'No market selected';
+      }
+
+      function renderVolumeChart() {
+        const list = getFiltered().slice(0, 10);
+        const items = list.map(m => ({
+          label: (m.ticker || '').replace(/^KX/,'').slice(0,10),
+          value: m.dollar_volume_24h_approx || 0,
+          color: engine.topicColor(m.topic_id)
+        }));
+        UI.drawBarChart(document.getElementById('volumeChart'), items, { money: true });
+      }
+
+      function renderAlerts() {
+        function renderChat(container, alerts) {
+          if (!alerts.length) {
+            container.innerHTML = `<div class="empty">No swing alerts yet. Alerts appear when |Δ yes price| >= $0.10. In simulated mode, use "Simulate +$0.10 swing".</div>`;
+            return;
+          }
+          container.innerHTML = alerts.slice(0, 80).map(a => {
+            const cls = a.direction === 'up' ? 'swing-up' : 'swing-down';
+            const roi = a.model && a.model.isHighRoi ? ' roi' : '';
+            const sign = a.delta >= 0 ? '+' : '';
+            const priceCls = a.delta >= 0 ? 'price-up' : 'price-down';
+            const evidence = (a.evidence_links || []).slice(0,2).map(l => `<a href="${engine.escapeHtml(l.url)}" target="_blank" rel="noopener">${engine.escapeHtml(l.label)}</a>`).join(' · ');
+            return `<div class="chat-msg ${cls}${roi}">
+              <div class="chat-time">${engine.fmtTime(a.time)}</div>
+              <div class="chat-body">
+                <p class="chat-title"><span class="topic-tag topic-${engine.escapeHtml(a.topic_id||'other')}">${engine.escapeHtml(engine.topicLabel(a.topic_id))}</span> <strong>${engine.escapeHtml(a.title || a.ticker)}</strong></p>
+                <div class="chat-meta">
+                  <span class="${priceCls}">${sign}${a.delta.toFixed(2)} (${engine.fmtPrice(a.prev_price)} → ${engine.fmtPrice(a.new_price)})</span>
+                  <span>vol24h ${engine.fmtInt(a.volume_24h_fp)}</span>
+                  <span>${engine.escapeHtml(a.model ? a.model.reason : '')}</span>
+                </div>
+                <div class="chat-meta" style="margin-top:4px">${evidence}</div>
+              </div>
+            </div>`;
+          }).join('');
+        }
+        const topic = els.topicFilter.value;
+        const all = topic === 'all' ? engine.state.alerts : engine.state.alerts.filter(a => a.topic_id === topic);
+        const roi = topic === 'all' ? engine.state.roiAlerts : engine.state.roiAlerts.filter(a => a.topic_id === topic);
+        renderChat(els.allAlertsChat, all);
+        renderChat(els.roiAlertsChat, roi);
+      }
+
+      async function renderOrderbook() {
+        const ticker = engine.state.selectedTicker;
+        const m = engine.state.markets.find(x=>x.ticker===ticker);
+        if (!ticker || !m) {
+          els.orderbookMeta.textContent = 'No market selected.';
+          els.yesBidsBody.innerHTML = '<tr><td colspan="2" class="empty">No data</td></tr>';
+          els.noBidsBody.innerHTML = '<tr><td colspan="2" class="empty">No data</td></tr>';
+          return;
+        }
+
+        let ob = null;
+        let sourceLabel = '';
+        if (engine.state.mode === 'live') {
+          try {
+            const res = await API.getOrderbook(engine.state.baseUrl || cfg.demoBaseUrl, ticker, 10);
+            if (res.ok && res.data && res.data.orderbook_fp) {
+              ob = res.data.orderbook_fp;
+              sourceLabel = `Live orderbook from ${res.url}`;
+            } else {
+              sourceLabel = `Live orderbook unavailable (status ${res.status}); showing simulated book.`;
+            }
+          } catch (e) {
+            sourceLabel = `Live orderbook error (${e.message}); showing simulated book.`;
+          }
+        }
+        if (!ob) {
+          // Simulated orderbook (labeled)
+          const p = m.display_price_dollars ?? 0.5;
+          const baseQty = Math.max(50, Math.round((m.volume_24h_fp || 1000) / 20));
+          ob = { yes_dollars: [], no_dollars: [], simulated: true };
+          for (let i=5;i>=1;i--) {
+            const yp = Math.max(0.01, +(p - i*0.01).toFixed(2));
+            const np = Math.max(0.01, +(1 - p - i*0.01).toFixed(2));
+            ob.yes_dollars.push([yp.toFixed(4), (baseQty * i).toFixed(2)]);
+            ob.no_dollars.push([np.toFixed(4), (baseQty * i).toFixed(2)]);
+          }
+          if (!sourceLabel) sourceLabel = 'Simulated orderbook (demo only; not live Kalshi data).';
+        }
+
+        const yes = (ob.yes_dollars || []).slice().reverse(); // show best (highest) first for readability
+        const no = (ob.no_dollars || []).slice().reverse();
+        const bestYes = (ob.yes_dollars || []).length ? ob.yes_dollars[ob.yes_dollars.length-1] : null;
+        const bestNo = (ob.no_dollars || []).length ? ob.no_dollars[ob.no_dollars.length-1] : null;
+        const impliedYesAsk = bestNo ? (1 - Number(bestNo[0])) : null;
+        const impliedNoAsk = bestYes ? (1 - Number(bestYes[0])) : null;
+
+        els.orderbookMeta.innerHTML = `
+          <strong>${engine.escapeHtml(m.ticker)}</strong> · ${engine.escapeHtml(m.title || '')}
+          <br/>Best YES bid: <span class="mono">${bestYes ? '$'+Number(bestYes[0]).toFixed(2)+' ('+Number(bestYes[1]).toFixed(0)+' cts)' : '—'}</span>
+          · Best NO bid: <span class="mono">${bestNo ? '$'+Number(bestNo[0]).toFixed(2)+' ('+Number(bestNo[1]).toFixed(0)+' cts)' : '—'}</span>
+          · Implied YES ask: <span class="mono">${impliedYesAsk!==null ? '$'+impliedYesAsk.toFixed(2) : '—'}</span>
+          · Implied NO ask: <span class="mono">${impliedNoAsk!==null ? '$'+impliedNoAsk.toFixed(2) : '—'}</span>
+          <br/><span class="muted">${engine.escapeHtml(sourceLabel)}</span>
+        `;
+        els.yesBidsBody.innerHTML = yes.length ? yes.map(([p,q]) => `<tr><td class="mono">$${Number(p).toFixed(2)}</td><td class="num mono">${Number(q).toLocaleString()}</td></tr>`).join('') : '<tr><td colspan="2" class="empty">No YES bids</td></tr>';
+        els.noBidsBody.innerHTML = no.length ? no.map(([p,q]) => `<tr><td class="mono">$${Number(p).toFixed(2)}</td><td class="num mono">${Number(q).toLocaleString()}</td></tr>`).join('') : '<tr><td colspan="2" class="empty">No NO bids</td></tr>';
+      }
+
+      function renderResolved() {
+        const topic = els.topicFilter.value;
+        let list = engine.state.markets.filter(m => m.result || m.status === 'settled' || m.status === 'finalized' || m.status === 'closed');
+        if (topic !== 'all') list = list.filter(m => m.topic_id === topic);
+        // prioritize settled with result
+        list.sort((a,b) => ((b.result?1:0)-(a.result?1:0)) || String(b.close_time||'').localeCompare(String(a.close_time||'')));
+        if (!list.length) {
+          els.resolvedBody.innerHTML = '<tr><td colspan="6" class="empty">No resolved/closed markets in current feed. In live mode this will populate when markets settle.</td></tr>';
+          return;
+        }
+        els.resolvedBody.innerHTML = list.slice(0,20).map(m => `
+          <tr>
+            <td><span class="topic-tag topic-${engine.escapeHtml(m.topic_id||'other')}">${engine.escapeHtml(engine.topicLabel(m.topic_id))}</span></td>
+            <td><div style="font-weight:600">${engine.escapeHtml(m.title||m.ticker)}</div><div class="small mono">${engine.escapeHtml(m.ticker)}</div></td>
+            <td><span class="badge ${m.status==='settled'?'settled':(m.status==='open'?'open':'closed')}">${engine.escapeHtml(m.status||'—')}</span></td>
+            <td>${m.result ? `<span class="badge ${m.result==='yes'?'yes':'no'}">${engine.escapeHtml(String(m.result).toUpperCase())}</span>` : '<span class="muted">Pending</span>'}</td>
+            <td class="small">${engine.escapeHtml(engine.fmtDateTime(m.close_time))}</td>
+            <td><a href="${engine.escapeHtml(m.kalshi_url||'https://kalshi.com/markets')}" target="_blank" rel="noopener">Kalshi</a></td>
+          </tr>
+        `).join('');
+      }
+
+      function renderDetail() {
+        const m = engine.state.markets.find(x=>x.ticker===engine.state.selectedTicker);
+        if (!m) { els.marketDetail.innerHTML = '<div class="empty">Select a market.</div>'; return; }
+        const delta = (m.display_price_dollars !== null && m.previous_price_dollars !== null) ? (m.display_price_dollars - m.previous_price_dollars) : null;
+        const model = engine.scoreMarket(m, m.previous_price_dollars);
+        const evidence = engine.buildEvidenceLinks(m);
+        els.marketDetail.innerHTML = `
+          <div class="grid two">
+            <div>
+              <h4 style="margin:0 0 10px">${engine.escapeHtml(m.title || m.ticker)}</h4>
+              <table>
+                <tbody>
+                  <tr><th style="width:220px">Topic</th><td><span class="topic-tag topic-${engine.escapeHtml(m.topic_id||'other')}">${engine.escapeHtml(engine.topicLabel(m.topic_id))}</span></td></tr>
+                  <tr><th>Ticker / Event</th><td class="mono">${engine.escapeHtml(m.ticker)} / ${engine.escapeHtml(m.event_ticker || '—')}</td></tr>
+                  <tr><th>Status</th><td><span class="badge ${m.status==='open'?'open':'closed'}">${engine.escapeHtml(m.status || '—')}</span></td></tr>
+                  <tr><th>Yes bid / ask / last</th><td class="mono">${engine.fmtPrice(m.yes_bid_dollars)} / ${engine.fmtPrice(m.yes_ask_dollars)} / ${engine.fmtPrice(m.last_price_dollars)}</td></tr>
+                  <tr><th>Display price (chart)</th><td class="mono">${engine.fmtPrice(m.display_price_dollars)} <span class="${delta>0?'up':delta<0?'down':'flat'}">(${delta===null?'—':(delta>0?'+':'')+delta.toFixed(2)})</span></td></tr>
+                  <tr><th>Spread</th><td class="mono">${m.spread_dollars===null?'—':'$'+m.spread_dollars.toFixed(2)}</td></tr>
+                  <tr><th>24h volume / $ vol approx</th><td class="mono">${engine.fmtInt(m.volume_24h_fp)} / ${engine.fmtUsd(m.dollar_volume_24h_approx||0,0)}</td></tr>
+                  <tr><th>Open interest</th><td class="mono">${engine.fmtInt(m.open_interest_fp)}</td></tr>
+                  <tr><th>Close time</th><td>${engine.escapeHtml(engine.fmtDateTime(m.close_time))}</td></tr>
+                  <tr><th>Kalshi market page</th><td><a href="${engine.escapeHtml(m.kalshi_url || 'https://kalshi.com/markets')}" target="_blank" rel="noopener">${engine.escapeHtml(m.kalshi_url || 'https://kalshi.com/markets')}</a></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <div class="callout ${model.isHighRoi ? 'good' : 'info'}">
+                <strong>Model view (heuristic demo):</strong> ${model.isHighRoi ? '<span class="badge verified">HIGH ROI CANDIDATE</span>' : '<span class="badge sim">No high-ROI trigger</span>'}
+                <ul>
+                  <li>Direction bias: <strong>${engine.escapeHtml(model.direction)}</strong> (momentum-following heuristic)</li>
+                  <li>Score: <span class="mono">${model.score.toFixed(3)}</span> · Demo ROI label: <span class="mono">${model.roiPctEstimate.toFixed(1)}%</span> (not a forecast)</li>
+                  <li>Reason: ${engine.escapeHtml(model.reason || 'n/a')}</li>
+                  <li>Rule: alert when abs(price delta) >= $0.10; high-ROI when swing + score/liquidity thresholds met.</li>
+                </ul>
+              </div>
+              <div class="callout warn" style="margin-top:10px">
+                <strong>Suggested evidence / context links (not verified causes):</strong>
+                <ul>${evidence.map(l => `<li><a href="${engine.escapeHtml(l.url)}" target="_blank" rel="noopener">${engine.escapeHtml(l.label)}</a> <span class="small">(${engine.escapeHtml(l.type)})</span></li>`).join('')}</ul>
+                <div class="small" style="margin-top:6px">A price swing alert is not proof of causation. These links are starting points for manual review.</div>
+              </div>
+              <div class="callout" style="margin-top:10px">
+                <strong>Rules / resolution (from API fields when available):</strong>
+                <div class="small" style="margin-top:6px;white-space:pre-wrap">${engine.escapeHtml((m.rules_primary || 'Not loaded in current feed. In live mode, rules come from market object.').slice(0,800))}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAll() {
+        setModeText();
+        syncMarketSelect();
+        renderKpis();
+        renderMarketsTable();
+        renderChart();
+        renderVolumeChart();
+        renderAlerts();
+        renderResolved();
+        renderDetail();
+      }
+
+      // --- Data loading ---
+      function normalizeLivePayload(eventsPayload, marketsPayload) {
+        const markets = [];
+        const seen = new Set();
+        // Prefer events (they include category/series_ticker + nested markets)
+        if (eventsPayload && Array.isArray(eventsPayload.events)) {
+          for (const ev of eventsPayload.events) {
+            const normEvMarkets = (ev.markets || []).map(m => API.normalizeMarket(m, ev));
+            for (const m of normEvMarkets) {
+              if (!m.topic_id) continue;
+              if (seen.has(m.ticker)) continue;
+              seen.add(m.ticker);
+              markets.push(m);
+            }
+          }
+        }
+        // Fallback/supplement: markets list
+        if (marketsPayload && Array.isArray(marketsPayload.markets)) {
+          for (const m of marketsPayload.markets) {
+            const norm = API.normalizeMarket(m, null);
+            if (!norm.topic_id) continue;
+            if (seen.has(norm.ticker)) continue;
+            seen.add(norm.ticker);
+            markets.push(norm);
+          }
+        }
+        // Keep only the 5 required topics
+        return markets.filter(m => cfg.topics.some(t => t.id === m.topic_id));
+      }
+
+      async function fetchLiveOnce() {
+        const base = els.baseUrl.value;
+        engine.state.baseUrl = base;
+        // Public endpoints: GET /events?status=open&with_nested_markets=true&limit=200 and /markets?status=open&limit=1000
+        const [eventsRes, marketsRes] = await Promise.allSettled([
+          API.getEvents(base, { status: 'open', limit: 200, with_nested_markets: true }),
+          API.getMarkets(base, { status: 'open', limit: 1000 })
+        ]);
+
+        const eventsPayload = (eventsRes.status === 'fulfilled' && eventsRes.value.ok) ? eventsRes.value.data : null;
+        const marketsPayload = (marketsRes.status === 'fulfilled' && marketsRes.value.ok) ? marketsRes.value.data : null;
+        const errors = [];
+        if (eventsRes.status === 'rejected') errors.push('events:' + eventsRes.reason.message);
+        else if (!eventsRes.value.ok) errors.push('events HTTP ' + eventsRes.value.status);
+        if (marketsRes.status === 'rejected') errors.push('markets:' + marketsRes.reason.message);
+        else if (!marketsRes.value.ok) errors.push('markets HTTP ' + marketsRes.value.status);
+
+        const markets = normalizeLivePayload(eventsPayload, marketsPayload);
+        if (markets.length > 0) {
+          engine.setMarkets(markets, 'live', 'connected', errors.length ? errors.join('; ') : null);
+          return { ok: true, count: markets.length, errors };
+        }
+
+        // If API responded but no topic-matched markets, still treat as connected but show note.
+        if (eventsPayload || marketsPayload) {
+          // Keep simulated but report
+          engine.state.liveStatus = 'connected_no_topic_matches';
+          engine.state.lastLiveError = 'API reachable but no markets matched the 5 topic filters. Showing simulated feed. ' + (errors.join('; ') || '');
+          engine.persist();
+          return { ok: false, count: 0, errors: [engine.state.lastLiveError] };
+        }
+
+        throw new Error(errors.join('; ') || 'No response');
+      }
+
+      function startSimFeed() {
+        stopLivePolling();
+        currentMode = 'simulated';
+        engine.state.mode = 'simulated';
+        engine.state.liveStatus = 'not_connected';
+        engine.state.lastLiveError = null;
+        // seed if empty
+        if (!engine.state.markets.length) {
+          engine.setMarkets(Sim.getMarkets(), 'simulated', 'not_connected', null);
+        } else {
+          // mark existing as simulated context but keep history
+          engine.state.mode = 'simulated';
+          engine.persist();
+        }
+        renderAll();
+        if (simTimer) clearInterval(simTimer);
+        simTimer = setInterval(() => {
+          const next = Sim.tickSimulated();
+          // merge tick prices into current engine markets by ticker when simulated
+          const byTicker = {};
+          for (const m of next) byTicker[m.ticker] = m;
+          const merged = engine.state.markets.map(m => byTicker[m.ticker] ? { ...m, ...byTicker[m.ticker], previous_price_dollars: m.display_price_dollars } : m);
+          // if engine markets were from live and don't match, just use sim
+          const use = merged.length ? merged : next;
+          engine.setMarkets(use, 'simulated', 'not_connected', null);
+          renderAll();
+          // orderbook refresh only when selection changes; cheap to update meta
+        }, Math.max(2000, Number(els.pollMs.value) || 15000));
+      }
+
+      function stopSimFeed() { if (simTimer) { clearInterval(simTimer); simTimer = null; } }
+
+      async function startLivePolling() {
+        stopSimFeed();
+        currentMode = 'live';
+        engine.state.mode = 'live';
+        engine.state.liveStatus = 'connecting';
+        engine.state.lastLiveError = null;
+        setModeText();
+        try {
+          await fetchLiveOnce();
+          renderAll();
+          await renderOrderbook();
+        } catch (e) {
+          engine.state.mode = 'simulated';
+          engine.state.liveStatus = 'error';
+          engine.state.lastLiveError = e.message || String(e);
+          engine.persist();
+          // fallback to sim but keep message
+          startSimFeed();
+          setModeText();
+          return;
+        }
+        if (pollTimer) clearInterval(pollTimer);
+        pollTimer = setInterval(async () => {
+          try {
+            await fetchLiveOnce();
+            renderAll();
+            // refresh orderbook occasionally
+            if (Math.random() < 0.4) await renderOrderbook();
+          } catch (e) {
+            engine.state.lastLiveError = e.message || String(e);
+            engine.state.liveStatus = 'error';
+            engine.persist();
+            setModeText();
+          }
+        }, Math.max(5000, Number(els.pollMs.value) || 15000));
+      }
+
+      function stopLivePolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
+
+      // --- Events ---
+      document.getElementById('btnConnectLive').addEventListener('click', startLivePolling);
+      document.getElementById('btnUseSim').addEventListener('click', () => { startSimFeed(); setModeText(); });
+      document.getElementById('btnRefresh').addEventListener('click', async () => {
+        if (engine.state.mode === 'live') { try { await fetchLiveOnce(); renderAll(); await renderOrderbook(); } catch(e) { engine.state.lastLiveError = e.message; setModeText(); } }
+        else { const next = Sim.tickSimulated(); const byTicker={}; next.forEach(m=>byTicker[m.ticker]=m); const merged = engine.state.markets.map(m => byTicker[m.ticker]?{...m,...byTicker[m.ticker], previous_price_dollars:m.display_price_dollars}:m); engine.setMarkets(merged.length?merged:next,'simulated','not_connected',null); renderAll(); }
+      });
+      els.topicFilter.addEventListener('change', () => { engine.state.selectedTopic = els.topicFilter.value; engine.persist(); renderAll(); renderOrderbook(); });
+      els.windowSel.addEventListener('change', renderChart);
+      els.marketSelect.addEventListener('change', async () => { engine.state.selectedTicker = els.marketSelect.value; engine.persist(); renderChart(); renderDetail(); await renderOrderbook(); });
+      els.baseUrl.addEventListener('change', () => { engine.state.baseUrl = els.baseUrl.value; engine.persist(); });
+      els.pollMs.addEventListener('change', () => { if (engine.state.mode === 'live') startLivePolling(); else startSimFeed(); });
+
+      document.getElementById('btnSimSwing').addEventListener('click', () => {
+        // Force a visible swing on the selected market (demo-only)
+        const ticker = engine.state.selectedTicker;
+        const m = engine.state.markets.find(x=>x.ticker===ticker);
+        if (!m) return;
+        const bump = (Math.random() > 0.5 ? 0.12 : -0.12);
+        const next = Math.max(0.01, Math.min(0.99, +(m.display_price_dollars + bump).toFixed(2)));
+        const byTicker = {};
+        engine.state.markets.forEach(x => { byTicker[x.ticker] = { ...x }; });
+        byTicker[ticker] = {
+          ...m,
+          previous_price_dollars: m.display_price_dollars,
+          display_price_dollars: next,
+          last_price_dollars: next,
+          yes_bid_dollars: Math.max(0.01, +(next-0.01).toFixed(2)),
+          yes_ask_dollars: Math.min(0.99, +(next+0.01).toFixed(2)),
+          spread_dollars: 0.02,
+          updated_time: new Date().toISOString(),
+          volume_24h_fp: (m.volume_24h_fp || 0) + 250
+        };
+        engine.setMarkets(Object.values(byTicker), engine.state.mode, engine.state.liveStatus, engine.state.lastLiveError);
+        renderAll();
+        renderOrderbook();
+      });
+
+      // Init
+      els.baseUrl.value = engine.state.baseUrl || cfg.demoBaseUrl;
+      els.topicFilter.value = engine.state.selectedTopic || 'all';
+      // Load seed if no markets
+      if (!engine.state.markets || !engine.state.markets.length) {
+        engine.setMarkets(Sim.getMarkets(), 'simulated', 'not_connected', null);
+      }
+      renderAll();
+      renderOrderbook();
+      // Start in simulated mode by default (honest). User can click Connect Live.
+      startSimFeed();
+
+      // Also attempt a silent live probe once (non-blocking) to upgrade if it works.
+      (async () => {
+        try {
+          await fetchLiveOnce();
+          // If it worked, switch to live polling
+          startLivePolling();
+        } catch (e) {
+          // stay simulated
+          engine.state.lastLiveError = e.message || String(e);
+          setModeText();
+        }
+      })();
+    })();
+  </script>
+</body>
+</html>

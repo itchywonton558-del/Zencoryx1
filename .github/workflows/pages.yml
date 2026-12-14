@@ -23,6 +23,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate core dashboard files
+        run: |
+          set -e
+          node --check assets/js/config.js
+          node --check assets/js/app.js
+          python3 -m json.tool data/markets_snapshot.json > /dev/null
+          echo "Core dashboard checks passed."
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

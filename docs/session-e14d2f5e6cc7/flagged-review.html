@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kalshi Demo Dashboard — Flagged for Review</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">K</div>
+        <div>
+          <h1>Kalshi Demo</h1>
+          <div class="sub">Market monitor + simulation</div>
+        </div>
+      </div>
+      <ul class="nav" id="nav"></ul>
+      <div class="sidebar-footer"><div id="statusBar"></div></div>
+    </aside>
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h2>Flagged for Review</h2>
+          <p>Items that are unverified, ambiguous, risky, or require manual confirmation. Flagged items do not block the build/deploy, but they must not be presented as confirmed facts.</p>
+        </div>
+      </div>
+
+      <div class="callout danger section">
+        <strong>Review required.</strong> The rows below are intentionally explicit. "Unverified" means no official confirmation was obtained in this session. "Blank" values in verification tables are deliberate.
+      </div>
+
+      <div class="card section">
+        <div class="card-header"><div><h3>Flagged items</h3><div class="sub">Manual review queue</div></div></div>
+        <div class="card-body compact">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Severity</th><th>Item</th><th>Why flagged</th><th>Status / action</th><th>Official source link</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="mono">F-001</td>
+                  <td><span class="badge danger">High</span></td>
+                  <td>Kalshi demo Ed25519 private key was shared in chat</td>
+                  <td>A private key was provided in the user prompt. Even if not committed, it is exposed in chat history/logs and should be treated as compromised.</td>
+                  <td><span class="badge unverified">Unverified / Action needed</span> Rotate/revoke the key in Kalshi demo account settings. Store replacement only in a server-side secret manager. Never commit or embed in browser code.</td>
+                  <td><a class="source-link" href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">https://docs.kalshi.com/getting_started/quick_start_authenticated_requests</a></td>
+                </tr>
+                <tr>
+                  <td class="mono">F-002</td>
+                  <td><span class="badge danger">High</span></td>
+                  <td>Real demo-account portfolio/trades not executed</td>
+                  <td>Authenticated endpoints require request signing with the private key. This static GitHub Pages site cannot safely hold the key. No signed demo-account portfolio/trade API call was made.</td>
+                  <td><span class="badge review">Partial</span> Simulated portfolio is provided. To enable real demo trading/portfolio, deploy a server-side proxy (Vercel/server) with env secrets and audited trade limits.</td>
+                  <td><a class="source-link" href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">https://docs.kalshi.com/getting_started/quick_start_authenticated_requests</a></td>
+                </tr>
+                <tr>
+                  <td class="mono">F-003</td>
+                  <td><span class="badge warn">Medium</span></td>
+                  <td>Live Kalshi market values not verifiable from build sandbox</td>
+                  <td>Sandbox curl to <span class="mono">https://demo-api.kalshi.co/trade-api/v2</span> failed with SSL/connectivity error (allowlist/network constraint). No live market prices were observed during build.</td>
+                  <td><span class="badge unverified">Unverified in sandbox</span> Dashboard performs browser-side fetch at runtime. If it fails, UI falls back to labeled simulated feed. Manually verify in browser.</td>
+                  <td><a class="source-link" href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">https://docs.kalshi.com/getting_started/quick_start_market_data</a></td>
+                </tr>
+                <tr>
+                  <td class="mono">F-004</td>
+                  <td><span class="badge warn">Medium</span></td>
+                  <td>User-provided demo REST endpoint <span class="mono">https://api.demo.kalshi.com/trade-api/v2</span></td>
+                  <td>The exact URL was provided by the user but was not found on the official Kalshi docs pages fetched in this session. The official docs show <span class="mono">demo-api.kalshi.co</span>.</td>
+                  <td><span class="badge unverified">Unverified</span> Do not use as primary. Use official documented endpoint.</td>
+                  <td><a class="source-link" href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">https://docs.kalshi.com/getting_started/api_environments</a></td>
+                </tr>
+                <tr>
+                  <td class="mono">F-005</td>
+                  <td><span class="badge warn">Medium</span></td>
+                  <td>User-provided WS endpoint <span class="mono">wss://demo-api.kalshi.co/trade-api/ws/v2</span></td>
+                  <td>User-provided; not confirmed on fetched official docs pages. Official docs list demo WS as <span class="mono">wss://demo-api.kalshi.co/trade-api/ws/v2</span> (and also external-api-ws form in environments page context varies).</td>
+                  <td><span class="badge unverified">Unverified</span> Confirm against official API environments page before production use.</td>
+                  <td><a class="source-link" href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">https://docs.kalshi.com/getting_started/api_environments</a></td>
+                </tr>
+                <tr>
+                  <td class="mono">F-006</td>
+                  <td><span class="badge warn">Medium</span></td>
+                  <td>Topic classification is heuristic (keyword/series hint)</td>
+                  <td>Markets are included only when title/subtitle/event/category/series text matches configured rules. This can miss relevant markets or include false positives.</td>
+                  <td><span class="badge review">Needs review</span> Review <code>site/js/config.js</code> rules; consider Kalshi series/category taxonomy mapping from official API fields.</td>
+                  <td><a class="source-link" href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">https://docs.kalshi.com/api-reference/market/get-markets</a></td>
+                </tr>
+                <tr>
+                  <td class="mono">F-007</td>
+                  <td><span class="badge warn">Medium</span></td>
+                  <td>"High ROI" model is a demo heuristic, not validated</td>
+                  <td>Score uses swing/liquidity/spread/OI/room weights chosen for demo triage. No backtest, no calibration, no guarantee of profitability.</td>
+                  <td><span class="badge review">Labeled</span> Keep labeled as heuristic/not financial advice. Validate before any real use.</td>
+                  <td><a class="source-link" href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">https://docs.kalshi.com/getting_started/quick_start_market_data</a></td>
+                </tr>
+                <tr>
+                  <td class="mono">F-008</td>
+                  <td><span class="badge warn">Medium</span></td>
+                  <td>News/cause links are search links, not verified causation</td>
+                  <td>The UI provides Google News/search links for context. It does not prove that a news event caused a price swing.</td>
+                  <td><span class="badge review">Labeled</span> Treat as manual-review starting points only.</td>
+                  <td><a class="source-link" href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">https://docs.kalshi.com/getting_started/quick_start_market_data</a></td>
+                </tr>
+                <tr>
+                  <td class="mono">F-009</td>
+                  <td><span class="badge review">Low</span></td>
+                  <td>GitHub/Vercel/Supabase/Linear/Notion/Google artifacts may have been created by parallel sessions</td>
+                  <td>Connected tools show existing Kalshi demo projects/docs/issues/sheets created earlier by other sessions. This session did not overwrite them.</td>
+                  <td><span class="badge review">Review</span> See <a href="integrations.html">Integrations</a> page for observed resources and limitations.</td>
+                  <td><a class="source-link" href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">https://github.com/itchywonton558-del/Zencoryx1</a></td>
+                </tr>
+                <tr>
+                  <td class="mono">F-010</td>
+                  <td><span class="badge review">Low</span></td>
+                  <td>Simulated fills do not model real orderbook slippage/fees/queue position</td>
+                  <td>Paper trades fill at selected/displayed price with simple cash checks. Real fills depend on orderbook depth, fees, timing, and execution.</td>
+                  <td><span class="badge review">Labeled</span> Use only for UI/strategy workflow testing.</td>
+                  <td><a class="source-link" href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">https://docs.kalshi.com/api-reference/market/get-market-orderbook</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-note" id="footerNote"></div>
+    </main>
+  </div>
+  <script src="js/config.js"></script><script src="js/api.js"></script><script src="js/sim.js"></script><script src="js/engine.js"></script><script src="js/ui.js"></script>
+  <script>window.UI.renderNav('flagged-review'); const e=window.KalshiEngine.createEngine(); window.UI.setStatusBar(e); window.UI.renderFooterNote();</script>
+</body>
+</html>
