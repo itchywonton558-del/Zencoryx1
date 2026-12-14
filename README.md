@@ -43,3 +43,7 @@ The links below are endpoint/site links supplied by the project request. They ar
 - Add source-backed event attribution and document that coincident links do not prove cause.
 
 See [COORDINATION.md](COORDINATION.md) for the task record and verification notes.
+
+
+## Live interactive dashboard (session arena-08753097)
+See `dashboard.html` + `pages/` for the full interactive dashboard (live-API attempt + labeled simulation, alert chats, sim strategies, portfolio/resolutions), `server/kalshi_client.py` for signed demo trading (dry-run), `supabase/schema.sql`, and `docs/CONNECTIONS.md` for Linear/Google/Notion sync IDs.
