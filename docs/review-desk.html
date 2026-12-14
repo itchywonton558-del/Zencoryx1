@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desk review log — what is verified vs flagged | Zencoryx1</title>
+<link rel="stylesheet" href="assets/style.css"></head>
+<body>
+<header class="top"><div class="brand">Zencoryx1 <small>Desk review log · verified vs flagged</small></div>
+<nav class="main">
+<a href="index.html">Home</a><a href="desk/"><b>Live Desk</b></a><a href="dashboard.html">Live Dashboard · Simulator</a><a href="live/index.html">Demo API monitor</a><a href="topics.html">Topics</a>
+<a href="portfolio.html">Portfolio</a><a href="strategies.html">Strategies</a><a href="connections.html">Connections</a>
+<a href="verification.html">Verification</a><a href="flagged.html">Flagged for Review</a><a href="review-desk.html" class="active">Desk review log</a><a href="executive-summary.html">Executive Summary</a>
+</nav></header>
+<main class="wrap">
+<h1>Desk review log</h1>
+<p class="small muted"><b>Mirrors:</b> <a href="https://linear.app/x2412/issue/X24-16" target="_blank" rel="noopener">Linear X24-16</a> ·
+<a href="https://docs.google.com/spreadsheets/d/1YuCuTTfAhpDsVWjlg69NslbsfP_xPUJnxUly4UUXoOM/edit" target="_blank" rel="noopener">Google Sheet (verification + universe)</a> ·
+<a href="https://docs.google.com/document/d/1PxJQVc5HxjmCRTS1ZQlCEIeQQVHXYhHaHTUl9GcqzXI/edit" target="_blank" rel="noopener">Google Doc addendum</a> ·
+Notion page <code>Zencoryx — Kalshi Demo</code></p>
+<p class="small muted"><b>Live URL:</b> <a href="https://itchywonton558-del.github.io/Zencoryx1/docs/desk/">itchywonton558-del.github.io/Zencoryx1/docs/desk/</a> ·
+<b>Proxy:</b> <a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/health">…/functions/v1/kalshi/health</a> ·
+<b>Merged:</b> PR #19, 2026-12-14T23:25:02Z, commit <code>b53d6af</code></p>
+<p class="muted">Everything the live desk shows, split into <b>what a request proved</b> and <b>what remains unproven</b>. Every verified row links the official Kalshi page or the response that proved it. Nothing here is inferred: unproven items are blank in the UI and listed below.</p>
+
+<h2>1. Verified against official documentation <span class="badge demo">checked 2026-12-14</span></h2>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>#</th><th>Claim</th><th>Evidence</th><th>Official source</th></tr></thead>
+<tbody>
+<tr><td>V1</td><td>Demo REST base is <code>https://external-api.demo.kalshi.co/trade-api/v2</code></td><td>Used for every signed call; responses 200</td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments</a></td></tr>
+<tr><td>V2</td><td>Production REST base is <code>https://external-api.kalshi.com/trade-api/v2</code></td><td>Public market reads returned 200 unsigned</td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments</a></td></tr>
+<tr><td>V3</td><td>Auth = Ed25519 over <code>timestamp + METHOD + path</code> (no query string), headers <code>KALSHI-ACCESS-KEY/TIMESTAMP/SIGNATURE</code></td><td>Signed demo calls accepted (<code>/health</code> → <code>signingKeyImported: true</code>; selftest 6/6 signed 200s)</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Quick start: authenticated requests</a></td></tr>
+<tr><td>V4</td><td>Market data, order books and candlesticks are readable without signing</td><td>Unsigned production reads succeeded</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">Quick start: market data</a></td></tr>
+<tr><td>V5</td><td>Demo account exists and answers <code>GET /portfolio/balance</code></td><td>Selftest returned <code>balance_cents: 257000</code> (2026-12-14T23:19:26Z)</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get balance</a></td></tr>
+<tr><td>V6</td><td>Order book returns <code>orderbook_fp.yes_dollars</code> / <code>no_dollars</code> as <code>[price, count]</code> strings, bids only, best bid last</td><td>Observed on live markets; desk derives asks as 1 − opposite bid and labels them “derived”</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">Get market order book</a></td></tr>
+<tr><td>V7</td><td>Market objects carry <code>*_dollars</code> (price) and <code>*_fp</code> (count/volume) string fields plus <code>status</code>, <code>result</code>, <code>close_time</code>, <code>settlement_ts</code>, <code>settlement_value_dollars</code></td><td>Fields present in every universe row</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get markets</a></td></tr>
+<tr><td>V8</td><td>Candlesticks live at <code>/series/{series_ticker}/markets/{ticker}/candlesticks</code>, <code>period_interval ∈ {1,60,1440}</code> minutes, ≤ 5,000 periods, timestamps in seconds</td><td>Implemented exactly like this; the desk depends on <code>series_ticker</code> being returned with each market, which V7 confirms</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Get market candlesticks</a></td></tr>
+<tr><td>V9</td><td>Orders must use <code>POST /portfolio/events/orders</code> (V2); legacy <code>/portfolio/orders</code> writes are gone (410)</td><td>Proxy implements only the V2 path, with <code>side</code>, <code>count</code>, <code>price</code>, <code>time_in_force</code>, <code>self_trade_prevention_type</code>, <code>client_order_id</code></td><td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create order (V2)</a></td></tr>
+<tr><td>V10</td><td><code>GET /series</code> is the documented way to browse by category and supports <code>include_volume</code></td><td><code>/universe</code> scanned 17,952 series and picked the four highest-volume series per topic</td><td><a href="https://docs.kalshi.com/api-reference/market/get-series-list" target="_blank" rel="noopener">Get series list</a></td></tr>
+<tr><td>V11</td><td>Rate limiting is a token bucket with <code>429</code> + <code>X-RateLimit-*</code> headers and no <code>Retry-After</code></td><td>Discovery paces requests 4-at-a-time and retries a 429 once; <code>fetch_errors</code> is returned in the payload</td><td><a href="https://docs.kalshi.com/getting_started/rate_limits" target="_blank" rel="noopener">Rate limits and tiers</a></td></tr>
+<tr><td>V12</td><td>The five-topic universe is real and populated</td><td>Universe build 2026-12-14T23:22:50Z: 872 open markets — elections 90, culture 131, crypto 400, gas prices 251, golf 0 (see F-04); 553 settled rows include golf results</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get markets</a></td></tr>
+<tr><td>V13</td><td>The desk renders and alerts correctly</td><td><code>node scripts/desk-harness.mjs</code> → 14/14 checks: rows, topic counts, balance, positions, resolutions, derived asks, $0.12 swing in both chats, catalyst links, 4 strategy cards, locked order strip</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/desk-harness.mjs" target="_blank" rel="noopener">Harness source</a></td></tr>
+<tr><td>V14</td><td>Vercel preview deployments are behind Vercel SSO; the production alias is public</td><td>Preview URL redirected to <code>vercel.com/login</code>; production root and <code>/api</code> answered publicly</td><td><a href="https://vercel.com/docs/deployment-protection" target="_blank" rel="noopener">Vercel deployment protection</a></td></tr>
+</tbody></table>
+</div>
+
+<h2>2. Flagged for review <span class="badge sim">action or evidence needed</span></h2>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>ID</th><th>Item</th><th>Why it is flagged</th><th>What to do / source</th></tr></thead>
+<tbody>
+<tr><td>F-01</td><td><b>Kalshi API private key was pasted in chat</b></td><td>It is now a Supabase secret and a Vercel env var (never in the repo or the browser bundle — verified by search). Treat it as compromised.</td><td>Rotate in Kalshi demo API settings, then update <code>KALSHI_PRIVATE_KEY_PEM</code>. <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">API keys docs</a></td></tr>
+<tr><td>F-02</td><td>No demo order was placed</td><td>The order path is code-complete and gated, but this session did not submit an order, so acceptance/response shape is unproven. The strip is locked until you arm it.</td><td>Arm the strip, send 1 contract, read the response. <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create order (V2)</a></td></tr>
+<tr><td>F-03</td><td>Candlestick responses not observed live</td><td>Route + parameters follow the docs, but no live call was captured in this session; the chart falls back to polled ticks.</td><td>Click a market, switch window to 1h — the note under the chart says whether candles returned. <a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Candlesticks</a></td></tr>
+<tr><td>F-04</td><td>Golf shows 0 open markets</td><td>Verified, not a bug: at 2026-12-14T23:22Z every PGA/DP World series had finalized markets only (the Grant Thornton Invitational settled 2026-12-13). Next events reopen the topic.</td><td>Nothing to fix; the resolution tracker shows the settled golf results. <a href="https://www.pgatour.com/leaderboard" target="_blank" rel="noopener">PGA Tour</a></td></tr>
+<tr><td>F-05</td><td><code>/portfolio/positions</code> and <code>/portfolio/fills</code> field names</td><td>The demo account returned zero positions, so the exact field names could not be confirmed. The desk reads several plausible shapes and prints a dash when a field is missing.</td><td>Place one demo order, reload; confirm qty/average/price columns fill. <a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener">Get positions</a></td></tr>
+<tr><td>F-06</td><td>Topic classification is keyword-based</td><td>A title containing “oil” or “masters” can be misfiled. The chosen series are printed in the desk provenance line so the mapping is auditable.</td><td>Review the series list per topic; adjust keyword lists in <code>supabase/functions/kalshi/index.ts</code>.</td></tr>
+<tr><td>F-07</td><td>“Model” score is a heuristic</td><td>score = |Δ| × log10(1 + 24h contracts) × liquidity factor, threshold 0.70. It ranks moves; it has not been backtested and must not be read as a probability.</td><td>Backtest against candlesticks before trusting it. <a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Candlesticks</a></td></tr>
+<tr><td>F-08</td><td>Two environments on one screen</td><td>Market data defaults to production (read-only, public); the account panel, paper trades and order strip are demo. The strip refuses to send while the feed is production.</td><td>Switch “Markets from” to DEMO before trading. <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Environments</a></td></tr>
+<tr><td>F-09</td><td>Polling, not streaming</td><td>10-second REST polling; serverless functions cannot hold a WebSocket. Swing detection therefore sees moves only at poll boundaries.</td><td>A small always-on relay on the WebSocket channels would give sub-second alerts. <a href="https://docs.kalshi.com/websockets" target="_blank" rel="noopener">WebSocket docs</a></td></tr>
+<tr><td>F-10</td><td>Supabase persistence unused</td><td><code>public.desk_health</code> and <code>public.desk_alerts</code> exist, but the connector redacts secret values, so the edge function was not given a service key.</td><td>Set <code>SUPABASE_SERVICE_KEY</code> as an edge secret to start logging self-tests and alerts.</td></tr>
+<tr><td>F-11</td><td>Duplicate dashboards on the site</td><td>Earlier sessions shipped <code>dashboard.html</code>, <code>dashboard-zen.html</code> and <code>live/</code> alongside the new desk. Three UIs is not one decision surface.</td><td>Keep <code>desk/</code> as canonical, archive the rest in a follow-up. See <a href="index.html">home</a>.</td></tr>
+<tr><td>F-12</td><td>Settled list is capped</td><td>The desk shows at most 120 settled rows from the four best series per topic — a sample, not the exchange total.</td><td>Read the cap in the resolution tracker header.</td></tr>
+<tr><td>F-13</td><td>Vercel Node proxy is secondary</td><td><code>api/[...route].js</code> mirrors the Supabase function but is not the primary path, because preview deployments are SSO-gated (V14) and production only updates when main deploys.</td><td>Keep Supabase as primary; the Node variant is a same-repo fallback. <a href="https://vercel.com/docs/deployment-protection" target="_blank" rel="noopener">Vercel protection</a></td></tr>
+<tr><td>F-14</td><td>Derived asks</td><td>Kalshi publishes bids for both sides only; yes ask = 1 − best no bid is arithmetic, and is labelled “derived” everywhere it appears.</td><td>Treat derived asks as an upper bound, not a quote.</td></tr>
+</tbody></table>
+</div>
+
+<h2>3. How to re-run the checks yourself</h2>
+<ol>
+<li><code>curl https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/health</code> — key imported, environment, order gate.</li>
+<li><code>curl https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/selftest</code> — six signed probes with per-endpoint status and latency.</li>
+<li><code>curl "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/universe?env=prod"</code> — series chosen, per-topic counts, <code>fetch_errors</code>.</li>
+<li><code>node scripts/desk-harness.mjs</code> in the repo — 14 render/alert assertions.</li>
+</ol>
+<p class="small muted">Demo environment only. No real money, no investment advice. The desk never stores your Kalshi key in the browser.</p>
+</main>
+</body></html>

@@ -86,3 +86,18 @@
 | S11 | Vercel serverless routing | Code review | ✅ Fixed vercel.json to route `/api/*` to `/api/index.js` (was `/server/index.js`, not a function path). Redeploy needed. |
 | S12 | Dashboard spec coverage | Code review | ✅ Highest-$-volume ranking, 5 topics, ≥$0.10 swing alerts, 2 scrolling chats (all + high-ROI), seconds/minutes/hours chart, order book/liquidity, simulated trades (4 strategies), demo-account panel + gated order form, resolutions Yes/No, catalyst source links. Live mode maps real Kalshi demo markets when backend reachable. |
 
+---
+
+## Run 2026-12-14 — live desk (session `arena/1a467607`)
+
+| Check | Command | Result |
+|---|---|---|
+| Proxy health | `curl .../functions/v1/kalshi/health` | 200 · `keyConfigured: true` · `signingKeyImported: true` · demo orders gate on |
+| Signed probes | `curl .../functions/v1/kalshi/selftest` | 6/6 → exchange status, markets, market, order book, balance, positions (all `signed: true`) |
+| Demo balance | selftest sample | `balance_cents: 257000` |
+| Topic universe | `curl .../functions/v1/kalshi/universe?env=prod` | 17,952 series scanned · 872 open · elections 90 / culture 131 / crypto 400 / gas 251 / golf 0 · `fetch_errors: []` |
+| UI behaviour | `node scripts/desk-harness.mjs` | 14/14 assertions incl. $0.12 swing → both chats, derived asks, resolutions |
+| Order placement | not run | **unverified — F-02** |
+| Candlesticks live | not run | **unverified — F-03** |
+
+No value on the desk is typed in by hand: every number is a field from a Kalshi response or an arithmetic statement about those fields. Blanks stay blank and are listed in `docs/review-desk.html`.

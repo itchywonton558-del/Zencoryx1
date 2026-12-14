@@ -56,3 +56,18 @@ The dashboard computes these live from the feed; static snapshots are in `data/`
 - Simulated fills are not exchange fills → portfolio P&L is for strategy comparison only until routed to the demo account.
 
 Full detail: `VERIFICATION.md` (line-by-line), `LIMITATIONS.md`, `docs/flagged.html`.
+
+---
+
+## Addendum — live desk session, commit series `desk/*` (2026-12-14)
+
+**What changed.** The site now has one desk that reads the real Kalshi API. A Supabase Edge Function (`supabase/functions/kalshi`) signs requests with the demo Ed25519 key and exposes a small JSON surface; `docs/desk/` renders it.
+
+**Proof it is live** (all re-runnable):
+- `/selftest` → 6/6 probes 200, every one signed; demo balance returned `257000` cents.
+- `/universe?env=prod` → 17,952 series scanned, 20 series chosen, **872 open markets**: elections 90, culture 131, crypto 400, gas prices 251, golf 0 (verified: all PGA series settled 2026-12-13).
+- `node scripts/desk-harness.mjs` → 14/14 UI assertions, including a $0.12 swing reaching both chat channels.
+
+**Decisions a trader can act on.** Market data is production (public, read-only) because the demo environment only seeds a handful of markets; the account, paper strategies and order strip are demo. Swings are measured on the quoted mid, not on last trade. The “model” chat is an activity-weighted ranking with a documented threshold (0.70), not a probability.
+
+**Still open.** Order placement is untested end to end (F-02), candlesticks unobserved live (F-03), positions/fills field names unconfirmed because the demo account is flat (F-05), and the pasted API key still needs rotation (F-01). Golf has no open markets until the next PGA event (F-04). Details and sources: `docs/review-desk.html`.
