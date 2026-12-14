@@ -278,282 +278,264 @@ function catalystUrls(topic, event) {
     return true;
   }).slice(0, 12);
 }
-async function refreshSeriesSets(cfg) {
-  const now = Date.now();
-  const cur = cfg.series_sets || {};
-  if (cur.fetched_at && now - Date.parse(cur.fetched_at) < 24 * 3600 * 1e3 && cur.golf && cur.gas) return cur;
-  const out = { fetched_at: iso(/* @__PURE__ */ new Date()), golf: [], gas: [], golf_titles: {}, gas_titles: {} };
-  const golfRes = await kalshi({ path: "/series", query: { tags: "Golf" } });
-  if (golfRes.ok && golfRes.json && Array.isArray(golfRes.json.series)) {
-    for (const s of golfRes.json.series) {
-      out.golf.push(s.ticker);
-      out.golf_titles[s.ticker] = s.title || "";
+async function fetchSeriesList(topic, query) {
+  const r = await kalshi({ path: "/series", query: Object.assign({ include_volume: "true" }, query) });
+  if (!r.ok || !r.json || !Array.isArray(r.json.series)) return [];
+  const out = [];
+  for (const sr of r.json.series) {
+    if (!sr || !sr.ticker) continue;
+    if (topic === "gas") {
+      const t = `${sr.ticker} ${sr.title || ""} ${(sr.tags || []).join(" ")}`;
+      if (!GAS_RE.test(t)) continue;
     }
+    out.push({ ticker: sr.ticker, title: sr.title || sr.ticker, topic, volume: toNum(sr.volume_fp) || 0, category: sr.category || null });
   }
-  const oilRes = await kalshi({ path: "/series", query: { tags: "Oil and energy" } });
-  if (oilRes.ok && oilRes.json && Array.isArray(oilRes.json.series)) {
-    for (const s of oilRes.json.series) {
-      const t = `${s.ticker || ""} ${s.title || ""}`;
-      if (GAS_RE.test(t)) {
-        out.gas.push(s.ticker);
-        out.gas_titles[s.ticker] = s.title || "";
-      }
-    }
-  }
-  await setConfig("series_sets", out);
+  out.sort((a, b) => b.volume - a.volume);
   return out;
 }
-function setsFrom(cfg) {
-  const s = cfg.series_sets || {};
-  return { golf: new Set(s.golf || []), gas: new Set(s.gas || []) };
-}
-async function acquireLockKey(lockKey, cfg, name, seconds) {
-  const lock = cfg[lockKey] || { until: "1970-01-01T00:00:00Z" };
-  const now = Date.now();
-  if (lock.until && Date.parse(lock.until) > now) return false;
-  const until = iso(now + seconds * 1e3);
-  await setConfig(lockKey, { until, by: name, at: iso(now) });
-  return true;
-}
-const releaseLockKey = async (lockKey) => {
-  await setConfig(lockKey, { until: "1970-01-01T00:00:00Z", by: null }).catch(() => null);
-};
 async function catalog(lockSeconds, force) {
   const t0 = Date.now();
   const cfg = await getConfigMap();
-  const sw0 = (cfg.engine_state || {}).sweep || {};
-  if (!force && sw0.phase === "idle" && sw0.next_due_at && Date.parse(sw0.next_due_at) > Date.now()) {
-    return { ok: true, skipped: "not_due", next_due_at: sw0.next_due_at, duration_ms: Date.now() - t0 };
+  const st0 = (cfg.engine_state || {}).cat2 || {};
+  if (!force && st0.phase === "done" && st0.next_due_at && Date.parse(st0.next_due_at) > Date.now()) {
+    return { ok: true, skipped: "not_due", next_due_at: st0.next_due_at, duration_ms: Date.now() - t0 };
   }
   if (!await acquireLockKey("catalog_lock", cfg, "catalog", lockSeconds)) return { ok: true, skipped: "locked", duration_ms: Date.now() - t0 };
   try {
-    return await catalogBody(t0, cfg);
+    return await catalogV2(t0, cfg, force);
   } finally {
     await releaseLockKey("catalog_lock");
   }
 }
-async function catalogBody(t0, cfg) {
+async function catalogV2(t0, cfg, force) {
   const state = Object.assign({}, cfg.engine_state || {});
-  let sets = setsFrom(cfg);
-  if (!cfg.series_sets || !(cfg.series_sets.golf || []).length) {
-    await refreshSeriesSets(cfg);
-    const cfg2 = await getConfigMap();
-    sets = setsFrom(cfg2);
-    Object.assign(cfg, cfg2);
-  }
-  const tracking = Object.assign({ max_events_per_topic: { gas: 15, elections: 25, culture: 20, crypto: 25, golf: 15 }, max_markets_per_event: 5 }, cfg.tracking || {});
-  const summary = { phase: null, pages: 0, events_seen: 0, events_kept: 0, markets_seen: 0, markets_kept: 0, tracked_events: 0, tracked_markets: 0, notes: [] };
-  const sweep = state.sweep || { phase: "events", events_cursor: null, markets_cursor: null, started_at: iso(/* @__PURE__ */ new Date()) };
-  if (sweep.phase === "events") {
-    summary.phase = "events";
-    let cursor = sweep.events_cursor || null;
-    let pages = 0, done = false;
-    const eventsBuf = [];
-    while (pages < 16 && Date.now() - t0 < 16e3) {
-      const r = await kalshi({ path: "/events", query: { status: "open", limit: 200, cursor: cursor || void 0 } });
-      if (!r.ok) {
-        summary.notes.push(`events page failed: ${r.status}`);
-        break;
+  const tracking = Object.assign({ max_events_per_topic: { gas: 12, elections: 18, culture: 15, crypto: 18, golf: 10 }, max_markets_per_event: 5, series_per_topic: { gas: 14, elections: 16, culture: 14, crypto: 16, golf: 10 } }, cfg.tracking || {});
+  const summary = { phase: null, notes: [], series_total: 0, series_scanned: 0, events_upserted: 0, markets_upserted: 0, tracked_events: 0, tracked_markets: 0 };
+  let st = state.cat2 || { phase: "init" };
+  if (force && st.phase !== "scan") st = { phase: "init" };
+  if (st.phase === "init") {
+    summary.phase = "init";
+    const series = [];
+    const specs = [
+      { topic: "gas", query: { tags: "Oil and energy" } },
+      { topic: "elections", query: { category: "Elections" } },
+      { topic: "culture", query: { category: "Culture" } },
+      { topic: "culture", query: { category: "Entertainment" } },
+      { topic: "crypto", query: { category: "Crypto" } },
+      { topic: "golf", query: { tags: "Golf" } }
+    ];
+    const perTopic = {};
+    for (const sp of specs) {
+      const list = await fetchSeriesList(sp.topic, sp.query);
+      const cur = perTopic[sp.topic] || [];
+      const seen = new Set(cur.map((x) => x.ticker));
+      for (const x of list) if (!seen.has(x.ticker)) {
+        cur.push(x);
+        seen.add(x.ticker);
       }
-      const evs = r.json && r.json.events || [];
-      pages++;
-      summary.events_seen += evs.length;
-      for (const ev of evs) {
-        const topic = classifyEvent(ev, sets);
-        if (!topic) continue;
-        summary.events_kept++;
-        const sources = Array.isArray(ev.settlement_sources) ? ev.settlement_sources.slice(0, 12) : [];
-        eventsBuf.push({
-          event_ticker: ev.event_ticker,
-          series_ticker: ev.series_ticker || null,
-          topic,
-          title: ev.title || ev.event_ticker,
-          sub_title: ev.sub_title || null,
-          category: ev.category || null,
-          mutually_exclusive: ev.mutually_exclusive === true,
-          settlement_sources: sources,
-          exchange_index: ev.exchange_index === void 0 ? null : ev.exchange_index,
-          source_url: `${DEMO_BASE}/events/${encodeURIComponent(ev.event_ticker)}`,
-          tracked: false,
-          updated_at: iso(/* @__PURE__ */ new Date())
-        });
-      }
-      cursor = r.json && r.json.cursor || "";
-      if (!cursor || evs.length === 0) {
-        done = true;
-        break;
-      }
+      perTopic[sp.topic] = cur;
     }
-    summary.pages = pages;
-    for (let i = 0; i < eventsBuf.length; i += 100) await sbInsert("tracked_event", eventsBuf.slice(i, i + 100), "event_ticker");
-    if (done) {
-      sweep.phase = "markets";
-      sweep.events_cursor = null;
-      sweep.markets_cursor = null;
-      sweep.markets_started_at = iso(/* @__PURE__ */ new Date());
-      summary.notes.push("events sweep complete; starting markets sweep");
-    } else sweep.events_cursor = cursor;
-    state.sweep = sweep;
+    for (const t of TOPICS) {
+      const max = Number((tracking.series_per_topic || {})[t] || 12);
+      const list = (perTopic[t] || []).sort((a, b) => b.volume - a.volume).slice(0, max);
+      for (const x of list) series.push(x);
+    }
+    st = { phase: "scan", series, idx: 0, started_at: iso(/* @__PURE__ */ new Date()), refreshed_at: iso(/* @__PURE__ */ new Date()) };
+    summary.series_total = series.length;
+    summary.notes.push(`series selected: ${series.map((x) => x.topic).reduce((a, t) => {
+      a[t] = (a[t] || 0) + 1;
+      return a;
+    }, {})}`);
+    state.cat2 = st;
     await setConfig("engine_state", state);
   }
-  if (sweep.phase === "markets" || sweep.phase === "ranking") {
-    summary.phase = sweep.phase;
-    const evRows = await sbSelectAll("tracked_event", "select=event_ticker,topic,title,close_time,sub_title,series_ticker&order=event_ticker", 2e4);
-    const evMap = new Map(evRows.map((e) => [e.event_ticker, e]));
-    let cursor = sweep.markets_cursor || null;
-    let pages = 0, done = false;
-    const rank = /* @__PURE__ */ new Map();
-    const existing = await sbSelectAll("event_rank", "select=event_ticker,topic,est_usd,contracts,open_interest,markets", 2e4);
-    for (const r of existing) rank.set(r.event_ticker, r);
-    while (pages < 6 && Date.now() - t0 < 24e3) {
-      const r = await kalshi({ path: "/markets", query: { status: "open", limit: 1e3, mve_filter: "exclude", cursor: cursor || void 0 } });
-      if (!r.ok) {
-        summary.notes.push(`markets page failed: ${r.status}`);
-        break;
-      }
-      const ms = r.json && r.json.markets || [];
-      pages++;
-      summary.markets_seen += ms.length;
-      for (const m of ms) {
-        const ev = evMap.get(m.event_ticker);
-        if (!ev) continue;
-        summary.markets_kept++;
-        const q = quoteOf(m);
-        const p = q.price !== null ? q.price : 0.5;
-        const vol = q.volume || 0;
-        const oi = q.open_interest || 0;
-        let rk = rank.get(m.event_ticker);
-        if (!rk) {
-          rk = { event_ticker: m.event_ticker, topic: ev.topic, est_usd: 0, contracts: 0, open_interest: 0, markets: 0 };
+  if (st.phase === "scan") {
+    summary.phase = "scan";
+    const series = st.series || [];
+    let idx = Number(st.idx || 0);
+    const nowIso = iso(/* @__PURE__ */ new Date());
+    while (idx < series.length && Date.now() - t0 < 3e4) {
+      const batch = series.slice(idx, idx + 3);
+      const results = await Promise.all(batch.map(async (sr) => {
+        const [mk, ev] = await Promise.all([
+          kalshi({ path: "/markets", query: { series_ticker: sr.ticker, status: "open", limit: 1e3 } }),
+          kalshi({ path: "/events", query: { series_ticker: sr.ticker, status: "open", limit: 200 } })
+        ]);
+        return { sr, mk, ev };
+      }));
+      const evRows = [];
+      const mkRows = [];
+      const rankRows = [];
+      for (const { sr, mk, ev } of results) {
+        if (!mk.ok) {
+          summary.notes.push(`markets ${sr.ticker} -> ${mk.status}`);
+          continue;
         }
-        rk.topic = ev.topic;
-        rk.est_usd = Math.round((Number(rk.est_usd) || 0) + vol * p);
-        rk.contracts = Math.round((Number(rk.contracts) || 0) + vol);
-        rk.open_interest = Math.round((Number(rk.open_interest) || 0) + oi);
-        rk.markets = (Number(rk.markets) || 0) + 1;
-        rank.set(m.event_ticker, rk);
+        const evTitles = /* @__PURE__ */ new Map();
+        if (ev.ok && ev.json && Array.isArray(ev.json.events)) {
+          for (const e of ev.json.events) evTitles.set(e.event_ticker, e);
+          for (const e of ev.json.events) {
+            const sources = Array.isArray(e.settlement_sources) ? e.settlement_sources.slice(0, 12) : [];
+            evRows.push({
+              event_ticker: e.event_ticker,
+              series_ticker: e.series_ticker || sr.ticker,
+              topic: sr.topic,
+              title: e.title || e.event_ticker,
+              sub_title: e.sub_title || null,
+              category: e.category || sr.category || null,
+              mutually_exclusive: e.mutually_exclusive === true,
+              settlement_sources: sources,
+              exchange_index: e.exchange_index === void 0 ? null : e.exchange_index,
+              source_url: `${DEMO_BASE}/events/${encodeURIComponent(e.event_ticker)}`,
+              updated_at: nowIso
+            });
+          }
+        }
+        const byEvent = /* @__PURE__ */ new Map();
+        for (const m of mk.json?.markets || []) {
+          const arr = byEvent.get(m.event_ticker) || [];
+          arr.push(m);
+          byEvent.set(m.event_ticker, arr);
+        }
+        for (const [et, ms] of byEvent) {
+          if (!evTitles.has(et)) {
+            const anyM = ms[0];
+            evRows.push({
+              event_ticker: et,
+              series_ticker: sr.ticker,
+              topic: sr.topic,
+              title: anyM && anyM.title || et,
+              sub_title: null,
+              category: sr.category || null,
+              mutually_exclusive: false,
+              settlement_sources: [],
+              exchange_index: anyM && anyM.exchange_index !== void 0 ? anyM.exchange_index : null,
+              source_url: `${DEMO_BASE}/events/${encodeURIComponent(et)}`,
+              updated_at: nowIso
+            });
+          }
+          let est = 0, contracts = 0, oiTot = 0, mkCount = 0;
+          const scored = ms.map((m) => {
+            const q = quoteOf(m);
+            const sc = (q.volume || 0) + 3 * (q.open_interest || 0);
+            return { m, q, sc };
+          });
+          scored.sort((a, b) => b.sc - a.sc);
+          for (const { m, q } of scored) {
+            const p = q.price !== null ? q.price : 0.5;
+            est += (q.volume || 0) * p;
+            contracts += q.volume || 0;
+            oiTot += q.open_interest || 0;
+            mkCount++;
+          }
+          rankRows.push({ event_ticker: et, topic: sr.topic, est_usd: Math.round(est), contracts: Math.round(contracts), open_interest: Math.round(oiTot), markets: mkCount, updated_at: nowIso });
+          for (const { m, q } of scored.slice(0, 8)) {
+            mkRows.push({
+              ticker: m.ticker,
+              event_ticker: m.event_ticker,
+              series_ticker: sr.ticker,
+              topic: sr.topic,
+              title: m.title || sr.title || m.ticker,
+              yes_sub_title: m.yes_sub_title || null,
+              status: m.status || null,
+              result: m.result || "",
+              open_time: m.open_time || null,
+              close_time: m.close_time || null,
+              expected_expiration_time: m.expected_expiration_time || null,
+              last_price: q.last,
+              previous_price: q.previous,
+              mark: q.mid,
+              price_basis: q.basis,
+              yes_bid: q.yes_bid,
+              yes_ask: q.yes_ask,
+              no_bid: q.no_bid,
+              no_ask: q.no_ask,
+              yes_bid_size: q.yes_bid_size,
+              yes_ask_size: q.yes_ask_size,
+              volume: q.volume,
+              volume_24h: q.volume_24h,
+              open_interest: q.open_interest,
+              exchange_index: m.exchange_index === void 0 ? null : m.exchange_index,
+              price_ranges: m.price_ranges || null,
+              rules_primary: m.rules_primary || null,
+              rules_secondary: m.rules_secondary || null,
+              source_url: `${DEMO_BASE}/markets/${encodeURIComponent(m.ticker)}`,
+              snapshot_ts: nowIso,
+              is_tracked: false,
+              updated_at: nowIso,
+              basis_price: null,
+              basis_volume: null,
+              basis_ts: null
+            });
+          }
+        }
       }
-      cursor = r.json && r.json.cursor || "";
-      if (!cursor || ms.length === 0) {
-        done = true;
-        break;
+      for (let i = 0; i < evRows.length; i += 80) await sbInsert("tracked_event", evRows.slice(i, i + 80), "event_ticker").catch(async () => {
+        await sbInsertLight("tracked_event", evRows.slice(i, i + 80)).catch(() => null);
+      });
+      for (let i = 0; i < rankRows.length; i += 80) await sbInsert("event_rank", rankRows.slice(i, i + 80), "event_ticker");
+      for (let i = 0; i < mkRows.length; i += 60) {
+        await sbInsert("tracked_market", mkRows.slice(i, i + 60), "ticker").then((rows) => {
+          void rows;
+        }).catch(() => null);
       }
+      summary.events_upserted += evRows.length;
+      summary.markets_upserted += mkRows.length;
+      idx += batch.length;
+      await setConfig("engine_state", Object.assign({}, state, { cat2: Object.assign({}, st, { idx, series }) }));
     }
-    summary.pages = pages;
-    if (rank.size) {
-      const rows = [];
-      for (const rk of rank.values()) rows.push({ event_ticker: rk.event_ticker, topic: rk.topic, est_usd: rk.est_usd, contracts: rk.contracts, open_interest: rk.open_interest, markets: rk.markets, updated_at: iso(/* @__PURE__ */ new Date()) });
-      for (let i = 0; i < rows.length; i += 200) await sbInsert("event_rank", rows.slice(i, i + 200), "event_ticker");
-    }
-    if (done) {
-      sweep.phase = "ranking";
-      sweep.markets_cursor = null;
-      sweep.markets_done_at = iso(/* @__PURE__ */ new Date());
-      summary.notes.push("markets sweep complete; ranking");
-    } else sweep.markets_cursor = cursor;
-    state.sweep = sweep;
+    st.idx = idx;
+    if (idx >= series.length) st.phase = "select";
+    state.cat2 = st;
     await setConfig("engine_state", state);
+    summary.series_scanned = idx;
   }
-  if (sweep.phase === "ranking") {
-    summary.phase = "ranking";
-    const rankRows = await sbSelectAll("event_rank", "select=event_ticker,topic,est_usd,contracts,open_interest,markets&order=est_usd.desc", 2e4);
-    const evRows = await sbSelectAll("tracked_event", "select=event_ticker,topic,series_ticker,title,sub_title,close_time&order=event_ticker", 2e4);
-    const evMap = new Map(evRows.map((e) => [e.event_ticker, e]));
+  if (st.phase === "select") {
+    summary.phase = "select";
+    const ranks = await sbSelectAll("event_rank", "select=event_ticker,topic,est_usd,open_interest,contracts&order=est_usd.desc", 2e4);
+    const evs = await sbSelectAll("tracked_event", "select=event_ticker,topic,series_ticker", 2e4);
+    const evMap = new Map(evs.map((e) => [e.event_ticker, e]));
     const byTopic = {};
     for (const t of TOPICS) byTopic[t] = [];
-    for (const r of rankRows) {
-      if (byTopic[r.topic]) byTopic[r.topic].push(r);
-    }
-    const chosen = [];
+    for (const r of ranks) if (byTopic[r.topic]) byTopic[r.topic].push(r);
+    const chosenEvents = [];
     for (const t of TOPICS) {
       const max = Number((tracking.max_events_per_topic || {})[t] || 15);
       byTopic[t].sort((a, b) => (Number(b.est_usd) || 0) - (Number(a.est_usd) || 0));
-      for (const r of byTopic[t].slice(0, max)) chosen.push(r.event_ticker);
+      for (const r of byTopic[t].slice(0, max)) chosenEvents.push(r.event_ticker);
     }
-    const chosenSet = new Set(chosen);
-    const trackedIds = evRows.filter((e) => chosenSet.has(e.event_ticker)).map((e) => e.event_ticker);
-    await sbPatch("tracked_event", "tracked=is.true", { tracked: false, updated_at: iso(/* @__PURE__ */ new Date()) }).catch(() => null);
-    for (let i = 0; i < trackedIds.length; i += 80) {
-      await sbPatch("tracked_event", `event_ticker=in.(${trackedIds.slice(i, i + 80).map(encodeURIComponent).join(",")})`, { tracked: true, updated_at: iso(/* @__PURE__ */ new Date()) });
-    }
-    const maxMk = Number(tracking.max_markets_per_event || 5);
-    const trackedMarkets = [];
+    const chosenSet = new Set(chosenEvents);
     const nowIso = iso(/* @__PURE__ */ new Date());
-    for (let i = 0; i < chosen.length; i += 8) {
-      if (Date.now() - t0 > 45e3) {
-        summary.notes.push("ranking time budget reached; partial market refresh");
-        break;
+    await sbPatch("tracked_event", "tracked=is.true", { tracked: false, updated_at: nowIso }).catch(() => null);
+    for (let i = 0; i < chosenEvents.length; i += 80) {
+      await sbPatch("tracked_event", `event_ticker=in.(${chosenEvents.slice(i, i + 80).map(encodeURIComponent).join(",")})`, { tracked: true, updated_at: nowIso }).catch(() => null);
+    }
+    await sbPatch("tracked_market", "is_tracked=is.true", { is_tracked: false, updated_at: nowIso }).catch(() => null);
+    const maxMk = Number(tracking.max_markets_per_event || 5);
+    let trackedMarkets = 0;
+    for (let i = 0; i < chosenEvents.length; i += 10) {
+      const batch = chosenEvents.slice(i, i + 10);
+      const res = await sbSelect("tracked_market", `select=ticker,event_ticker,volume,open_interest,volume_24h&event_ticker=in.(${batch.map(encodeURIComponent).join(",")})&order=volume.desc&limit=1000`).catch(() => []);
+      const perEvent = {};
+      for (const r of res) {
+        (perEvent[r.event_ticker] = perEvent[r.event_ticker] || []).push(r);
       }
-      const batch = chosen.slice(i, i + 8);
-      const results = await Promise.all(batch.map((et) => kalshi({ path: "/markets", query: { event_ticker: et, status: "open", limit: 100 } })));
-      for (let j = 0; j < batch.length; j++) {
-        const et = batch[j];
-        const ev = evMap.get(et);
-        const res = results[j];
-        if (!ev || !res.ok) continue;
-        const ms = res.json && res.json.markets || [];
-        const scored = ms.map((m) => {
-          const q = quoteOf(m);
-          return { m, q, score: (q.volume || 0) + 3 * (q.open_interest || 0) };
-        });
-        scored.sort((a, b) => b.score - a.score);
-        for (const { m, q } of scored.slice(0, maxMk)) {
-          trackedMarkets.push({
-            ticker: m.ticker,
-            event_ticker: m.event_ticker,
-            series_ticker: ev.series_ticker || m.ticker.split("-")[0] || null,
-            topic: ev.topic,
-            title: m.title || ev.title || m.ticker,
-            yes_sub_title: m.yes_sub_title || null,
-            status: m.status || null,
-            result: m.result || "",
-            open_time: m.open_time || null,
-            close_time: m.close_time || null,
-            expected_expiration_time: m.expected_expiration_time || null,
-            last_price: q.last,
-            previous_price: q.previous,
-            mark: q.mid,
-            price_basis: q.basis,
-            yes_bid: q.yes_bid,
-            yes_ask: q.yes_ask,
-            no_bid: q.no_bid,
-            no_ask: q.no_ask,
-            yes_bid_size: q.yes_bid_size,
-            yes_ask_size: q.yes_ask_size,
-            volume: q.volume,
-            volume_24h: q.volume_24h,
-            open_interest: q.open_interest,
-            exchange_index: m.exchange_index === void 0 ? null : m.exchange_index,
-            price_ranges: m.price_ranges || null,
-            rules_primary: m.rules_primary || null,
-            rules_secondary: m.rules_secondary || null,
-            source_url: `${DEMO_BASE}/markets/${encodeURIComponent(m.ticker)}`,
-            snapshot_ts: nowIso,
-            is_tracked: true,
-            updated_at: nowIso
-          });
-        }
+      for (const et of batch) {
+        const list = (perEvent[et] || []).sort((a, b) => (Number(b.volume) || 0) + 3 * (Number(b.open_interest) || 0) - ((Number(a.volume) || 0) + 3 * (Number(a.open_interest) || 0))).slice(0, maxMk);
+        if (!list.length) continue;
+        await sbPatch("tracked_market", `ticker=in.(${list.map((m) => encodeURIComponent(m.ticker)).join(",")})`, { is_tracked: true, updated_at: nowIso }).catch(() => null);
+        trackedMarkets += list.length;
       }
     }
-    if (trackedMarkets.length) {
-      await sbPatch("tracked_market", "is_tracked=is.true", { is_tracked: false, updated_at: nowIso }).catch(() => null);
-      for (let i = 0; i < trackedMarkets.length; i += 80) await sbInsert("tracked_market", trackedMarkets.slice(i, i + 80), "ticker");
-      summary.tracked_markets = trackedMarkets.length;
-      summary.tracked_events = trackedIds.length;
-      sweep.phase = "idle";
-      sweep.last_complete_at = nowIso;
-      sweep.next_due_at = iso(Date.now() + 15 * 60 * 1e3);
-      sweep.events_cursor = null;
-      sweep.markets_cursor = null;
-    } else {
-      summary.notes.push("ranking found no markets; will retry");
-      sweep.phase = "ranking";
-      sweep.next_due_at = iso(Date.now() + 2 * 60 * 1e3);
-    }
-    state.sweep = sweep;
+    summary.tracked_events = chosenEvents.length;
+    summary.tracked_markets = trackedMarkets;
+    const prevCat = state.cat2 || {};
+    st = Object.assign({}, prevCat, { phase: "done", idx: 0, series: prevCat.series || [], next_due_at: iso(Date.now() + 15 * 60 * 1e3), last_complete_at: nowIso });
+    state.cat2 = st;
     await setConfig("engine_state", state);
   }
   summary.duration_ms = Date.now() - t0;
+  summary.cat2 = { phase: st.phase, idx: st.idx || 0, total: (st.series || []).length, next_due_at: st.next_due_at || null };
   return summary;
 }
 async function tick(lockSeconds) {
