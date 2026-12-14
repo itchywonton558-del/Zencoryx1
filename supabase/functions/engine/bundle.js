@@ -846,11 +846,14 @@ async function tick(lockSeconds) {
         if (!(limitPrice > 0 && limitPrice < 1)) continue;
         const contracts = Number(realCfg.contracts);
         const clientId = `zc-${a.id}-${Date.now().toString(36)}`.slice(0, 60);
+        const mShard = m.exchange_index === void 0 ? null : Number(m.exchange_index);
+        const fund = await ensureShardBalance(mShard, Math.ceil(contracts * limitPrice * 100) + 20, true).catch((e) => ({ ok: false, transferred: null, note: String(e.message).slice(0, 120) }));
+        if (fund.note) summary.notes.push(`shard ${mShard}: ${fund.note}`);
         const res = await kalshi({
           method: "POST",
           path: "/portfolio/events/orders",
           signed: true,
-          body: { ticker: a.ticker, side: orderSide, count: contracts.toFixed(2), price: dollarsStr(limitPrice, 4), time_in_force: "immediate_or_cancel", self_trade_prevention_type: "taker_at_cross", client_order_id: clientId }
+          body: { ticker: a.ticker, side: orderSide, count: contracts.toFixed(2), price: dollarsStr(limitPrice, 4), time_in_force: "immediate_or_cancel", self_trade_prevention_type: "taker_at_cross", client_order_id: clientId, ...mShard !== null ? { exchange_index: mShard } : {} }
         });
         const j = res.json || {};
         const fill = toNum(j.fill_count) || 0;
@@ -948,6 +951,45 @@ async function tick(lockSeconds) {
     await releaseLockKey("engine_lock");
   }
 }
+async function ensureShardBalance(shard, centsNeeded, autoTransfer) {
+  if (shard === null || shard === void 0 || shard < 0) return { ok: true, transferred: null, note: "no shard (auto-route)" };
+  const bal = await kalshi({ path: "/portfolio/balance", signed: true });
+  if (!bal.ok || !bal.json) return { ok: false, transferred: null, note: `balance ${bal.status}` };
+  const breakdown = Array.isArray(bal.json.balance_breakdown) ? bal.json.balance_breakdown : [];
+  let shardCents = 0;
+  for (const b of breakdown) {
+    if (Number(b.exchange_index) === Number(shard)) shardCents = Math.round((toNum(b.balance) || 0) * 100);
+  }
+  if (shardCents >= centsNeeded) return { ok: true, transferred: null, note: null };
+  if (!autoTransfer) return { ok: false, transferred: null, note: `shard ${shard} has ${shardCents}c < ${centsNeeded}c` };
+  let src = null;
+  const sorted = breakdown.slice().sort((a, b) => (toNum(b.balance) || 0) - (toNum(a.balance) || 0));
+  for (const b of sorted) {
+    if (Number(b.exchange_index) === Number(shard)) continue;
+    const c = Math.round((toNum(b.balance) || 0) * 100);
+    if (c >= centsNeeded) {
+      src = Number(b.exchange_index);
+      break;
+    }
+  }
+  if (src === null) return { ok: false, transferred: null, note: `no shard with ${centsNeeded}c available` };
+  const dollarsMove = Math.ceil((centsNeeded / 100 + 2) / 5) * 5;
+  const amount = Math.max(1e4, dollarsMove * 1e4);
+  const t = await kalshi({
+    method: "POST",
+    path: "/portfolio/intra_exchange_instance_transfer",
+    signed: true,
+    body: { source: "event_contract", destination: "event_contract", amount, source_exchange_shard: src, destination_exchange_shard: Number(shard), client_transfer_id: crypto.randomUUID() }
+  });
+  if (!t.ok) return { ok: false, transferred: null, note: `transfer ${src}->${shard} failed HTTP ${t.status}: ${JSON.stringify(t.json).slice(0, 160)}` };
+  await sleep(1500);
+  const bal2 = await kalshi({ path: "/portfolio/balance", signed: true });
+  let after = 0;
+  if (bal2.ok && bal2.json && Array.isArray(bal2.json.balance_breakdown)) {
+    for (const b of bal2.json.balance_breakdown) if (Number(b.exchange_index) === Number(shard)) after = Math.round((toNum(b.balance) || 0) * 100);
+  }
+  return { ok: after >= centsNeeded, transferred: amount / 1e4, note: `transferred $${(amount / 1e4).toFixed(2)} from shard ${src} to shard ${shard}; shard ${shard} now ${after}c` };
+}
 async function placeOrder(params) {
   const ticker = params.ticker;
   const side = params.side === "no" ? "no" : "yes";
@@ -963,11 +1005,13 @@ async function placeOrder(params) {
   const limitPrice = side === "yes" ? q.ask : q.bid;
   if (!(limitPrice > 0 && limitPrice < 1)) return { ok: false, error: "no executable quote", quote: q };
   const clientId = `zc-man-${Date.now().toString(36)}`.slice(0, 60);
+  const mShard = m.exchange_index === void 0 ? null : Number(m.exchange_index);
+  const fund = await ensureShardBalance(mShard, Math.ceil(contracts * limitPrice * 100) + 20, params.autofund !== "0").catch((e) => ({ ok: false, transferred: null, note: String(e.message).slice(0, 120) }));
   const res = await kalshi({
     method: "POST",
     path: "/portfolio/events/orders",
     signed: true,
-    body: { ticker, side: orderSide, count: contracts.toFixed(2), price: dollarsStr(limitPrice, 4), time_in_force: params.tif === "fok" ? "fill_or_kill" : "immediate_or_cancel", self_trade_prevention_type: "taker_at_cross", client_order_id: clientId }
+    body: { ticker, side: orderSide, count: contracts.toFixed(2), price: dollarsStr(limitPrice, 4), time_in_force: params.tif === "fok" ? "fill_or_kill" : "immediate_or_cancel", self_trade_prevention_type: "taker_at_cross", client_order_id: clientId, ...mShard !== null ? { exchange_index: mShard } : {} }
   });
   const j = res.json || {};
   const fill = toNum(j.fill_count) || 0;
@@ -996,7 +1040,7 @@ async function placeOrder(params) {
     note: res.ok ? null : JSON.stringify(j).slice(0, 300),
     created_at: iso(/* @__PURE__ */ new Date())
   }]).catch(() => null);
-  return { ok: res.ok, http_status: res.status, request: { ticker, side: orderSide, count: contracts.toFixed(2), price: dollarsStr(limitPrice, 4), time_in_force: "immediate_or_cancel" }, response: j };
+  return { ok: res.ok, http_status: res.status, shard: mShard, shard_funding: fund, request: { ticker, side: orderSide, count: contracts.toFixed(2), price: dollarsStr(limitPrice, 4), time_in_force: "immediate_or_cancel" }, response: j };
 }
 async function cancelOrder(params) {
   const orderId = params.order_id;
@@ -1141,7 +1185,7 @@ async function snapshot() {
     resolutions
   };
 }
-const ROUTES = ["status", "health", "snapshot", "market", "orderbook", "ticks", "candles", "trades", "account", "tick", "catalog", "trade", "cancel", "probe"];
+const ROUTES = ["status", "health", "snapshot", "market", "orderbook", "ticks", "candles", "trades", "account", "tick", "catalog", "trade", "cancel", "transfer", "probe"];
 function authorized(q, req) {
   if (!ENGINE_SECRET) return false;
   const given = (q.get("key") || req.headers.get("x-engine-key") || "").toString();
@@ -1248,6 +1292,22 @@ Deno.serve(async (req) => {
         orders: { status: orders.status, data: orders.json },
         settlements: { status: setts.status, data: setts.json }
       });
+    }
+    if (route === "transfer") {
+      if (!authorized(q, req)) return json(403, { ok: false, error: "forbidden" });
+      const from = Number(q.get("from") || 0);
+      const to = Number(q.get("to") || 2);
+      const dollars = Number(q.get("dollars") || 5);
+      if (!(dollars > 0 && dollars <= 500)) return json(400, { ok: false, error: "dollars must be 1..500" });
+      if (from === to) return json(400, { ok: false, error: "from and to must differ" });
+      const amount = Math.round(dollars * 1e4);
+      const r = await kalshi({
+        method: "POST",
+        path: "/portfolio/intra_exchange_instance_transfer",
+        signed: true,
+        body: { source: "event_contract", destination: "event_contract", amount, source_exchange_shard: from, destination_exchange_shard: to, client_transfer_id: crypto.randomUUID() }
+      });
+      return json(r.ok ? 200 : 400, { ok: r.ok, http_status: r.status, request: { source: "event_contract", destination: "event_contract", amount_centicents: amount, source_exchange_shard: from, destination_exchange_shard: to }, response: r.json });
     }
     if (route === "probe") {
       if (!authorized(q, req)) return json(403, { ok: false, error: "forbidden" });
