@@ -161,7 +161,9 @@ Arena fixes this session's branch; the separate `session-<id>/<task>` branch and
 - **Sandbox limitation:** cannot reach kalshi.co (egress allowlist only allows github/npm/pypi). No live Kalshi market/portfolio call was possible from sandbox; dashboard uses SIMULATED mode by default and maps live data only when a reachable backend returns it.
 - **Build checks:** `node --check` passed for docs/assets/sim.js, docs/assets/app.js, server/index.js, api/index.js. Local static smoke check performed.
 - **Merge conflict resolution:** merged origin/main (268a8ed..3df674a) into session branch. Conflicts in COORDINATION.md/LIMITATIONS.md/VERIFICATION.md/vercel.json resolved by keeping both sides; vercel.json merged to retain functions config + desk headers (main) + /api/index.js rewrites (this session). Fixed broken links in merged-in docs/desk/index.html (../flagged-for-review.html -> ../flagged.html). No other session's work discarded.
-- **PR/merge:** (to be filled after PR/merge)
+- **PR/merge:** PR #23 https://github.com/itchywonton558-del/Zencoryx1/pull/23 merged to main (merge commit 0eabcb7d78599c7b8bf3007b3037b4c52425f70c, 2026-12-14T23:30:01Z). Follow-up merge 3b95d06 on main also observed.
+- **Pages deploy:** "Publish GitHub Pages" workflow run 49419977745 (main) — build ✓ deploy ✓ (success). "Desk live verification" 49419935319 success. Built-in "pages build and deployment" 49419976222 was in progress at check time. Site URL: https://itchywonton558-del.github.io/Zencoryx1/
+- **Post-merge note:** Another session updated desk/index.html and api.js on main (3b95d06) after PR #23; no conflict with this session's dashboard/docs work.
 
 ## Session arena-7fdb913a — PR #11 merge + Pages record (2026-12-14)
 - PR #11 https://github.com/itchywonton558-del/Zencoryx1/pull/11 MERGED 2026-12-14T23:13:18Z, merge commit 268a8edf324c86436fc044fae976c0f0a174f370. Conflicts with parallel sessions' main resolved by merging origin/main twice (68ea1c3, e9a665f), preserving all work (see arena-7fdb913a section above).
