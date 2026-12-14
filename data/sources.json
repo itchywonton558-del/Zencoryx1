@@ -1,0 +1,243 @@
+{
+  "generatedAt": "2026-12-14",
+  "policy": "Every row must link an official source. Unconfirmable values are left empty and status=unverified — never inferred.",
+  "rows": [
+    {
+      "id": "V-01",
+      "claim": "Recommended demo REST base URL",
+      "value": "https://external-api.demo.kalshi.co/trade-api/v2",
+      "status": "verified",
+      "sourceUrl": "https://docs.kalshi.com/getting_started/demo_env",
+      "sourceLabel": "docs.kalshi.com · Test In The Demo Environment",
+      "verifiedOn": "2026-12-14"
+    },
+    {
+      "id": "V-02",
+      "claim": "Alternate supported demo REST base URL",
+      "value": "https://demo-api.kalshi.co/trade-api/v2",
+      "status": "verified",
+      "sourceUrl": "https://docs.kalshi.com/getting_started/api_environments",
+      "sourceLabel": "docs.kalshi.com · API Environments and Endpoints",
+      "verifiedOn": "2026-12-14"
+    },
+    {
+      "id": "V-03",
+      "claim": "Recommended demo WebSocket URL",
+      "value": "wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2",
+      "status": "verified",
+      "sourceUrl": "https://docs.kalshi.com/getting_started/demo_env",
+      "sourceLabel": "docs.kalshi.com · Test In The Demo Environment",
+      "verifiedOn": "2026-12-14"
+    },
+    {
+      "id": "V-04",
+      "claim": "Alternate supported demo WebSocket URL",
+      "value": "wss://demo-api.kalshi.co/trade-api/ws/v2",
+      "status": "verified",
+      "sourceUrl": "https://docs.kalshi.com/getting_started/api_environments",
+      "sourceLabel": "docs.kalshi.com · API Environments and Endpoints",
+      "verifiedOn": "2026-12-14"
+    },
+    {
+      "id": "V-05",
+      "claim": "Demo credentials are NOT shared with production",
+      "value": "Separate credentials per environment",
+      "status": "verified",
+      "sourceUrl": "https://docs.kalshi.com/getting_started/api_environments",
+      "sourceLabel": "docs.kalshi.com · API Environments and Endpoints",
+      "verifiedOn": "2026-12-14"
+    },
+    {
+      "id": "V-06",
+      "claim": "Demo environment may not reflect real market prices/behavior",
+      "value": "Official warning present in docs",
+      "status": "verified",
+      "sourceUrl": "https://docs.kalshi.com/getting_started/demo_env",
+      "sourceLabel": "docs.kalshi.com · Test In The Demo Environment",
+      "verifiedOn": "2026-12-14"
+    },
+    {
+      "id": "V-07",
+      "claim": "API key types supported (Ed25519 recommended, RSA alternative)",
+      "value": "Ed25519 (PKCS#8 PEM), RSA-PSS",
+      "status": "verified",
+      "sourceUrl": "https://docs.kalshi.com/getting_started/api_keys",
+      "sourceLabel": "docs.kalshi.com · API Keys",
+      "verifiedOn": "2026-12-14"
+    },
+    {
+      "id": "V-08",
+      "claim": "Signature payload = timestamp + METHOD + path without query string",
+      "value": "Strip ? and everything after before signing",
+      "status": "verified",
+      "sourceUrl": "https://docs.kalshi.com/getting_started/api_keys",
+      "sourceLabel": "docs.kalshi.com · API Keys",
+      "verifiedOn": "2026-12-14"
+    },
+    {
+      "id": "V-09",
+      "claim": "KALSHI-ACCESS-TIMESTAMP tolerance",
+      "value": "±30 seconds (401 header_timestamp_expired outside window)",
+      "status": "verified",
+      "sourceUrl": "https://docs.kalshi.com/getting_started/api_keys",
+      "sourceLabel": "docs.kalshi.com · API Keys",
+      "verifiedOn": "2026-12-14"
+    },
+    {
+      "id": "V-10",
+      "claim": "Auth headers required on signed requests",
+      "value": "KALSHI-ACCESS-KEY, KALSHI-ACCESS-TIMESTAMP, KALSHI-ACCESS-SIGNATURE",
+      "status": "verified",
+      "sourceUrl": "https://docs.kalshi.com/getting_started/api_keys",
+      "sourceLabel": "docs.kalshi.com · API Keys",
+      "verifiedOn": "2026-12-14"
+    },
+    {
+      "id": "V-11",
+      "claim": "Closed markets expose resolution in result field (yes/no)",
+      "value": "result: yes | no (blank if not set — left blank in UI)",
+      "status": "verified",
+      "sourceUrl": "https://docs.kalshi.com/openapi.yaml",
+      "sourceLabel": "docs.kalshi.com · Predictions REST OpenAPI spec",
+      "verifiedOn": "2026-12-14"
+    },
+    {
+      "id": "V-12",
+      "claim": "WebSocket subscribe message shape",
+      "value": "{\"type\":\"subscribe\",\"market_tickers\":[...] }",
+      "status": "verified",
+      "sourceUrl": "https://docs.kalshi.com/asyncapi.yaml",
+      "sourceLabel": "docs.kalshi.com · Predictions WebSocket AsyncAPI spec",
+      "verifiedOn": "2026-12-14"
+    },
+    {
+      "id": "V-13",
+      "claim": "Public REST endpoints used (no auth): /markets, /markets/{t}/orderbook, /trades, /exchange/status",
+      "value": "Used by dashboard",
+      "status": "verified",
+      "sourceUrl": "https://docs.kalshi.com/openapi.yaml",
+      "sourceLabel": "docs.kalshi.com · Predictions REST OpenAPI spec",
+      "verifiedOn": "2026-12-14"
+    },
+    {
+      "id": "V-CORS-1",
+      "claim": "Public reads from a browser (CORS) — measured, not inferred",
+      "value": "",
+      "status": "unverified",
+      "sourceUrl": "",
+      "sourceLabel": "",
+      "verifiedOn": "",
+      "note": "Pending GitHub Actions probe → data/cors-probe.json; will be updated with run URL. Left blank until measured."
+    },
+    {
+      "id": "V-CORS-2",
+      "claim": "Signed requests from a browser (CORS preflight with KALSHI-ACCESS-* headers) — measured",
+      "value": "",
+      "status": "unverified",
+      "sourceUrl": "",
+      "sourceLabel": "",
+      "verifiedOn": "",
+      "note": "Pending GitHub Actions probe → data/cors-probe.json. Left blank until measured."
+    },
+    {
+      "id": "V-14",
+      "claim": "Market price/volume fields are fixed-point strings (last_price_dollars, volume_24h_fp, yes_bid_dollars…)",
+      "value": "e.g. last_price_dollars: \"0.5600\", volume_24h_fp: \"10.00\"",
+      "status": "verified",
+      "sourceUrl": "https://docs.kalshi.com/api-reference/market/get-market",
+      "sourceLabel": "docs.kalshi.com · Get Market",
+      "verifiedOn": "2026-12-14"
+    },
+    {
+      "id": "V-15",
+      "claim": "Orderbook response shape: orderbook_fp.yes_dollars / no_dollars = [[price,count],…] bids only, ascending",
+      "value": "YES ask = 1 − best NO bid (official reciprocal rule)",
+      "status": "verified",
+      "sourceUrl": "https://docs.kalshi.com/getting_started/orderbook_responses",
+      "sourceLabel": "docs.kalshi.com · Orderbook Responses",
+      "verifiedOn": "2026-12-14"
+    },
+    {
+      "id": "V-16",
+      "claim": "Events endpoint returns titles, series_ticker, category, settlement_sources and nested markets",
+      "value": "GET /events?limit=200 → {events:[{event_ticker,title,series_ticker,category,settlement_sources,markets}],cursor}",
+      "status": "verified",
+      "sourceUrl": "https://docs.kalshi.com/api-reference/events/get-events",
+      "sourceLabel": "docs.kalshi.com · Get Events",
+      "verifiedOn": "2026-12-14"
+    },
+    {
+      "id": "V-17",
+      "claim": "Candlesticks endpoint for chart seeding (1/60/1440-minute periods, seconds timestamps)",
+      "value": "GET /series/{series}/markets/{ticker}/candlesticks?start_ts&end_ts&period_interval → price.close_dollars per candle",
+      "status": "verified",
+      "sourceUrl": "https://docs.kalshi.com/api-reference/market/get-market-candlesticks",
+      "sourceLabel": "docs.kalshi.com · Get Market Candlesticks",
+      "verifiedOn": "2026-12-14"
+    },
+    {
+      "id": "V-18",
+      "claim": "WebSocket handshake requires KALSHI-ACCESS-* headers (timestamp + GET + /trade-api/ws/v2)",
+      "value": "Browsers cannot attach custom WS headers → REST polling fallback (F-09)",
+      "status": "verified",
+      "sourceUrl": "https://docs.kalshi.com/getting_started/quick_start_websockets",
+      "sourceLabel": "docs.kalshi.com · Quick Start: WebSockets",
+      "verifiedOn": "2026-12-14"
+    },
+    {
+      "id": "V-19",
+      "claim": "position_fp semantics: positive = YES contracts, negative = NO contracts",
+      "value": "Official field description on Get Positions",
+      "status": "verified",
+      "sourceUrl": "https://docs.kalshi.com/api-reference/portfolio/get-positions",
+      "sourceLabel": "docs.kalshi.com · Get Positions",
+      "verifiedOn": "2026-12-14"
+    },
+    {
+      "id": "V-20",
+      "claim": "Balance response fields: balance / balance_dollars / portfolio_value / portfolio_value_dollars / updated_ts",
+      "value": "cents ints + fixed-point dollar strings",
+      "status": "verified",
+      "sourceUrl": "https://docs.kalshi.com/api-reference/portfolio/get-balance",
+      "sourceLabel": "docs.kalshi.com · Get Balance",
+      "verifiedOn": "2026-12-14"
+    },
+    {
+      "id": "V-SEC-1",
+      "claim": "GitHub repository secrets cannot be administered with this session's token (measured 403)",
+      "value": "gh secret list/set → 403 Resource not accessible by integration; KALSHI_DEMO_* not set; sync skips gracefully (F-10)",
+      "status": "verified",
+      "sourceUrl": "https://docs.github.com/en/rest/actions/secrets",
+      "sourceLabel": "docs.github.com · Secrets REST API",
+      "verifiedOn": "2026-12-14"
+    },
+    {
+      "id": "V-NET-1",
+      "claim": "Build sandbox egress to *.kalshi.co fails at TLS",
+      "value": "curl/node: SSL_ERROR_SYSCALL / socket disconnected before secure connection",
+      "status": "verified",
+      "sourceUrl": "",
+      "sourceLabel": "Local sandbox probe (curl + node https) logged in session 2026-12-14 — no public URL; corroborated by V-CORS probe running outside sandbox",
+      "verifiedOn": "2026-12-14"
+    },
+    {
+      "id": "V-CONN-1",
+      "claim": "GitHub connector availability in this session",
+      "value": "unsupported (gh CLI used instead)",
+      "status": "verified",
+      "sourceUrl": "",
+      "sourceLabel": "list_connector_tools('github') result in-session 2026-12-14 — connector tool output, no public URL",
+      "verifiedOn": "2026-12-14"
+    },
+    {
+      "id": "V-SITE-1",
+      "claim": "GitHub Pages site URL after deploy",
+      "value": "",
+      "status": "unverified",
+      "sourceUrl": "",
+      "sourceLabel": "",
+      "verifiedOn": "",
+      "note": "Filled only after Pages deploy is confirmed live. Left blank until then."
+    }
+  ]
+}

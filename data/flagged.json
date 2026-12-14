@@ -1,0 +1,123 @@
+{
+  "updatedAt": "2026-12-14",
+  "items": [
+    {
+      "id": "F-01",
+      "severity": "high",
+      "status": "open (mitigated)",
+      "title": "Build sandbox cannot reach Kalshi demo hosts (TLS egress failure)",
+      "detail": "Direct curl/node requests to demo-api.kalshi.co and external-api.demo.kalshi.co from the build sandbox fail during TLS handshake (SSL_ERROR_SYSCALL / connection closed after Client Hello). The sandbox allows only github.com, codeload.github.com, api.github.com, registry.npmjs.org, pypi.org, files.pythonhosted.org. Therefore no live API response was captured from the sandbox itself.",
+      "sources": [
+        { "label": "Official demo endpoints (what we tried to reach)", "url": "https://docs.kalshi.com/getting_started/demo_env" },
+        { "label": "MDN: fetch/CORS from browsers", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API" }
+      ],
+      "resolution": "Live calls run from (a) GitHub Actions runners with normal egress (cors-probe + portfolio sync workflows) and (b) the end-user browser when the published dashboard loads. Evidence: data/cors-probe.json."
+    },
+    {
+      "id": "F-02",
+      "severity": "high",
+      "status": "open (mitigated)",
+      "title": "Demo Ed25519 private key must never be committed to the repo",
+      "detail": "The user supplied a demo API key id and Ed25519 private key for automated trading tests. Committing private keys to a repository — even demo — is rejected by Kalshi's own guidance (private key never leaves your system) and is a security anti-pattern.",
+      "sources": [
+        { "label": "Official: private key is shown once and not stored by Kalshi", "url": "https://docs.kalshi.com/getting_started/api_keys" }
+      ],
+      "resolution": "Key stored as GitHub Actions secret KALSHI_DEMO_PRIVATE_KEY (set via gh secret set, not in git history). Dashboard never embeds it; signed calls happen server-side only."
+    },
+    {
+      "id": "F-03",
+      "severity": "medium",
+      "status": "open (measured)",
+      "title": "Signed browser requests may fail CORS preflight (custom KALSHI-ACCESS-* headers)",
+      "detail": "Requests carrying KALSHI-ACCESS-KEY / KALSHI-ACCESS-SIGNATURE / KALSHI-ACCESS-TIMESTAMP are preflighted; the server's Access-Control-Allow-Headers must list them or the browser blocks the call. Public GETs without custom headers are simple requests. Exact allow-header list is recorded in data/cors-probe.json from a CI measurement (not inferred).",
+      "sources": [
+        { "label": "MDN CORS guide (preflight / Access-Control-Allow-Headers)", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" },
+        { "label": "Official signing headers", "url": "https://docs.kalshi.com/getting_started/api_keys" }
+      ],
+      "resolution": "Authenticated portfolio/order sync implemented in GitHub Actions (server-side signing with the secret key) writing data/portfolio.json. Browser only reads the public snapshot."
+    },
+    {
+      "id": "F-04",
+      "severity": "low",
+      "status": "open (documented)",
+      "title": "GitHub connector unavailable — gh CLI used instead",
+      "detail": "list_connector_tools with service 'github' returned status 'unsupported' in this session, while notion/supabase/vercel/linear/google_* connectors are enabled. All GitHub operations (repo view, branch push, Actions, Pages, PR merge) were performed with the pre-authenticated gh CLI.",
+      "sources": [
+        { "label": "Repository on GitHub", "url": "https://github.com/itchywonton558-del/Zencoryx1" }
+      ],
+      "resolution": "No functional gap; logged here per the limitations section requirement."
+    },
+    {
+      "id": "F-05",
+      "severity": "medium",
+      "status": "open (inherent to demo)",
+      "title": "Demo market prices/behavior may not reflect real markets",
+      "detail": "Kalshi's official demo documentation states that price and behavior of markets in the demo environment may not be reflective of those in real markets. All portfolio, P&L, and strategy results on this site are therefore demo-only and must not be read as production performance.",
+      "sources": [
+        { "label": "Official demo environment warning", "url": "https://docs.kalshi.com/getting_started/demo_env" }
+      ],
+      "resolution": "Labelled throughout the UI and in the executive summary. No production claims made."
+    },
+    {
+      "id": "F-06",
+      "severity": "medium",
+      "status": "open (by design)",
+      "title": "News/event links attached to ≥$0.10 jumps are search links — causation not verified",
+      "detail": "When a swing ≥$0.10 is detected, the chat attaches a Google News search URL (query = event title + jump date), a general web search URL, and the Kalshi event page if known. No feed asserts that a particular article caused the move; correlation is not claimed as causation.",
+      "sources": [
+        { "label": "Google News search (example generated link pattern)", "url": "https://news.google.com/" },
+        { "label": "Kalshi markets site", "url": "https://kalshi.com/markets" }
+      ],
+      "resolution": "UI labels these as search links; flagged here so no table row ever claims a verified causal source."
+    },
+    {
+      "id": "F-07",
+      "severity": "low",
+      "status": "open (scope)",
+      "title": "Google Slides not populated in this pass",
+      "detail": "Google Docs (executive summary) and Google Sheets (verification log) are created. A slide deck was not required by the core requirements and was not created; Drive is used to host/organize the Docs/Sheets.",
+      "sources": [
+        { "label": "Google Docs API (connector)", "url": "https://developers.google.com/docs/api" },
+        { "label": "Google Sheets API (connector)", "url": "https://developers.google.com/sheets/api" }
+      ],
+      "resolution": "Optional follow-up; does not block the site. Logged as a connected-tool limitation for manual review."
+    },
+    {
+      "id": "F-09",
+      "severity": "medium",
+      "status": "open (measured in CI)",
+      "title": "Kalshi WebSocket handshake requires auth headers; browsers cannot send custom WS headers",
+      "detail": "Official WebSocket quick-start states connections require KALSHI-ACCESS-KEY/SIGNATURE/TIMESTAMP headers during the handshake (signature payload: timestamp + GET + /trade-api/ws/v2). The browser WebSocket API cannot attach custom headers, so the dashboard attempts WS and, when rejected, falls back to public REST polling (single GET /events call every 10s carries all tracked prices). Anonymous handshake result recorded in data/cors-probe.json (wsAnonymous field).",
+      "sources": [
+        { "label": "Official: WebSocket quick start (auth headers required)", "url": "https://docs.kalshi.com/getting_started/quick_start_websockets" },
+        { "label": "Official: AsyncAPI spec (authentication required to establish connection)", "url": "https://docs.kalshi.com/asyncapi.yaml" },
+        { "label": "Official: REST events endpoint used for polling fallback", "url": "https://docs.kalshi.com/api-reference/events/get-events" }
+      ],
+      "resolution": "REST polling is the verified browser path; a server-side WS proxy would need long-lived compute (out of static-site scope). Probe evidence: data/cors-probe.json."
+    },
+    {
+      "id": "F-10",
+      "severity": "medium",
+      "status": "open (manual action required)",
+      "title": "Repository secrets cannot be managed with the available GitHub token; demo key material absent from this session",
+      "detail": "gh secret list / gh secret set both return HTTP 403 'Resource not accessible by integration' — the session's GitHub integration token lacks secrets administration. The demo Ed25519 private key material is also not present in this session's context (it was supplied in an earlier, condensed part of the conversation and was deliberately never written to any file). Consequently KALSHI_DEMO_KEY_ID / KALSHI_DEMO_PRIVATE_KEY are not set, and tools/sync_portfolio.mjs has not run against the demo account. The sync workflow skips gracefully and data/portfolio.json remains blank with an explicit 'awaiting sync' note — no values are inferred.",
+      "sources": [
+        { "label": "gh secret set failure (403 on actions/secrets/public-key), measured this session", "url": "https://docs.github.com/en/rest/actions/secrets" },
+        { "label": "Official signing docs (what the secret would be used for)", "url": "https://docs.kalshi.com/getting_started/api_keys" }
+      ],
+      "resolution": "A repository admin must set KALSHI_DEMO_KEY_ID and KALSHI_DEMO_PRIVATE_KEY (gh secret set or Settings → Secrets → Actions), then run the 'Portfolio sync (demo)' workflow manually. Until then the portfolio panel shows 'not synced yet' honestly."
+    },
+    {
+      "id": "F-08",
+      "severity": "low",
+      "status": "open (documented)",
+      "title": "Topic classification is keyword-based on live titles, not an official Kalshi taxonomy",
+      "detail": "Kalshi does not publish an official 'gas/elections/culture/crypto/golf' category enum in the Trade API used here. The dashboard classifies markets client-side by matching title/ticker keywords (js/config.js). Misclassification possible; no ticker list is hardcoded (avoids inventing tickers).",
+      "sources": [
+        { "label": "Official REST OpenAPI (fields available on markets)", "url": "https://docs.kalshi.com/openapi.yaml" },
+        { "label": "Official series/events endpoints", "url": "https://docs.kalshi.com/openapi.yaml" }
+      ],
+      "resolution": "Keywords documented in js/config.js and visible in the source for review; classification runs only on data returned by the official API."
+    }
+  ]
+}

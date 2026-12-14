@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flagged for Review — Kalshi Demo</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">Kalshi<span>Demo</span></div>
+  <nav class="nav">
+    <a href="index.html">Home</a>
+    <a href="dashboard.html">Live Dashboard</a>
+    <a href="analysis.html">Analysis</a>
+    <a href="executive-summary.html">Executive Summary</a>
+    <a href="verification.html">Verification</a>
+    <a href="flagged.html" class="active">Flagged for Review</a>
+  </nav>
+</div>
+
+<main>
+  <h1>⚠️ Flagged for Review</h1>
+  <p class="sub">
+    Irregularities, tool limitations, and anything that could not be fully verified from an official source.
+    These do <b>not</b> block the site. Each item includes source links for manual review.
+    Data file: <code>data/flagged.json</code> · mirrored in <code>COORDINATION.md</code>.
+  </p>
+  <div id="flagged-list"><p class="muted">Loading…</p></div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Connected-tool limitations (manual review section)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tool</th><th>Limitation observed</th><th>Attempted resolution</th><th>Log / source</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Kalshi API (sandbox)</td>
+            <td>Build sandbox cannot complete TLS to <code>*.kalshi.co</code> (egress restricted to github/npm/pypi hosts)</td>
+            <td>Live calls moved to GitHub Actions runners + end-user browser; probe workflow added</td>
+            <td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">official endpoints</a> · F-01</td>
+          </tr>
+          <tr>
+            <td>Kalshi API (browser CORS)</td>
+            <td>Signed requests carry custom <code>KALSHI-ACCESS-*</code> headers → preflight may not be allowed</td>
+            <td>Authenticated sync implemented server-side in Actions; measured evidence in <code>data/cors-probe.json</code></td>
+            <td><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" target="_blank" rel="noopener">MDN CORS</a> · F-03</td>
+          </tr>
+          <tr>
+            <td>GitHub connector</td>
+            <td><code>list_connector_tools("github")</code> returned <code>unsupported</code></td>
+            <td>Used authenticated <code>gh</code CLI for all GitHub operations (repo, Actions, Pages, PR)</td>
+            <td>connector result this session · F-04</td>
+          </tr>
+          <tr>
+            <td>Demo environment</td>
+            <td>Official docs warn demo price/behavior may not reflect real markets</td>
+            <td>All figures labeled demo-only; no production claims made</td>
+            <td><a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">demo env docs</a> · F-05</td>
+          </tr>
+          <tr>
+            <td>News links on price jumps</td>
+            <td>No official Kalshi news feed; jump-cause links are generated search URLs</td>
+            <td>Labeled as search links; causation explicitly not claimed</td>
+            <td>F-06 · shown in alert chats</td>
+          </tr>
+          <tr>
+            <td>Supabase / Linear / Notion / Google</td>
+            <td>External services — schema/permission drift possible over time</td>
+            <td>IDs and objects recorded in COORDINATION.md; re-check links below each session</td>
+            <td>see Integration Log in <code>COORDINATION.md</code></td>
+          </tr>
+          <tr>
+            <td>GitHub secrets admin</td>
+            <td><code>gh secret set/list</code> → HTTP 403 (integration token lacks secrets scope); demo key material not present in this session's context</td>
+            <td>Sync workflow skips gracefully (no fabricated portfolio values); F-10 documents the exact admin command needed</td>
+            <td>measured this session · <code>data/flagged.json</code> F-10 · <a href="https://docs.github.com/en/rest/actions/secrets" target="_blank" rel="noopener">GitHub secrets API</a></td>
+          </tr>
+          <tr>
+            <td>Google Slides</td>
+            <td>Not used for a deck in this pass (Docs + Sheets cover the documentation/data requirements)</td>
+            <td>Optional follow-up; no blocking impact</td>
+            <td>project scope note</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<footer>Items here do not block publishing · <a href="verification.html">Verification tables</a> · <a href="index.html">Home</a></footer>
+<script>
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+fetch("data/flagged.json", {cache:"no-store"}).then(r => r.json()).then(data => {
+  const items = data.items || [];
+  document.getElementById("flagged-list").innerHTML = items.map(f => `
+    <div class="flag">
+      <div class="meta"><b>${escapeHtml(f.id)}</b> · severity: ${escapeHtml(f.severity || "info")} · status: ${escapeHtml(f.status || "open")}</div>
+      <h3>${escapeHtml(f.title)}</h3>
+      <p>${escapeHtml(f.detail)}</p>
+      <p class="src">Sources:
+        ${(f.sources || []).map(s => `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.label)}</a>`).join(" · ") || "—"}
+        ${f.resolution ? `<br><b>Resolution / next step:</b> ${escapeHtml(f.resolution)}` : ""}
+      </p>
+    </div>`).join("");
+}).catch(e => {
+  document.getElementById("flagged-list").innerHTML = `<div class="flag"><h3>Failed to load data/flagged.json</h3><p>${escapeHtml(e.message)}</p></div>`;
+});
+</script>
+</body>
+</html>

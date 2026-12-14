@@ -2,7 +2,9 @@ name: Validate Dashboard
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "arena/**"]
+    paths-ignore:
+      - "COORDINATION.md"
   pull_request:
     branches: ["main"]
   workflow_dispatch:
@@ -13,6 +15,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Validate core dashboard files
         run: |
           set -e
@@ -20,19 +23,70 @@ jobs:
           node --check assets/js/app.js
           python3 -m json.tool data/markets_snapshot.json > /dev/null
           echo "Core dashboard checks passed."
+
+      - name: Validate all JS variants + JSON data
+        run: |
+          set -e
+          for f in js/*.js assets/js/*.js app.js tools/*.mjs; do
+            [ -f "$f" ] || continue
+            node --check "$f" && echo "OK $f"
+          done
+          for f in data/*.json; do
+            [ -f "$f" ] || continue
+            node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))" && echo "OK $f"
+          done
+
       - name: Validate JSON/links sanity
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          # basic sanity: required files exist
+          # required files across every site variant on the repo root
           required = [
-            'index.html','overview.html','assets/css/styles.css','assets/js/config.js','assets/js/app.js',
-            'data/markets_snapshot.json','pages/events.html','pages/alerts.html','pages/portfolio.html',
-            'pages/analytics.html','pages/sources.html','pages/flagged.html','pages/about.html',
-            'docs/CONNECTOR_LIMITATIONS.md','docs/EXECUTIVE_SUMMARY.md'
+              'index.html','overview.html','assets/css/styles.css','assets/js/config.js','assets/js/app.js',
+              'data/markets_snapshot.json','pages/events.html','pages/alerts.html','pages/portfolio.html',
+              'pages/analytics.html','pages/sources.html','pages/flagged.html','pages/about.html',
+              'docs/CONNECTOR_LIMITATIONS.md','docs/EXECUTIVE_SUMMARY.md',
+              # session-1ce6e992 verified-field dashboard
+              'dashboard.html','analysis.html','verification.html','flagged.html','executive-summary.html',
+              'css/styles.css','js/config.js','js/kalshi.js','js/charts.js','js/alerts.js','js/strategies.js','js/dashboard.js',
+              'data/sources.json','data/flagged.json','data/portfolio.json','data/cors-probe.json',
+              # category subpages
+              'gas.html','elections.html','culture.html','crypto.html','golf.html',
+              # CI tools
+              'tools/cors_probe.mjs','tools/sync_portfolio.mjs',
+              '.github/workflows/cors-probe.yml','.github/workflows/sync.yml',
           ]
           missing = [p for p in required if not Path(p).exists()]
           if missing:
               raise SystemExit('Missing required files: ' + ', '.join(missing))
           print('All required files present.')
+          PY
+
+      - name: Validate local links (root pages + docs/)
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Links(HTMLParser):
+              def __init__(self): super().__init__(); self.hrefs=[]
+              def handle_starttag(self, tag, attrs):
+                  for k,v in attrs:
+                      if k in ('href','src') and v and not v.startswith(('http://','https://','mailto:','#','data:','javascript:')):
+                          self.hrefs.append(v.split('#')[0].split('?')[0])
+          roots = [Path(p) for p in [
+              'index.html','dashboard.html','executive-summary.html','verification.html',
+              'flagged.html','analysis.html','gas.html','elections.html','culture.html',
+              'crypto.html','golf.html','overview.html']]
+          roots += list(Path('docs').glob('*.html'))
+          roots += list(Path('pages').glob('*.html'))
+          missing=[]
+          for page in roots:
+              if not page.exists(): continue
+              p=Links(); p.feed(page.read_text(errors='replace'))
+              for href in p.hrefs:
+                  if href and not (page.parent / href).exists():
+                      missing.append(f'{page}: {href}')
+          if missing:
+              print('\n'.join(missing)); raise SystemExit(1)
+          print('All local href/src paths resolve.')
           PY

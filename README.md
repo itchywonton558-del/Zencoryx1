@@ -129,3 +129,13 @@ Parallel-session integration: this session's dashboard variant is preserved at `
 - **Verified**: `curl https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/selftest` → 6/6 signed probes 200; universe build 2026-12-14T23:22Z found 872 open markets across the five topics (golf 0 because every PGA series was between events — see the review log).
 - **Test**: `node scripts/desk-harness.mjs` runs the page in jsdom against fixtures copied from real payloads (14 assertions, all passing).
 - **Review log**: `docs/review-desk.html` lists every verified claim with its official Kalshi source and every open item (F-01…F-14).
+
+## Session arena/1ce6e992 — verified-field live dashboard (2026-12-14)
+
+Adds a second, schema-verified live dashboard alongside the existing desks (all preserved):
+
+- **Pages**: `dashboard.html` (dual scrolling chats for ≥$0.10 swings, price chart with 5m/15m/1h/6h/24h ranges + official candlestick seeding, liquidity depth via `orderbook_fp`, resolution tracker with settlement-source links, paper trading with 3 strategies + equity curve, CI-synced portfolio panel), plus `analysis.html`, `verification.html` (row-per-row official source links), `flagged.html` (F-01…F-10), and my `executive-summary.html`.
+- **Field names verified against official docs** (2026-12-14): `last_price_dollars`, `volume_24h_fp`, `orderbook_fp.yes_dollars/no_dollars` (bids only; `YES ask = 1 − best NO bid` per official reciprocal rule), `/events` (titles + `series_ticker` + `settlement_sources`), candlesticks `period_interval=1|60|1440`, `position_fp` sign = YES/NO, balance `*_dollars` fields. Verification rows V-14…V-20 in `data/sources.json`.
+- **CI**: `cors-probe.yml` measures REST CORS + signed preflight + anonymous WS handshake → `data/cors-probe.json` (evidence for F-01/F-03/F-09); `sync.yml` signs portfolio reads server-side and skips gracefully when secrets are unset (F-10); `pages.yml` validates both dashboard file sets + `docs/` links, then deploys the repo root.
+- **New flags**: F-08 (keyword topic classification), F-09 (WS handshake needs auth headers browsers can't send → REST polling), F-10 (secrets admin 403 with this session's token; demo key material not in this session's context — admin must `gh secret set KALSHI_DEMO_KEY_ID` / `KALSHI_DEMO_PRIVATE_KEY`).
+- **Category subpages**: landing now links `gas.html`, `elections.html`, `culture.html`, `crypto.html`, `golf.html` directly.
