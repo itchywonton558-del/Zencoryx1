@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connections — Zencoryx1</title><link rel="stylesheet" href="assets/style.css"></head>
+<body>
+<header class="top"><div class="brand">Zencoryx1 <small>Connected-tools suite — status &amp; limitations</small></div>
+<nav class="main"><a href="index.html">Home</a><a href="dashboard.html">Live Dashboard</a><a href="topics.html">Topics</a><a href="portfolio.html">Portfolio</a><a href="strategies.html">Strategies</a><a class="active" href="connections.html">Connections</a><a href="verification.html">Verification</a><a href="flagged.html">Flagged for Review</a><a href="executive-summary.html">Executive Summary</a></nav></header>
+<main class="wrap"><h1>Connected Tools — Full Suite</h1>
+<p class="muted">All eight connections were validated on 2026-12-14. Full log: <code>LIMITATIONS.md</code> in the repo. IDs/URLs are recorded in <code>COORDINATION.md</code>.</p>
+<table>
+<tr><th>Tool</th><th>Status (2026-12-14)</th><th>What it does here</th><th>Limitation (summary)</th><th>Official source</th></tr>
+<tr><td>GitHub</td><td>✅ Repo + branch + Pages + PR via <code>gh</code></td><td>Source of truth; Pages site; PR/merge</td><td>No connector — CLI only; Pages needs Settings check</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">Repo</a></td></tr>
+<tr><td>Vercel</td><td>✅ Credentials valid · 0 projects at audit</td><td>Hosts signed Kalshi proxy (<code>server/</code>)</td><td>No project yet — create + set env vars</td><td><a href="https://vercel.com/docs" target="_blank" rel="noopener">Vercel Docs</a></td></tr>
+<tr><td>Supabase</td><td>✅ Credentials valid · 0 projects at audit</td><td>Persists ticks/alerts/trades (<code>supabase/schema.sql</code>)</td><td>No project yet — create + migrate</td><td><a href="https://supabase.com/docs" target="_blank" rel="noopener">Supabase Docs</a></td></tr>
+<tr><td>Linear</td><td>✅ Valid (Colby M.) · Team X24</td><td>Issue tracking mirror (T1–T8)</td><td>Tracking only — no trading/hosting</td><td><a href="https://linear.app/docs" target="_blank" rel="noopener">Linear Docs</a></td></tr>
+<tr><td>Notion</td><td>✅ Valid · templates only at audit</td><td>Executive-summary mirror page</td><td>Docs only — no live data</td><td><a href="https://developers.notion.com/" target="_blank" rel="noopener">Notion API Docs</a></td></tr>
+<tr><td>Google Docs</td><td>✅ Valid</td><td>Executive-summary doc mirror</td><td>Docs only — no live charts</td><td><a href="https://developers.google.com/docs/api" target="_blank" rel="noopener">Docs API</a></td></tr>
+<tr><td>Google Sheets</td><td>✅ Valid</td><td>Verified tables mirror (<code>data/*.csv</code>)</td><td>No WebSocket streaming</td><td><a href="https://developers.google.com/sheets/api" target="_blank" rel="noopener">Sheets API</a></td></tr>
+<tr><td>Google Drive</td><td>✅ Valid</td><td>File mirror (summary + CSVs)</td><td>Storage only</td><td><a href="https://developers.google.com/drive/api" target="_blank" rel="noopener">Drive API</a></td></tr>
+<tr><td>Kalshi demo API</td><td>✅ Endpoints verified vs official docs</td><td>Markets, orderbook, balance, orders, WS</td><td>Sandbox blocked; browser CORS unverified → proxy</td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments</a></td></tr>
+</table>
+<div class="card" style="margin-top:14px"><h2>Kalshi demo connection details</h2>
+<table>
+<tr><th>Item</th><th>Value</th><th>Official source</th></tr>
+<tr><td>REST base (recommended)</td><td><code>https://external-api.demo.kalshi.co/trade-api/v2</code></td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments and Endpoints</a></td></tr>
+<tr><td>WebSocket (recommended)</td><td><code>wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2</code></td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments and Endpoints</a></td></tr>
+<tr><td>Key ID (public)</td><td><code>6a77cab2-a10a-41ff-a364-14c9a32fee8d</code></td><td>User prompt 2026-12-14 (identifier only)</td></tr>
+<tr><td>Key type</td><td>Ed25519 (PKCS#8 PEM)</td><td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">API Keys</a></td></tr>
+<tr><td>Signing</td><td><code>timestamp+METHOD+path</code> (no query), base64; ±30s</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated Requests</a></td></tr>
+</table>
+<p class="small muted">Private key: <b>never in repo/browser</b> — env vars only. Rotate the pasted key (F-01).</p></div>
+</main>
+<footer>Zencoryx1 · Kalshi demo · Full limitations log in repo <code>LIMITATIONS.md</code></footer>
+</body></html>
