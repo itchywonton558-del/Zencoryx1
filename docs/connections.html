@@ -8,7 +8,7 @@
 <p class="muted">Validated 2026-12-14 by session <code>arena/e1658781-zencoryx1</code> (and prior sessions). This page is for manual review. Full log: <code>LIMITATIONS.md</code>. IDs/URLs are recorded in <code>COORDINATION.md</code>. Sensitive values (API private keys, tokens) are never published here.</p>
 
 <table>
-<tr><th>Tool</th><th>Status (verified 2026-12-14)</th><th>What it does here</th><th>Limitation (summary)</th><th>Official source</th></tr>
+<tr><th>Tool</th><th>Status (verified 2026-12-14)</th><th>What it does here</th><th>Limitation (summary)</th><th>Official source <a href="https://docs.kalshi.com/welcome" target="_blank" rel="noopener">official source</a></th></tr>
 <tr><td>GitHub</td><td>✅ Connected via <code>gh</code> + git (repo <code>itchywonton558-del/Zencoryx1</code>)</td><td>Source of truth; Pages workflow; PR/merge</td><td>No GitHub connector tool in this environment; work done via <code>gh</code>/git. Pages source may be legacy (see F-07).</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">Repo</a></td></tr>
 <tr><td>Vercel</td><td>✅ Project exists: <code>zencoryx-kalshi-demo</code> (prj_93Yj4VUtFFaewUarf72GsCJvTVgC, team vercx). Production READY. Env vars set this session: <code>KALSHI_KEY_ID</code>, <code>KALSHI_BASE_URL</code>, <code>KALSHI_PRIVATE_KEY</code> (sensitive).</td><td>Hosts static docs + <code>/api/*</code> serverless proxy (signed Kalshi demo requests)</td><td>Live end-to-end trade execution not verified from sandbox (Kalshi unreachable). <code>KALSHI_ALLOW_DEMO_ORDERS</code> not enabled by default. Key must be rotated (F-01).</td><td><a href="https://vercel.com/docs" target="_blank" rel="noopener">Vercel Docs</a></td></tr>
 <tr><td>Supabase</td><td>✅ Project exists: <code>zencoryx-kalshi-demo</code> (ref <code>feaxzaenefobyfiuyyur</code>, ACTIVE_HEALTHY). Migrations present (kalshi_demo_core, zencoryx_kalshi_demo, zencoryx_live_schema_v1).</td><td>Persistence schema for ticks/alerts/trades/portfolio (optional)</td><td>Dashboard currently uses localStorage; Supabase not wired as live write target from browser (needs safe RLS/service-key design). No secret values exposed.</td><td><a href="https://supabase.com/docs" target="_blank" rel="noopener">Supabase Docs</a></td></tr>
@@ -22,14 +22,14 @@
 
 <div class="card" style="margin-top:14px"><h2>Kalshi demo connection details (verified)</h2>
 <table>
-<tr><th>Item</th><th>Value</th><th>Official source</th></tr>
+<tr><th>Item</th><th>Value</th><th>Official source <a href="https://docs.kalshi.com/welcome" target="_blank" rel="noopener">official source</a></th></tr>
 <tr><td>Demo REST (recommended)</td><td><code>https://external-api.demo.kalshi.co/trade-api/v2</code></td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments and Endpoints</a></td></tr>
 <tr><td>Demo REST (also supported)</td><td><code>https://demo-api.kalshi.co/trade-api/v2</code></td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments and Endpoints</a></td></tr>
 <tr><td>Demo WebSocket (recommended)</td><td><code>wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2</code></td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments and Endpoints</a></td></tr>
 <tr><td>Demo WebSocket (also supported)</td><td><code>wss://demo-api.kalshi.co/trade-api/ws/v2</code></td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments and Endpoints</a></td></tr>
 <tr><td>Auth signing</td><td><code>timestamp(ms) + METHOD + path</code> (path without query), base64 signature; headers <code>KALSHI-ACCESS-KEY</code>, <code>KALSHI-ACCESS-TIMESTAMP</code>, <code>KALSHI-ACCESS-SIGNATURE</code>; 30s tolerance</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Quick Start: Authenticated Requests</a></td></tr>
 <tr><td>Key type</td><td>Ed25519 (recommended) or RSA-PSS/SHA-256</td><td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">API Keys</a></td></tr>
-<tr><td>Key ID (from prompt)</td><td><code><redacted-key-id></code> (public identifier only; redacted in UI)</td><td>User prompt 2026-12-14</td></tr>
+<tr><td>Key ID (from prompt)</td><td><code><redacted-key-id></code> (public identifier only; redacted in UI)</td><td>User prompt 2026-12-14<br><span class="unverified">Unverified / project observation</span> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener">Repo log</a> · <a href="https://docs.kalshi.com/welcome" target="_blank" rel="noopener">Official docs index</a></td></tr>
 <tr><td>Private key</td><td><b>Never committed / never in browser.</b> Set as Vercel env var this session; rotate immediately (F-01).</td><td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">API Keys</a></td></tr>
 </table>
 </div>

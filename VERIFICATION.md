@@ -127,3 +127,14 @@ No value on the desk is typed in by hand: every number is a field from a Kalshi 
 - Vercel deployed endpoint runtime behavior / env vars.
 - Demo order execution.
 - GitHub Pages post-merge published content (must be confirmed after merge).
+
+## Final integration verification — `arena-df1da94c` (2026-12-14)
+
+| Check | Result | Official source |
+|---|---|---|
+| Official Kalshi docs fetched line by line | Environments, auth/API keys, markets, order book, candlesticks, events, balance, Create Order V2, WebSocket connection verified | https://docs.kalshi.com/welcome |
+| Public demo API snapshot | `KXDEMOFUTHOURLY-26DEC15H00-UP` market and order-book responses fetched at 2026-12-14T23:29:02Z; copied to `data/verified_snapshot.csv` | https://demo-api.kalshi.co/trade-api/v2/markets/KXDEMOFUTHOURLY-26DEC15H00-UP · https://demo-api.kalshi.co/trade-api/v2/markets/KXDEMOFUTHOURLY-26DEC15H00-UP/orderbook |
+| Connected tools | Vercel production READY, Supabase ACTIVE_HEALTHY, Linear/Notion/Google mirrors verified, Slides credential validated | https://vercel.com/docs · https://supabase.com/docs · https://linear.app/docs · https://developers.google.com/workspace |
+| Local checks | `npm run check` passed; 42 JS files syntax-checked; 91 HTML docs / 946 relative links checked, 0 broken; 91 HTML docs parsed; static table audit 0 uncovered rows; secret scan clean | https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md |
+| Deployment reconciliation | Custom Pages workflow validation-only; PR #15 closed as superseded by main's V2 normalization; Vercel demo orders disabled and CORS origin set | https://docs.github.com/en/pages · https://docs.kalshi.com/api-reference/orders/create-order-v2 |
+| Blank / unverified | Authenticated account values, specific news causality, live WS stream behavior, production market values, ROI predictive validity | https://docs.kalshi.com/api-reference/portfolio/get-balance · https://docs.kalshi.com/api-reference/events/get-events · https://docs.kalshi.com/websockets/websocket-connection |
