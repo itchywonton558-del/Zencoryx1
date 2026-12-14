@@ -75,6 +75,14 @@ Full detail: `VERIFICATION.md` (line-by-line), `LIMITATIONS.md`, `docs/flagged.h
 
 ---
 
+## Addendum — session arena-1293bff5 (2026-12-14): live demo data is now real and self-updating
+
+- **What changed:** a scheduled GitHub Actions collector (`scripts/kalshi/collect.mjs`, `.github/workflows/kalshi-live.yml`) pulls the PUBLIC Kalshi demo REST API every 15 minutes and commits a slim JSON snapshot (`docs/kalshi-live/data/`); a static live desk under `docs/kalshi-live/` renders it and also live-polls the demo API from the browser every 15 s while open.
+- **What the live demo data shows (2026-12-14T23:42Z, deeper 45-page sweep):** 7,912 open events / 39,590 markets classified into the five topics — elections 7,500 events · crypto 188 · culture 205 · golf 17 · **gas 2** (AAA national average gas price + WTI $90 — gas is the thinnest demo topic; the topic page shows exactly those rows, or an honest empty state if a sweep finds none). Estimated traded dollars (volume × last): elections ≈ $317.6M, culture ≈ $3.49M, crypto ≈ $742k, golf ≈ $51k, gas ≈ $40.
+- **CORS measured, not assumed:** public GETs echo `access-control-allow-origin` for the Pages origin (6/6 HTTP 200); the signed `KALSHI-ACCESS-*` headers are not in the preflight allow-list → signed/account calls stay server-side; this site never signs and never places orders.
+- **Alerting & simulation:** swing alerts ≥ $0.10 (last price or two-sided quote midpoint) feed two scrolling chats (all events · high-ROI heuristic picks); four paper strategies open at the quoted ask and settle at YES/NO resolution; portfolio page shows equity, open/closed trades and P&L by strategy × topic. First live run opened 3 `resolution-hold` paper positions (favourites ≥ $0.70 closing within 7 days).
+- **Flagged for review:** F-01 key rotation (user action), gas-topic gap, heuristic-not-model, fees excluded, candidate news only, demo-only liquidity, no browser-side signing — full list on `docs/kalshi-live/flagged.html` and in `COORDINATION.md`.
+
 ## Addendum — live desk session, commit series `desk/*` (2026-12-14)
 
 **What changed.** The site now has one desk that reads the real Kalshi API. A Supabase Edge Function (`supabase/functions/kalshi`) signs requests with the demo Ed25519 key and exposes a small JSON surface; `docs/desk/` renders it.

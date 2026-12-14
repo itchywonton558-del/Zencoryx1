@@ -231,6 +231,22 @@ Arena fixes this session's branch; the separate `session-<id>/<task>` branch and
 - GitHub Pages after merge: dynamic `pages-build-deployment` run `49418879528` **completed success**; `gh api .../pages` → `build_type=legacy, source=main:/, status=built`. Live site re-verified with cache-busting fetch: root landing serves the current full desk ("Kalshi Demo · Live Market Desk") which **scanned 1000 open demo markets in-browser and rendered real demo-API data** (e.g., Demo BTC market row) plus the two ≥$0.10 alert chats, topic tables, strategies, resolution tracker and limitations sections.
 - Linear issue for I-01: X24-15 https://linear.app/x2412/issue/X24-15/i-01-manual-set-github-pages-source-to-github-actions-api-put-returns
 - Notion: verification record appended to page `436f5ba3-4326-81a4-9b35-ddd5879de044`.
+
+---
+## Session `arena-1293bff5` — live demo data pipeline + static live site (2026-12-14, claimed 23:25Z)
+
+- **Branch:** `arena/1293bff5-zencoryx1` (Arena-fixed; no branch switching). Base `main` at time of claim: `2169cc1`.
+- **Session ID:** `arena-1293bff5`.
+- **Non-overlapping additive scope (new paths only unless noted):**
+  - NEW `.github/workflows/kalshi-live.yml` — scheduled (cron) collector that calls the public Kalshi **demo** REST API from a GitHub runner (runners have internet; the sandbox does not), commits `data/live/*.json` back to the branch, and runs the simulated trading engine.
+  - NEW `scripts/kalshi/**` — collector, topic classifier, swing detector (≥ $0.10), heuristic high-ROI model score, simulated strategy engine, resolution tracker.
+  - NEW `data/live/**` — collected live demo snapshots: markets, ticks, alerts, resolutions, simulated trades, portfolio/analytics, run log. Every record carries its Kalshi source URL.
+  - NEW `docs/kalshi-live/**` — self-contained static live site (landing, dashboard with two scrolling alert chats, 5 topic subpages, portfolio, strategies, resolutions, flagged-for-review, executive summary, sources). Reads `docs/kalshi-live/data/*.json` (copy of `data/live`) and live-polls the public Kalshi demo REST API in the browser when reachable.
+  - APPEND-ONLY edits: `COORDINATION.md` (this claim + results), `README.md`/`EXECUTIVE_SUMMARY.md`/`LIMITATIONS.md` (append section only), `docs/index.html` nav link (single line) — will be left to rebase/merge if concurrent sessions changed them.
+- **Connected tools used this session:** GitHub (`gh` API/PR/merge), Vercel connector (project `prj_93Yj4VUtFFaewUarf72GsCJvTVgC`), Supabase connector (project `feaxzaenefobyfiuyyur`, new `live_*` tables only), Linear/Notion/Google (additive log entries).
+- **Verification rules:** every asserted external value must come from an official Kalshi demo API response captured in `data/live/` or an official docs URL; unconfirmed values stay blank and are flagged on `docs/kalshi-live/flagged.html`.
+- **Known constraints:** sandbox egress to `*.kalshi.co` is blocked (curl SSL error) but the page-fetch tool reaches `https://external-api.demo.kalshi.co/trade-api/v2` (verified 23:15Z: `/exchange/status` → `exchange_active:true`, `trading_active:true`). Authenticated account endpoints are NOT used with the pasted key (exposed; rotation required — F-01); simulated trades are paper-only and labeled as such.
+
 - Open PRs left untouched at handoff (owned by active sessions): #15 (arena/70a85a7c), #9 (arena/c0ad92a2).
 
 ## Session `arena/1a467607-zencoryx1` (final interactive desk session, 2026-12-14)
@@ -427,3 +443,20 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 - Merge method: `gh pr merge 26 --merge` (succeeded after resolving main-branch conflicts twice; no `--auto`)
 - Pages deploy: `pages-build-deployment` run 49420485569 succeeded (build+deploy+report-build-status all green). `Validate Dashboard` run 49420486109 succeeded.
 - GitHub Pages URL: https://itchywonton558-del.github.io/Zencoryx1/ (deployment status confirmed via GitHub Actions; sandbox cannot TLS-fetch public URL).
+
+## Session `arena-1293bff5` — final record (2026-12-14, live demo data pipeline + live desk)
+
+- **Branch:** `arena/1293bff5-zencoryx1` (rebased/merged with `origin/main` at `6a66c67` before PR; conflicts in `COORDINATION.md`, `README.md`, `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `docs/index.html` resolved by keeping **both** sides and de-duplicating one nav line).
+- **What shipped (all additive):**
+  - `scripts/kalshi/{lib,engine,collect,probe-cors,selftest}.mjs` — deterministic topic classifier (5 topics only), swing detector (≥ $0.10 last price or two-sided quote mid), transparent reversion heuristic (edge ≥ $0.05, ROI ≥ 25%), 4 simulated strategies, resolution tracking; 20 offline self-tests (`node scripts/kalshi/selftest.mjs`); a browser-CORS probe.
+  - `.github/workflows/kalshi-live.yml` — scheduled every 15 min on GitHub runners (open internet): self-test → collect from PUBLIC Kalshi demo REST (no API key) → CORS probe → JSON validation → throttled commit (`scripts/kalshi/commit-gate.py`) → artifacts. Engine state persists via `actions/cache` (not git).
+  - `data/live/*.json` + `docs/kalshi-live/data/*.json` — slim committed snapshots read by the static site.
+  - `docs/kalshi-live/**` — 15-page static live desk: landing, dashboard (canvas price chart with 60s/5m/15m/1h/4h/24h/7d windows, order-book liquidity panel, **two scrolling alert chats** — All events + High-ROI model picks, live market table), 5 topic pages, portfolio (equity, open/closed, breakdown), strategies, resolutions, executive summary, flagged, sources, connections. Browser live-polls the demo API every 15 s while a data page is open; honest "live poll blocked" badge if blocked.
+  - `docs/index.html` + root `index.html` nav links to the live desk; appends to `README.md`/`EXECUTIVE_SUMMARY.md`/`LIMITATIONS.md`.
+  - Supabase `live_*` tables (7) provisioned via connector; first mirror pushed via connector: **83 ticks, 31 resolutions, 6 simulated trades (resolution-hold), 1 portfolio snapshot, 1 state marker**.
+- **Verified live (GitHub runner runs 49419867209 → 49421973261):** `/exchange/status` `exchange_active:true, trading_active:true`. Full sweep 45 pages = 9,000 open events → **7,912 classified / 39,590 markets**: elections 7,500 / 21,134 · crypto 188 / 15,309 · culture 205 / 2,859 · golf 17 / 278 · **gas 2 / 10** (KXAAAGASD AAA gas prices; KXWHENWTIHIT WTI $90). Estimated traded $ (vol × last): elections ≈ $317.6M · culture ≈ $3.49M · crypto ≈ $742k · golf ≈ $51k · gas ≈ $40. 31 resolved markets recorded; 6 paper positions opened by `resolution-hold` (favourites ≥ $0.70 closing ≤7d). Earlier "gas has no demo inventory" claims were **corrected** after the deeper sweep found gas events.
+- **CORS measured:** `docs/kalshi-live/data/cors-probe.json` — 6/6 public GETs returned 200 with `access-control-allow-origin` echoing the Pages/Vercel origins; the signed `KALSHI-ACCESS-*` headers are NOT in the preflight allow-list → signed/account calls stay server-side; the site never signs and never orders.
+- **Tests run:** `selftest.mjs` 20/20; mock-exchange end-to-end (alerts → 3 strategy entries → resolution settlement → equity 39988.70, realized −11.30); jsdom render of all 15 pages in offline-fallback mode (0 errors) and live-poll mode (2 polls → session-live alert fired); `node --check` on every JS/MJS file; all `docs/kalshi-live/data/*.json` parse; workflow `Validate Dashboard` run 49422479336 SUCCESS including the new live-desk step.
+- **Known/pre-existing:** root `scripts/check-links.js` reports 5 broken refs in main's `session-e14d2f5e6cc7/dashboard.html` (template-literal hrefs inside inline JS — not from this session; the workflow's HTML-parser link check passes). F-01 key rotation is still a user action. Parallel open PRs #9, #15 untouched.
+- **PR:** see `gh pr list` for `arena/1293bff5-zencoryx1 → main` (opened after this record).
+- **PR #32** https://github.com/itchywonton558-del/Zencoryx1/pull/32 — MERGEABLE; `validate` (Validate Dashboard, incl. the live-desk step) SUCCESS. The three failing `Vercel – zencoryx-*` status checks are Vercel **Hobby build-rate-limit** failures for projects created by earlier parallel sessions (`vercel.com/vercx?upgradeToPro=build-rate-limit`); this session's live desk does not depend on Vercel (static site on GitHub Pages + GitHub Actions collector), and its build/validation checks pass. Merging per the no-wait instruction and verifying the Pages deployment next.

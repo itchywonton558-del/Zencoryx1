@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio — Kalshi Demo live desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="portfolio">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Kalshi DEMO live desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span></div>
+  <nav class="main" id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <h1>Portfolio — simulated trading (paper)</h1>
+  <p class="lead">Every trade on this page is <b>SIMULATED</b>: paper positions opened at the quoted ask of the public Kalshi demo API when a strategy rule fires, then held to resolution. No order is sent to any Kalshi account. Four strategies each start with $10,000 of paper cash.</p>
+  <div class="notice warn small">Fees are excluded from simulated P&amp;L (flagged limitation). Entries use the market's quoted ask at the moment of the alert run. Mark-to-market uses the last traded YES price from the latest snapshot or live poll.</div>
+  <div class="kpi" id="portfolioKpis"></div>
+  <h2>Equity curve (paper, all strategies combined)</h2>
+  <article class="card"><div class="chartbox"><canvas id="equityChart" aria-label="Simulated equity over collector runs"></canvas></div>
+    <div class="small muted">One point per collector run: cash + open positions marked to last price.</div></article>
+  <h2>Performance by strategy</h2>
+  <div class="tblwrap short"><table>
+    <thead><tr><th>Strategy</th><th class="num">Equity</th><th class="num">Realized P&amp;L</th><th class="num">Unrealized</th><th class="num">Open</th><th class="num">Closed</th><th class="num">Win rate</th><th class="num">Return</th></tr></thead>
+    <tbody id="byStrategy"></tbody>
+  </table></div>
+  <h2>Open simulated positions</h2>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Market</th><th>Strategy</th><th>Side</th><th class="num">Entry</th><th class="num">Mark</th><th class="num">Cost</th><th class="num">Unrealized</th><th>Opened</th><th>Source</th></tr></thead>
+    <tbody id="openPositions"></tbody>
+  </table></div>
+  <h2>Closed simulated trades (settled YES / NO)</h2>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Market</th><th>Strategy</th><th>Side</th><th class="num">Entry</th><th class="num">Exit</th><th class="num">Cost</th><th class="num">P&amp;L</th><th>Resolution</th><th>Closed</th><th>Source</th></tr></thead>
+    <tbody id="closedTrades"></tbody>
+  </table></div>
+  <h2>Analytics — P&amp;L by strategy and topic (trade-type breakdown)</h2>
+  <div class="tblwrap short"><table>
+    <thead><tr><th>Group kind</th><th>Key</th><th class="num">Trades</th><th class="num">Wins / losses</th><th class="num">Cost</th><th class="num">P&amp;L</th><th class="num">ROI on cost</th></tr></thead>
+    <tbody id="breakdown"></tbody>
+  </table></div>
+  <div class="notice small" style="margin-top:12px">Source fields for every row: <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener noreferrer">Get Markets</a> (prices) and <a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener noreferrer">Get Market Orderbook</a> (liquidity). Simulated trade maths is documented in <a href="strategies.html">Strategies</a>.</div>
+  <footer id="foot"></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
