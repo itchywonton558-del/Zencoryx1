@@ -41,3 +41,17 @@
 - PR #4: https://github.com/itchywonton558-del/Zencoryx1/pull/4
 - Merge result: merged 2026-12-14; merge commit `db3cdb286d33019f33df1339c51da45fef984e2a`.
 - GitHub Pages workflow run `49416236438`: build and deploy jobs passed. `gh api .../pages` still reports `build_type=legacy`, source `main:/`; attempts to switch to workflow returned HTTP 403 (resource not accessible). Public URL is https://itchywonton558-del.github.io/Zencoryx1/; TLS fetch from sandbox failed, so the visible deployed content was not independently verified. Site files are in `docs/`; the existing Pages root source may not serve `docs/index.html` as the root landing page. Flagged for platform/repo setting follow-up.
+
+## Additional dashboard enhancement — arena/b6f81afe-zencoryx1
+
+| Task | Status | Owner | Files |
+|---|---|---|---|
+| Add no-fabrication, API-backed optional dashboard and pages | needs review | arena/b6f81afe-zencoryx1 | `index.html`, `app.js`, `style.css`, `pages/`, `server/server.mjs`, `docs/INTEGRATIONS.md`, `docs/SOURCES.md`, `docs/live/`, `README.md` |
+
+- Preserved the main-branch integration from PR #4, including its existing `/docs` static site, simulated-data labels, Pages workflow, and RLS schema. Current Pages API continues to report legacy `main:/`; workflow change previously returned 403, so verify publish path/platform access.
+- Added root live-capable view and a copy at `docs/live/index.html` linked from `docs/index.html`; the dashboard copy requires an optional secure backend and currently shows no data until configured.
+- Optional proxy signs Ed25519 GET requests server-side and limits proxy paths to market/event endpoints. No orders, portfolio/private endpoints, or trades.
+- Verified official Kalshi documentation and links listed in `docs/SOURCES.md`; no upstream API response or current prices queried because host is outside sandbox allowlist. Key disclosed in initial prompt should be revoked/rotated.
+- Local checks: JS syntax; 27 HTML documents parse, all local href/src paths resolve; `git diff --check`; service status and static page HTTP 200 checked prior to rebase. Upstream data and published root delivery not verified.
+- Limitations: polling (10 seconds) not WebSocket; browser-only alert state and quote baseline; heuristic topic classification; no ROI model, account sync, market resolution or news causal analysis. Supabase schema remains a proposal. Connector tools were available but no app resources were changed.
+- PR #5: https://github.com/itchywonton558-del/Zencoryx1/pull/5. Rebased following concurrent main changes; re-check PR mergeability and Pages checks.
