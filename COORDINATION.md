@@ -74,7 +74,10 @@
 - GitHub Pages workflow run `49416514736` succeeded (build + deploy). Official Pages API still shows legacy `main:/`; `fetch_page` confirmed main landing loads and `/live/index.html` is published. The live dashboard currently reports feed 404 because no backend is deployed/configured; this is documented and intentionally not shown as live data.
 
 ## arena-08753097 merge log
+- Merged origin/main (parallel sessions PR#4/#7 etc). Kept main's Publish GitHub Pages workflow (docs/**) instead of duplicate; preserved all parallel files. PR #3 + follow-up in progress.
+- FINAL (arena-08753097): PR #3 https://github.com/itchywonton558-del/Zencoryx1/pull/3 MERGED; PR #6 (workflow fix) MERGED; pages-build-deployment run 49416726035 SUCCEEDED 2026-12-14. Site: https://itchywonton558-del.github.io/Zencoryx1/ (curl from sandbox blocked by egress allowlist, HTTP status unverified from here — flagged F-02; deployment success taken from GitHub Actions run status).
 - Merged origin/main during rebase after parallel sessions' PRs; kept the shared Pages workflow and preserved all files.
+- FINAL (arena-08753097): PR #3 + PR #6 merged; Pages run 49416726035 succeeded; site https://itchywonton558-del.github.io/Zencoryx1/
 
 ---
 ## Session arena-7fdb913a integration (2026-12-14) — PR #11 merge resolution
