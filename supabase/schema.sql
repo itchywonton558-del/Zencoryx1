@@ -1,0 +1,30 @@
+-- Reference mirror of the LIVE schema in Supabase project zencoryx-kalshi-demo
+-- (ref feaxzaenefobyfiuyyur), verified 2026-12-14 via information_schema.
+-- The live tables were created by an earlier session; this file documents them
+-- for review/rebuild. Do NOT re-run blindly against production data.
+--
+-- Live tables (public): kalshi_markets, kalshi_price_ticks, kalshi_alerts,
+-- kalshi_simulated_trades, kalshi_resolutions, kalshi_portfolio_snapshots,
+-- kalshi_strategies, topics (+ short-name mirrors: markets, price_ticks, alerts,
+-- trades, portfolio_snapshots, strategies; views: v_topic_notional,
+-- v_trade_performance). RLS is ENABLED on all kalshi_* tables with NO anon
+-- policies at inspection time (pg_policies returned 0 rows) — writes must go
+-- through a server bridge with a service key, or a future reviewed policy (F-07).
+--
+-- Column inventory (kalshi_*):
+-- kalshi_markets(ticker text PK, title, topic, status, market_url, source_url, observed_at timestamptz)
+-- kalshi_price_ticks(id uuid, market_ticker, observed_at timestamptz, yes_bid numeric, yes_ask numeric, last_price numeric, source_url)
+-- kalshi_alerts(id uuid, market_ticker, observed_at timestamptz, price_before numeric, price_after numeric,
+--               change numeric, price_basis text, source_url, model_selected boolean, model_note text)
+-- kalshi_strategies(id uuid, name unique, description, created_at timestamptz)
+-- kalshi_simulated_trades(id uuid, market_ticker, strategy_id uuid FK, side, contracts int, entry_price numeric,
+--               exit_price numeric, fees numeric, status, opened_at timestamptz, closed_at timestamptz,
+--               resolved_yes boolean, source_url)
+-- kalshi_resolutions(market_ticker text PK, resolved_yes boolean, resolved_at timestamptz, source_url)
+-- kalshi_portfolio_snapshots(id uuid, captured_at timestamptz, environment, cash_balance numeric,
+--               portfolio_value numeric, open_positions int, source_url)
+-- topics(slug text PK, label, description)  -- seeded: gas, elections, culture, crypto, golf
+--
+-- Seeded strategies (2026-12-14): momentum-10, fade-10, volume-leader, manual.
+-- Row counts at inspection: strategies 0->4 (this session), topics 5,
+-- kalshi_markets/alerts/simulated_trades 0 (rows accrue via configured sync only).

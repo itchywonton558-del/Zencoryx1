@@ -2,21 +2,186 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1220"><title>Kalshi Demo · Market monitor</title>
-<style>
-:root{--bg:#0b1220;--panel:#111b2d;--panel2:#152238;--line:#24334b;--muted:#92a3bb;--text:#eff5ff;--cyan:#62d7d0;--green:#69d5a3;--amber:#f4c56b;--red:#ff8585;--blue:#8baeff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% -20%,#1d3150 0,transparent 35%),var(--bg);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text)}button,select{font:inherit;color:inherit}a{color:#98baff;text-decoration:none}a:hover{text-decoration:underline}.shell{max-width:1440px;margin:auto;padding:28px 34px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:12px}.mark{height:38px;width:38px;border-radius:12px;background:linear-gradient(135deg,#65ded2,#5688f5);display:grid;place-items:center;color:#071522;font-weight:900;font-size:19px}.brand h1{font-size:17px;margin:0;letter-spacing:.01em}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:2px}.status{display:flex;align-items:center;gap:8px;background:#122235;border:1px solid #28405a;padding:8px 12px;border-radius:999px;color:#c7d6e9;font-size:12px}.dot{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 12px #f4c56b66}.hero{display:flex;justify-content:space-between;align-items:flex-end;margin:42px 0 24px;gap:25px}.eyebrow{color:var(--cyan);text-transform:uppercase;letter-spacing:.14em;font-size:10px;font-weight:750}.hero h2{font-size:clamp(27px,4vw,42px);line-height:1.06;letter-spacing:-.035em;margin:10px 0 9px}.hero p{color:var(--muted);margin:0;max-width:720px}.hero-actions{display:flex;gap:9px;flex-wrap:wrap}.btn{background:var(--panel2);border:1px solid #30415a;border-radius:9px;padding:9px 13px;cursor:pointer}.btn:hover{border-color:var(--cyan)}.btn.primary{background:#5bd4c8;color:#08202a;border-color:#5bd4c8;font-weight:750}.notice{border:1px solid #665334;background:#251f16;color:#ead5a7;padding:12px 15px;border-radius:10px;margin:18px 0 22px;font-size:12px}.notice b{color:#ffe5a9}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:15px}.metric,.card{border:1px solid var(--line);background:linear-gradient(160deg,#121e31,#101a2a);border-radius:13px}.metric{padding:16px 18px}.metric label{display:block;color:var(--muted);font-size:11px}.metric strong{display:block;font-size:23px;margin-top:7px;letter-spacing:-.03em}.metric em{font-style:normal;color:var(--muted);font-size:11px;margin-left:5px}.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,.9fr);gap:14px}.card{padding:18px}.cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.cardhead h3{font-size:14px;margin:0}.sub{color:var(--muted);font-size:11px}.controls{display:flex;gap:7px}.select{background:#0d1727;border:1px solid #30415a;border-radius:7px;padding:7px 9px;font-size:11px}.chartbox{height:260px;position:relative;border-bottom:1px solid #26344a;background:repeating-linear-gradient(to bottom,transparent 0,transparent 51px,#24334b66 52px)}canvas{width:100%;height:100%}.chart-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);pointer-events:none}.chart-empty div{max-width:310px}.chart-empty strong{display:block;color:#d4deeb;margin-bottom:6px}.legend{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:9px}.empty{padding:21px 12px;text-align:center;color:var(--muted);font-size:12px}.empty strong{display:block;color:#d9e5f4;margin-bottom:5px}.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:11px}.tab{border:0;background:none;padding:9px 11px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;font-size:12px}.tab.active{color:var(--cyan);border-color:var(--cyan)}.feed{height:205px;overflow:auto}.feedrow{padding:9px 7px;border-bottom:1px solid #233149;display:flex;justify-content:space-between;color:#d4deeb;font-size:11px}.feedrow span:last-child{color:var(--muted)}.topics{margin-top:15px}.topic-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.topic{border:1px solid var(--line);background:#111b2b;border-radius:11px;padding:14px;min-height:91px}.topic .icon{font-size:17px}.topic b{display:block;font-size:12px;margin:9px 0 3px}.topic small{color:var(--muted);font-size:10px}.topic:hover{border-color:#4b6888}.lower{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;color:var(--muted);font-size:10px;font-weight:600;padding:9px 8px;border-bottom:1px solid var(--line)}td{padding:11px 8px;border-bottom:1px solid #1f2c41;color:#d4deeb;font-size:11px}.flag{color:#ffd889}footer{display:flex;justify-content:space-between;gap:20px;margin-top:24px;padding-top:15px;border-top:1px solid var(--line);color:var(--muted);font-size:10px}.pill{border-radius:5px;background:#202e43;padding:3px 6px;color:#c0cde0}.source-list{display:flex;gap:12px;flex-wrap:wrap}.hide{display:none!important}@media(max-width:850px){.shell{padding:20px 16px}.grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.topic-grid{grid-template-columns:repeat(2,1fr)}.hero{align-items:flex-start;flex-direction:column}.lower{grid-template-columns:1fr}}@media(max-width:450px){.metrics{grid-template-columns:1fr 1fr}.metric{padding:12px}.metric strong{font-size:19px}.topic-grid{grid-template-columns:1fr 1fr}}
-</style></head><body><main class="shell">
-<header class="top"><div class="brand"><div class="mark">K</div><div><h1>KALSHI / DEMO MONITOR</h1><small>Market intelligence · demo workspace</small></div></div><div class="status"><i class="dot"></i><span id="connection">Not connected · no live data</span></div></header>
-<section class="hero"><div><div class="eyebrow">Trader workspace / Overview</div><h2>See the move.<br>Understand the market.</h2><p>A focused monitor for gas prices, elections, culture, crypto and golf. Live account, market and execution data are intentionally not fabricated or exposed in this static prototype.</p></div><div class="hero-actions"><button class="btn" id="refresh">↻ &nbsp;Refresh feed</button><button class="btn primary" id="connect">Connection requirements</button></div></section>
-<div class="notice"><b>Demo status — data unavailable.</b> This repository contains no verified market snapshot and this page has no authenticated connection. Price, liquidity, account balance, resolution and trades are blank until a secure backend is configured. Never embed a private key in browser code; the credential pasted into the request should be revoked/rotated.</div>
-<section class="metrics"><div class="metric"><label>Tracked markets</label><strong>— <em>not loaded</em></strong></div><div class="metric"><label>Demo portfolio value</label><strong>— <em>not connected</em></strong></div><div class="metric"><label>Open positions</label><strong>— <em>not connected</em></strong></div><div class="metric"><label>Price alerts ≥ $0.10</label><strong>— <em>feed unavailable</em></strong></div></section>
-<section class="grid"><article class="card"><div class="cardhead"><div><h3>Contract price movement</h3><div class="sub">Select a market after a verified feed is connected</div></div><div class="controls"><select id="period" class="select" aria-label="Chart time period"><option>1 minute</option><option>5 minutes</option><option>1 hour</option><option>24 hours</option></select><select class="select" aria-label="Price interval"><option>Seconds</option><option>Minutes</option><option>Hours</option></select></div></div><div class="chartbox"><canvas id="chart" aria-label="Contract price history chart"></canvas><div class="chart-empty"><div><strong>No verified price history</strong>Chart will show time on X and contract price on Y when connected to an authorized data feed.</div></div></div><div class="legend"><span>← time</span><span>Contract price (¢)</span><span>Now →</span></div></article>
-<article class="card"><div class="cardhead"><div><h3>Live alert stream</h3><div class="sub">Sudden move threshold: ±$0.10</div></div><span class="pill">LIVE FEED OFF</span></div><div class="tabs"><button class="tab active" data-tab="all">All events</button><button class="tab" data-tab="high">Model watchlist</button></div><div class="feed" id="feed"><div class="empty"><strong>Waiting for verified market events</strong>No alert history is available in this repository. Feed remains empty rather than displaying invented moves.</div></div></article></section>
-<section class="card topics"><div class="cardhead"><div><h3>Market categories</h3><div class="sub">Markets are grouped by requested topic. No market listings have been verified or loaded.</div></div><span class="pill">5 TOPICS</span></div><div class="topic-grid"><div class="topic"><span class="icon">⛽</span><b>Gas prices</b><small>— verified events</small></div><div class="topic"><span class="icon">▤</span><b>Elections</b><small>— verified events</small></div><div class="topic"><span class="icon">✦</span><b>Culture</b><small>— verified events</small></div><div class="topic"><span class="icon">₿</span><b>Crypto</b><small>— verified events</small></div><div class="topic"><span class="icon">⛳</span><b>Golf</b><small>— verified events</small></div></div></section>
-<section class="lower"><article class="card"><div class="cardhead"><div><h3>Liquidity & order book</h3><div class="sub">Contracts available at each price</div></div><span class="pill">UNAVAILABLE</span></div><div class="tablewrap"><table><thead><tr><th>Side</th><th>Price</th><th>Contracts</th><th>Liquidity</th><th>Source</th></tr></thead><tbody><tr><td colspan="5" class="empty">No verified order book data. Values intentionally blank.</td></tr></tbody></table></div></article><article class="card"><div class="cardhead"><div><h3>Portfolio & strategies</h3><div class="sub">Demo account positions and simulated strategy analysis</div></div><span class="pill">UNAVAILABLE</span></div><div class="tablewrap"><table><thead><tr><th>Strategy</th><th>Trades</th><th>Win rate</th><th>P&amp;L</th><th>Status</th></tr></thead><tbody><tr><td colspan="5" class="empty">No trades or performance metrics loaded. Automated execution is disabled.</td></tr></tbody></table></div></article></section>
-<section class="lower"><article class="card"><div class="cardhead"><div><h3>Resolution tracker</h3><div class="sub">Follow each event through YES / NO resolution</div></div></div><div class="tablewrap"><table><thead><tr><th>Event</th><th>Close time</th><th>Outcome</th><th>Official source</th></tr></thead><tbody><tr><td colspan="4" class="empty">No events loaded; outcomes are not inferred.</td></tr></tbody></table></div></article><article class="card"><div class="cardhead"><div><h3>Flagged for review</h3><div class="sub">Limitations requiring review before live use</div></div></div><ol style="color:#c7d3e2;font-size:11px;line-height:1.8;padding-left:19px;margin:5px 0"><li>Credentials were provided in chat; private key is not stored here. Rotate/revoke it.</li><li>Static GitHub Pages cannot safely hold signing keys or execute authenticated trades.</li><li>Kalshi API connectivity, current prices, liquidity, resolutions, and account data could not be independently fetched or verified from this environment.</li><li>ROI model, automated strategy execution, and attribution links are not implemented or validated. No trade execution occurs.</li><li>Browser-only polling may face CORS, rate limits, network disconnects and stale data. Use a secure server-side relay and surface freshness.</li></ol></article></section>
-<footer><span>Kalshi demo monitor · read-only prototype · no investment advice</span><div class="source-list"><a href="https://external-api.demo.kalshi.co/trade-api/v2" target="_blank" rel="noreferrer">Demo REST endpoint ↗</a><a href="https://demo-api.kalshi.co/trade-api/v2" target="_blank" rel="noreferrer">Alternate demo REST endpoint ↗</a><a href="https://kalshi.com/" target="_blank" rel="noreferrer">Kalshi ↗</a><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noreferrer">Repository ↗</a></div></footer>
-</main><script>
-// UI interactions only: deliberately makes no network requests and generates no market/trade data.
-const tabs=[...document.querySelectorAll('.tab')];tabs.forEach(t=>t.addEventListener('click',()=>{tabs.forEach(x=>x.classList.remove('active'));t.classList.add('active');document.querySelector('#feed').innerHTML='<div class="empty"><strong>'+ (t.dataset.tab==='all'?'Waiting for verified market events':'No model-ranked events available') +'</strong>'+ (t.dataset.tab==='all'?'No alert history is available in this repository.':'A validated ROI model and authorized feed are required; no ranking is inferred.')+'</div>'}));document.querySelector('#refresh').addEventListener('click',e=>{e.currentTarget.textContent='↻  Feed unavailable';setTimeout(()=>e.currentTarget.textContent='↻  Refresh feed',1400)});document.querySelector('#connect').addEventListener('click',()=>document.querySelector('.lower article:last-child').scrollIntoView({behavior:'smooth',block:'center'}));const canvas=document.querySelector('#chart');function resize(){const r=canvas.getBoundingClientRect(),d=window.devicePixelRatio||1;canvas.width=r.width*d;canvas.height=r.height*d;const c=canvas.getContext('2d');c.scale(d,d);c.strokeStyle='#52627a';c.lineWidth=1;c.beginPath();c.moveTo(43,12);c.lineTo(43,r.height-28);c.lineTo(r.width-8,r.height-28);c.stroke();c.fillStyle='#92a3bb';c.font='10px system-ui';['100¢','75¢','50¢','25¢','0¢'].forEach((v,i)=>c.fillText(v,3,18+i*(r.height-45)/4));c.fillText('Price axis',4,11);c.fillText('Time →',r.width-48,r.height-8)}window.addEventListener('resize',resize);resize();
-</script></body></html>
+<meta name="theme-color" content="#0b1220"><title>Kalshi Demo · Live Market Desk</title>
+<link rel="stylesheet" href="style.css">
+</head><body data-topic="">
+<main class="shell">
+<header class="top">
+  <div class="brand"><div class="mark">K</div><div><h1>KALSHI / DEMO MARKET DESK</h1><small>Live poll of the public demo API · simulated trading · no real money</small></div></div>
+  <div class="status"><i class="dot" id="connDot"></i><span id="connection">Starting…</span></div>
+</header>
+<nav class="subnav" id="topnav">
+  <a href="index.html" data-nav="all">All topics</a><a href="gas.html" data-nav="gas">⛽ Gas prices</a><a href="elections.html" data-nav="elections">🗳 Elections</a><a href="culture.html" data-nav="culture">🎭 Culture</a><a href="crypto.html" data-nav="crypto">₿ Crypto</a><a href="golf.html" data-nav="golf">⛳ Golf</a><a href="executive-summary.html">Executive summary</a><a href="flagged-review.html">⚑ Flagged for review</a>
+</nav>
+
+<section class="hero" id="heroBlock">
+  <div class="eyebrow">Trader workspace / Demo environment</div>
+  <h2>See the move. Check the book.<br>Paper-trade the reaction.</h2>
+  <p>Tracks the highest-dollar Kalshi <b>demo</b> markets in five topics only — gas prices, elections, culture, crypto and golf. Prices poll from the public demo REST API in your browser (no API key needed for public market data). Sudden swings of <b>≥ $0.10</b> fire into two scrolling alert chats; simulated strategies react automatically. Real demo-account keys are never used in this page — see the security notice.</p>
+</section>
+
+<div class="notice" id="synthBanner" hidden><b>SYNTHETIC FEED MODE.</b> Every price on this page right now is generated locally for interface testing and is <b>not Kalshi data</b>. Rows are tagged SYNTH. Turn this off to return to the real demo API.</div>
+<div class="notice"><b>🔑 Credential safety:</b> a demo Ed25519 private key was pasted into the project request. It is <b>not</b> in this repo or this page. Treat it as exposed — rotate/revoke it at <a href="https://demo.kalshi.co" target="_blank" rel="noreferrer">demo.kalshi.co</a> before any authenticated use (Linear X24-2). Authenticated trading requires a server-side signer; code is provided in <code>server/</code> but deliberately not wired to any key here.</div>
+<div class="notice" id="feedNotice"><b>Connection:</b> <span id="feedNoticeText">connecting to the Kalshi demo API…</span> If your browser or network blocks the demo host (CORS/TLS), the desk shows an honest error instead of invented prices. A same-origin proxy (<code>/api/kalshi</code> on Vercel) is tried automatically when deployed there.</div>
+
+<section class="controls" style="margin-bottom:4px">
+  <button class="btn primary" id="btnLive">⏸ Pause live poll</button>
+  <button class="btn" id="btnRefresh">↻ Poll now</button>
+  <button class="btn" id="btnSynthetic">🧪 Synthetic feed: OFF</button>
+  <label class="sub">Topic view
+    <select id="topicFilter" class="select">
+      <option value="">All 5 topics</option><option value="gas">⛽ Gas prices</option><option value="elections">🗳 Elections</option><option value="culture">🎭 Culture</option><option value="crypto">₿ Crypto</option><option value="golf">⛳ Golf</option>
+    </select>
+  </label>
+  <span class="sub" id="pollInfo">poll — · discovery —</span>
+</section>
+
+<section class="metrics">
+  <div class="metric"><label>Tracked markets (5 topics)</label><strong id="mTracked">—</strong></div>
+  <div class="metric"><label>Alerts ≥ $0.10 this session</label><strong id="mAlerts">0</strong></div>
+  <div class="metric"><label>Simulated P&amp;L</label><strong id="mPnl">—</strong></div>
+  <div class="metric"><label>Open simulated positions</label><strong id="mOpen">0</strong></div>
+  <div class="metric"><label>Resolved tracked markets</label><strong id="mResolved">0</strong></div>
+</section>
+
+<section class="grid">
+  <article class="card">
+    <div class="cardhead">
+      <div><h3 id="chartTitle">Contract price movement</h3><div class="sub" id="chartSub">Select a market below. X = time · Y = contract price ($0–$1).</div></div>
+      <div class="controls">
+        <select id="chartMode" class="select" aria-label="Chart time resolution">
+          <option value="tick">Seconds — live poll ticks</option>
+          <option value="1m">Minutes — 1-min candles</option>
+          <option value="1h">Hours — 1-hour candles</option>
+        </select>
+      </div>
+    </div>
+    <div class="chartbox"><canvas id="chart" aria-label="Contract price chart"></canvas><div id="chartTip"></div></div>
+    <div class="legend"><span>← X: time</span><span id="chartSrc">source: —</span><span>Y: YES price (¢) →</span></div>
+  </article>
+
+  <article class="card">
+    <div class="cardhead"><div><h3>Selected market &amp; order book</h3><div class="sub">Liquidity = contracts available at each price</div></div><span class="pill" id="obPill">NO MARKET</span></div>
+    <div id="selEmpty" class="empty"><strong>No market selected</strong>Click any market row in a topic card below.</div>
+    <div id="selBody" hidden>
+      <div style="font-weight:700;font-size:13px" id="selTitle">—</div>
+      <div class="sub" id="selTicker">—</div>
+      <dl class="kv" style="margin-top:10px">
+        <dt>YES last</dt><dd id="selLast">—</dd>
+        <dt>YES bid / ask</dt><dd id="selBA">—</dd>
+        <dt>Spread</dt><dd id="selSpread">—</dd>
+        <dt>24h dollar volume*</dt><dd id="selVol">—</dd>
+        <dt>Notional (API)</dt><dd id="selNotional">—</dd>
+        <dt>Open interest</dt><dd id="selOI">—</dd>
+        <dt>Closes</dt><dd id="selClose">—</dd>
+        <dt>Status / result</dt><dd id="selStatus">—</dd>
+      </dl>
+      <div class="controls" style="margin-top:12px">
+        <button class="btn" id="simYes">Paper-buy YES</button>
+        <button class="btn" id="simNo">Paper-buy NO</button>
+        <a class="btn" id="selApiLink" href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noreferrer" style="text-decoration:none">API source ↗</a>
+      </div>
+      <p class="sub" style="margin-top:8px">Paper buys use the current ask and the stake from Settings. They never touch a real account.</p>
+      <h4 style="margin:16px 0 8px;font-size:12px">Order book (bids by price level)</h4>
+      <div id="obBody" class="empty"><strong>Loading book…</strong></div>
+    </div>
+  </article>
+</section>
+
+<section class="feeds">
+  <article class="card">
+    <div class="cardhead"><div><h3>🚨 Alert chat — all events</h3><div class="sub">Every poll-to-poll YES-price swing ≥ $0.10, either direction. Newest on top.</div></div><span class="pill" id="allCount">0</span></div>
+    <div class="feed" id="feedAll"><div class="empty"><strong>Waiting for the first ≥ $0.10 swing</strong>Alerts appear here automatically as polls arrive. Nothing is pre-filled.</div></div>
+  </article>
+  <article class="card">
+    <div class="cardhead"><div><h3>⭐ Model watchlist chat — high-ROI heuristic</h3><div class="sub">Only alerts scoring ≥ threshold (default 60/100). Score = liquidity + dollar volume + move size + time to close. <b>Unvalidated heuristic, not advice.</b></div></div><span class="pill" id="modelCount">0</span></div>
+    <div class="feed" id="feedModel"><div class="empty"><strong>No model alerts yet</strong>When a swing also scores well on spread/volume/time, it lands here too.</div></div>
+  </article>
+</section>
+
+<section class="card topics" id="topicsCard">
+  <div class="cardhead"><div><h3>Highest-dollar markets by topic</h3><div class="sub">Ranked by API <code>notional_value_dollars</code> (fallback: 24h volume × last price). *24h dollar volume = <code>volume_24h_fp × last_price</code>. Markets outside the five topics are excluded and counted, not hidden. Click a row to chart it.</div></div><span class="pill" id="discPill">DISCOVERY PENDING</span></div>
+  <div class="topic-grid" id="topicsGrid"></div>
+  <p class="sub" id="excludedNote" style="margin-top:10px"></p>
+</section>
+
+<section class="grid2">
+  <article class="card">
+    <div class="cardhead"><div><h3>Simulated strategies &amp; portfolio</h3><div class="sub">Paper fills at the ask; momentum/fade exit at ±$0.10 or at resolution. Fees are <b>not</b> modeled (flagged).</div></div>
+    <div class="controls"><button class="btn" id="expTrades">⬇ Trades CSV</button><button class="btn danger" id="clearSim">Reset sim</button></div></div>
+    <div class="tablewrap"><table><thead><tr><th>Strategy</th><th>Trades</th><th>Open</th><th>Win rate</th><th>Realized P&amp;L</th><th>Open P&amp;L</th></tr></thead><tbody id="stratBody"><tr><td colspan="6" class="empty">No simulated trades yet. Auto-simulate is on by default — trades open on alerts.</td></tr></tbody></table></div>
+    <div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Opened</th><th>Market</th><th>Strategy</th><th>Side</th><th>Entry</th><th>Qty</th><th>Status / exit</th><th>P&amp;L</th></tr></thead><tbody id="tradesBody"><tr><td colspan="8" class="empty">—</td></tr></tbody></table></div>
+    <button class="btn" id="expAlerts" style="margin-top:10px">⬇ Alerts CSV</button>
+    <button class="btn" id="expRes" style="margin-top:10px">⬇ Resolutions CSV</button>
+    <span class="sub" id="syncInfo"></span>
+  </article>
+  <article class="card">
+    <div class="cardhead"><div><h3>Resolution tracker</h3><div class="sub">Tracked markets are followed until Kalshi sets a result (yes / no). Scalar results are recorded but do not settle paper trades.</div></div><span class="pill" id="resPill">0 RESOLVED</span></div>
+    <div class="tablewrap"><table><thead><tr><th>Market</th><th>Topic</th><th>Outcome</th><th>Resolved / settled</th><th>Source</th></tr></thead><tbody id="resBody"><tr><td colspan="5" class="empty">No tracked market has resolved yet. Resolutions are never inferred from price.</td></tr></tbody></table></div>
+    <h4 style="margin:16px 0 6px;font-size:12px">Demo account (authenticated)</h4>
+    <p class="sub" id="demoAcct">Not connected. Public prices need no key; balance/positions/orders require Ed25519 signing on a server — a browser must never hold the private key. If this desk is served from the Vercel proxy with a <code>/api/portfolio</code> bridge configured, its status appears here. Server code: <code>server/</code> in the repo.</p>
+  </article>
+</section>
+
+<details class="card" id="settingsCard">
+  <summary>⚙ Settings &amp; connections (persisted only in this browser)</summary>
+  <div class="body">
+    <div class="setrow">
+      <div><label>Proxy / API base override (optional)</label><input class="txt" id="setProxy" placeholder="Leave blank = official demo hosts"></div>
+      <div><label>Poll interval (seconds, 5–60)</label><input class="txt" id="setPoll" type="number" min="5" max="60" value="10"></div>
+      <div><label>Simulated stake per trade ($)</label><input class="txt" id="setStake" type="number" min="1" max="10000" value="10"></div>
+    </div>
+    <div class="setrow">
+      <div><label>Model watchlist threshold (0–100)</label><input class="txt" id="setWatch" type="number" min="0" max="100" value="60"></div>
+      <div><label>Supabase URL (optional sync)</label><input class="txt" id="setSbUrl" placeholder="https://<ref>.supabase.co"></div>
+      <div><label>Supabase publishable/anon key (optional)</label><input class="txt" id="setSbKey" type="password" placeholder="Never enter a service-role key here"></div>
+    </div>
+    <div class="setrow">
+      <label class="check"><input type="checkbox" id="setAutoSim" checked> Auto-open simulated trades on alerts</label>
+      <label class="check"><input type="checkbox" id="setSound"> Sound on alert</label>
+      <label class="check"><input type="checkbox" id="setSync"> Sync alerts/trades to Supabase (needs URL + key, or Vercel /api/sync)</label>
+    </div>
+    <p class="sub">Supabase tables already provisioned: <code>kalshi_markets, kalshi_price_ticks, kalshi_alerts, kalshi_simulated_trades, kalshi_resolutions, kalshi_portfolio_snapshots, kalshi_strategies</code> (project <code>zencoryx-kalshi-demo</code>). RLS is enabled with no anon policies, so browser sync needs either a policy + publishable key you control, or the server-side <code>/api/sync</code> bridge with a service key in server env only. Until then everything persists in this browser (<code>localStorage</code>) and exports to CSV for Google Sheets.</p>
+    <button class="btn primary" id="btnSaveSettings">Save settings</button> <span class="sub" id="setMsg"></span>
+  </div>
+</details>
+
+<details class="card">
+  <summary>📖 How this desk works, limitations &amp; ways to make it more live (read me)</summary>
+  <div class="body">
+    <h4>Method (line by line)</h4>
+    <ol>
+      <li><b>Discovery:</b> <code>GET /markets?status=open</code> paged with cursors (official docs: Get Markets). Five-topic keyword classification on title/ticker (see <code>docs/CONNECTIONS.md</code>); everything else is excluded and counted.</li>
+      <li><b>Polling:</b> tracked tickers refetched via <code>GET /markets?tickers=…</code> every N seconds (default 10). Price basis = <code>last_price_dollars</code>, falling back to YES mid-price when no trade printed. An alert fires when the poll-to-poll change is ≥ $0.10 — the exact definition is printed on every alert.</li>
+      <li><b>Chart:</b> seconds view = your own poll ticks; minutes/hours views = official candlesticks (<code>GET /series/{series}/markets/{ticker}/candlesticks</code>, <code>period_interval</code> 1 or 60). REST responses are cached by Kalshi for a few seconds (docs note) — the WebSocket needs an authenticated handshake, so a static browser cannot use it; polling is the honest fallback (flagged F-03).</li>
+      <li><b>Order book:</b> <code>GET /markets/{ticker}/orderbook</code> returns YES/NO bids only (a YES bid at X ≡ NO ask at 1−X). Liquidity per level = price × contracts.</li>
+      <li><b>Resolution:</b> markets keep being polled after close; when the API reports <code>result</code> = yes/no the outcome is recorded with its source URL and paper trades settle. Price is never used to infer an outcome.</li>
+      <li><b>Simulation:</b> strategies (momentum / fade / volume-leader / manual) fill at the current ask, stake from Settings, exit at ±$0.10 or resolution. Real demo-account execution is server-only code in <code>server/</code>, gated off by default.</li>
+    </ol>
+    <h4>Suggestions to make it feel more live (implemented ✔ / roadmap ○)</h4>
+    <ul>
+      <li>✔ Price-direction flash on rows, pulsing last-point on chart, alert markers on the chart at swing times.</li>
+      <li>✔ Sound toggle, auto-scrolling chat feeds, stale-data warning if polls fail.</li>
+      <li>✔ Sparklines per market from live poll ticks; click-to-chart, crosshair tooltip.</li>
+      <li>○ Server push (WebSocket via the signing proxy) for sub-second updates instead of 10s polling.</li>
+      <li>○ Browser notifications + watchlist-only mode for a phone-friendly second screen.</li>
+      <li>○ News-context panel: per-alert news <i>search</i> links (timestamped) — coincidence is labeled, never presented as causation until a human verifies (F-05).</li>
+    </ul>
+    <h4>Known limitations</h4>
+    <p>Full log with owners and links: <a href="flagged-review.html">Flagged for Review</a>. Headlines: pasted private key must be rotated (F-01); no authenticated account data in browser (F-02); WebSocket requires auth handshake (F-03); ROI score is an unvalidated heuristic (F-04); news attribution is search-only (F-05); CORS/proxy depends on where the page is served (F-06); Supabase writes need server credentials or an RLS policy decision (F-07).</p>
+  </div>
+</details>
+
+<footer>
+  <span>Kalshi demo market desk · simulated trading only · not investment advice · demo prices may not reflect real markets (Kalshi docs)</span>
+  <div class="source-list">
+    <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noreferrer">Demo env docs ↗</a>
+    <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noreferrer">Get Markets ↗</a>
+    <a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noreferrer">Orderbook ↗</a>
+    <a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noreferrer">Candlesticks ↗</a>
+    <a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noreferrer">Repo ↗</a>
+  </div>
+</footer>
+</main>
+<script src="app.js"></script>
+</body></html>
