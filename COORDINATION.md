@@ -16,6 +16,10 @@ Session: `arena/499cd673-zencoryx1` (current branch `arena/499cd673-zencoryx1`; 
 
 | Task | Status | Owner session | File scope |
 |---|---|---|---|
-| Review and integrate existing prototype, verification and publication | in progress | arena/a2fa8d25-zencoryx1 | `index.html`, `README.md`, `COORDINATION.md`, `.github/workflows/` |
+| Review and integrate existing prototype, verification and publication | needs review | arena/a2fa8d25-zencoryx1 | `index.html`, `README.md`, `COORDINATION.md`, `.github/workflows/` |
 
 - Claim 2026-12-14. Prior prototype task is marked done; this session will review the completed files and avoid concurrent in-progress scopes. Arena fixes the current branch, overriding the requested branch naming convention.
+- Review: fixed the connection-requirements button, which previously scrolled to the portfolio rather than the review section. [Kalshi API key documentation](https://docs.kalshi.com/getting_started/api_keys) fetched 2026-12-14 and checked for Ed25519 and signing guidance; no live market response verified.
+- Connector discovery: Supabase lists a healthy project named `zencoryx-kalshi-demo`, with no edge functions listed. Vercel project search for `zencoryx`, Linear project search for `Kalshi`, and Notion search for `Kalshi` returned no matches in their queried scopes. Connected tools are not runtime integrations. Google Docs and Sheets tool schemas were available but no documents or spreadsheets were read or modified.
+- GitHub Pages API reports deployment from `main`; a prior run succeeded, while the latest was in progress at review. Main advanced separately to merge PR #2 after this branch was created; integration must preserve that work. No claim that live trading or source verification is complete.
+- Status: needs review. No PR or merge attempted: requested final-integration preconditions are not met (no live feed, execution, category subpages, row-level market verification, or end-to-end deployment verification). The exposed private key remains a security concern; rotation has not been verified.

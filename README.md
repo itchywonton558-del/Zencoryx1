@@ -16,10 +16,11 @@ Open `index.html` directly, or serve this directory with any static HTTP server.
 
 ## Sources and verification
 
-The links below are endpoint/site links supplied by the project request. They are provided for manual inspection, not as evidence that response schemas or current data were checked. Outbound access from this implementation environment does not include Kalshi hosts, so we could not retrieve or verify API responses. No row-level market data is included; therefore no unsupported values are filled in.
+The endpoint links below were supplied by the project request and are provided for manual inspection, not as evidence that response schemas or current data were checked. The Kalshi API keys documentation was fetched on 2026-12-14; it describes Ed25519 signing and key management. Outbound access from this implementation environment does not include Kalshi hosts, so we could not retrieve or verify API responses. No row-level market data is included; therefore no unsupported values are filled in.
 
 - [Kalshi demo REST endpoint (external-api)](https://external-api.demo.kalshi.co/trade-api/v2) — user-supplied endpoint; not fetched here.
 - [Kalshi demo REST endpoint (demo-api)](https://demo-api.kalshi.co/trade-api/v2) — user-supplied endpoint; not fetched here.
+- [Kalshi API keys documentation](https://docs.kalshi.com/getting_started/api_keys) — verified documentation for key types and request signing.
 - [Kalshi public website](https://kalshi.com/) — general manual-review link; no claims on this page are asserted from it.
 - [GitHub repository](https://github.com/itchywonton558-del/Zencoryx1)
 
@@ -31,8 +32,8 @@ The links below are endpoint/site links supplied by the project request. They ar
 4. **Trading disabled:** there is no order placement, simulated execution engine, account sync, portfolio ledger, resolution listener, ROI model, or risk management. No trade is executed by this site.
 5. **Alerting not active:** ±$0.10 is displayed as the requested target threshold, but no price stream or alert persistence currently exists. A production feed should define price units, deduplicate events, handle reconnects and stale data, and record timestamps.
 6. **Event-source attribution absent:** no verified causal news links are associated with price jumps. Price correlation must not be represented as causation.
-7. **Cross-app integrations absent:** GitHub, Vercel, Supabase, Linear, Notion, Google Docs, and Sheets are connected in the conversation, but the repository contains no configured integration, permissions, or access grants. No external app records were created or modified.
-8. **Deployment unconfirmed:** no GitHub Pages deployment was present or verified at inspection. Publishing requires repository Pages configuration and a successful deployment check.
+7. **Cross-app integrations absent:** GitHub, Vercel, Supabase, Linear, Notion, Google Docs, and Sheets are connected in the conversation, but the repository contains no configured runtime integration; connector availability does not itself establish application permissions. A Supabase project named `zencoryx-kalshi-demo` was listed as healthy and had no edge functions when inspected; no data synchronization was configured. No external app records were created or modified.
+8. **Deployment unconfirmed:** GitHub reports Pages configured from main; a successful deployment run exists, but the current build was still in progress at the time of this review. The public page was not fetched from this runtime.
 
 ## Suggested next steps
 
