@@ -1037,3 +1037,13 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 - **Root link:** the root landing now contains a visible in-main link to `/audit/index.html`.
 - **Remaining manual items:** rotate/revoke the exposed key; verify Vercel git deployment of the read-only relay; optionally review Pages source settings as an admin. These are non-blocking and published on Flagged for Review.
 - **Metadata PR:** this section is being merged by a second metadata-only PR from the same active branch; final PR link/merge result for that metadata PR will be recorded after merge if needed.
+---
+## Session arena-7c04567a — live services & connector integration claim (2026-12-14T23:15Z)
+- **Observed active parallel claim:** PR #9 / `arena/c0ad92a2-zencoryx1` claims its root dashboard/docs scope and is explicitly dirty against newer `main`; do not merge it wholesale or edit its claimed files. All earlier canonical-board tasks are done or needs-review.
+- **Branch constraint:** Arena fixes this session to `arena/7c04567a-zencoryx1`; no additional branches/worktrees will be created. This session will rebase on `origin/main` before pushes and preserve parallel work.
+
+| # | Task | Status | Owner | Non-overlapping file scope |
+|---|---|---|---|---|
+| T9 | Deployable Kalshi demo API, persistence adapters, official-schema verification tests | in progress | arena-7c04567a | `api/**`, `lib/**`, `tests/live-*.mjs`, `supabase/migrations/20261214_live_terminal.sql` |
+| T10 | Connected-suite reconciliation and isolated release evidence | unclaimed | — | `docs/release-7c04567a.md`, external Linear/Notion/Google/Vercel/Supabase resources (connector writes only) |
+| T11 | Final shared-site integration, PR, merge, Pages + Vercel verification | unclaimed until parallel PR #9 is done/stale | — | Shared `docs/**`, `README.md`, `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `VERIFICATION.md`, `COORDINATION.md` |
