@@ -278,6 +278,17 @@ function catalystUrls(topic: string, event: any): { name: string; url: string }[
   return out.filter((c) => { if (seen.has(c.url)) return false; seen.add(c.url); return true; }).slice(0, 12);
 }
 
+// ---------------------------------------------------------------- locks
+async function acquireLockKey(lockKey: string, cfg: any, name: string, seconds: number): Promise<boolean> {
+  const lock = cfg[lockKey] || { until: '1970-01-01T00:00:00Z' };
+  const now = Date.now();
+  if (lock.until && Date.parse(lock.until) > now) return false;
+  const until = iso(now + seconds * 1000);
+  await setConfig(lockKey, { until, by: name, at: iso(now) });
+  return true;
+}
+const releaseLockKey = async (lockKey: string) => { await setConfig(lockKey, { until: '1970-01-01T00:00:00Z', by: null }).catch(() => null); };
+
 // ---------------------------------------------------------------- catalog sweep (series-first)
 async function fetchSeriesList(topic: string, query: Record<string, string>): Promise<any[]> {
   const r = await kalshi({ path: '/series', query: Object.assign({ include_volume: 'true' }, query) });

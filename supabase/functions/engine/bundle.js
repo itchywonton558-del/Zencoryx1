@@ -278,6 +278,17 @@ function catalystUrls(topic, event) {
     return true;
   }).slice(0, 12);
 }
+async function acquireLockKey(lockKey, cfg, name, seconds) {
+  const lock = cfg[lockKey] || { until: "1970-01-01T00:00:00Z" };
+  const now = Date.now();
+  if (lock.until && Date.parse(lock.until) > now) return false;
+  const until = iso(now + seconds * 1e3);
+  await setConfig(lockKey, { until, by: name, at: iso(now) });
+  return true;
+}
+const releaseLockKey = async (lockKey) => {
+  await setConfig(lockKey, { until: "1970-01-01T00:00:00Z", by: null }).catch(() => null);
+};
 async function fetchSeriesList(topic, query) {
   const r = await kalshi({ path: "/series", query: Object.assign({ include_volume: "true" }, query) });
   if (!r.ok || !r.json || !Array.isArray(r.json.series)) return [];
