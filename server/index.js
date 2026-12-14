@@ -142,6 +142,9 @@ app.get('/api/portfolio/fills', async (req, res) => {
 });
 
 // --- Order placement (DEMO ONLY, gated) ---
+// Uses Kalshi Create Order V2 (official): POST /portfolio/events/orders
+// https://docs.kalshi.com/api-reference/orders/create-order-v2
+// V2 quotes from YES side: bid=buy YES, ask=sell YES.
 async function handleCreateOrder(req, res) {
   if (!requireAuth(req, res)) return;
   if (process.env.KALSHI_ALLOW_DEMO_ORDERS !== '1') {
@@ -149,9 +152,35 @@ async function handleCreateOrder(req, res) {
   }
   try {
     const body = req.body || {};
-    // Pass through the order body to Kalshi demo; server only adds auth.
-    // Kalshi expects fields like ticker, action, side, count, type, yes_price/no_price etc. per OpenAPI.
-    const r = await kalshiFetch('/portfolio/orders', { method: 'POST', body, signed: true });
+    let side = body.side;
+    let price = body.price;
+    if (!['bid', 'ask'].includes(side)) {
+      const action = String(body.action || '').toLowerCase();
+      const yn = String(body.side || '').toLowerCase();
+      // Legacy UI shape: {side: yes|no, action: buy|sell, yes_price/no_price cents}
+      if (yn === 'yes' && action === 'buy') { side = 'bid'; price = price || (body.yes_price != null ? (Number(body.yes_price) / 100).toFixed(4) : null); }
+      else if (yn === 'yes' && action === 'sell') { side = 'ask'; price = price || (body.yes_price != null ? (Number(body.yes_price) / 100).toFixed(4) : null); }
+      else if (yn === 'no' && action === 'buy') { side = 'ask'; price = price || (body.no_price != null ? (1 - Number(body.no_price) / 100).toFixed(4) : null); }
+      else if (yn === 'no' && action === 'sell') { side = 'bid'; price = price || (body.no_price != null ? (1 - Number(body.no_price) / 100).toFixed(4) : null); }
+    }
+    const count = body.count != null ? String(body.count) : null;
+    if (!body.ticker || !['bid', 'ask'].includes(side) || !count || !price) {
+      return res.status(400).json({ error: 'invalid_parameters', detail: 'Required: ticker, side (bid|ask or yes/no+action), count, price. Uses Kalshi V2 POST /portfolio/events/orders.' });
+    }
+    const payload = {
+      ticker: body.ticker,
+      client_order_id: body.client_order_id || crypto.randomUUID(),
+      side,
+      count,
+      price: String(price),
+      time_in_force: body.time_in_force || 'good_till_canceled',
+      self_trade_prevention_type: body.self_trade_prevention_type || 'taker_at_cross',
+      post_only: !!body.post_only,
+      cancel_order_on_pause: body.cancel_order_on_pause !== false,
+      reduce_only: !!body.reduce_only,
+    };
+    if (body.subaccount != null) payload.subaccount = Number(body.subaccount);
+    const r = await kalshiFetch('/portfolio/events/orders', { method: 'POST', body: payload, signed: true });
     return send(res, r);
   } catch (e) { err(res, e); }
 }

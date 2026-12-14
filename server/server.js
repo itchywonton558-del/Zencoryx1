@@ -139,16 +139,43 @@ const server = http.createServer(async (req, res) => {
         return send(res, 200, await kalshi('GET', '/portfolio/orders' + (qs ? '?' + qs : ''), { signed: true }));
       }
       if (req.method === 'POST') {
-        if (process.env.KALSHI_ALLOW_DEMO_ORDERS !== '1') return send(res, 403, { error: { code: 'orders_disabled', message: 'Set KALSHI_ALLOW_DEMO_ORDERS=1 on the server to enable demo orders.' } });
+        if (process.env.KALSHI_ALLOW_DEMO_ORDERS !== '1') return send(res, 403, { error: { code: 'orders_disabled', message: 'Set KALSHI_ALLOW_DEMO_ORDERS=1 on the server to enable demo orders. Demo only.' } });
         let raw = ''; req.on('data', c => raw += c);
         await new Promise(r => req.on('end', r));
         const body = JSON.parse(raw || '{}');
-        // Validate against Create Order V2 docs: ticker, side bid|ask, count, price strings
-        if (!body.ticker || !['bid', 'ask'].includes(body.side) || !body.count || !body.price) {
-          return send(res, 400, { error: { code: 'invalid_parameters', message: 'Required: ticker, side (bid|ask), count, price (strings)' } });
+        // Normalize to Kalshi Create Order V2 (official): POST /portfolio/events/orders
+        // https://docs.kalshi.com/api-reference/orders/create-order-v2
+        // Required: ticker, side ("bid"|"ask"), count (string), price (dollar string),
+        // time_in_force, self_trade_prevention_type.
+        // "bid" = buy YES, "ask" = sell YES (quoted from YES side).
+        let side = body.side;
+        let price = body.price;
+        // Convenience mapping from legacy-style UI payloads:
+        if (!['bid', 'ask'].includes(side)) {
+          const action = String(body.action || '').toLowerCase();
+          const yn = String(body.side || '').toLowerCase(); // yes/no in legacy shape
+          if (yn === 'yes' && action === 'buy') { side = 'bid'; price = price || (body.yes_price != null ? (Number(body.yes_price) / 100).toFixed(4) : null); }
+          else if (yn === 'yes' && action === 'sell') { side = 'ask'; price = price || (body.yes_price != null ? (Number(body.yes_price) / 100).toFixed(4) : null); }
+          else if (yn === 'no' && action === 'buy') { side = 'ask'; price = price || (body.no_price != null ? (1 - Number(body.no_price) / 100).toFixed(4) : null); }
+          else if (yn === 'no' && action === 'sell') { side = 'bid'; price = price || (body.no_price != null ? (1 - Number(body.no_price) / 100).toFixed(4) : null); }
         }
-        const payload = { ticker: body.ticker, client_order_id: body.client_order_id || crypto.randomUUID(), side: body.side, count: String(body.count), price: String(body.price) };
-        if (body.time_in_force) payload.time_in_force = body.time_in_force;
+        const count = body.count != null ? String(body.count) : null;
+        if (!body.ticker || !['bid', 'ask'].includes(side) || !count || !price) {
+          return send(res, 400, { error: { code: 'invalid_parameters', message: 'Required: ticker, side (bid|ask OR yes/no+action), count, price. V2 endpoint: POST /portfolio/events/orders.' } });
+        }
+        const payload = {
+          ticker: body.ticker,
+          client_order_id: body.client_order_id || crypto.randomUUID(),
+          side,
+          count,
+          price: String(price),
+          time_in_force: body.time_in_force || 'good_till_canceled',
+          self_trade_prevention_type: body.self_trade_prevention_type || 'taker_at_cross',
+          post_only: !!body.post_only,
+          cancel_order_on_pause: body.cancel_order_on_pause !== false,
+          reduce_only: !!body.reduce_only,
+        };
+        if (body.subaccount != null) payload.subaccount = Number(body.subaccount);
         return send(res, 201, await kalshi('POST', '/portfolio/events/orders', { signed: true, body: payload }));
       }
     }

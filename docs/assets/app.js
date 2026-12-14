@@ -1,551 +1,1053 @@
-/* Zencoryx1 dashboard app — live charts, 2 alert chats, order book, portfolio.
- * Data tiers (labeled in UI): SIMULATED engine by default. LIVE when a signed
- * backend (/?api=... or same-origin /api) returns Kalshi demo market data and
- * the response is mapped. A successful network fetch alone is never enough to
- * display a LIVE badge — mapping must succeed.
+/* Zencoryx1 dashboard app
+ * - SIMULATED mode: deterministic local engine (docs/assets/sim.js). Always works.
+ * - LIVE mode: polls Kalshi demo public market data (read-only) and maps it into the
+ *   same UI. Live mode is only activated after a successful fetch + parse.
+ * - Portfolio/trade actions: only via configured signed backend (never expose key in browser).
  *
  * Official sources (verified 2026-12-14):
  * - API environments: https://docs.kalshi.com/getting_started/api_environments
- * - Auth: https://docs.kalshi.com/getting_started/quick_start_authenticated_requests
- * - Markets: https://docs.kalshi.com/api-reference/market/get-markets
- * - Orderbook: https://docs.kalshi.com/api-reference/market/get-market-orderbook
+ * - Auth/signing:     https://docs.kalshi.com/getting_started/quick_start_authenticated_requests
+ * - Get Markets:      https://docs.kalshi.com/api-reference/market/get-markets
+ * - Get Orderbook:    https://docs.kalshi.com/api-reference/market/get-market-orderbook
+ * - Get Balance:      https://docs.kalshi.com/api-reference/portfolio/get-balance
+ *
+ * No secrets are stored here. No values are fabricated.
  */
 (function () {
   'use strict';
   var S = window.ZencoryxSim;
+  var TOPIC_RULES = [
+    { topic: 'gas',      re: /\b(gas|gasoline|nat\s?gas|natural gas|crude|oil|diesel|fuel|wti|brent|opec|energy price|pump price|heating oil|jet fuel|rbob|aaa gas)\b/i },
+    { topic: 'elections',re: /\b(election|president|presidential|senate|senator|governor|congress|house race|vote|voter|ballot|primary|nominee|runoff|mayor|parliament|polling|electoral|gop|democrat|republican|trump|biden|harris|vance|newsom|desantis|pence|rfk|cabinet|supreme court pick|impeach|popular vote|electoral college|midterm|speaker)\b/i },
+    { topic: 'culture',  re: /\b(culture|movie|film|box office|music|album|song|celebrity|tv\b|television|streaming|netflix|oscars?|grammy|emmy|billboard|taylor swift|pop culture|award show|super bowl halftime|kendrick|drake|beyonce|kardashian|tiktok|youtube|disney|marvel|hollywood|grammys|golden globe|bafta|cannes|vma|mtv|sundance)\b/i },
+    { topic: 'crypto',   re: /\b(crypto|bitcoin|\bbtc\b|ethereum|\beth\b|solana|\bsol\b|xrp|doge|token|defi|blockchain|coinbase|binance|stablecoin|memecoin|satoshi|ether|usdt|usdc|microstrategy)\b/i },
+    { topic: 'golf',     re: /\b(golf|\bpga\b|\blpga\b|masters tournament|us open|british open|open championship|ryder cup|liv golf|leaderboard|birdie|bogey|scheffler|mcilroy|koepka|rahm|spieth|woods|augusta|hole-in-one)\b/i }
+  ];
+
   var state = {
     engine: S.createEngine({ seed: 'zencoryx1-v1' }),
-    selectedTicker: null, topicFilter: 'all', windowSec: 30, autoTrade: false,
-    mode: 'SIMULATED', liveMarkets: null, liveBase: '', timer: null,
-    lastLiveFetch: null, demo: { balance: null, positions: null, orders: null, fills: null, status: 'not_connected' }
+    selectedTicker: null,
+    topicFilter: 'all',
+    windowSec: 30,
+    autoTrade: false,
+    mode: 'SIMULATED',           // SIMULATED | LIVE_PUBLIC | LIVE_BACKEND
+    liveMarkets: [],             // mapped live markets
+    liveEvents: [],
+    liveLastFetch: null,
+    liveError: null,
+    pollTimer: null,
+    simTimer: null,
+    balance: null,
+    positions: null,
+    orders: null,
+    apiBase: null,               // backend base (ending without /) or null
+    directDemo: 'https://external-api.demo.kalshi.co/trade-api/v2'
   };
+
   var $ = function (id) { return document.getElementById(id); };
   var fmt$ = function (v) { return '$' + Number(v).toFixed(2); };
   var fmtP = function (v) { return Number(v).toFixed(2); };
-  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>\"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var num = function (n) { var x = Number(n); return Number.isFinite(x) ? x : null; };
 
-  function apiBase() {
-    var q = new URLSearchParams(location.search).get('api') || '';
-    var inp = $('apiUrl'); if (inp && inp.value.trim()) q = inp.value.trim();
-    return q ? q.replace(/\/$/, '') : '';
-  }
-  function fetchJson(url, timeoutMs) {
-    timeoutMs = timeoutMs || 8000;
-    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    var t = setTimeout(function(){ if (ctrl) ctrl.abort(); }, timeoutMs);
-    return fetch(url, { signal: ctrl ? ctrl.signal : undefined, headers: { 'Accept': 'application/json' } }).then(function(r){
-      return r.text().then(function(txt){ var j=null; try{ j = txt ? JSON.parse(txt) : null; }catch(e){ j = {raw:txt}; }
-        if (!r.ok) { var e = new Error('HTTP '+r.status); e.payload = j; throw e; }
-        return j;
-      });
-    }).finally(function(){ clearTimeout(t); });
-  }
-  function fmtDollarVol(ev) {
-    // Approx notional $ traded = volume (contracts) * avg price ($0-1) for display.
-    var v = (ev.volume || 0) * (ev.price || 0);
-    if (v >= 1e6) return '$' + (v/1e6).toFixed(2) + 'M';
-    if (v >= 1e3) return '$' + (v/1e3).toFixed(1) + 'k';
-    return '$' + v.toFixed(0);
+  function nowIso() { return new Date().toISOString(); }
+  function fmtTime(isoOrMs) { try { return new Date(isoOrMs).toLocaleTimeString(); } catch (e) { return String(isoOrMs); } }
+  function fmtDate(isoOrMs) { try { return new Date(isoOrMs).toLocaleString(); } catch (e) { return String(isoOrMs); } }
+
+  function topicForMarket(m) {
+    var hay = [m.title, m.subtitle, m.yes_sub_title, m.no_sub_title, m.event_ticker, m.ticker, m.category, m.series_ticker].filter(Boolean).join(' ');
+    for (var i = 0; i < TOPIC_RULES.length; i++) { if (TOPIC_RULES[i].re.test(hay)) return TOPIC_RULES[i].topic; }
+    return null;
   }
 
-  function init() {
-    if (!$('eventList') && !$('strategyList') && !$('tradesTable')) return;
-    state.selectedTicker = state.engine.events[0].ticker;
-    bindControls(); renderTopics(); renderEvents(); renderStrategies(); renderTrades(); renderPortfolio(); renderResolutions();
-    state.engine.on('alert', onAlert); state.engine.on('trade', onTrade); state.engine.on('resolve', onResolve);
-    state.engine.on('tick', function () { renderLive(); });
-    tryLiveFetch();
-    refreshDemoAccount();
-    state.timer = setInterval(function () {
-      // In SIMULATED mode the engine ticks locally. In LIVE mode we poll real data.
-      if (state.mode === 'SIMULATED') {
-        state.engine.step();
-        if (state.autoTrade) S.runStrategies(state.engine);
-      } else {
-        tryLiveFetch(true);
-        refreshDemoAccount(true);
-        if (state.autoTrade) S.runStrategies(state.engine); // simulate strategies on live-mapped prices
+  function parsePrice(m) {
+    // Prefer dollar strings per official schema; fall back to cent fields.
+    var candidates = [m.yes_ask_dollars, m.last_price_dollars, m.yes_bid_dollars, m.previous_price_dollars];
+    for (var i = 0; i < candidates.length; i++) {
+      var v = num(candidates[i]);
+      if (v !== null && v >= 0 && v <= 1) return v;
+    }
+    var cents = [m.yes_ask, m.last_price, m.yes_bid, m.previous_price];
+    for (var j = 0; j < cents.length; j++) {
+      var c = num(cents[j]);
+      if (c !== null && c >= 0 && c <= 100) return c / 100;
+    }
+    return null;
+  }
+
+  function parseVolume(m) {
+    var v = num(m.volume_fp); if (v !== null) return v;
+    v = num(m.volume); if (v !== null) return v;
+    return 0;
+  }
+  function parseVolume24h(m) {
+    var v = num(m.volume_24h_fp); if (v !== null) return v;
+    v = num(m.volume_24h); if (v !== null) return v;
+    return 0;
+  }
+  function parseOI(m) {
+    var v = num(m.open_interest_fp); if (v !== null) return v;
+    v = num(m.open_interest); if (v !== null) return v;
+    return null;
+  }
+
+  function marketStatusLabel(m) {
+    var s = String(m.status || '').toLowerCase();
+    var result = String(m.result || '').toLowerCase();
+    if (s === 'finalized' || s === 'settled' || s === 'determined') {
+      return result === 'yes' ? 'resolved_yes' : result === 'no' ? 'resolved_no' : 'resolved';
+    }
+    if (s === 'active' || s === 'open') return 'live';
+    if (s === 'closed') return 'closed';
+    if (s === 'initialized' || s === 'inactive') return s || 'unknown';
+    return s || 'unknown';
+  }
+
+  function toLiveEvent(m) {
+    var topic = topicForMarket(m);
+    var price = parsePrice(m);
+    var vol = parseVolume(m);
+    var vol24 = parseVolume24h(m);
+    var status = marketStatusLabel(m);
+    var result = (String(m.result || '').toLowerCase() === 'yes' || String(m.result || '').toLowerCase() === 'no') ? String(m.result).toLowerCase() : null;
+    return {
+      ticker: m.ticker,
+      eventTicker: m.event_ticker || '',
+      seriesTicker: m.series_ticker || '',
+      topic: topic,
+      title: m.title || m.ticker,
+      subtitle: m.subtitle || '',
+      price: price,
+      prevPrice: price,
+      history: price !== null ? [{ t: Date.now(), p: price }] : [],
+      volume: vol,
+      volume24h: vol24,
+      openInterest: parseOI(m),
+      modelProb: null, // no model for live real data; ROI chat uses explicit "no model" label
+      volatility: 0,
+      status: status,
+      result: result,
+      resolvedAt: m.settlement_ts || m.updated_time || null,
+      orderbook: { bids: [], asks: [], spread: null, source: 'none' },
+      swings: [],
+      closeTime: m.close_time || null,
+      lastPriceDollars: m.last_price_dollars || null,
+      yesBidDollars: m.yes_bid_dollars || null,
+      yesAskDollars: m.yes_ask_dollars || null,
+      noBidDollars: m.no_bid_dollars || null,
+      noAskDollars: m.no_ask_dollars || null,
+      rawStatus: m.status || '',
+      url: 'https://kalshi.com/markets/' + encodeURIComponent(m.ticker || ''),
+      source: 'kalshi-demo'
+    };
+  }
+
+  function mergeLiveMarkets(markets) {
+    var byTicker = {};
+    state.liveMarkets.forEach(function (e) { byTicker[e.ticker] = e; });
+    var next = [];
+    markets.forEach(function (m) {
+      var topic = topicForMarket(m);
+      if (!topic) return; // STRICT: only the 5 topics
+      var ev = toLiveEvent(m);
+      var prev = byTicker[ev.ticker];
+      if (prev) {
+        ev.history = prev.history || [];
+        ev.prevPrice = prev.price;
+        if (ev.price !== null) {
+          var last = ev.history.length ? ev.history[ev.history.length - 1] : null;
+          if (!last || last.p !== ev.price || (Date.now() - last.t) > 5000) {
+            ev.history.push({ t: Date.now(), p: ev.price });
+          }
+        }
+        if (ev.history.length > 2000) ev.history = ev.history.slice(-2000);
+        ev.swings = prev.swings || [];
+        ev.orderbook = prev.orderbook || ev.orderbook;
       }
-      saveLocal();
-    }, 1000);
-    renderLive();
-  }
-
-  function bindControls() {
-    var tabs = document.querySelectorAll('.tabs [data-topic]');
-    tabs.forEach(function (b) { b.addEventListener('click', function () {
-      tabs.forEach(function (x) { x.classList.remove('active'); }); b.classList.add('active');
-      state.topicFilter = b.getAttribute('data-topic'); renderEvents();
-    }); });
-    var win = $('windowSel'); if (win) win.addEventListener('change', function () { state.windowSec = Number(win.value); drawChart(); });
-    var at = $('autoTrade'); if (at) at.addEventListener('change', function () { state.autoTrade = at.checked; });
-    var rs = $('resolveSel'); if (rs) rs.addEventListener('click', function () {
-      if (state.mode === 'LIVE') {
-        var n=$('liveNote'); if(n) n.innerHTML = '<span class="badge live">LIVE</span> Resolution is tracked from Kalshi market results in LIVE mode. Manual sim-resolve is disabled to avoid fake outcomes.';
-        return;
+      // detect swing vs 5-tick-ago reference (same rule shape as sim, but on real prices)
+      if (ev.price !== null && ev.history.length >= 2) {
+        var refIdx = Math.max(0, ev.history.length - 6);
+        var ref = ev.history[refIdx].p;
+        var delta = round4(ev.price - ref);
+        if (Math.abs(delta) >= 0.10) {
+          // avoid spamming the same swing every poll: only emit if last alert for this ticker was > 30s ago or delta changed sign/magnitude meaningfully
+          var lastA = ev.swings.length ? ev.swings[0] : null;
+          var shouldEmit = !lastA || (Date.now() - new Date(lastA.time).getTime() > 30000) || (Math.sign(lastA.delta) !== Math.sign(delta));
+          if (shouldEmit) {
+            var alert = {
+              id: 'L' + Date.now() + '-' + ev.ticker,
+              ticker: ev.ticker, topic: ev.topic, title: ev.title,
+              time: nowIso(), from: ref, to: ev.price, delta: delta,
+              modelProb: null, edge: null, roi: null,
+              source: 'LIVE',
+              url: ev.url,
+              catalysts: (S.CATALYSTS[ev.topic] || []).slice()
+            };
+            alert.highRoi = false; // no model for live; keep honest
+            ev.swings.unshift(alert);
+            state.engine.alerts.unshift(alert); // reuse alert list for rendering
+            if (state.engine.alerts.length > 400) state.engine.alerts.pop();
+            onAlert(alert);
+          }
+        }
       }
-      state.engine.resolveNow(state.selectedTicker);
+      next.push(ev);
     });
-    var clr = $('clearChats'); if (clr) clr.addEventListener('click', function () { $('allChat').innerHTML = ''; $('roiChat').innerHTML = ''; });
-    var apiBtn = $('connectApi'); if (apiBtn) apiBtn.addEventListener('click', function(){ tryLiveFetch(false, true); refreshDemoAccount(true); });
-    var place = $('placeDemoOrder'); if (place) place.addEventListener('click', placeDemoOrder);
-    var refreshAcct = $('refreshAccount'); if (refreshAcct) refreshAcct.addEventListener('click', function(){ refreshDemoAccount(true); });
+    // keep previously seen resolved markets (so "track until resolved" is visible) for a while
+    var seen = {};
+    next.forEach(function (e) { seen[e.ticker] = true; });
+    state.liveMarkets.forEach(function (old) {
+      if (!seen[old.ticker] && (old.status === 'resolved_yes' || old.status === 'resolved_no' || old.status === 'resolved' || old.status === 'closed')) {
+        next.push(old);
+      }
+    });
+    // sort: highest dollar/contract volume first (24h then total)
+    next.sort(function (a, b) { return (b.volume24h - a.volume24h) || (b.volume - a.volume) || (String(a.ticker) < String(b.ticker) ? -1 : 1); });
+    state.liveMarkets = next;
   }
 
-  function renderTopics() {
+  function round4(v) { return Math.round(v * 10000) / 10000; }
+
+  function getApiBase() {
+    var q = new URLSearchParams(location.search).get('api');
+    if (q) return q.replace(/\/$/, '');
+    var inp = $('apiUrl');
+    if (inp && inp.value.trim()) return inp.value.trim().replace(/\/$/, '');
+    // When served by our local backend, same-origin /api works.
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      // We'll probe /api/health or /api/markets; return same-origin /api as a candidate.
+      return location.origin + '/api';
+    }
+    return null;
+  }
+
+  function fetchJson(url, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var t = setTimeout(function () { if (ctrl) ctrl.abort(); reject(new Error('timeout')); }, timeoutMs || 12000);
+      fetch(url, { signal: ctrl ? ctrl.signal : undefined, headers: { 'Accept': 'application/json' } }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (j) { clearTimeout(t); resolve(j); }).catch(function (e) { clearTimeout(t); reject(e); });
+    });
+  }
+
+  function normalizeMarketsResponse(j) {
+    if (!j) return [];
+    if (Array.isArray(j)) return j;
+    if (Array.isArray(j.markets)) return j.markets;
+    if (j.data && Array.isArray(j.data.markets)) return j.data.markets;
+    return [];
+  }
+
+  function normalizeOrderbookResponse(j) {
+    if (!j) return null;
+    var ob = j.orderbook_fp || j.orderbook || j;
+    var bids = ob.yes_dollars || ob.yes || ob.bids || [];
+    var asks = ob.no_dollars || ob.no || ob.asks || []; // NOTE: "no" bids are not asks; but some proxies remap. We'll handle carefully.
+    return { raw: ob, bidsRaw: bids, noRaw: asks };
+  }
+
+  function orderbookToRows(ev, obJson) {
+    // Official: orderbook_fp.yes_dollars / no_dollars are [[price,count], ...] ascending by price.
+    // Best bid is last element. No asks are returned; YES ask = 1 - best NO bid.
+    var ob = (obJson && (obJson.orderbook_fp || obJson.orderbook)) || obJson || {};
+    var yes = ob.yes_dollars || ob.yes || [];
+    var no = ob.no_dollars || ob.no || [];
+    function parseLevels(arr) {
+      return (arr || []).map(function (lvl) {
+        if (Array.isArray(lvl)) return { price: num(lvl[0]), size: num(lvl[1]) };
+        if (lvl && typeof lvl === 'object') return { price: num(lvl.price || lvl[0]), size: num(lvl.quantity || lvl.count || lvl.size || lvl[1]) };
+        return null;
+      }).filter(function (x) { return x && x.price !== null && x.size !== null; });
+    }
+    var yesLevels = parseLevels(yes).sort(function (a, b) { a = a.price; b = b.price; return a - b; });
+    var noLevels = parseLevels(no).sort(function (a, b) { a = a.price; b = b.price; return a - b; });
+    var bestYes = yesLevels.length ? yesLevels[yesLevels.length - 1] : null;
+    var bestNo = noLevels.length ? noLevels[noLevels.length - 1] : null;
+    var impliedYesAsk = bestNo ? round4(1 - bestNo.price) : null;
+    var impliedNoAsk = bestYes ? round4(1 - bestYes.price) : null;
+    return {
+      bids: yesLevels.map(function (l) { return { price: l.price, size: l.size }; }).reverse(), // show best first
+      asks: noLevels.map(function (l) { return { price: l.price, size: l.size }; }).reverse(),
+      bestYesBid: bestYes, bestNoBid: bestNo,
+      impliedYesAsk: impliedYesAsk, impliedNoAsk: impliedNoAsk,
+      spread: (bestYes && impliedYesAsk !== null) ? round4(impliedYesAsk - bestYes.price) : null,
+      source: 'live'
+    };
+  }
+
+  function render() {
+    renderMode();
+    renderTopicsSummary();
+    renderEvents();
+    renderSelected();
+    renderStrategies();
+    renderTrades();
+    renderPortfolio();
+    renderResolutions();
+    renderAlertsTable();
+    renderBalance();
+  }
+
+  function renderMode() {
+    var badge = $('modeBadge');
+    var note = $('liveNote');
+    if (badge) {
+      if (state.mode === 'SIMULATED') { badge.textContent = 'SIMULATED'; badge.className = 'badge sim'; }
+      else if (state.mode === 'LIVE_PUBLIC') { badge.textContent = 'LIVE (public demo)'; badge.className = 'badge live'; }
+      else { badge.textContent = 'LIVE (backend)'; badge.className = 'badge live'; }
+    }
+    if (note) {
+      if (state.mode === 'SIMULATED') {
+        note.textContent = 'SIMULATED mode: deterministic seeded data (no real Kalshi market values). ' +
+          (state.liveError ? ('Live fetch last error: ' + state.liveError) : 'Click "Connect live demo" to attempt real demo market data.');
+      } else {
+        var n = state.liveMarkets.length;
+        note.textContent = 'LIVE mode: showing ' + n + ' real Kalshi demo market(s) matching the 5 topics (gas/elections/culture/crypto/golf), sorted by 24h volume. ' +
+          'Last fetch: ' + (state.liveLastFetch ? fmtDate(state.liveLastFetch) : '—') + '. ' +
+          'Prices/volume/orderbook come from Kalshi demo API responses; values not fetched are left blank.';
+      }
+    }
+    var clock = $('clock'); if (clock) clock.textContent = new Date().toLocaleTimeString();
+  }
+
+  function activeEvents() {
+    if (state.mode === 'SIMULATED') return state.engine.events.slice();
+    return state.liveMarkets.slice();
+  }
+
+  function renderTopicsSummary() {
     var el = $('topicSummary'); if (!el) return;
+    var events = activeEvents();
     el.innerHTML = S.TOPICS.map(function (t) {
-      var evs = state.engine.events.filter(function (e) { return e.topic === t; });
-      var live = evs.filter(function (e) { return e.status === 'live'; }).length;
-      var dollarVol = evs.reduce(function (a, e) { return a + (e.volume * e.price); }, 0);
-      return '<div class="k"><span class="muted small">' + esc(S.TOPIC_LABEL[t]) + '</span><br><b>' + live + ' live</b><br><span class="small muted">Est. $ vol ' + fmt$(dollarVol) + ' <span class="pill">' + esc(state.mode) + '</span></span></div>';
+      var evs = events.filter(function (e) { return e.topic === t; });
+      var liveCount = evs.filter(function (e) { return e.status === 'live' || e.status === 'active'; }).length;
+      var vol = evs.reduce(function (a, e) { return a + (Number(e.volume24h || e.volume) || 0); }, 0);
+      var label = state.mode === 'SIMULATED' ? 'Sim. vol ' : '24h vol ';
+      return '<div class="k"><span class="muted small">' + esc(S.TOPIC_LABEL[t]) + '</span><br><b>' + liveCount + ' live</b><br><span class="small muted">' + label + Math.round(vol).toLocaleString() + (state.mode === 'SIMULATED' ? '' : ' contracts') + '</span></div>';
     }).join('');
+  }
+
+  function filteredEvents() {
+    var list = activeEvents().filter(function (e) { return state.topicFilter === 'all' || e.topic === state.topicFilter; });
+    list.sort(function (a, b) {
+      var av = Number(a.volume24h || a.volume || 0), bv = Number(b.volume24h || b.volume || 0);
+      if (bv !== av) return bv - av;
+      return String(a.ticker).localeCompare(String(b.ticker));
+    });
+    return list;
+  }
+
+  function statusPill(ev) {
+    if (state.mode === 'SIMULATED') {
+      if (ev.status === 'resolved') return '<span class="pill ' + esc(ev.result) + '">SIM ' + esc((ev.result || '').toUpperCase()) + '</span>';
+      return '<span class="pill">SIMULATED</span>';
+    }
+    if (ev.status === 'resolved_yes') return '<span class="pill yes">YES</span>';
+    if (ev.status === 'resolved_no') return '<span class="pill no">NO</span>';
+    if (ev.status === 'resolved') return '<span class="pill">RESOLVED</span>';
+    if (ev.status === 'closed') return '<span class="pill">CLOSED</span>';
+    if (ev.status === 'live' || ev.status === 'active') return '<span class="pill up">LIVE</span>';
+    return '<span class="pill">' + esc(ev.rawStatus || ev.status || '—') + '</span>';
   }
 
   function renderEvents() {
     var el = $('eventList'); if (!el) return;
-    var list = state.engine.events.filter(function (e) { return state.topicFilter === 'all' || e.topic === state.topicFilter; });
-    // "Highest dollar amount live events" — sort by estimated $ volume (volume * price), then volume.
-    list.sort(function (a, b) { return (b.volume * b.price) - (a.volume * a.price) || (b.volume - a.volume); });
+    var list = filteredEvents();
+    if (!list.length) {
+      el.innerHTML = '<div class="muted small">No matching events. ' + (state.mode === 'SIMULATED' ? '' : 'Live mode only shows markets matching the 5 topic keyword rules. Try "All topics" or refresh.') + '</div>';
+      return;
+    }
+    // keep selection valid
+    if (!state.selectedTicker || !list.some(function (e) { return e.ticker === state.selectedTicker; })) {
+      state.selectedTicker = list[0].ticker;
+    }
     el.innerHTML = list.map(function (e) {
       var sel = e.ticker === state.selectedTicker ? ' selected' : '';
-      var res = e.status === 'resolved' ? '<span class="pill ' + e.result + '">' + e.result.toUpperCase() + '</span>' : '<span class="pill">' + (state.mode === 'LIVE' ? 'LIVE' : 'SIM') + '</span>';
-      return '<div class="event' + sel + '" data-ticker="' + esc(e.ticker) + '" role="button" tabindex="0"><div><b>' + esc(e.title) + '</b><br><span class="small muted">' + esc(e.ticker) + ' · ' + esc(S.TOPIC_LABEL[e.topic]) + ' · est. $ vol ' + esc(fmtDollarVol(e)) + ' (contracts ' + e.volume.toLocaleString() + ')</span></div><div style="text-align:right"><b>' + fmtP(e.price) + '</b> ' + res + '<br><span class="small muted">model ' + fmtP(e.modelProb) + '</span></div></div>';
+      var price = e.price === null || e.price === undefined ? '—' : fmtP(e.price);
+      var volLabel = state.mode === 'SIMULATED' ? ('Sim. vol ' + Math.round(e.volume || 0).toLocaleString()) : ('24h vol ' + Math.round(e.volume24h || 0).toLocaleString() + ' · total ' + Math.round(e.volume || 0).toLocaleString());
+      var sub = e.ticker + ' · ' + esc(S.TOPIC_LABEL[e.topic] || e.topic) + ' · ' + volLabel;
+      var model = (e.modelProb !== null && e.modelProb !== undefined) ? ('<br><span class="small muted">' + (state.mode === 'SIMULATED' ? 'Sim. model ' : 'Model ') + fmtP(e.modelProb) + '</span>') : (state.mode !== 'SIMULATED' ? '<br><span class="small muted">Model: —</span>' : '');
+      return '<div class="event' + sel + '" data-ticker="' + esc(e.ticker) + '" role="button" tabindex="0">' +
+        '<div><b>' + esc(e.title) + '</b><br><span class="small muted">' + sub + '</span></div>' +
+        '<div style="text-align:right"><b>' + price + '</b> ' + statusPill(e) + model + '</div></div>';
     }).join('');
     el.querySelectorAll('.event').forEach(function (n) {
-      function select(){ state.selectedTicker = n.getAttribute('data-ticker'); renderEvents(); drawChart(); renderBook(); updateSelectedKpis(); }
-      n.addEventListener('click', select);
-      n.addEventListener('keydown', function(ev){ if(ev.key==='Enter'||ev.key===' ') { ev.preventDefault(); select(); }});
+      n.addEventListener('click', function () { selectTicker(n.getAttribute('data-ticker')); });
+      n.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') selectTicker(n.getAttribute('data-ticker')); });
     });
+  }
+
+  function selectTicker(ticker) {
+    state.selectedTicker = ticker;
+    renderEvents();
+    drawChart();
+    renderBook();
+    renderSelected();
+    if (state.mode !== 'SIMULATED') fetchOrderbookForSelected();
+  }
+
+  function getSelected() {
+    var list = activeEvents();
+    for (var i = 0; i < list.length; i++) if (list[i].ticker === state.selectedTicker) return list[i];
+    return list[0] || null;
+  }
+
+  function renderSelected() {
+    var ev = getSelected();
+    if (!ev) return;
+    if ($('selTitle')) $('selTitle').textContent = ev.title || ev.ticker;
+    if ($('selPrice')) $('selPrice').textContent = (ev.price === null || ev.price === undefined) ? '—' : fmtP(ev.price);
+    if ($('selModel')) $('selModel').textContent = (ev.modelProb === null || ev.modelProb === undefined) ? '—' : fmtP(ev.modelProb);
+    if ($('bankroll')) $('bankroll').textContent = fmt$(state.engine.bankroll);
+    if ($('alertCount')) $('alertCount').textContent = String(state.engine.alerts.length);
+    if ($('tradeCount')) $('tradeCount').textContent = String(state.engine.trades.length);
+    var link = $('selLink');
+    if (link) { link.href = ev.url || '#'; link.textContent = ev.ticker || '—'; }
+    var st = $('selStatus');
+    if (st) st.textContent = (state.mode === 'SIMULATED' ? 'SIMULATED' : (ev.rawStatus || ev.status || '—'));
+  }
+
+  function drawChart() {
+    var c = $('priceChart'); if (!c) return;
+    var ev = getSelected(); if (!ev) return;
+    var ctx = c.getContext('2d');
+    var W = c.width = c.clientWidth * 2;
+    var H = c.height = 560;
+    ctx.clearRect(0, 0, W, H);
+    var padL = 90, padR = 30, padT = 30, padB = 70;
+    var now = Date.now();
+    var span = state.windowSec * 1000;
+    var pts = (ev.history || []).filter(function (h) { return h.t >= now - span && h.p !== null && h.p !== undefined; });
+    // fallback: show what we have
+    if (pts.length < 2) pts = (ev.history || []).filter(function (h) { return h.p !== null && h.p !== undefined; }).slice(-120);
+    // grid
+    ctx.strokeStyle = '#243355'; ctx.fillStyle = '#9fb0d0'; ctx.font = '22px sans-serif';
+    for (var i = 0; i <= 10; i++) {
+      var y = padT + (H - padT - padB) * (i / 10);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      ctx.fillText('$' + (1 - i / 10).toFixed(1), 10, y + 7);
+    }
+    var modeLabel = state.mode === 'SIMULATED' ? 'SIMULATED' : 'LIVE (Kalshi demo)';
+    ctx.fillStyle = '#9fb0d0';
+    ctx.fillText(modeLabel + ' · Price vs Time · ' + state.windowSec + 's window · ' + (ev.ticker || ''), padL, 24);
+
+    if (pts.length < 2) {
+      ctx.fillStyle = '#9fb0d0';
+      ctx.fillText('Not enough price history yet. Waiting for more ticks...', padL + 20, H / 2);
+      return;
+    }
+    var tMin = pts[0].t, tMax = pts[pts.length - 1].t;
+    if (tMax <= tMin) tMax = tMin + 1;
+    function xFor(t) { return padL + (W - padL - padR) * ((t - tMin) / (tMax - tMin)); }
+    function yFor(p) { return padT + (H - padT - padB) * (1 - Math.max(0, Math.min(1, p))); }
+
+    // swing markers
+    ctx.fillStyle = '#ffb020';
+    (ev.swings || []).forEach(function (a) {
+      var at = new Date(a.time).getTime();
+      if (at < tMin || at > tMax) return;
+      var ax = xFor(at);
+      var ay = yFor(a.to);
+      ctx.beginPath(); ctx.arc(ax, ay, 7, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // line
+    ctx.strokeStyle = '#00b67a'; ctx.lineWidth = 4; ctx.beginPath();
+    pts.forEach(function (h, idx) {
+      var x = xFor(h.t), y = yFor(h.p);
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // last point
+    var last = pts[pts.length - 1];
+    ctx.fillStyle = '#4ea7fc'; ctx.beginPath(); ctx.arc(xFor(last.t), yFor(last.p), 10, 0, Math.PI * 2); ctx.fill();
+    // labels
+    ctx.fillStyle = '#9fb0d0'; ctx.font = '22px sans-serif';
+    ctx.fillText(new Date(tMin).toLocaleTimeString(), padL, H - 30);
+    ctx.fillText(new Date(tMax).toLocaleTimeString(), W - padR - 160, H - 30);
+    ctx.fillText('last: ' + fmtP(last.p), W - padR - 160, 24);
+  }
+
+  function renderBook() {
+    var ev = getSelected();
+    var el = $('bookTable'); if (!el || !ev) return;
+    var ob = ev.orderbook || { bids: [], asks: [], spread: null };
+    var bids = ob.bids || [];
+    var asks = ob.asks || [];
+    if (!bids.length && !asks.length) {
+      el.innerHTML = '<tr><th>Price</th><th>Contracts available</th><th>Side</th></tr>' +
+        '<tr><td colspan="3" class="muted small">' + (state.mode === 'SIMULATED'
+          ? 'No order book (sim will populate on next tick).'
+          : 'No order book loaded yet. Select a market and click "Refresh order book" (live mode fetches /markets/{ticker}/orderbook).') + '</td></tr>';
+      return;
+    }
+    // In live mode, asks[] holds NO bids (complementary). Show both sides clearly.
+    var rows = '';
+    if (state.mode !== 'SIMULATED') {
+      rows += '<tr><th colspan="3" class="small muted">YES bids (best first)</th></tr>';
+      bids.slice(0, 10).forEach(function (b) {
+        rows += '<tr><td>' + fmtP(b.price) + '</td><td>' + Math.round(b.size).toLocaleString() + '</td><td>YES bid</td></tr>';
+      });
+      if (ob.impliedYesAsk !== null && ob.impliedYesAsk !== undefined) {
+        rows += '<tr><td>' + fmtP(ob.impliedYesAsk) + '</td><td>—</td><td>Implied YES ask (1 - best NO bid)</td></tr>';
+      }
+      rows += '<tr><th colspan="3" class="small muted">NO bids (best first) — implies YES asks</th></tr>';
+      asks.slice(0, 10).forEach(function (a) {
+        rows += '<tr><td>' + fmtP(a.price) + '</td><td>' + Math.round(a.size).toLocaleString() + '</td><td>NO bid</td></tr>';
+      });
+      var spread = (ob.spread !== null && ob.spread !== undefined) ? fmtP(ob.spread) : '—';
+      rows += '<tr><td colspan="3" class="small muted">Spread (implied): ' + spread + ' · mid: ' + (ev.price !== null ? fmtP(ev.price) : '—') + ' · Source: Kalshi orderbook</td></tr>';
+    } else {
+      // sim mode: original format
+      var askRows = (ob.asks || []).slice().reverse().map(function (a) {
+        return '<tr><td>' + fmtP(a.price) + '</td><td>' + Math.round(a.size).toLocaleString() + '</td><td>Ask</td></tr>';
+      }).join('');
+      var bidRows = (ob.bids || []).map(function (b) {
+        return '<tr><td>' + fmtP(b.price) + '</td><td>' + Math.round(b.size).toLocaleString() + '</td><td>Bid</td></tr>';
+      }).join('');
+      rows = askRows + bidRows;
+      rows += '<tr><td colspan="3" class="small muted">Sim spread ' + (ob.spread != null ? fmtP(ob.spread) : '—') + ' · mid ' + (ev.price != null ? fmtP(ev.price) : '—') + '</td></tr>';
+    }
+    el.innerHTML = '<tr><th>Price</th><th>Contracts available</th><th>Side</th></tr>' + rows;
+  }
+
+  function onAlert(a) { prependChat($('allChat'), a, false); if (a.highRoi) prependChat($('roiChat'), a, true); renderAlertsTable(); }
+
+  function prependChat(ul, a, roi) {
+    if (!ul) return;
+    var li = document.createElement('li');
+    var dir = a.delta >= 0 ? '▲ +' : '▼ ';
+    var cats = (a.catalysts || []).map(function (c) { return '<a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.label) + '</a>'; }).join(' · ');
+    var modelStr = (a.modelProb !== null && a.modelProb !== undefined) ? (' · Model ' + fmtP(a.modelProb) + ' · Edge ' + (a.edge >= 0 ? '+' : '') + fmtP(a.edge) + ' · ROI ' + ((a.roi || 0) * 100).toFixed(0) + '%') : ' · Model: n/a (no live model)';
+    var src = a.source === 'LIVE' ? '<span class="badge live" style="font-size:.65rem">LIVE</span> ' : '<span class="badge sim" style="font-size:.65rem">SIM</span> ';
+    var titleHtml = a.url ? '<a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.title) + '</a>' : esc(a.title);
+    li.innerHTML = '<time>' + fmtTime(a.time) + '</time> ' + src + '<b>' + dir + fmtP(Math.abs(a.delta)) + '</b> ' + titleHtml +
+      '<br><span class="small muted">' + fmtP(a.from) + ' → ' + fmtP(a.to) + modelStr + '</span>' +
+      (roi ? '<br><span class="pill up">HIGH ROI</span> ' : '') +
+      '<br><span class="small">Topic sources (not causal proof): ' + (cats || '—') + '</span>';
+    ul.prepend(li);
+    while (ul.children.length > 120) ul.removeChild(ul.lastChild);
+  }
+
+  function renderAlertsTable() {
+    var el = $('alertsTable'); if (!el) return;
+    var rows = state.engine.alerts.slice(0, 40).map(function (a) {
+      var cats = (a.catalysts || []).map(function (c) { return '<a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.label) + '</a>'; }).join('<br>');
+      var roi = (a.roi === null || a.roi === undefined) ? '—' : ((a.roi * 100).toFixed(0) + '%');
+      var src = a.source === 'LIVE' ? 'LIVE' : 'SIM';
+      return '<tr><td>' + esc(fmtTime(a.time)) + '</td><td>' + esc(a.ticker || '') + '</td><td>' + esc(a.title) + '</td><td>' + (a.delta >= 0 ? '+' : '') + fmtP(a.delta) + '</td><td>' + roi + '</td><td>' + src + '</td><td class="small">' + (cats || '—') + '</td></tr>';
+    }).join('');
+    el.innerHTML = '<tr><th>Time</th><th>Ticker</th><th>Event</th><th>Swing</th><th>ROI</th><th>Source</th><th>Topic source links (not causal proof)</th></tr>' + rows;
   }
 
   function renderStrategies() {
     var el = $('strategyList'); if (!el) return;
     el.innerHTML = Object.keys(S.STRATEGIES).map(function (k) {
-      var s = S.STRATEGIES[k], trs = state.engine.trades.filter(function (t) { return t.strategy === k; });
+      var s = S.STRATEGIES[k];
+      var trs = state.engine.trades.filter(function (t) { return t.strategy === k; });
       var pnl = trs.reduce(function (a, t) { return a + (t.pnl || 0); }, 0);
-      var open = trs.filter(function(t){ return t.status==='open'; }).length;
-      var settled = trs.filter(function(t){ return t.status==='settled'; }).length;
-      return '<div class="card"><h3>' + esc(s.label) + '</h3><p class="small muted">' + esc(s.desc) + '</p><p class="small">Trades: ' + trs.length + ' (open ' + open + ', settled ' + settled + ') · Realized P&amp;L: <b>' + fmt$(pnl) + '</b> <span class="pill">' + esc(state.mode) + '</span></p></div>';
+      var settled = trs.filter(function (t) { return t.status === 'settled'; }).length;
+      return '<div class="card"><h3>' + esc(s.label) + '</h3><p class="small muted">' + esc(s.desc) + '</p><p class="small">Trades: ' + trs.length + ' · Settled: ' + settled + ' · Realized P&amp;L: <b>' + fmt$(pnl) + '</b></p></div>';
     }).join('');
   }
 
-  function onAlert(a) { prependChat($('allChat'), a, false); if (a.highRoi) prependChat($('roiChat'), a, true); renderAlertsTable(); }
-  function prependChat(ul, a, roi) {
-    if (!ul) return;
-    var li = document.createElement('li'), dir = a.delta >= 0 ? '▲ +' : '▼ ';
-    var cats = (a.catalysts || []).map(function (c) { return '<a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.label) + '</a>'; }).join(' · ');
-    li.innerHTML = '<time>' + new Date(a.time).toLocaleTimeString() + '</time> <b>' + dir + fmtP(Math.abs(a.delta)) + '</b> ' + esc(a.title) + '<br><span class="small muted">' + esc(state.mode) + ' · ' + fmtP(a.from) + ' → ' + fmtP(a.to) + ' · model ' + fmtP(a.modelProb) + ' · edge ' + (a.edge >= 0 ? '+' : '') + fmtP(a.edge) + ' · ROI ' + (a.roi * 100).toFixed(0) + '%</span>' + (roi ? '<br><span class="pill up">HIGH ROI</span> ' : '') + '<br><span class="small">Possible catalyst sources (topic-level, not causal proof): ' + cats + '</span>';
-    ul.prepend(li); while (ul.children.length > 120) ul.removeChild(ul.lastChild);
-  }
   function onTrade() { renderTrades(); renderPortfolio(); renderStrategies(); }
-  function onResolve() { renderEvents(); renderResolutions(); renderTrades(); renderPortfolio(); }
+  function onResolve() { renderEvents(); renderResolutions(); renderTrades(); renderPortfolio(); renderStrategies(); }
 
-  function updateSelectedKpis() {
-    var ev = state.engine.events.find(function (e) { return e.ticker === state.selectedTicker; });
-    if (!ev) return;
-    if ($('selTitle')) $('selTitle').textContent = ev.title;
-    if ($('selPrice')) $('selPrice').textContent = fmtP(ev.price);
-    if ($('selModel')) $('selModel').textContent = fmtP(ev.modelProb);
-  }
-  function renderLive() {
-    updateSelectedKpis();
-    if ($('bankroll')) $('bankroll').textContent = fmt$(state.engine.bankroll);
-    if ($('alertCount')) $('alertCount').textContent = String(state.engine.alerts.length);
-    if ($('tradeCount')) $('tradeCount').textContent = String(state.engine.trades.length);
-    if ($('modeBadge')) { $('modeBadge').textContent = state.mode; $('modeBadge').className = 'badge ' + (state.mode === 'LIVE' ? 'live' : 'sim'); }
-    if ($('clock')) $('clock').textContent = new Date().toLocaleTimeString();
-    if ($('dataModeLabel')) $('dataModeLabel').textContent = state.mode;
-    renderEvents(); drawChart(); renderBook(); drawEquity();
+  function renderTrades() {
+    var el = $('tradesTable'); if (!el) return;
+    el.innerHTML = '<tr><th>Time</th><th>Strategy</th><th>Ticker</th><th>Side</th><th>Price</th><th>Contracts</th><th>Status</th><th>P&amp;L</th></tr>' +
+      state.engine.trades.slice(0, 60).map(function (t) {
+        return '<tr><td>' + esc(fmtTime(t.time)) + '</td><td>' + esc(t.strategy) + '</td><td>' + esc(t.ticker) + '</td><td>' + esc(String(t.side).toUpperCase()) + '</td><td>' + fmtP(t.price) + '</td><td>' + t.contracts + '</td><td>' + esc(t.status) + (t.result ? ' (' + esc(t.result) + ')' : '') + '</td><td>' + (t.pnl == null ? '—' : fmt$(t.pnl)) + '</td></tr>';
+      }).join('');
   }
 
-  function drawChart() {
-    var c = $('priceChart'); if (!c) return;
-    var ev = state.engine.events.find(function (e) { return e.ticker === state.selectedTicker; }); if (!ev) return;
-    var ctx = c.getContext('2d'), W = c.width = c.clientWidth * 2, H = c.height = 560;
-    ctx.clearRect(0, 0, W, H);
-    var padL = 90, padR = 30, padT = 40, padB = 70, now = Date.now(), span = state.windowSec * 1000;
-    var pts = ev.history.filter(function (h) { return h.t >= now - span; }); if (pts.length < 2) pts = ev.history.slice(-Math.max(30, state.windowSec));
-    // grid
-    ctx.strokeStyle = '#243355'; ctx.fillStyle = '#9fb0d0'; ctx.font = '22px sans-serif';
-    for (var i = 0; i <= 10; i++) { var y = padT + (H - padT - padB) * (i / 10); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke(); ctx.fillText('$' + (1 - i / 10).toFixed(1), 10, y + 7); }
-    ctx.fillStyle = '#e8eefc'; ctx.fillText((state.mode === 'LIVE' ? 'LIVE' : 'SIMULATED') + ' · YES price vs time · window ' + state.windowSec + 's', padL, 24);
-    // x labels
-    ctx.fillStyle = '#9fb0d0';
-    ctx.fillText(new Date(now - span).toLocaleTimeString(), padL, H - 20);
-    ctx.fillText(new Date(now).toLocaleTimeString(), W - padR - 150, H - 20);
-    // price line
-    ctx.strokeStyle = '#00b67a'; ctx.lineWidth = 4; ctx.beginPath();
-    pts.forEach(function (h, idx) { var x = padL + (W - padL - padR) * ((h.t - (now - span)) / span), yy = padT + (H - padT - padB) * (1 - h.p); if (idx === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy); }); ctx.stroke();
-    // swing markers (>= $0.10 vs previous plotted point)
-    for (var j = 1; j < pts.length; j++) {
-      var delta = pts[j].p - pts[j-1].p;
-      if (Math.abs(delta) >= 0.10) {
-        var x = padL + (W - padL - padR) * ((pts[j].t - (now - span)) / span);
-        var yy = padT + (H - padT - padB) * (1 - pts[j].p);
-        ctx.fillStyle = '#ffb020'; ctx.beginPath(); ctx.arc(x, yy, 10, 0, Math.PI*2); ctx.fill();
-        ctx.fillStyle = '#ffb020'; ctx.font = '18px sans-serif';
-        ctx.fillText((delta >= 0 ? '▲+' : '▼') + Math.abs(delta).toFixed(2), x + 8, yy - 10);
-      }
-    }
-    // last point
-    var last = pts[pts.length - 1]; if (last) { var lx = padL + (W - padL - padR) * ((last.t - (now - span)) / span), ly = padT + (H - padT - padB) * (1 - last.p); ctx.fillStyle = '#4ea7fc'; ctx.beginPath(); ctx.arc(lx, ly, 10, 0, 7); ctx.fill(); ctx.fillStyle = '#4ea7fc'; ctx.fillText(fmtP(last.p), lx + 10, ly - 10); }
+  function renderResolutions() {
+    var el = $('resolutionsTable'); if (!el) return;
+    var events = activeEvents();
+    var res = events.filter(function (e) {
+      return e.status === 'resolved' || e.status === 'resolved_yes' || e.status === 'resolved_no' || e.result === 'yes' || e.result === 'no';
+    });
+    el.innerHTML = '<tr><th>Event</th><th>Topic</th><th>Resolved</th><th>Outcome</th><th>Source</th></tr>' +
+      (res.length ? res.map(function (e) {
+        var outcome = e.result ? String(e.result).toUpperCase() : (e.status === 'resolved_yes' ? 'YES' : e.status === 'resolved_no' ? 'NO' : '—');
+        var pillClass = (outcome === 'YES') ? 'yes' : (outcome === 'NO') ? 'no' : '';
+        var when = e.resolvedAt ? fmtDate(e.resolvedAt) : '—';
+        var src = state.mode === 'SIMULATED' ? 'SIM' : 'Kalshi demo';
+        return '<tr><td>' + esc(e.title) + '</td><td>' + esc(S.TOPIC_LABEL[e.topic] || e.topic) + '</td><td>' + esc(when) + '</td><td><span class="pill ' + pillClass + '">' + esc(src === 'SIM' ? 'SIM ' : '') + esc(outcome) + '</span></td><td>' + esc(src) + '</td></tr>';
+      }).join('') : '<tr><td colspan="5" class="muted">No resolved events yet.</td></tr>');
   }
 
-  function renderBook() {
-    var ev = state.engine.events.find(function (e) { return e.ticker === state.selectedTicker; }), el = $('bookTable'); if (!el || !ev) return;
-    var rows = ev.orderbook.asks.slice().reverse().map(function (a) { return '<tr><td class="down">Ask</td><td>' + fmtP(a.price) + '</td><td>' + a.size.toLocaleString() + '</td><td>' + fmt$((a.price * a.size)) + '</td></tr>'; }).join('') +
-      '<tr><td><b>Spread</b></td><td><b>' + fmtP(ev.orderbook.spread) + '</b></td><td class="muted small">mid ' + fmtP(ev.price) + '</td><td class="muted small">' + esc(state.mode) + '</td></tr>' +
-      ev.orderbook.bids.map(function (b) { return '<tr><td class="up">Bid</td><td>' + fmtP(b.price) + '</td><td>' + b.size.toLocaleString() + '</td><td>' + fmt$((b.price * b.size)) + '</td></tr>'; }).join('');
-    el.innerHTML = '<tr><th>Side</th><th>Price</th><th>Contracts available</th><th>Notional ($)</th></tr>' + rows;
+  function renderPortfolio() {
+    drawEquity();
+    var el = $('pnlByTopic'); if (!el) return;
+    el.innerHTML = '<tr><th>Topic</th><th>Settled trades (sim)</th><th>P&amp;L (sim)</th></tr>' + S.TOPICS.map(function (t) {
+      var trs = state.engine.trades.filter(function (x) { return x.topic === t && x.pnl != null; });
+      var pnl = trs.reduce(function (a, x) { return a + x.pnl; }, 0);
+      return '<tr><td>' + esc(S.TOPIC_LABEL[t]) + '</td><td>' + trs.length + '</td><td>' + fmt$(pnl) + '</td></tr>';
+    }).join('');
   }
 
   function drawEquity() {
-    var c = $('equityChart'); if (!c) return; var ctx = c.getContext('2d'), W = c.width = c.clientWidth * 2, H = c.height = 240, eq = state.engine.equity;
-    ctx.clearRect(0,0,W,H); ctx.fillStyle='#9fb0d0'; ctx.font='20px sans-serif';
-    ctx.fillText((state.mode==='LIVE'?'LIVE/SIM mixed':'SIMULATED') + ' equity: $' + state.engine.bankroll.toFixed(2), 20, 30);
+    var c = $('equityChart'); if (!c) return;
+    var ctx = c.getContext('2d');
+    var W = c.width = c.clientWidth * 2;
+    var H = c.height = 240;
+    var eq = state.engine.equity || [];
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#9fb0d0'; ctx.font = '20px sans-serif';
+    ctx.fillText('SIMULATED equity: $' + state.engine.bankroll.toFixed(2), 20, 34);
     if (eq.length < 2) return;
-    var min = Math.min.apply(null, eq), max = Math.max.apply(null, eq); if (max === min) max = min + 1;
-    ctx.strokeStyle='#243355';
-    for (var i=0;i<=4;i++){ var y=45+(H-65)*(i/4); ctx.beginPath(); ctx.moveTo(20,y); ctx.lineTo(W-20,y); ctx.stroke(); ctx.fillStyle='#9fb0d0'; ctx.fillText('$'+(max-(max-min)*(i/4)).toFixed(0), 24, y-4); }
-    ctx.strokeStyle='#00b67a'; ctx.lineWidth=4; ctx.beginPath();
-    eq.forEach(function(v,i){ var x=70+(W-90)*(i/(eq.length-1)), y=45+(H-65)*(1-(v-min)/(max-min)); if(!i) ctx.moveTo(x,y); else ctx.lineTo(x,y); }); ctx.stroke();
-  }
-
-  function renderAlertsTable() {
-    var el = $('alertsTable'); if (!el) return;
-    el.innerHTML = '<tr><th>Time</th><th>Event</th><th>Swing</th><th>Price</th><th>ROI (model)</th><th>Possible catalyst source (topic-level)</th></tr>' + state.engine.alerts.slice(0,30).map(function(a){
-      var cats=(a.catalysts||[]).map(function(c){return '<a href="'+esc(c.url)+'" target="_blank" rel="noopener">'+esc(c.label)+'</a>';}).join('<br>');
-      return '<tr><td>'+new Date(a.time).toLocaleTimeString()+'</td><td>'+esc(a.title)+'<div class="small muted">'+esc(a.ticker)+'</div></td><td class="'+(a.delta>=0?'up':'down')+'"><b>'+(a.delta>=0?'+':'')+fmtP(a.delta)+'</b></td><td>'+fmtP(a.from)+' → '+fmtP(a.to)+'</td><td>'+(a.roi*100).toFixed(0)+'%'+(a.highRoi?' <span class="pill up">HIGH ROI</span>':'')+'</td><td class="small">'+cats+'<div class="muted">Causality unverified (F-05)</div></td></tr>';
-    }).join('');
-  }
-  function renderTrades() {
-    var el = $('tradesTable'); if (!el) return;
-    var rows = state.engine.trades.slice(0,50);
-    el.innerHTML = '<tr><th>Time</th><th>Strategy</th><th>Event</th><th>Side</th><th>Price</th><th>Cost</th><th>Status</th><th>P&amp;L</th></tr>' + (rows.length ? rows.map(function(t){
-      return '<tr><td>'+new Date(t.time).toLocaleTimeString()+'</td><td>'+esc(t.strategy)+'</td><td>'+esc(t.ticker)+'<div class="small muted">'+esc(S.TOPIC_LABEL[t.topic]||t.topic)+'</div></td><td>'+esc(t.side.toUpperCase())+'</td><td>'+fmtP(t.price)+'</td><td>'+fmt$(t.cost||0)+'</td><td>'+esc(t.status)+(t.result?' ('+esc(t.result)+')':'')+'</td><td class="'+((t.pnl||0)>0?'up':(t.pnl||0)<0?'down':'')+'">'+(t.pnl==null?'—':fmt$(t.pnl))+'</td></tr>';
-    }).join('') : '<tr><td colspan="8" class="muted">No trades yet. Enable “Auto simulated trading” on the dashboard.</td></tr>');
-  }
-  function renderResolutions() {
-    var el = $('resolutionsTable'); if (!el) return;
-    var res = state.engine.events.filter(function(e){ return e.status==='resolved'; });
-    el.innerHTML = '<tr><th>Event</th><th>Topic</th><th>Resolved</th><th>Outcome</th><th>Source</th></tr>' + (res.length ? res.map(function(e){
-      return '<tr><td>'+esc(e.title)+'</td><td>'+esc(S.TOPIC_LABEL[e.topic])+'</td><td>'+(e.resolvedAt?new Date(e.resolvedAt).toLocaleString():'—')+'</td><td><span class="pill '+e.result+'">'+esc((state.mode==='LIVE'?'':'SIM ')+e.result.toUpperCase())+'</span></td><td class="small">'+(e.resultSource?'<a href="'+esc(e.resultSource)+'" target="_blank" rel="noopener">source</a>':'<span class="muted">simulated</span>')+'</td></tr>';
-    }).join('') : '<tr><td colspan="5" class="muted">No resolutions yet. (Simulated resolutions appear over time; live resolutions come from Kalshi market result when connected.)</td></tr>');
-  }
-  function renderPortfolio() {
-    var el = $('pnlByTopic'); if (!el) return;
-    var rows = S.TOPICS.map(function(t){
-      var trs = state.engine.trades.filter(function(x){ return x.topic===t && x.pnl!=null; });
-      var pnl = trs.reduce(function(a,x){ return a + x.pnl; }, 0);
-      var open = state.engine.trades.filter(function(x){ return x.topic===t && x.status==='open'; }).length;
-      return '<tr><td>'+esc(S.TOPIC_LABEL[t])+'</td><td>'+trs.length+'</td><td>'+open+'</td><td class="'+(pnl>0?'up':pnl<0?'down':'')+'">'+fmt$(pnl)+'</td></tr>';
+    var min = Math.min.apply(null, eq), max = Math.max.apply(null, eq);
+    if (max === min) max = min + 1;
+    ctx.strokeStyle = '#00b67a'; ctx.lineWidth = 4; ctx.beginPath();
+    eq.forEach(function (v, i) {
+      var x = 20 + (W - 40) * (i / (eq.length - 1));
+      var y = 30 + (H - 50) * (1 - (v - min) / (max - min));
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     });
-    var totalRealized = state.engine.trades.reduce(function(a,t){ return a + (t.pnl||0); }, 0);
-    var openCount = state.engine.trades.filter(function(t){ return t.status==='open'; }).length;
-    el.innerHTML = '<tr><th>Topic</th><th>Settled trades</th><th>Open</th><th>Realized P&amp;L</th></tr>' + rows.join('') +
-      '<tr><td><b>Total</b></td><td><b>' + state.engine.trades.filter(function(t){return t.pnl!=null;}).length + '</b></td><td><b>' + openCount + '</b></td><td class="'+(totalRealized>0?'up':totalRealized<0?'down':'')+'"><b>'+fmt$(totalRealized)+'</b></td></tr>';
-  }
-  // -------- LIVE Kalshi demo fetch (optional) --------
-  function classifyTopic(title) {
-    var t = (title || '').toLowerCase();
-    function has(words){ return words.some(function(w){ return t.indexOf(w) !== -1; }); }
-    if (has(['gas', 'gasoline', 'oil', 'wti', 'brent', 'opec', 'fuel', 'diesel', 'pump price'])) return 'gas';
-    if (has(['election', 'president', 'senate', 'congress', 'governor', 'vote', 'ballot', 'trump', 'biden', 'nomination', 'primary', 'gop', 'democrat', 'republican', 'white house'])) return 'elections';
-    if (has(['crypto', 'bitcoin', 'btc', 'ethereum', 'eth', 'solana', 'xrp', 'token', 'coinbase', 'sec crypto'])) return 'crypto';
-    if (has(['golf', 'pga', 'masters', 'ryder', 'open championship', 'us open golf', 'liv golf', 'birdie', 'bogey'])) return 'golf';
-    if (has(['oscars', 'grammy', 'emmy', 'box office', 'movie', 'film', 'album', 'taylor swift', 'beyonce', 'netflix', 'billboard', 'celebrity', 'culture', 'super bowl halftime'])) return 'culture';
-    return null;
-  }
-  function toPrice(v) {
-    if (v == null || v === '') return null;
-    var n = Number(v);
-    if (!isFinite(n)) return null;
-    // Heuristic: values > 1 are likely cents (0-100) or fixed-point; <=1 are dollars.
-    if (n > 1 && n <= 100) return +(n / 100).toFixed(4);
-    if (n > 100) return +(n / 10000).toFixed(4); // some APIs use 1e-4 fixed point
-    return +n.toFixed(4);
-  }
-  function mapMarket(m) {
-    var title = m.title || m.subtitle || m.ticker || '';
-    var topic = classifyTopic(title + ' ' + (m.event_ticker || '') + ' ' + (m.series_ticker || ''));
-    if (!topic) return null;
-    var yesBid = toPrice(m.yes_bid_dollars != null ? m.yes_bid_dollars : m.yes_bid);
-    var yesAsk = toPrice(m.yes_ask_dollars != null ? m.yes_ask_dollars : m.yes_ask);
-    var last = toPrice(m.last_price_dollars != null ? m.last_price_dollars : m.last_price);
-    var price = last != null ? last : (yesBid != null && yesAsk != null ? +(((yesBid + yesAsk) / 2).toFixed(4)) : (yesAsk != null ? yesAsk : yesBid));
-    if (price == null) return null;
-    var vol = Number(m.volume_24h || m.volume || 0) || 0;
-    // Rough model prob: nudge toward 0.5 from price (transparent placeholder, NOT a prediction).
-    var model = +(Math.max(0.02, Math.min(0.98, price + (0.5 - price) * 0.15)).toFixed(4));
-    return {
-      ticker: m.ticker,
-      topic: topic,
-      title: title,
-      price: price,
-      prevPrice: price,
-      history: [{ t: Date.now(), p: price }],
-      volume: vol,
-      modelProb: model,
-      volatility: 0.01,
-      status: (m.status === 'finalized' || m.status === 'settled' || m.result) ? 'resolved' : 'live',
-      result: m.result === 'yes' ? 'yes' : m.result === 'no' ? 'no' : null,
-      resolvedAt: (m.result === 'yes' || m.result === 'no') ? (m.expiration_time || new Date().toISOString()) : null,
-      resultSource: (m.result === 'yes' || m.result === 'no') ? 'https://demo-api.kalshi.co/trade-api/v2/markets/' + encodeURIComponent(m.ticker) : null,
-      orderbook: { bids: [], asks: [], spread: (yesAsk!=null&&yesBid!=null)? +(yesAsk-yesBid).toFixed(4):0 },
-      swings: [],
-      yesBid: yesBid, yesAsk: yesAsk, seriesTicker: m.series_ticker || null, eventTicker: m.event_ticker || null
-    };
+    ctx.stroke();
   }
 
-  function mergeLiveMarkets(markets) {
-    var mapped = [];
-    markets.forEach(function(m){ var ev = mapMarket(m); if (ev) mapped.push(ev); });
-    // Keep only our 5 topics and prefer highest $ volume.
-    mapped.sort(function(a,b){ return (b.volume*b.price) - (a.volume*a.price); });
-    // Limit to top N per topic to keep UI readable.
-    var perTopic = {}; var kept = [];
-    mapped.forEach(function(ev){ perTopic[ev.topic] = (perTopic[ev.topic]||0)+1; if (perTopic[ev.topic] <= 8) kept.push(ev); });
-    if (!kept.length) return false;
-    // Preserve history for existing tickers.
-    var old = {}; state.engine.events.forEach(function(e){ old[e.ticker] = e; });
-    kept.forEach(function(ev){
-      var prev = old[ev.ticker];
-      if (prev) {
-        ev.history = prev.history.concat([{t:Date.now(), p:ev.price}]).slice(-600);
-        ev.prevPrice = prev.price;
-        ev.swings = prev.swings || [];
-        ev.modelProb = prev.modelProb; // keep stable model label
-        // emit swing alert if >= $0.10
-        var ref = ev.history.length > 5 ? ev.history[ev.history.length - 6].p : prev.price;
-        var swing = +(ev.price - ref).toFixed(4);
-        if (Math.abs(swing) >= 0.10) {
-          var alert = { id:'A-live-'+ev.ticker+'-'+Date.now(), ticker:ev.ticker, topic:ev.topic, title:ev.title, time:new Date().toISOString(), from:ref, to:ev.price, delta:swing, modelProb:ev.modelProb, edge:+(ev.modelProb-ev.price).toFixed(4), roi: ev.price>0?+((ev.modelProb-ev.price)/ev.price).toFixed(4):0, catalysts:(S.CATALYSTS[ev.topic]||[]) };
-          alert.highRoi = alert.roi >= 0.25 && alert.edge >= 0.05;
-          state.engine.alerts.unshift(alert); if (state.engine.alerts.length>300) state.engine.alerts.pop();
-          onAlert(alert);
-        }
-      }
-    });
-    state.engine.events = kept;
-    if (!state.engine.events.find(function(e){return e.ticker===state.selectedTicker;})) state.selectedTicker = state.engine.events[0].ticker;
-    // also track resolved ones from the mapped set
-    renderTopics(); renderEvents(); renderResolutions(); renderLive();
-    // refresh selected orderbook
-    fetchOrderbookForSelected();
-    return true;
-  }
-
-  function tryLiveFetch(silent, force) {
-    var base = apiBase();
-    var now = Date.now();
-    if (!force && state.lastLiveFetch && (now - state.lastLiveFetch) < 8000) return;
-    // Candidate bases: configured backend first, then same-origin /api, then direct public demo.
-    var bases = [];
-    if (base) bases.push(base);
-    bases.push(''); // same-origin
-    bases.push('https://demo-api.kalshi.co/trade-api/v2');
-    bases.push('https://external-api.demo.kalshi.co/trade-api/v2');
-    // de-dup
-    var seen = {}; bases = bases.filter(function(b){ var k=b||'__same__'; if(seen[k]) return false; seen[k]=1; return true; });
-
-    var tried = 0;
-    function next() {
-      if (tried >= bases.length) {
-        state.lastLiveFetch = Date.now();
-        if (state.mode !== 'LIVE') {
-          var n = $('liveNote');
-          if (n) n.innerHTML = 'Mode: <span class="badge sim">SIMULATED</span> — live Kalshi demo fetch unavailable from this context (' + esc(lastErrMsg||'no backend / CORS / network') + '). The deterministic simulator is running so the dashboard stays fully interactive. Configure <code>?api=&lt;your-backend&gt;/api</code> (Vercel server in this repo) for real demo data + account actions.';
-          setConn('SIMULATED (no live feed)', false);
-        }
-        return;
-      }
-      var b = bases[tried++]; var url = (b ? b : '') + '/markets?status=open&limit=200';
-      fetchJson(url, 8000).then(function(j){
-        var markets = (j && (j.markets || j.data || j)) || [];
-        if (!Array.isArray(markets)) markets = (j && j.markets) || [];
-        if (!markets.length) { lastErrMsg = 'empty markets response'; return next(); }
-        var ok = mergeLiveMarkets(markets);
-        if (ok) {
-          state.mode = 'LIVE'; state.liveMarkets = markets; state.liveBase = b || location.origin + '/api'; state.lastLiveFetch = Date.now();
-          var n = $('liveNote');
-          if (n) n.innerHTML = 'Mode: <span class="badge live">LIVE</span> — Kalshi demo markets loaded via <code>' + esc(state.liveBase) + '</code>. Showing only the 5 allowed topics (gas/elections/culture/crypto/golf), ranked by estimated $ volume. Alerts fire on ≥ $0.10 swings. <span class="small muted">Source: <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Kalshi demo API</a>.</span>';
-          setConn('LIVE · ' + state.liveBase, true);
-          renderLive();
-        } else {
-          lastErrMsg = 'no in-scope topic markets mapped'; next();
-        }
-      }).catch(function(e){ lastErrMsg = e.message || String(e); next(); });
-    }
-    var lastErrMsg = '';
-    next();
-  }
-
-  function fetchOrderbookForSelected() {
-    var ev = state.engine.events.find(function(e){ return e.ticker===state.selectedTicker; });
-    if (!ev) return;
-    var base = apiBase();
-    var bases = [];
-    if (base) bases.push(base);
-    if (state.liveBase) bases.push(state.liveBase);
-    bases.push('');
-    bases.push('https://demo-api.kalshi.co/trade-api/v2');
-    var seen={}; bases = bases.filter(function(b){ var k=b||'__same__'; if(seen[k]) return false; seen[k]=1; return true; });
-    (function tryOne(i){
-      if (i>=bases.length) return; // keep simulated/local book
-      var b=bases[i]; var url=(b?b:'') + '/markets/' + encodeURIComponent(ev.ticker) + '/orderbook';
-      fetchJson(url, 8000).then(function(j){
-        var ob = j && (j.orderbook || j);
-        if (!ob) return tryOne(i+1);
-        var bids = (ob.yes || ob.yes_bids || ob.bids || []).map(function(row){
-          // Kalshi orderbook rows are often [price_cents, count]
-          var price = Array.isArray(row) ? toPrice(row[0]) : toPrice(row.price);
-          var size = Array.isArray(row) ? Number(row[1]) : Number(row.quantity || row.count || row.size || 0);
-          return { price: price, size: size };
-        }).filter(function(x){ return x.price!=null && x.size>0; }).slice(0,15);
-        var asks = (ob.no || ob.no_bids || ob.asks || []).map(function(row){
-          var price = Array.isArray(row) ? toPrice(row[0]) : toPrice(row.price);
-          var size = Array.isArray(row) ? Number(row[1]) : Number(row.quantity || row.count || row.size || 0);
-          // Convert NO bids to YES asks approximation: yes_ask ~ 1 - no_bid
-          var yesAsk = (price!=null ? +(1-price).toFixed(4) : null);
-          return { price: yesAsk, size: size };
-        }).filter(function(x){ return x.price!=null && x.size>0; }).slice(0,15).sort(function(a,b){return a.price-b.price;});
-        if (bids.length || asks.length) {
-          // sort bids desc, asks asc
-          bids.sort(function(a,b){return b.price-a.price;});
-          var spread = (asks[0] && bids[0]) ? +(asks[0].price - bids[0].price).toFixed(4) : ev.orderbook.spread;
-          ev.orderbook = { bids: bids, asks: asks, spread: spread };
-          renderBook();
-        }
-      }).catch(function(){ tryOne(i+1); });
-    })(0);
-  }
-
-  function setConn(msg, ok) {
-    var el = $('connStatus'); if (el) { el.textContent = msg; el.className = 'pill ' + (ok ? 'up' : ''); }
-  }
-
-  // -------- Demo account (signed backend) --------
-  function demoApiBase() {
-    var b = apiBase();
-    if (b) return b;
-    // same-origin /api is the default when served by our backend
-    return '';
-  }
-  function refreshDemoAccount(force) {
-    var panel = $('demoAccountPanel'); if (!panel) return;
-    var base = demoApiBase();
-    var urlBase = base || '';
-    // Only attempt if same-origin or explicit api base; avoid noisy CORS errors against GitHub Pages.
-    var shouldTry = !!base || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-    // Also try same-origin /api/health quickly on first load
-    if (!shouldTry && !force) {
-      renderDemoAccount();
+  function renderBalance() {
+    var el = $('accountPanel'); if (!el) return;
+    if (!state.apiBase) {
+      el.innerHTML = '<span class="muted small">No backend configured. Set <code>?api=</code> or the API base field to load demo account balance/positions.</span>';
       return;
     }
-    fetchJson((urlBase || '') + '/api/health', 5000).then(function(h){
-      if (!h || !h.ok) throw new Error('health not ok');
-      state.demo.status = h.authConfigured ? 'backend_ready' : 'backend_no_auth';
-      $('demoAccountStatus').innerHTML = 'Backend: <span class="pill up">reachable</span> · Auth configured: <b>' + (h.authConfigured ? 'yes' : 'no') + '</b> · Orders enabled: <b>' + (h.ordersEnabled ? 'yes' : 'no (gated)') + '</b> · <span class="small muted">' + esc(h.base || '') + '</span>';
-      if (!h.authConfigured) { renderDemoAccount(); return; }
-      return Promise.all([
-        fetchJson((urlBase||'') + '/api/balance', 8000).catch(function(e){ return {error:e.message}; }),
-        fetchJson((urlBase||'') + '/api/positions?limit=20', 8000).catch(function(e){ return {error:e.message}; }),
-        fetchJson((urlBase||'') + '/api/orders?limit=20', 8000).catch(function(e){ return {error:e.message}; }),
-        fetchJson((urlBase||'') + '/api/fills?limit=20', 8000).catch(function(e){ return {error:e.message}; })
-      ]).then(function(res){
-        state.demo.balance = res[0]; state.demo.positions = res[1]; state.demo.orders = res[2]; state.demo.fills = res[3];
-        state.demo.status = 'connected';
-        renderDemoAccount();
-      });
-    }).catch(function(e){
-      state.demo.status = 'not_connected';
-      var s = $('demoAccountStatus');
-      if (s) s.innerHTML = 'Demo account: <span class="pill">not connected</span> <span class="small muted">(deploy backend & set KALSHI_KEY_ID/KALSHI_PRIVATE_KEY, then open with <code>?api=&lt;backend&gt;/api</code>). Error: ' + esc(e.message || String(e)) + '</span>';
-      renderDemoAccount();
-    });
+    var bal = state.balance;
+    var pos = state.positions;
+    var html = '';
+    if (bal && !bal.error) {
+      // Kalshi returns balance in cents (integer) and/or balance_dollars
+      var dollars = bal.balance_dollars != null ? ('$' + bal.balance_dollars) : (bal.balance != null ? ('$' + (Number(bal.balance) / 100).toFixed(2)) : '—');
+      var pv = bal.portfolio_value_dollars != null ? ('$' + bal.portfolio_value_dollars) : (bal.portfolio_value != null ? ('$' + (Number(bal.portfolio_value) / 100).toFixed(2)) : '—');
+      html += '<div><b>Demo balance:</b> ' + esc(dollars) + ' · <b>Portfolio value:</b> ' + esc(pv) + ' <span class="small muted">(source: /portfolio/balance)</span></div>';
+    } else {
+      html += '<div class="small muted">Balance: ' + esc(bal && bal.error ? (bal.error + (bal.detail ? ' — ' + bal.detail : '')) : 'not loaded') + '</div>';
+    }
+    if (pos && !pos.error) {
+      var mpos = pos.market_positions || pos.positions || [];
+      html += '<div class="small muted">Positions: ' + mpos.length + ' (source: /portfolio/positions)</div>';
+    } else {
+      html += '<div class="small muted">Positions: ' + esc(pos && pos.error ? pos.error : 'not loaded') + '</div>';
+    }
+    if (state.orders && !state.orders.error) {
+      var ords = state.orders.orders || [];
+      html += '<div class="small muted">Orders: ' + ords.length + ' (source: /portfolio/orders)</div>';
+    }
+    el.innerHTML = html;
   }
-  function renderDemoAccount() {
-    var bEl = $('demoBalance'), pEl = $('demoPositions'), oEl = $('demoOrders');
-    if (bEl) {
-      if (state.demo.balance && state.demo.balance.balance != null) {
-        var cents = Number(state.demo.balance.balance);
-        bEl.innerHTML = '<b>' + fmt$(cents/100) + '</b> <span class="small muted">(available ' + fmt$((Number(state.demo.balance.available||0))/100) + ' · source: Kalshi demo /portfolio/balance)</span>';
-      } else if (state.demo.status === 'backend_no_auth') {
-        bEl.innerHTML = '<span class="muted">Backend reachable but auth not configured. Set env vars on server.</span>';
-      } else {
-        bEl.innerHTML = '<span class="muted">— not connected (SIMULATED portfolio shown above)</span>';
+
+  async function tryLiveFetch(opts) {
+    opts = opts || {};
+    var api = getApiBase();
+    var candidates = [];
+    // Prefer explicit backend / user-provided base
+    if (api) candidates.push({ base: api, kind: 'backend' });
+    // On static hosting (GitHub Pages), try known Vercel backends for this repo.
+    if (location.hostname.endsWith('github.io')) {
+      candidates.push({ base: 'https://zencoryx1-kalshi-relay.vercel.app/api', kind: 'backend' });
+      candidates.push({ base: 'https://zencoryx-kalshi-demo.vercel.app/api', kind: 'backend' });
+    }
+    // Then try direct public demo (CORS-dependent)
+    candidates.push({ base: state.directDemo, kind: 'public' });
+
+    var lastErr = null;
+    for (var i = 0; i < candidates.length; i++) {
+      var c = candidates[i];
+      try {
+        var url = c.base + '/markets?status=open&limit=200';
+        var j = await fetchJson(url, 12000);
+        var markets = normalizeMarketsResponse(j);
+        if (!markets.length) {
+          // maybe the response is nested differently or it's an error
+          if (j && j.error) throw new Error(typeof j.error === 'string' ? j.error : (j.error.message || 'API error'));
+          // try without status filter (some proxies differ)
+          var j2 = await fetchJson(c.base + '/markets?limit=200', 12000);
+          markets = normalizeMarketsResponse(j2);
+        }
+        if (!markets.length) throw new Error('No markets returned');
+        // Success
+        state.apiBase = (c.kind === 'backend') ? c.base : null;
+        state.mode = (c.kind === 'backend') ? 'LIVE_BACKEND' : 'LIVE_PUBLIC';
+        state.liveError = null;
+        state.liveLastFetch = nowIso();
+        mergeLiveMarkets(markets);
+        // select a top market
+        if (!state.selectedTicker && state.liveMarkets.length) state.selectedTicker = state.liveMarkets[0].ticker;
+        render();
+        // fetch orderbook for selected
+        fetchOrderbookForSelected();
+        // also fetch portfolio if backend
+        if (state.apiBase) { fetchPortfolio(); }
+        return { ok: true, mode: state.mode, count: markets.length };
+      } catch (e) {
+        lastErr = e;
+        // try alternate path shapes for backend candidates
+        if (c.kind === 'backend') {
+          try {
+            // maybe it's the /api/kalshi passthrough style
+            var alt = c.base.replace(/\/api\/?$/, '') + '/api/kalshi';
+            var j3 = await fetchJson(alt + '/markets?status=open&limit=200', 12000);
+            var markets3 = normalizeMarketsResponse(j3);
+            if (markets3.length) {
+              state.apiBase = alt;
+              state.mode = 'LIVE_BACKEND';
+              state.liveError = null;
+              state.liveLastFetch = nowIso();
+              mergeLiveMarkets(markets3);
+              if (!state.selectedTicker && state.liveMarkets.length) state.selectedTicker = state.liveMarkets[0].ticker;
+              render();
+              fetchOrderbookForSelected();
+              fetchPortfolio();
+              return { ok: true, mode: state.mode, count: markets3.length };
+            }
+          } catch (e2) { lastErr = e2; }
+        }
       }
     }
-    if (pEl) {
-      var pos = state.demo.positions && (state.demo.positions.market_positions || state.demo.positions.positions || []);
-      if (Array.isArray(pos) && pos.length) {
-        pEl.innerHTML = '<tr><th>Ticker</th><th>Position</th><th>Exposure</th><th>Realized P&amp;L</th></tr>' + pos.slice(0,15).map(function(p){
-          return '<tr><td>'+esc(p.ticker||p.market_ticker||'')+'</td><td>'+esc(String(p.position||p.count||0))+'</td><td>'+esc(String(p.market_exposure ?? p.exposure ?? ''))+'</td><td>'+esc(String(p.realized_pnl ?? ''))+'</td></tr>';
-        }).join('');
-      } else {
-        pEl.innerHTML = '<tr><th>Ticker</th><th>Position</th><th>Exposure</th><th>Realized P&amp;L</th></tr><tr><td colspan="4" class="muted">No demo positions (or not connected).</td></tr>';
+    state.liveError = (lastErr && lastErr.message) ? lastErr.message : String(lastErr);
+    // stay in SIMULATED mode
+    state.mode = 'SIMULATED';
+    render();
+    return { ok: false, error: state.liveError };
+  }
+
+  async function refreshLive() {
+    if (state.mode === 'SIMULATED') return tryLiveFetch();
+    // refresh using the same source that worked
+    var base = (state.mode === 'LIVE_BACKEND' && state.apiBase) ? state.apiBase : state.directDemo;
+    try {
+      var j = await fetchJson(base + '/markets?status=open&limit=200', 12000);
+      var markets = normalizeMarketsResponse(j);
+      if (markets.length) {
+        state.liveLastFetch = nowIso();
+        state.liveError = null;
+        mergeLiveMarkets(markets);
+        render();
+        // refresh selected orderbook periodically (lightweight)
+        fetchOrderbookForSelected();
+        if (state.apiBase) fetchPortfolio();
       }
+    } catch (e) {
+      state.liveError = e.message || String(e);
+      renderMode();
     }
-    if (oEl) {
-      var orders = state.demo.orders && (state.demo.orders.orders || []);
-      if (Array.isArray(orders) && orders.length) {
-        oEl.innerHTML = '<tr><th>Created</th><th>Ticker</th><th>Side</th><th>Price</th><th>Count</th><th>Status</th></tr>' + orders.slice(0,15).map(function(o){
-          return '<tr><td class="small">'+esc((o.created_time||'').replace('T',' ').replace('Z',''))+'</td><td>'+esc(o.ticker||'')+'</td><td>'+esc((o.side||'')+' '+(o.action||''))+'</td><td>'+esc(String(o.yes_price ?? o.no_price ?? o.price ?? ''))+'</td><td>'+esc(String(o.count||o.remaining_count||''))+'</td><td>'+esc(o.status||'')+'</td></tr>';
-        }).join('');
-      } else {
-        oEl.innerHTML = '<tr><th>Created</th><th>Ticker</th><th>Side</th><th>Price</th><th>Count</th><th>Status</th></tr><tr><td colspan="6" class="muted">No demo orders (or not connected).</td></tr>';
-      }
+  }
+
+  async function fetchOrderbookForSelected() {
+    var ev = getSelected();
+    if (!ev || state.mode === 'SIMULATED') return;
+    var base = (state.mode === 'LIVE_BACKEND' && state.apiBase) ? state.apiBase : state.directDemo;
+    var ticker = encodeURIComponent(ev.ticker);
+    var urls = [
+      base + '/markets/' + ticker + '/orderbook',
+      base + '/orderbook/' + ticker
+    ];
+    for (var i = 0; i < urls.length; i++) {
+      try {
+        var j = await fetchJson(urls[i], 10000);
+        var book = orderbookToRows(ev, j);
+        ev.orderbook = book;
+        renderBook();
+        return;
+      } catch (e) { /* try next */ }
     }
+  }
+
+  async function fetchPortfolio() {
+    if (!state.apiBase) return;
+    // balance
+    try {
+      state.balance = await fetchJson(state.apiBase + '/balance', 10000);
+    } catch (e1) {
+      try { state.balance = await fetchJson(state.apiBase + '/portfolio/balance', 10000); }
+      catch (e2) { state.balance = { error: 'unavailable', detail: e2.message }; }
+    }
+    // positions
+    try {
+      state.positions = await fetchJson(state.apiBase + '/positions?limit=50', 10000);
+    } catch (e1) {
+      try { state.positions = await fetchJson(state.apiBase + '/portfolio/positions?limit=50', 10000); }
+      catch (e2) { state.positions = { error: 'unavailable', detail: e2.message }; }
+    }
+    // orders
+    try {
+      state.orders = await fetchJson(state.apiBase + '/orders?limit=50', 10000);
+    } catch (e1) {
+      try { state.orders = await fetchJson(state.apiBase + '/portfolio/orders?limit=50', 10000); }
+      catch (e2) { state.orders = { error: 'unavailable', detail: e2.message }; }
+    }
+    renderBalance();
   }
 
   async function placeDemoOrder() {
-    var msg = $('orderMsg'); if (msg) msg.textContent = 'Placing demo order...';
-    var base = demoApiBase();
-    var ticker = ($('orderTicker') && $('orderTicker').value) || state.selectedTicker;
+    var msg = $('orderMsg');
+    function say(t, ok) { if (msg) { msg.textContent = t; msg.style.color = ok ? '#7dffd4' : '#ffb3c0'; } }
+    if (!state.apiBase) { say('No backend configured. Deploy server and set ?api=... to place demo orders.', false); return; }
+    var ev = getSelected();
+    if (!ev) { say('No market selected.', false); return; }
     var side = ($('orderSide') && $('orderSide').value) || 'yes';
     var action = ($('orderAction') && $('orderAction').value) || 'buy';
-    var count = Number(($('orderCount') && $('orderCount').value) || 1);
-    var priceCents = Math.round(Number(($('orderPrice') && $('orderPrice').value) || 50));
-    if (!ticker) { if (msg) msg.textContent = 'Select an event first.'; return; }
-    // Kalshi v2 order payload (demo) — per OpenAPI create order. We pass through.
-    var body = {
-      ticker: ticker,
-      action: action,            // buy/sell
-      side: side,                // yes/no
+    var count = parseInt(($('orderCount') && $('orderCount').value) || '1', 10);
+    var priceCents = Math.round(parseFloat(($('orderPrice') && $('orderPrice').value) || '0') * 100);
+    if (!count || count < 1) { say('Count must be >= 1.', false); return; }
+    if (!priceCents || priceCents < 1 || priceCents > 99) { say('Price must be between 0.01 and 0.99.', false); return; }
+    // Confirm
+    var ok = window.confirm('Place DEMO order?\n' + action.toUpperCase() + ' ' + count + ' ' + side.toUpperCase() + ' @ ' + (priceCents/100).toFixed(2) + ' on ' + ev.ticker + '\n\nThis sends a real order to the Kalshi DEMO API via your backend.');
+    if (!ok) { say('Cancelled.', false); return; }
+    // Send a payload our backends normalize to Kalshi Create Order V2:
+    // POST /portfolio/events/orders (official)
+    // https://docs.kalshi.com/api-reference/orders/create-order-v2
+    // V2 quotes from YES side: bid=buy YES, ask=sell YES.
+    var payload = {
+      ticker: ev.ticker,
+      side: side,            // 'yes'|'no' (UI convenience; backend maps to bid/ask)
+      action: action,        // 'buy'|'sell'
       count: count,
       type: 'limit',
       yes_price: side === 'yes' ? priceCents : undefined,
-      no_price: side === 'no' ? priceCents : undefined
+      no_price: side === 'no' ? priceCents : undefined,
+      // Also include explicit V2 fields for backends that pass through directly.
+      time_in_force: 'good_till_canceled',
+      self_trade_prevention_type: 'taker_at_cross',
+      client_order_id: 'zencoryx-' + Date.now()
     };
-    // remove undefined
-    Object.keys(body).forEach(function(k){ if (body[k] === undefined) delete body[k]; });
+    say('Sending demo order...', true);
     try {
-      var r = await fetch((base||'') + '/api/orders', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
-      var j = await r.json().catch(function(){ return {}; });
-      if (!r.ok) {
-        if (msg) msg.innerHTML = '<span class="down">Order rejected ('+r.status+')</span>: ' + esc((j && (j.error && (j.error.message||j.error) || j.detail || j.message)) || JSON.stringify(j)) + ' <span class="small muted">(Orders are gated by KALSHI_ALLOW_DEMO_ORDERS=1 on the server. Simulated trading still works.)</span>';
-      } else {
-        if (msg) msg.innerHTML = '<span class="up">Demo order submitted.</span> ' + esc(JSON.stringify(j.order || j).slice(0,240));
-        refreshDemoAccount(true);
+      var res = await fetch(state.apiBase + '/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      var j = await res.json().catch(function () { return null; });
+      if (!res.ok) {
+        // try server/server.js route
+        var res2 = await fetch(state.apiBase.replace(/\/api\/?$/, '') + '/api/portfolio/orders', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        var j2 = await res2.json().catch(function () { return null; });
+        if (!res2.ok) {
+          say('Order failed: ' + (j2 && (j2.error && (j2.error.message || j2.error) || j2.message) || (j && (j.error && (j.error.message || j.error) || j.message)) || ('HTTP ' + res.status)), false);
+          return;
+        }
+        j = j2;
       }
+      say('Order response: ' + JSON.stringify(j).slice(0, 300), true);
+      fetchPortfolio();
     } catch (e) {
-      if (msg) msg.innerHTML = '<span class="down">Order failed:</span> ' + esc(e.message || String(e)) + ' <span class="small muted">(Needs deployed backend + auth + KALSHI_ALLOW_DEMO_ORDERS=1)</span>';
+      say('Order error: ' + e.message, false);
     }
   }
 
-  // -------- Local persistence --------
-  function saveLocal(){
-    try {
-      localStorage.setItem('zencoryx1_state', JSON.stringify({
-        bankroll: state.engine.bankroll, alerts: state.engine.alerts.length,
-        trades: state.engine.trades.length, mode: state.mode, at: new Date().toISOString()
-      }));
-    } catch(e) {}
+  function runSimTick() {
+    // Only the sim engine ticks in SIMULATED mode.
+    if (state.mode === 'SIMULATED') {
+      state.engine.step();
+      // in sim mode, the engine already emits alert events via on('alert')
+    }
+    // Auto paper trading: run strategies against whichever event list is active.
+    if (state.autoTrade) {
+      runStrategiesOnActive();
+    }
   }
 
-  // expose a small hook for inline buttons
-  window.ZencoryxUI = { refreshDemoAccount: refreshDemoAccount, placeDemoOrder: placeDemoOrder, tryLiveFetch: tryLiveFetch };
+  function runStrategiesOnActive() {
+    var events = activeEvents();
+    // The sim engine's placeSimTrade looks up in engine.events. For live mode we need to
+    // temporarily swap or use a compatible approach. We'll do a lightweight inline version.
+    if (state.mode === 'SIMULATED') {
+      S.runStrategies(state.engine);
+      return;
+    }
+    // Live mode: run the same strategy rules against live events as paper trades.
+    events.forEach(function (ev) {
+      if (!(ev.status === 'live' || ev.status === 'active')) return;
+      if (ev.price === null || ev.price === undefined) return;
+      Object.keys(S.STRATEGIES).forEach(function (name) {
+        var open = state.engine.trades.some(function (t) { return t.ticker === ev.ticker && t.strategy === name && t.status === 'open'; });
+        if (open) return;
+        // Build a fake event object compatible with strategySignal
+        var fake = {
+          ticker: ev.ticker, topic: ev.topic, title: ev.title,
+          price: ev.price, prevPrice: ev.prevPrice || ev.price,
+          history: ev.history || [],
+          modelProb: ev.modelProb != null ? ev.modelProb : ev.price, // no model => neutral
+          volume: ev.volume, status: 'live'
+        };
+        // Use a neutral model when none exists: only momentum/fade can fire without model
+        var sig = S.strategySignal(name, fake);
+        // For value/meanrev in live mode without model, skip (edge is 0)
+        if (!sig) return;
+        if ((name === 'value' || name === 'meanrev') && ev.modelProb == null) return;
+        var contracts = 10;
+        var cost = Math.round(contracts * (sig.side === 'yes' ? ev.price : (1 - ev.price)) * 100) / 100;
+        if (cost > state.engine.bankroll || cost <= 0) return;
+        state.engine.bankroll = Math.round((state.engine.bankroll - cost) * 100) / 100;
+        var tr = {
+          id: 'T' + (state.engine.trades.length + 1),
+          strategy: name, ticker: ev.ticker, topic: ev.topic,
+          side: sig.side, contracts: contracts,
+          price: sig.side === 'yes' ? ev.price : round4(1 - ev.price),
+          cost: cost, reason: sig.reason + ' [live-paper]',
+          time: nowIso(), status: 'open', pnl: null, result: null
+        };
+        state.engine.trades.unshift(tr);
+        onTrade();
+      });
+    });
+  }
+
+  function settlePaperTradesAgainstLive() {
+    if (state.mode === 'SIMULATED') return;
+    // Settle open paper trades when the live market resolves.
+    var byTicker = {};
+    state.liveMarkets.forEach(function (e) { byTicker[e.ticker] = e; });
+    state.engine.trades.forEach(function (tr) {
+      if (tr.status !== 'open') return;
+      var ev = byTicker[tr.ticker];
+      if (!ev) return;
+      if (ev.result === 'yes' || ev.result === 'no') {
+        var win = (tr.side === 'yes' && ev.result === 'yes') || (tr.side === 'no' && ev.result === 'no');
+        tr.status = 'settled';
+        tr.settledAt = nowIso();
+        tr.result = ev.result;
+        tr.pnl = win ? Math.round(tr.contracts * (1 - tr.price) * 100) / 100 : Math.round(-tr.contracts * tr.price * 100) / 100;
+        state.engine.bankroll = Math.round((state.engine.bankroll + (win ? tr.contracts : 0)) * 100) / 100;
+        state.engine.equity.push(state.engine.bankroll);
+      }
+    });
+  }
+
+  function bindControls() {
+    var tabs = document.querySelectorAll('.tabs [data-topic]');
+    tabs.forEach(function (b) {
+      b.addEventListener('click', function () {
+        tabs.forEach(function (x) { x.classList.remove('active'); });
+        b.classList.add('active');
+        state.topicFilter = b.getAttribute('data-topic') || 'all';
+        renderEvents();
+      });
+    });
+    var win = $('windowSel');
+    if (win) win.addEventListener('change', function () { state.windowSec = Number(win.value); drawChart(); });
+    var at = $('autoTrade');
+    if (at) at.addEventListener('change', function () { state.autoTrade = at.checked; });
+    var rs = $('resolveSel');
+    if (rs) rs.addEventListener('click', function () {
+      if (state.mode !== 'SIMULATED') { alert('Resolve-now is only available in SIMULATED mode. Live markets resolve on Kalshi.'); return; }
+      state.engine.resolveNow(state.selectedTicker);
+    });
+    var clr = $('clearChats');
+    if (clr) clr.addEventListener('click', function () { if ($('allChat')) $('allChat').innerHTML = ''; if ($('roiChat')) $('roiChat').innerHTML = ''; });
+    var apiBtn = $('connectApi');
+    if (apiBtn) apiBtn.addEventListener('click', function () {
+      apiBtn.disabled = true;
+      apiBtn.textContent = 'Connecting...';
+      tryLiveFetch().then(function (r) {
+        apiBtn.disabled = false;
+        apiBtn.textContent = 'Retry live Kalshi demo connection';
+        if (!r.ok) { /* error shown in note */ }
+      });
+    });
+    var refreshBtn = $('refreshLive');
+    if (refreshBtn) refreshBtn.addEventListener('click', function () { refreshLive(); });
+    var bookBtn = $('refreshBook');
+    if (bookBtn) bookBtn.addEventListener('click', function () { fetchOrderbookForSelected(); });
+    var orderBtn = $('placeOrderBtn');
+    if (orderBtn) orderBtn.addEventListener('click', function () { placeDemoOrder(); });
+    var acctBtn = $('refreshAccount');
+    if (acctBtn) acctBtn.addEventListener('click', function () { fetchPortfolio(); });
+    var simBtn = $('backToSim');
+    if (simBtn) simBtn.addEventListener('click', function () {
+      state.mode = 'SIMULATED';
+      state.liveError = null;
+      if (!state.selectedTicker && state.engine.events.length) state.selectedTicker = state.engine.events[0].ticker;
+      render();
+    });
+  }
+
+  function saveLocal() {
+    try {
+      localStorage.setItem('zencoryx1', JSON.stringify({
+        bankroll: state.engine.bankroll,
+        trades: state.engine.trades.length,
+        alerts: state.engine.alerts.length,
+        mode: state.mode,
+        at: nowIso()
+      }));
+    } catch (e) {}
+  }
+
+  function init() {
+    // Dashboard page
+    var isDashboard = !!$('eventList');
+    var isStrategyPage = !!$('strategyList');
+    var isPortfolioPage = !!$('pnlByTopic') || !!$('equityChart');
+
+    // Load persisted sim state for continuity across pages.
+    try { state.engine.load(); } catch (e) { /* ignore */ }
+
+    if (isDashboard) {
+      state.selectedTicker = state.engine.events[0] ? state.engine.events[0].ticker : null;
+      bindControls();
+      state.engine.on('alert', onAlert);
+      state.engine.on('trade', onTrade);
+      state.engine.on('resolve', onResolve);
+      state.engine.on('tick', function () { renderLive(); });
+
+      // Start in SIMULATED mode so UI is always alive.
+      render();
+      drawChart();
+      renderBook();
+
+      // Attempt live fetch in background (non-blocking). Keeps sim running either way.
+      tryLiveFetch().then(function () { /* render already called */ });
+
+      // Sim tick (1s) drives the sim engine + paper trading.
+      state.simTimer = setInterval(function () {
+        runSimTick();
+        settlePaperTradesAgainstLive();
+        saveLocal();
+        if (state.mode === 'SIMULATED') { try { state.engine.save(); } catch(e){} }
+      }, 1000);
+
+      // Live refresh poll (10s) when in live mode.
+      state.pollTimer = setInterval(function () {
+        if (state.mode !== 'SIMULATED') refreshLive();
+      }, 10000);
+
+      // Also refresh live periodically in case it was SIMULATED but API became available? No — avoid noisy retries.
+      renderLive();
+      return;
+    }
+
+    // Strategy/portfolio pages: render from engine state (sim) and wire minimal updates.
+    if (isStrategyPage) {
+      renderStrategies();
+      // refresh every few seconds
+      setInterval(function () { renderStrategies(); }, 2000);
+    }
+    if (isPortfolioPage) {
+      renderPortfolio();
+      renderTrades();
+      renderResolutions();
+      setInterval(function () { renderPortfolio(); renderTrades(); renderResolutions(); }, 2000);
+    }
+  }
+
+  function renderLive() {
+    renderMode();
+    renderSelected();
+    renderEvents();
+    drawChart();
+    renderBook();
+    drawEquity();
+  }
 
   document.addEventListener('DOMContentLoaded', init);
 })();
