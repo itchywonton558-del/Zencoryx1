@@ -468,3 +468,44 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 - **Collector on main** (`Kalshi demo live collector`, run 49422682213 SUCCESS) committed `54e44e7 data(live): Kalshi demo snapshot 2026-12-14T23:47Z [skip ci]` — the 15-minute schedule now runs on the default branch and keeps the site fresh.
 - **PR #33** https://github.com/itchywonton558-del/Zencoryx1/pull/33 — **MERGED** (merge commit `41e8299be23d975c40747f73e67f559ab896e6e0`): default chart/order-book selection prefers a market with book depth; empty captured books are explained as real one-sided demo data. `Validate Dashboard` run 49423064789 SUCCESS; `pages build and deployment` run 49423062421 SUCCESS; Pages `status:built`.
 - **Status:** session scope complete. Open PRs from other sessions (#9 `arena/c0ad92a2`, #15 `arena/70a85a7c`) left untouched.
+
+---
+## Session `a9a54808-zencoryx1` additive verification claim (2026-12-14 UTC)
+
+This section is additive. Two earlier rebase conflict-resolution attempts selected the wrong side of `COORDINATION.md`; the branch was corrected by resetting only this session branch to `origin/main` and re-applying the isolated A9 artifact commit. No file from another session was discarded from `main`.
+
+Runtime constraint: Arena fixes this session to `arena/a9a54808-zencoryx1`; separate session/integration branches cannot be created. Final integration therefore uses this fixed branch and opens its PR to `main`.
+
+| ID | Task | Status | Owner | Non-overlapping file scope | Sources / verification | Irregularities |
+|---|---|---|---|---|---|---|
+| A9-T01 | Official-source re-verification, public demo API schema check, line-by-line audit | in progress | `a9a54808-zencoryx1` | `reports/a9a54808/*`, `data/live_snapshot_a9a54808.csv`, `api/a9-*`, `scripts/verify_site.py` | Official docs fetched from `docs.kalshi.com`; public demo `/markets`, `/events`, `/series` fetched via page-fetch service and Supabase proxy; git tree, PRs, Pages status checked | Direct sandbox TLS to Kalshi blocked; GitHub connector unsupported; many overlapping claims from parallel sessions |
+| A9-T02 | Connected-tool gap closure and external artifact audit | in progress | `a9a54808-zencoryx1` | external connector resources; `reports/a9a54808/connections.md` | Credentials and existing resources listed below were read on 2026-12-14 | Vercel project exists with empty sensitive Kalshi env values; exposed key remains unrotated and is not provisioned by this session |
+| A9-T03 | Final integration, canonical site publication, broken-link/build verification, PR/merge/Pages confirmation | unclaimed |  | `site/a9/*`, `a9.html`, root `index.html` additive link, `COORDINATION.md`, PR/Pages metadata | Pending | Must not merge broken site; preserve other session `site/` files |
+
+Verified external resources (read checks on 2026-12-14 UTC):
+- Linear project `81602790-3ff6-441f-9b6d-48e093e2ec8c` and issue `X24-14` exist.
+- Notion A9 Verification Addendum `436f5ba3-4326-81df-9b11-cf227165c66a` exists under the earlier Zencoryx page.
+- Google Doc `1IqP206T9bb2w8-UGZGvkYwpRfOabD5UkDwKzgftU5-s` exists and was populated.
+- Google Sheet `1-sZcZMY6Z-0t7Tgx4gUz5WmWkWm3dxqucuvQ7lDhELg` exists with Sources, Requirements, Connections, Flagged tabs.
+- Supabase project `feaxzaenefobyfiuyyur` is ACTIVE_HEALTHY; migration `a9_source_register` applied; Edge Function `kalshi-public-proxy` active and verified to return official demo market JSON.
+- Vercel project `prj_93Yj4VUtFFaewUarf72GsCJvTVgC` has a READY production deployment and empty sensitive Kalshi env values; this session deployed separate read-only public proxy `dpl_9opgc1JofY5KEBYh8VZJwGShxkBL` from files.
+- GitHub Pages reports `built` at `https://itchywonton558-del.github.io/Zencoryx1/`.
+
+Official Kalshi checks performed by this session:
+- Demo/production REST and WebSocket URLs, signature headers, path-without-query signing, Ed25519/RSA key types, timestamp tolerance, public market-data caching, bids-only order books, `result` field, and portfolio/order endpoints were checked against `https://docs.kalshi.com/getting_started/api_environments`, `https://docs.kalshi.com/getting_started/api_keys`, `https://docs.kalshi.com/getting_started/quick_start_authenticated_requests`, `https://docs.kalshi.com/getting_started/quick_start_websockets`, `https://docs.kalshi.com/getting_started/quick_start_market_data`, `https://docs.kalshi.com/api-reference/market/get-markets`, `https://docs.kalshi.com/api-reference/market/get-market`, `https://docs.kalshi.com/api-reference/market/get-market-orderbook`, `https://docs.kalshi.com/api-reference/portfolio/get-balance`, `https://docs.kalshi.com/api-reference/portfolio/get-positions`, and `https://docs.kalshi.com/getting_started/quick_start_create_order`.
+- Public demo endpoints were fetched: `https://external-api.demo.kalshi.co/trade-api/v2/markets?limit=1&status=open`, `.../markets?limit=5&status=open`, `.../events?limit=5&status=open`, and `.../series?limit=5`. No authenticated request was made and no key material was sent.
+
+Integration note: a later parallel session published a full `site/` directory and shared `api/kalshi.js` / `api/portfolio.js` handlers. To avoid overwriting that work, this session moved its generated canonical site to `site/a9/`, renamed its adapters to `api/a9-*`, and will expose the A9 view from an additive `a9.html` link rather than replacing root `index.html`.
+
+- 2026-12-14 A9 post-check: Vercel deployment `dpl_9opgc1JofY5KEBYh8VZJwGShxkBL` is READY but its preview URL is SSO-protected; the public Supabase Edge Function is the browser-facing read-only proxy. Google Drive verification CSV: https://drive.google.com/file/d/1Q-zhJ1dBUCX-HU0VqqO7fdM6pmLiiSDF/view?usp=drivesdk .
+
+## A9 final integration claim (2026-12-14 UTC)
+
+| ID | Task | Status | Owner session | File scope | Claimed (UTC) | Sources / verification | Irregularities |
+|---|---|---|---|---|---|---|---|
+| A9-T01 | Official-source re-verification, public demo API schema check, line-by-line audit | done | `a9a54808-zencoryx1` | `reports/a9a54808/*`, `data/live_snapshot_a9a54808.csv`, `api/a9-*`, `scripts/verify_site.py` | 2026-12-14 | 25 official source rows, 18 requirements, 10 flags; public `/markets`, `/events`, `/series` checked; `node --check`, HTML parse, local-link and source-link checks pass | Direct sandbox TLS blocked; GitHub connector unsupported; overlapping parallel claims |
+| A9-T02 | Connected-tool gap closure and external artifact audit | done | `a9a54808-zencoryx1` | external connector resources; `reports/a9a54808/connections.md` | 2026-12-14 | Vercel/Supabase/Linear/Notion/Docs/Sheets/Slides/Drive resources created or verified; Supabase Edge Function returns official demo JSON; migration has 13 rows | Vercel preview SSO-protected; exposed key not rotated; no authenticated Kalshi calls |
+| A9-T03 | Final integration, canonical site publication, build/link verification, PR/merge/Pages confirmation | in progress | `a9a54808-zencoryx1` | `site/a9/*`, `a9.html`, additive root `index.html` link, `COORDINATION.md`, PR/Pages metadata | 2026-12-14 | Pending final build, PR, merge, and Pages deploy check | Must not merge broken site; preserve other session `site/` files |
+
+Resolution log: the first generated `site/` collided with a later parallel session's directory. This session moved its canonical pages to `site/a9/`, renamed its adapters to `api/a9-*`, and is adding an additive `a9.html` link to the existing root landing rather than overwriting it. The full `origin/main` coordination board was preserved after two earlier conflict-resolution mistakes were corrected.
+- 2026-12-14 A9 rebase #3: preserved the upstream board using the rebase `ours` side and re-applied only the A9 additive section; later A9 commits then replayed cleanly. No other session's board content was discarded.
