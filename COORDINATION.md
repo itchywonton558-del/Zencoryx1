@@ -87,3 +87,9 @@
 - .env.example union: scrubbed the API Key ID value present in main's example to a placeholder (treat pasted keypair as compromised, F-01).
 - Suite IDs (this session): Supabase zencoryx-kalshi-demo feaxzaenefobyfiuyyur (migration applied, 4 strategies); Linear project 5f64bdaa-1a86-46cc-a9fc-ebc4fea8bb92 issues X24-3/X24-4; Notion page 436f5ba3-4326-814a-a064-c6627d66767d; Google Doc 1DIruLbtW4ej1F3rNzCuUNzAV9RxqHevJ1b5gXUWKnRc; Google Sheet 1H3TVotpu3ciXXw7vUGMbwI3FNK_SPKVknZRLbv0TDCI; Vercel project prj_93Yj4VUtFFaewUarf72GsCJvTVgC preview dpl_4C51kGUyrC1EPjFA4yLbGwRJcNob READY.
 - Live-page limits from main sessions remain: no deployed backend feed (404 documented), polling not WS. Our server/server.js is the candidate backend to deploy to Vercel/Node host next.
+
+## Session arena-7fdb913a — PR #11 merge + Pages record (2026-12-14)
+- PR #11 https://github.com/itchywonton558-del/Zencoryx1/pull/11 MERGED 2026-12-14T23:13:18Z, merge commit 268a8edf324c86436fc044fae976c0f0a174f370. Conflicts with parallel sessions' main resolved by merging origin/main twice (68ea1c3, e9a665f), preserving all work (see arena-7fdb913a section above).
+- GitHub Pages: already enabled (source main:/ legacy; workflow publishes docs/). Post-merge runs: Publish GitHub Pages 49417055769 = success (build+deploy), pages-build-deployment 49417052460 = success. Live landing https://itchywonton558-del.github.io/Zencoryx1/ fetched and verified. New zen/topic/limitations pages exist on main and in the successful deploy artifact; direct fetch-tool verification of those specific URLs was still failing at record time (CDN propagation suspected) — flagged F-11, recheck in browser.
+- Vercel preview (this session) dpl_4C51kGUyrC1EPjFA4yLbGwRJcNob READY. Production deploy from main is left to the main integration flow (gitProvider createDeployments disabled; manual connector deploy possible).
+- Task T6 (this session): done except F-11 recheck + F-01 key rotation (user action).
