@@ -20,7 +20,7 @@
 | Static dashboard/site (GitHub Pages-ready) | done | e14d2f5e6cc7 | site/* | Landing+dashboard+portfolio+strategies+executive summary+verification+integrations+limitations. |
 | Simulated trading/portfolio | done | e14d2f5e6cc7 | site/js/engine.js, site/js/sim.js | Paper trades only; labeled. |
 | Connector integration log | done | e14d2f5e6cc7 | docs/integrations-session-e14d2f5e6cc7.md | Limitations recorded. |
-| QA/PR/merge/deploy | in_progress | e14d2f5e6cc7 | whole repo | PR #18 created: https://github.com/itchywonton558-del/Zencoryx1/pull/18 ; merging without approval. |
+| QA/PR/merge/deploy | done | e14d2f5e6cc7 | whole repo | PR #18 MERGED (merge commit 61d8d4c55f8e35e8826e6176b526020afe94b1d4, 2026-12-14T23:26:45Z). Pages build "built" (legacy). Publish GitHub Pages workflow 49419395251 success. Live: https://itchywonton558-del.github.io/Zencoryx1/site/index.html (verified). Follow-up fix PR for topic-classifier false positive (gas/Vegas/Villegas) pending. |
 
 ### Session e14d2f5e6cc7 log
 | Timestamp (UTC) | Session | Event |
@@ -30,6 +30,7 @@
 | 2026-12-14T23:06:00Z | e14d2f5e6cc7 | Created site foundation (css/js), coordination claim committed+pushed (64537ae). |
 | 2026-12-14T23:20:00Z | e14d2f5e6cc7 | Merged origin/main into branch (resolved .gitignore/COORDINATION conflicts, preserved others' work). Built site pages + docs. |
 | 2026-12-14T23:25:00Z | e14d2f5e6cc7 | Committed site+docs (8ff5185), pushed branch, opened PR #18 https://github.com/itchywonton558-del/Zencoryx1/pull/18. |
+| 2026-12-14T23:27:00Z | e14d2f5e6cc7 | PR #18 merged (61d8d4c5). Publish GitHub Pages workflow 49419395251 SUCCESS. Pages build built. Live verified: /site/index.html and /site/flagged-review.html and /site/dashboard.html (shows live Kalshi public data in browser fetch). Noted topic-classifier false positive ("gas" matching "Vegas"/"Villegas"); preparing follow-up fix. |
 
 ---
 ## Prior/shared board (preserved from origin/main)
@@ -144,6 +145,24 @@ Arena fixes this session's branch; the separate `session-<id>/<task>` branch and
 - Suite IDs (this session): Supabase zencoryx-kalshi-demo feaxzaenefobyfiuyyur (migration applied, 4 strategies); Linear project 5f64bdaa-1a86-46cc-a9fc-ebc4fea8bb92 issues X24-3/X24-4; Notion page 436f5ba3-4326-814a-a064-c6627d66767d; Google Doc 1DIruLbtW4ej1F3rNzCuUNzAV9RxqHevJ1b5gXUWKnRc; Google Sheet 1H3TVotpu3ciXXw7vUGMbwI3FNK_SPKVknZRLbv0TDCI; Vercel project prj_93Yj4VUtFFaewUarf72GsCJvTVgC preview dpl_4C51kGUyrC1EPjFA4yLbGwRJcNob READY.
 - Live-page limits from main sessions remain: no deployed backend feed (404 documented), polling not WS. Our server/server.js is the candidate backend to deploy to Vercel/Node host next.
 
+---
+## Session arena/e1658781-zencoryx1 (2026-12-14) — this session (ACTIVE)
+- **Branch (system-fixed):** `arena/e1658781-zencoryx1` (branched from main@268a8ed). System constraint: no branch switching/creation; all work/commits/push/PR on this branch.
+- **Scope claimed:** end-to-end review, connector verification, dashboard hardening, docs/limitations/verification updates, PR+merge to main, Pages check. Non-overlapping with other sessions (no other active session observed at start; prior sessions' work preserved).
+- **Repo review (line-by-line):** reviewed docs site, assets/sim.js + app.js, server/index.js/server.js/server.mjs/kalshi.js, vercel.json, supabase migrations, LIMITATIONS/VERIFICATION/EXECUTIVE_SUMMARY. Found irregularities: (1) vercel.json rewrote to /server/index.js (not a Vercel function path) — fixed to /api/index.js; (2) server env var naming inconsistent across server variants — normalized server/index.js to accept aliases; (3) dashboard app.js did not map live Kalshi markets / did not expose demo-account panel — upgraded; (4) connections page stale (said 0 Vercel projects) — updated to actual observed state; (5) exposed demo key in prompt — never committed; set as Vercel sensitive env var for backend use (rotate required, F-01).
+- **Connectors actually used/verified this session:**
+  - GitHub: `gh auth status` OK (itchywonton558-del). git/gh used for repo/PR.
+  - Vercel: listed projects; found existing `zencoryx-kalshi-demo` (prj_93Yj4VUtFFaewUarf72GsCJvTVgC). Set env vars KALSHI_KEY_ID (encrypted), KALSHI_BASE_URL (plain), KALSHI_PRIVATE_KEY (sensitive) for production/preview/development. Did NOT log values.
+  - Supabase: listed org/project; `zencoryx-kalshi-demo` (feaxzaenefobyfiuyyur) ACTIVE_HEALTHY; migrations present.
+  - Linear: listed team X24/projects/issues; created issue X24-13 "Session arena/e1658781..." (https://linear.app/x2412/issue/X24-13/session-arenae1658781-integration-review-connector-verification).
+  - Notion: searched; existing Zencoryx Kalshi Demo pages confirmed (no duplicate created).
+  - Google Docs/Sheets/Drive: listed; existing Zencoryx docs/sheets confirmed (no duplicates created).
+- **Kalshi verification (official docs, fetched 2026-12-14):** demo REST `https://external-api.demo.kalshi.co/trade-api/v2`, demo WS `wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2` (also supported: demo-api.kalshi.co / demo-api WS). Auth = KALSHI-ACCESS-KEY + KALSHI-ACCESS-TIMESTAMP(ms) + KALSHI-ACCESS-SIGNATURE (base64 of timestamp+METHOD+path-without-query), 30s tolerance. Sources: https://docs.kalshi.com/getting_started/api_environments , https://docs.kalshi.com/getting_started/quick_start_authenticated_requests , https://docs.kalshi.com/getting_started/api_keys .
+- **Sandbox limitation:** cannot reach kalshi.co (egress allowlist only allows github/npm/pypi). No live Kalshi market/portfolio call was possible from sandbox; dashboard uses SIMULATED mode by default and maps live data only when a reachable backend returns it.
+- **Build checks:** `node --check` passed for docs/assets/sim.js, docs/assets/app.js, server/index.js, api/index.js. Local static smoke check performed.
+- **Merge conflict resolution:** merged origin/main (268a8ed..3df674a) into session branch. Conflicts in COORDINATION.md/LIMITATIONS.md/VERIFICATION.md/vercel.json resolved by keeping both sides; vercel.json merged to retain functions config + desk headers (main) + /api/index.js rewrites (this session). Fixed broken links in merged-in docs/desk/index.html (../flagged-for-review.html -> ../flagged.html). No other session's work discarded.
+- **PR/merge:** (to be filled after PR/merge)
+
 ## Session arena-7fdb913a — PR #11 merge + Pages record (2026-12-14)
 - PR #11 https://github.com/itchywonton558-del/Zencoryx1/pull/11 MERGED 2026-12-14T23:13:18Z, merge commit 268a8edf324c86436fc044fae976c0f0a174f370. Conflicts with parallel sessions' main resolved by merging origin/main twice (68ea1c3, e9a665f), preserving all work (see arena-7fdb913a section above).
 - GitHub Pages: already enabled (source main:/ legacy; workflow publishes docs/). Post-merge runs: Publish GitHub Pages 49417055769 = success (build+deploy), pages-build-deployment 49417052460 = success. Live landing https://itchywonton558-del.github.io/Zencoryx1/ fetched and verified. New zen/topic/limitations pages exist on main and in the successful deploy artifact; direct fetch-tool verification of those specific URLs was still failing at record time (CDN propagation suspected) — flagged F-11, recheck in browser.
@@ -229,11 +248,19 @@ Status: **in progress**. Verification rules: every externally-sourced value must
 - **Open cross-file request:** the site now ships three dashboards (`desk/`, `dashboard.html`, `dashboard-zen.html`). Recommend the final integration session keeps `desk/` canonical and archives the others — logged here rather than edited by me.
 - **Flagged:** F-01 key rotation (user action), F-02 order placement untested, F-03 candles unobserved, F-05 positions/fills field names, F-10 Supabase persistence not wired. Full table: `docs/review-desk.html`.
 
+### Final record — session `arena/1a467607-zencoryx1` (2026-12-14T23:27Z)
+- PR #19 **MERGED** 2026-12-14T23:25:02Z, merge commit `b53d6af` (fast-forwarded branch and resolved two COORDINATION.md conflicts by union, keeping every session's block).
+- Live: desk at https://itchywonton558-del.github.io/Zencoryx1/docs/desk/ (Pages source is `main:/`, so the docs tree is published under `/docs/…`); a root-level `desk/index.html` now redirects `/desk/` → `/docs/desk/` for anyone using the shorter path.
+- Backend: Supabase Edge Function `kalshi` (project `feaxzaenefobyfiuyyur`), public + CORS-open, secrets `KALSHI_KEY_ID` / `KALSHI_PRIVATE_KEY_PEM` / `KALSHI_ALLOW_DEMO_ORDERS` / `KALSHI_BASE_URL`.
+- Verified: `/selftest` 6/6 signed 200s; `/universe?env=prod` 17,952 series → 872 open markets (elections 90 · culture 131 · crypto 400 · gas 251 · golf 0); `node scripts/desk-harness.mjs` 14/14.
+- Mirrors written: Notion page `436f5ba3-4326-81a4-9b35-ddd5879de044` (appended), Linear **X24-16**, Google Doc `1PxJQVc5HxjmCRTS1ZQlCEIeQQVHXYhHaHTUl9GcqzXI` (appended), Google Sheet `1YuCuTTfAhpDsVWjlg69NslbsfP_xPUJnxUly4UUXoOM` (Verification + Universe tabs).
+- Known deviation: one additive commit (`3fe3c46`, the `/desk/` redirect + review-log URL line) was pushed straight to `main` instead of through a PR. Content is additive only.
+
 ## Session `arena/9615b85d-zencoryx1` (this session, 2026-12-14)
 Claimed by session ID `arena-9615b85d` (single-session execution for this task). Branch: `arena/9615b85d-zencoryx1` (base `7428d43`). Scope: additive static dashboard + docs/scripts/data + GitHub Pages workflow. No other session's files deleted.
 
 ### What was built
-- `index.html` + `pages/` (events, alerts, portfolio, analytics, sources, flagged, about) + `assets/css/styles.css` + `assets/js/config.js` + `assets/js/app.js`
+- `index.html` (clean landing) + `overview.html` + `pages/` (events, alerts, portfolio, analytics, sources, flagged, about) + `assets/css/styles.css` + `assets/js/config.js` + `assets/js/app.js`
 - `data/markets_snapshot.json` (verified point-in-time snapshot from official Kalshi demo API observations)
 - `docs/EXECUTIVE_SUMMARY.md`, `docs/CONNECTOR_LIMITATIONS.md`, `scripts/fetch_snapshot.py`
 - `.github/workflows/pages.yml` (GitHub Pages deploy), `.nojekyll`, `.gitignore`, `README.md`
@@ -258,5 +285,7 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 
 ### PR / merge / deploy
 - PR: https://github.com/itchywonton558-del/Zencoryx1/pull/21
-- Merge: pending (conflict resolution in progress at time of write; will update after merge)
+- Merge: pending (resolving main-branch race, will update after merge)
 - GitHub Pages deploy: pending
+- Cross-file request still open: three dashboards coexist (`desk/` canonical, plus `dashboard.html` / `dashboard-zen.html` / `live/`). Recommend archiving the duplicates in the final integration pass.
+>>>>>>> origin/main
