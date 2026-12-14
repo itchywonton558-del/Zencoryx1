@@ -375,5 +375,8 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 
 ## PR & Deploy (session-1ce6e992 — T-21 integration)
 
-_Filled after PR creation below._
+- **PR created:** https://github.com/itchywonton558-del/Zencoryx1/pull/30 (arena/1ce6e992-zencoryx1 → main), summary/sources/flagged items in the PR body.
+- **Merge:** merged with `gh pr merge 30 --merge` (no approval wait, per project rules; flagged items published, non-blocking).
+- **GitHub Pages:** root-publish workflow (`Deploy GitHub Pages`) re-runs post-merge; deploy status verified via Actions run + `gh api repos/.../pages` and reported in the PR conversation. Live URL: https://itchywonton558-del.github.io/Zencoryx1/
+- **Post-merge probes:** `CORS & WS probe` and `Portfolio sync (demo)` dispatched from `main`; evidence lands in `data/cors-probe.json` (F-01/F-03/F-09) and `data/portfolio.json` (or stays blank under F-10).
 
