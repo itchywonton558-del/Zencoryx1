@@ -33,15 +33,21 @@
     return vol * p; // approx notional (contracts * $ price)
   }
 
+  function hasToken(haystackLower, kwLower) {
+    // Word-boundary match to avoid false positives like "gas" in "Las Vegas"/"Villegas"
+    // and "art" in "chart" etc.
+    const escaped = kwLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i');
+    return re.test(haystackLower);
+  }
+
   function classifyTopic(text) {
     const t = (text || "").toLowerCase();
     for (const topic of cfg.topics) {
       for (const kw of topic.keywords) {
-        if (t.includes(kw.toLowerCase())) return topic.id;
+        if (hasToken(t, kw.toLowerCase())) return topic.id;
       }
-      for (const hint of (topic.seriesHints || [])) {
-        if (t.toUpperCase().includes(hint.toUpperCase())) return topic.id;
-      }
+      // series hints handled in topicForMarket
     }
     return null;
   }
@@ -52,11 +58,18 @@
       market?.ticker, market?.title, market?.subtitle, market?.yes_sub_title, market?.no_sub_title,
       market?.event_ticker, event?.event_ticker, event?.title, event?.sub_title, event?.category, event?.series_ticker
     ].filter(Boolean).join(" | ");
-    // series/ticker hint check (uppercase)
     const up = parts.toUpperCase();
+    const low = parts.toLowerCase();
+    // series/ticker hint check (uppercase) - only for hints that look like ticker prefixes
     for (const topic of cfg.topics) {
       for (const hint of (topic.seriesHints || [])) {
-        if (up.includes(hint.toUpperCase())) return topic.id;
+        const h = hint.toUpperCase();
+        if (/^[A-Z0-9]{2,}$/.test(h)) {
+          const re = new RegExp(`(^|[^A-Z0-9])${h.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^A-Z0-9]|$)`);
+          if (re.test(up)) return topic.id;
+        } else {
+          if (hasToken(low, hint.toLowerCase())) return topic.id;
+        }
       }
     }
     return classifyTopic(parts);

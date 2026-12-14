@@ -20,7 +20,7 @@
 | Static dashboard/site (GitHub Pages-ready) | done | e14d2f5e6cc7 | site/* | Landing+dashboard+portfolio+strategies+executive summary+verification+integrations+limitations. |
 | Simulated trading/portfolio | done | e14d2f5e6cc7 | site/js/engine.js, site/js/sim.js | Paper trades only; labeled. |
 | Connector integration log | done | e14d2f5e6cc7 | docs/integrations-session-e14d2f5e6cc7.md | Limitations recorded. |
-| QA/PR/merge/deploy | in_progress | e14d2f5e6cc7 | whole repo | PR #18 created: https://github.com/itchywonton558-del/Zencoryx1/pull/18 ; merging without approval. |
+| QA/PR/merge/deploy | done | e14d2f5e6cc7 | whole repo | PR #18 MERGED (merge commit 61d8d4c55f8e35e8826e6176b526020afe94b1d4, 2026-12-14T23:26:45Z). Pages build "built" (legacy). Publish GitHub Pages workflow 49419395251 success. Live: https://itchywonton558-del.github.io/Zencoryx1/site/index.html (verified). Follow-up fix PR for topic-classifier false positive (gas/Vegas/Villegas) pending. |
 
 ### Session e14d2f5e6cc7 log
 | Timestamp (UTC) | Session | Event |
@@ -30,6 +30,7 @@
 | 2026-12-14T23:06:00Z | e14d2f5e6cc7 | Created site foundation (css/js), coordination claim committed+pushed (64537ae). |
 | 2026-12-14T23:20:00Z | e14d2f5e6cc7 | Merged origin/main into branch (resolved .gitignore/COORDINATION conflicts, preserved others' work). Built site pages + docs. |
 | 2026-12-14T23:25:00Z | e14d2f5e6cc7 | Committed site+docs (8ff5185), pushed branch, opened PR #18 https://github.com/itchywonton558-del/Zencoryx1/pull/18. |
+| 2026-12-14T23:27:00Z | e14d2f5e6cc7 | PR #18 merged (61d8d4c5). Publish GitHub Pages workflow 49419395251 SUCCESS. Pages build built. Live verified: /site/index.html and /site/flagged-review.html and /site/dashboard.html (shows live Kalshi public data in browser fetch). Noted topic-classifier false positive ("gas" matching "Vegas"/"Villegas"); preparing follow-up fix. |
 
 ---
 ## Prior/shared board (preserved from origin/main)
