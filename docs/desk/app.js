@@ -17,7 +17,7 @@
   var API = CANDIDATES[0];
   var ENV = params.get('env') || 'prod';
   var SWING = 0.10;               // USD, either direction
-  var MODEL_SCORE_MIN = 1.2;      // heuristic threshold, see methodology block in the page
+  var MODEL_SCORE_MIN = 0.70;     // heuristic threshold, see methodology block in the page
   var POLL_MS = 10000;
 
   var TOPICS = [
@@ -36,7 +36,7 @@
   };
 
   var $ = function (id) { return document.getElementById(id); };
-  var money = function (v, d) { return v == null || !isFinite(v) ? '—' : '$' + Number(v).toFixed(d == null ? 2 : d); };
+  var money = function (v, d) { return v == null || !isFinite(v) ? '—' : '$' + Number(v).toLocaleString(undefined, { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d }); };
   var pct = function (v) { return v == null || !isFinite(v) ? '—' : (v * 100).toFixed(0) + '%'; };
   var num = function (v) { return v == null || v === '' || !isFinite(Number(v)) ? '—' : Number(v).toLocaleString(undefined, { maximumFractionDigits: 0 }); };
   var time = function (t) { return t ? new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—'; };
@@ -132,9 +132,6 @@
         state.seriesUsed = res.series_used || [];
         state.counts = res.counts || {};
         state.universeAt = Date.now();
-        // Poll the most active markets by contract volume so one URL stays small.
-        state.tickers = open.slice().sort(function (a, b) { return (vol24(b) || 0) - (vol24(a) || 0); })
-          .map(function (m) { return m.ticker; }).slice(0, 150);
       } else {
         open = res.markets || [];
       }
@@ -150,6 +147,10 @@
         perTopic[t] += 1; kept.push(m);
       });
       state.markets = kept;
+      if (needUniverse) {
+        // Poll the most active tracked markets so one URL stays small (150 tickers max).
+        state.tickers = kept.map(function (m) { return m.ticker; }).slice(0, 150);
+      }
       if (settled) state.settled = settled.map(enrich);
       state.apiOk = true; state.error = null;
       state.lastPoll = Date.now();
@@ -198,14 +199,14 @@
       var score = scoreAlert(delta, m);
       state.alerts.unshift({
         id: m.ticker + '-' + now, ticker: m.ticker, title: m.title || m.ticker, topic: m.topic,
-        from: prev, to: p, delta: delta, at: now, score: score,
+        from: prev, to: p, delta: delta, at: now, score: score, fresh: true,
         volume24: vol24(m), url: 'https://kalshi.com/markets/' + encodeURIComponent(String(m.series_ticker || m.event_ticker || m.ticker).toLowerCase()),
         catalysts: catalystsFor(m.topic)
       });
     });
     state.alerts = state.alerts.slice(0, 300);
     save('zx-alerts', state.alerts);
-    state.alerts.slice(0, 40).forEach(function (a) { runStrategies(a); });
+    state.alerts.filter(function (a) { return a.fresh; }).forEach(function (a) { runStrategies(a); a.fresh = false; });
   }
 
   /* Heuristic only: how big the move is, weighted by how much activity the market has. */
