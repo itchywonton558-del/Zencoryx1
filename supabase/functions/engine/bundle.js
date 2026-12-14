@@ -1281,6 +1281,11 @@ Deno.serve(async (req) => {
     }
     return json(404, { ok: false, error: "unknown route", routes: ROUTES });
   } catch (e) {
-    return json(500, { ok: false, error: String(e && e.message || e) });
+    const msg = String(e && e.stack || e).slice(0, 900);
+    try {
+      await sbInsert("engine_run", [{ ts: iso(/* @__PURE__ */ new Date()), ok: false, action: "route:" + route, error: msg.slice(0, 600) }]);
+    } catch (_) {
+    }
+    return json(500, { ok: false, error: msg });
   }
 });
