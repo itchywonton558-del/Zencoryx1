@@ -59,7 +59,7 @@ jobs:
           # The service-role key is only ever read from secrets; never printed or committed.
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: node scripts/kalshi/collect.mjs --pages 15 --max-watch 12
+        run: node scripts/kalshi/collect.mjs --pages 45 --max-watch 25
 
       - name: Browser-CORS probe of the public demo API (evidence, not assumption)
         run: node scripts/kalshi/probe-cors.mjs

@@ -50,7 +50,7 @@ const DOCS_DATA_DIR = path.resolve(ROOT, String(flag('docs-dir', 'docs/kalshi-li
 const DEFAULT_OUT_DIR = path.resolve(ROOT, 'data/live');
 const WRITE_DOCS_COPY = OUT_DIR === DEFAULT_OUT_DIR || args.includes('--docs-dir');
 const DRY = Boolean(flag('dry-run', false));
-const MAX_PAGES = Math.max(1, parseInt(flag('pages', '15'), 10));
+const MAX_PAGES = Math.max(1, parseInt(flag('pages', '45'), 10));
 const MAX_WATCH_EVENTS = Math.max(1, parseInt(flag('max-watch', '25'), 10)); // per topic
 const MARKETS_PER_EVENT = 8;
 const MAX_REFRESH = 300;
