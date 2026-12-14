@@ -286,11 +286,10 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 - F-007: News/catalyst attribution not auto-verified; official market/settlement links provided only.
 
 ### PR / merge / deploy
-- PR: https://github.com/itchywonton558-del/Zencoryx1/pull/21
-- Merge: pending (resolving main-branch race, will update after merge)
-- GitHub Pages deploy: pending
+- PR: https://github.com/itchywonton558-del/Zencoryx1/pull/21 (MERGED 2026-12-14T23:31:16Z, merge commit `ed29744bf721a64d20ca5d75d3ab7a80f8303ffc`)
+- Merge: complete (merged to `main`; conflict resolved by union merge preserving other sessions' work)
+- GitHub Pages deploy: legacy Pages build was cancelled and custom deploy-pages workflow failed due to legacy-vs-actions source mismatch. Fixing workflow to validation-only (legacy main:/ serves root). Will confirm deploy success after fix PR merges.
 - Cross-file request still open: three dashboards coexist (`desk/` canonical, plus `dashboard.html` / `dashboard-zen.html` / `live/`). Recommend archiving the duplicates in the final integration pass.
->>>>>>> origin/main
 
 
 ---
@@ -380,3 +379,49 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 - **GitHub Pages:** root-publish workflow (`Deploy GitHub Pages`) re-runs post-merge; deploy status verified via Actions run + `gh api repos/.../pages` and reported in the PR conversation. Live URL: https://itchywonton558-del.github.io/Zencoryx1/
 - **Post-merge probes:** `CORS & WS probe` and `Portfolio sync (demo)` dispatched from `main`; evidence lands in `data/cors-probe.json` (F-01/F-03/F-09) and `data/portfolio.json` (or stays blank under F-10).
 
+## Session arena/95bbe5e6-zencoryx1 (2026-12-14) — live-data wiring + integration hardening
+
+| Task | Status | Owner | Files |
+|---|---|---|---|
+| Inspect repo / identify gaps vs acceptance criteria | done | arena/95bbe5e6-zencoryx1 | (read-only) |
+| Wire dashboard to real Kalshi demo market data path (LIVE mode) with SIM fallback | done | arena/95bbe5e6-zencoryx1 | `docs/assets/app.js`, `docs/dashboard.html` |
+| Normalize demo order flow to Kalshi Create Order V2 shape in backends | done | arena/95bbe5e6-zencoryx1 | `server/index.js`, `server/server.js`, `docs/assets/app.js` |
+| Update verification/limitations/flagged/connections docs for this session | done | arena/95bbe5e6-zencoryx1 | `docs/verification.html`, `docs/flagged.html`, `docs/connections.html`, `VERIFICATION.md`, `LIMITATIONS.md`, `COORDINATION.md` |
+| Link checks / JS syntax / PR+merge / Pages deploy | in-progress | arena/95bbe5e6-zencoryx1 | `docs/**`, `.github/workflows/pages.yml` |
+
+### What was changed (factual)
+- Replaced `docs/assets/app.js` (previously SIMULATED-only) with a dual-mode dashboard app:
+  - **SIMULATED** mode: existing deterministic seeded engine (`docs/assets/sim.js`) remains the default; always works offline.
+  - **LIVE** mode: attempts to fetch Kalshi demo `GET /markets?status=open&limit=200` (direct demo endpoint as fallback, or configured backend via `?api=` / API field / known Vercel relay candidates on GitHub Pages). Filters to the 5 required topics only (gas/elections/culture/crypto/golf) via keyword rules. Renders real market fields (title, ticker, yes price, 24h volume, total volume, open interest, status, orderbook). No live values are fabricated; missing fields render as `—`.
+  - Swing alerts (>= $0.10) are generated from observed live price deltas and shown in the two chat feeds + alerts table. High-ROI chat is only populated by SIMULATED model-driven alerts (live mode has no model; labeled honestly).
+  - Orderbook fetch uses `GET /markets/{ticker}/orderbook` (official). Bids shown as YES/NO bids; implied YES ask displayed as `1 - best NO bid` (per Kalshi orderbook docs).
+  - Paper/strategy automation can run against live prices (momentum/fade only when no model) but is labeled paper/simulated; no exchange fills.
+  - Demo account panel reads balance/positions/orders through configured signed backend; demo order form posts through backend (disabled unless backend allows).
+- Updated `docs/dashboard.html` to expose Connect/Refresh/Back-to-SIM controls, API base field, demo-order form, account panel, and clear labeling of SIM vs LIVE and the "dollar amount" interpretation.
+- Normalized server order handling to Kalshi **Create Order V2** (`POST /portfolio/events/orders`) per official docs (https://docs.kalshi.com/api-reference/orders/create-order-v2): requires `ticker, side(bid|ask), count, price, time_in_force, self_trade_prevention_type`. Added legacy UI-shape mapping (yes/no + buy/sell) in `server/index.js` and `server/server.js`. Kept demo-order gating (`KALSHI_ALLOW_DEMO_ORDERS=1`).
+- Updated flagged/limitations/verification/connections docs.
+
+### Verification performed (this session)
+- `node --check docs/assets/app.js docs/assets/sim.js` — PASS.
+- Local link crawl over `docs/*.html` and `docs/*/*.html` — PASS (all local href/src resolve).
+- Confirmed Vercel projects exist (connector read): `zencoryx1-kalshi-relay` (prj_ut1316S7aFYpMF6b2HD1olMnaEVS), `zencoryx-kalshi-demo` (prj_93Yj4VUtFFaewUarf72GsCJvTVgC), `zencoryx-kalshi-api` (prj_AjIfiW8neVxWwgKSBxqpcm34EXyR). Did not modify env vars / secrets.
+- Confirmed Supabase project `zencoryx-kalshi-demo` (feaxzaenefobyfiuyyur, ACTIVE_HEALTHY, us-east-1) and migrations present (list_migrations). Did not modify schema/data.
+- Confirmed Linear team X24 and existing issues/projects; Notion/Google Drive/Docs/Sheets resources exist (no duplicates created by this session).
+- Fetched official Kalshi docs (2026-12-14): API environments, quick start auth, get-markets, get-market-orderbook, get-balance, create-order-v2.
+
+### Not verified / limitations (this session)
+- Sandbox egress allowlist blocks `kalshi.co` and `vercel.app`; **no live Kalshi API call or deployed Vercel endpoint was executed from this sandbox**. LIVE mode code is implemented but requires browser/Vercel runtime verification.
+- "Highest dollar amount live events" interpreted as highest 24h contract volume (`volume_24h_fp`, official field). The market object also exposes `notional_value_dollars`/`volume_fp`; no explicit "dollar volume traded" field was confirmed. Labeled in UI.
+- Keyword topic classification may miss/misclassify real Kalshi markets; only 5 requested topics are shown by design.
+- Demo order placement not executed (no keys in sandbox; demo key previously exposed must be rotated before any authenticated use). V2 payload mapping implemented per docs but untested against live demo.
+- Causality of news links for swings is not proven; links are topic-level official sources.
+- GitHub Pages source-setting 403 / legacy-source note from prior sessions remains a platform/admin item (not fixable via API here).
+
+### Security
+- The API key ID/private key pasted in the prompt were NOT written to repo files, logs, or connector secrets. Treat the pasted private key as exposed; rotate before authenticated demo use. `.env.example` remains placeholders only.
+
+### PR / merge / deploy (arena/95bbe5e6-zencoryx1)
+- PR #26: https://github.com/itchywonton558-del/Zencoryx1/pull/26 (merged to `main`, 2026-12-14)
+- Merge method: `gh pr merge 26 --merge` (succeeded after resolving main-branch conflicts twice; no `--auto`)
+- Pages deploy: `pages-build-deployment` run 49420485569 succeeded (build+deploy+report-build-status all green). `Validate Dashboard` run 49420486109 succeeded.
+- GitHub Pages URL: https://itchywonton558-del.github.io/Zencoryx1/ (deployment status confirmed via GitHub Actions; sandbox cannot TLS-fetch public URL).

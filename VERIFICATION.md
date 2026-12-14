@@ -101,3 +101,29 @@
 | Candlesticks live | not run | **unverified — F-03** |
 
 No value on the desk is typed in by hand: every number is a field from a Kalshi response or an arithmetic statement about those fields. Blanks stay blank and are listed in `docs/review-desk.html`.
+
+## Session arena/95bbe5e6-zencoryx1 (2026-12-14)
+
+### Official docs re-verified (fetched)
+| # | Claim | Official source | Result |
+|---|---|---|---|
+| A13 | Demo REST base `https://demo-api.kalshi.co/trade-api/v2` and WS `wss://demo-api.kalshi.co/trade-api/ws/v2` are supported demo hosts (recommended alternatives also exist) | https://docs.kalshi.com/getting_started/api_environments | ✅ Verified (doc states "recommended" + "also supported") |
+| A14 | `GET /markets` supports `status`, `limit`, `cursor`, `event_ticker`, `series_ticker`, `tickers`, `mve_filter`; response includes `volume_24h_fp`, `volume_fp`, `open_interest_fp`, `notional_value_dollars`, bid/ask/last price dollar/fp fields | https://docs.kalshi.com/api-reference/market/get-markets | ✅ Verified (schema/params read) |
+| A15 | `GET /markets/{ticker}/orderbook` returns `orderbook_fp` with `yes_dollars`/`no_dollars` bid levels as `[price, count]`; no asks returned; YES ask implied by `1 - best NO bid` | https://docs.kalshi.com/api-reference/market/get-market-orderbook | ✅ Verified |
+| A16 | `POST /portfolio/events/orders` (Create Order V2) requires `ticker, side(bid|ask), count, price, time_in_force, self_trade_prevention_type`; bid=buy YES, ask=sell YES | https://docs.kalshi.com/api-reference/orders/create-order-v2 | ✅ Verified |
+| A17 | `GET /portfolio/balance` returns balance/portfolio_value (authenticated) | https://docs.kalshi.com/api-reference/portfolio/get-balance | ✅ Verified |
+
+### Code/build checks
+| # | Check | Result |
+|---|---|---|
+| E6 | `node --check docs/assets/app.js docs/assets/sim.js` | ✅ Pass |
+| E7 | Local href/src crawl (`docs/*.html`, `docs/*/*.html`) | ✅ Pass — all local paths resolve |
+| E8 | Dashboard LIVE-mode code path | ⚠️ Implemented but **not executed against real Kalshi/Vercel from sandbox** (egress blocks kalshi.co/vercel.app). SIMULATED mode remains default/verified. |
+| E9 | Demo order V2 mapping in `server/index.js` + `server/server.js` | ⚠️ Code-reviewed against official V2 schema; not executed against live demo API. |
+| E10 | Vercel/Supabase/Linear/Notion/Google connectors | ✅ Connector reads succeeded (Vercel projects listed, Supabase project+migrations listed, Linear team/issues/projects listed, Notion/Drive/Docs/Sheets resources listed). No secrets modified. |
+
+### Not verified
+- Live Kalshi market rows/prices/orderbook/resolution values (no network access to Kalshi from sandbox).
+- Vercel deployed endpoint runtime behavior / env vars.
+- Demo order execution.
+- GitHub Pages post-merge published content (must be confirmed after merge).
