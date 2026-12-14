@@ -333,3 +333,9 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 
 ### Security
 - The API key ID/private key pasted in the prompt were NOT written to repo files, logs, or connector secrets. Treat the pasted private key as exposed; rotate before authenticated demo use. `.env.example` remains placeholders only.
+
+### PR / merge / deploy (arena/95bbe5e6-zencoryx1)
+- PR #26: https://github.com/itchywonton558-del/Zencoryx1/pull/26 (merged to `main`, 2026-12-14)
+- Merge method: `gh pr merge 26 --merge` (succeeded after resolving main-branch conflicts twice; no `--auto`)
+- Pages deploy: `pages-build-deployment` run 49420485569 succeeded (build+deploy+report-build-status all green). `Validate Dashboard` run 49420486109 succeeded.
+- GitHub Pages URL: https://itchywonton558-del.github.io/Zencoryx1/ (deployment status confirmed via GitHub Actions; sandbox cannot TLS-fetch public URL).
