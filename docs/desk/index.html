@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>Zencoryx Kalshi Desk — live demo markets</title>
+<meta name="description" content="Live Kalshi demo dashboard: gas prices, elections, culture, crypto, golf. Swing alerts at $0.10, order-book liquidity, resolution tracking, simulated strategies.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="mark">K</span>
+    <div>
+      <strong>Zencoryx Desk</strong>
+      <small>Kalshi <span id="envLabel">demo</span> · five topics only</small>
+    </div>
+  </div>
+  <div class="statusline">
+    <span class="pill" id="connPill"><i class="dot"></i><span id="connText">connecting…</span></span>
+    <span class="pill ghost" id="latencyPill">— ms</span>
+    <span class="pill ghost" id="clock">--:--:--</span>
+    <button class="btn" id="refreshBtn" type="button">Refresh</button>
+    <a class="btn ghost" id="reviewLink" href="../flagged-for-review.html">Review log</a>
+  </div>
+</header>
+
+<div class="provenance" id="provenance">
+  <span class="envswitch">Markets from
+    <span class="seg smallseg" id="envSeg">
+      <button data-env="prod" class="active" title="Production market data: public, read-only, unsigned">LIVE (production)</button>
+      <button data-env="demo" title="Kalshi demo environment, signed with the demo key">DEMO</button>
+    </span>
+  </span>
+  <span id="provText">Reading the Kalshi Trade API through the proxy…</span>
+  <span class="prov-src">Source: <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Kalshi API environments</a> · values are exactly what the API returned (blank = not returned)</span>
+</div>
+
+<section class="kpis" id="kpis">
+  <div class="kpi"><label>Tracked open markets</label><b id="kMarkets">—</b><small>gas · elections · culture · crypto · golf</small></div>
+  <div class="kpi"><label>Swings ≥ $0.10 (session)</label><b id="kAlerts">0</b><small id="kAlertsSub">waiting for a poll</small></div>
+  <div class="kpi"><label>Largest swing</label><b id="kBiggest">—</b><small id="kBiggestSub">no threshold crossings yet</small></div>
+  <div class="kpi"><label>Demo account cash</label><b id="kCash">—</b><small id="kCashSub">portfolio/balance</small></div>
+  <div class="kpi"><label>Open positions</label><b id="kPos">—</b><small id="kPosSub">portfolio/positions</small></div>
+  <div class="kpi"><label>Paper P&amp;L</label><b id="kPaper">$0.00</b><small id="kPaperSub">simulated size, marked to mid</small></div>
+</section>
+
+<nav class="tabs" id="topicTabs" role="tablist">
+  <button data-topic="all" class="active" role="tab">All topics <em id="c-all"></em></button>
+  <button data-topic="gas" role="tab">⛽ Gas prices <em id="c-gas"></em></button>
+  <button data-topic="elections" role="tab">▤ Elections <em id="c-elections"></em></button>
+  <button data-topic="culture" role="tab">✦ Culture <em id="c-culture"></em></button>
+  <button data-topic="crypto" role="tab">₿ Crypto <em id="c-crypto"></em></button>
+  <button data-topic="golf" role="tab">⛳ Golf <em id="c-golf"></em></button>
+</nav>
+
+<main class="grid main">
+  <section class="card events">
+    <div class="card-head">
+      <h2>Live events by topic</h2>
+      <div class="headtools">
+        <input id="search" type="search" placeholder="Filter event or ticker" aria-label="Filter events">
+        <select id="sortSel" aria-label="Sort events">
+          <option value="dollar">Sort: 24h dollar volume</option>
+          <option value="contracts">Sort: contracts traded</option>
+          <option value="move">Sort: absolute move</option>
+          <option value="close">Sort: closing soonest</option>
+        </select>
+      </div>
+    </div>
+    <div id="eventList" class="event-list"><div class="empty">Loading markets…</div></div>
+  </section>
+
+  <section class="card detail">
+    <div class="card-head">
+      <h2 id="detTitle">Select a market</h2>
+      <a class="btn ghost xs" id="kalshiLink" href="https://kalshi.com" target="_blank" rel="noopener">kalshi.com ↗</a>
+    </div>
+    <div class="detail-sub" id="detSub">—</div>
+    <div class="chips" id="detChips"></div>
+
+    <div class="chartwrap">
+      <div class="chart-toolbar">
+        <span class="lbl">Window</span>
+        <div class="seg" id="windows">
+          <button data-win="60">60s</button>
+          <button data-win="300">5m</button>
+          <button data-win="900">15m</button>
+          <button data-win="3600" class="active">1h</button>
+          <button data-win="21600">6h</button>
+          <button data-win="86400">24h</button>
+        </div>
+        <span class="seg-note" id="chartNote">1-minute candles + live ticks</span>
+      </div>
+      <canvas id="priceChart" height="260" aria-label="Contract price over time"></canvas>
+      <div class="legend"><span class="sw"></span> price <span class="sw alert"></span> swing ≥ $0.10</div>
+    </div>
+
+    <div class="book">
+      <div class="book-head">
+        <h3>Order book &amp; liquidity</h3>
+        <span class="small" id="bookMeta">select a market</span>
+      </div>
+      <table class="book-table">
+        <thead><tr><th>Contracts</th><th>Price</th><th>Side</th><th>Cumulative</th></tr></thead>
+        <tbody id="bookRows"><tr><td colspan="4" class="empty">Order book not loaded.</td></tr></tbody>
+      </table>
+      <p class="fine">Kalshi returns <b>yes bids</b> and <b>no bids</b> only. A yes bid at X is an ask at (1−X) on the opposite side, so asks below are derived, not quoted: <a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">orderbook docs</a>.</p>
+    </div>
+
+    <div class="tradebox">
+      <div class="tradebox-head">
+        <h3>Execute (demo account)</h3>
+        <label class="switch"><input type="checkbox" id="armOrders"><span>Arm order strip</span></label>
+      </div>
+      <div class="orderstrip">
+        <label>Market <input id="ordTicker" readonly></label>
+        <label>Side
+          <select id="ordSide"><option value="bid">Buy YES</option><option value="ask">Sell YES</option></select>
+        </label>
+        <label>Contracts <input id="ordCount" type="number" min="1" step="1" value="1"></label>
+        <label>Price ($) <input id="ordPrice" type="number" min="0.01" max="0.99" step="0.01"></label>
+        <button class="btn primary" id="ordSend" disabled>Send order</button>
+      </div>
+      <div class="orderout small" id="ordOut">Order strip is locked. Arming it allows real (demo-money) orders through <code>POST /portfolio/events/orders</code>.</div>
+    </div>
+  </section>
+</main>
+
+<section class="grid feeds">
+  <div class="card feedcard">
+    <div class="card-head">
+      <h2><span class="live-dot"></span> All-event swing chat</h2>
+      <span class="small">|Δ| ≥ $0.10 between polls, every tracked topic</span>
+    </div>
+    <ol id="chatAll" class="chat"><li class="chat-empty">No swing ≥ $0.10 recorded yet. Each poll compares the last price on every tracked market.</li></ol>
+  </div>
+  <div class="card feedcard">
+    <div class="card-head">
+      <h2><span class="live-dot model"></span> Model watchlist chat</h2>
+      <span class="small">Heuristic ROI score · transparent, not a prediction</span>
+    </div>
+    <ol id="chatModel" class="chat"><li class="chat-empty">Watchlist fills when a swing also clears the activity-weighted score in <a href="#methodology">Methodology</a>.</li></ol>
+    <div class="method" id="methodology">
+      <b>Model</b>: score = |Δprice| × log10(1 + 24h contracts) × liquidity factor, where the liquidity factor is 1 when the book shows both sides and 0.5 otherwise. The watchlist threshold is <b>0.70</b>, which is roughly a $0.10 move in a market with 500k+ contracts traded in 24h, or a $0.30 move in a market with 2k+. Max ROI if the chosen side resolves in your favour = (1 − p)/p for YES or p/(1 − p) for NO. <em>This ranks opportunities; it does not forecast outcomes and has not been backtested.</em>
+    </div>
+  </div>
+</section>
+
+<section class="grid three">
+  <div class="card">
+    <div class="card-head"><h2>Resolution tracker</h2><span class="small" id="resMeta">result field only</span></div>
+    <table class="data">
+      <thead><tr><th>Market</th><th>Result</th><th>Settled</th><th>Source</th></tr></thead>
+      <tbody id="resRows"><tr><td colspan="4" class="empty">No settled markets returned.</td></tr></tbody>
+    </table>
+    <p class="fine">A row appears only when the API returns <code>result</code> = yes/no. Nothing is inferred from price.</p>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Paper strategies</h2><span class="small">simulated, no keys needed</span></div>
+    <div id="strategyCards" class="strategy-cards"></div>
+    <canvas id="equityChart" height="110" aria-label="Paper equity curve"></canvas>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Demo positions</h2><span class="small" id="posMeta">portfolio/positions</span></div>
+    <table class="data">
+      <thead><tr><th>Market</th><th>Qty</th><th>Avg</th><th>Mark</th></tr></thead>
+      <tbody id="posRows"><tr><td colspan="4" class="empty">No positions returned.</td></tr></tbody>
+    </table>
+    <div class="card-head mt"><h2>Fills</h2><span class="small" id="fillMeta">portfolio/fills</span></div>
+    <table class="data">
+      <thead><tr><th>Time</th><th>Market</th><th>Qty</th><th>Price</th></tr></thead>
+      <tbody id="fillRows"><tr><td colspan="4" class="empty">No fills returned.</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>How to make this desk more live and interactive (suggestions)</h2><span class="small">next iterations</span></div>
+  <ol class="suggest">
+    <li><b>WebSocket fan-out.</b> A small always-on relay subscribing to <code>ticker</code> + <code>trade</code> channels would drop latency from ~10 s to sub-second and remove the REST rate-limit ceiling. Serverless functions cannot hold the socket, so this needs a long-running host.</li>
+    <li><b>Catalyst matching.</b> Store headline timestamps (EIA gas release, FEC filings, PGA leaderboard, ETF approvals) and draw them as vertical markers where a swing occurred within ±2 minutes — timestamp alignment only, no causal claim.</li>
+    <li><b>Multi-series overlay.</b> Plot the top three markets in a topic on one axis to spot correlated repricing.</li>
+    <li><b>Depth chart + spread monitor.</b> Cumulative contracts vs price, with a spread alarm when the spread widens past $0.05.</li>
+    <li><b>Sound and browser notifications</b> on ≥ $0.10 swings, with per-topic mute.</li>
+    <li><b>Persisted history.</b> Write ticks, alerts and paper trades to Supabase so reloads and other devices see the same desk (table already provisioned).</li>
+    <li><b>Replay/backtest.</b> Candlestick history is available for resolved markets; replay each strategy before trusting the ROI ranking.</li>
+  </ol>
+</section>
+
+<footer>
+  <span>Zencoryx1 · Kalshi <b>demo</b> environment · not investment advice · no real money.</span>
+  <span class="links">
+    <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Environments</a> ·
+    <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Markets</a> ·
+    <a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">Order book</a> ·
+    <a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Candlesticks</a> ·
+    <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create order V2</a> ·
+    <a href="../flagged-for-review.html">Flagged for review</a>
+  </span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

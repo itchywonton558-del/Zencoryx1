@@ -70,3 +70,17 @@
 
 ## Appendix — session arena-7fdb913a
 Also see `docs/limitations.html` + `docs/flagged.html` (F-01..F-10) from this session: pasted-key rotation, sandbox Kalshi network block, Pages-static signing limits, heuristic topics/ROI, Supabase writer + WS roadmap. Suite resolution log (Linear/Notion/Google/Vercel IDs) is in COORDINATION.md.
+
+---
+
+## Live desk limitations (2026-12-14)
+
+| Limitation | Effect | Mitigation in place | Source |
+|---|---|---|---|
+| Serverless functions cannot hold a WebSocket | alerts are seen at 10-second poll boundaries, not tick-by-tick | poll interval is labelled in the header; suggested relay in `docs/desk/index.html` | [Kalshi WebSocket docs](https://docs.kalshi.com/websockets) |
+| Token-bucket rate limits | discovery is paced and can drop a series if it stays 429 | 4-at-a-time + one retry, `fetch_errors` surfaced in the payload | [Rate limits](https://docs.kalshi.com/getting_started/rate_limits) |
+| Demo environment is thin | the demo account has few markets; the desk therefore reads production prices | order strip is blocked unless the feed is set to DEMO | [Environments](https://docs.kalshi.com/getting_started/api_environments) |
+| Kalshi publishes bids only | asks must be derived as 1 − opposite bid | derived asks are labelled everywhere | [Order book](https://docs.kalshi.com/api-reference/market/get-market-orderbook) |
+| Keyword topic matching | a title can be misfiled | chosen series are printed in the provenance line | — |
+| Vercel previews are SSO-gated | preview URLs cannot be used as a public API | API lives on Supabase; Vercel serves the static site | [Deployment protection](https://vercel.com/docs/deployment-protection) |
+| No backtest for the ROI score | ranking is not evidence of edge | threshold documented; score labelled heuristic | [Candlesticks](https://docs.kalshi.com/api-reference/market/get-market-candlesticks) |

@@ -49,3 +49,27 @@ See [COORDINATION.md](COORDINATION.md) for parallel task status and notes.
 
 ## Session arena-7fdb913a additions (2026-12-14, PR #11)
 Parallel-session integration: this session's dashboard variant is preserved at `docs/dashboard-zen.html` + `docs/portfolio-zen.html` (`docs/assets/app-zen.js`), topic-locked pages at `docs/topics/*.html`, a second signed proxy at `server/server.js` (env-gated demo orders via Create Order V2), applied Supabase migration in `supabase/migrations/`, page builders + link checker in `scripts/`, and review pages `docs/limitations.html` + `docs/sources.html`. The canonical live site remains main's `/docs` integration (GitHub Pages workflow). Rotate the pasted demo key before any authenticated use; no keys are committed.
+
+## Session arena/5c6fe56f — live desk (2026-12-14)
+
+- **Root desk**: `index.html` + `app.js` + `style.css` poll the Kalshi **demo** public REST (`https://external-api.demo.kalshi.co/trade-api/v2`, alt `demo-api.kalshi.co`) from your browser (or same-origin `/api/kalshi` proxy on Vercel). Five topics only — gas prices, elections, culture, crypto, golf — grouped, highest-dollar first.
+- **Alerts**: two scrolling chats (all events; model-selected). Fires on poll-to-poll |Δ| ≥ $0.10; basis printed on each alert. ROI watchlist score is an unvalidated heuristic (F-04).
+- **Chart**: seconds (live ticks) / minutes / hours (1-min & 60-min candlesticks per official docs); order book with contracts + $ liquidity per level (YES/NO bids only).
+- **Resolutions**: recorded only from the API `result` field; paper strategies (momentum-10, fade-10, volume-leader, manual) with per-strategy/per-topic P&L; CSV export for the Google Sheet.
+- **Pages**: `gas.html`, `elections.html`, `culture.html`, `crypto.html`, `golf.html`, `executive-summary.html`, `flagged-review.html`. The parallel sessions' `docs/` site (PRs #3–#14) is preserved on `main`.
+- **Server bridges** (env-gated, keys never in browser/repo): `api/kalshi.js` public proxy, `api/sync.js` Supabase bridge, `api/portfolio.js` + `server/kalshi-server.mjs` authenticated demo signer. **Rotate the pasted key first** (Linear X24-2).
+- **Suite**: Supabase `zencoryx-kalshi-demo` (kalshi_* tables, strategies seeded), Linear project with X24-2/X24-5..X24-12, Notion + Google Doc addenda, Sheets headers. Details + honest limits: `flagged-review.html`, `docs/CONNECTIONS.md`.
+- **Not verified from the build sandbox** (kalshi.co TLS blocked): live prices/balances (F-06). The desk shows an honest error instead of fabricated data.
+
+---
+
+## Live desk (this session, 2026-12-14)
+
+`docs/desk/` is the working desk and the only UI that reads Kalshi directly.
+
+- **Backend**: `supabase/functions/kalshi` — a public, CORS-open Supabase Edge Function (Deno) that signs Kalshi calls with Ed25519. The private key lives only in Supabase secrets; it is never sent to the browser and is not in this repo. `api/[...route].js` is a Node mirror for Vercel, kept as a fallback.
+- **Routes**: `/health`, `/selftest`, `/universe` (series discovery + per-topic market set), `/markets`, `/market`, `/orderbook`, `/candles`, `/series`, `/events`, `/portfolio` (demo only), `POST /order` (demo only, gated by `KALSHI_ALLOW_DEMO_ORDERS=1`).
+- **Environments**: market data defaults to **production, public and read-only**; the demo account is used for balance, positions and orders. The order strip refuses to send while the feed is on production prices.
+- **Verified**: `curl https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/selftest` → 6/6 signed probes 200; universe build 2026-12-14T23:22Z found 872 open markets across the five topics (golf 0 because every PGA series was between events — see the review log).
+- **Test**: `node scripts/desk-harness.mjs` runs the page in jsdom against fixtures copied from real payloads (14 assertions, all passing).
+- **Review log**: `docs/review-desk.html` lists every verified claim with its official Kalshi source and every open item (F-01…F-14).

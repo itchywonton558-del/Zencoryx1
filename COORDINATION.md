@@ -36,6 +36,8 @@
 
 # COORDINATION.md — Shared Task Board
 
+Session: `arena/5c6fe56f-zencoryx1` (current branch `arena/5c6fe56f-zencoryx1`, branched from `055086b` on `main`).
+Arena fixes this session's branch; the separate `session-<id>/<task>` branch and standalone integration-branch requested in prior instructions conflict with that constraint, so all work happens on this branch and integrates via PR to `main`. Logged as a limitation, not silently ignored.
 > **Purpose:** Coordinate parallel agent sessions and avoid duplicate work. Claim with session ID + scope, commit/push the claim, and do not edit another owner's files. Rebase before pushes. Unverified items belong on the public Flagged for Review page and do not block merge.
 
 ## Sessions
@@ -82,6 +84,24 @@
 
 | Task | Status | Owner | Files |
 |---|---|---|---|
+| Live Kalshi demo dashboard: browser polling of public demo REST API, topic grouping (gas/elections/culture/crypto/golf), >=$0.10 alert feeds x2, chart (candlesticks + live ticks), orderbook, resolution watcher, paper-trade strategies + P&L, CSV export | in progress | arena/5c6fe56f-zencoryx1 | `index.html`, `app.js`, `style.css`, `gas.html`, `elections.html`, `culture.html`, `crypto.html`, `golf.html` |
+| Executive summary, verification register, Flagged-for-Review page, limitations log | in progress | arena/5c6fe56f-zencoryx1 | `executive-summary.html`, `flagged-review.html`, `README.md` |
+| Server-side components: Vercel public-data proxy + Supabase sync bridge, authenticated demo-trading signing server (key from env only), Supabase schema mirror | in progress | arena/5c6fe56f-zencoryx1 | `api/`, `server/`, `supabase/`, `docs/CONNECTIONS.md` |
+| Cross-app records: Linear issues, Notion summary, Google Doc/Sheet updates, Vercel deployment attempt | in progress | arena/5c6fe56f-zencoryx1 | external apps only; links recorded here |
+| Final integration: PR to main, merge, GitHub Pages verification | pending | arena/5c6fe56f-zencoryx1 | `COORDINATION.md` |
+
+## Pre-existing state found on inspection (2026-12-14)
+- Prior merged prototype (PR #1, #2 to `main`) is non-networked: no Kalshi calls, no trades. This session replaces it with a networked implementation.
+- Supabase project `zencoryx-kalshi-demo` (`feaxzaenefobyfiuyyur`) already has `kalshi_*` tables (markets/price_ticks/alerts/simulated_trades/resolutions/portfolio_snapshots/strategies + views). Dashboard sync will target those exact columns.
+- Linear project `Zencoryx — Kalshi Demo Dashboard` (`81602790-...`, team X24) exists with issue X24-2 (rotate exposed key). Notion page `Zencoryx — Kalshi Demo` exists and is empty. Google Sheets "Zencoryx Kalshi Demo — Trades & Alerts Log" exists with SimTrades/Alerts/Resolutions tabs. Reuse; do not duplicate.
+- GitHub Pages is enabled (`main`, `/`) and was `building` at inspection. No Vercel project exists yet.
+- Sandbox outbound network is allowlisted (github/npm/pypi/...); Kalshi hosts fail TLS in this sandbox (`curl` SSL_ERROR_SYSCALL). Live Kalshi verification must happen in the user's browser / deployed proxy, never claimed from this sandbox.
+
+## Security log
+- A demo Ed25519 private key was pasted in the original request. It is NOT copied into this repo, code, or logs. Treat as exposed; rotate/revoke before any authenticated use (Linear X24-2). Authenticated trading code reads keys only from server env vars.
+
+## Task notes
+- Claim recorded 2026-12-14 by arena/5c6fe56f-zencoryx1. No other active claims found.
 | Add no-fabrication, API-backed optional dashboard and pages | needs review | arena/b6f81afe-zencoryx1 | `index.html`, `app.js`, `style.css`, `pages/`, `server/server.mjs`, `docs/INTEGRATIONS.md`, `docs/SOURCES.md`, `docs/live/`, `README.md` |
 
 ## Task notes
@@ -129,3 +149,80 @@
 - GitHub Pages: already enabled (source main:/ legacy; workflow publishes docs/). Post-merge runs: Publish GitHub Pages 49417055769 = success (build+deploy), pages-build-deployment 49417052460 = success. Live landing https://itchywonton558-del.github.io/Zencoryx1/ fetched and verified. New zen/topic/limitations pages exist on main and in the successful deploy artifact; direct fetch-tool verification of those specific URLs was still failing at record time (CDN propagation suspected) — flagged F-11, recheck in browser.
 - Vercel preview (this session) dpl_4C51kGUyrC1EPjFA4yLbGwRJcNob READY. Production deploy from main is left to the main integration flow (gitProvider createDeployments disabled; manual connector deploy possible).
 - Task T6 (this session): done except F-11 recheck + F-01 key rotation (user action).
+
+## Session arena/5c6fe56f final records (2026-12-14, post-merge verification)
+- Re-ran jsdom harnesses on merged tree: synthetic mode OK; live-fixture mode tracked exactly 5 in-scope topics, fired +12.0c alert (model score), opened 3 paper trades. `node --check` clean on app.js.
+- Google Doc 1PxJQVc5HxjmCRTS1ZQlCEIeQQVHXYhHaHTUl9GcqzXI appended (addendum). Notion page 436f5ba3-4326-81a4-9b35-ddd5879de044 appended (heading+paragraph+bullet). Notion already had 2 child pages from parallel sessions — preserved, not duplicated.
+- Vercel: project zencoryx-kalshi-demo (prj_93Yj4VUtFFaewUarf72GsCJvTVgC) created by a parallel session; production from `main` READY at inspection (dpl_3kUwLWehSCprw6nkymwBo4afTvsu). This session did NOT read or set any secret env values. Flagged: vercel.json rewrites /api/* -> server/index.js; this session's api/kalshi.js proxy may be shadowed — verify /api/kalshi behavior on the Vercel URL after merge (successor to F-06/F-07).
+- PR from this session: see commit history / PR list (arena/5c6fe56f-zencoryx1 -> main). Pages: workflow publishes docs/ (main's setup); root desk served via legacy main:/ Pages source and via Vercel root. Post-merge Pages run to be verified via Actions API.
+
+---
+
+## Session arena-1e776f27 verification & integration (2026-12-14)
+
+| Task | Status | Owner | Files |
+|---|---|---|---|
+| Line-by-line verification of merged site, official-doc claims, live demo API, and all connected-app artifacts; PR/merge/Pages record | done | arena-1e776f27-zencoryx1 | `COORDINATION.md` only (no other session's files edited) |
+
+### Verified this session (source for every claim)
+
+**Official Kalshi docs (fetched live from docs.kalshi.com):**
+- [API Environments and Endpoints](https://docs.kalshi.com/getting_started/api_environments) — demo REST recommended `https://external-api.demo.kalshi.co/trade-api/v2`, **also supported `https://demo-api.kalshi.co/trade-api/v2`**; demo WS `wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2` and `wss://demo-api.kalshi.co/trade-api/ws/v2` both official; sign full path without query; demo and production credentials are separate. **Resolves prior F-07 ("alt demo hosts unverified") — both user-supplied hosts are official.**
+- [API Keys](https://docs.kalshi.com/getting_started/api_keys) — headers `KALSHI-ACCESS-KEY` / `KALSHI-ACCESS-TIMESTAMP` (ms) / `KALSHI-ACCESS-SIGNATURE`; signature = base64(timestamp + METHOD + path without query); Ed25519 signs directly, RSA uses RSA-PSS/SHA-256 (salt = digest length); timestamp tolerance ±30 s; Ed25519 recommended, PKCS#8 `-----BEGIN PRIVATE KEY-----` (matches pasted key type).
+- [Orderbook Responses](https://docs.kalshi.com/getting_started/orderbook_responses) — orderbook endpoint needs **no auth**; returns bids only; YES ask = $1 − best NO bid; arrays ascending, best bid = last element; unknown tickers return empty arrays (200, not 404).
+
+**Live demo API responses fetched this session (unauthenticated, first direct API verification in this repo):**
+- `GET https://external-api.demo.kalshi.co/trade-api/v2/markets?status=open&limit=3` → 200 JSON. Confirmed field names in real responses: `ticker`, `event_ticker`, `title`, `status`, `result`, `last_price_dollars`, `yes_bid_dollars`/`yes_ask_dollars`, `no_bid_dollars`/`no_ask_dollars`, `volume_24h_fp`, `volume_fp`, `open_interest_fp`, `notional_value_dollars`, `close_time`, `rules_primary`.
+- `GET .../markets/KXDEMOFUTHOURLY-26DEC15H00-UP/orderbook` → `{"orderbook_fp":{"yes_dollars":[["0.0100","450.00"]],"no_dollars":[]}}` — matches official docs schema exactly.
+- Consequences: **F-02 partially resolved** — `curl` from the build sandbox is still blocked (TLS failure), but Arena's page-fetch tool reaches Kalshi hosts, so REST schema and market data are now verified rather than assumed. **F-03 downgraded** — the deployed `docs/dashboard-zen.html` rendered a LIVE badge with a real demo ticker in a browser-rendered fetch, and direct GETs succeed; CORS observed working from at least one browser environment (not guaranteed everywhere). WebSocket endpoints remain unverified with available tools (REST only).
+
+**Local repository checks:**
+- `node --check` passes on 12 JS files (app.js, assets/*, docs/assets/*, docs/live/*, pages/category.js, server/*, scripts/check-links.js).
+- `node scripts/check-links.js` → **322 relative links checked, 0 broken**.
+- Credential scan (`6a77cab2`, `BEGIN PRIVATE KEY`, pasted PEM body) → **no secret in the working tree**; only a documentation mention of the PEM header text (VERIFICATION.md A9).
+
+**Live GitHub Pages site verified via fetch (https://itchywonton558-del.github.io/Zencoryx1/):**
+- Root landing serves the current root `index.html` (verified with a cache-busting query), showing honest "Feed unavailable · 404" error states (no backend configured) — no fabricated data.
+- `/docs/index.html`, `/pages/executive-summary.html`, `/docs/dashboard-zen.html` all serve; dashboard-zen rendered LIVE Kalshi demo data (real demo ticker + order book).
+
+**Connected-app artifacts re-verified (each exists, read via its own connector):**
+- GitHub: repo + `gh` auth working; Pages enabled (`built`); PRs #1–#16 history reviewed.
+- Supabase: project `zencoryx-kalshi-demo` ref `feaxzaenefobyfiuyyur`, status `ACTIVE_HEALTHY` (us-east-1, Postgres 17).
+- Vercel: project `prj_93Yj4VUtFFaewUarf72GsCJvTVgC` (`zencoryx-kalshi-demo`), multiple deployments `READY`, auto-deploying repo branches.
+- Linear: projects `81602790-3ff6-441f-9b6d-48e093e2ec8c` and `5f64bdaa-1a86-46cc-a9fc-ebc4fea8bb92` (team X24), issues X24-2 … X24-14 present (F-01 rotation tracked as X24-2).
+- Notion: pages `436f5ba3-4326-81a4-9b35-ddd5879de044` ("Zencoryx — Kalshi Demo"), `436f5ba3-4326-814a-a064-c6627d66767d` ("Zencoryx Kalshi Demo — Executive Summary") + child page.
+- Google Docs: `1PxJQVc5HxjmCRTS1ZQlCEIeQQVHXYhHaHTUl9GcqzXI` and `1DIruLbtW4ej1F3rNzCuUNzAV9RxqHevJ1b5gXUWKnRc` — both read, executive-summary content present.
+- Google Sheets: `1kIqoPhUSoAeVDbPJT9j5pikEVqIZ3N8l0v_T6i1FZ1E` ("Trades & Alerts Log": SimTrades/Alerts/Resolutions) and `1H3TVotpu3ciXXw7vUGMbwI3FNK_SPKVknZRLbv0TDCI` ("Trades & Strategies Log": Trades Log/Strategies/Markets Snapshot).
+
+### Irregularities / requests (non-blocking; logged, not silently fixed)
+
+- **I-01 dual publish paths (needs manual repo setting).** `gh api .../pages` reports `build_type=legacy, source=main:/` (serves repo **root**), while `.github/workflows/pages.yml` uploads **`docs/`** via `deploy-pages`. Both fire on push to main (dynamic `pages-build-deployment` + `Publish GitHub Pages`), so the last writer wins and served content can differ between `/` and `/docs/`. `PUT .../pages {build_type=workflow}` re-confirmed this session → HTTP 403 `Resource not accessible by integration`. **Manual fix:** repository Settings → Pages → Source = "GitHub Actions". Until then both trees are reachable; reviewers should hard-refresh when verifying.
+- **I-02 stale flagged text.** `pages/flagged.html` F-07 still says the alternate demo hosts are "unverified"; the official api_environments page confirms them (see above). Request to file owner: update F-07 to resolved with that link. Not edited here per coordination rules (owner task done but file not in this session's scope).
+- **I-03 duplicate suite artifacts.** Parallel sessions created 2 Linear projects, 2 Google Docs, 2 Sheets, 2+ Notion pages, and several flagged/limitations page variants. All verified to exist; consolidation is optional cleanup, not a blocker.
+- **I-04 cached fetches.** Repeated fetches of the same URL can return stale content (the root landing appeared old until a cache-busting query was used). Verify the site with a fresh query string or after the latest Pages run.
+- **I-05 parallel work untouched.** Open PR #15 (arena/70a85a7c) and PR #9 (arena/c0ad92a2) belong to active sessions; this session did not merge, edit, or claim their files. Additional active sessions observed (e1658781, df1da94c, 7c04567a, e14d2f5e, 5c6fe56f).
+- **I-06 WebSocket unverified.** `wss://external-api-demo…` endpoints are official per docs but cannot be exercised with available tools; REST only verified.
+- **I-07 LIVE badge values are snapshots.** `docs/dashboard-zen.html` LIVE data comes from its own browser fetch; this session independently re-fetched the same endpoints (schema matches). displayed sizes move with the book (e.g., 480 → 450 contracts @ $0.01 observed minutes apart) — treat page values as time snapshots, not asserted constants.
+- **F-01 remains open:** the pasted demo Ed25519 private key is not in the repo (grep-verified) but must be rotated; tracked as Linear X24-2.
+
+### PR / merge / Pages (this session)
+- PR: https://github.com/itchywonton558-del/Zencoryx1/pull/17 (this branch → main). Merge result and Pages run recorded below after merge.
+- Linear issue for I-01: X24-15 https://linear.app/x2412/issue/X24-15/i-01-manual-set-github-pages-source-to-github-actions-api-put-returns
+- Notion: verification record appended to page `436f5ba3-4326-81a4-9b35-ddd5879de044`.
+
+## Session `arena/1a467607-zencoryx1` (final interactive desk session, 2026-12-14)
+Claimed by session ID `arena-1a467607`. Scope is intentionally additive so no other session's files are overwritten:
+- NEW `desk/` — the single live interactive trading desk (static SPA + Vercel serverless signed proxy) deployed to Vercel; served on Pages via `docs/desk/`.
+- NEW `api/` — Vercel Node function holding the Ed25519 signing and Kalshi demo REST routes.
+- NEW `docs/flagged-for-review.html`, `docs/desk/*` and additive rows in `docs/index.html` navigation only.
+- Docs updates appended (never replaced) in `README.md`, `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `VERIFICATION.md`.
+Status: **in progress**. Verification rules: every externally-sourced value must carry an official link; unreachable/unchecked values are blank + flagged.
+
+### Update — session `arena/1a467607-zencoryx1` (2026-12-14, desk built and verified)
+- **Live backend chosen:** `supabase/functions/kalshi` (public Edge Function, Ed25519 signing). Vercel previews turned out to be SSO-gated, so Vercel is static hosting only; `api/[...route].js` stays as a Node fallback.
+- **Proved live:** `/selftest` 6/6 signed 200s; `/universe?env=prod` → 17,952 series scanned, 872 open markets (elections 90, culture 131, crypto 400, gas 251, golf 0 between PGA events), `fetch_errors: []`; demo balance `257000` cents.
+- **UI:** `docs/desk/` (topic groups, ≥$0.10 swing chats ×2, price chart with 60s→24h windows, depth-aware book with derived asks, resolution tracker, paper strategies, gated demo order strip).
+- **Test:** `node scripts/desk-harness.mjs` 14/14.
+- **New shared files touched:** `docs/index.html` (nav link only), `vercel.json` (removed the `/api/*` → `server/index.js` rewrite that shadowed the functions; added function config). Other sessions' `api/kalshi.js`, `api/portfolio.js`, `api/sync.js`, `dashboard*.html`, `live/` left untouched.
+- **Open cross-file request:** the site now ships three dashboards (`desk/`, `dashboard.html`, `dashboard-zen.html`). Recommend the final integration session keeps `desk/` canonical and archives the others — logged here rather than edited by me.
+- **Flagged:** F-01 key rotation (user action), F-02 order placement untested, F-03 candles unobserved, F-05 positions/fills field names, F-10 Supabase persistence not wired. Full table: `docs/review-desk.html`.
