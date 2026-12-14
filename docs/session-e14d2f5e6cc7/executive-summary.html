@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kalshi Demo Dashboard — Executive Summary</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">K</div>
+        <div>
+          <h1>Kalshi Demo</h1>
+          <div class="sub">Market monitor + simulation</div>
+        </div>
+      </div>
+      <ul class="nav" id="nav"></ul>
+      <div class="sidebar-footer"><div id="statusBar"></div></div>
+    </aside>
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h2>Executive Summary</h2>
+          <p>Project: Kalshi demo market-monitoring dashboard with alerting, simulated strategy execution, and verification-first documentation. Date: 2026-12-14 (session build).</p>
+        </div>
+        <div class="topbar-actions">
+          <a class="btn primary" href="dashboard.html">Open Dashboard</a>
+        </div>
+      </div>
+
+      <div class="card section">
+        <div class="card-header"><div><h3>1) Objective</h3><div class="sub">What this build delivers</div></div></div>
+        <div class="card-body">
+          <p style="margin-top:0">Build a clean, static GitHub Pages dashboard that monitors Kalshi demo markets for five focus topics (<strong>gas prices, elections, culture, crypto, golf</strong>), surfaces the highest dollar-amount live events, detects sudden contract-price swings (>= <strong>$0.10</strong> in either direction), and supports simulated strategy testing/portfolio tracking. The build must be verification-first: official source links for verified facts, and no fabricated values.</p>
+          <div class="grid three">
+            <div class="callout good"><strong>Delivered</strong><br/>Interactive dashboard, 2 alert chats (all + high-ROI), chart with time windows, orderbook/liquidity panel, simulated portfolio/strategies, verification & limitations pages, connector integration log.</div>
+            <div class="callout warn"><strong>Partially / conditionally delivered</strong><br/>"Live" data depends on browser reachability/CORS to Kalshi public API. Real demo-account portfolio/trade execution requires a secure server-side signer (private key cannot be embedded in static site).</div>
+            <div class="callout danger"><strong>Not done (by design/safety)</strong><br/>No private key committed. No unverified market values filled into verification tables. No fake "live" claims when API is unreachable.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid two section">
+        <div class="card">
+          <div class="card-header"><div><h3>2) Key Kalshi facts (verified)</h3><div class="sub">From official Kalshi docs</div></div></div>
+          <div class="card-body compact">
+            <table>
+              <thead><tr><th>Fact</th><th>Value</th><th>Official source</th></tr></thead>
+              <tbody>
+                <tr><td>Demo REST base (recommended)</td><td class="mono">https://demo-api.kalshi.co/trade-api/v2</td><td><a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">Demo env docs</a></td></tr>
+                <tr><td>Demo WS (recommended)</td><td class="mono">wss://demo-api-ws.kalshi.co/trade-api/ws/v2</td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments</a></td></tr>
+                <tr><td>Public market data auth</td><td>No API key required for public market data endpoints (markets/events/orderbook etc.)</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">Market data quick start</a></td></tr>
+                <tr><td>Auth signing</td><td>Sign <span class="mono">timestamp + METHOD + path</span> (path without query params); include key id, timestamp, signature headers</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated requests</a></td></tr>
+                <tr><td>Orderbook format</td><td>Bids only (yes/no). Sorted ascending; best bid is last. YES ask implied by 1 - best NO bid.</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">Get Orderbook</a></td></tr>
+                <tr><td>Get Markets</td><td><span class="mono">GET /markets</span> supports filters (status, series_ticker, event_ticker, cursor, limit...); response cached briefly</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a></td></tr>
+                <tr><td>Get Events</td><td><span class="mono">GET /events</span> returns events (nested markets via <span class="mono">with_nested_markets</span>); excludes multivariate</td><td><a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener">Get Events</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div><h3>3) Dashboard design decisions</h3><div class="sub">How requirements are met</div></div></div>
+          <div class="card-body">
+            <ul class="detail-list">
+              <li><span class="k">"Highest dollar amount live events"</span><span class="v">Ranked by <span class="mono">volume_24h_fp × display_price_dollars</span> (approx 24h notional). Transparent metric shown in UI.</span></li>
+              <li><span class="k">Swing alerts >= $0.10</span><span class="v">Computed on display/last yes-price delta between polls/ticks; emitted into All-events chat and High-ROI chat.</span></li>
+              <li><span class="k">High-ROI model</span><span class="v">Transparent heuristic score (swing + liquidity + spread + open interest + room). Labeled demo-only.</span></li>
+              <li><span class="k">Chart</span><span class="v">Canvas chart, X=time, Y=yes price, window selectable (60s/5m/15m/1h/6h).</span></li>
+              <li><span class="k">Liquidity</span><span class="v">Orderbook YES/NO bids shown; implied ask computed as 1 - best opposite bid (per docs).</span></li>
+              <li><span class="k">Simulated trades</span><span class="v">Local paper-trade engine; strategy-driven auto-trades on high-ROI swings; P&L mark-to-market.</span></li>
+              <li><span class="k">Topic scope</span><span class="v">Strictly limited to gas prices, elections, culture, crypto, golf by keyword/series-hint rules.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card section">
+        <div class="card-header"><div><h3>4) Risks, limitations, and controls</h3><div class="sub">Review before relying on outputs</div></div></div>
+        <div class="card-body compact">
+          <table>
+            <thead><tr><th>Risk / limitation</th><th>Impact</th><th>Control / status</th></tr></thead>
+            <tbody>
+              <tr><td>Browser CORS / network may block direct demo API calls from GitHub Pages</td><td>Live feed may not connect for some users/environments</td><td><span class="badge review">Mitigated</span> Automatic fallback to labeled simulated feed; base URL selector; status banner.</td></tr>
+              <tr><td>Private key cannot be safely embedded in static site</td><td>No real authenticated demo account portfolio/trading from Pages</td><td><span class="badge review">Controlled</span> Key not committed; simulated portfolio used; server-side proxy documented.</td></tr>
+              <tr><td>Topic classification is heuristic</td><td>Possible misses/misclassification</td><td><span class="badge review">Transparent</span> Rules visible in config; manual review recommended.</td></tr>
+              <tr><td>"High ROI" model is not validated</td><td>Could be wrong/misleading if treated as advice</td><td><span class="badge verified">Labeled</span> Explicit "demo heuristic / not financial advice" labels everywhere.</td></tr>
+              <tr><td>Sandbox cannot reach Kalshi API (allowlist)</td><td>Could not live-verify market values during build</td><td><span class="badge review">Flagged</span> No fabricated values in verification tables; runtime browser fetch implemented.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card section">
+        <div class="card-header"><div><h3>5) Recommended next steps</h3><div class="sub">Prioritized</div></div></div>
+        <div class="card-body">
+          <ol style="margin:0;padding-left:18px;line-height:1.7">
+            <li><strong>Add a secure server-side proxy</strong> (Vercel/Supabase Edge Function) to sign Kalshi demo requests using env-stored credentials; expose read-only portfolio endpoints to the dashboard.</li>
+            <li><strong>Use WebSocket market updates</strong> for sub-second ticks (Kalshi WS endpoint) instead of polling.</li>
+            <li><strong>Persist events/alerts/trades</strong> to Supabase for audit trail and reproducible strategy evaluation.</li>
+            <li><strong>Enrich swing alerts with verified evidence</strong> (news/calendar APIs) and attach source links; do not infer causation.</li>
+            <li><strong>Add risk controls</strong> (max exposure, slippage from orderbook depth, cooldown, daily loss limit) before any real order placement.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="footer-note" id="footerNote"></div>
+    </main>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/sim.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    window.UI.renderNav('executive-summary');
+    const engine = window.KalshiEngine.createEngine();
+    window.UI.setStatusBar(engine);
+    window.UI.renderFooterNote();
+  </script>
+</body>
+</html>

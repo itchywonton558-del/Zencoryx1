@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kalshi Demo Dashboard — Overview</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <meta name="description" content="Kalshi demo dashboard: live/simulated market tracking, alerts, portfolio simulation, and verification." />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">K</div>
+        <div>
+          <h1>Kalshi Demo</h1>
+          <div class="sub">Market monitor + simulation</div>
+        </div>
+      </div>
+      <ul class="nav" id="nav"></ul>
+      <div class="sidebar-footer">
+        <div id="statusBar"></div>
+        <div style="margin-top:10px">
+          <span class="pill sim">Demo environment</span>
+        </div>
+        <div style="margin-top:10px">
+          Source: <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener" style="color:#9fd7c8">Kalshi demo docs</a>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h2>Kalshi Demo — Executive Overview</h2>
+          <p>A static GitHub Pages dashboard for monitoring Kalshi demo markets (gas prices, elections, culture, crypto, golf), detecting >= $0.10 price swings, and running transparent simulated trading strategies. Built for review, not financial advice.</p>
+        </div>
+        <div class="topbar-actions">
+          <a class="btn primary" href="dashboard.html">Open Live Dashboard</a>
+          <a class="btn" href="executive-summary.html">Executive Summary</a>
+        </div>
+      </div>
+
+      <div class="callout info section">
+        <strong>How to read this site.</strong> This is a static site. It attempts to load <em>public</em> Kalshi market data from the demo API in your browser. If the API is unreachable (CORS/network), it falls back to a clearly labeled <strong>simulated demo feed</strong> so the alerts, charts, and portfolio logic remain interactive. No API private key is embedded in this site. See <a href="limitations.html">Limitations / Flagged Review</a>.
+      </div>
+
+      <div class="grid kpi">
+        <div class="card kpi-card">
+          <div class="kpi-label">Tracked topics</div>
+          <div class="kpi-value">5</div>
+          <div class="kpi-delta muted">Gas prices · Elections · Culture · Crypto · Golf</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Swing alert threshold</div>
+          <div class="kpi-value">$0.10</div>
+          <div class="kpi-delta muted">Absolute yes-price move in either direction</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Alert feeds</div>
+          <div class="kpi-value">2</div>
+          <div class="kpi-delta muted">All events + High-ROI model picks</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Trading mode</div>
+          <div class="kpi-value">Sim</div>
+          <div class="kpi-delta muted">Automated simulated strategies (paper)</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Verification policy</div>
+          <div class="kpi-value">Source-first</div>
+          <div class="kpi-delta muted">Official links; unverified values left blank</div>
+        </div>
+      </div>
+
+      <div class="grid two section">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>What this dashboard does</h3>
+              <div class="sub">Mapped to the project requirements</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <table>
+              <thead><tr><th>Capability</th><th>Status</th><th>Where</th></tr></thead>
+              <tbody>
+                <tr><td>Tracks highest dollar-amount live events (by 24h notional approx = volume_24h × price) across the 5 required topics</td><td><span class="badge verified">Implemented</span></td><td><a href="dashboard.html">Live Dashboard</a></td></tr>
+                <tr><td>Two real-time scrolling alert chats (all events / high-ROI model picks) for >= $0.10 swings</td><td><span class="badge verified">Implemented</span></td><td><a href="dashboard.html#alerts">Dashboard Alerts</a></td></tr>
+                <tr><td>Live-updating price chart (x=time, y=contract price), window selectable (seconds/minutes/hours)</td><td><span class="badge verified">Implemented</span></td><td><a href="dashboard.html#chart">Price Chart</a></td></tr>
+                <tr><td>Orderbook/liquidity view (best bids, implied asks, depth) from public API when available</td><td><span class="badge verified">Implemented</span></td><td><a href="dashboard.html#orderbook">Orderbook</a></td></tr>
+                <tr><td>Simulated automated trades + strategy performance tracking</td><td><span class="badge verified">Implemented</span></td><td><a href="strategies.html">Strategies</a> / <a href="portfolio.html">Portfolio</a></td></tr>
+                <tr><td>Portfolio performance (simulated) and demo-account connection status (no private key embedded)</td><td><span class="badge review">Partial</span></td><td><a href="portfolio.html">Portfolio</a></td></tr>
+                <tr><td>Resolved-event tracking (yes/no outcome) when market result is available</td><td><span class="badge verified">Implemented</span></td><td><a href="dashboard.html#resolved">Resolved Events</a></td></tr>
+                <tr><td>Connector integrations (GitHub/Vercel/Supabase/Linear/Notion/GDocs/GSheets) + limitations log</td><td><span class="badge review">Documented</span></td><td><a href="integrations.html">Integrations</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Topic focus (required)</h3>
+              <div class="sub">Only these categories are tracked by the dashboard filter</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <ul class="detail-list">
+              <li><span class="k"><span class="topic-tag topic-gas_prices">Gas Prices</span> Fuel/gasoline market signals</span><span class="v">Keyword + series-hint filter</span></li>
+              <li><span class="k"><span class="topic-tag topic-elections">Elections</span> US election outcomes/control</span><span class="v">Keyword + series-hint filter</span></li>
+              <li><span class="k"><span class="topic-tag topic-culture">Culture</span> Awards/entertainment/cultural events</span><span class="v">Keyword + series-hint filter</span></li>
+              <li><span class="k"><span class="topic-tag topic-crypto">Crypto</span> BTC/ETH/crypto milestones</span><span class="v">Keyword + series-hint filter</span></li>
+              <li><span class="k"><span class="topic-tag topic-golf">Golf</span> PGA/Masters/golf outcomes</span><span class="v">Keyword + series-hint filter</span></li>
+            </ul>
+            <div class="divider"></div>
+            <div class="callout warn">
+              <strong>Important limitation:</strong> topic classification is a transparent heuristic (keyword/series-hint match) applied to Kalshi market/event text. It can miss or misclassify markets. Review the rules in <code>site/js/config.js</code>.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid two section">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Official API references (verified)</h3>
+              <div class="sub">Used for schema/endpoint behavior; see Verification page for full table</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <table>
+              <thead><tr><th>Item</th><th>Official source</th></tr></thead>
+              <tbody>
+                <tr><td>Kalshi demo environment</td><td><a class="source-link" href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">https://docs.kalshi.com/getting_started/demo_env</a></td></tr>
+                <tr><td>API environments & endpoints</td><td><a class="source-link" href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">https://docs.kalshi.com/getting_started/api_environments</a></td></tr>
+                <tr><td>Quick start: market data (public)</td><td><a class="source-link" href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">https://docs.kalshi.com/getting_started/quick_start_market_data</a></td></tr>
+                <tr><td>Quick start: authenticated requests</td><td><a class="source-link" href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">https://docs.kalshi.com/getting_started/quick_start_authenticated_requests</a></td></tr>
+                <tr><td>Get Markets API reference</td><td><a class="source-link" href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">https://docs.kalshi.com/api-reference/market/get-markets</a></td></tr>
+                <tr><td>Get Market Orderbook API reference</td><td><a class="source-link" href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">https://docs.kalshi.com/api-reference/market/get-market-orderbook</a></td></tr>
+                <tr><td>Get Events API reference</td><td><a class="source-link" href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener">https://docs.kalshi.com/api-reference/events/get-events</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Safety / integrity notes</h3>
+              <div class="sub">Non-negotiable rules applied in this build</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="callout danger">
+              <strong>Secrets handling.</strong> The API key ID and private key provided in chat are <strong>not</strong> committed to this repo and <strong>not</strong> embedded in browser JS. The static site cannot safely sign authenticated Kalshi requests. Authenticated demo-account actions are documented as a limitation and require a secure server-side proxy.
+            </div>
+            <div class="callout warn" style="margin-top:10px">
+              <strong>No hallucinated values.</strong> Verification tables include source links. Any value that could not be confirmed from an official source is left blank and flagged unverified.
+            </div>
+            <div class="callout good" style="margin-top:10px">
+              <strong>Simulation is labeled.</strong> Paper-trade P&L and the fallback feed are explicitly marked simulated/demo and are not real trading results.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-note" id="footerNote"></div>
+    </main>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/sim.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    window.UI.renderNav('index');
+    const engine = window.KalshiEngine.createEngine();
+    window.UI.setStatusBar(engine);
+    window.UI.renderFooterNote();
+  </script>
+</body>
+</html>
