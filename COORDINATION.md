@@ -1,49 +1,43 @@
 # COORDINATION.md — Shared Task Board
 
-> **Purpose:** Coordinate parallel agent sessions on this repo to avoid conflicts and duplicate work.
-> **Rule:** Claim a task by writing your session ID + file scope below, commit + push the claim immediately, and never start a task another session has claimed. Keep scopes non-overlapping. If a task needs a file owned by another session, log the request here instead of editing it. Small, frequent commits. `git pull --rebase` before every push. On merge conflict: stop, resolve without discarding the other session's work, and log it here.
-> **Handoff:** If a session crashes or its claim is >60 min old with no commits, any other session may take over and note the handoff here.
-> **Verification rule:** Never mark anything *verified* without checking it against an official source, and link that source. Unverified items go on the Flagged for Review page and do not block merge.
+> **Purpose:** Coordinate parallel agent sessions and avoid duplicate work. Claim with session ID + scope, commit/push the claim, and do not edit another owner's files. Rebase before pushes. Unverified items belong on the public Flagged for Review page and do not block merge.
 
 ## Sessions
-
-| Session ID | Branch | Scope (files owned) | Status | Last commit (UTC) |
+| Session ID | Branch | Scope | Status | Last commit (UTC) |
 |---|---|---|---|---|
-| `arena-28d1d1c2` | `arena/28d1d1c2-zencoryx1` | **ALL** — integration session (single-session build; no other sessions active at claim time) | **in progress** | 2026-12-14 |
+| `arena-28d1d1c2` | `arena/28d1d1c2-zencoryx1` | Integration; repository files listed below | **in progress** | 2026-12-14 |
 
 ## Task board
-
-| # | Task | Status | Owner | Files touched | Sources / verification | Irregularities |
+| # | Task | Status | Owner | Files | Sources / verification | Irregularities |
 |---|---|---|---|---|---|---|
-| T1 | Repo review + COORDINATION.md + README + executive summary | in progress | arena-28d1d1c2 | `COORDINATION.md`, `README.md`, `EXECUTIVE_SUMMARY.md` | Kalshi official docs (see VERIFICATION.md) | Private key pasted in prompt — flagged, must rotate (see Flagged) |
-| T2 | Connected-tools suite audit + limitations log | in progress | arena-28d1d1c2 | `LIMITATIONS.md`, `docs/connections.html` | Connector `validate_credential` + `list_*` results 2026-12-14 | GitHub connector unsupported; sandbox cannot reach kalshi.co directly |
-| T3 | Kalshi demo API client (Ed25519 signing) + backend proxy | in progress | arena-28d1d1c2 | `server/**`, `api/**`, `.env.example` | https://docs.kalshi.com/getting_started/quick_start_authenticated_requests ; https://docs.kalshi.com/getting_started/api_environments | — |
-| T4 | Live dashboard (charts, 2 alert chats, order book, topics) | in progress | arena-28d1d1c2 | `docs/dashboard.html`, `docs/assets/**` | Kalshi API reference (markets, orderbook, WebSocket) | Browser CORS for authenticated Kalshi calls unverified — proxy required |
-| T5 | Simulated trading engine + strategies + portfolio analytics | in progress | arena-28d1d1c2 | `docs/assets/sim.js`, `server/simulator.js`, `data/**` | Kalshi order lifecycle docs | Simulated ≠ real fills; labeled SIMULATED everywhere |
-| T6 | GitHub Pages site (landing + subpages + tables) | in progress | arena-28d1d1c2 | `docs/**` | Every table row links to official source or is flagged unverified | — |
-| T7 | External mirrors: Linear project/issues, Notion page, Google Doc + Sheet, Supabase schema, Vercel deploy | pending | arena-28d1d1c2 | (external systems; IDs logged below) | Connector results | Supabase/Vercel start empty — projects to be created |
-| T8 | Final integration: re-verify line-by-line, build check, no broken links, PR → merge → Pages deploy | pending | arena-28d1d1c2 | `VERIFICATION.md`, PR | `gh` + Pages workflow | — |
+| T1 | Repo review, coordination, executive summary | done | arena-28d1d1c2 | `README.md`, `COORDINATION.md`, `EXECUTIVE_SUMMARY.md` | Docs and official Kalshi endpoints in `VERIFICATION.md`; repo reviewed | Private key pasted in prompt; F-01 |
+| T2 | Connected-tools audit and limitations | done | arena-28d1d1c2 | `LIMITATIONS.md`, `docs/connections.html` | Validated connections; Vercel/Supabase zero projects; Linear X24; Notion template-only. See limitations file. | GitHub connector unsupported; external mirrors not provisioned |
+| T3 | Kalshi API signing and proxy | done (local only) | arena-28d1d1c2 | `server/**`, `.env.example`, `vercel.json` | Official auth/environment docs; throwaway Ed25519 sign/verify passes; `/api/health` passes | Live calls blocked from sandbox; live orders intentionally not executed; credentials not configured; Vercel deployment not verified |
+| T4 | Dashboard charts, alerts, orderbook, topics | done (SIMULATED) | arena-28d1d1c2 | `docs/dashboard.html`, `docs/assets/**`, `docs/topics.html` | Local JS syntax and link checks pass; official topic/API link references | Synthetic values are not market observations (F-08); no live socket/data mapping |
+| T5 | Simulated trading, strategy and portfolio | done (SIMULATED) | arena-28d1d1c2 | `docs/assets/sim.js`, `server/simulator.js`, `data/**`, portfolio/strategy pages | Simulator source and deterministic CSV export; marked synthetic | Simulated fills/resolutions are not Kalshi activity (F-04/F-08) |
+| T6 | Static GitHub Pages site | done (local build) | arena-28d1d1c2 | `docs/**`, `.github/workflows/pages.yml` | Internal link crawl passed; JS syntax passed; Pages deployment pending | Pages setting and deployed status not verified |
+| T7 | External mirrors (Linear, Notion, Google, Vercel, Supabase) | needs review | arena-28d1d1c2 | `LIMITATIONS.md`, `supabase/schema.sql` | Connector audit logged in limitations | No projects/docs/sheets were created; apps were empty/default or not provisioned; F-06 |
+| T8 | Final integration, PR, merge, deploy verification | in progress | arena-28d1d1c2 | `VERIFICATION.md`, PR, this file | Tests/link crawl pass locally; PR/deploy still to be checked | Do not claim site live before Pages deploy success |
 
-Status values: `unclaimed` · `in progress` · `done` · `needs review` (published on Flagged for Review; does not block).
+## External system status
+| System | Result / resource |
+|---|---|
+| GitHub | Repository `itchywonton558-del/Zencoryx1`; Git operations through `git`/`gh` |
+| Vercel | Credential validated; zero projects found at audit |
+| Supabase | Credential validated; zero projects found at audit; optional schema in `supabase/schema.sql` |
+| Linear | Credential validated; team X24 (`5d26d68c-5df6-40f8-98f9-c9831176fc76`) |
+| Notion | Credential validated; default template pages only |
+| Google Docs/Sheets/Drive | Credentials validated; no mirror resources created |
+| Kalshi demo | Endpoints/auth verified from official docs; sandbox connection unavailable; no trades executed |
 
-## External system IDs (filled as created)
+## Verification and handoff log
+- 2026-12-14 — `arena-28d1d1c2` claimed all tasks, one active session.
+- 2026-12-14 — Implemented Pages-ready static UI; simulator always labeled SIMULATED. Network reachability cannot flip the LIVE badge.
+- 2026-12-14 — `node --check` passed for simulator/app/server; `node server/kalshi.test.js` passed Ed25519 verify and query-string stripping; `/api/health` returned `authConfigured:false`; internal static link crawl passed.
+- 2026-12-14 — Synthetic `SIM-*` market names, volumes, prices, probabilities and resolutions flagged F-08; topic links do not validate those synthetic values.
+- 2026-12-14 — Review `VERIFICATION.md`, `LIMITATIONS.md`, and `docs/flagged.html` for source links and limitations.
 
-| System | Resource | ID / URL | Created (UTC) |
-|---|---|---|---|
-| Linear | Team X24 | `5d26d68c-5df6-40f8-98f9-c9831176fc76` | pre-existing |
-| Notion | Workspace search | default workspace (Welcome/To Do templates) | pre-existing |
-| Vercel | Projects | *(none yet — to create)* | — |
-| Supabase | Projects | *(none yet — to create)* | — |
-| Google Docs/Sheets/Drive | — | *(to create)* | — |
-| GitHub | Repo | `itchywonton558-del/Zencoryx1` | pre-existing |
-
-## Handoff / conflict log
-
-- 2026-12-14 — `arena-28d1d1c2` claimed ALL tasks (single active session; repo was empty except initial README). No conflicts.
-- *(append handoffs, conflicts, and resolutions here)*
-
-## PR / merge record
-
-- PR: *(to fill)*
-- Merge result: *(to fill)*
-- GitHub Pages deploy: *(to fill)*
+## PR / merge / Pages
+- PR: pending
+- Merge result: pending
+- GitHub Pages deployment: pending; repo Pages configuration and deployed URL not yet verified.

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verification — Zencoryx1</title><link rel="stylesheet" href="assets/style.css"></head>
+<body>
+<header class="top"><div class="brand">Zencoryx1 <small>Verification — every row has an official source or is unverified</small></div>
+<nav class="main"><a href="index.html">Home</a><a href="dashboard.html">Live Dashboard</a><a href="topics.html">Topics</a><a href="portfolio.html">Portfolio</a><a href="strategies.html">Strategies</a><a href="connections.html">Connections</a><a class="active" href="verification.html">Verification</a><a href="flagged.html">Flagged for Review</a><a href="executive-summary.html">Executive Summary</a></nav></header>
+<main class="wrap"><h1>Verification Log</h1>
+<p class="muted">Full audit trail in repo <code>VERIFICATION.md</code>. Rule: if a value cannot be confirmed from an official source it stays blank and is flagged <b>unverified</b> — never inferred.</p>
+<h2>Kalshi API (verified 2026-12-14)</h2>
+<table>
+<tr><th>#</th><th>Claim</th><th>Official source</th><th>Result</th></tr>
+<tr><td>A1</td><td>Demo REST: <code>https://external-api.demo.kalshi.co/trade-api/v2</code></td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments</a></td><td>✅ Verified</td></tr>
+<tr><td>A2</td><td>Demo REST alt: <code>https://demo-api.kalshi.co/trade-api/v2</code></td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments</a></td><td>✅ Verified</td></tr>
+<tr><td>A3</td><td>Demo WS: <code>wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2</code></td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments</a></td><td>✅ Verified</td></tr>
+<tr><td>A4</td><td>Demo WS alt: <code>wss://demo-api.kalshi.co/trade-api/ws/v2</code></td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments</a></td><td>✅ Verified</td></tr>
+<tr><td>A5</td><td>Demo/prod credentials separate</td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments</a></td><td>✅ Verified</td></tr>
+<tr><td>A6</td><td>Auth headers + base64 signature</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated Requests</a></td><td>✅ Verified</td></tr>
+<tr><td>A7</td><td>Sign <code>timestamp+METHOD+path</code>, no query string</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated Requests</a></td><td>✅ Verified</td></tr>
+<tr><td>A8</td><td>Timestamp ±30s (<code>header_timestamp_expired</code>)</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated Requests</a></td><td>✅ Verified</td></tr>
+<tr><td>A9</td><td>Ed25519 recommended; PKCS#8 PEM</td><td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">API Keys</a></td><td>✅ Verified</td></tr>
+<tr><td>A10</td><td><code>GET /portfolio/balance</code> → balance (cents)</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated Requests</a></td><td>✅ Verified</td></tr>
+<tr><td>A11</td><td>OpenAPI: <code>https://docs.kalshi.com/openapi.yaml</code></td><td><a href="https://docs.kalshi.com/welcome" target="_blank" rel="noopener">Docs home</a></td><td>✅ Verified</td></tr>
+<tr><td>A12</td><td>AsyncAPI: <code>https://docs.kalshi.com/asyncapi.yaml</code></td><td><a href="https://docs.kalshi.com/welcome" target="_blank" rel="noopener">Docs home</a></td><td>✅ Verified</td></tr>
+</table>
+<h2>Market data honesty</h2>
+<table>
+<tr><th>#</th><th>Claim</th><th>Source</th><th>Result</th></tr>
+<tr><td>D1</td><td>Live prices/volume/liquidity</td><td>Kalshi demo REST (browser/backend)</td><td>⚠️ Unverified from sandbox — dashboard labels LIVE vs SIMULATED</td></tr>
+<tr><td>D2</td><td>Simulated event names, prices, volume, model probabilities, trades</td><td>Seed <code>zencoryx1-v1</code> (<code>docs/assets/sim.js</code>)</td><td>⚠️ Synthetic illustrations only; values are not official Kalshi data (F-08)</td></tr>
+<tr><td>D3</td><td>Catalyst links</td><td>Official topic homepages (EIA/FEC/etc.)</td><td>✅ Topic-level only; per-article causality unverified (F-05)</td></tr>
+<tr><td>D4</td><td>Resolution Yes/No</td><td>Kalshi <code>result</code> when live; simulator otherwise</td><td>⚠️ Live unverified from sandbox</td></tr>
+</table>
+<h2>Build checks (integration)</h2>
+<table>
+<tr><th>#</th><th>Check</th><th>Method</th><th>Result</th></tr>
+<tr><td>E1</td><td>No broken internal links</td><td>Python HTMLParser crawl of docs/*.html</td><td>✅ Passed: all local href/src paths resolve (2026-12-14)</td></tr>
+<tr><td>E2</td><td>JavaScript syntax</td><td><code>node --check docs/assets/sim.js</code> and <code>docs/assets/app.js</code></td><td>✅ Passed (2026-12-14); visual browser review not performed</td></tr>
+<tr><td>E3</td><td>Ed25519 signing unit test</td><td><code>node server/kalshi.test.js</code></td><td>✅ Passed: signature verification + query stripping</td></tr>
+<tr><td>E4</td><td>Backend health</td><td><code>GET /api/health</code> with credentials unset</td><td>✅ Passed; reports authConfigured=false, no live key loaded</td></tr>
+<tr><td>E5</td><td>Pages deploy</td><td>GitHub Pages workflow</td><td>Pending merge and repo Pages configuration</td></tr>
+</table>
+</main>
+<footer>Zencoryx1 · Kalshi demo · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/VERIFICATION.md" target="_blank" rel="noopener">VERIFICATION.md in repo</a></footer>
+</body></html>
