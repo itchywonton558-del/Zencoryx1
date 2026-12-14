@@ -74,3 +74,4 @@
 
 ## arena-08753097 merge log
 - Merged origin/main (parallel sessions PR#4/#7 etc). Kept main's Publish GitHub Pages workflow (docs/**) instead of duplicate; preserved all parallel files. PR #3 + follow-up in progress.
+- FINAL (arena-08753097): PR #3 https://github.com/itchywonton558-del/Zencoryx1/pull/3 MERGED; PR #6 (workflow fix) MERGED; pages-build-deployment run 49416726035 SUCCEEDED 2026-12-14. Site: https://itchywonton558-del.github.io/Zencoryx1/ (curl from sandbox blocked by egress allowlist, HTTP status unverified from here — flagged F-02; deployment success taken from GitHub Actions run status).
