@@ -19,7 +19,7 @@
  *   KALSHI_KEY_ID              demo API key id (public identifier, still keep in env)
  *   KALSHI_PRIVATE_KEY_PEM     Ed25519/RSA private key PEM (secret!)
  *   KALSHI_PRIVATE_KEY_FILE    path to PEM file (secret, gitignored)
- *   KALSHI_ALLOW_DEMO_ORDERS   must be "1" to enable POST /api/portfolio/orders
+ *   KALSHI_ALLOW_DEMO_ORDERS   must be "1" to enable POST /api/portfolio/orders (requires time_in_force and self_trade_prevention_type; see Create Order V2)
  *   PORT                       default 3000
  */
 'use strict';
@@ -77,7 +77,8 @@ async function kalshi(method, route, { signed = false, body = null } = {}) {
 
 function send(res, status, obj, type = 'application/json') {
   const data = type === 'application/json' ? JSON.stringify(obj) : obj;
-  res.writeHead(status, { 'Content-Type': type, 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS' });
+  const cors = process.env.ALLOWED_ORIGIN ? { 'Access-Control-Allow-Origin': process.env.ALLOWED_ORIGIN } : {}; // no wildcard; set ALLOWED_ORIGIN
+  res.writeHead(status, { 'Content-Type': type, ...cors, 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS' });
   res.end(data);
 }
 function errPayload(e) { return { error: { code: e.code || 'error', message: e.message, kalshi: e.kalshi || undefined } }; }
@@ -144,11 +145,14 @@ const server = http.createServer(async (req, res) => {
         await new Promise(r => req.on('end', r));
         const body = JSON.parse(raw || '{}');
         // Validate against Create Order V2 docs: ticker, side bid|ask, count, price strings
-        if (!body.ticker || !['bid', 'ask'].includes(body.side) || !body.count || !body.price) {
-          return send(res, 400, { error: { code: 'invalid_parameters', message: 'Required: ticker, side (bid|ask), count, price (strings)' } });
+        // Official V2 required fields: ticker, side, count, price, time_in_force, self_trade_prevention_type.
+        const TIF = ['fill_or_kill', 'good_till_canceled', 'immediate_or_cancel'];
+        const STP = ['taker_at_cross', 'maker'];
+        if (!body.ticker || !['bid', 'ask'].includes(body.side) || !body.count || !body.price
+            || !TIF.includes(body.time_in_force) || !STP.includes(body.self_trade_prevention_type)) {
+          return send(res, 400, { error: { code: 'invalid_parameters', message: 'Required: ticker, side (bid|ask), count, price (strings), time_in_force (fill_or_kill|good_till_canceled|immediate_or_cancel), self_trade_prevention_type (taker_at_cross|maker)' } });
         }
-        const payload = { ticker: body.ticker, client_order_id: body.client_order_id || crypto.randomUUID(), side: body.side, count: String(body.count), price: String(body.price) };
-        if (body.time_in_force) payload.time_in_force = body.time_in_force;
+        const payload = { ticker: body.ticker, client_order_id: body.client_order_id || crypto.randomUUID(), side: body.side, count: String(body.count), price: String(body.price), time_in_force: body.time_in_force, self_trade_prevention_type: body.self_trade_prevention_type };
         return send(res, 201, await kalshi('POST', '/portfolio/events/orders', { signed: true, body: payload }));
       }
     }

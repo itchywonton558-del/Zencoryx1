@@ -11,9 +11,10 @@ const { loadPrivateKey, kalshiFetch } = require('./kalshi');
 const app = express();
 app.use(express.json());
 app.use((req, res, next) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  // Signed account reads: only the configured origin may read them (no wildcard). Set ALLOWED_ORIGIN.
+  if (process.env.ALLOWED_ORIGIN) res.setHeader('Access-Control-Allow-Origin', process.env.ALLOWED_ORIGIN);
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS');
   if (req.method === 'OPTIONS') return res.sendStatus(204);
   next();
 });
@@ -72,11 +73,10 @@ app.get('/api/orders', async (req, res) => {
     res.status(r.status).json(r.json);
   } catch (e) { res.status(502).json({ error: 'kalshi_unreachable', detail: e.message }); }
 });
-app.post('/api/orders', async (req, res) => {
-  if (!keyId || !privateKey) return res.status(401).json({ error: 'auth_not_configured' });
-  try { const r = await proxy('/portfolio/orders', { method: 'POST', body: req.body }); res.status(r.status).json(r.json); }
-  catch (e) { res.status(502).json({ error: 'kalshi_unreachable', detail: e.message }); }
-});
+// POST /api/orders removed (arena-70a85a7c): it targeted the legacy /portfolio/orders route,
+// which the official OpenAPI marks deprecated (no earlier than May 6, 2026), and had no order gate. Demo orders are only
+// available through server/server.js (CreateOrder V2, POST /portfolio/events/orders,
+// enabled only when KALSHI_ALLOW_DEMO_ORDERS=1).
 
 const PORT = process.env.PORT || 8787;
 if (require.main === module) app.listen(PORT, () => console.log(`zencoryx1 backend on :${PORT} (authConfigured=${Boolean(keyId && privateKey)})`));

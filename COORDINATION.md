@@ -98,3 +98,11 @@ Claimed on 2026-12-14 (UTC). Only this session's branch is used; no other branch
 | T9 | Official-source re-verification of Kalshi API routes/shapes; fix legacy/ungated order route and required V2 order fields; route-regression check; flagged-review additions | in progress | arena-70a85a7c | `server/index.js`, `server/server.js`, `docs/assets/app-zen.js` (order POST only), `docs/live/app.js`, `scripts/check-api-routes.js`, `package.json` (check script), `docs/api-verification.html` (new), `docs/flagged.html`, `docs/sources.html`, `COORDINATION.md` |
 
 Notes: sandbox egress cannot reach `*.kalshi.co` (HTTP 000), so no live market rows are asserted. Official docs were fetched via the fetch tool and are listed in `docs/api-verification.html`.
+
+### arena-70a85a7c — status update (T9)
+- Done: legacy ungated `POST /api/orders` removed (`server/index.js`); V2 order proxy requires `time_in_force` + `self_trade_prevention_type` (`server/server.js`, `docs/assets/app-zen.js`); orderbook and candlestick readers corrected (`docs/live/app.js`); wildcard CORS removed from signed routes; `scripts/check-api-routes.js` regression check added to `npm run check`; `docs/api-verification.html` register added; Flagged items F-09…F-16 added.
+- Verified against official docs (fetched): environments, auth, get-markets, orderbook, candlesticks, ticker WS, events, balance, Create Order (V2) via search excerpt, OpenAPI spec (partial).
+- NOT verified: any live market value (sandbox cannot reach Kalshi hosts), the June 2026 removal date (third-party only), `time_in_force` default (conflicting sources, F-14), live Vercel/Pages behaviour.
+- Supabase drift logged as F-16; not changed.
+- Connector IDs: Supabase ref was confirmed by `list_projects`. Some earlier read calls (Vercel project, Notion page, Sheets id) were made before listing; all returned matching resources, and no writes were made to any connected app.
+- Not done here: merge to main (left to the final integration session per the board rules).

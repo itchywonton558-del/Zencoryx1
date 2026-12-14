@@ -427,7 +427,7 @@ async function executeDemoOrder(sideBook){
   const price = sideBook==='bid' ? m.yesAsk : m.yesBid;
   if (price===null){ if(out) out.textContent='No executable price right now.'; return; }
   try {
-    const r=await fetch('/api/portfolio/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticker:m.ticker, side:sideBook, count:'1.00', price:String(price.toFixed(4))})});
+    const r=await fetch('/api/portfolio/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticker:m.ticker, side:sideBook, count:'1.00', price:String(price.toFixed(4)), time_in_force:'immediate_or_cancel', self_trade_prevention_type:'taker_at_cross'})});
     const j=await r.json();
     if(out) out.textContent = r.ok? ('Demo order response: '+JSON.stringify(j).slice(0,400)) : ('Demo order not placed: '+(j.error?.message||r.status));
   } catch(e){ if(out) out.textContent='Demo order failed: '+e.message; }
