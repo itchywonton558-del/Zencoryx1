@@ -2,16 +2,51 @@ name: Publish static site to GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: pages
-  cancel-in-progress: true
 jobs:
+  validate:
+    name: Validate static site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Check JavaScript syntax
+        run: node --check assets/app.js
+      - name: Check local HTML references
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Check(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.refs=[]
+              def handle_starttag(self, tag, attrs):
+                  attrs=dict(attrs)
+                  key='src' if tag=='script' else 'href' if tag in ('a','link') else None
+                  if key and attrs.get(key): self.refs.append(attrs[key])
+          failures=[]
+          for page in Path('.').rglob('*.html'):
+              parser=Check(); parser.feed(page.read_text(encoding='utf-8'))
+              for ref in parser.refs:
+                  if ref.startswith(('https://','http://','mailto:','#','data:')): continue
+                  target=(page.parent/ref.split('#',1)[0]).resolve()
+                  if not target.exists(): failures.append(f'{page}: missing {ref}')
+          if failures:
+              print('\n'.join(failures)); raise SystemExit(1)
+          print('All local HTML references exist.')
+          PY
   deploy:
+    name: Deploy to GitHub Pages
+    if: github.event_name != 'pull_request'
+    needs: validate
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
