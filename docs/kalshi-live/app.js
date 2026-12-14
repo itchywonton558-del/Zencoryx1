@@ -441,7 +441,16 @@
     if (sel && !sel.options.length) {
       const rows = (state.data.markets || []).slice().sort((a, b) => (n(b.est_traded_dollars) || 0) - (n(a.est_traded_dollars) || 0));
       sel.innerHTML = rows.map((m) => `<option value="${esc(m.ticker)}">${esc((m.title || m.ticker).slice(0, 80))} · ${esc(TOPIC_LABELS[m.topic] || m.topic || '')} · ${esc(m.ticker)}</option>`).join('');
-      if (rows.length) { state.selectedTicker = state.selectedTicker || rows[0].ticker; sel.value = state.selectedTicker; }
+      // default selection: highest-dollar market that has visible order-book depth, else highest-dollar overall
+      if (rows.length && !state.selectedTicker) {
+        const books = (state.data.orderbooks || {}).orderbooks || {};
+        const withDepth = rows.find((m) => {
+          const ob = books[m.ticker];
+          return ob && ((ob.yesBids || []).length || (ob.noBids || []).length);
+        });
+        state.selectedTicker = (withDepth || rows[0]).ticker;
+      }
+      if (rows.length) sel.value = state.selectedTicker;
       sel.addEventListener('change', () => { state.selectedTicker = sel.value; renderChart(); renderOrderbook(); });
     }
     $$('#chartWindows button').forEach((btn) => {
@@ -479,6 +488,7 @@
       return;
     }
     const yesB = (ob.yesBids || []).slice(0, 8), noB = (ob.noBids || []).slice(0, 8);
+    const emptyBook = !yesB.length && !noB.length;
     const maxQ = Math.max(1, ...yesB.map((x) => n(x.count)), ...noB.map((x) => n(x.count)));
     const lvl = (x, cls) => `<div class="lvl"><span class="${cls}">${fmtC(x.price)}</span><span>${fmtNum(x.count, 0)} contracts</span></div><div class="bar"><i style="width:${Math.round(100 * n(x.count) / maxQ)}%"></i></div>`;
     host.innerHTML = `
@@ -487,6 +497,7 @@
         <span>Best NO bid <b class="ask">${fmtC(ob.bestNoBid)}</b> → implied YES ask <b>${fmtC(ob.impliedYesAsk)}</b></span>
         <span class="muted">captured ${esc(ago(ob.fetchedAt))}</span>
       </div>
+      ${emptyBook ? `<div class="notice warn small" style="margin:6px 0">The captured order book for this market was <b>empty</b> at snapshot time — it is a one-sided or inactive demo market (currently YES bid ${fmtC(liveBid)} / YES ask ${fmtC(liveAsk)}). Pick another market in the selector above to see a populated book. This is real demo-exchange data, not an error.</div>` : ''}
       <div class="ob">
         <div><div class="small muted" style="margin-bottom:4px">YES bids — price · contracts available</div>${yesB.length ? yesB.map((x) => lvl(x, 'bid')).join('') : '<div class="muted small">no YES bids</div>'}</div>
         <div><div class="small muted" style="margin-bottom:4px">NO bids — price · contracts available</div>${noB.length ? noB.map((x) => lvl(x, 'ask')).join('') : '<div class="muted small">no NO bids</div>'}</div>
