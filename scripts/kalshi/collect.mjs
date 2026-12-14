@@ -46,7 +46,9 @@ const flag = (name, def = null) => {
 const API_BASE = String(flag('base', process.env.KALSHI_API_BASE || 'https://external-api.demo.kalshi.co/trade-api/v2')).replace(/\/+$/, '');
 const OUT_DIR = path.resolve(ROOT, String(flag('out', 'data/live')));
 const STATE_FILE = path.resolve(ROOT, String(flag('state', 'data/live/state.json')));
-const DOCS_DATA_DIR = path.resolve(ROOT, 'docs/kalshi-live/data');
+const DOCS_DATA_DIR = path.resolve(ROOT, String(flag('docs-dir', 'docs/kalshi-live/data')));
+const DEFAULT_OUT_DIR = path.resolve(ROOT, 'data/live');
+const WRITE_DOCS_COPY = OUT_DIR === DEFAULT_OUT_DIR || args.includes('--docs-dir');
 const DRY = Boolean(flag('dry-run', false));
 const MAX_PAGES = Math.max(1, parseInt(flag('pages', '15'), 10));
 const MAX_WATCH_EVENTS = Math.max(1, parseInt(flag('max-watch', '12'), 10)); // per topic
@@ -517,11 +519,13 @@ async function main() {
       }
       fs.writeFileSync(path.join(OUT_DIR, name), JSON.stringify(data, null, name === 'ticks.json' ? 0 : 2));
     }
-    fs.mkdirSync(DOCS_DATA_DIR, { recursive: true });
-    for (const [name, data] of Object.entries(files)) {
-      if (name === 'state.json') continue;
-      if (name === 'ticks.json') { fs.writeFileSync(path.join(DOCS_DATA_DIR, name), JSON.stringify({ generatedAt: now, cap: 90, ticks: trimTicks(next.history, 60) })); continue; }
-      fs.writeFileSync(path.join(DOCS_DATA_DIR, name), JSON.stringify(data));
+    if (WRITE_DOCS_COPY) {
+      fs.mkdirSync(DOCS_DATA_DIR, { recursive: true });
+      for (const [name, data] of Object.entries(files)) {
+        if (name === 'state.json') continue;
+        if (name === 'ticks.json') { fs.writeFileSync(path.join(DOCS_DATA_DIR, name), JSON.stringify({ generatedAt: now, cap: 90, ticks: trimTicks(next.history, 60) })); continue; }
+        fs.writeFileSync(path.join(DOCS_DATA_DIR, name), JSON.stringify(data));
+      }
     }
   }
 
