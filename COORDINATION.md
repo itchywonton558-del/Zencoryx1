@@ -87,3 +87,20 @@
 - .env.example union: scrubbed the API Key ID value present in main's example to a placeholder (treat pasted keypair as compromised, F-01).
 - Suite IDs (this session): Supabase zencoryx-kalshi-demo feaxzaenefobyfiuyyur (migration applied, 4 strategies); Linear project 5f64bdaa-1a86-46cc-a9fc-ebc4fea8bb92 issues X24-3/X24-4; Notion page 436f5ba3-4326-814a-a064-c6627d66767d; Google Doc 1DIruLbtW4ej1F3rNzCuUNzAV9RxqHevJ1b5gXUWKnRc; Google Sheet 1H3TVotpu3ciXXw7vUGMbwI3FNK_SPKVknZRLbv0TDCI; Vercel project prj_93Yj4VUtFFaewUarf72GsCJvTVgC preview dpl_4C51kGUyrC1EPjFA4yLbGwRJcNob READY.
 - Live-page limits from main sessions remain: no deployed backend feed (404 documented), polling not WS. Our server/server.js is the candidate backend to deploy to Vercel/Node host next.
+
+---
+## Session arena/e1658781-zencoryx1 (2026-12-14) — this session (ACTIVE)
+- **Branch (system-fixed):** `arena/e1658781-zencoryx1` (branched from main@268a8ed). System constraint: no branch switching/creation; all work/commits/push/PR on this branch.
+- **Scope claimed:** end-to-end review, connector verification, dashboard hardening, docs/limitations/verification updates, PR+merge to main, Pages check. Non-overlapping with other sessions (no other active session observed at start; prior sessions' work preserved).
+- **Repo review (line-by-line):** reviewed docs site, assets/sim.js + app.js, server/index.js/server.js/server.mjs/kalshi.js, vercel.json, supabase migrations, LIMITATIONS/VERIFICATION/EXECUTIVE_SUMMARY. Found irregularities: (1) vercel.json rewrote to /server/index.js (not a Vercel function path) — fixed to /api/index.js; (2) server env var naming inconsistent across server variants — normalized server/index.js to accept aliases; (3) dashboard app.js did not map live Kalshi markets / did not expose demo-account panel — upgraded; (4) connections page stale (said 0 Vercel projects) — updated to actual observed state; (5) exposed demo key in prompt — never committed; set as Vercel sensitive env var for backend use (rotate required, F-01).
+- **Connectors actually used/verified this session:**
+  - GitHub: `gh auth status` OK (itchywonton558-del). git/gh used for repo/PR.
+  - Vercel: listed projects; found existing `zencoryx-kalshi-demo` (prj_93Yj4VUtFFaewUarf72GsCJvTVgC). Set env vars KALSHI_KEY_ID (encrypted), KALSHI_BASE_URL (plain), KALSHI_PRIVATE_KEY (sensitive) for production/preview/development. Did NOT log values.
+  - Supabase: listed org/project; `zencoryx-kalshi-demo` (feaxzaenefobyfiuyyur) ACTIVE_HEALTHY; migrations present.
+  - Linear: listed team X24/projects/issues; created issue X24-13 "Session arena/e1658781..." (https://linear.app/x2412/issue/X24-13/session-arenae1658781-integration-review-connector-verification).
+  - Notion: searched; existing Zencoryx Kalshi Demo pages confirmed (no duplicate created).
+  - Google Docs/Sheets/Drive: listed; existing Zencoryx docs/sheets confirmed (no duplicates created).
+- **Kalshi verification (official docs, fetched 2026-12-14):** demo REST `https://external-api.demo.kalshi.co/trade-api/v2`, demo WS `wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2` (also supported: demo-api.kalshi.co / demo-api WS). Auth = KALSHI-ACCESS-KEY + KALSHI-ACCESS-TIMESTAMP(ms) + KALSHI-ACCESS-SIGNATURE (base64 of timestamp+METHOD+path-without-query), 30s tolerance. Sources: https://docs.kalshi.com/getting_started/api_environments , https://docs.kalshi.com/getting_started/quick_start_authenticated_requests , https://docs.kalshi.com/getting_started/api_keys .
+- **Sandbox limitation:** cannot reach kalshi.co (egress allowlist only allows github/npm/pypi). No live Kalshi market/portfolio call was possible from sandbox; dashboard uses SIMULATED mode by default and maps live data only when a reachable backend returns it.
+- **Build checks:** `node --check` passed for docs/assets/sim.js, docs/assets/app.js, server/index.js, api/index.js. Local static smoke check performed.
+- **PR/merge:** (to be filled after PR/merge)

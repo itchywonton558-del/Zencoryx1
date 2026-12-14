@@ -68,3 +68,21 @@
 | F-03 | Browser CORS for Kalshi public REST unverified | Medium | Use backend proxy as primary authenticated path |
 | F-04 | Simulated fills ≠ exchange fills | Medium | Compare vs demo-account fills before trusting ROI |
 | F-05 | Specific news article causing a swing cannot be proven automatically | Low | Catalyst links are topic-level official sources; causality labeled unverified |
+
+## Session arena/e1658781 (2026-12-14) — additional verification
+
+| # | Check | Method | Result |
+|---|---|---|---|
+| S1 | JS syntax (docs + server + api entry) | `node --check docs/assets/sim.js docs/assets/app.js server/index.js api/index.js` | ✅ Passed |
+| S2 | Kalshi signing unit test | `node server/kalshi.test.js` | ✅ Passed (signature verifies, query string stripped) |
+| S3 | Internal link crawl (recursive docs/) | Python HTMLParser over `docs/**/*.html` | ✅ Passed (all local href/src resolve) |
+| S4 | Kalshi official endpoints/auth | Fetched docs.kalshi.com pages (api_environments, quick_start_authenticated_requests, api_keys) | ✅ Verified endpoints + signing scheme match user-provided values |
+| S5 | Vercel connector | `list_projects` (vercx team) | ✅ Found `zencoryx-kalshi-demo` (prj_93Yj4VUtFFaewUarf72GsCJvTVgC), production READY. Env vars set this session (KALSHI_KEY_ID encrypted, KALSHI_BASE_URL plain, KALSHI_PRIVATE_KEY sensitive). Values not logged. |
+| S6 | Supabase connector | `list_projects`, `list_migrations` | ✅ `zencoryx-kalshi-demo` (feaxzaenefobyfiuyyur) ACTIVE_HEALTHY; migrations present. |
+| S7 | Linear connector | `get_teams/get_projects/get_issues/create_issue` | ✅ Team X24 confirmed; issue X24-13 created (https://linear.app/x2412/issue/X24-13/session-arenae1658781-integration-review-connector-verification). |
+| S8 | Notion connector | `search` | ✅ Existing Zencoryx Kalshi Demo pages found (no duplicate). |
+| S9 | Google Docs/Sheets/Drive connectors | `search_spreadsheets`, `list_files` | ✅ Existing Zencoryx docs/sheets found (no duplicate). |
+| S10 | Live Kalshi market/account calls | Attempted from sandbox | ⚠️ NOT possible — sandbox egress allowlist blocks kalshi.co (only github/npm/pypi). No prices/orders/balances fetched from sandbox. |
+| S11 | Vercel serverless routing | Code review | ✅ Fixed vercel.json to route `/api/*` to `/api/index.js` (was `/server/index.js`, not a function path). Redeploy needed. |
+| S12 | Dashboard spec coverage | Code review | ✅ Highest-$-volume ranking, 5 topics, ≥$0.10 swing alerts, 2 scrolling chats (all + high-ROI), seconds/minutes/hours chart, order book/liquidity, simulated trades (4 strategies), demo-account panel + gated order form, resolutions Yes/No, catalyst source links. Live mode maps real Kalshi demo markets when backend reachable. |
+
