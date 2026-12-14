@@ -311,37 +311,57 @@ async function catalogV2(t0: number, cfg: any, force: boolean): Promise<any> {
   const state = Object.assign({}, cfg.engine_state || {});
   const tracking = Object.assign({ max_events_per_topic: { gas: 12, elections: 18, culture: 15, crypto: 18, golf: 10 }, max_markets_per_event: 5, series_per_topic: { gas: 14, elections: 16, culture: 14, crypto: 16, golf: 10 } }, cfg.tracking || {});
   const summary: any = { phase: null, notes: [], series_total: 0, series_scanned: 0, events_upserted: 0, markets_upserted: 0, tracked_events: 0, tracked_markets: 0 };
-  let st = state.cat2 || { phase: 'init' };
+  let st = state.cat2 || { phase: 'init', init_pending: ['gas', 'elections', 'culture', 'crypto', 'golf'], series_by_topic: {} };
 
-  if (force && st.phase !== 'scan') st = { phase: 'init' };
+  if (force && st.phase !== 'scan') {
+    // restart a completed/idle sweep (keeps scan progress if mid-scan)
+    if (st.phase === 'done' || st.phase === 'select' || !st.phase) {
+      st = { phase: 'init', init_pending: ['gas', 'elections', 'culture', 'crypto', 'golf'], series_by_topic: {} };
+    }
+  }
 
   if (st.phase === 'init') {
     summary.phase = 'init';
-    const series: any[] = [];
-    const specs: { topic: string; query: Record<string, string> }[] = [
-      { topic: 'gas', query: { tags: 'Oil and energy' } },
-      { topic: 'elections', query: { category: 'Elections' } },
-      { topic: 'culture', query: { category: 'Culture' } },
-      { topic: 'culture', query: { category: 'Entertainment' } },
-      { topic: 'crypto', query: { category: 'Crypto' } },
-      { topic: 'golf', query: { tags: 'Golf' } },
-    ];
-    const perTopic: Record<string, any[]> = {};
-    for (const sp of specs) {
-      const list = await fetchSeriesList(sp.topic, sp.query);
-      const cur = perTopic[sp.topic] || [];
-      const seen = new Set(cur.map((x) => x.ticker));
-      for (const x of list) if (!seen.has(x.ticker)) { cur.push(x); seen.add(x.ticker); }
-      perTopic[sp.topic] = cur;
+    const pending: string[] = st.init_pending || [];
+    const byTopic: Record<string, any[]> = st.series_by_topic || {};
+    if (!pending.length) {
+      const series: any[] = [];
+      for (const t of TOPICS) {
+        const max = Number((tracking.series_per_topic || {})[t] || 12);
+        const list = (byTopic[t] || []).sort((a, b) => b.volume - a.volume).slice(0, max);
+        for (const x of list) series.push(x);
+      }
+      st = { phase: 'scan', series, idx: 0, started_at: iso(new Date()), refreshed_at: iso(new Date()) };
+      summary.series_total = series.length;
+    } else {
+      const topic = pending[0];
+      const specs: Record<string, { query: Record<string, string> }[]> = {
+        gas: [{ query: { tags: 'Oil and energy' } }],
+        elections: [{ query: { category: 'Elections' } }],
+        culture: [{ query: { category: 'Culture' } }, { query: { category: 'Entertainment' } }],
+        crypto: [{ query: { category: 'Crypto' } }],
+        golf: [{ query: { tags: 'Golf' } }],
+      };
+      const found: any[] = [];
+      const seen = new Set<string>();
+      for (const sp of (specs[topic] || [])) {
+        const list = await fetchSeriesList(topic, sp.query);
+        for (const x of list) if (!seen.has(x.ticker)) { found.push(x); seen.add(x.ticker); }
+      }
+      byTopic[topic] = found.sort((a, b) => b.volume - a.volume);
+      st.init_pending = pending.slice(1);
+      st.series_by_topic = byTopic;
+      summary.notes.push(`init ${topic}: ${found.length} series found (top: ${(byTopic[topic][0] && byTopic[topic][0].ticker) || 'none'})`);
+      if (!st.init_pending.length) {
+        const series: any[] = [];
+        for (const t of TOPICS) {
+          const max = Number((tracking.series_per_topic || {})[t] || 12);
+          for (const x of (byTopic[t] || []).slice(0, max)) series.push(x);
+        }
+        st = { phase: 'scan', series, idx: 0, started_at: iso(new Date()), refreshed_at: iso(new Date()) };
+        summary.series_total = series.length;
+      }
     }
-    for (const t of TOPICS) {
-      const max = Number((tracking.series_per_topic || {})[t] || 12);
-      const list = (perTopic[t] || []).sort((a, b) => b.volume - a.volume).slice(0, max);
-      for (const x of list) series.push(x);
-    }
-    st = { phase: 'scan', series, idx: 0, started_at: iso(new Date()), refreshed_at: iso(new Date()) };
-    summary.series_total = series.length;
-    summary.notes.push(`series selected: ${series.map((x: any) => x.topic).reduce((a: any, t: string) => { a[t] = (a[t] || 0) + 1; return a; }, {})}`);
     state.cat2 = st;
     await setConfig('engine_state', state);
   }
@@ -381,7 +401,7 @@ async function catalogV2(t0: number, cfg: any, force: boolean): Promise<any> {
           }
         }
         const byEvent = new Map<string, any[]>();
-        for (const m of (mk.json?.markets || [])) {
+        for (const m of (mk.json && mk.json.markets ? mk.json.markets : [])) {
           const arr = byEvent.get(m.event_ticker) || [];
           arr.push(m);
           byEvent.set(m.event_ticker, arr);
@@ -417,20 +437,14 @@ async function catalogV2(t0: number, cfg: any, force: boolean): Promise<any> {
               exchange_index: m.exchange_index === undefined ? null : m.exchange_index,
               price_ranges: m.price_ranges || null, rules_primary: m.rules_primary || null, rules_secondary: m.rules_secondary || null,
               source_url: `${DEMO_BASE}/markets/${encodeURIComponent(m.ticker)}`,
-              snapshot_ts: nowIso, is_tracked: false, updated_at: nowIso,
-              basis_price: null, basis_volume: null, basis_ts: null,
+              snapshot_ts: nowIso, updated_at: nowIso,
             });
           }
         }
       }
-      for (let i = 0; i < evRows.length; i += 80) await sbInsert('tracked_event', evRows.slice(i, i + 80), 'event_ticker').catch(async () => { await sbInsertLight('tracked_event', evRows.slice(i, i + 80)).catch(() => null); });
-      for (let i = 0; i < rankRows.length; i += 80) await sbInsert('event_rank', rankRows.slice(i, i + 80), 'event_ticker');
-      for (let i = 0; i < mkRows.length; i += 60) {
-        await sbInsert('tracked_market', mkRows.slice(i, i + 60), 'ticker').then((rows) => {
-          // preserve is_tracked + basis for existing rows: merge-duplicates overwrite, so re-mark later in select phase
-          void rows;
-        }).catch(() => null);
-      }
+      for (let i = 0; i < evRows.length; i += 80) await sbInsert('tracked_event', evRows.slice(i, i + 80), 'event_ticker').catch(() => null);
+      for (let i = 0; i < rankRows.length; i += 80) await sbInsert('event_rank', rankRows.slice(i, i + 80), 'event_ticker').catch(() => null);
+      for (let i = 0; i < mkRows.length; i += 60) await sbInsert('tracked_market', mkRows.slice(i, i + 60), 'ticker').catch(() => null);
       summary.events_upserted += evRows.length;
       summary.markets_upserted += mkRows.length;
       idx += batch.length;
@@ -446,8 +460,6 @@ async function catalogV2(t0: number, cfg: any, force: boolean): Promise<any> {
   if (st.phase === 'select') {
     summary.phase = 'select';
     const ranks = await sbSelectAll('event_rank', 'select=event_ticker,topic,est_usd,open_interest,contracts&order=est_usd.desc', 20000);
-    const evs = await sbSelectAll('tracked_event', 'select=event_ticker,topic,series_ticker', 20000);
-    const evMap = new Map<string, any>(evs.map((e: any) => [e.event_ticker, e]));
     const byTopic: Record<string, any[]> = {};
     for (const t of TOPICS) byTopic[t] = [];
     for (const r of ranks) if (byTopic[r.topic]) byTopic[r.topic].push(r);
@@ -457,14 +469,11 @@ async function catalogV2(t0: number, cfg: any, force: boolean): Promise<any> {
       byTopic[t].sort((a, b) => (Number(b.est_usd) || 0) - (Number(a.est_usd) || 0));
       for (const r of byTopic[t].slice(0, max)) chosenEvents.push(r.event_ticker);
     }
-    const chosenSet = new Set(chosenEvents);
     const nowIso = iso(new Date());
-    // untrack everything, then mark chosen events
     await sbPatch('tracked_event', 'tracked=is.true', { tracked: false, updated_at: nowIso }).catch(() => null);
     for (let i = 0; i < chosenEvents.length; i += 80) {
       await sbPatch('tracked_event', `event_ticker=in.(${chosenEvents.slice(i, i + 80).map(encodeURIComponent).join(',')})`, { tracked: true, updated_at: nowIso }).catch(() => null);
     }
-    // markets: untrack all, then mark top markets per chosen event
     await sbPatch('tracked_market', 'is_tracked=is.true', { is_tracked: false, updated_at: nowIso }).catch(() => null);
     const maxMk = Number(tracking.max_markets_per_event || 5);
     let trackedMarkets = 0;
