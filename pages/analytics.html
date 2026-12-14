@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Strategy Analytics · Zencoryx Kalshi Dashboard</title>
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">Z</div>
+        <div>
+          <div class="brand-name">Zencoryx</div>
+          <div class="brand-sub">Kalshi Demo Dashboard</div>
+        </div>
+      </div>
+      <nav class="nav-group">
+        <div class="nav-label">Dashboard</div>
+        <a class="nav-item" href="../index.html"><span class="nav-dot"></span>Live Overview</a>
+        <a class="nav-item" href="events.html"><span class="nav-dot"></span>Events &amp; Markets</a>
+        <a class="nav-item" href="alerts.html"><span class="nav-dot"></span>Swing Alerts</a>
+        <a class="nav-item" href="portfolio.html"><span class="nav-dot"></span>Paper Portfolio</a>
+        <a class="nav-item active" href="analytics.html"><span class="nav-dot"></span>Strategy Analytics</a>
+      </nav>
+      <nav class="nav-group">
+        <div class="nav-label">Verification</div>
+        <a class="nav-item" href="sources.html"><span class="nav-dot"></span>Sources &amp; Verification</a>
+        <a class="nav-item" href="flagged.html"><span class="nav-dot"></span>Flagged for Review</a>
+        <a class="nav-item" href="about.html"><span class="nav-dot"></span>Executive Summary</a>
+      </nav>
+      <div class="sidebar-foot">
+        <div><strong>Mode:</strong> Strategy simulation / analysis.</div>
+        <div style="margin-top:6px;">Rule-based, transparent, no hidden model.</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Strategy analytics</h1>
+          <p class="page-sub">Analyzes simulated trades by strategy and trade type. Strategies are simple, transparent rules used to test behavior around swing alerts. This is for demo decision support — not financial advice.</p>
+        </div>
+        <div class="header-actions">
+          <div id="pollStatus"><span class="pill demo">Not polled yet</span></div>
+          <button class="btn primary" id="refreshBtn">Refresh</button>
+        </div>
+      </div>
+
+      <div class="card mb-16">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Strategy performance (paper)</h2>
+            <p class="card-sub">Realized P&amp;L, win rate, and trade counts by strategy. Updated from local paper-trade log.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Strategy</th>
+                <th>Type</th>
+                <th>Description</th>
+                <th class="t-right">Trades</th>
+                <th class="t-right">Wins</th>
+                <th class="t-right">Losses</th>
+                <th class="t-right">Win rate</th>
+                <th class="t-right">Realized P&amp;L</th>
+                <th class="t-right">Open pos</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="strategyTbody">
+              <tr><td colspan="10" class="empty">No strategy data yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Trade-type breakdown</h2>
+              <p class="card-sub">How the system categorizes trades. Categories are assigned automatically based on the trigger.</p>
+            </div>
+          </div>
+          <div class="card-pad">
+            <table>
+              <thead>
+                <tr><th>Trade type</th><th>When used</th><th>Risk note</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Swing Momentum</strong></td>
+                  <td>Price jumps ≥ $0.10 upward; paper-buys YES in direction of move (small size).</td>
+                  <td class="small muted">Can chase late moves; fails on mean reversion.</td>
+                </tr>
+                <tr>
+                  <td><strong>Mean Reversion</strong></td>
+                  <td>Price drops ≥ $0.10; paper-buys YES dip when liquidity/spread rules pass.</td>
+                  <td class="small muted">Catches falling knives in true regime shifts.</td>
+                </tr>
+                <tr>
+                  <td><strong>Liquidity-Spread Filter (High ROI)</strong></td>
+                  <td>Only trades when 24h volume ≥ 1,000 or OI ≥ 500 and spread ≤ $0.20.</td>
+                  <td class="small muted">Reduces noise but may miss early moves.</td>
+                </tr>
+                <tr>
+                  <td><strong>Manual</strong></td>
+                  <td>User-initiated paper trade from Portfolio page.</td>
+                  <td class="small muted">Depends on user judgment.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Performance chart (equity curve)</h2>
+              <p class="card-sub">Simple equity view from the paper portfolio (cash + mark-to-market). Updates on refresh.</p>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="equityChart" class="chart-canvas" width="900" height="320"></canvas>
+            <div id="equityMeta" class="small muted mt-8">Equity curve is stored locally as snapshots when trades/refreshes happen.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card section-gap">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Recommendations for a trader (decision support)</h2>
+            <p class="card-sub">Simple, actionable rules derived from the dashboard signals. These are heuristics, not advice.</p>
+          </div>
+        </div>
+        <div class="card-pad">
+          <ul class="note-list">
+            <li><strong>Check liquidity first:</strong> prefer markets with visible YES bid/ask, tight spread (≤ $0.10–$0.20), and non-trivial 24h volume/OI. The gas market <span class="mono">KXAAAGASM-26DEC31-3.30</span> is an example of higher activity in the snapshot (confirmed by API fields).</li>
+            <li><strong>Treat ≥ $0.10 swings as a prompt to investigate, not auto-trade:</strong> confirm the move on the Kalshi market page/orderbook and look up the real-world catalyst from the named settlement source.</li>
+            <li><strong>Use topic separation:</strong> gas reacts to AAA fuel data/energy moves; crypto reacts to CF Benchmarks/index moves; elections react to official results/appointments; golf reacts to tournament news; culture reacts to awards announcements. Don't mix catalysts across topics.</li>
+            <li><strong>Size small on low-liquidity markets:</strong> zero-volume/zero-OI markets (seen in some culture markets) have unreliable pricing and high slippage risk.</li>
+            <li><strong>Track resolution rules before entry:</strong> read the market's <code>rules_primary</code> and settlement source link. The dashboard shows both.</li>
+            <li><strong>Use paper trades to compare strategies:</strong> run momentum vs mean-reversion on the same alert stream, then compare win rate and realized P&amp;L after enough samples.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        Strategy outputs are simulated and for demonstration only. They use simplified assumptions and may not match real execution.
+      </div>
+    </main>
+  </div>
+
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    // Lightweight equity chart renderer (reads localStorage state saved by app.js)
+    (function(){
+      function draw(){
+        const canvas = document.getElementById('equityChart');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.clientWidth || 900;
+        const h = 320;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.floor(w*dpr); canvas.height = Math.floor(h*dpr); ctx.setTransform(dpr,0,0,dpr,0,0);
+        ctx.clearRect(0,0,w,h);
+        ctx.fillStyle = '#fbfcff'; ctx.fillRect(0,0,w,h);
+        let state = null;
+        try { state = JSON.parse(localStorage.getItem('zcx_state_v1')||'null'); } catch(e){}
+        const pts = (state && state.equityHistory) ? state.equityHistory : [];
+        const pad = {l:52,r:16,t:16,b:28};
+        const iw=w-pad.l-pad.r, ih=h-pad.t-pad.b;
+        ctx.strokeStyle='#e8ecf2'; ctx.lineWidth=1;
+        for(let i=0;i<=4;i++){ const y=pad.t+ih-(i/4)*ih; ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(w-pad.r,y); ctx.stroke(); }
+        if (!pts.length) {
+          ctx.fillStyle='#6b7280'; ctx.font='12px sans-serif';
+          ctx.fillText('No equity history yet. Place a paper trade or refresh to record equity snapshots.', pad.l+10, pad.t+24);
+          return;
+        }
+        const xs = pts.map(p=>p.t), ys = pts.map(p=>p.v);
+        const minX=Math.min(...xs), maxX=Math.max(...xs);
+        let minY=Math.min(...ys), maxY=Math.max(...ys);
+        if (minY===maxY){ minY-=1; maxY+=1; }
+        const xFor = t => pad.l + ((t-minX)/((maxX-minX)||1))*iw;
+        const yFor = v => pad.t + ih - ((v-minY)/((maxY-minY)||1))*ih;
+        ctx.fillStyle='#6b7280'; ctx.font='11px sans-serif';
+        for(let i=0;i<=4;i++){ const v=minY+(i/4)*(maxY-minY); const y=yFor(v); ctx.fillText('$'+v.toFixed(0), 6, y+4); }
+        ctx.beginPath(); ctx.strokeStyle='#1a73e8'; ctx.lineWidth=2;
+        pts.forEach((p,i)=>{ const x=xFor(p.t), y=yFor(p.v); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+        ctx.stroke();
+        const last = pts[pts.length-1];
+        ctx.fillStyle='#1a73e8'; ctx.beginPath(); ctx.arc(xFor(last.t), yFor(last.v), 3, 0, Math.PI*2); ctx.fill();
+        document.getElementById('equityMeta').textContent = `Points: ${pts.length}. Latest equity: $${last.v.toFixed(2)} (${new Date(last.t).toLocaleString()}). Stored locally in browser.`;
+      }
+      window.addEventListener('resize', ()=>{clearTimeout(window.__eqr); window.__eqr=setTimeout(draw,150);});
+      document.addEventListener('DOMContentLoaded', ()=>{ draw(); setInterval(draw, 5000); });
+    })();
+  </script>
+</body>
+</html>

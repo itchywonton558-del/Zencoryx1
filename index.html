@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zencoryx Kalshi Demo Dashboard</title>
+  <meta name="description" content="Live Kalshi demo dashboard tracking gas prices, elections, culture, crypto, and golf markets with swing alerts, paper trading, and verified sources." />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">Z</div>
+        <div>
+          <div class="brand-name">Zencoryx</div>
+          <div class="brand-sub">Kalshi Demo Dashboard</div>
+        </div>
+      </div>
+
+      <nav class="nav-group">
+        <div class="nav-label">Dashboard</div>
+        <a class="nav-item active" href="index.html"><span class="nav-dot"></span>Live Overview</a>
+        <a class="nav-item" href="pages/events.html"><span class="nav-dot"></span>Events &amp; Markets</a>
+        <a class="nav-item" href="pages/alerts.html"><span class="nav-dot"></span>Swing Alerts</a>
+        <a class="nav-item" href="pages/portfolio.html"><span class="nav-dot"></span>Paper Portfolio</a>
+        <a class="nav-item" href="pages/analytics.html"><span class="nav-dot"></span>Strategy Analytics</a>
+      </nav>
+
+      <nav class="nav-group">
+        <div class="nav-label">Verification</div>
+        <a class="nav-item" href="pages/sources.html"><span class="nav-dot"></span>Sources &amp; Verification</a>
+        <a class="nav-item" href="pages/flagged.html"><span class="nav-dot"></span>Flagged for Review</a>
+        <a class="nav-item" href="pages/about.html"><span class="nav-dot"></span>Executive Summary</a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div><strong>Environment:</strong> Kalshi Demo (public market data)</div>
+        <div style="margin-top:6px;"><strong>Focus:</strong> Gas prices, Elections, Culture, Crypto, Golf</div>
+        <div style="margin-top:6px;">No credentials are stored in this repo. Optional demo auth stays in your browser only.</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Live market overview</h1>
+          <p class="page-sub">
+            Tracks highest-dollar-volume live events from the Kalshi <strong>demo</strong> API for five topics only:
+            <strong>gas prices, elections, culture, crypto, and golf</strong>. Alerts fire on contract price swings ≥ $0.10.
+            Data is polled from the public demo API (no auth required for market data). Verified source links are on every table.
+          </p>
+        </div>
+        <div class="header-actions">
+          <div id="pollStatus"><span class="pill demo">Not polled yet</span></div>
+          <button class="btn primary" id="refreshBtn">Refresh now</button>
+        </div>
+      </div>
+
+      <div class="callout info mb-16">
+        <strong>Scope &amp; data note:</strong> This dashboard ranks events using <strong>24h volume</strong> (contracts) as the dollar-amount proxy (Kalshi binary contracts settle at $1; volume is reported as contract count). Open interest and full volume are also shown. 
+        "Culture" is a transparent mapping to Kalshi's <strong>Entertainment</strong> category (documented on the Sources page). 
+        Live market data comes from Kalshi's public demo REST endpoint <code>https://external-api.demo.kalshi.co/trade-api/v2</code> (verified in Kalshi docs). 
+        If browser CORS/network blocks live polling, the site falls back to the bundled verified snapshot in <code>data/markets_snapshot.json</code>.
+      </div>
+
+      <div class="grid-4">
+        <div class="card card-pad">
+          <div class="stat-label">Tracked events (5 topics)</div>
+          <div class="stat-value" id="statTrackedEvents">—</div>
+          <div class="stat-meta">Open events matching the topic filter</div>
+        </div>
+        <div class="card card-pad">
+          <div class="stat-label">Tracked markets</div>
+          <div class="stat-value" id="statTrackedMarkets">—</div>
+          <div class="stat-meta">Active/loaded markets across tracked events</div>
+        </div>
+        <div class="card card-pad">
+          <div class="stat-label">Swing alerts (24h, local)</div>
+          <div class="stat-value" id="statAlerts24h">—</div>
+          <div class="stat-meta">Moves ≥ $0.10 in either direction</div>
+        </div>
+        <div class="card card-pad">
+          <div class="stat-label">Total 24h volume (proxy $)</div>
+          <div class="stat-value" id="statVolume24h">—</div>
+          <div class="stat-meta">Sum of 24h contract volume across tracked markets</div>
+        </div>
+      </div>
+
+      <div class="card section-gap">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Top tracked market (by 24h volume)</h2>
+            <p class="card-sub">Highest-dollar-amount proxy among the five tracked topics.</p>
+          </div>
+          <div class="pill demo" id="statTopMarketMeta">No data yet</div>
+        </div>
+        <div class="card-pad">
+          <div style="font-size:18px;font-weight:700" id="statTopMarket">—</div>
+        </div>
+      </div>
+
+      <div class="card section-gap">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Live tracked markets (topic-filtered)</h2>
+            <p class="card-sub">Sorted by 24h dollar-volume proxy by default. Each row links to the Kalshi market page and the official API endpoint used for the data.</p>
+          </div>
+          <div class="group flex gap-8 wrap">
+            <select id="filterTopic">
+              <option value="all">All topics</option>
+              <option value="gas">Gas Prices</option>
+              <option value="elections">Elections</option>
+              <option value="culture">Culture</option>
+              <option value="crypto">Crypto</option>
+              <option value="golf">Golf</option>
+            </select>
+            <select id="filterSort">
+              <option value="volume24h">Sort: 24h volume (dollar proxy)</option>
+              <option value="volume">Sort: total volume</option>
+              <option value="openInterest">Sort: open interest</option>
+              <option value="swing">Sort: largest move (API prev)</option>
+              <option value="closeTime">Sort: soonest close</option>
+            </select>
+            <input id="filterQuery" type="text" placeholder="Filter by title/ticker…" style="min-width:220px" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Topic</th>
+                <th>Event</th>
+                <th>Market</th>
+                <th class="t-right">Yes Bid</th>
+                <th class="t-right">Yes Ask</th>
+                <th class="t-right">Last/Mid</th>
+                <th class="t-right">Δ vs Prev</th>
+                <th class="t-right">24h Vol</th>
+                <th class="t-right">Open Interest</th>
+                <th>Close</th>
+                <th>Status</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody id="marketsTbody">
+              <tr><td colspan="12" class="empty">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2 section-gap">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Live alert feed — All tracked events</h2>
+              <p class="card-sub">Scrolling log of price swings ≥ $0.10 (configurable). Newest first.</p>
+            </div>
+            <div class="pill warn"><span id="alertsAllCount">0</span> alerts</div>
+          </div>
+          <div class="feed" id="alertsAllFeed">
+            <div class="feed-empty">No alerts yet.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Live alert feed — Model-liked high ROI</h2>
+              <p class="card-sub">Filtered view: swings ≥ threshold on higher-liquidity markets (24h vol ≥ 1,000 or OI ≥ 500) with tighter spread (≤ $0.20). Transparent rule-based "model".</p>
+            </div>
+            <div class="pill live"><span id="alertsHighCount">0</span> flagged</div>
+          </div>
+          <div class="feed" id="alertsHighFeed">
+            <div class="feed-empty">No high-ROI alerts yet.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card section-gap">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Live price chart (selected market)</h2>
+            <p class="card-sub">X axis = time (select window). Y axis = contract price ($). The chart plots in-session polled YES mid/last prices for the selected market.</p>
+          </div>
+          <div class="group flex gap-8 wrap">
+            <select id="chartMarket" style="min-width:320px"><option value="">Select a market…</option></select>
+            <select id="chartWindow">
+              <option value="300">Last 5 minutes (seconds-scale)</option>
+              <option value="900">Last 15 minutes</option>
+              <option value="3600" selected>Last 1 hour</option>
+              <option value="21600">Last 6 hours</option>
+              <option value="86400">Last 24 hours</option>
+            </select>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="priceChart" class="chart-canvas" width="900" height="320"></canvas>
+          <div id="chartMeta" class="mt-8"></div>
+        </div>
+      </div>
+
+      <div class="grid-2 section-gap">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Why it moved / catalyst links</h2>
+              <p class="card-sub">For each detected swing, this panel logs the move and links to the Kalshi market + API source. "Likely catalyst" is a heuristic label (not a verified news claim) unless a source link is provided.</p>
+            </div>
+          </div>
+          <div class="card-pad">
+            <ul class="note-list" id="suggestionsList">
+              <li>No swing events detected yet.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">How to make this more live &amp; interactive (suggestions)</h2>
+              <p class="card-sub">Practical upgrades that keep the dashboard simple but more real-time.</p>
+            </div>
+          </div>
+          <div class="card-pad">
+            <ul class="note-list">
+              <li><strong>Use Kalshi WebSocket ticker channel</strong> (<code>wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2</code>, verified) for sub-second price updates instead of 15s polling; fall back to REST when WS disconnects.</li>
+              <li><strong>Add server-side snapshot worker</strong> (GitHub Actions cron) to persist price history and alerts to <code>data/</code> so charts survive refreshes and are auditable.</li>
+              <li><strong>Orderbook depth view</strong>: poll <code>GET /markets/{ticker}/orderbook</code> and render bid/ask ladders (contracts available at each price) with a depth chart.</li>
+              <li><strong>News/catalyst ingestion</strong>: attach verified RSS/API headlines (e.g. AAA gas prices page for gas, official election sources, PGA tour) and link them to swing timestamps; only show links that were actually fetched.</li>
+              <li><strong>Strategy backtests</strong>: run the paper-trade engine against stored snapshots and publish P&L, drawdown, win rate, and exposure by topic.</li>
+              <li><strong>Real demo execution (opt-in)</strong>: enable signed order placement to the demo account from a local-only settings panel; never store keys in the repo. Show order status/fills from portfolio endpoints.</li>
+              <li><strong>Event resolution tracker</strong>: poll <code>GET /events/{ticker}</code> / market <code>result</code> and move resolved markets into a "Resolved" table with final outcome and settlement source.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        <strong>Verification &amp; safety:</strong> Market data shown here is pulled from Kalshi's demo API (or bundled snapshot fallback). Every table row on the Sources/Verification pages includes an official source link; values that cannot be confirmed are left blank and flagged. 
+        This is a demo/research dashboard — not financial advice. Paper trades are simulated locally in your browser and do not place real orders. 
+        Official Kalshi docs: <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments</a> ·
+        <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">Demo environment</a> ·
+        <a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">Quick start (market data)</a> ·
+        <a href="https://docs.kalshi.com/api-reference" target="_blank" rel="noopener">API reference</a>.
+      </div>
+    </main>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

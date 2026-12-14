@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Executive Summary · Zencoryx Kalshi Dashboard</title>
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">Z</div>
+        <div>
+          <div class="brand-name">Zencoryx</div>
+          <div class="brand-sub">Kalshi Demo Dashboard</div>
+        </div>
+      </div>
+      <nav class="nav-group">
+        <div class="nav-label">Dashboard</div>
+        <a class="nav-item" href="../index.html"><span class="nav-dot"></span>Live Overview</a>
+        <a class="nav-item" href="events.html"><span class="nav-dot"></span>Events &amp; Markets</a>
+        <a class="nav-item" href="alerts.html"><span class="nav-dot"></span>Swing Alerts</a>
+        <a class="nav-item" href="portfolio.html"><span class="nav-dot"></span>Paper Portfolio</a>
+        <a class="nav-item" href="analytics.html"><span class="nav-dot"></span>Strategy Analytics</a>
+      </nav>
+      <nav class="nav-group">
+        <div class="nav-label">Verification</div>
+        <a class="nav-item" href="sources.html"><span class="nav-dot"></span>Sources &amp; Verification</a>
+        <a class="nav-item" href="flagged.html"><span class="nav-dot"></span>Flagged for Review</a>
+        <a class="nav-item active" href="about.html"><span class="nav-dot"></span>Executive Summary</a>
+      </nav>
+      <div class="sidebar-foot">
+        <div><strong>Purpose:</strong> Demo, research, and decision support.</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Executive summary</h1>
+          <p class="page-sub">What this dashboard does, what it found in the verified demo snapshot, and how to use it safely for Kalshi demo decision-making.</p>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-16">
+        <div class="card card-pad">
+          <div class="stat-label">Project</div>
+          <div style="font-size:20px;font-weight:800;margin-top:6px;">Zencoryx Kalshi Demo Dashboard</div>
+          <div class="stat-meta mt-8">Static GitHub Pages site + live browser polling of Kalshi demo public market data. Built for tracking, alerting, paper trading, and verification.</div>
+        </div>
+        <div class="card card-pad">
+          <div class="stat-label">Scope (strict)</div>
+          <div style="font-size:16px;font-weight:700;margin-top:6px;">Gas prices · Elections · Culture · Crypto · Golf</div>
+          <div class="stat-meta mt-8">Only these five topics. Highest-dollar-amount (24h volume proxy) events prioritized. Demo environment only.</div>
+        </div>
+      </div>
+
+      <div class="card mb-16">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Key takeaways (from verified snapshot)</h2>
+            <p class="card-sub">These are based on the observed Kalshi demo API snapshot in <code>data/markets_snapshot.json</code>. Live values change; the dashboard refreshes in-browser.</p>
+          </div>
+        </div>
+        <div class="card-pad">
+          <ul class="note-list">
+            <li><strong>Highest observed activity (snapshot):</strong> Gas market <span class="mono">KXAAAGASM-26DEC31-3.30</span> ("Will average gas prices be above $3.30?") showed the largest 24h volume in the captured set (121,028.76 contracts, observed) and a price move from $0.40 previous to $0.27 last (≈ -$0.13 swing, which exceeds the $0.10 alert threshold). Source: <a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASM-26DEC31-3.30" target="_blank" rel="noopener">official API</a>.</li>
+            <li><strong>Gas topic is directly grounded:</strong> KXAAAGASM rules reference AAA gas prices as settlement source. Official source: <a href="https://gasprices.aaa.com/" target="_blank" rel="noopener">AAA Gas Prices</a>.</li>
+            <li><strong>Crypto is active but time-sensitive:</strong> 15-minute BTC up/down market (<span class="mono">KXBTC15M-26DEC141830-30</span>) was active with a two-sided book (bid $0.69 / ask $0.70). Settlement references CF Benchmarks BRTI. Source: <a href="https://www.cfbenchmarks.com/" target="_blank" rel="noopener">CF Benchmarks</a>.</li>
+            <li><strong>Golf has meaningful open interest:</strong> 2027 Masters winner markets (KXPGATOUR-MAST27) showed large open interest (e.g. Scottie Scheffler 47,658.59 OI observed). Useful for liquidity-aware tracking.</li>
+            <li><strong>Elections coverage in demo snapshot is limited:</strong> sampled US presidential/house/senate control series returned no open events at capture time; open Elections-category markets observed included Next Pope (KXNEWPOPE-70) and Next NATO Secretary General (KXNEXTNATOSECGEN-99). The live dashboard can pick up other open election markets when available.</li>
+            <li><strong>Culture coverage is sparse/illiquid in demo snapshot:</strong> KXCRITICSSCORE-27 markets were open but had zero bids/asks/volume/OI. This is flagged, not hidden.</li>
+            <li><strong>Paper trading is ready:</strong> rule-based strategies (momentum/mean-reversion/liquidity filter) can be auto-triggered on $0.10 swings and tracked locally. No real orders are sent.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card mb-16">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">What was built</h2>
+            <p class="card-sub">Deliverables included in this repo.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Deliverable</th><th>Location</th><th>Status</th><th>Source / evidence</th></tr></thead>
+            <tbody>
+              <tr><td>Live dashboard (landing)</td><td class="td-mono"><a href="../index.html">index.html</a></td><td><span class="pill live">Built</span></td><td><a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">Kalshi market data docs</a></td></tr>
+              <tr><td>Events/markets + orderbook view</td><td class="td-mono"><a href="events.html">pages/events.html</a></td><td><span class="pill live">Built</span></td><td><a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">Kalshi market data docs</a></td></tr>
+              <tr><td>Swing alerts (2 feeds)</td><td class="td-mono"><a href="alerts.html">pages/alerts.html</a></td><td><span class="pill live">Built</span></td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets" target="_blank" rel="noopener">Demo API markets</a></td></tr>
+              <tr><td>Paper portfolio + resolution tracker</td><td class="td-mono"><a href="portfolio.html">pages/portfolio.html</a></td><td><span class="pill live">Built</span></td><td><a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">Kalshi demo env docs</a></td></tr>
+              <tr><td>Strategy analytics</td><td class="td-mono"><a href="analytics.html">pages/analytics.html</a></td><td><span class="pill live">Built</span></td><td><a href="https://docs.kalshi.com" target="_blank" rel="noopener">Kalshi docs</a></td></tr>
+              <tr><td>Sources &amp; verification</td><td class="td-mono"><a href="sources.html">pages/sources.html</a></td><td><span class="pill live">Built</span></td><td><a href="https://docs.kalshi.com/api-reference" target="_blank" rel="noopener">Kalshi API reference</a></td></tr>
+              <tr><td>Flagged for Review</td><td class="td-mono"><a href="flagged.html">pages/flagged.html</a></td><td><span class="pill live">Built</span></td><td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Kalshi API keys docs</a></td></tr>
+              <tr><td>Verified snapshot data</td><td class="td-mono"><a href="../data/markets_snapshot.json">data/markets_snapshot.json</a></td><td><span class="pill live">Built</span></td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/events?status=open&with_nested_markets=true" target="_blank" rel="noopener">Demo API events</a></td></tr>
+              <tr><td>Connector limitations log</td><td class="td-mono"><a href="../docs/CONNECTOR_LIMITATIONS.md">docs/CONNECTOR_LIMITATIONS.md</a></td><td><span class="pill live">Built</span></td><td><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">Repo</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card mb-16">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">How to use (trader workflow)</h2>
+            <p class="card-sub">Simple routine for decision-making.</p>
+          </div>
+        </div>
+        <div class="card-pad">
+          <ol class="note-list">
+            <li><strong>Start on Live Overview:</strong> check which topic has the highest 24h volume and which markets moved.</li>
+            <li><strong>Open Events &amp; Markets:</strong> filter by topic, sort by 24h volume, and inspect bid/ask/spread/OI. Pull orderbook for the market you care about.</li>
+            <li><strong>Watch Alerts:</strong> use “All tracked events” for awareness; use “High ROI” for filtered signals. Treat alerts as prompts to investigate.</li>
+            <li><strong>Validate before acting:</strong> open the Kalshi market page and the official settlement source (AAA, CF Benchmarks, PGA, NATO, Critics Choice, etc.).</li>
+            <li><strong>Paper-test first:</strong> place a simulated trade and compare strategy outcomes in Analytics before considering any real demo action.</li>
+            <li><strong>Review Flags:</strong> check <a href="flagged.html">Flagged for Review</a> for anything unverified/limited.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        Built on 2026-12-14. Demo only. Not financial advice. Official Kalshi docs: <a href="https://docs.kalshi.com" target="_blank" rel="noopener">docs.kalshi.com</a>.
+      </div>
+    </main>
+  </div>
+</body>
+</html>
