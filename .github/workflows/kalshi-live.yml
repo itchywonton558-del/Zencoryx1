@@ -1,0 +1,105 @@
+name: Kalshi demo live collector
+
+# Collects PUBLIC Kalshi DEMO REST market data (no API key, no auth), runs the
+# deterministic alert + simulated-trading engine, and commits snapshots to
+# data/live/ + docs/kalshi-live/data/ so the GitHub Pages site shows live data.
+#
+# Why on a GitHub runner: the build sandbox used by some contributors cannot
+# reach *.kalshi.co, but GitHub-hosted runners have open internet access.
+# Official endpoints: https://docs.kalshi.com/get_started/api_environments
+# Schedule runs on the default branch (main) only, per GitHub Actions rules.
+
+on:
+  schedule:
+    - cron: '*/20 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main, arena/1293bff5-zencoryx1]
+    paths:
+      - 'scripts/kalshi/**'
+      - '.github/workflows/kalshi-live.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kalshi-live-collector
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Offline engine self-test (no network)
+        run: node scripts/kalshi/selftest.mjs
+
+      - name: Collect live demo data + run simulated engine
+        env:
+          # Optional: when these repository secrets exist, rows are mirrored to Supabase.
+          # The service-role key is only ever read from secrets; never printed or committed.
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/kalshi/collect.mjs --pages 4 --max-tracked 200
+
+      - name: Record collector output in job summary
+        if: always()
+        run: |
+          {
+            echo "### Kalshi demo collector run"
+            echo '```json'
+            head -c 4000 data/live/run-last.json 2>/dev/null || echo '{"note":"no run-last.json"}'
+            echo ''
+            echo '```'
+            echo "### meta.json"
+            echo '```json'
+            head -c 3000 data/live/meta.json 2>/dev/null || echo '{}'
+            echo ''
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Validate generated site data (JSON parse + local links)
+        run: |
+          node -e '
+            const fs=require("fs");
+            for (const f of ["meta","markets","events","tracked","alerts","resolutions","portfolio","strategies","orderbooks","runs"]) {
+              JSON.parse(fs.readFileSync(`data/live/${f}.json`,"utf8"));
+              JSON.parse(fs.readFileSync(`docs/kalshi-live/data/${f}.json`,"utf8"));
+            }
+            console.log("generated JSON valid");
+          '
+
+      - name: Commit snapshots if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/live docs/kalshi-live/data
+          if git diff --cached --quiet; then
+            echo "No data changes this run."
+          else
+            git commit -m "data(live): Kalshi demo snapshot $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      - name: Upload run artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kalshi-live-${{ github.run_number }}
+          path: |
+            data/live/meta.json
+            data/live/run-last.json
+            data/live/alerts.json
+            data/live/markets.json
+            data/live/portfolio.json
+            data/live/resolutions.json
+          retention-days: 14
