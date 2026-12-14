@@ -173,3 +173,18 @@ Arena fixes this session's branch; the separate `session-<id>/<task>` branch and
 - PR: https://github.com/itchywonton558-del/Zencoryx1/pull/17 (this branch → main). Merge result and Pages run recorded below after merge.
 - Linear issue for I-01: X24-15 https://linear.app/x2412/issue/X24-15/i-01-manual-set-github-pages-source-to-github-actions-api-put-returns
 - Notion: verification record appended to page `436f5ba3-4326-81a4-9b35-ddd5879de044`.
+
+---
+## Session `arena-1293bff5` — live demo data pipeline + static live site (2026-12-14, claimed 23:25Z)
+
+- **Branch:** `arena/1293bff5-zencoryx1` (Arena-fixed; no branch switching). Base `main` at time of claim: `2169cc1`.
+- **Session ID:** `arena-1293bff5`.
+- **Non-overlapping additive scope (new paths only unless noted):**
+  - NEW `.github/workflows/kalshi-live.yml` — scheduled (cron) collector that calls the public Kalshi **demo** REST API from a GitHub runner (runners have internet; the sandbox does not), commits `data/live/*.json` back to the branch, and runs the simulated trading engine.
+  - NEW `scripts/kalshi/**` — collector, topic classifier, swing detector (≥ $0.10), heuristic high-ROI model score, simulated strategy engine, resolution tracker.
+  - NEW `data/live/**` — collected live demo snapshots: markets, ticks, alerts, resolutions, simulated trades, portfolio/analytics, run log. Every record carries its Kalshi source URL.
+  - NEW `docs/kalshi-live/**` — self-contained static live site (landing, dashboard with two scrolling alert chats, 5 topic subpages, portfolio, strategies, resolutions, flagged-for-review, executive summary, sources). Reads `docs/kalshi-live/data/*.json` (copy of `data/live`) and live-polls the public Kalshi demo REST API in the browser when reachable.
+  - APPEND-ONLY edits: `COORDINATION.md` (this claim + results), `README.md`/`EXECUTIVE_SUMMARY.md`/`LIMITATIONS.md` (append section only), `docs/index.html` nav link (single line) — will be left to rebase/merge if concurrent sessions changed them.
+- **Connected tools used this session:** GitHub (`gh` API/PR/merge), Vercel connector (project `prj_93Yj4VUtFFaewUarf72GsCJvTVgC`), Supabase connector (project `feaxzaenefobyfiuyyur`, new `live_*` tables only), Linear/Notion/Google (additive log entries).
+- **Verification rules:** every asserted external value must come from an official Kalshi demo API response captured in `data/live/` or an official docs URL; unconfirmed values stay blank and are flagged on `docs/kalshi-live/flagged.html`.
+- **Known constraints:** sandbox egress to `*.kalshi.co` is blocked (curl SSL error) but the page-fetch tool reaches `https://external-api.demo.kalshi.co/trade-api/v2` (verified 23:15Z: `/exchange/status` → `exchange_active:true`, `trading_active:true`). Authenticated account endpoints are NOT used with the pasted key (exposed; rotation required — F-01); simulated trades are paper-only and labeled as such.
