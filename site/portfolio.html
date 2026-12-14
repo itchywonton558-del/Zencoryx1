@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kalshi Demo Dashboard — Portfolio & Trades</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">K</div>
+        <div>
+          <h1>Kalshi Demo</h1>
+          <div class="sub">Market monitor + simulation</div>
+        </div>
+      </div>
+      <ul class="nav" id="nav"></ul>
+      <div class="sidebar-footer">
+        <div id="statusBar"></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h2>Portfolio & Trades</h2>
+          <p>Simulated portfolio performance driven by the alert/strategy engine. Includes a transparent log of automated paper trades and a demo-account connection status panel (authenticated demo API requires a secure server-side signer; not embedded in this static site).</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn" id="btnRefresh">Refresh</button>
+          <button class="btn danger" id="btnReset">Reset simulated portfolio</button>
+        </div>
+      </div>
+
+      <div class="callout warn section">
+        <strong>Portfolio mode:</strong> <span class="badge sim">SIMULATED (paper)</span> This page tracks simulated fills/P&L locally in your browser. It is <strong>not</strong> your real Kalshi demo account balance. Real demo-account balance/positions require authenticated requests signed with your API private key (see <a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Kalshi auth docs</a>). For security, the private key is not stored in this repo or embedded in this site.
+      </div>
+
+      <div class="grid kpi">
+        <div class="card kpi-card"><div class="kpi-label">Starting cash (sim)</div><div class="kpi-value" id="kpiStart">$0</div><div class="kpi-delta muted">Paper account</div></div>
+        <div class="card kpi-card"><div class="kpi-label">Cash (sim)</div><div class="kpi-value" id="kpiCash">$0</div><div class="kpi-delta muted">Available</div></div>
+        <div class="card kpi-card"><div class="kpi-label">Equity (MTM)</div><div class="kpi-value" id="kpiEquity">$0</div><div class="kpi-delta" id="kpiEquityDelta">—</div></div>
+        <div class="card kpi-card"><div class="kpi-label">Realized P&amp;L</div><div class="kpi-value" id="kpiRealized">$0</div><div class="kpi-delta muted">Closed trades</div></div>
+        <div class="card kpi-card"><div class="kpi-label">Unrealized P&amp;L</div><div class="kpi-value" id="kpiUnrealized">$0</div><div class="kpi-delta muted">Open positions (mark-to-market)</div></div>
+      </div>
+
+      <div class="grid two section">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Open positions (simulated)</h3>
+              <div class="sub">Mark-to-market uses current dashboard display price. Not exchange fills.</div>
+            </div>
+          </div>
+          <div class="card-body compact">
+            <div class="table-wrap" style="max-height:360px;overflow:auto">
+              <table>
+                <thead><tr><th>Topic</th><th>Market</th><th>Side</th><th class="num">Qty</th><th class="num">Avg</th><th class="num">Mark</th><th class="num">P&amp;L</th><th>Action</th></tr></thead>
+                <tbody id="positionsBody"><tr><td colspan="8" class="empty">No open positions.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Place simulated trade (manual)</h3>
+              <div class="sub">Paper trade ticket for testing. Executes locally only.</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="controls" style="margin-bottom:0">
+              <div class="control" style="min-width:260px;flex:1">
+                <label for="tradeMarket">Market</label>
+                <select id="tradeMarket"></select>
+              </div>
+              <div class="control">
+                <label for="tradeSide">Side</label>
+                <select id="tradeSide"><option value="YES">YES</option><option value="NO">NO</option></select>
+              </div>
+              <div class="control">
+                <label for="tradeQty">Qty</label>
+                <input id="tradeQty" type="number" min="1" value="10" />
+              </div>
+              <div class="control">
+                <label for="tradePrice">Price ($)</label>
+                <input id="tradePrice" type="number" min="0.01" max="0.99" step="0.01" value="0.50" />
+              </div>
+              <div class="control">
+                <label>&nbsp;</label>
+                <button class="btn primary" id="btnPlaceTrade">Place paper trade</button>
+              </div>
+            </div>
+            <div id="tradeMsg" class="small" style="margin-top:10px;color:var(--muted)"></div>
+            <div class="divider"></div>
+            <div class="callout info">
+              <strong>Kalshi demo account (real) — connection status:</strong> <span class="badge review">Not connected</span>
+              <ul>
+                <li>Reason: static GitHub Pages cannot safely hold the Ed25519 private key or sign requests. Auth requires signing <code>timestamp + METHOD + path</code> (see official docs).</li>
+                <li>To enable real demo-account reads/trades, deploy a server-side proxy (e.g. Vercel/server) that stores the key as an env secret and exposes limited endpoints. Do <strong>not</strong> expose the raw key to the browser.</li>
+                <li>API key ID was provided by the user for this session (not published in this repo). Key type referenced by docs: Ed25519-capable signing. Private key intentionally not stored in repo and should be rotated after exposure in chat.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section card">
+        <div class="card-header">
+          <div>
+            <h3>Trade log (simulated)</h3>
+            <div class="sub">Automated strategy trades and manual paper trades. Most recent first.</div>
+          </div>
+          <div class="small" id="tradeCount"></div>
+        </div>
+        <div class="card-body compact">
+          <div class="table-wrap" style="max-height:420px;overflow:auto">
+            <table>
+              <thead><tr><th>Time</th><th>Mode</th><th>Strategy</th><th>Action</th><th>Side</th><th>Market</th><th class="num">Qty</th><th class="num">Price</th><th class="num">P&amp;L</th><th>Reason</th></tr></thead>
+              <tbody id="tradesBody"><tr><td colspan="10" class="empty">No trades yet.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-note" id="footerNote"></div>
+    </main>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/sim.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    (function () {
+      const UI = window.UI;
+      const Sim = window.SimFeed;
+      const engine = window.KalshiEngine.createEngine();
+      UI.renderNav('portfolio');
+      UI.renderFooterNote();
+      UI.setStatusBar(engine);
+
+      function getMarkets() {
+        if (!engine.state.markets || !engine.state.markets.length) engine.setMarkets(Sim.getMarkets(), 'simulated', 'not_connected', null);
+        return engine.state.markets;
+      }
+
+      function render() {
+        const markets = getMarkets();
+        const byTicker = {}; markets.forEach(m => byTicker[m.ticker] = m);
+        const mtm = engine.markToMarket(engine.state.portfolio, byTicker);
+        document.getElementById('kpiStart').textContent = engine.fmtUsd(engine.state.portfolio.startingCash, 2);
+        document.getElementById('kpiCash').textContent = engine.fmtUsd(mtm.cash, 2);
+        document.getElementById('kpiEquity').textContent = engine.fmtUsd(mtm.equity, 2);
+        document.getElementById('kpiRealized').textContent = engine.fmtUsd(mtm.realizedPnl, 2);
+        document.getElementById('kpiUnrealized').textContent = engine.fmtUsd(mtm.unrealized, 2);
+        const delta = mtm.equity - engine.state.portfolio.startingCash;
+        const deltaEl = document.getElementById('kpiEquityDelta');
+        deltaEl.textContent = `${delta>=0?'+':''}${engine.fmtUsd(delta,2)} (${((delta/engine.state.portfolio.startingCash)*100).toFixed(2)}%)`;
+        deltaEl.className = 'kpi-delta ' + (delta>0?'up':delta<0?'down':'flat');
+
+        // positions
+        const posBody = document.getElementById('positionsBody');
+        const positions = Object.values(engine.state.portfolio.positions);
+        if (!positions.length) {
+          posBody.innerHTML = '<tr><td colspan="8" class="empty">No open positions. Strategies will open paper positions when high-ROI swing alerts fire.</td></tr>';
+        } else {
+          posBody.innerHTML = positions.map(p => {
+            const m = byTicker[p.ticker];
+            const mark = m ? (m.display_price_dollars ?? p.avgPrice) : p.avgPrice;
+            const pnl = (mark - p.avgPrice) * p.qty;
+            return `<tr>
+              <td><span class="topic-tag topic-${engine.escapeHtml(p.topic_id||'other')}">${engine.escapeHtml(engine.topicLabel(p.topic_id))}</span></td>
+              <td><div style="font-weight:600">${engine.escapeHtml(p.title||p.ticker)}</div><div class="small mono">${engine.escapeHtml(p.ticker)}</div></td>
+              <td><span class="badge ${p.side==='YES'?'yes':'no'}">${engine.escapeHtml(p.side)}</span></td>
+              <td class="num mono">${p.qty}</td>
+              <td class="num mono">${engine.fmtPrice(p.avgPrice)}</td>
+              <td class="num mono">${engine.fmtPrice(mark)}</td>
+              <td class="num mono ${pnl>0?'up':pnl<0?'down':'flat'}">${pnl>=0?'+':''}${engine.fmtUsd(pnl,2)}</td>
+              <td><button class="btn small" data-close="${engine.escapeHtml(p.key)}">Close</button></td>
+            </tr>`;
+          }).join('');
+          posBody.querySelectorAll('[data-close]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const key = btn.getAttribute('data-close');
+              const pos = engine.state.portfolio.positions[key];
+              const m = byTicker[pos.ticker];
+              const price = m ? (m.display_price_dollars ?? pos.avgPrice) : pos.avgPrice;
+              engine.closeSimPosition(engine.state.portfolio, key, price, 'Manual close (paper)', 'simulated');
+              engine.persist();
+              render();
+            });
+          });
+        }
+
+        // trades
+        const trades = engine.state.portfolio.trades || [];
+        document.getElementById('tradeCount').textContent = trades.length + ' trades';
+        const tbody = document.getElementById('tradesBody');
+        if (!trades.length) {
+          tbody.innerHTML = '<tr><td colspan="10" class="empty">No trades yet. Turn on auto-trade in Strategies and let alerts fire, or place a manual paper trade.</td></tr>';
+        } else {
+          tbody.innerHTML = trades.slice(0,100).map(t => `
+            <tr>
+              <td class="small nowrap">${engine.escapeHtml(engine.fmtDateTime(t.time))}</td>
+              <td><span class="badge sim">${engine.escapeHtml(t.mode||'simulated')}</span></td>
+              <td class="small">${engine.escapeHtml(t.strategyId||'—')}</td>
+              <td><span class="badge ${t.action==='BUY'?'open':'closed'}">${engine.escapeHtml(t.action)}</span></td>
+              <td><span class="badge ${t.side==='YES'?'yes':'no'}">${engine.escapeHtml(t.side||'—')}</span></td>
+              <td><div style="font-weight:600">${engine.escapeHtml((t.title||t.ticker||'').slice(0,60))}</div><div class="small mono">${engine.escapeHtml(t.ticker||'')}</div></td>
+              <td class="num mono">${t.qty ?? '—'}</td>
+              <td class="num mono">${t.price!==undefined?engine.fmtPrice(t.price):'—'}</td>
+              <td class="num mono ${(t.pnl||0)>0?'up':(t.pnl||0)<0?'down':'flat'}">${t.pnl===undefined?'—':((t.pnl>=0?'+':'')+engine.fmtUsd(t.pnl,2))}</td>
+              <td class="small">${engine.escapeHtml(t.reason||'')}</td>
+            </tr>
+          `).join('');
+        }
+
+        // market selector
+        const sel = document.getElementById('tradeMarket');
+        const prev = sel.value;
+        sel.innerHTML = markets.map(m => `<option value="${engine.escapeHtml(m.ticker)}">[${engine.escapeHtml(engine.topicLabel(m.topic_id))}] ${engine.escapeHtml((m.title||m.ticker).slice(0,70))} (${engine.fmtPrice(m.display_price_dollars)})</option>`).join('');
+        if (prev && markets.some(m=>m.ticker===prev)) sel.value = prev;
+        sel.onchange = () => {
+          const m = markets.find(x=>x.ticker===sel.value);
+          if (m) document.getElementById('tradePrice').value = (m.display_price_dollars ?? 0.5).toFixed(2);
+        };
+        sel.dispatchEvent(new Event('change'));
+        UI.setStatusBar(engine);
+      }
+
+      document.getElementById('btnPlaceTrade').addEventListener('click', () => {
+        const ticker = document.getElementById('tradeMarket').value;
+        const side = document.getElementById('tradeSide').value;
+        const qty = Number(document.getElementById('tradeQty').value);
+        const price = Number(document.getElementById('tradePrice').value);
+        const markets = getMarkets();
+        const m = markets.find(x=>x.ticker===ticker);
+        const msg = document.getElementById('tradeMsg');
+        if (!m) { msg.textContent = 'No market selected.'; return; }
+        const trade = engine.placeSimTrade(engine.state.portfolio, {
+          ticker, title: m.title, topic_id: m.topic_id, side, qty, price,
+          reason: 'Manual paper trade', strategyId: 'manual', mode: engine.state.mode
+        });
+        if (!trade) { msg.textContent = 'Trade rejected (insufficient simulated cash or invalid input).'; msg.style.color = 'var(--danger)'; return; }
+        msg.textContent = `Filled simulated ${side} ${qty} @ ${engine.fmtPrice(price)} (${m.ticker}).`;
+        msg.style.color = 'var(--good)';
+        engine.persist();
+        render();
+      });
+
+      document.getElementById('btnReset').addEventListener('click', () => {
+        if (!confirm('Reset simulated portfolio and trade history?')) return;
+        engine.resetDemo();
+        window.location.reload();
+      });
+      document.getElementById('btnRefresh').addEventListener('click', render);
+
+      render();
+    })();
+  </script>
+</body>
+</html>

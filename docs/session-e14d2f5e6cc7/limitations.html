@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kalshi Demo Dashboard — Limitations</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">K</div>
+        <div>
+          <h1>Kalshi Demo</h1>
+          <div class="sub">Market monitor + simulation</div>
+        </div>
+      </div>
+      <ul class="nav" id="nav"></ul>
+      <div class="sidebar-footer"><div id="statusBar"></div></div>
+    </aside>
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h2>Limitations & Known Issues</h2>
+          <p>Transparent limits of this build. These limitations are intentional safety/accuracy controls: no fabricated live data, no exposed private keys, no unverified values presented as fact.</p>
+        </div>
+        <div class="topbar-actions">
+          <a class="btn primary" href="flagged-review.html">Open Flagged for Review</a>
+        </div>
+      </div>
+
+      <div class="card section">
+        <div class="card-header"><div><h3>Limitations (for manual review)</h3><div class="sub">Includes connected-tool limitations as requested</div></div></div>
+        <div class="card-body compact">
+          <table>
+            <thead><tr><th>Area</th><th>Limitation</th><th>Impact</th><th>Mitigation / next step</th><th>Source</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>Live market data</td>
+                <td>Static site depends on browser-side access to Kalshi public API. Sandbox could not reach demo-api.kalshi.co during build.</td>
+                <td>Live values may be unavailable in some environments; fallback simulated feed may be shown.</td>
+                <td>Use browser runtime fetch; show explicit mode banner; deploy server-side proxy if CORS/network blocks browser.</td>
+                <td><a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">Official market data quickstart</a></td>
+              </tr>
+              <tr>
+                <td>Authentication / private key</td>
+                <td>Kalshi authenticated requests require signing with private key. Private key cannot be safely embedded in static GitHub Pages JS.</td>
+                <td>No real demo balance/positions/orders from this static site.</td>
+                <td>Server-side signer/proxy with env secret (Vercel/Supabase Edge). Rotate exposed key.</td>
+                <td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Official auth quickstart</a></td>
+              </tr>
+              <tr>
+                <td>Real trading</td>
+                <td>No real demo trades are placed by this static build.</td>
+                <td>Portfolio is simulated paper trading only.</td>
+                <td>After secure proxy + risk controls, place demo trades via authenticated POST /portfolio/orders.</td>
+                <td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Official auth quickstart</a></td>
+              </tr>
+              <tr>
+                <td>Topic scope/filter</td>
+                <td>Only gas prices/elections/culture/crypto/golf are included by heuristic keyword rules.</td>
+                <td>Relevant markets may be missed; false positives possible.</td>
+                <td>Manual rule review; map to official series/category metadata.</td>
+                <td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets API</a></td>
+              </tr>
+              <tr>
+                <td>High ROI model</td>
+                <td>Heuristic score only; not backtested; not investment advice.</td>
+                <td>May rank markets poorly.</td>
+                <td>Label clearly; backtest on historical data; add risk controls.</td>
+                <td><a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">Official market data docs</a></td>
+              </tr>
+              <tr>
+                <td>Causality links</td>
+                <td>Alert "evidence" links are search/context links, not verified causes.</td>
+                <td>Users may over-attribute price moves.</td>
+                <td>Manual review; add verified timestamped source citations before causal claims.</td>
+                <td><a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">Official market data docs</a></td>
+              </tr>
+              <tr>
+                <td>GitHub connector</td>
+                <td>GitHub app connector reported as unsupported in this environment; git/gh CLI available.</td>
+                <td>Could not use connector API; used local git/gh workflow instead.</td>
+                <td>Use git/gh; reconnect connector if needed.</td>
+                <td><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">Repo</a></td>
+              </tr>
+              <tr>
+                <td>Vercel</td>
+                <td>Can inspect projects/deployments via connector, but creating/deploying a new project from this session was not required; existing project already present.</td>
+                <td>No new Vercel deployment performed by this session.</td>
+                <td>Use existing Vercel project or deploy docs/site via Vercel if desired.</td>
+                <td><a href="https://vercel.com" target="_blank" rel="noopener">Vercel</a></td>
+              </tr>
+              <tr>
+                <td>Supabase</td>
+                <td>Existing project/tables visible; RLS blocks anon writes in some schemas (per prior sessions). No schema changes applied by this session.</td>
+                <td>No live DB persistence from this static dashboard.</td>
+                <td>Use server-side service key or carefully scoped RLS policies for inserts.</td>
+                <td><a href="https://supabase.com/docs" target="_blank" rel="noopener">Supabase docs</a></td>
+              </tr>
+              <tr>
+                <td>Linear / Notion / Google Docs / Sheets</td>
+                <td>Connectors available; artifacts may already exist from parallel sessions. This session created/updated only minimal session note and did not overwrite others' artifacts.</td>
+                <td>Potential duplication across sessions.</td>
+                <td>Use one canonical artifact per project; link from COORDINATION.</td>
+                <td><a href="integrations.html">Integrations log</a></td>
+              </tr>
+              <tr>
+                <td>GitHub Pages</td>
+                <td>Pages configuration was already managed by prior sessions; this session adds static files but cannot independently confirm live page content from sandbox browser.</td>
+                <td>Deploy status must be confirmed via GitHub Actions/API after merge.</td>
+                <td>Check Actions pages workflow run and Pages URL after merge.</td>
+                <td><a href="https://github.com/itchywonton558-del/Zencoryx1/actions" target="_blank" rel="noopener">GitHub Actions</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="footer-note" id="footerNote"></div>
+    </main>
+  </div>
+  <script src="js/config.js"></script><script src="js/api.js"></script><script src="js/sim.js"></script><script src="js/engine.js"></script><script src="js/ui.js"></script>
+  <script>window.UI.renderNav('limitations'); const e=window.KalshiEngine.createEngine(); window.UI.setStatusBar(e); window.UI.renderFooterNote();</script>
+</body>
+</html>

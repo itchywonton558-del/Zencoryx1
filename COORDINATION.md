@@ -1,3 +1,39 @@
+# COORDINATION.md — Shared Task Board (merged)
+
+> **Purpose:** Coordinate parallel agent sessions and avoid duplicate work. Claim with session ID + scope, commit/push the claim, and do not edit another owner's files. Rebase before pushes. Unverified items belong on the public Flagged for Review page and do not block merge.
+
+## Arena Session e14d2f5e6cc7 (this session, 2026-12-14)
+- **Session ID:** e14d2f5e6cc7
+- **Branch:** `arena/72788aad-zencoryx1` (Arena-fixed; do not rename/switch)
+- **Base:** 7428d432b9442710c9304ada1d923f8149733f71 (main at start); merged origin/main (c327ecd...) into branch to resolve behind-main state.
+- **Scope (non-overlapping additions):** `site/**` (new static dashboard), `docs/verification-session-e14d2f5e6cc7.md`, `docs/integrations-session-e14d2f5e6cc7.md`, `docs/limitations-session-e14d2f5e6cc7.md`, `docs/session-e14d2f5e6cc7/*`, `site/data/*`, `.gitignore` (union). No edits to existing `docs/index.html` live site except additive links if needed; no deletions of others' files.
+- **Status:** in_progress -> integrating
+- **Security:** User-provided Kalshi demo API key ID + Ed25519 private key were NOT committed and NOT embedded in client code. Stored only in local gitignored `.env.local` (not pushed). Key should be rotated.
+- **Kalshi verification:** Official docs verified (demo env, API environments, quickstart market data/auth, markets/events/orderbook endpoint schemas). Sandbox could not reach demo-api.kalshi.co (SSL_ERROR_SYSCALL / allowlist) so live market values were not fetchable from sandbox; site implements browser-side live public-API fetch with honest labeled simulated fallback.
+- **Connectors used:** Vercel (read project), Supabase (read project/tables), Linear (read issues), Notion (created session page), Google Drive/Sheets/Docs (read existing artifacts). No secrets written to external systems.
+
+### Session e14d2f5e6cc7 task board
+| Task | Status | Owner | Scope | Notes |
+|---|---|---|---|---|
+| Repo review & coordination | done | e14d2f5e6cc7 | COORDINATION.md | Merged main; preserved prior sessions. |
+| Kalshi API/doc verification | done | e14d2f5e6cc7 | docs/verification-session-e14d2f5e6cc7.md, site/js/* | Official docs only. |
+| Static dashboard/site (GitHub Pages-ready) | done | e14d2f5e6cc7 | site/* | Landing+dashboard+portfolio+strategies+executive summary+verification+integrations+limitations. |
+| Simulated trading/portfolio | done | e14d2f5e6cc7 | site/js/engine.js, site/js/sim.js | Paper trades only; labeled. |
+| Connector integration log | done | e14d2f5e6cc7 | docs/integrations-session-e14d2f5e6cc7.md | Limitations recorded. |
+| QA/PR/merge/deploy | in_progress | e14d2f5e6cc7 | whole repo | PR #18 created: https://github.com/itchywonton558-del/Zencoryx1/pull/18 ; merging without approval. |
+
+### Session e14d2f5e6cc7 log
+| Timestamp (UTC) | Session | Event |
+|---|---|---|
+| 2026-12-14T23:04:00Z | e14d2f5e6cc7 | Started. Repo reviewed (README only at base). Claimed full scope. |
+| 2026-12-14T23:05:00Z | e14d2f5e6cc7 | Verified official Kalshi docs (demo env, endpoints, auth, markets/events/orderbook). Sandbox Kalshi API call blocked (SSL_ERROR_SYSCALL). |
+| 2026-12-14T23:06:00Z | e14d2f5e6cc7 | Created site foundation (css/js), coordination claim committed+pushed (64537ae). |
+| 2026-12-14T23:20:00Z | e14d2f5e6cc7 | Merged origin/main into branch (resolved .gitignore/COORDINATION conflicts, preserved others' work). Built site pages + docs. |
+| 2026-12-14T23:25:00Z | e14d2f5e6cc7 | Committed site+docs (8ff5185), pushed branch, opened PR #18 https://github.com/itchywonton558-del/Zencoryx1/pull/18. |
+
+---
+## Prior/shared board (preserved from origin/main)
+
 # COORDINATION.md — Shared Task Board
 
 Session: `arena/5c6fe56f-zencoryx1` (current branch `arena/5c6fe56f-zencoryx1`, branched from `055086b` on `main`).
