@@ -31,5 +31,62 @@ A GitHub Pages static site + optional signed backend for a Kalshi demo trading d
 - **Swing "cause" links are context only**, not verified causation (F-05/F-14).
 - **Simulated fills != exchange fills** (F-04).
 
+| Item | Value | Official source |
+|---|---|---|
+| REST base (demo, recommended) | `https://external-api.demo.kalshi.co/trade-api/v2` | https://docs.kalshi.com/getting_started/api_environments |
+| REST base (demo, also supported) | `https://demo-api.kalshi.co/trade-api/v2` | https://docs.kalshi.com/getting_started/api_environments |
+| WebSocket (demo, recommended) | `wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2` | https://docs.kalshi.com/getting_started/api_environments |
+| WebSocket (demo, also supported) | `wss://demo-api.kalshi.co/trade-api/ws/v2` | https://docs.kalshi.com/getting_started/api_environments |
+| Auth | Ed25519 (recommended) or RSA-PSS/SHA-256; headers `KALSHI-ACCESS-KEY`, `KALSHI-ACCESS-TIMESTAMP` (ms, ±30s), `KALSHI-ACCESS-SIGNATURE` (base64 of `timestamp+METHOD+path`, path **without** query string) | https://docs.kalshi.com/getting_started/quick_start_authenticated_requests |
+| Key ID (from prompt) | `<redacted-key-id>` (public identifier; safe to reference) | User prompt 2026-12-14 |
+| Private key | **Never committed.** Supplied via env vars only. **⚠️ Rotate immediately** — it was pasted in chat (see Flagged for Review). | — |
+
+> **Why a backend proxy?** Kalshi authenticated calls require Ed25519 signing with the private key, which must never ship to the browser. The static GitHub Pages dashboard therefore (a) tries the public demo REST API directly from the browser for market data, (b) uses the signed Node/Vercel backend (`server/`, `api/`) for balance/positions/orders when deployed, and (c) falls back to a clearly-labeled **SIMULATED** live feed so the dashboard is always live and interactive. See `LIMITATIONS.md`.
+
+## Connected-tools suite (all validated 2026-12-14)
+
+GitHub (repo + Pages + PR via `gh`) · Vercel · Supabase · Linear (team X24) · Notion · Google Docs · Google Sheets · Google Drive — each with a limitations entry in `LIMITATIONS.md` and a status row on `docs/connections.html`. Mirrors created: Linear project + issues, Notion executive-summary page, Google Doc + Sheet with the verified tables, Supabase schema for portfolio persistence, Vercel deployment for the API proxy. IDs are logged in `COORDINATION.md`.
+
+## Key numbers (live — see dashboard for current values)
+
+The dashboard computes these live from the feed; static snapshots are in `data/`:
+
+- Swing threshold: **$0.10** (either direction) — alerts fire on `|Δprice| ≥ 0.10`.
+- High-ROI filter: `edge = modelProb − marketPrice`; `ROI = edge / marketPrice`; shown only when `ROI ≥ 25%` and `edge ≥ $0.05` (configurable in the UI).
+- Chart windows: **30s / 5m / 1h** (seconds / minutes / hours) selectable; Y axis always $0–$1 contract price.
+- Starting simulated bankroll: **$10,000** (demo; mirrors Kalshi demo account behavior).
+
+## What to do next (suggestions — also on the site)
+
+1. **Rotate the exposed API key** and store the new private key only in Vercel/Supabase env vars.
+2. Deploy the backend (`server/`) to Vercel, set `KALSHI_KEY_ID` + `KALSHI_PRIVATE_KEY`, and point the dashboard at it (`?api=<backend-url>`).
+3. Add Supabase persistence (schema in `supabase/schema.sql`) so alerts/trades survive reloads and are queryable.
+4. Wire the Kalshi WebSocket (`ticker` + `trade` channels) through the backend for sub-second updates; add catalyst detection (news/RSS timestamps aligned to swing markers).
+5. Backtest strategies on resolved history before trusting any ROI signal; simulated fills ignore fees/slippage unless configured.
+
+## Risks & irregularities (non-blocking, for manual review)
+
+- Private key pasted in the prompt → **rotate now** (Flagged for Review #F-01).
+- Sandbox cannot reach `kalshi.co` directly → live Kalshi verification must happen from the browser/Vercel; dashboard labels SIMULATED vs LIVE honestly.
+- Browser CORS for Kalshi public REST is **unverified** from this environment → proxy path is the reliable route.
+- Simulated fills are not exchange fills → portfolio P&L is for strategy comparison only until routed to the demo account.
+
+Full detail: `VERIFICATION.md` (line-by-line), `LIMITATIONS.md`, `docs/flagged.html`.
+
+---
+
+## Addendum — live desk session, commit series `desk/*` (2026-12-14)
+
+**What changed.** The site now has one desk that reads the real Kalshi API. A Supabase Edge Function (`supabase/functions/kalshi`) signs requests with the demo Ed25519 key and exposes a small JSON surface; `docs/desk/` renders it.
+
+**Proof it is live** (all re-runnable):
+- `/selftest` → 6/6 probes 200, every one signed; demo balance returned `257000` cents.
+- `/universe?env=prod` → 17,952 series scanned, 20 series chosen, **872 open markets**: elections 90, culture 131, crypto 400, gas prices 251, golf 0 (verified: all PGA series settled 2026-12-13).
+- `node scripts/desk-harness.mjs` → 14/14 UI assertions, including a $0.12 swing reaching both chat channels.
+
+**Decisions a trader can act on.** Market data is production (public, read-only) because the demo environment only seeds a handful of markets; the account, paper strategies and order strip are demo. Swings are measured on the quoted mid, not on last trade. The “model” chat is an activity-weighted ranking with a documented threshold (0.70), not a probability.
+
+**Still open.** Order placement is untested end to end (F-02), candlesticks unobserved live (F-03), positions/fills field names unconfirmed because the demo account is flat (F-05), and the pasted API key still needs rotation (F-01). Golf has no open markets until the next PGA event (F-04). Details and sources: `docs/review-desk.html`.
+
 ## Connected tools
 Vercel, Supabase, Linear, Notion, Google Docs/Sheets/Drive connectors validated (read). GitHub used for repo/PR/deploy. See `COORDINATION.md` and `docs/connections.html`.

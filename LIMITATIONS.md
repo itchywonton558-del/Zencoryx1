@@ -71,6 +71,34 @@
 ## Appendix — session arena-7fdb913a
 Also see `docs/limitations.html` + `docs/flagged.html` (F-01..F-10) from this session: pasted-key rotation, sandbox Kalshi network block, Pages-static signing limits, heuristic topics/ROI, Supabase writer + WS roadmap. Suite resolution log (Linear/Notion/Google/Vercel IDs) is in COORDINATION.md.
 
+## Session arena/e1658781 (2026-12-14) — additional limitations/log
+
+| Area | Status | Limitation | Resolution attempted | Follow-up |
+|---|---|---|---|---|
+| Vercel routing | Fixed in code | `vercel.json` rewrote `/api/(.*)` to `/server/index.js` which is not a Vercel serverless function entrypoint. | Added `api/index.js` (re-exports `server/index.js`) and rewrote to `/api/index.js`. Normalized env var names in `server/index.js` (accepts KALSHI_KEY_ID/API_KEY_ID and KALSHI_PRIVATE_KEY/PRIVATE_KEY_PEM). | Redeploy Vercel after merge; confirm `/api/health`. |
+| Vercel env vars | Set (sensitive) | Backend needs KALSHI_KEY_ID/KALSHI_PRIVATE_KEY/KALSHI_BASE_URL. | Set via Vercel connector (encrypted/sensitive) for production/preview/development. Values not logged. | **Rotate the exposed demo key (F-01)** then update Vercel env. |
+| Kalshi live verification | Unverified from sandbox | Sandbox egress allowlist blocks kalshi.co; cannot fetch markets/balance/orders from here. | Verified endpoints/auth against official docs.kalshi.com; built live-mapping dashboard path; added signed backend. | Open deployed site with `?api=<vercel>` in a browser to confirm LIVE data + demo balance. |
+| Order execution | Gated / unverified e2e | Real demo order placement requires deployed backend + auth + `KALSHI_ALLOW_DEMO_ORDERS=1`. | Implemented gated POST /api/orders passthrough and UI form. | Enable gate only after review; test 1-contract demo order; confirm in Kalshi demo UI. |
+| Browser CORS (direct Kalshi) | Unverified | GitHub Pages may not be able to call Kalshi REST directly due to CORS. | Dashboard tries configured backend/same-origin first, then direct demo endpoints; falls back to SIMULATED. | Use backend proxy for reliability. |
+| Supabase persistence | Partially provisioned | Project+migrations exist, but dashboard does not write to Supabase (no safe anon write policy / no service-key flow wired). | Confirmed project ACTIVE_HEALTHY and migrations present. | Choose server-side write path with service key in env; do not expose service key to browser. |
+| News/catalyst causality | Unverified by design | "What caused the swing" cannot be proven automatically. | Alerts include timestamped swing + topic-level official source links (EIA/FEC/Billboard/Coinbase/PGA/SEC). | Manually confirm article/time before treating as causal. |
+| ROI model | Heuristic | "High ROI" is a transparent heuristic (edge/model/ROI thresholds), not backtested. | Labeled as heuristic in UI; thresholds shown. | Backtest on resolved history before relying on it. |
+| Google/Notion/Linear mirrors | Confirmed existing | Mirrors exist from prior sessions; not re-created to avoid duplicates. | Confirmed via connectors; created Linear X24-13 audit issue for this session. | Review sharing/permissions manually if needed. |
+
+---
+
+## Live desk limitations (2026-12-14)
+
+| Limitation | Effect | Mitigation in place | Source |
+|---|---|---|---|
+| Serverless functions cannot hold a WebSocket | alerts are seen at 10-second poll boundaries, not tick-by-tick | poll interval is labelled in the header; suggested relay in `docs/desk/index.html` | [Kalshi WebSocket docs](https://docs.kalshi.com/websockets) |
+| Token-bucket rate limits | discovery is paced and can drop a series if it stays 429 | 4-at-a-time + one retry, `fetch_errors` surfaced in the payload | [Rate limits](https://docs.kalshi.com/getting_started/rate_limits) |
+| Demo environment is thin | the demo account has few markets; the desk therefore reads production prices | order strip is blocked unless the feed is set to DEMO | [Environments](https://docs.kalshi.com/getting_started/api_environments) |
+| Kalshi publishes bids only | asks must be derived as 1 − opposite bid | derived asks are labelled everywhere | [Order book](https://docs.kalshi.com/api-reference/market/get-market-orderbook) |
+| Keyword topic matching | a title can be misfiled | chosen series are printed in the provenance line | — |
+| Vercel previews are SSO-gated | preview URLs cannot be used as a public API | API lives on Supabase; Vercel serves the static site | [Deployment protection](https://vercel.com/docs/deployment-protection) |
+| No backtest for the ROI score | ranking is not evidence of edge | threshold documented; score labelled heuristic | [Candlesticks](https://docs.kalshi.com/api-reference/market/get-market-candlesticks) |
+
 ## Session arena/95bbe5e6-zencoryx1 (2026-12-14) addendum
 
 ### What improved

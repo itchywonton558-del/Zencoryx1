@@ -30,26 +30,14 @@
 <tr><td>D3</td><td>Catalyst links</td><td>Official topic homepages (EIA/FEC/etc.)</td><td>✅ Topic-level only; per-article causality unverified (F-05)</td></tr>
 <tr><td>D4</td><td>Resolution Yes/No</td><td>Kalshi <code>result</code> when live; simulator otherwise</td><td>⚠️ Live unverified from sandbox</td></tr>
 </table>
-<h2>Kalshi API (re-verified 2026-12-14, session arena/95bbe5e6)</h2>
-<table>
-<tr><th>#</th><th>Claim</th><th>Official source</th><th>Result</th></tr>
-<tr><td>A13</td><td>Demo REST/WS hosts include both <code>demo-api.kalshi.co</code> and recommended <code>external-api.demo.kalshi.co</code> variants</td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments</a></td><td>✅ Verified</td></tr>
-<tr><td>A14</td><td><code>GET /markets</code> returns market fields incl. <code>volume_24h_fp</code>, <code>open_interest_fp</code>, <code>yes_bid/ask_dollars</code>, <code>notional_value_dollars</code>, status/result</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a></td><td>✅ Verified (schema read)</td></tr>
-<tr><td>A15</td><td><code>GET /markets/{ticker}/orderbook</code> returns <code>orderbook_fp</code> yes/no bid levels; asks implied</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">Get Orderbook</a></td><td>✅ Verified</td></tr>
-<tr><td>A16</td><td>Create Order V2: <code>POST /portfolio/events/orders</code> with <code>side</code> bid/ask, dollar <code>price</code>, <code>count</code>, <code>time_in_force</code>, <code>self_trade_prevention_type</code></td><td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order V2</a></td><td>✅ Verified</td></tr>
-</table>
 <h2>Build checks (integration)</h2>
 <table>
 <tr><th>#</th><th>Check</th><th>Method</th><th>Result</th></tr>
-<tr><td>E1</td><td>No broken internal links</td><td>Python HTMLParser crawl of docs/*.html</td><td>✅ Passed: all local href/src paths resolve (2026-12-14)</td></tr>
-<tr><td>E2</td><td>JavaScript syntax</td><td><code>node --check docs/assets/sim.js</code> and <code>docs/assets/app.js</code></td><td>✅ Passed (2026-12-14); visual browser review not performed</td></tr>
-<tr><td>E3</td><td>Ed25519 signing unit test</td><td><code>node server/kalshi.test.js</code></td><td>✅ Passed: signature verification + query stripping</td></tr>
-<tr><td>E4</td><td>Backend health</td><td><code>GET /api/health</code> with credentials unset</td><td>✅ Passed; reports authConfigured=false, no live key loaded</td></tr>
-<tr><td>E5</td><td>Pages deploy</td><td>GitHub Pages workflow run 49416236438; GitHub Pages API</td><td>✅ Workflow build/deploy jobs passed. ⚠️ API still reports legacy source main:/; switching to workflow returned 403; public URL could not be TLS-fetched from sandbox. Site content at public root is therefore not independently confirmed.</td></tr>
-<tr><td>E6</td><td>JS syntax (session arena/95bbe5e6)</td><td><code>node --check docs/assets/app.js docs/assets/sim.js</code></td><td>✅ Passed (2026-12-14)</td></tr>
-<tr><td>E7</td><td>Link crawl incl. subdirs (session arena/95bbe5e6)</td><td>Python HTMLParser crawl of <code>docs/*.html</code> + <code>docs/*/*.html</code></td><td>✅ Passed</td></tr>
-<tr><td>E8</td><td>Live demo API fetch from sandbox</td><td>Direct curl/fetch to kalshi.co / vercel.app</td><td>⚠️ Not possible (sandbox egress allowlist). LIVE mode implemented but runtime-unverified.</td></tr>
-<tr><td>E9</td><td>Connector reads (Vercel/Supabase/Linear/Notion/Drive/Docs/Sheets)</td><td>Connector tool calls (read/list)</td><td>✅ Succeeded (resources exist). No secrets modified; no duplicate resources created.</td></tr>
+<tr><td>E1</td><td>No broken internal links</td><td>Python HTMLParser crawl of docs/**/*.html (recursive)</td><td>✅ Passed this session (arena/e1658781, 2026-12-14): all local href/src paths resolve.</td></tr>
+<tr><td>E2</td><td>JavaScript syntax</td><td><code>node --check docs/assets/sim.js</code>, <code>docs/assets/app.js</code>, <code>server/index.js</code>, <code>api/index.js</code></td><td>✅ Passed (2026-12-14). Visual browser review not performed in sandbox.</td></tr>
+<tr><td>E3</td><td>Ed25519 signing unit test</td><td><code>node server/kalshi.test.js</code></td><td>✅ Passed: signature verification + query stripping.</td></tr>
+<tr><td>E4</td><td>Backend health</td><td><code>GET /api/health</code> local/serverless code review; sandbox cannot reach Kalshi</td><td>⚠️ Code reviewed; not end-to-end verified against live Kalshi from sandbox (egress blocked). Vercel env vars set this session.</td></tr>
+<tr><td>E5</td><td>Pages deploy</td><td>GitHub Actions workflow + Pages API</td><td>⚠️ To be confirmed after PR merge on this session. Prior run 49416236438 passed; Pages API previously reported legacy source main:/ (403 to switch).</td></tr>
 </table>
 </main>
 <footer>Zencoryx1 · Kalshi demo · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/VERIFICATION.md" target="_blank" rel="noopener">VERIFICATION.md in repo</a></footer>

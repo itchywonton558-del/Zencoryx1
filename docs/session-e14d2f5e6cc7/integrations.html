@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kalshi Demo Dashboard — Integrations & Logs</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">K</div>
+        <div>
+          <h1>Kalshi Demo</h1>
+          <div class="sub">Market monitor + simulation</div>
+        </div>
+      </div>
+      <ul class="nav" id="nav"></ul>
+      <div class="sidebar-footer"><div id="statusBar"></div></div>
+    </aside>
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h2>Integrations & Connection Log</h2>
+          <p>Record of connected tools used/observed during this session, what was created/found, and limitations. No secrets are recorded.</p>
+        </div>
+      </div>
+
+      <div class="callout info section">
+        <strong>Scope note:</strong> This session (e14d2f5e6cc7) observed existing project artifacts created by parallel sessions and avoided destructive changes. The GitHub repo/site is the primary deliverable.
+      </div>
+
+      <div class="card section">
+        <div class="card-header"><div><h3>Connector status / artifact log</h3><div class="sub">Session e14d2f5e6cc7</div></div></div>
+        <div class="card-body compact">
+          <table>
+            <thead><tr><th>Connector</th><th>Status</th><th>Observed / created</th><th>Limitations</th><th>Evidence / link</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>GitHub (git/gh)</td>
+                <td><span class="badge verified">Used</span></td>
+                <td>Repo inspected; branch <span class="mono">arena/72788aad-zencoryx1</span> used; commits pushed. Existing GitHub Pages workflow and site found on main.</td>
+                <td>GitHub app connector tool reported "unsupported" in this runtime; git/gh CLI worked. Sandbox cannot confirm final public page rendering via browser.</td>
+                <td><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">https://github.com/itchywonton558-del/Zencoryx1</a></td>
+              </tr>
+              <tr>
+                <td>Vercel</td>
+                <td><span class="badge verified">Connected (read)</span></td>
+                <td>Observed existing project <span class="mono">zencoryx-kalshi-demo</span> (prj_93Yj4VUtFFaewUarf72GsCJvTVgC, team vercx). Production target exists.</td>
+                <td>No new deployment created by this session. Did not modify env vars (and must never store private key in client-exposed vars).</td>
+                <td><a href="https://zencoryx-kalshi-demo.vercel.app" target="_blank" rel="noopener">https://zencoryx-kalshi-demo.vercel.app</a></td>
+              </tr>
+              <tr>
+                <td>Supabase</td>
+                <td><span class="badge verified">Connected (read)</span></td>
+                <td>Observed project <span class="mono">zencoryx-kalshi-demo</span> (ref feaxzaenefobyfiuyyur, us-east-1, ACTIVE_HEALTHY). Public tables include kalshi_* / desk_* / trades/alerts etc.</td>
+                <td>No schema/data mutations performed. Prior sessions note RLS may block anon inserts; service-role key must not be exposed client-side.</td>
+                <td><a href="https://supabase.com/dashboard/project/feaxzaenefobyfiuyyur" target="_blank" rel="noopener">https://supabase.com/dashboard/project/feaxzaenefobyfiuyyur</a></td>
+              </tr>
+              <tr>
+                <td>Linear</td>
+                <td><span class="badge verified">Connected (read)</span></td>
+                <td>Observed team X24 (X24) and existing Kalshi demo issues (X24-1..X24-12) including security/flagged-review items.</td>
+                <td>Did not create duplicate issues in this session to avoid noise; existing tracking already present.</td>
+                <td><a href="https://linear.app/x2412/team/X24/active" target="_blank" rel="noopener">https://linear.app/x2412/team/X24/active</a></td>
+              </tr>
+              <tr>
+                <td>Notion</td>
+                <td><span class="badge verified">Connected (read/write)</span></td>
+                <td>Observed existing Zencoryx/Kalshi pages. Created session note page: "Zencoryx1 — Arena Session e14d2f5e6cc7 (Static Dashboard Build)".</td>
+                <td>Notion content is a summary only; source of truth is repo + official Kalshi docs.</td>
+                <td><a href="https://www.notion.so/Zencoryx1-Arena-Session-e14d2f5e6cc7-Static-Dashboard-Build-436f5ba34326813f994bec9e7a262557" target="_blank" rel="noopener">Notion session page</a></td>
+              </tr>
+              <tr>
+                <td>Google Docs</td>
+                <td><span class="badge verified">Connected (read)</span></td>
+                <td>Observed existing docs (e.g., "Zencoryx Kalshi Demo — Executive Summary (2026-12-14)", "Zencoryx — Kalshi Demo Executive Summary").</td>
+                <td>Did not overwrite existing docs to avoid conflicts with parallel sessions. Repo pages contain the session's executive summary.</td>
+                <td><a href="https://docs.google.com/document/d/1DIruLbtW4ej1F3rNzCuUNzAV9RxqHevJ1b5gXUWKnRc/edit?usp=drivesdk" target="_blank" rel="noopener">Existing GDoc (observed)</a></td>
+              </tr>
+              <tr>
+                <td>Google Sheets</td>
+                <td><span class="badge verified">Connected (read)</span></td>
+                <td>Observed existing sheets (e.g., "Zencoryx Kalshi Demo — Trades & Strategies Log", "Kalshi Demo Desk — Requirements & Verification Register").</td>
+                <td>Did not modify existing sheets to avoid clobbering parallel-session data schemas.</td>
+                <td><a href="https://docs.google.com/spreadsheets/d/1H3TVotpu3ciXXw7vUGMbwI3FNK_SPKVknZRLbv0TDCI/edit?usp=drivesdk" target="_blank" rel="noopener">Existing GSheet (observed)</a></td>
+              </tr>
+              <tr>
+                <td>Google Drive</td>
+                <td><span class="badge verified">Connected (read)</span></td>
+                <td>Used to list/read existing artifacts metadata.</td>
+                <td>No file deletions/overwrites performed.</td>
+                <td><a href="https://drive.google.com" target="_blank" rel="noopener">Google Drive</a></td>
+              </tr>
+              <tr>
+                <td>Google Slides</td>
+                <td><span class="badge review">Available</span></td>
+                <td>Connector available; existing "Kalshi Demo Desk — Executive Brief" observed in Drive.</td>
+                <td>No new slide deck created to avoid duplication.</td>
+                <td><a href="https://docs.google.com/presentation/d/15wNl7kaI899jVt33nh9dDWgkNNR3r_K_Khd6iHtZ8-4/edit?usp=drivesdk" target="_blank" rel="noopener">Existing Slides (observed)</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card section">
+        <div class="card-header"><div><h3>Suggested next integration actions (safe)</h3><div class="sub">Manual follow-up; no secrets in browser</div></div></div>
+        <div class="card-body">
+          <ol style="margin:0;padding-left:18px;line-height:1.7">
+            <li>Create a small server-side Kalshi proxy (Vercel function) that reads <span class="mono">KALSHI_API_KEY_ID</span> and <span class="mono">KALSHI_PRIVATE_KEY_PEM</span> from server env (never NEXT_PUBLIC) and exposes only needed read endpoints.</li>
+            <li>Enable Supabase inserts via server-side service role or narrow RLS policies; store alerts/ticks/trades for audit.</li>
+            <li>Use Linear issue X24-2/X24-5 workflow for key rotation and secure signer deployment.</li>
+            <li>Attach this repo/site URL to the canonical Notion page and Google Doc.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="footer-note" id="footerNote"></div>
+    </main>
+  </div>
+  <script src="js/config.js"></script><script src="js/api.js"></script><script src="js/sim.js"></script><script src="js/engine.js"></script><script src="js/ui.js"></script>
+  <script>window.UI.renderNav('integrations'); const e=window.KalshiEngine.createEngine(); window.UI.setStatusBar(e); window.UI.renderFooterNote();</script>
+</body>
+</html>
