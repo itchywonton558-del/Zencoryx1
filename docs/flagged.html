@@ -1,23 +1,35 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flagged for Review — Zencoryx1</title><link rel="stylesheet" href="assets/style.css"></head>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Source-linked Kalshi demo market monitor for gas prices, elections, culture, crypto and golf.">
+<title>Flagged for Review (legacy) — Kalshi Demo Desk</title>
+<link rel="stylesheet" href="../assets/site.css">
+
+</head>
 <body>
-<header class="top"><div class="brand">Zencoryx1 <small>Flagged for Review — does not block merge</small></div>
-<nav class="main"><a href="index.html">Home</a><a href="dashboard.html">Live Dashboard</a><a href="topics.html">Topics</a><a href="portfolio.html">Portfolio</a><a href="strategies.html">Strategies</a><a href="connections.html">Connections</a><a href="verification.html">Verification</a><a class="active" href="flagged.html">Flagged for Review</a><a href="executive-summary.html">Executive Summary</a></nav></header>
-<main class="wrap"><h1>Flagged for Review</h1>
-<p class="muted">Unverified items and irregularities for manual review after the site is live. Request changes anytime — nothing here blocks the merge.</p>
-<table>
-<tr><th>ID</th><th>Item</th><th>Severity</th><th>Action for reviewer</th><th>Source</th></tr>
-<tr><td><b>F-01</b></td><td>Ed25519 private key was pasted in the prompt → treat as compromised (demo only). Key is <b>not</b> in the repo.</td><td>High</td><td><b>Rotate/delete the key</b> in Kalshi demo settings; create a fresh key; store only in Vercel/Supabase env vars.</td><td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Kalshi API Keys</a></td></tr>
-<tr><td><b>F-02</b></td><td>Sandbox cannot reach <code>kalshi.co</code> directly → live market values unverified from here.</td><td>Medium</td><td>Open the dashboard from your browser; confirm LIVE vs SIMULATED badge.</td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments</a></td></tr>
-<tr><td><b>F-03</b></td><td>Browser CORS for Kalshi public REST unverified.</td><td>Medium</td><td>If direct fetch fails, deploy backend and use <code>?api=</code>.</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated Requests</a></td></tr>
-<tr><td><b>F-04</b></td><td>Simulated fills ≠ exchange fills (no queue/partials/rate limits).</td><td>Medium</td><td>Compare sim vs demo-account fills before trusting ROI.</td><td><a href="https://docs.kalshi.com/api-reference" target="_blank" rel="noopener">API Reference</a></td></tr>
-<tr><td><b>F-05</b></td><td>Specific news article causing a swing cannot be proven automatically; catalyst links are topic-level official homepages.</td><td>Low</td><td>Match swing timestamps to news timestamps manually for causality.</td><td><a href="https://www.eia.gov/petroleum/" target="_blank" rel="noopener">EIA</a> · <a href="https://www.fec.gov/" target="_blank" rel="noopener">FEC</a> · <a href="https://www.pgatour.com/leaderboard" target="_blank" rel="noopener">PGA Tour</a></td></tr>
-<tr><td><b>F-06</b></td><td>Vercel/Supabase started empty (0 projects) — backend URL + DB not yet provisioned.</td><td>Medium</td><td>Create projects, set env vars, record URLs in <code>COORDINATION.md</code>.</td><td><a href="https://vercel.com/docs" target="_blank" rel="noopener">Vercel Docs</a> · <a href="https://supabase.com/docs" target="_blank" rel="noopener">Supabase Docs</a></td></tr>
-<tr><td><b>F-07</b></td><td>GitHub connector unsupported — GitHub work via CLI only.</td><td>Low</td><td>Confirm Pages source in repo Settings.</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">Repo</a></td></tr>
-<tr><td><b>F-08</b></td><td>All <code>SIM-*</code> events, volume, model probabilities, prices, order-book depth, and simulated resolutions are illustrative seeded values; they are not Kalshi contracts or observed market data. Their accompanying official topic links do not validate the synthetic numbers.</td><td>High</td><td>Do not use as trading signals. Replace with fetched and validated Kalshi demo market records before using LIVE mode; leave unavailable fields blank.</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Official Kalshi Get Markets API</a> · <a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">Official orderbook API</a></td></tr>
-</table>
-<div class="callout" style="margin-top:14px"><b>How to request changes:</b> reply in chat or open a GitHub issue referencing the F-ID (e.g. “F-01 done — key rotated”). The integration session will update this page and <code>VERIFICATION.md</code>.</div>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header"><div class="wrap">
+<div class="brand"><span>K</span> KALSHI / DEMO DESK</div>
+<nav class="primary" aria-label="Primary navigation"><a href="../index.html">Overview</a><a href="../dashboard.html">Dashboard</a><a href="../pages/gas-prices.html">Gas</a><a href="../pages/elections.html">Elections</a><a href="../pages/culture.html">Culture</a><a href="../pages/crypto.html">Crypto</a><a href="../pages/golf.html">Golf</a><a href="../pages/executive-summary.html">Summary</a><a href="../pages/sources.html">Sources</a><a href="../pages/connections.html">Connections</a><a href="../pages/verification.html">Verification</a><a href="../pages/flagged-review.html">Flagged</a></nav>
+</div></header>
+<main id="content" class="alias">
+
+<section class="card">
+<div class="eyebrow">Legacy mirror</div><h1>Flagged for Review</h1>
+<p class="lead">This page is retained so old links do not break. It is not the canonical dashboard. The final integration combined all parallel-session work into one clean, source-linked site.</p>
+<div class="notice"><strong>Canonical destination:</strong> <a href="../pages/flagged-review.html" target="_blank" rel="noopener">Canonical Flagged for Review</a></div>
+<p>Use the navigation above for the landing page, dashboard, five category subpages, executive summary, source register, connected-tool limitations, verification log, and Flagged for Review.</p>
+<p class="muted">Legacy implementations remain in the repository for audit, but they may contain stale claims about live data. Only the canonical pages are used for final verification.</p>
+<a class="source-link" href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">GitHub Pages docs</a>
+</section>
+
 </main>
-<footer>Zencoryx1 · Kalshi demo · Flagged items do not block merge</footer>
-</body></html>
+<footer class="footer">
+<span>Demo environment · verified snapshots · not investment advice · no private key stored</span>
+<span><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">Repository</a> · <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">GitHub Pages docs</a> · <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Key security</a></span>
+</footer>
+
+</body>
+</html>

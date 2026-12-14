@@ -1,82 +1,35 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Live Dashboard — Zencoryx1</title><link rel="stylesheet" href="assets/style.css"></head>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Source-linked Kalshi demo market monitor for gas prices, elections, culture, crypto and golf.">
+<title>Dashboard (legacy) — Kalshi Demo Desk</title>
+<link rel="stylesheet" href="../assets/site.css">
+
+</head>
 <body>
-<header class="top"><div class="brand">Zencoryx1 <small>Live Dashboard · <span id="modeBadge" class="badge sim">SIMULATED</span> · <span id="clock"></span></small></div>
-<nav class="main">
-<a href="index.html">Home</a><a class="active" href="dashboard.html">Live Dashboard</a><a href="topics.html">Topics</a>
-<a href="portfolio.html">Portfolio</a><a href="strategies.html">Strategies</a><a href="connections.html">Connections</a>
-<a href="verification.html">Verification</a><a href="flagged.html">Flagged for Review</a><a href="executive-summary.html">Executive Summary</a>
-</nav></header>
-<main class="wrap">
-<h1>Live Dashboard</h1>
-<p id="liveNote" class="muted">Starting…</p>
-<p><button class="secondary" id="connectApi">Retry live Kalshi demo connection</button>
-<label> Backend API (optional): <input id="apiUrl" placeholder="https://your-backend.vercel.app/api" size="38"></label>
-<span class="small muted">Tip: open <code>dashboard.html?api=&lt;backend&gt;/api</code> to use the signed proxy.</span></p>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header"><div class="wrap">
+<div class="brand"><span>K</span> KALSHI / DEMO DESK</div>
+<nav class="primary" aria-label="Primary navigation"><a href="../index.html">Overview</a><a href="../dashboard.html">Dashboard</a><a href="../pages/gas-prices.html">Gas</a><a href="../pages/elections.html">Elections</a><a href="../pages/culture.html">Culture</a><a href="../pages/crypto.html">Crypto</a><a href="../pages/golf.html">Golf</a><a href="../pages/executive-summary.html">Summary</a><a href="../pages/sources.html">Sources</a><a href="../pages/connections.html">Connections</a><a href="../pages/verification.html">Verification</a><a href="../pages/flagged-review.html">Flagged</a></nav>
+</div></header>
+<main id="content" class="alias">
 
-<div class="kpi">
-<div class="k"><span class="muted small">Selected event</span><br><b id="selTitle">—</b></div>
-<div class="k"><span class="muted small">Price (YES)</span><br><b id="selPrice">—</b></div>
-<div class="k"><span class="muted small">Model prob</span><br><b id="selModel">—</b></div>
-<div class="k"><span class="muted small">Bankroll (sim)</span><br><b id="bankroll">$10,000.00</b></div>
-<div class="k"><span class="muted small">Alerts</span><br><b id="alertCount">0</b></div>
-<div class="k"><span class="muted small">Trades (sim)</span><br><b id="tradeCount">0</b></div>
-</div>
+<section class="card">
+<div class="eyebrow">Legacy mirror</div><h1>Dashboard</h1>
+<p class="lead">This page is retained so old links do not break. It is not the canonical dashboard. The final integration combined all parallel-session work into one clean, source-linked site.</p>
+<div class="notice"><strong>Canonical destination:</strong> <a href="../dashboard.html" target="_blank" rel="noopener">Canonical dashboard</a></div>
+<p>Use the navigation above for the landing page, dashboard, five category subpages, executive summary, source register, connected-tool limitations, verification log, and Flagged for Review.</p>
+<p class="muted">Legacy implementations remain in the repository for audit, but they may contain stale claims about live data. Only the canonical pages are used for final verification.</p>
+<a class="source-link" href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">GitHub Pages docs</a>
+</section>
 
-<div class="tabs" role="tablist">
-<button class="active" data-topic="all">All topics</button>
-<button data-topic="gas">Gas Prices</button>
-<button data-topic="elections">Elections</button>
-<button data-topic="culture">Culture</button>
-<button data-topic="crypto">Crypto</button>
-<button data-topic="golf">Golf</button>
-</div>
-<div id="topicSummary" class="kpi" style="margin-bottom:12px"></div>
-<div id="eventList" class="event-list"></div>
-
-<div class="grid cols-2" style="margin-top:14px">
-<div class="card">
-<h2>Price chart</h2>
-<p class="small muted">X = time · Y = contract price ($0–$1) · <span style="color:var(--warn)">●</span> = swing ≥ $0.10 · <span style="color:var(--accent2)">●</span> = latest price</p>
-<label>Window: <select id="windowSel"><option value="30">30 seconds</option><option value="300">5 minutes</option><option value="3600">1 hour</option></select></label>
-<canvas id="priceChart" class="chart" height="280"></canvas>
-<p><button class="secondary" id="resolveSel">Resolve selected now (sim)</button>
-<label><input type="checkbox" id="autoTrade"> Auto simulated trading (4 strategies)</label></p>
-</div>
-<div class="card">
-<h2>Order book / liquidity</h2>
-<p class="small muted">Contracts available at each price (bid/ask ladder).</p>
-<table id="bookTable"></table>
-</div>
-</div>
-
-<div class="grid cols-2" style="margin-top:14px">
-<div class="card"><h2>🔔 All-events alert chat <span class="small muted">(swings ≥ $0.10)</span></h2><ul id="allChat" class="chat"></ul></div>
-<div class="card"><h2>⭐ High-ROI alert chat <span class="small muted">(model likes it)</span></h2><ul id="roiChat" class="chat"></ul>
-<p class="small muted">Filter: ROI ≥ 25% and edge ≥ $0.05 where edge = model − price, ROI = edge / price.</p></div>
-</div>
-<p><button class="secondary" id="clearChats">Clear chats</button></p>
-
-<div class="card"><h2>Recent swing alerts (table)</h2><table id="alertsTable"></table></div>
-<div class="grid cols-2" style="margin-top:14px">
-<div class="card"><h2>Simulated trades</h2><table id="tradesTable"></table></div>
-<div class="card"><h2>Resolutions (Yes / No)</h2><table id="resolutionsTable"></table></div>
-</div>
-<div class="card" style="margin-top:14px"><h2>Portfolio equity (simulated)</h2><canvas id="equityChart" class="mini" height="120"></canvas>
-<table id="pnlByTopic" style="margin-top:10px"></table></div>
-
-<div class="card" style="margin-top:14px"><h2>How to make this more live &amp; interactive (suggestions)</h2>
-<ol>
-<li><b>WebSocket streaming:</b> relay Kalshi <code>ticker</code>/<code>trade</code> channels through the backend for sub-second ticks; keep the 1s simulator as fallback.</li>
-<li><b>Catalyst timeline:</b> align swing markers with news/RSS timestamps (EIA releases, FEC filings, tour leaderboards) — currently topic-level official links; per-article causality stays <i>unverified</i> until matched by timestamp.</li>
-<li><b>Multi-event overlay:</b> plot top-5 events per topic on one chart with toggleable series.</li>
-<li><b>Depth chart:</b> cumulative contracts vs price (extends the order-book table).</li>
-<li><b>Sound + desktop notifications</b> on ≥ $0.10 swings; pause/resume per topic.</li>
-<li><b>Supabase persistence:</b> save ticks/alerts/trades so history survives reloads (schema in <code>supabase/schema.sql</code>).</li>
-<li><b>Backtest mode:</b> replay resolved history through each strategy before trusting ROI signals.</li>
-</ol></div>
 </main>
-<footer>Zencoryx1 · Kalshi demo · <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Official API environments</a> · Simulated data labeled SIMULATED</footer>
-<script src="assets/sim.js"></script><script src="assets/app.js"></script>
-</body></html>
+<footer class="footer">
+<span>Demo environment · verified snapshots · not investment advice · no private key stored</span>
+<span><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">Repository</a> · <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">GitHub Pages docs</a> · <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Key security</a></span>
+</footer>
+
+</body>
+</html>

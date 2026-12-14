@@ -1,19 +1,35 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Portfolio — Zencoryx1</title><link rel="stylesheet" href="assets/style.css"></head>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Source-linked Kalshi demo market monitor for gas prices, elections, culture, crypto and golf.">
+<title>Portfolio (legacy) — Kalshi Demo Desk</title>
+<link rel="stylesheet" href="../assets/site.css">
+
+</head>
 <body>
-<header class="top"><div class="brand">Zencoryx1 <small>Portfolio — simulated by default, demo-account ready</small></div>
-<nav class="main"><a href="index.html">Home</a><a href="dashboard.html">Live Dashboard</a><a href="topics.html">Topics</a><a class="active" href="portfolio.html">Portfolio</a><a href="strategies.html">Strategies</a><a href="connections.html">Connections</a><a href="verification.html">Verification</a><a href="flagged.html">Flagged for Review</a><a href="executive-summary.html">Executive Summary</a></nav></header>
-<main class="wrap"><h1>Portfolio Performance</h1>
-<p class="muted">Simulated bankroll starts at <b>$10,000</b>. Enable <b>Auto simulated trading</b> on the <a href="dashboard.html">dashboard</a> to generate trades. To track the real Kalshi <b>demo account</b> instead, deploy the backend and use <code>GET /api/balance</code> / <code>/api/positions</code> / <code>/api/orders</code> (signed) — see <a href="connections.html">Connections</a>.</p>
-<div class="card"><h2>Equity curve (simulated)</h2><canvas id="equityChart" class="mini" height="120"></canvas><p class="small muted">Open the dashboard to see the live curve. Settled P&amp;L only; open positions are marked <i>open</i> in the trades table.</p></div>
-<div class="grid cols-2" style="margin-top:14px">
-<div class="card"><h2>P&amp;L by topic (simulated)</h2><table id="pnlByTopic"></table></div>
-<div class="card"><h2>Trade categorization</h2><p class="small">Every trade is categorized by <b>topic</b> (gas/elections/culture/crypto/golf), <b>strategy</b> (momentum/meanrev/value/fade), <b>side</b> (YES/NO), and <b>outcome</b> (open / settled-yes / settled-no). Use these cuts to build new strategies: e.g. “value trades in crypto” vs “momentum in golf”.</p><p class="small">Source for demo-account fields: <a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Kalshi authenticated requests</a> (<code>/portfolio/positions</code>, <code>/portfolio/orders</code>).</p></div>
-</div>
-<div class="card" style="margin-top:14px"><h2>Simulated trades (live)</h2><table id="tradesTable"></table></div>
-<div class="card" style="margin-top:14px"><h2>Resolutions</h2><table id="resolutionsTable"></table></div>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header"><div class="wrap">
+<div class="brand"><span>K</span> KALSHI / DEMO DESK</div>
+<nav class="primary" aria-label="Primary navigation"><a href="../index.html">Overview</a><a href="../dashboard.html">Dashboard</a><a href="../pages/gas-prices.html">Gas</a><a href="../pages/elections.html">Elections</a><a href="../pages/culture.html">Culture</a><a href="../pages/crypto.html">Crypto</a><a href="../pages/golf.html">Golf</a><a href="../pages/executive-summary.html">Summary</a><a href="../pages/sources.html">Sources</a><a href="../pages/connections.html">Connections</a><a href="../pages/verification.html">Verification</a><a href="../pages/flagged-review.html">Flagged</a></nav>
+</div></header>
+<main id="content" class="alias">
+
+<section class="card">
+<div class="eyebrow">Legacy mirror</div><h1>Portfolio</h1>
+<p class="lead">This page is retained so old links do not break. It is not the canonical dashboard. The final integration combined all parallel-session work into one clean, source-linked site.</p>
+<div class="notice"><strong>Canonical destination:</strong> <a href="../dashboard.html" target="_blank" rel="noopener">Canonical dashboard portfolio section</a></div>
+<p>Use the navigation above for the landing page, dashboard, five category subpages, executive summary, source register, connected-tool limitations, verification log, and Flagged for Review.</p>
+<p class="muted">Legacy implementations remain in the repository for audit, but they may contain stale claims about live data. Only the canonical pages are used for final verification.</p>
+<a class="source-link" href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">GitHub Pages docs</a>
+</section>
+
 </main>
-<footer>Zencoryx1 · Kalshi demo · Simulated P&amp;L is for strategy comparison only (see <a href="flagged.html">F-04</a>)</footer>
-<script src="assets/sim.js"></script><script src="assets/app.js"></script>
-</body></html>
+<footer class="footer">
+<span>Demo environment · verified snapshots · not investment advice · no private key stored</span>
+<span><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">Repository</a> · <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">GitHub Pages docs</a> · <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Key security</a></span>
+</footer>
+
+</body>
+</html>

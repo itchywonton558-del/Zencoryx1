@@ -1,13 +1,75 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10212a"><meta name="description" content="Kalshi demo-market monitor for gas, elections, culture, crypto and golf."><title>Kalshi Demo | Market Monitor</title><link rel="stylesheet" href="style.css"></head><body>
-<div class="layout"><aside class="sidebar"><div class="brand"><span>K</span> KALSHI / DEMO</div><div class="side-label">Workspace</div><nav class="nav"><a class="active" href="index.html">◫ &nbsp; Overview</a><a href="pages/gas-prices.html">⛽ &nbsp; Gas prices</a><a href="pages/elections.html">▤ &nbsp; Elections</a><a href="pages/culture.html">✦ &nbsp; Culture</a><a href="pages/crypto.html">₿ &nbsp; Crypto</a><a href="pages/golf.html">⛳ &nbsp; Golf</a><a href="pages/flagged-review.html">⚑ &nbsp; Flagged for review</a></nav><div class="side-label">Resources</div><nav class="nav"><a href="docs/SOURCES.md">↗ &nbsp; Sources & docs</a></nav><div class="side-bottom">Demo environment only<br>Prices: YES contract dollars<br>Last poll: <span id="data-time">—</span></div></aside>
-<main class="main"><header class="topbar"><div><h1>Market overview</h1><p>Five topics. One focused view of the demo markets.</p></div><div class="connection"><i class="dot" id="status-dot"></i><span id="connection">Connecting…</span></div></header>
-<div class="warning"><b>Not connected to the Kalshi demo API yet?</b> Without a configured secure backend the tables remain empty. This site never stores or exposes your private key. The key shared in your request should be revoked/rotated.</div>
-<div class="toolbar"><button id="refresh" class="btn primary">↻ Refresh markets</button><input id="search" class="search" placeholder="Search event or ticker" aria-label="Search markets"><select class="select" id="topic-filter"><option value="all">All requested topics</option><option>gas prices</option><option>elections</option><option>culture</option><option>crypto</option><option>golf</option></select><span class="hint">Auto-refresh 10 sec</span></div>
-<section class="metrics"><div class="metric"><label>Open tracked markets</label><strong id="market-count">—</strong></div><div class="metric"><label>Demo portfolio value</label><strong>— <em>account sync not configured</em></strong></div><div class="metric"><label>Order positions</label><strong>— <em>read-only mode</em></strong></div><div class="metric"><label>Price move alerts ≥ $0.10</label><strong id="alert-count">0</strong></div></section>
-<div class="two-col"><section class="card"><div class="card-head"><div><h2>Contract price movement</h2><div class="hint">Observed YES price · x axis time · y axis contract price</div></div><div><select class="select" id="market-select" aria-label="Select market"><option value="">Choose market</option></select><select class="select" id="span" aria-label="Chart range"><option value="1m">1 minute</option><option value="5m">5 minutes</option><option value="1h" selected>1 hour</option><option value="24h">24 hours</option></select></div></div><div class="chartwrap"><canvas id="chart" aria-label="Price history chart"></canvas><div class="chart-empty" id="chart-empty"><div>No verified price history yet<br><small>Choose an event after feed connection.</small></div></div></div></section>
-<section class="card"><div class="card-head"><div><h2>Price alert stream</h2><div class="hint">Absolute price change ≥ $0.10 between polls</div></div><button id="reset-alerts" class="btn">Clear history</button></div><div class="feed-tabs"><button class="active" data-tab="all">All events</button><button data-tab="liked">Model watchlist</button></div><div class="feed-panel visible" id="all-panel"><div class="feed" id="all-feed"></div></div><div class="feed-panel" id="liked-panel"><div class="topic-checks"><label><input class="topic-check" type="checkbox" value="gas prices" checked> Gas</label><label><input class="topic-check" type="checkbox" value="elections" checked> Elections</label><label><input class="topic-check" type="checkbox" value="culture" checked> Culture</label><label><input class="topic-check" type="checkbox" value="crypto" checked> Crypto</label><label><input class="topic-check" type="checkbox" value="golf" checked> Golf</label><button id="save-liked" class="btn">Save filters</button></div><div class="feed" id="liked-feed"></div></div></section></div>
-<h2 class="section-title">Highest-volume open markets · grouped by category</h2><section class="card"><div class="card-head"><div><h2>Live event monitor</h2><div class="hint">Sorted by reported 24h volume; all values and links originate from Kalshi response fields</div></div><span class="tag">DEMO · READ ONLY</span></div><div class="table-scroll"><table><thead><tr><th>Event / market</th><th>Topic</th><th>YES price</th><th>Open interest*</th><th>24h volume*</th><th>Status</th></tr></thead><tbody id="market-rows"><tr><td colspan="6" class="empty-row">Loading verified demo markets…</td></tr></tbody></table></div><div class="hint">* Contract counts, not dollar liquidity; dollar liquidity requires full order-book depth. Values blank when absent.</div></section>
-<div class="two-col"><section class="card"><div class="card-head"><div><h2>Market liquidity · order book</h2><div class="hint">Available contracts per price level for selected market</div></div><span class="tag">LIVE SNAPSHOT</span></div><div class="table-scroll"><table><thead><tr><th>Side</th><th>Price</th><th>Contracts</th><th>Notional (¢ × contracts)</th></tr></thead><tbody id="book-rows"><tr><td colspan="4" class="empty-row">Select a market to load official order-book snapshot.</td></tr></tbody></table></div></section><section class="card"><div class="card-head"><div><h2>Portfolio & strategy lab</h2><div class="hint">P&amp;L, fills, resolutions and model ROI are unpopulated until secure account and history integrations exist.</div></div><a class="tag" href="pages/flagged-review.html">Review gaps ↗</a></div><div class="empty-state">No simulated or live trades have been submitted.<small>Automated trading is intentionally disabled. Test a paper ledger/replay against verified data before enabling order placement.</small></div></section></div>
-<section class="card"><div class="card-head"><div><h2>Resolution tracker</h2><div class="hint">Track each event to its official YES / NO result when resolved.</div></div><span class="tag">NO RESOLUTION DATA</span></div><div class="empty-state">No resolved events loaded. Outcomes will not be guessed or inferred.</div></section>
-<footer><span>Kalshi Demo Monitor · data can be delayed · not investment advice</span><span><a href="docs/SOURCES.md">Verified sources</a> · <a href="pages/flagged-review.html">Flagged review</a></span></footer></main></div><script src="app.js"></script></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Source-linked Kalshi demo market monitor for gas prices, elections, culture, crypto and golf.">
+<title>Overview — Kalshi Demo Desk</title>
+<link rel="stylesheet" href="assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header"><div class="wrap">
+<div class="brand"><span>K</span> KALSHI / DEMO DESK</div>
+<nav class="primary" aria-label="Primary navigation"><a class="active" href="index.html">Overview</a><a href="dashboard.html">Dashboard</a><a href="pages/gas-prices.html">Gas</a><a href="pages/elections.html">Elections</a><a href="pages/culture.html">Culture</a><a href="pages/crypto.html">Crypto</a><a href="pages/golf.html">Golf</a><a href="pages/executive-summary.html">Summary</a><a href="pages/sources.html">Sources</a><a href="pages/connections.html">Connections</a><a href="pages/verification.html">Verification</a><a href="pages/flagged-review.html">Flagged</a></nav>
+</div></header>
+<main id="content">
+
+<section class="hero">
+<div class="hero-main">
+<div class="eyebrow">Kalshi demo · source-linked market monitor</div>
+<h1>See the move. Verify the source.</h1>
+<p class="lead">A clean dashboard for gas prices, elections, culture, crypto, and golf. It tracks observed contract prices, ≥ $0.10 swings, order-book depth, resolution state, and deterministic simulated strategy backtests—without inventing market data or exposing a private key.</p>
+<div class="badges"><span class="badge">Demo only</span><span class="badge">Verified REST snapshot</span><span class="badge warn">No authenticated WebSocket</span><span class="badge danger">Private key flagged</span></div>
+<div class="button-row"><a class="btn" href="dashboard.html">Open dashboard</a><a class="btn secondary" href="pages/flagged-review.html">Flagged for Review</a></div>
+</div>
+<aside class="hero-side">
+<h2>Data honesty</h2>
+<p>Every value shown in a table comes from an official Kalshi demo API response or official documentation. Dollar volume, account balance, positions, second-level prices, ROI model scores, and causal news attribution are left blank when they cannot be verified.</p>
+<p class="small muted">Snapshot: <span class="mono">2026-12-14T23:19:00Z</span></p>
+<a class="source-link" href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">Public market-data docs</a>
+</aside>
+</section>
+<section class="section"><h2>Five focused topics</h2><p class="muted">Topics stay separate; events within a topic remain grouped.</p><div class="grid five"><a class="card topic-card" href="pages/gas-prices.html">
+<div class="icon">⛽</div><h3>Gas Prices</h3>
+<p>Verified series, active market snapshot, source links, and clearly blank unverified fields.</p>
+<span class="source-link">Open category →</span></a><a class="card topic-card" href="pages/elections.html">
+<div class="icon">▤</div><h3>Elections</h3>
+<p>Verified series, active market snapshot, source links, and clearly blank unverified fields.</p>
+<span class="source-link">Open category →</span></a><a class="card topic-card" href="pages/culture.html">
+<div class="icon">✦</div><h3>Culture</h3>
+<p>Verified series, active market snapshot, source links, and clearly blank unverified fields.</p>
+<span class="source-link">Open category →</span></a><a class="card topic-card" href="pages/crypto.html">
+<div class="icon">₿</div><h3>Crypto</h3>
+<p>Verified series, active market snapshot, source links, and clearly blank unverified fields.</p>
+<span class="source-link">Open category →</span></a><a class="card topic-card" href="pages/golf.html">
+<div class="icon">⛳</div><h3>Golf</h3>
+<p>Verified series, active market snapshot, source links, and clearly blank unverified fields.</p>
+<span class="source-link">Open category →</span></a></div></section>
+<section class="section grid two">
+<div class="card"><h2>What is included</h2><ul class="clean">
+<li>Simplified price chart with time on X and YES contract price on Y.</li>
+<li>Two scrolling streams: all ≥ $0.10 swings and a transparent heuristic watchlist.</li>
+<li>Order-book snapshot with contracts available at each verified price level.</li>
+<li>Resolution tracker with YES / NO outcomes and blank outcomes for active markets.</li>
+<li>Deterministic simulated trades categorized by strategy; no real orders are sent.</li>
+</ul><a class="source-link" href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Candlestick docs</a></div>
+<div class="card"><h2>What is not claimed</h2><ul class="clean">
+<li>No live WebSocket connection or second-level tick stream.</li>
+<li>No demo-account balance, positions, fills, or order execution.</li>
+<li>No validated high-ROI model or causal explanation for a price jump.</li>
+<li>No dollar-volume ranking; only reported contract volume is available.</li>
+<li>No private key in browser code, repository, connected apps, or deployment.</li>
+</ul><a class="source-link" href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Kalshi key guidance</a></div>
+</section>
+<div class="notice warn"><strong>Flagged items do not block the site.</strong> See the <a href="pages/flagged-review.html" target="_blank" rel="noopener">Flagged for Review page</a> for security, data, deployment, and connected-tool limitations.</div>
+
+</main>
+<footer class="footer">
+<span>Demo environment · verified snapshots · not investment advice · no private key stored</span>
+<span><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">Repository</a> · <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">GitHub Pages docs</a> · <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Key security</a></span>
+</footer>
+
+</body>
+</html>
