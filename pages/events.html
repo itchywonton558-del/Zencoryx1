@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Events & Markets · Zencoryx Kalshi Dashboard</title>
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">Z</div>
+        <div>
+          <div class="brand-name">Zencoryx</div>
+          <div class="brand-sub">Kalshi Demo Dashboard</div>
+        </div>
+      </div>
+      <nav class="nav-group">
+        <div class="nav-label">Dashboard</div>
+        <a class="nav-item" href="../index.html"><span class="nav-dot"></span>Landing</a>
+        <a class="nav-item" href="../overview.html"><span class="nav-dot"></span>Live Overview</a>
+        <a class="nav-item active" href="events.html"><span class="nav-dot"></span>Events &amp; Markets</a>
+        <a class="nav-item" href="alerts.html"><span class="nav-dot"></span>Swing Alerts</a>
+        <a class="nav-item" href="portfolio.html"><span class="nav-dot"></span>Paper Portfolio</a>
+        <a class="nav-item" href="analytics.html"><span class="nav-dot"></span>Strategy Analytics</a>
+      </nav>
+      <nav class="nav-group">
+        <div class="nav-label">Verification</div>
+        <a class="nav-item" href="sources.html"><span class="nav-dot"></span>Sources &amp; Verification</a>
+        <a class="nav-item" href="flagged.html"><span class="nav-dot"></span>Flagged for Review</a>
+        <a class="nav-item" href="about.html"><span class="nav-dot"></span>Executive Summary</a>
+      </nav>
+      <div class="sidebar-foot">
+        <div><strong>Environment:</strong> Kalshi Demo</div>
+        <div style="margin-top:6px;">Topics: gas prices, elections, culture, crypto, golf only.</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Events &amp; markets</h1>
+          <p class="page-sub">Live tracked events ranked by 24h dollar-volume proxy. Focused on gas prices, elections, culture, crypto, and golf. Every row links to the official Kalshi API endpoint and market page.</p>
+        </div>
+        <div class="header-actions">
+          <div id="pollStatus"><span class="pill demo">Not polled yet</span></div>
+          <button class="btn primary" id="refreshBtn">Refresh now</button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="group">
+          <span class="label">Topic</span>
+          <select id="filterTopic">
+            <option value="all">All topics</option>
+            <option value="gas">Gas Prices</option>
+            <option value="elections">Elections</option>
+            <option value="culture">Culture</option>
+            <option value="crypto">Crypto</option>
+            <option value="golf">Golf</option>
+          </select>
+        </div>
+        <div class="group">
+          <span class="label">Sort</span>
+          <select id="filterSort">
+            <option value="volume24h">24h volume (dollar proxy)</option>
+            <option value="volume">Total volume</option>
+            <option value="openInterest">Open interest</option>
+            <option value="swing">Largest move (API prev)</option>
+            <option value="closeTime">Soonest close</option>
+          </select>
+        </div>
+        <div class="group">
+          <span class="label">Search</span>
+          <input id="filterQuery" type="text" placeholder="Title / ticker…" style="min-width:240px" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Tracked events (highest dollar amount first)</h2>
+            <p class="card-sub">"Dollar amount" is shown as 24h contract volume (proxy for $ volume on binary $1 contracts) plus open interest. Source: Kalshi demo <code>/events</code> and <code>/markets</code> endpoints.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Topic</th>
+                <th>Event</th>
+                <th>Event ticker</th>
+                <th class="t-right">Markets</th>
+                <th class="t-right">24h vol ($ proxy)</th>
+                <th class="t-right">Open interest</th>
+                <th>Top market</th>
+                <th>Close</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody id="eventsTbody">
+              <tr><td colspan="9" class="empty">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card section-gap">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Markets (detail)</h2>
+            <p class="card-sub">Includes bid/ask, last/mid, delta vs previous price, volume, open interest, and status. Use this to find liquidity and current pricing.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Topic</th>
+                <th>Event</th>
+                <th>Market</th>
+                <th class="t-right">Yes Bid</th>
+                <th class="t-right">Yes Ask</th>
+                <th class="t-right">Last/Mid</th>
+                <th class="t-right">Δ vs Prev</th>
+                <th class="t-right">24h Vol</th>
+                <th class="t-right">Open Interest</th>
+                <th>Close</th>
+                <th>Status</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody id="marketsTbody">
+              <tr><td colspan="12" class="empty">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card section-gap">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Liquidity / orderbook snapshot (on demand)</h2>
+            <p class="card-sub">Fetches <code>GET /markets/{ticker}/orderbook</code> from the demo API. Shows contracts available at each price level (YES bids / NO bids as returned by Kalshi). This is a public endpoint.</p>
+          </div>
+        </div>
+        <div class="card-pad">
+          <div class="flex gap-8 wrap items-center mb-16">
+            <label class="label" for="obTicker">Market ticker</label>
+            <input id="obTicker" type="text" placeholder="e.g. KXAAAGASM-26DEC31-3.30" style="min-width:320px" />
+            <button class="btn primary sm" id="obFetchBtn">Fetch orderbook</button>
+            <span class="small muted">Tip: copy a ticker from the table above.</span>
+          </div>
+          <div id="obStatus" class="small muted mb-8"></div>
+          <div class="grid-2">
+            <div>
+              <h3 style="margin:0 0 8px;font-size:13px">YES side (bids)</h3>
+              <div class="table-wrap"><table><thead><tr><th>Price</th><th class="t-right">Contracts</th></tr></thead><tbody id="obYes"><tr><td colspan="2" class="empty">No data</td></tr></tbody></table></div>
+            </div>
+            <div>
+              <h3 style="margin:0 0 8px;font-size:13px">NO side (bids)</h3>
+              <div class="table-wrap"><table><thead><tr><th>Price</th><th class="t-right">Contracts</th></tr></thead><tbody id="obNo"><tr><td colspan="2" class="empty">No data</td></tr></tbody></table></div>
+            </div>
+          </div>
+          <div class="help mt-16">
+            <strong>Interpretation:</strong> Kalshi orderbooks are returned as bids (YES bids and NO bids) per the API. A NO bid at price <code>p</code> implies a YES ask at <code>1-p</code>. The table shows raw bid levels as returned by the API for transparency.
+            Source: <a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">Kalshi Quick Start: Market Data</a>.
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        Source endpoints: <a href="https://external-api.demo.kalshi.co/trade-api/v2/events" target="_blank" rel="noopener">/events</a> ·
+        <a href="https://external-api.demo.kalshi.co/trade-api/v2/markets" target="_blank" rel="noopener">/markets</a> ·
+        <a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">Kalshi market data quick start</a>.
+      </div>
+    </main>
+  </div>
+
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    // Orderbook fetch (public, no auth)
+    (function(){
+      const btn = document.getElementById('obFetchBtn');
+      if (!btn) return;
+      btn.addEventListener('click', async () => {
+        const ticker = (document.getElementById('obTicker').value || '').trim();
+        const status = document.getElementById('obStatus');
+        const yesT = document.getElementById('obYes');
+        const noT = document.getElementById('obNo');
+        if (!ticker) { status.textContent = 'Enter a market ticker.'; return; }
+        status.textContent = 'Fetching orderbook…';
+        yesT.innerHTML = '<tr><td colspan="2" class="empty">Loading…</td></tr>';
+        noT.innerHTML = '<tr><td colspan="2" class="empty">Loading…</td></tr>';
+        try {
+          const base = (window.ZCX && ZCX.CONFIG && ZCX.CONFIG.API_BASE) || 'https://external-api.demo.kalshi.co/trade-api/v2';
+          const res = await fetch(`${base}/markets/${encodeURIComponent(ticker)}/orderbook`);
+          const data = await res.json();
+          if (!res.ok) throw new Error((data && data.message) || res.statusText);
+          const ob = data.orderbook || data || {};
+          const yes = ob.yes_dollars || ob.yes || [];
+          const no = ob.no_dollars || ob.no || [];
+          const renderSide = (rows) => {
+            if (!rows || !rows.length) return '<tr><td colspan="2" class="empty">No resting bids returned</td></tr>';
+            // rows may be [[price, qty], ...] or objects
+            return rows.map(r => {
+              let price, qty;
+              if (Array.isArray(r)) { price = r[0]; qty = r[1]; }
+              else { price = r.price_dollars ?? r.price; qty = r.quantity_fp ?? r.quantity ?? r.count; }
+              return `<tr><td class="mono">$${Number(price).toFixed(2)}</td><td class="t-right mono">${Number(qty).toLocaleString()}</td></tr>`;
+            }).join('');
+          };
+          yesT.innerHTML = renderSide(yes);
+          noT.innerHTML = renderSide(no);
+          status.innerHTML = `Orderbook loaded for <span class="mono">${ticker}</span>. Source: <a href="${base}/markets/${encodeURIComponent(ticker)}/orderbook" target="_blank" rel="noopener">official API endpoint</a>.`;
+        } catch (e) {
+          status.textContent = 'Orderbook fetch failed: ' + (e.message || e) + '. (Browser CORS or network may block direct demo API access.)';
+          yesT.innerHTML = '<tr><td colspan="2" class="empty">Error</td></tr>';
+          noT.innerHTML = '<tr><td colspan="2" class="empty">Error</td></tr>';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

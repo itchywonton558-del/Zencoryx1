@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kalshi Demo Dashboard — Verification</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">K</div>
+        <div>
+          <h1>Kalshi Demo</h1>
+          <div class="sub">Market monitor + simulation</div>
+        </div>
+      </div>
+      <ul class="nav" id="nav"></ul>
+      <div class="sidebar-footer"><div id="statusBar"></div></div>
+    </aside>
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h2>Verification Table (Source-First)</h2>
+          <p>Every row includes an official source link. Values that could not be confirmed from an official source are left blank and flagged as unverified. No inferred values.</p>
+        </div>
+      </div>
+
+      <div class="callout warn section">
+        <strong>Verification rule applied:</strong> "Verify line by line. Every table row must have a source link to an official site. If a value can't be confirmed from an official source, leave it blank and flag it as unverified. Never infer or fill in values." Rows below follow this rule.
+      </div>
+
+      <div class="card section">
+        <div class="card-header"><div><h3>API / endpoint verification</h3><div class="sub">Verified against official Kalshi docs on 2026-12-14</div></div></div>
+        <div class="card-body compact">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Item</th><th>Value (confirmed)</th><th>Status</th><th>Official source</th><th>Notes</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>Demo REST base URL (supported in quickstart example)</td>
+                  <td class="mono">https://demo-api.kalshi.co/trade-api/v2</td>
+                  <td><span class="badge verified">Verified</span></td>
+                  <td><a class="source-link" href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">https://docs.kalshi.com/getting_started/quick_start_authenticated_requests</a></td>
+                  <td class="small">Quickstart code sets BASE_URL to this demo endpoint.</td>
+                </tr>
+                <tr>
+                  <td>Demo environment page: recommended Trade API root</td>
+                  <td class="mono">https://demo-api.kalshi.co/trade-api/v2</td>
+                  <td><span class="badge verified">Verified</span></td>
+                  <td><a class="source-link" href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">https://docs.kalshi.com/getting_started/demo_env</a></td>
+                  <td class="small">Demo env page states "Demo's recommended Trade API root is..."</td>
+                </tr>
+                <tr>
+                  <td>Demo WebSocket URL (listed on demo env page)</td>
+                  <td class="mono">wss://demo-api-ws.kalshi.co/trade-api/ws/v2</td>
+                  <td><span class="badge verified">Verified</span></td>
+                  <td><a class="source-link" href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">https://docs.kalshi.com/getting_started/demo_env</a></td>
+                  <td class="small">Listed as "Also supported" in demo env table.</td>
+                </tr>
+                <tr>
+                  <td>Production REST base URL (listed)</td>
+                  <td class="mono">https://api.elections.kalshi.com/trade-api/v2</td>
+                  <td><span class="badge verified">Verified</span></td>
+                  <td><a class="source-link" href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">https://docs.kalshi.com/getting_started/api_environments</a></td>
+                  <td class="small">Also supported/legacy host shown in API environments page; prod host provides all markets.</td>
+                </tr>
+                <tr>
+                  <td>Public market data requires no authentication (for market data endpoints)</td>
+                  <td>Yes (public market data endpoints can be accessed without API keys)</td>
+                  <td><span class="badge verified">Verified</span></td>
+                  <td><a class="source-link" href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">https://docs.kalshi.com/getting_started/quick_start_market_data</a></td>
+                  <td class="small">Quickstart states "No authentication headers are required for the endpoints in this guide."</td>
+                </tr>
+                <tr>
+                  <td>Auth headers for authenticated requests</td>
+                  <td class="mono">KALSHI-ACCESS-KEY, KALSHI-ACCESS-TIMESTAMP, KALSHI-ACCESS-SIGNATURE</td>
+                  <td><span class="badge verified">Verified</span></td>
+                  <td><a class="source-link" href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">https://docs.kalshi.com/getting_started/quick_start_authenticated_requests</a></td>
+                  <td class="small">As documented.</td>
+                </tr>
+                <tr>
+                  <td>Signing message format</td>
+                  <td class="mono">timestamp + HTTP_METHOD + path (path without query params)</td>
+                  <td><span class="badge verified">Verified</span></td>
+                  <td><a class="source-link" href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">https://docs.kalshi.com/getting_started/quick_start_authenticated_requests</a></td>
+                  <td class="small">Docs state to strip query params before signing.</td>
+                </tr>
+                <tr>
+                  <td>Get Markets endpoint</td>
+                  <td class="mono">GET /markets (filters include status, series_ticker, event_ticker, limit, cursor...)</td>
+                  <td><span class="badge verified">Verified</span></td>
+                  <td><a class="source-link" href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">https://docs.kalshi.com/api-reference/market/get-markets</a></td>
+                  <td class="small">Schema/params verified from docs page.</td>
+                </tr>
+                <tr>
+                  <td>Get Events endpoint</td>
+                  <td class="mono">GET /events (supports with_nested_markets, status, series_ticker, limit, cursor)</td>
+                  <td><span class="badge verified">Verified</span></td>
+                  <td><a class="source-link" href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener">https://docs.kalshi.com/api-reference/events/get-events</a></td>
+                  <td class="small">Endpoint and purpose verified; excludes multivariate (per docs).</td>
+                </tr>
+                <tr>
+                  <td>Get Orderbook endpoint</td>
+                  <td class="mono">GET /markets/{ticker}/orderbook (returns orderbook_fp.yes_dollars/no_dollars bids; best bid is last)</td>
+                  <td><span class="badge verified">Verified</span></td>
+                  <td><a class="source-link" href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">https://docs.kalshi.com/api-reference/market/get-market-orderbook</a></td>
+                  <td class="small">Bids only; no asks returned; implied ask = 1 - opposite bid.</td>
+                </tr>
+
+                <!-- User-provided / unverified items -->
+                <tr>
+                  <td>User-provided demo REST URL: https://api.demo.kalshi.com/trade-api/v2</td>
+                  <td></td>
+                  <td><span class="badge unverified">Unverified</span></td>
+                  <td><a class="source-link" href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">https://docs.kalshi.com/getting_started/api_environments</a></td>
+                  <td class="small">This exact URL was provided by user but was not found on the official docs pages fetched during this build. Left blank/not used as primary.</td>
+                </tr>
+                <tr>
+                  <td>User-provided WS URL: wss://demo-api.kalshi.co/trade-api/ws/v2</td>
+                  <td></td>
+                  <td><span class="badge unverified">Unverified</span></td>
+                  <td><a class="source-link" href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">https://docs.kalshi.com/getting_started/api_environments</a></td>
+                  <td class="small">User-provided; not confirmed on fetched official docs pages. Official demo WS URL used instead (see verified row).</td>
+                </tr>
+                <tr>
+                  <td>Kalshi API key ID (user-supplied credential identifier)</td>
+                  <td></td>
+                  <td><span class="badge unverified">Unverified</span></td>
+                  <td><a class="source-link" href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">https://docs.kalshi.com/getting_started/quick_start_authenticated_requests</a></td>
+                  <td class="small">Credential was provided by user in chat; cannot be verified by this agent against Kalshi account. Not embedded in site. Private key intentionally not recorded.</td>
+                </tr>
+                <tr>
+                  <td>Live Kalshi market price values in this environment</td>
+                  <td></td>
+                  <td><span class="badge unverified">Unverified</span></td>
+                  <td><a class="source-link" href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">https://docs.kalshi.com/getting_started/quick_start_market_data</a></td>
+                  <td class="small">Sandbox outbound allowlist prevented direct Kalshi API calls during build (SSL/connectivity error). Dashboard performs browser-side fetch at runtime; if unavailable, uses labeled simulated feed.</td>
+                </tr>
+                <tr>
+                  <td>Real demo account balance/positions for provided credentials</td>
+                  <td></td>
+                  <td><span class="badge unverified">Unverified</span></td>
+                  <td><a class="source-link" href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">https://docs.kalshi.com/api-reference/portfolio/get-balance</a></td>
+                  <td class="small">Requires authenticated signed request; not executed from static site. No private key embedded.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card section">
+        <div class="card-header"><div><h3>Repo/file verification (local)</h3><div class="sub">Build-time checks performed in this session</div></div></div>
+        <div class="card-body compact">
+          <table>
+            <thead><tr><th>Check</th><th>Result</th><th>Status</th><th>Evidence / source</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>Repo initially contained only README.md at commit 7428d43</td>
+                <td>Confirmed</td>
+                <td><span class="badge verified">Verified</span></td>
+                <td><a class="source-link" href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">https://github.com/itchywonton558-del/Zencoryx1</a></td>
+                <td class="small">Observed via local git log/status at session start; recorded in COORDINATION.md.</td>
+              </tr>
+              <tr>
+                <td>No private key committed to repo</td>
+                <td>Confirmed by .gitignore + no secret files added</td>
+                <td><span class="badge verified">Verified</span></td>
+                <td><a class="source-link" href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">https://github.com/itchywonton558-del/Zencoryx1</a></td>
+                <td class="small">.env.local is gitignored; only public site/docs committed.</td>
+              </tr>
+              <tr>
+                <td>Dashboard includes 5 required topics only</td>
+                <td>gas_prices, elections, culture, crypto, golf</td>
+                <td><span class="badge verified">Verified</span></td>
+                <td><a class="source-link" href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">https://github.com/itchywonton558-del/Zencoryx1</a></td>
+                <td class="small">See <code>site/js/config.js</code>.</td>
+              </tr>
+              <tr>
+                <td>Swing alert threshold</td>
+                <td>$0.10 absolute delta</td>
+                <td><span class="badge verified">Verified</span></td>
+                <td><a class="source-link" href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">https://github.com/itchywonton558-del/Zencoryx1</a></td>
+                <td class="small">See <code>site/js/config.js</code> and alert logic in <code>site/js/engine.js</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="footer-note" id="footerNote"></div>
+    </main>
+  </div>
+  <script src="js/config.js"></script><script src="js/api.js"></script><script src="js/sim.js"></script><script src="js/engine.js"></script><script src="js/ui.js"></script>
+  <script>window.UI.renderNav('verification'); const e=window.KalshiEngine.createEngine(); window.UI.setStatusBar(e); window.UI.renderFooterNote();</script>
+</body>
+</html>

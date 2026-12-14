@@ -1,109 +1,200 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kalshi Demo — Live Trading Dashboard</title>
-<link rel="stylesheet" href="css/styles.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zencoryx — Kalshi Demo Dashboard</title>
+  <meta name="description" content="Kalshi demo market dashboard for gas prices, elections, culture, crypto, and golf. Live tracking, swing alerts, paper trading, and verified sources." />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    .landing-hero { padding: 28px 0 10px; }
+    .landing-hero h1 { font-size: 34px; line-height: 1.15; margin: 0 0 10px; letter-spacing: -0.02em; }
+    .landing-hero p { font-size: 16px; color: var(--muted); max-width: 860px; margin: 0; }
+    .landing-grid { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:16px; margin-top: 22px; }
+    .landing-card { display:block; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px; box-shadow:var(--shadow); transition: transform .12s ease, box-shadow .12s ease; }
+    .landing-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(16,24,40,.08); }
+    .landing-card .kicker { font-size:12px; font-weight:700; color:var(--primary); text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px; }
+    .landing-card h2 { margin:0 0 8px; font-size:20px; }
+    .landing-card p { margin:0; color:var(--muted); font-size:14px; }
+    .landing-card .go { margin-top:14px; display:inline-block; font-weight:600; font-size:14px; }
+    .topic-pills { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+    .section-title { margin: 28px 0 10px; font-size: 18px; }
+    @media (max-width: 1000px){ .landing-grid{ grid-template-columns: 1fr; } .landing-hero h1{font-size:28px;} }
+  </style>
 </head>
 <body>
-<div class="topbar">
-  <div class="brand">Kalshi<span>Demo</span></div>
-  <nav class="nav">
-    <a href="index.html" class="active">Home</a>
-    <a href="dashboard.html">Live Dashboard</a>
-    <a href="analysis.html">Analysis</a>
-    <a href="executive-summary.html">Executive Summary</a>
-    <a href="verification.html">Verification</a>
-    <a href="flagged.html">Flagged for Review</a>
-  </nav>
-  <div class="conn"><span class="dot"></span><span>static site · live data in dashboard</span></div>
-</div>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">Z</div>
+        <div>
+          <div class="brand-name">Zencoryx</div>
+          <div class="brand-sub">Kalshi Demo Dashboard</div>
+        </div>
+      </div>
 
-<main>
-  <div class="hero">
-    <h1>Kalshi Demo — Live Event Dashboard</h1>
-    <p>
-      A clean, trader-focused dashboard for Kalshi <b>demo</b> event contracts across five topics:
-      <b>Gas Prices · Elections · Culture · Crypto · Golf</b>.
-      It streams live prices, alerts on swings <b>≥ $0.10</b> in either direction via two scrolling chats
-      (all events + a high-ROI model filter), charts price over selectable time ranges,
-      shows order-book liquidity at every price, tracks events until they resolve Yes/No,
-      and runs paper-trading strategies against the demo account.
-    </p>
-    <p class="muted">
-      Built from official sources only: <a href="https://docs.kalshi.com" target="_blank" rel="noopener">docs.kalshi.com</a> ·
-      <a href="https://docs.kalshi.com/openapi.yaml" target="_blank" rel="noopener">OpenAPI</a> ·
-      <a href="https://docs.kalshi.com/asyncapi.yaml" target="_blank" rel="noopener">AsyncAPI</a>.
-      Unverified items are published on the <a href="flagged.html">Flagged for Review</a> page — nothing is inferred.
-    </p>
-    <div class="actions">
-      <a class="btn primary" href="dashboard.html" style="display:inline-block;text-decoration:none">▶ Open Live Dashboard</a>
-      <a class="btn" href="executive-summary.html" style="display:inline-block;text-decoration:none">Executive Summary</a>
-      <a class="btn" href="verification.html" style="display:inline-block;text-decoration:none">Verification Tables</a>
-    </div>
-  </div>
+      <nav class="nav-group">
+        <div class="nav-label">Dashboard</div>
+        <a class="nav-item active" href="index.html"><span class="nav-dot"></span>Landing</a>
+        <a class="nav-item" href="overview.html"><span class="nav-dot"></span>Live Overview</a>
+        <a class="nav-item" href="pages/events.html"><span class="nav-dot"></span>Events &amp; Markets</a>
+        <a class="nav-item" href="pages/alerts.html"><span class="nav-dot"></span>Swing Alerts</a>
+        <a class="nav-item" href="pages/portfolio.html"><span class="nav-dot"></span>Paper Portfolio</a>
+        <a class="nav-item" href="pages/analytics.html"><span class="nav-dot"></span>Strategy Analytics</a>
+      </nav>
 
-  <div class="cards-links">
-    <a class="card-link" href="dashboard.html">
-      <h3>📡 Live Dashboard</h3>
-      <p>Two scrolling alert chats (≥$0.10 swings), price chart with sec/min/hour ranges, liquidity depth, topic filters, resolution tracker, simulated trading.</p>
-    </a>
-    <a class="card-link" href="analysis.html">
-      <h3>📊 Analysis &amp; Findings</h3>
-      <p>Portfolio performance, strategy categorization, ROI model definition, and suggestions to make the site more live and interactive.</p>
-    </a>
-    <a class="card-link" href="executive-summary.html">
-      <h3>📝 Executive Summary</h3>
-      <p>Important details in one place: endpoints, auth model, what works in-browser vs. server-side, and current limitations.</p>
-    </a>
-    <a class="card-link" href="verification.html">
-      <h3>✅ Verification Tables</h3>
-      <p>Every claim row carries an official source link. Values that can't be confirmed are left blank and flagged — never filled in.</p>
-    </a>
-    <a class="card-link" href="flagged.html">
-      <h3>⚠️ Flagged for Review</h3>
-      <p>Irregularities, limitations of connected tools, CORS findings, and items needing manual review — with source links.</p>
-    </a>
-    <a class="card-link" href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">
-      <h3>🐙 Repository</h3>
-      <p>Source code, coordination board (COORDINATION.md), CI workflows, and verification evidence.</p>
-    </a>
-  </div>
+      <nav class="nav-group">
+        <div class="nav-label">Verification</div>
+        <a class="nav-item" href="pages/sources.html"><span class="nav-dot"></span>Sources &amp; Verification</a>
+        <a class="nav-item" href="pages/flagged.html"><span class="nav-dot"></span>Flagged for Review</a>
+        <a class="nav-item" href="pages/about.html"><span class="nav-dot"></span>Executive Summary</a>
+      </nav>
 
-  <h2>Category subpages — one desk per topic</h2>
-  <div class="cards-links">
-    <a class="card-link" href="gas.html"><h3>⛽ Gas Prices</h3><p>Per-topic desk preset to gas markets — gasoline, diesel, US average price headlines.</p></a>
-    <a class="card-link" href="elections.html"><h3>🗳 Elections</h3><p>Per-topic desk preset to election and political markets.</p></a>
-    <a class="card-link" href="culture.html"><h3>🎭 Culture</h3><p>Per-topic desk preset to culture, entertainment and pop-culture markets.</p></a>
-    <a class="card-link" href="crypto.html"><h3>₿ Crypto</h3><p>Per-topic desk preset to cryptocurrency price markets.</p></a>
-    <a class="card-link" href="golf.html"><h3>⛳ Golf</h3><p>Per-topic desk preset to golf tournament and player markets.</p></a>
-  </div>
-  </div>
+      <nav class="nav-group">
+        <div class="nav-label">Live Dashboard (session-1ce6e992)</div>
+        <a class="nav-item" href="dashboard.html"><span class="nav-dot"></span>Live Dashboard · dual chats</a>
+        <a class="nav-item" href="analysis.html"><span class="nav-dot"></span>Analysis &amp; Findings</a>
+        <a class="nav-item" href="verification.html"><span class="nav-dot"></span>Verification (row sources)</a>
+        <a class="nav-item" href="flagged.html"><span class="nav-dot"></span>Flagged F-01…F-10</a>
+      </nav>
 
-  <h2>Connected tools suite</h2>
-  <div class="table-wrap card">
-    <table>
-      <thead><tr><th>Tool</th><th>Role in this project</th><th>Status</th></tr></thead>
-      <tbody>
-        <tr><td>GitHub</td><td>Repo, Actions (CORS probe + portfolio sync), Pages hosting, PR workflow</td><td><span class="pill ok">used</span></td></tr>
-        <tr><td>Vercel</td><td>Secondary static deploy of the same site</td><td><span class="pill ok">used</span></td></tr>
-        <tr><td>Supabase</td><td>Trade log table (<code>kalshi_trades</code>) for cross-session analysis</td><td><span class="pill ok">used</span></td></tr>
-        <tr><td>Linear</td><td>Issue mirror of the COORDINATION.md task board</td><td><span class="pill ok">used</span></td></tr>
-        <tr><td>Notion</td><td>Project overview document</td><td><span class="pill ok">used</span></td></tr>
-        <tr><td>Google Docs</td><td>Executive summary document</td><td><span class="pill ok">used</span></td></tr>
-        <tr><td>Google Sheets</td><td>Verification log (one row per claim)</td><td><span class="pill ok">used</span></td></tr>
-        <tr><td>Google Drive / Slides</td><td>Drive hosts the Docs/Sheets; slide deck is optional follow-up</td><td><span class="pill warn">partial</span></td></tr>
-      </tbody>
-    </table>
-  </div>
-</main>
+      <nav class="nav-group">
+        <div class="nav-label">Other Views (repo)</div>
+        <a class="nav-item" href="gas.html"><span class="nav-dot"></span>⛽ Category: Gas</a>
+        <a class="nav-item" href="elections.html"><span class="nav-dot"></span>🗳 Category: Elections</a>
+        <a class="nav-item" href="culture.html"><span class="nav-dot"></span>🎭 Category: Culture</a>
+        <a class="nav-item" href="crypto.html"><span class="nav-dot"></span>₿ Category: Crypto</a>
+        <a class="nav-item" href="golf.html"><span class="nav-dot"></span>⛳ Category: Golf</a>
+        <a class="nav-item" href="docs/index.html"><span class="nav-dot"></span>Docs Site</a>
+      </nav>
 
-<footer>
-  Sources: <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments</a> ·
-  <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">Demo environment</a> ·
-  <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">API keys</a>
-</footer>
-<script src="js/config.js"></script>
+      <div class="sidebar-foot">
+        <div><strong>Environment:</strong> Kalshi Demo (mock funds)</div>
+        <div style="margin-top:6px;"><strong>Topics:</strong> Gas, Elections, Culture, Crypto, Golf</div>
+        <div style="margin-top:6px;">No API keys/private keys stored in this repo.</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="landing-hero">
+        <div class="pill demo" style="margin-bottom:12px;">Kalshi Demo · Public Market Data · Verified Sources</div>
+        <h1>Track the markets that matter.<br/>See swings before they surprise you.</h1>
+        <p>
+          Zencoryx is a clean Kalshi demo dashboard focused on the highest-dollar-amount live events in five topics:
+          <strong>gas prices, elections, culture, crypto, and golf</strong>. It monitors price swings (≥ $0.10), shows
+          real-time alert feeds, tracks resolution outcomes, and supports paper-trade strategy testing — with official source links on every table row.
+        </p>
+        <div class="topic-pills">
+          <span class="pill">⛽ Gas prices</span>
+          <span class="pill">🗳️ Elections</span>
+          <span class="pill">🎬 Culture</span>
+          <span class="pill">₿ Crypto</span>
+          <span class="pill">⛳ Golf</span>
+        </div>
+      </div>
+
+      <div class="landing-grid">
+        <a class="landing-card" href="overview.html">
+          <div class="kicker">Start here</div>
+          <h2>Live Overview</h2>
+          <p>Top markets by 24h dollar-volume proxy, live status, swing alerts, and a price chart. Polls the official Kalshi demo API in your browser.</p>
+          <span class="go">Open live overview →</span>
+        </a>
+        <a class="landing-card" href="pages/events.html">
+          <div class="kicker">Markets</div>
+          <h2>Events &amp; Markets</h2>
+          <p>Topic-filtered events and markets with bid/ask, volume, open interest, liquidity/orderbook snapshot, and official source links.</p>
+          <span class="go">Browse markets →</span>
+        </a>
+        <a class="landing-card" href="pages/alerts.html">
+          <div class="kicker">Signals</div>
+          <h2>Swing Alerts</h2>
+          <p>Two scrolling feeds: all tracked swings ≥ $0.10 and a selective “model-liked high ROI” rule-based filter for higher-liquidity moves.</p>
+          <span class="go">View alerts →</span>
+        </a>
+      </div>
+
+      <div class="landing-grid" style="margin-top:16px;">
+        <a class="landing-card" href="pages/portfolio.html">
+          <div class="kicker">Simulation</div>
+          <h2>Paper Portfolio</h2>
+          <p>Simulate trades on live/snapshot prices, track P&amp;L, and follow markets until resolution (yes/no). No real orders placed.</p>
+          <span class="go">Open portfolio →</span>
+        </a>
+        <a class="landing-card" href="pages/analytics.html">
+          <div class="kicker">Analysis</div>
+          <h2>Strategy Analytics</h2>
+          <p>Compare momentum, mean-reversion, and liquidity-filter strategies by win rate and realized P&amp;L. Transparent rules, no hidden model.</p>
+          <span class="go">See analytics →</span>
+        </a>
+        <a class="landing-card" href="pages/sources.html">
+          <div class="kicker">Trust</div>
+          <h2>Sources &amp; Verification</h2>
+          <p>Every market row links to an official Kalshi API/page source. Unverified values are left blank and listed on the Flagged for Review page.</p>
+          <span class="go">Review sources →</span>
+        </a>
+      </div>
+
+      <h2 class="section-title">Category subpages — one desk per topic</h2>
+      <div class="landing-grid">
+        <a class="landing-card" href="gas.html">
+          <div class="kicker">Category</div><h2>⛽ Gas Prices</h2>
+          <p>Per-topic desk preset to gas markets — gasoline, diesel, US average price headlines.</p>
+          <span class="go">Open gas desk →</span>
+        </a>
+        <a class="landing-card" href="elections.html">
+          <div class="kicker">Category</div><h2>🗳 Elections</h2>
+          <p>Per-topic desk preset to election and political markets.</p>
+          <span class="go">Open elections desk →</span>
+        </a>
+        <a class="landing-card" href="culture.html">
+          <div class="kicker">Category</div><h2>🎭 Culture</h2>
+          <p>Per-topic desk preset to culture, entertainment and pop-culture markets.</p>
+          <span class="go">Open culture desk →</span>
+        </a>
+        <a class="landing-card" href="crypto.html">
+          <div class="kicker">Category</div><h2>₿ Crypto</h2>
+          <p>Per-topic desk preset to cryptocurrency price markets.</p>
+          <span class="go">Open crypto desk →</span>
+        </a>
+        <a class="landing-card" href="golf.html">
+          <div class="kicker">Category</div><h2>⛳ Golf</h2>
+          <p>Per-topic desk preset to golf tournament and player markets.</p>
+          <span class="go">Open golf desk →</span>
+        </a>
+        <a class="landing-card" href="dashboard.html">
+          <div class="kicker">All topics</div><h2>📡 Live Dashboard</h2>
+          <p>Dual scrolling chats (≥$0.10 swings), price chart with sec/min/hour ranges, liquidity depth, resolutions, paper trading.</p>
+          <span class="go">Open live dashboard →</span>
+        </a>
+      </div>
+
+      <h2 class="section-title">Important notes (honest)</h2>
+      <div class="grid-2">
+        <div class="card card-pad">
+          <h3 style="margin:0 0 8px;font-size:15px;">Demo + safety</h3>
+          <ul class="note-list">
+            <li>Uses Kalshi <strong>demo</strong> environment/public market data. Demo markets may not reflect real prices.</li>
+            <li>No private keys or API secrets are stored in this repo. The provided demo key was not embedded.</li>
+            <li>Paper trades are simulated locally in your browser; no real orders are sent.</li>
+          </ul>
+        </div>
+        <div class="card card-pad">
+          <h3 style="margin:0 0 8px;font-size:15px;">Verification</h3>
+          <ul class="note-list">
+            <li>Official docs: <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments</a>, <a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">market data quick start</a>, <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">API keys</a>.</li>
+            <li>If a value cannot be confirmed from an official source, it is left blank and flagged.</li>
+            <li>See <a href="pages/flagged.html">Flagged for Review</a> for limitations (CORS/fallback, auth not executed, topic mapping notes).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        Not financial advice. For research/demo use only. 
+        Official Kalshi docs: <a href="https://docs.kalshi.com" target="_blank" rel="noopener">docs.kalshi.com</a> · 
+        Demo API: <a href="https://external-api.demo.kalshi.co/trade-api/v2" target="_blank" rel="noopener">external-api.demo.kalshi.co/trade-api/v2</a>
+      </div>
+    </main>
+  </div>
 </body>
 </html>

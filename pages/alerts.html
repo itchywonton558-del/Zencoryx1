@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Swing Alerts · Zencoryx Kalshi Dashboard</title>
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">Z</div>
+        <div>
+          <div class="brand-name">Zencoryx</div>
+          <div class="brand-sub">Kalshi Demo Dashboard</div>
+        </div>
+      </div>
+      <nav class="nav-group">
+        <div class="nav-label">Dashboard</div>
+        <a class="nav-item" href="../index.html"><span class="nav-dot"></span>Landing</a>
+        <a class="nav-item" href="../overview.html"><span class="nav-dot"></span>Live Overview</a>
+        <a class="nav-item" href="events.html"><span class="nav-dot"></span>Events &amp; Markets</a>
+        <a class="nav-item active" href="alerts.html"><span class="nav-dot"></span>Swing Alerts</a>
+        <a class="nav-item" href="portfolio.html"><span class="nav-dot"></span>Paper Portfolio</a>
+        <a class="nav-item" href="analytics.html"><span class="nav-dot"></span>Strategy Analytics</a>
+      </nav>
+      <nav class="nav-group">
+        <div class="nav-label">Verification</div>
+        <a class="nav-item" href="sources.html"><span class="nav-dot"></span>Sources &amp; Verification</a>
+        <a class="nav-item" href="flagged.html"><span class="nav-dot"></span>Flagged for Review</a>
+        <a class="nav-item" href="about.html"><span class="nav-dot"></span>Executive Summary</a>
+      </nav>
+      <div class="sidebar-foot">
+        <div><strong>Alert rule:</strong> contract price move ≥ $0.10 in either direction.</div>
+        <div style="margin-top:6px;">Two feeds: all tracked, and model-liked high-ROI.</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Swing alerts</h1>
+          <p class="page-sub">Real-time scrolling alert feeds for sudden contract price swings of <strong>$0.10 or more</strong> (either direction) across tracked topics. Alerts are generated client-side from observed Kalshi demo API price changes.</p>
+        </div>
+        <div class="header-actions">
+          <div id="pollStatus"><span class="pill demo">Not polled yet</span></div>
+          <button class="btn primary" id="refreshBtn">Refresh now</button>
+        </div>
+      </div>
+
+      <div class="callout warn mb-16">
+        <strong>How alerts are computed (transparent):</strong> On each poll, the dashboard compares a market's current YES mid/last price to the previous observed value. If <code>|delta| >= $0.10</code>, it logs an alert with timestamp, old/new price, delta, market link, and API link. 
+        The "high ROI" feed is a <em>rule-based filter</em> (not a predictive model): it selects swing alerts where 24h volume ≥ 1,000 contracts OR open interest ≥ 500, and spread ≤ $0.20. 
+        This is a heuristic for liquidity/quality — it is <strong>not</strong> financial advice and is flagged as a simplified model.
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Chat 1 — All tracked events</h2>
+              <p class="card-sub">Every swing ≥ $0.10 across gas, elections, culture, crypto, golf.</p>
+            </div>
+            <div class="pill warn"><span id="alertsAllCount">0</span></div>
+          </div>
+          <div class="feed" id="alertsAllFeed" style="max-height:520px">
+            <div class="feed-empty">No alerts yet. Leave this page open while the dashboard polls.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Chat 2 — Model-liked high ROI (selective)</h2>
+              <p class="card-sub">Only alerts passing the liquidity/spread heuristic. Designed to reduce noise.</p>
+            </div>
+            <div class="pill live"><span id="alertsHighCount">0</span></div>
+          </div>
+          <div class="feed" id="alertsHighFeed" style="max-height:520px">
+            <div class="feed-empty">No high-ROI alerts yet.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card section-gap">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Alert log (table, all alerts)</h2>
+            <p class="card-sub">Tabular audit log. Every row includes official source links (Kalshi market page + API endpoint).</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time (local)</th>
+                <th>Topic</th>
+                <th>Market</th>
+                <th class="t-right">Old</th>
+                <th class="t-right">New</th>
+                <th class="t-right">Delta</th>
+                <th>High ROI?</th>
+                <th>Reason / label</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody id="alertsTbody">
+              <tr><td colspan="9" class="empty">No alerts yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card section-gap">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Event / catalyst links for sharp moves</h2>
+            <p class="card-sub">Each swing is listed with the official Kalshi market + API link. "Possible catalyst" is left blank unless a verified external source is captured in the snapshot/log; do not guess.</p>
+          </div>
+        </div>
+        <div class="card-pad">
+          <ul class="note-list" id="suggestionsList">
+            <li>No swing events detected yet.</li>
+          </ul>
+          <div class="help mt-16">
+            <strong>Manual review note:</strong> Automated news-cause attribution is intentionally not fabricated. For each jump, use the Kalshi market rules/source link and then confirm the real-world cause from an official source (e.g., AAA gas prices, official election results pages, PGA Tour, official crypto exchange/index pages) before treating it as causal.
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        Swing threshold default: $0.10. Configurable on the Portfolio/Settings panel. Alerts persist in browser localStorage for this demo.
+      </div>
+    </main>
+  </div>
+
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/app.js"></script>
+</body>
+</html>
