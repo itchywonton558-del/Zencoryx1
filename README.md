@@ -22,7 +22,7 @@ Keep the PEM only in server-side secret storage. The proxy defaults to `https://
 
 ## Pages deployment
 
-Current GitHub Pages workflow publishes `docs/` on `main`; repository Pages status was `built` on 2026-12-14 at `https://itchywonton558-del.github.io/Zencoryx1/`. Existing pages and their clear simulated labels are maintained. Root pages and the optional backend are not published by that workflow; Pages is static and cannot run Node.
+Current GitHub Pages workflow publishes `docs/` on `main`; repository Pages status was `built` on 2026-12-14 at `https://itchywonton558-del.github.io/Zencoryx1/`. Existing pages and their clear simulated labels are maintained. The root live-capable dashboard source is copied to the published `docs/live/` subdirectory and linked from the landing navigation; it requires a same-origin proxy to populate API data. The optional Node backend itself is not published by Pages; Pages is static and cannot run Node.
 
 ## Source and review documents
 
