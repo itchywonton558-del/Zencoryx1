@@ -81,10 +81,10 @@
 
 | Task | Status | Owner session | File scope |
 |---|---|---|---|
-| Merge and re-verify all prior branches' combined outputs | in progress | `arena/60f8c973-zencoryx1` | repository-wide read; `COORDINATION.md`, `VERIFICATION.md`, `README.md`, `REVIEW_LOG.md` |
-| Resolve public GitHub Pages landing path and confirm deployment | in progress | `arena/60f8c973-zencoryx1` | `index.html`, `docs/`, `.github/workflows/pages.yml` |
-| Provision remaining connected-tool resources and document tool limitations | in progress | `arena/60f8c973-zencoryx1` | `LIMITATIONS.md`, `docs/connections.html`, `docs/INTEGRATIONS.md`, external app artifacts |
-| Source-linked verification, issue log, PR, merge, final deployment check | in progress | `arena/60f8c973-zencoryx1` | `VERIFICATION.md`, `REVIEW_LOG.md`, site verification/flagged pages, PR/Pages metadata |
+| Merge and re-verify all prior branches' combined outputs | done | `arena/60f8c973-zencoryx1` | repository-wide read; `COORDINATION.md`, `VERIFICATION.md`, `README.md`, `REVIEW_LOG.md` |
+| Resolve public GitHub Pages landing path and confirm deployment | done (local + Pages API; public fetch pending) | `arena/60f8c973-zencoryx1` | `index.html`, `docs/`, `.github/workflows/pages.yml` |
+| Provision remaining connected-tool resources and document tool limitations | done | `arena/60f8c973-zencoryx1` | `LIMITATIONS.md`, `docs/connections.html`, `docs/INTEGRATIONS.md`, external app artifacts |
+| Source-linked verification, issue log, PR, merge, final deployment check | in progress (PR/deploy pending) | `arena/60f8c973-zencoryx1` | `VERIFICATION.md`, `REVIEW_LOG.md`, site verification/flagged pages, PR/Pages metadata |
 
 ### Integration notes
 - This session's Arena branch is fixed; the requested separate task branches and a distinct integration branch cannot be created. After all other sessions' PRs reached `main`, this fixed branch was designated the final integration branch. Shared navigation/index/data are being changed only in this integration phase.
@@ -97,3 +97,56 @@
 ### Change log
 - 2026-12-14 — Initial claim commit and first push created `origin/arena/60f8c973-zencoryx1`. `git pull --rebase` was run before pushes; first push had no remote rebase target.
 - 2026-12-14 — Integrated latest `origin/main`, resolved the shared-board conflict, and began final verification. A later `git pull --rebase origin arena/60f8c973-zencoryx1` attempted to flatten the integration merge and conflicted while replaying another session's coordination commit. The rebase was aborted without discarding work; the remote branch was confirmed to be an ancestor of the preserved merge commit, so the integrated history was pushed as a fast-forward. This rebase conflict is logged here instead of silently skipped.
+
+
+---
+## Final integration verification — `arena/60f8c973-zencoryx1` (2026-12-14)
+
+### Status
+- Canonical root landing, dashboard, five category subpages, executive summary, sources, connections, verification, and Flagged for Review pages generated from `data/verified-snapshot.json` by `scripts/build_site.py`.
+- Legacy `docs/**` and `docs/live/**` HTML pages converted to labeled aliases so prior links resolve without presenting stale prototypes as canonical.
+- `scripts/verify_site.py` passed: 35 checks across 29 HTML files; every static table row has an official HTTPS source link; all local links resolve; all canonical JavaScript passes `node --check`; no private-key markers.
+- Local HTTP preview returned 200 for `/`, `/dashboard.html`, category pages, `/docs/`, `/docs/live/`, `/data/verified-snapshot.json`, `/assets/dashboard.js`, and `/assets/site.css`.
+- PR creation, merge without approval, public Pages fetch, and final deployment confirmation remain to be recorded below.
+
+### Official sources used
+- Kalshi environments: https://docs.kalshi.com/getting_started/api_environments
+- Demo environment: https://docs.kalshi.com/getting_started/demo_env
+- Public market data: https://docs.kalshi.com/getting_started/quick_start_market_data
+- Authenticated requests: https://docs.kalshi.com/getting_started/quick_start_authenticated_requests
+- API keys: https://docs.kalshi.com/getting_started/api_keys
+- WebSocket quick start: https://docs.kalshi.com/getting_started/quick_start_websockets
+- Orderbook responses: https://docs.kalshi.com/getting_started/orderbook_responses
+- Get Markets / Get Market / Orderbook / Candlesticks / Events API references: https://docs.kalshi.com/api-reference/market/get-markets , https://docs.kalshi.com/api-reference/market/get-market , https://docs.kalshi.com/api-reference/market/get-market-orderbook , https://docs.kalshi.com/api-reference/market/get-market-candlesticks , https://docs.kalshi.com/api-reference/events/get-events
+- GitHub Pages publishing source and REST API: https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site , https://docs.github.com/en/rest/pages/pages
+- Vercel / Supabase / Linear / Notion / Google Workspace official docs are listed in `docs/SOURCES.md` and `pages/connections.html`.
+
+### Verification performed
+- Fetched official demo REST JSON for exchange status on both supplied hosts, series category filters, five nested events, markets, daily/hourly/minute candlesticks, orderbook, and direct finalized markets.
+- Confirmed public market reads need no API key; documented signing requirements without using the exposed key.
+- Validated all eight enabled connectors; created Vercel project and non-secret base URL variable; discovered active Supabase project, verified health/migrations/RLS, and deleted a duplicate created by a list/create race.
+- Updated Linear project update/attachment, Notion page, Google Doc, Google Sheet, and Google Slides deck; searched Drive resources.
+- Confirmed Pages API still reports legacy `build_type` with source `main:/`; API source change returned HTTP 403. Canonical root site aligns with the active source.
+- Ran `git diff --check`, HTML parsing, local-link checks, source-link checks, data provenance checks, generated-row renderer checks, JS syntax checks, and secret-marker checks.
+
+### Irregularities / unresolved items
+- F-01 exposed private key requires rotation/revocation; no key ID or PEM text stored.
+- F-03 Pages source change returned 403; admin UI review remains.
+- F-04 direct `bash` egress to Kalshi blocked; official JSON retrieved via `fetch_page`.
+- F-05 browser CORS unverified; direct public refresh is optional and error-safe.
+- F-06 no verified second-level candlesticks; seconds view remains blank.
+- F-07 dollar volume blank; ranking uses contract volume proxy.
+- F-08 high-ROI model unavailable; selective feed is transparent heuristic.
+- F-09 account sync and real order execution disabled.
+- F-10 causal news attribution unverified; context links are not cause claims.
+- F-11 Vercel deployment-from-files rejected; read-only `api/` functions added for git deployment.
+- F-12 Supabase duplicate project created/deleted; active project retained.
+- F-13 competing legacy prototypes converted to aliases.
+- F-14 GitHub connector unsupported; `gh` CLI used.
+- F-15 simulated fills are not exchange fills.
+- Shallow-clone merge, COORDINATION conflict, and rebase conflict were resolved without discarding other sessions' work and logged above.
+
+### PR / merge / Pages
+- Final PR link: pending.
+- Merge result: pending.
+- Pages deployment confirmation: pending.
