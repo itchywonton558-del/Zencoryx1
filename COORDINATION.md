@@ -1,15 +1,25 @@
 # Coordination board
 
-Session: `arena/499cd673-zencoryx1` (current branch `arena/499cd673-zencoryx1`; repository instructions require this branch).
+Session: `arena/5c6fe56f-zencoryx1` (current branch `arena/5c6fe56f-zencoryx1`, branched from `055086b` on `main`).
+Arena fixes this session's branch; the separate `session-<id>/<task>` branch and standalone integration-branch requested in prior instructions conflict with that constraint, so all work happens on this branch and integrates via PR to `main`. Logged as a limitation, not silently ignored.
 
 | Task | Status | Owner session | File scope |
 |---|---|---|---|
-| Build Kalshi demo dashboard prototype, executive summary, limitations and review log | done | arena/499cd673-zencoryx1 | `index.html`, `README.md`, `COORDINATION.md` |
+| Live Kalshi demo dashboard: browser polling of public demo REST API, topic grouping (gas/elections/culture/crypto/golf), >=$0.10 alert feeds x2, chart (candlesticks + live ticks), orderbook, resolution watcher, paper-trade strategies + P&L, CSV export | in progress | arena/5c6fe56f-zencoryx1 | `index.html`, `app.js`, `style.css`, `gas.html`, `elections.html`, `culture.html`, `crypto.html`, `golf.html` |
+| Executive summary, verification register, Flagged-for-Review page, limitations log | in progress | arena/5c6fe56f-zencoryx1 | `executive-summary.html`, `flagged-review.html`, `README.md` |
+| Server-side components: Vercel public-data proxy + Supabase sync bridge, authenticated demo-trading signing server (key from env only), Supabase schema mirror | in progress | arena/5c6fe56f-zencoryx1 | `api/`, `server/`, `supabase/`, `docs/CONNECTIONS.md` |
+| Cross-app records: Linear issues, Notion summary, Google Doc/Sheet updates, Vercel deployment attempt | in progress | arena/5c6fe56f-zencoryx1 | external apps only; links recorded here |
+| Final integration: PR to main, merge, GitHub Pages verification | pending | arena/5c6fe56f-zencoryx1 | `COORDINATION.md` |
+
+## Pre-existing state found on inspection (2026-12-14)
+- Prior merged prototype (PR #1, #2 to `main`) is non-networked: no Kalshi calls, no trades. This session replaces it with a networked implementation.
+- Supabase project `zencoryx-kalshi-demo` (`feaxzaenefobyfiuyyur`) already has `kalshi_*` tables (markets/price_ticks/alerts/simulated_trades/resolutions/portfolio_snapshots/strategies + views). Dashboard sync will target those exact columns.
+- Linear project `Zencoryx — Kalshi Demo Dashboard` (`81602790-...`, team X24) exists with issue X24-2 (rotate exposed key). Notion page `Zencoryx — Kalshi Demo` exists and is empty. Google Sheets "Zencoryx Kalshi Demo — Trades & Alerts Log" exists with SimTrades/Alerts/Resolutions tabs. Reuse; do not duplicate.
+- GitHub Pages is enabled (`main`, `/`) and was `building` at inspection. No Vercel project exists yet.
+- Sandbox outbound network is allowlisted (github/npm/pypi/...); Kalshi hosts fail TLS in this sandbox (`curl` SSL_ERROR_SYSCALL). Live Kalshi verification must happen in the user's browser / deployed proxy, never claimed from this sandbox.
+
+## Security log
+- A demo Ed25519 private key was pasted in the original request. It is NOT copied into this repo, code, or logs. Treat as exposed; rotate/revoke before any authenticated use (Linear X24-2). Authenticated trading code reads keys only from server env vars.
 
 ## Task notes
-- Claim recorded on 2026-12-14. No other claims or coordination file existed at inspection.
-- External Kalshi network access is not available in this runtime's allowlist; do not represent market data, endpoint schemas, or site deployment state as verified.
-- A private API key was pasted in the request. Do not copy it into repository/client code or logs. Treat it as exposed and rotate/revoke it before any authenticated use.
-- This session's branch is fixed by Arena. The requested separate session branch/integration branch workflow conflicts with the active-branch constraint; no branch switch or creation will be performed.
-- Completed `index.html` and README. `git diff --check` passed. Manual source links are endpoint/site links supplied for inspection; no market-data row was asserted or fabricated. The dashboard is deliberately non-networked and has no trade execution.
-- Claim commit `5c3b968` was created. `git pull --rebase origin arena/499cd673-zencoryx1` could not run because origin has no such remote branch (`couldn't find remote ref`); no claim push was therefore completed at claim time. No GitHub Pages deployment, PR or merge was verified.
+- Claim recorded 2026-12-14 by arena/5c6fe56f-zencoryx1. No other active claims found.
