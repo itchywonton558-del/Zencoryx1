@@ -119,3 +119,52 @@ Arena fixes this session's branch; the separate `session-<id>/<task>` branch and
 - Google Doc 1PxJQVc5HxjmCRTS1ZQlCEIeQQVHXYhHaHTUl9GcqzXI appended (addendum). Notion page 436f5ba3-4326-81a4-9b35-ddd5879de044 appended (heading+paragraph+bullet). Notion already had 2 child pages from parallel sessions — preserved, not duplicated.
 - Vercel: project zencoryx-kalshi-demo (prj_93Yj4VUtFFaewUarf72GsCJvTVgC) created by a parallel session; production from `main` READY at inspection (dpl_3kUwLWehSCprw6nkymwBo4afTvsu). This session did NOT read or set any secret env values. Flagged: vercel.json rewrites /api/* -> server/index.js; this session's api/kalshi.js proxy may be shadowed — verify /api/kalshi behavior on the Vercel URL after merge (successor to F-06/F-07).
 - PR from this session: see commit history / PR list (arena/5c6fe56f-zencoryx1 -> main). Pages: workflow publishes docs/ (main's setup); root desk served via legacy main:/ Pages source and via Vercel root. Post-merge Pages run to be verified via Actions API.
+
+---
+
+## Session arena-1e776f27 verification & integration (2026-12-14)
+
+| Task | Status | Owner | Files |
+|---|---|---|---|
+| Line-by-line verification of merged site, official-doc claims, live demo API, and all connected-app artifacts; PR/merge/Pages record | done | arena-1e776f27-zencoryx1 | `COORDINATION.md` only (no other session's files edited) |
+
+### Verified this session (source for every claim)
+
+**Official Kalshi docs (fetched live from docs.kalshi.com):**
+- [API Environments and Endpoints](https://docs.kalshi.com/getting_started/api_environments) — demo REST recommended `https://external-api.demo.kalshi.co/trade-api/v2`, **also supported `https://demo-api.kalshi.co/trade-api/v2`**; demo WS `wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2` and `wss://demo-api.kalshi.co/trade-api/ws/v2` both official; sign full path without query; demo and production credentials are separate. **Resolves prior F-07 ("alt demo hosts unverified") — both user-supplied hosts are official.**
+- [API Keys](https://docs.kalshi.com/getting_started/api_keys) — headers `KALSHI-ACCESS-KEY` / `KALSHI-ACCESS-TIMESTAMP` (ms) / `KALSHI-ACCESS-SIGNATURE`; signature = base64(timestamp + METHOD + path without query); Ed25519 signs directly, RSA uses RSA-PSS/SHA-256 (salt = digest length); timestamp tolerance ±30 s; Ed25519 recommended, PKCS#8 `-----BEGIN PRIVATE KEY-----` (matches pasted key type).
+- [Orderbook Responses](https://docs.kalshi.com/getting_started/orderbook_responses) — orderbook endpoint needs **no auth**; returns bids only; YES ask = $1 − best NO bid; arrays ascending, best bid = last element; unknown tickers return empty arrays (200, not 404).
+
+**Live demo API responses fetched this session (unauthenticated, first direct API verification in this repo):**
+- `GET https://external-api.demo.kalshi.co/trade-api/v2/markets?status=open&limit=3` → 200 JSON. Confirmed field names in real responses: `ticker`, `event_ticker`, `title`, `status`, `result`, `last_price_dollars`, `yes_bid_dollars`/`yes_ask_dollars`, `no_bid_dollars`/`no_ask_dollars`, `volume_24h_fp`, `volume_fp`, `open_interest_fp`, `notional_value_dollars`, `close_time`, `rules_primary`.
+- `GET .../markets/KXDEMOFUTHOURLY-26DEC15H00-UP/orderbook` → `{"orderbook_fp":{"yes_dollars":[["0.0100","450.00"]],"no_dollars":[]}}` — matches official docs schema exactly.
+- Consequences: **F-02 partially resolved** — `curl` from the build sandbox is still blocked (TLS failure), but Arena's page-fetch tool reaches Kalshi hosts, so REST schema and market data are now verified rather than assumed. **F-03 downgraded** — the deployed `docs/dashboard-zen.html` rendered a LIVE badge with a real demo ticker in a browser-rendered fetch, and direct GETs succeed; CORS observed working from at least one browser environment (not guaranteed everywhere). WebSocket endpoints remain unverified with available tools (REST only).
+
+**Local repository checks:**
+- `node --check` passes on 12 JS files (app.js, assets/*, docs/assets/*, docs/live/*, pages/category.js, server/*, scripts/check-links.js).
+- `node scripts/check-links.js` → **322 relative links checked, 0 broken**.
+- Credential scan (`6a77cab2`, `BEGIN PRIVATE KEY`, pasted PEM body) → **no secret in the working tree**; only a documentation mention of the PEM header text (VERIFICATION.md A9).
+
+**Live GitHub Pages site verified via fetch (https://itchywonton558-del.github.io/Zencoryx1/):**
+- Root landing serves the current root `index.html` (verified with a cache-busting query), showing honest "Feed unavailable · 404" error states (no backend configured) — no fabricated data.
+- `/docs/index.html`, `/pages/executive-summary.html`, `/docs/dashboard-zen.html` all serve; dashboard-zen rendered LIVE Kalshi demo data (real demo ticker + order book).
+
+**Connected-app artifacts re-verified (each exists, read via its own connector):**
+- GitHub: repo + `gh` auth working; Pages enabled (`built`); PRs #1–#16 history reviewed.
+- Supabase: project `zencoryx-kalshi-demo` ref `feaxzaenefobyfiuyyur`, status `ACTIVE_HEALTHY` (us-east-1, Postgres 17).
+- Vercel: project `prj_93Yj4VUtFFaewUarf72GsCJvTVgC` (`zencoryx-kalshi-demo`), multiple deployments `READY`, auto-deploying repo branches.
+- Linear: projects `81602790-3ff6-441f-9b6d-48e093e2ec8c` and `5f64bdaa-1a86-46cc-a9fc-ebc4fea8bb92` (team X24), issues X24-2 … X24-14 present (F-01 rotation tracked as X24-2).
+- Notion: pages `436f5ba3-4326-81a4-9b35-ddd5879de044` ("Zencoryx — Kalshi Demo"), `436f5ba3-4326-814a-a064-c6627d66767d` ("Zencoryx Kalshi Demo — Executive Summary") + child page.
+- Google Docs: `1PxJQVc5HxjmCRTS1ZQlCEIeQQVHXYhHaHTUl9GcqzXI` and `1DIruLbtW4ej1F3rNzCuUNzAV9RxqHevJ1b5gXUWKnRc` — both read, executive-summary content present.
+- Google Sheets: `1kIqoPhUSoAeVDbPJT9j5pikEVqIZ3N8l0v_T6i1FZ1E` ("Trades & Alerts Log": SimTrades/Alerts/Resolutions) and `1H3TVotpu3ciXXw7vUGMbwI3FNK_SPKVknZRLbv0TDCI` ("Trades & Strategies Log": Trades Log/Strategies/Markets Snapshot).
+
+### Irregularities / requests (non-blocking; logged, not silently fixed)
+
+- **I-01 dual publish paths (needs manual repo setting).** `gh api .../pages` reports `build_type=legacy, source=main:/` (serves repo **root**), while `.github/workflows/pages.yml` uploads **`docs/`** via `deploy-pages`. Both fire on push to main (dynamic `pages-build-deployment` + `Publish GitHub Pages`), so the last writer wins and served content can differ between `/` and `/docs/`. `PUT .../pages {build_type=workflow}` re-confirmed this session → HTTP 403 `Resource not accessible by integration`. **Manual fix:** repository Settings → Pages → Source = "GitHub Actions". Until then both trees are reachable; reviewers should hard-refresh when verifying.
+- **I-02 stale flagged text.** `pages/flagged.html` F-07 still says the alternate demo hosts are "unverified"; the official api_environments page confirms them (see above). Request to file owner: update F-07 to resolved with that link. Not edited here per coordination rules (owner task done but file not in this session's scope).
+- **I-03 duplicate suite artifacts.** Parallel sessions created 2 Linear projects, 2 Google Docs, 2 Sheets, 2+ Notion pages, and several flagged/limitations page variants. All verified to exist; consolidation is optional cleanup, not a blocker.
+- **I-04 cached fetches.** Repeated fetches of the same URL can return stale content (the root landing appeared old until a cache-busting query was used). Verify the site with a fresh query string or after the latest Pages run.
+- **I-05 parallel work untouched.** Open PR #15 (arena/70a85a7c) and PR #9 (arena/c0ad92a2) belong to active sessions; this session did not merge, edit, or claim their files. Additional active sessions observed (e1658781, df1da94c, 7c04567a, e14d2f5e, 5c6fe56f).
+- **I-06 WebSocket unverified.** `wss://external-api-demo…` endpoints are official per docs but cannot be exercised with available tools; REST only verified.
+- **I-07 LIVE badge values are snapshots.** `docs/dashboard-zen.html` LIVE data comes from its own browser fetch; this session independently re-fetched the same endpoints (schema matches). displayed sizes move with the book (e.g., 480 → 450 contracts @ $0.01 observed minutes apart) — treat page values as time snapshots, not asserted constants.
+- **F-01 remains open:** the pasted demo Ed25519 private key is not in the repo (grep-verified) but must be rotated; tracked as Linear X24-2.
