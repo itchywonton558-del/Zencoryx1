@@ -1,0 +1,52 @@
+name: Publish GitHub Pages
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate static site links and JavaScript
+        run: |
+          node --check docs/assets/sim.js
+          node --check docs/assets/app.js
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Links(HTMLParser):
+              def __init__(self): super().__init__(); self.hrefs=[]
+              def handle_starttag(self, tag, attrs):
+                  for k,v in attrs:
+                      if k in ('href','src') and v and not v.startswith(('http://','https://','mailto:','#','data:','javascript:')): self.hrefs.append(v.split('#')[0].split('?')[0])
+          root=Path('docs')
+          missing=[]
+          for page in root.glob('*.html'):
+              p=Links(); p.feed(page.read_text())
+              for href in p.hrefs:
+                  if href and not (page.parent / href).exists(): missing.append(f'{page}: {href}')
+          if missing:
+              print('\n'.join(missing)); raise SystemExit(1)
+          print('All local href/src paths resolve.')
+          PY
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

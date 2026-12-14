@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Executive Summary — Zencoryx1</title><link rel="stylesheet" href="assets/style.css"></head>
+<body>
+<header class="top"><div class="brand">Zencoryx1 <small>Executive Summary</small></div>
+<nav class="main"><a href="index.html">Home</a><a href="dashboard.html">Live Dashboard</a><a href="topics.html">Topics</a><a href="portfolio.html">Portfolio</a><a href="strategies.html">Strategies</a><a href="connections.html">Connections</a><a href="verification.html">Verification</a><a href="flagged.html">Flagged for Review</a><a class="active" href="executive-summary.html">Executive Summary</a></nav></header>
+<main class="wrap"><h1>Executive Summary</h1>
+<p><b>Date:</b> 2026-12-14 · <b>Environment:</b> Kalshi <b>Demo</b> only · <b>Session:</b> arena-28d1d1c2</p>
+<h2>What was built</h2>
+<p>A live, interactive Kalshi demo dashboard tracking the <b>highest-dollar live events</b> in <b>Gas Prices, Elections, Culture, Crypto, Golf</b> — with live price charts (X=time seconds/minutes/hours, Y=price $0–$1), liquidity depth, two scrolling alert chats (all events + high-ROI filter) for swings ≥ <b>$0.10</b>, resolution tracking (Yes/No), automated simulated trading across 4 strategies, and portfolio analytics. GitHub Pages site with landing, dashboard, topic, portfolio, strategy, connections, verification, and flagged pages.</p>
+<h2>Verified connection details</h2>
+<table>
+<tr><th>Item</th><th>Value</th><th>Official source</th></tr>
+<tr><td>Demo REST</td><td><code>https://external-api.demo.kalshi.co/trade-api/v2</code></td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments</a></td></tr>
+<tr><td>Demo WebSocket</td><td><code>wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2</code></td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments</a></td></tr>
+<tr><td>Auth</td><td>Ed25519; sign <code>timestamp+METHOD+path</code> (no query); ±30s</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated Requests</a></td></tr>
+<tr><td>Key ID</td><td><code><redacted-key-id></code></td><td>User prompt (identifier only)</td></tr>
+</table>
+<h2>Key parameters</h2>
+<table>
+<tr><th>Parameter</th><th>Value</th><th>Where</th></tr>
+<tr><td>Swing threshold</td><td>≥ $0.10 either direction</td><td>Dashboard alerts + chart markers</td></tr>
+<tr><td>High-ROI filter</td><td>ROI ≥ 25%, edge ≥ $0.05</td><td>ROI chat</td></tr>
+<tr><td>Chart windows</td><td>30s / 5m / 1h</td><td>Dashboard selector</td></tr>
+<tr><td>Bankroll</td><td>$10,000 simulated</td><td>Portfolio</td></tr>
+</table>
+<h2>Next steps</h2>
+<ol>
+<li><b>Rotate the exposed API key</b> (F-01) — required.</li>
+<li>Deploy <code>server/</code> to Vercel; set <code>KALSHI_KEY_ID</code> / <code>KALSHI_PRIVATE_KEY</code>; open dashboard with <code>?api=</code>.</li>
+<li>Apply <code>supabase/schema.sql</code> for persistence.</li>
+<li>Wire Kalshi WebSocket via backend; add timestamp-matched catalyst detection.</li>
+<li>Backtest strategies on resolved history before trusting ROI.</li>
+</ol>
+<p class="muted">Full text: <code>EXECUTIVE_SUMMARY.md</code> in the repo. Limitations: <code>LIMITATIONS.md</code>. Verification: <a href="verification.html">Verification page</a>.</p>
+</main>
+<footer>Zencoryx1 · Kalshi demo · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/EXECUTIVE_SUMMARY.md" target="_blank" rel="noopener">EXECUTIVE_SUMMARY.md</a></footer>
+</body></html>
