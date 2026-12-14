@@ -352,13 +352,13 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 
 1. **F-01** — Build sandbox has no network egress to `*.kalshi.co` (TLS handshake fails). Live API calls cannot be tested from the sandbox; verified instead from GitHub Actions runners and from the end-user browser. Sources: sandbox curl/node probes (logged), official endpoint list above.
 2. **F-02** — User-supplied demo private key must not be committed to the repo. Stored as GitHub Actions secret `KALSHI_DEMO_PRIVATE_KEY` instead. Source: Kalshi API keys doc (private key never leaves your system).
-3. **F-03** — Browser preflight for signed Kalshi requests: custom `KALSHI-ACCESS-*` headers may not be in `Access-Control-Allow-Headers`, which would block in-browser authenticated calls. Measured in `data/cors-probe.json`; authenticated sync therefore runs in GitHub Actions, not the browser. Sources: probe output + https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS
+3. **F-03** — Browser preflight for signed Kalshi requests: custom `KALSHI-ACCESS-*` headers may not be in `Access-Control-Allow-Headers`, which would block in-browser authenticated calls. MEASURED 2026-12-14 (run 49421259353): preflight 204 allow-headers does NOT list KALSHI-ACCESS-* → confirmed blocked; authenticated sync runs in GitHub Actions, not the browser. Sources: probe output + https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS
 4. **F-04** — GitHub connector not available in this session (`list_connector_tools("github")` → unsupported); GitHub operations performed via authenticated `gh` CLI instead. Source: connector tool result.
 5. **F-05** — Demo market prices/behavior "may not be reflective of those in real markets" per official demo docs. All portfolio figures are demo-only. Source: https://docs.kalshi.com/getting_started/demo_env
 6. **F-06** — News/event links attached to price jumps are **search links** generated at jump time (Google News / Kalshi event page). Causation is not verified; correlation only. Flagged so no row claims an unverified causal source.
 7. **F-07** — Google Slides not populated (Docs + Sheets cover requirements); Drive hosts both. See flagged.html.
 8. **F-08** — Topic classification is keyword-based on live official API titles; no hardcoded tickers; no official taxonomy enum exists in the API. See flagged.html.
-9. **F-09** — WebSocket handshake requires KALSHI-ACCESS-* headers which browsers cannot send; dashboard attempts WS then falls back to REST polling. Measured in `data/cors-probe.json` (wsAnonymous). See flagged.html.
+9. **F-09** — WebSocket handshake requires KALSHI-ACCESS-* headers which browsers cannot send; dashboard attempts WS then falls back to REST polling. MEASURED 2026-12-14 (run 49421259353): anonymous handshake → HTTP 401 (wsAnonymous). See flagged.html.
 10. **F-10** — GitHub secrets administration returns HTTP 403 with this session's integration token, and the demo private key material is not present in this session's context (never written to disk). Portfolio sync skips gracefully; a repo admin must run `gh secret set KALSHI_DEMO_KEY_ID` / `gh secret set KALSHI_DEMO_PRIVATE_KEY` then dispatch the sync workflow. See flagged.html.
 
 ---
@@ -375,9 +375,11 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 ## PR & Deploy (session-1ce6e992 — T-21 integration)
 
 - **PR created:** https://github.com/itchywonton558-del/Zencoryx1/pull/30 (arena/1ce6e992-zencoryx1 → main), summary/sources/flagged items in the PR body.
-- **Merge:** merged with `gh pr merge 30 --merge` (no approval wait, per project rules; flagged items published, non-blocking).
-- **GitHub Pages:** root-publish workflow (`Deploy GitHub Pages`) re-runs post-merge; deploy status verified via Actions run + `gh api repos/.../pages` and reported in the PR conversation. Live URL: https://itchywonton558-del.github.io/Zencoryx1/
-- **Post-merge probes:** `CORS & WS probe` and `Portfolio sync (demo)` dispatched from `main`; evidence lands in `data/cors-probe.json` (F-01/F-03/F-09) and `data/portfolio.json` (or stays blank under F-10).
+- **PR merged:** 2026-12-14T23:37:13Z via `gh pr merge 30 --merge` (no approval wait, per project rules; flagged items published, non-blocking). Merge commit `71e6b11d411b69d3e31724ab346e659169afc9f0`.
+- **Validate Dashboard** (main, post-merge): run `49421151549` → success (all JS/JSON/file/link checks green).
+- **GitHub Pages:** legacy root source (`main:/`) rebuilt → `gh api .../pages` = `status: built`, run `49421149956` green. Live URL: https://itchywonton558-del.github.io/Zencoryx1/ (sandbox cannot TLS-fetch it — F-01; status verified via API).
+- **CORS & WS probe** dispatched from main: run `49421259353` → success; committed `data/cors-probe.json` (commit `569cd3d`). Results: public reads **allowed** (origin echoed, live 200 captured), signed preflight **blocked** (F-03 confirmed), anonymous WS **401** (F-09 confirmed). V-CORS-1/2, V-WS-1, V-NET-2 rows updated to measured values.
+- **Portfolio sync (demo)** dispatched from main: run `49421263286` → success via graceful skip (secrets unset — F-10); `data/portfolio.json` stays blank, never inferred.
 
 ## Session arena/95bbe5e6-zencoryx1 (2026-12-14) — live-data wiring + integration hardening
 
