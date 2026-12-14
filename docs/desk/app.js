@@ -9,8 +9,13 @@
   'use strict';
 
   var params = new URLSearchParams(location.search);
-  var DEFAULT_API = 'https://zencoryx-kalshi-demo.vercel.app/api';
-  var API = (params.get('api') || (/\.vercel\.app$/.test(location.hostname) ? '/api' : DEFAULT_API)).replace(/\/$/, '');
+  // The signed proxy is a public Supabase Edge Function. The Vercel function in api/ is a
+  // same-repo alternative and is tried as a fallback. Neither ever sees the key in the browser.
+  var FN = 'https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi';
+  var CANDIDATES = [params.get('api') || FN, '/api', 'https://zencoryx-kalshi-demo.vercel.app/api']
+    .filter(Boolean).map(function (u) { return u.replace(/\/$/, ''); });
+  var API = CANDIDATES[0];
+  var ENV = params.get('env') || 'prod';
   var SWING = 0.10;               // USD, either direction
   var MODEL_SCORE_MIN = 1.2;      // heuristic threshold, see methodology block in the page
   var POLL_MS = 10000;
@@ -41,6 +46,7 @@
     markets: [], all: [], prev: new Map(), alerts: load('zx-alerts', []),
     selected: null, win: 3600, candles: [], ticks: new Map(), book: null,
     portfolio: null, paper: load('zx-paper', { trades: [], equity: [] }), topic: 'all',
+    tickers: [], universeAt: 0, counts: {}, seriesUsed: [], settled: [],
     lastPoll: 0, pollTimer: null, armed: false, apiOk: false, error: null
   };
 
@@ -86,10 +92,20 @@
   function topicLabel(id) { for (var i = 0; i < TOPICS.length; i++) if (TOPICS[i].id === id) return TOPICS[i].label; return 'unclassified'; }
 
   /* ---------- API ---------- */
+  function withEnv(path) {
+    if (!/\/(markets|market|orderbook|candles|events|coverage)\b/.test(path)) return path;
+    return path + (path.indexOf('?') >= 0 ? '&' : '?') + 'env=' + encodeURIComponent(ENV);
+  }
   function api(path) {
-    return fetch(API + path, { cache: 'no-store' }).then(function (r) {
+    var idx = CANDIDATES.indexOf(API);
+    var url = withEnv(path);
+    return fetch(API + url, { cache: 'no-store' }).then(function (r) {
       return r.json().then(function (j) {
-        if (!r.ok) { var e = new Error((j && (j.message || j.error)) || ('HTTP ' + r.status)); e.payload = j; throw e; }
+        if (!r.ok) {
+          var msg = (j && (j.message || j.error)) || ('HTTP ' + r.status);
+          if (r.status === 404 && idx + 1 < CANDIDATES.length) { API = CANDIDATES[idx + 1]; return api(path); }
+          var e = new Error(typeof msg === 'string' ? msg : JSON.stringify(msg)); e.payload = j; e.status = r.status; throw e;
+        }
         return j;
       });
     });
@@ -104,37 +120,61 @@
   /* ---------- polling ---------- */
   function poll() {
     var t0 = performance.now();
-    Promise.all([
-      api('/markets?status=open&limit=400'),
-      api('/markets?status=settled&limit=100').catch(function () { return { markets: [] }; })
-    ]).then(function (res) {
-      var open = (res[0] && res[0].markets) || [];
-      var settled = (res[1] && res[1].markets) || [];
+    var needUniverse = !state.tickers.length || (Date.now() - state.universeAt > 300000);
+    var req = needUniverse
+      ? api('/universe')
+      : api('/markets?tickers=' + encodeURIComponent(state.tickers.slice(0, 150).join(',')) + '&limit=1000');
+    req.then(function (res) {
+      var open, settled = null;
+      if (needUniverse) {
+        open = res.markets || [];
+        settled = res.settled || [];
+        state.seriesUsed = res.series_used || [];
+        state.counts = res.counts || {};
+        state.universeAt = Date.now();
+        // Poll the most active markets by contract volume so one URL stays small.
+        state.tickers = open.slice().sort(function (a, b) { return (vol24(b) || 0) - (vol24(a) || 0); })
+          .map(function (m) { return m.ticker; }).slice(0, 150);
+      } else {
+        open = res.markets || [];
+      }
       var ms = Math.round(performance.now() - t0);
-      state.all = open.concat(settled);
-      state.markets = open.map(enrich).filter(function (m) { return m.topic; });
-      state.settled = settled.map(enrich);
+      // Keep the desk readable: top 40 markets per topic by 24h contracts. The cap is shown
+      // in the provenance line so nobody mistakes this for the full exchange list.
+      var ranked = open.map(enrich).sort(function (a, b) { return (vol24(b) || 0) - (vol24(a) || 0); });
+      var kept = [], perTopic = {};
+      ranked.forEach(function (m) {
+        var t = m.topic || 'other';
+        perTopic[t] = perTopic[t] || 0;
+        if (perTopic[t] >= 40) return;
+        perTopic[t] += 1; kept.push(m);
+      });
+      state.markets = kept;
+      if (settled) state.settled = settled.map(enrich);
       state.apiOk = true; state.error = null;
       state.lastPoll = Date.now();
       $('latencyPill').textContent = ms + ' ms';
-      setConn(true, 'live demo feed · ' + time(Date.now()));
-      $('provText').textContent = 'Polled ' + state.markets.length + ' open markets + ' + settled.length +
-        ' settled markets from ' + API + ' at ' + new Date().toLocaleTimeString() + '.';
+      setConn(true, 'live feed · ' + time(Date.now()));
+      $('provText').textContent = state.markets.length + ' tracked of ' + open.length + ' open (' +
+        'top 40 per topic by 24h contracts) · ' + state.settled.length +
+        ' settled · ' + state.seriesUsed.length + ' series tracked from ' +
+        (ENV === 'prod' ? 'Kalshi production (public, read-only)' : 'Kalshi demo (signed)') +
+        ' at ' + new Date().toLocaleTimeString() + ' · ' + API.replace('https://', '');
       detectSwings();
       renderAll();
       if (!state.selected && state.markets.length) select(state.markets[0].ticker);
       pollPortfolio();
     }).catch(function (e) {
       state.apiOk = false; state.error = e.message;
-      setConn(false, 'feed error');
-      $('provText').textContent = 'Could not read the Kalshi demo feed: ' + e.message +
-        '. Every table stays blank on purpose — no value is invented. Check /api/health on the backend, or open this page from the Vercel deployment.';
+      setConn(false, e.status === 429 ? 'rate limited' : 'feed error');
+      $('provText').textContent = 'Could not read the Kalshi feed: ' + e.message +
+        '. Tables stay blank on purpose — no value is invented. Check /health on the proxy (' + API + '/health).';
       renderAll();
     });
   }
 
   function enrich(m) {
-    var t = topicOf(m);
+    var t = m.topic || topicOf(m);
     var markP = mark(m);
     var v24 = vol24(m);
     var dollar = (v24 != null && markP != null) ? v24 * markP : null;  // contracts × price, labelled estimate
@@ -578,6 +618,10 @@
   /* ---------- orders ---------- */
   function sendOrder() {
     if (!state.armed) return;
+    if (ENV !== 'demo') {
+      $('ordOut').innerHTML = 'Order strip is bound to the <b>demo</b> environment. Switch the market feed to DEMO to place orders — a production price is not a demo fill price.';
+      return;
+    }
     var body = {
       ticker: $('ordTicker').value,
       side: $('ordSide').value,
@@ -623,6 +667,17 @@
         : 'Locked.';
     });
     $('ordSend').addEventListener('click', sendOrder);
+    document.querySelectorAll('#envSeg [data-env]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        document.querySelectorAll('#envSeg [data-env]').forEach(function (x) { x.classList.remove('active'); });
+        b.classList.add('active');
+        ENV = b.getAttribute('data-env');
+        state.prev.clear(); state.ticks.clear();
+        poll();
+      });
+    });
+    var envDefault = $('envSeg').querySelector('[data-env="' + ENV + '"]');
+    if (envDefault) { document.querySelectorAll('#envSeg [data-env]').forEach(function (x) { x.classList.remove('active'); }); envDefault.classList.add('active'); }
     window.addEventListener('resize', function () { drawChart(); drawEquity(); });
     setInterval(function () { $('clock').textContent = new Date().toLocaleTimeString(); }, 1000);
 

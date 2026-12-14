@@ -27,7 +27,13 @@
 </header>
 
 <div class="provenance" id="provenance">
-  <span id="provText">Reading the Kalshi demo Trade API through the signed proxy…</span>
+  <span class="envswitch">Markets from
+    <span class="seg smallseg" id="envSeg">
+      <button data-env="prod" class="active" title="Production market data: public, read-only, unsigned">LIVE (production)</button>
+      <button data-env="demo" title="Kalshi demo environment, signed with the demo key">DEMO</button>
+    </span>
+  </span>
+  <span id="provText">Reading the Kalshi Trade API through the proxy…</span>
   <span class="prov-src">Source: <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Kalshi API environments</a> · values are exactly what the API returned (blank = not returned)</span>
 </div>
 
