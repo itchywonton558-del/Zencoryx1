@@ -1,24 +1,14 @@
-name: Deploy GitHub Pages
+name: Validate Dashboard
 
 on:
   push:
     branches: ["main"]
+  pull_request:
+    branches: ["main"]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: "pages"
-  cancel-in-progress: false
-
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  validate:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -30,12 +20,19 @@ jobs:
           node --check assets/js/app.js
           python3 -m json.tool data/markets_snapshot.json > /dev/null
           echo "Core dashboard checks passed."
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: '.'
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Validate JSON/links sanity
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          # basic sanity: required files exist
+          required = [
+            'index.html','overview.html','assets/css/styles.css','assets/js/config.js','assets/js/app.js',
+            'data/markets_snapshot.json','pages/events.html','pages/alerts.html','pages/portfolio.html',
+            'pages/analytics.html','pages/sources.html','pages/flagged.html','pages/about.html',
+            'docs/CONNECTOR_LIMITATIONS.md','docs/EXECUTIVE_SUMMARY.md'
+          ]
+          missing = [p for p in required if not Path(p).exists()]
+          if missing:
+              raise SystemExit('Missing required files: ' + ', '.join(missing))
+          print('All required files present.')
+          PY
