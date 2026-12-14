@@ -161,7 +161,9 @@ Arena fixes this session's branch; the separate `session-<id>/<task>` branch and
 - **Sandbox limitation:** cannot reach kalshi.co (egress allowlist only allows github/npm/pypi). No live Kalshi market/portfolio call was possible from sandbox; dashboard uses SIMULATED mode by default and maps live data only when a reachable backend returns it.
 - **Build checks:** `node --check` passed for docs/assets/sim.js, docs/assets/app.js, server/index.js, api/index.js. Local static smoke check performed.
 - **Merge conflict resolution:** merged origin/main (268a8ed..3df674a) into session branch. Conflicts in COORDINATION.md/LIMITATIONS.md/VERIFICATION.md/vercel.json resolved by keeping both sides; vercel.json merged to retain functions config + desk headers (main) + /api/index.js rewrites (this session). Fixed broken links in merged-in docs/desk/index.html (../flagged-for-review.html -> ../flagged.html). No other session's work discarded.
-- **PR/merge:** (to be filled after PR/merge)
+- **PR/merge:** PR #23 https://github.com/itchywonton558-del/Zencoryx1/pull/23 merged to main (merge commit 0eabcb7d78599c7b8bf3007b3037b4c52425f70c, 2026-12-14T23:30:01Z). Follow-up merge 3b95d06 on main also observed.
+- **Pages deploy:** "Publish GitHub Pages" workflow run 49419977745 (main) — build ✓ deploy ✓ (success). "Desk live verification" 49419935319 success. Built-in "pages build and deployment" 49419976222 was in progress at check time. Site URL: https://itchywonton558-del.github.io/Zencoryx1/
+- **Post-merge note:** Another session updated desk/index.html and api.js on main (3b95d06) after PR #23; no conflict with this session's dashboard/docs work.
 
 ## Session arena-7fdb913a — PR #11 merge + Pages record (2026-12-14)
 - PR #11 https://github.com/itchywonton558-del/Zencoryx1/pull/11 MERGED 2026-12-14T23:13:18Z, merge commit 268a8edf324c86436fc044fae976c0f0a174f370. Conflicts with parallel sessions' main resolved by merging origin/main twice (68ea1c3, e9a665f), preserving all work (see arena-7fdb913a section above).
@@ -255,7 +257,41 @@ Status: **in progress**. Verification rules: every externally-sourced value must
 - Verified: `/selftest` 6/6 signed 200s; `/universe?env=prod` 17,952 series → 872 open markets (elections 90 · culture 131 · crypto 400 · gas 251 · golf 0); `node scripts/desk-harness.mjs` 14/14.
 - Mirrors written: Notion page `436f5ba3-4326-81a4-9b35-ddd5879de044` (appended), Linear **X24-16**, Google Doc `1PxJQVc5HxjmCRTS1ZQlCEIeQQVHXYhHaHTUl9GcqzXI` (appended), Google Sheet `1YuCuTTfAhpDsVWjlg69NslbsfP_xPUJnxUly4UUXoOM` (Verification + Universe tabs).
 - Known deviation: one additive commit (`3fe3c46`, the `/desk/` redirect + review-log URL line) was pushed straight to `main` instead of through a PR. Content is additive only.
+
+## Session `arena/9615b85d-zencoryx1` (this session, 2026-12-14)
+Claimed by session ID `arena-9615b85d` (single-session execution for this task). Branch: `arena/9615b85d-zencoryx1` (base `7428d43`). Scope: additive static dashboard + docs/scripts/data + GitHub Pages workflow. No other session's files deleted.
+
+### What was built
+- `index.html` (clean landing) + `overview.html` + `pages/` (events, alerts, portfolio, analytics, sources, flagged, about) + `assets/css/styles.css` + `assets/js/config.js` + `assets/js/app.js`
+- `data/markets_snapshot.json` (verified point-in-time snapshot from official Kalshi demo API observations)
+- `docs/EXECUTIVE_SUMMARY.md`, `docs/CONNECTOR_LIMITATIONS.md`, `scripts/fetch_snapshot.py`
+- `.github/workflows/pages.yml` (GitHub Pages deploy), `.nojekyll`, `.gitignore`, `README.md`
+
+### Verification (official sources)
+- Kalshi demo environments: https://docs.kalshi.com/getting_started/api_environments
+- Kalshi demo env: https://docs.kalshi.com/getting_started/demo_env
+- Kalshi market data quick start: https://docs.kalshi.com/getting_started/quick_start_market_data
+- Kalshi API keys: https://docs.kalshi.com/getting_started/api_keys
+- Demo API observed (public): https://external-api.demo.kalshi.co/trade-api/v2 (exchange/status, markets, events, series, tags_by_categories, orderbook endpoint documented)
+- Topic examples verified from demo API: gas `KXAAAGASM-26DEC31` (AAA settlement https://gasprices.aaa.com/), crypto `KXBTC15M-26DEC141830-30` (CF Benchmarks https://www.cfbenchmarks.com/), golf `KXPGATOUR-MAST27` (PGA https://www.pgatour.com/), elections `KXNEWPOPE-70` / `KXNEXTNATOSECGEN-99` (NATO https://www.nato.int/), culture/entertainment `KXCRITICSSCORE-27` (Critics Choice https://www.criticschoice.com/).
+- Local checks: `python3 -m json.tool data/markets_snapshot.json` OK; `node --check assets/js/app.js` OK; `node --check assets/js/config.js` OK.
+
+### Connectors (read-only probes)
+- GitHub connector: unsupported (used git/gh). Vercel: authenticated (itchywonton558@gmail.com). Supabase: authenticated (org visible). Linear: authenticated (Colby M). Notion: authenticated (Merge bot, Colby M’s Space). Google Drive/Sheets: authenticated (read probes). No secrets stored. Details: `docs/CONNECTOR_LIMITATIONS.md`.
+
+### Flagged / irregularities (non-blocking)
+- F-001/F-002: Demo API private key from prompt NOT stored/used; no authenticated orders placed; Ed25519 signing scheme must be confirmed before signed calls. (https://docs.kalshi.com/getting_started/api_keys)
+- F-004/F-005: Some elections/culture series had no open/liquid demo markets at capture time; culture mapped to Entertainment (transparent). (https://external-api.demo.kalshi.co/trade-api/v2/search/tags_by_categories)
+- F-006: Sandbox cannot reach Kalshi directly (outbound allowlist); browser live polling may face CORS; snapshot fallback included. (https://docs.kalshi.com/getting_started/quick_start_market_data)
+- F-007: News/catalyst attribution not auto-verified; official market/settlement links provided only.
+
+### PR / merge / deploy
+- PR: https://github.com/itchywonton558-del/Zencoryx1/pull/21 (MERGED 2026-12-14T23:31:16Z, merge commit `ed29744bf721a64d20ca5d75d3ab7a80f8303ffc`)
+- Merge: complete (merged to `main`; conflict resolved by union merge preserving other sessions' work)
+- GitHub Pages deploy: legacy Pages build was cancelled and custom deploy-pages workflow failed due to legacy-vs-actions source mismatch. Fixing workflow to validation-only (legacy main:/ serves root). Will confirm deploy success after fix PR merges.
 - Cross-file request still open: three dashboards coexist (`desk/` canonical, plus `dashboard.html` / `dashboard-zen.html` / `live/`). Recommend archiving the duplicates in the final integration pass.
+>>>>>>> origin/main
+
 
 ## Session arena/95bbe5e6-zencoryx1 (2026-12-14) — live-data wiring + integration hardening
 
