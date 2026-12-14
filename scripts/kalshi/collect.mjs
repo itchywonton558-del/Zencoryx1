@@ -349,9 +349,15 @@ async function main() {
   for (const t of watchTickers) { if (next.tracked[t]) next.tracked[t].watch = true; }
   for (const [ticker, tr] of Object.entries(next.tracked)) { if (!watch.has(ticker)) tr.watch = false; }
 
-  // 8) Orderbook snapshots for markets that alerted this run (liquidity display).
+  // 8) Orderbook snapshots for liquidity display: every market that alerted this run
+  //    plus the top-dollar watch markets (3 per topic by est. traded dollars).
   const orderbooks = {};
-  const obTickers = [...new Set(result.newAlerts.map((a) => a.ticker))].slice(0, MAX_ORDERBOOKS);
+  const obSet = new Set(result.newAlerts.map((a) => a.ticker));
+  for (const t of TOPICS) {
+    const tops = marketList.filter((m) => m.topic === t).slice(0, 3).map((m) => m.ticker);
+    for (const tk of tops) obSet.add(tk);
+  }
+  const obTickers = [...obSet].slice(0, MAX_ORDERBOOKS);
   for (const t of obTickers) {
     try {
       const ob = await api(`/markets/${encodeURIComponent(t)}/orderbook?depth=10`);
@@ -372,6 +378,12 @@ async function main() {
   // persist latest orderbook info inside alerts + state
   for (const a of result.newAlerts) {
     if (orderbooks[a.ticker]) a.orderbook = orderbooks[a.ticker];
+  }
+  next.orderbooks = { ...(next.orderbooks || {}), ...orderbooks };
+  const obKeys = Object.keys(next.orderbooks);
+  if (obKeys.length > 60) {
+    const keep = new Set([...obTickers, ...next.alerts.slice(-20).map((a) => a.ticker)]);
+    for (const k of obKeys) if (!keep.has(k)) delete next.orderbooks[k];
   }
   const alertIndex = new Map(next.alerts.map((a) => [a.id, a]));
   for (const a of result.newAlerts) { if (alertIndex.has(a.id)) Object.assign(alertIndex.get(a.id), a); }
@@ -504,7 +516,7 @@ async function main() {
       note: 'Simulated paper trading only — no account orders, no money. Fees excluded (see flagged page). Entries use quoted ask prices from the public demo API.',
     },
     'strategies.json': { generatedAt: now, strategies: STRATEGIES, stats: totals.byStrategy },
-    'orderbooks.json': { generatedAt: now, note: 'Captured at alert time for markets that swung >= $0.10 in the last collector run.', fetched: Math.max(0, ...Object.values(orderbooks).map((o) => o.fetchedAt || 0)), orderbooks },
+    'orderbooks.json': { generatedAt: now, note: 'Order book bids only (Kalshi returns yes bids + no bids; yes ask = 1 - best no bid). Captured by the collector for alert markets and top-dollar watch markets. Official: https://docs.kalshi.com/api-reference/market/get-market-orderbook', orderbooks: next.orderbooks || {} },
     'runs.json': { generatedAt: now, runs: next.runs },
     'state.json': next,
   };

@@ -50,6 +50,9 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node scripts/kalshi/collect.mjs --pages 15 --max-watch 12
 
+      - name: Browser-CORS probe of the public demo API (evidence, not assumption)
+        run: node scripts/kalshi/probe-cors.mjs
+
       - name: Record collector output in job summary
         if: always()
         run: |
@@ -72,6 +75,9 @@ jobs:
             const fs=require("fs");
             for (const f of ["meta","markets","events","tracked","alerts","resolutions","portfolio","strategies","orderbooks","runs"]) {
               JSON.parse(fs.readFileSync(`data/live/${f}.json`,"utf8"));
+              JSON.parse(fs.readFileSync(`docs/kalshi-live/data/${f}.json`,"utf8"));
+            }
+            for (const f of ["cors-probe","portfolio","alerts"]) {
               JSON.parse(fs.readFileSync(`docs/kalshi-live/data/${f}.json`,"utf8"));
             }
             console.log("generated JSON valid");
@@ -102,4 +108,5 @@ jobs:
             data/live/markets.json
             data/live/portfolio.json
             data/live/resolutions.json
+            data/live/cors-probe.json
           retention-days: 14
