@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strategies — Zencoryx1</title><link rel="stylesheet" href="assets/style.css"></head>
+<body>
+<header class="top"><div class="brand">Zencoryx1 <small>Strategies — automated simulated trading</small></div>
+<nav class="main"><a href="index.html">Home</a><a href="dashboard.html">Live Dashboard</a><a href="topics.html">Topics</a><a href="portfolio.html">Portfolio</a><a class="active" href="strategies.html">Strategies</a><a href="connections.html">Connections</a><a href="verification.html">Verification</a><a href="flagged.html">Flagged for Review</a><a href="executive-summary.html">Executive Summary</a></nav></header>
+<main class="wrap"><h1>Trading Strategies (simulated)</h1>
+<p class="muted">Four strategies run against the live feed when <b>Auto simulated trading</b> is enabled on the dashboard. Each places 10-contract simulated orders; settlement pays $1 (win) / $0 (loss) per contract. All fills are <b>SIMULATED</b>.</p>
+<div id="strategyList" class="grid cols-2"></div>
+<div class="card" style="margin-top:14px"><h2>Strategy definitions (exact rules)</h2>
+<table>
+<tr><th>Strategy</th><th>Rule (per tick, per live event)</th><th>Source / note</th></tr>
+<tr><td>Momentum</td><td>Buy YES if 5-tick Δ &gt; +$0.03 and price &lt; $0.85</td><td>Rule defined in <code>docs/assets/sim.js</code> <code>strategySignal()</code>; verified as code, not as market truth</td></tr>
+<tr><td>Mean-Reversion</td><td>Buy YES if 5-tick Δ &lt; −$0.08 and model edge ≥ $0.05</td><td>Same code location</td></tr>
+<tr><td>Value / High-ROI</td><td>Buy YES if ROI ≥ 25% and edge ≥ $0.05 (ROI = edge/price)</td><td>Same filter as the High-ROI chat</td></tr>
+<tr><td>Liquidity Fade</td><td>Buy NO if YES price &gt; $0.90 or &lt; $0.10 and |edge| &gt; $0.03</td><td>Same code location</td></tr>
+</table>
+<p class="small muted">One open position per (strategy, event) at a time. Costs are deducted from the $10,000 bankroll at entry; settlement credits $1/contract on a win.</p></div>
+<div class="card" style="margin-top:14px"><h2>Building new strategies from results</h2>
+<ol>
+<li>Cut settled trades by <b>topic × strategy × side</b> on the <a href="portfolio.html">portfolio page</a>.</li>
+<li>Promote only cuts with ≥ 20 settled trades and positive P&amp;L to a new strategy variant.</li>
+<li>Backtest the variant on resolved history before enabling it live.</li>
+<li>Compare simulated fills vs real demo-account fills (<code>GET /api/orders</code>) before trusting ROI.</li>
+</ol></div>
+</main>
+<footer>Zencoryx1 · Kalshi demo · Strategies are hypotheses, not financial advice</footer>
+<script src="assets/sim.js"></script><script src="assets/app.js"></script>
+</body></html>

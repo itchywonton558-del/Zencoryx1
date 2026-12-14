@@ -1,1 +1,12 @@
-{"name":"zencoryx-kalshi-demo","private":true,"type":"module","description":"Kalshi demo market desk (static site + optional serverless bridges). No dependencies.","scripts":{"serve":"python3 -m http.server 8000","server":"node server/kalshi-server.mjs"}}
+{
+  "name": "zencoryx-kalshi-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kalshi demo dashboard: live swing alerts (>= $0.10), topic-filtered markets, paper + demo trading analytics. Static site in docs/ (GitHub Pages), optional Node proxy in server/.",
+  "scripts": {
+    "start": "node server/server.js",
+    "check": "node --check server/server.js && node --check docs/assets/app.js && node scripts/check-links.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED"
+}

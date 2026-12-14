@@ -1,30 +1,67 @@
--- Reference mirror of the LIVE schema in Supabase project zencoryx-kalshi-demo
--- (ref feaxzaenefobyfiuyyur), verified 2026-12-14 via information_schema.
--- The live tables were created by an earlier session; this file documents them
--- for review/rebuild. Do NOT re-run blindly against production data.
---
--- Live tables (public): kalshi_markets, kalshi_price_ticks, kalshi_alerts,
--- kalshi_simulated_trades, kalshi_resolutions, kalshi_portfolio_snapshots,
--- kalshi_strategies, topics (+ short-name mirrors: markets, price_ticks, alerts,
--- trades, portfolio_snapshots, strategies; views: v_topic_notional,
--- v_trade_performance). RLS is ENABLED on all kalshi_* tables with NO anon
--- policies at inspection time (pg_policies returned 0 rows) — writes must go
--- through a server bridge with a service key, or a future reviewed policy (F-07).
---
--- Column inventory (kalshi_*):
--- kalshi_markets(ticker text PK, title, topic, status, market_url, source_url, observed_at timestamptz)
--- kalshi_price_ticks(id uuid, market_ticker, observed_at timestamptz, yes_bid numeric, yes_ask numeric, last_price numeric, source_url)
--- kalshi_alerts(id uuid, market_ticker, observed_at timestamptz, price_before numeric, price_after numeric,
---               change numeric, price_basis text, source_url, model_selected boolean, model_note text)
--- kalshi_strategies(id uuid, name unique, description, created_at timestamptz)
--- kalshi_simulated_trades(id uuid, market_ticker, strategy_id uuid FK, side, contracts int, entry_price numeric,
---               exit_price numeric, fees numeric, status, opened_at timestamptz, closed_at timestamptz,
---               resolved_yes boolean, source_url)
--- kalshi_resolutions(market_ticker text PK, resolved_yes boolean, resolved_at timestamptz, source_url)
--- kalshi_portfolio_snapshots(id uuid, captured_at timestamptz, environment, cash_balance numeric,
---               portfolio_value numeric, open_positions int, source_url)
--- topics(slug text PK, label, description)  -- seeded: gas, elections, culture, crypto, golf
---
--- Seeded strategies (2026-12-14): momentum-10, fade-10, volume-leader, manual.
--- Row counts at inspection: strategies 0->4 (this session), topics 5,
--- kalshi_markets/alerts/simulated_trades 0 (rows accrue via configured sync only).
+-- Zencoryx1 Kalshi demo persistence schema.
+-- Apply only to a dedicated Supabase project. RLS is enabled; server uses service role.
+-- Source: https://supabase.com/docs/guides/database/postgres/row-level-security
+create extension if not exists pgcrypto;
+
+create table if not exists public.market_ticks (
+  id uuid primary key default gen_random_uuid(),
+  ticker text not null,
+  topic text not null check (topic in ('gas','elections','culture','crypto','golf')),
+  yes_price numeric(6,4) not null check (yes_price between 0 and 1),
+  volume bigint,
+  captured_at timestamptz not null default now(),
+  data_tier text not null check (data_tier in ('live','simulated'))
+);
+create index if not exists market_ticks_ticker_time on public.market_ticks (ticker, captured_at desc);
+
+create table if not exists public.alerts (
+  id uuid primary key default gen_random_uuid(),
+  ticker text not null,
+  topic text not null check (topic in ('gas','elections','culture','crypto','golf')),
+  from_price numeric(6,4) not null,
+  to_price numeric(6,4) not null,
+  delta numeric(6,4) not null,
+  model_prob numeric(6,4),
+  edge numeric(6,4),
+  roi numeric(9,4),
+  high_roi boolean not null default false,
+  catalyst_urls jsonb not null default '[]'::jsonb,
+  occurred_at timestamptz not null default now(),
+  data_tier text not null check (data_tier in ('live','simulated'))
+);
+create index if not exists alerts_time on public.alerts (occurred_at desc);
+
+create table if not exists public.trades (
+  id uuid primary key default gen_random_uuid(),
+  external_order_id text,
+  ticker text not null,
+  topic text not null check (topic in ('gas','elections','culture','crypto','golf')),
+  strategy text not null,
+  side text not null check (side in ('yes','no')),
+  contracts integer not null check (contracts > 0),
+  price numeric(6,4) not null check (price between 0 and 1),
+  cost numeric(12,2),
+  status text not null check (status in ('open','settled','cancelled')),
+  result text check (result in ('yes','no')),
+  pnl numeric(12,2),
+  opened_at timestamptz not null default now(),
+  settled_at timestamptz,
+  data_tier text not null check (data_tier in ('live','simulated'))
+);
+create index if not exists trades_topic_strategy on public.trades (topic, strategy, opened_at desc);
+
+create table if not exists public.resolutions (
+  ticker text primary key,
+  topic text not null check (topic in ('gas','elections','culture','crypto','golf')),
+  result text not null check (result in ('yes','no')),
+  resolved_at timestamptz not null,
+  source_url text,
+  verified boolean not null default false,
+  data_tier text not null check (data_tier in ('live','simulated'))
+);
+
+alter table public.market_ticks enable row level security;
+alter table public.alerts enable row level security;
+alter table public.trades enable row level security;
+alter table public.resolutions enable row level security;
+-- No anon policies: use trusted backend with service-role key. Never expose service key to browser.
