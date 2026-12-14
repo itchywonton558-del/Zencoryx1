@@ -1,53 +1,51 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Home · Zencoryx Kalshi Demo</title><link rel="stylesheet" href="assets/style.css"></head>
-<body><header class="top"><div class="top-in"><a class="brand" href="index.html">Zencoryx <span>Kalshi Demo</span></a>
-<nav class="main" aria-label="Main"><a href="index.html" class="active">Home</a><a href="dashboard.html">Dashboard</a><a href="topics/gas-prices.html">Gas Prices</a><a href="topics/elections.html">Elections</a><a href="topics/culture.html">Culture</a><a href="topics/crypto.html">Crypto</a><a href="topics/golf.html">Golf</a><a href="portfolio.html">Portfolio</a><a href="executive-summary.html">Executive Summary</a><a href="limitations.html">Limitations</a><a href="flagged.html">🚩 Flagged for Review</a><a href="sources.html">Sources</a></nav></div></header>
-<main>
-<h1>Zencoryx Kalshi Demo Dashboard</h1>
-<p class="lead">A live-style monitoring dashboard for the <strong>Kalshi demo</strong> environment, focused only on <strong>gas prices, elections, culture, crypto and golf</strong>. It ranks markets by dollar notional, charts prices over seconds/minutes/hours, shows order-book depth, and fires a scrolling alert chat whenever a tracked contract swings <strong>≥ $0.10</strong> in either direction — with a second, high-ROI-filtered chat. Paper strategies trade automatically so you can compare momentum, fading, longshot and favorite approaches against real resolutions (yes/no).</p>
-<p><a class="btn primary" href="dashboard.html">Open the live dashboard →</a> <a class="btn" href="executive-summary.html">Executive summary</a> <a class="btn" href="flagged.html">🚩 Flagged for Review</a></p>
-
-<div class="kpis">
- <div class="kpi"><div class="v">5 topics</div><div class="l">Gas · Elections · Culture · Crypto · Golf</div></div>
- <div class="kpi"><div class="v">≥ $0.10</div><div class="l">Swing-alert threshold, both directions</div></div>
- <div class="kpi"><div class="v">2 chats</div><div class="l">All alerts + high-ROI filtered alerts</div></div>
- <div class="kpi"><div class="v">Demo only</div><div class="l">Mock funds — no real-money trading here</div></div>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zencoryx1 — Kalshi Demo Dashboard</title><link rel="stylesheet" href="assets/style.css"></head>
+<body>
+<header class="top"><div class="brand">Zencoryx1 <small>Kalshi Demo Dashboard · Gas · Elections · Culture · Crypto · Golf</small></div>
+<nav class="main">
+<a class="active" href="index.html">Home</a><a href="dashboard.html">Live Dashboard · Simulator</a><a href="live/index.html">Demo API monitor · requires backend</a><a href="topics.html">Topics</a>
+<a href="portfolio.html">Portfolio</a><a href="strategies.html">Strategies</a><a href="connections.html">Connections</a>
+<a href="verification.html">Verification</a><a href="flagged.html">Flagged for Review</a><a href="executive-summary.html">Executive Summary</a>
+</nav></header>
+<main class="wrap">
+<h1>Kalshi Demo Dashboard</h1>
+<p class="muted">Live alerting + simulated trading for the highest-dollar events in five topics only. Demo environment — no real money. <span class="badge demo">DEMO</span> <span class="badge sim">SIMULATED until backend is deployed</span></p>
+<div class="kpi">
+<div class="k"><span class="muted small">Swing alert threshold</span><br><b>≥ $0.10</b><br><span class="small muted">either direction</span></div>
+<div class="k"><span class="muted small">High-ROI filter</span><br><b>ROI ≥ 25%</b><br><span class="small muted">edge ≥ $0.05</span></div>
+<div class="k"><span class="muted small">Chart windows</span><br><b>30s / 5m / 1h</b><br><span class="small muted">X=time · Y=price $0–$1</span></div>
+<div class="k"><span class="muted small">Starting bankroll</span><br><b>$10,000</b><br><span class="small muted">simulated, demo-mirror</span></div>
 </div>
-
-<h2>Explore by topic</h2>
-<div class="cards">
- <a class="card" href="topics/gas-prices.html"><div class="t">⛽ Gas Prices</div><p class="small">Gasoline/diesel markets, live chart + alerts.</p></a>
- <a class="card" href="topics/elections.html"><div class="t">🗳️ Elections</div><p class="small">Races and officeholder markets.</p></a>
- <a class="card" href="topics/culture.html"><div class="t">🎬 Culture</div><p class="small">Film, music, awards, entertainment.</p></a>
- <a class="card" href="topics/crypto.html"><div class="t">₿ Crypto</div><p class="small">Bitcoin, Ethereum &amp; friends.</p></a>
- <a class="card" href="topics/golf.html"><div class="t">⛳ Golf</div><p class="small">Tournaments and players.</p></a>
- <a class="card" href="portfolio.html"><div class="t">📊 Portfolio &amp; strategies</div><p class="small">Paper P&amp;L by strategy × topic, CSV export, demo balance.</p></a>
-</div>
-
-<div class="panel"><h2>How it works (60 seconds)</h2>
+<div class="grid cols-2" style="margin-top:14px">
+<div class="card"><h2>What this does</h2>
+<ul>
+<li>Tracks the <b>highest-dollar live events</b> in <b>Gas Prices, Elections, Culture, Crypto, Golf</b> until they resolve <b>Yes / No</b>.</li>
+<li>Two scrolling alert chats: <b>All Events</b> and <b>High-ROI only</b> — every swing ≥ $0.10, with catalyst links.</li>
+<li>Live price charts + <b>liquidity depth</b> (contracts available at each price).</li>
+<li>Automated <b>simulated trades</b> across 4 strategies; portfolio P&amp;L by topic &amp; strategy.</li>
+<li>Optional signed backend routes orders to the real <b>Kalshi demo account</b>.</li>
+</ul>
+<p><a class="btn" href="dashboard.html">Open the live dashboard →</a></p></div>
+<div class="card"><h2>How to go LIVE</h2>
 <ol>
-<li><strong>Fetch</strong> open markets from the Kalshi demo Trade API (<code>GET /markets</code>) and keep only the five topics above.</li>
-<li><strong>Rank</strong> by <code>notional_value_dollars</code> — the highest-dollar markets first.</li>
-<li><strong>Poll every 15s</strong> (plus 1-min / 1-hour candlesticks for the chart). Any price step ≥ $0.10 fires both alert chats (★ chat also requires ROI score ≥ 45).</li>
-<li><strong>Paper strategies</strong> auto-trade the swings; positions settle at $1/$0 when Kalshi publishes a result (yes/no).</li>
-<li><strong>Depth panel</strong> shows contracts available at each price from <code>GET /markets/{ticker}/orderbook</code>.</li>
+<li>Deploy <code>server/</code> to Vercel (see <code>vercel.json</code>).</li>
+<li>Set env vars <code>KALSHI_KEY_ID</code> + <code>KALSHI_PRIVATE_KEY</code> (rotate the pasted key first!).</li>
+<li>Open <code>dashboard.html?api=&lt;your-backend-url&gt;/api</code>.</li>
+<li>Until then the dashboard runs in clearly-labeled <b>SIMULATED</b> mode so it is always live &amp; interactive.</li>
 </ol>
-<p class="small">If the demo API cannot be reached from your browser (CORS/network), the dashboard switches to a clearly labelled <strong>SIMULATION</strong> with synthetic prices — never a silent substitution. Retry live any time with the ↻ button.</p>
+<div class="callout"><b>⚠️ Security:</b> the API private key was pasted in chat — <b>rotate it now</b> in Kalshi demo settings. Details: <a href="flagged.html">Flagged for Review F-01</a>.</div>
 </div>
-
-<div class="panel"><h2>⚠️ Security first</h2>
-<p>A Kalshi demo API private key was pasted into plain chat when this project was requested. <strong>Treat it as compromised: rotate/delete it in Kalshi demo settings and issue a fresh key locally.</strong> This repo contains no keys — only <a href="limitations.html">env-var placeholders</a>. Never commit a PEM file. Details and official key guidance: <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Kalshi API Keys docs ↗</a>.</p></div>
-
-<div class="panel"><h2>Project suite</h2>
-<table><thead><tr><th>System</th><th>Role in this project</th><th>Status</th></tr></thead><tbody>
-<tr><td>GitHub + Pages</td><td>Source of truth; this site is served from <code>/docs</code> on <code>main</code></td><td>See <a href="limitations.html">Limitations</a> for deploy record</td></tr>
-<tr><td>Vercel</td><td>Server proxy host (keeps demo key server-side, enables real demo orders)</td><td>See Limitations</td></tr>
-<tr><td>Supabase</td><td>Postgres schema for markets/ticks/alerts/trades (project <code>zencoryx-kalshi-demo</code>)</td><td>Schema applied — see Limitations</td></tr>
-<tr><td>Linear</td><td>Task board mirroring COORDINATION.md</td><td>See Limitations</td></tr>
-<tr><td>Notion / Google Docs</td><td>Executive summary + review notes</td><td>See Limitations</td></tr>
-<tr><td>Google Sheets</td><td>Trades/strategies log template</td><td>See Limitations</td></tr>
-</tbody></table></div>
+</div>
+<div class="card" style="margin-top:14px"><h2>Verified endpoints (official docs)</h2>
+<table>
+<tr><th>Item</th><th>Value</th><th>Official source</th></tr>
+<tr><td>Demo REST (recommended)</td><td><code>https://external-api.demo.kalshi.co/trade-api/v2</code></td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments and Endpoints</a></td></tr>
+<tr><td>Demo WebSocket (recommended)</td><td><code>wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2</code></td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments and Endpoints</a></td></tr>
+<tr><td>Auth (Ed25519)</td><td>Sign <code>timestamp+METHOD+path</code> (no query string), base64; timestamp ±30s</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Quick Start: Authenticated Requests</a></td></tr>
+<tr><td>OpenAPI spec</td><td><code>https://docs.kalshi.com/openapi.yaml</code></td><td><a href="https://docs.kalshi.com/welcome" target="_blank" rel="noopener">Kalshi API Documentation home</a></td></tr>
+</table>
+<p class="small muted">Every table row on this site carries an official source link or is flagged <b>unverified</b>. See <a href="verification.html">Verification</a>.</p></div>
 </main>
-<footer><p>Zencoryx Kalshi Demo — Kalshi <strong>demo</strong> environment (mock funds). Unverified items are flagged on the <a href="flagged.html">Flagged for Review</a> page. No private keys in this repo.</p></footer>
+<footer>Zencoryx1 · Kalshi <b>demo</b> only · Simulated data is always labeled SIMULATED · Sources: Kalshi official docs (docs.kalshi.com) · <a href="https://github.com/itchywonton558-del/Zencoryx1">GitHub repo</a></footer>
 </body></html>

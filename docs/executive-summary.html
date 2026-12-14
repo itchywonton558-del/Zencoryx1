@@ -1,54 +1,38 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Executive Summary · Zencoryx Kalshi Demo</title><link rel="stylesheet" href="assets/style.css"></head>
-<body><header class="top"><div class="top-in"><a class="brand" href="index.html">Zencoryx <span>Kalshi Demo</span></a>
-<nav class="main" aria-label="Main"><a href="index.html">Home</a><a href="dashboard.html">Dashboard</a><a href="topics/gas-prices.html">Gas Prices</a><a href="topics/elections.html">Elections</a><a href="topics/culture.html">Culture</a><a href="topics/crypto.html">Crypto</a><a href="topics/golf.html">Golf</a><a href="portfolio.html">Portfolio</a><a href="executive-summary.html" class="active">Executive Summary</a><a href="limitations.html">Limitations</a><a href="flagged.html">🚩 Flagged for Review</a><a href="sources.html">Sources</a></nav></div></header>
-<main>
-<h1>Executive Summary — Zencoryx Kalshi Demo</h1>
-<p class="lead">Prepared <strong>2026-12-14</strong>. Sources are official Kalshi documentation unless marked otherwise; unverified items are blank/flagged, never inferred.</p>
-
-<div class="panel"><h2>What was asked</h2>
-<p>Collect, organize and analyze the Kalshi <strong>demo</strong> environment across GitHub, Vercel, Supabase, Linear, Notion, Google Docs and Google Sheets; build a live dashboard tracking the highest-dollar live events in <strong>gas prices, elections, culture, crypto and golf only</strong>; alert on sudden contract-price swings <strong>≥ $0.10</strong> in either direction via two scrolling chats (all events / high-ROI filter); track events through resolution (yes/no); automate simulated trades to test strategies; track demo portfolio performance, categorize trades and derive strategies; chart price vs time (seconds/minutes/hours) with liquidity/depth; publish everything as a clean GitHub Pages site with per-row official sources and a Flagged-for-Review page. No manual input required from the requester.</p></div>
-
-<div class="panel"><h2>What exists now</h2>
-<table><thead><tr><th>Deliverable</th><th>Where</th><th>Official source / verification</th></tr></thead><tbody>
-<tr><td>Live dashboard (markets ranked by <code>notional_value_dollars</code>, 15s polling, auto live→simulation fallback with badge)</td><td><a href="dashboard.html">Dashboard</a></td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets ↗</a> · fields verified in full response schema</td></tr>
-<tr><td>Two scrolling alert chats (all / high-ROI ≥45) for ≥ $0.10 swings, with context links</td><td><a href="dashboard.html">Dashboard</a></td><td>Threshold + ROI formula are project-defined (stated on page); links = market <code>settlement_sources</code> / rules from <a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener">Get Events ↗</a></td></tr>
-<tr><td>Price chart X=time (seconds/minutes/hours views), Y=price $0–$1, ≥$0.10 step markers</td><td><a href="dashboard.html">Dashboard</a></td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Candlesticks ↗</a> (1-min minimum period per official docs; seconds view = poll ticks)</td></tr>
-<tr><td>Order-book depth (contracts per price, YES+NO bids)</td><td><a href="dashboard.html">Dashboard</a></td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">Get Market Orderbook ↗</a></td></tr>
-<tr><td>Topic pages (5) + combined dashboard, topics kept separate</td><td><a href="topics/gas-prices.html">Gas</a> · <a href="topics/elections.html">Elections</a> · <a href="topics/culture.html">Culture</a> · <a href="topics/crypto.html">Crypto</a> · <a href="topics/golf.html">Golf</a></td><td>Topic assignment = project keyword heuristic (<span class="unverified">unverified by Kalshi</span> → Flagged F-03)</td></tr>
-<tr><td>Resolutions tracker (settled markets, result yes/no)</td><td><a href="dashboard.html">Dashboard</a></td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets status=settled ↗</a>; <code>result: "yes"</code> in official schema</td></tr>
-<tr><td>Automated paper strategies (momentum/fade/longshot/favorite), P&amp;L by strategy × topic, CSV export</td><td><a href="portfolio.html">Portfolio</a></td><td>Project-defined rules (documented on page); seeded in Supabase <code>strategies</code> table</td></tr>
-<tr><td>Demo-account execution path (balance/orders via signed server proxy)</td><td><a href="dashboard.html">Dashboard</a> (gated buttons)</td><td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">API keys/signing ↗</a> · <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order V2 ↗</a> · <a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Balance ↗</a></td></tr>
-<tr><td>Server proxy (Node, zero dependencies) serving site + signing orders server-side</td><td><code>server/server.js</code> in repo; Vercel host</td><td>Hosts per <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments ↗</a></td></tr>
-<tr><td>Supabase schema (markets, ticks, alerts, strategies, trades, snapshots + views)</td><td>Project <code>zencoryx-kalshi-demo</code> (ref in Limitations)</td><td>Field names mirror official Market schema above</td></tr>
-<tr><td>Coordination board, limitations log, flagged page, sources page</td><td><a href="limitations.html">Limitations</a> · <a href="flagged.html">Flagged</a> · <a href="sources.html">Sources</a> · repo <code>COORDINATION.md</code></td><td>Every row links an official source or is marked unverified</td></tr>
-</tbody></table></div>
-
-<div class="panel"><h2>Key facts (verified)</h2>
-<table><thead><tr><th>Fact</th><th>Value</th><th>Official source</th></tr></thead><tbody>
-<tr><td>Demo REST (recommended)</td><td><code>https://external-api.demo.kalshi.co/trade-api/v2</code></td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Environments ↗</a> · <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">Demo env ↗</a></td></tr>
-<tr><td>Demo REST (also supported)</td><td><code>https://demo-api.kalshi.co/trade-api/v2</code></td><td>Same official pages</td></tr>
-<tr><td>Demo WebSocket (recommended)</td><td><code>wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2</code></td><td>Same official pages</td></tr>
-<tr><td>Demo WebSocket (also supported)</td><td><code>wss://demo-api.kalshi.co/trade-api/ws/v2</code></td><td>Same official pages</td></tr>
-<tr><td>Demo = mock funds; keys not shared with production</td><td>Separate demo/production credentials</td><td><a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">Demo env ↗</a></td></tr>
-<tr><td>Signing (Ed25519)</td><td>Base64 Ed25519 over <code>timestamp + METHOD + path</code> (path excludes query string); headers <code>KALSHI-ACCESS-KEY/-TIMESTAMP/-SIGNATURE</code>; timestamp tolerance 30s</td><td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">API Keys ↗</a></td></tr>
-<tr><td>Market price/size fields</td><td>Fixed-point dollar strings (<code>yes_bid_dollars</code> etc.) and <code>_fp</code> quantities; <code>notional_value_dollars</code>, <code>volume_24h_fp</code>, <code>result</code></td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets ↗</a></td></tr>
-<tr><td>Order book shape</td><td>Bids only: <code>orderbook_fp.yes_dollars / no_dollars</code> = [price, qty] levels; YES bid X ≡ NO ask 1−X</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">Orderbook ↗</a></td></tr>
-<tr><td>Candlestick periods</td><td>1, 60 or 1440 minutes only</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Candlesticks ↗</a></td></tr>
-<tr><td>Create order</td><td><code>POST /portfolio/events/orders</code> (V2): <code>ticker, side bid|ask, count, price</code> strings; legacy endpoint deprecating</td><td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order V2 ↗</a></td></tr>
-<tr><td>WebSocket auth</td><td>Connection requires API-key handshake headers even for public channels</td><td><a href="https://docs.kalshi.com/websockets/websocket-connection" target="_blank" rel="noopener">WS Connection ↗</a></td></tr>
-</tbody></table></div>
-
-<div class="panel"><h2>Known limits &amp; immediate next steps</h2>
-<ul>
-<li><strong>Rotate the pasted demo key</strong> (see security notice on Home) before enabling live demo orders.</li>
-<li>GitHub Pages is static: real demo orders + WebSocket signing require the Vercel/Node proxy with env-only credentials.</li>
-<li>Topic classification and the ROI score are project heuristics — review flagged items F-03/F-04 before trusting the ★ filter.</li>
-<li>Supabase schema is applied; wiring the server to persist ticks/trades there is the next integration step (browser paper trades currently live in localStorage).</li>
-<li>Full limitation log with resolutions attempted: <a href="limitations.html">Limitations</a>. Unverified/problem items: <a href="flagged.html">Flagged for Review</a>.</li>
-</ul>
-<p class="small">This summary is an operations/analytics tool for the demo environment — not financial advice.</p></div>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Executive Summary — Zencoryx1</title><link rel="stylesheet" href="assets/style.css"></head>
+<body>
+<header class="top"><div class="brand">Zencoryx1 <small>Executive Summary</small></div>
+<nav class="main"><a href="index.html">Home</a><a href="dashboard.html">Live Dashboard</a><a href="topics.html">Topics</a><a href="portfolio.html">Portfolio</a><a href="strategies.html">Strategies</a><a href="connections.html">Connections</a><a href="verification.html">Verification</a><a href="flagged.html">Flagged for Review</a><a class="active" href="executive-summary.html">Executive Summary</a></nav></header>
+<main class="wrap"><h1>Executive Summary</h1>
+<p><b>Date:</b> 2026-12-14 · <b>Environment:</b> Kalshi <b>Demo</b> only · <b>Session:</b> arena-28d1d1c2</p>
+<h2>What was built</h2>
+<p>A live, interactive Kalshi demo dashboard tracking the <b>highest-dollar live events</b> in <b>Gas Prices, Elections, Culture, Crypto, Golf</b> — with live price charts (X=time seconds/minutes/hours, Y=price $0–$1), liquidity depth, two scrolling alert chats (all events + high-ROI filter) for swings ≥ <b>$0.10</b>, resolution tracking (Yes/No), automated simulated trading across 4 strategies, and portfolio analytics. GitHub Pages site with landing, dashboard, topic, portfolio, strategy, connections, verification, and flagged pages.</p>
+<h2>Verified connection details</h2>
+<table>
+<tr><th>Item</th><th>Value</th><th>Official source</th></tr>
+<tr><td>Demo REST</td><td><code>https://external-api.demo.kalshi.co/trade-api/v2</code></td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments</a></td></tr>
+<tr><td>Demo WebSocket</td><td><code>wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2</code></td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments</a></td></tr>
+<tr><td>Auth</td><td>Ed25519; sign <code>timestamp+METHOD+path</code> (no query); ±30s</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated Requests</a></td></tr>
+<tr><td>Key ID</td><td><code><redacted-key-id></code></td><td>User prompt (identifier only)</td></tr>
+</table>
+<h2>Key parameters</h2>
+<table>
+<tr><th>Parameter</th><th>Value</th><th>Where</th></tr>
+<tr><td>Swing threshold</td><td>≥ $0.10 either direction</td><td>Dashboard alerts + chart markers</td></tr>
+<tr><td>High-ROI filter</td><td>ROI ≥ 25%, edge ≥ $0.05</td><td>ROI chat</td></tr>
+<tr><td>Chart windows</td><td>30s / 5m / 1h</td><td>Dashboard selector</td></tr>
+<tr><td>Bankroll</td><td>$10,000 simulated</td><td>Portfolio</td></tr>
+</table>
+<h2>Next steps</h2>
+<ol>
+<li><b>Rotate the exposed API key</b> (F-01) — required.</li>
+<li>Deploy <code>server/</code> to Vercel; set <code>KALSHI_KEY_ID</code> / <code>KALSHI_PRIVATE_KEY</code>; open dashboard with <code>?api=</code>.</li>
+<li>Apply <code>supabase/schema.sql</code> for persistence.</li>
+<li>Wire Kalshi WebSocket via backend; add timestamp-matched catalyst detection.</li>
+<li>Backtest strategies on resolved history before trusting ROI.</li>
+</ol>
+<p class="muted">Full text: <code>EXECUTIVE_SUMMARY.md</code> in the repo. Limitations: <code>LIMITATIONS.md</code>. Verification: <a href="verification.html">Verification page</a>.</p>
 </main>
-<footer><p>Zencoryx Kalshi Demo — Kalshi <strong>demo</strong> environment (mock funds). Unverified items are flagged on the <a href="flagged.html">Flagged for Review</a> page. No private keys in this repo.</p></footer>
+<footer>Zencoryx1 · Kalshi demo · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/EXECUTIVE_SUMMARY.md" target="_blank" rel="noopener">EXECUTIVE_SUMMARY.md</a></footer>
 </body></html>

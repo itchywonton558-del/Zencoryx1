@@ -1,8 +1,24 @@
-.env
-.env.*
-!.env.example
+# Secrets — NEVER commit keys
 *.key
-kalshi*.pem
+*.pem
+.env
+.env.local
 kalshi*.key
+kalshi*.pem
+
+# Deps / build
 node_modules/
+dist/
+build/
+.vercel/
+.next/
+
+# OS / editor
 .DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
