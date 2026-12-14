@@ -1,0 +1,34 @@
+# CORS / WebSocket measurement probe (evidence for F-01, F-03, F-09).
+# Runs on GitHub runners (they have egress; the build sandbox does not).
+# Writes data/cors-probe.json and commits it back so the site can display it.
+name: CORS & WS probe
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"   # every 6 hours
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run probe (REST CORS + signed preflight + anonymous WS handshake)
+        run: node tools/cors_probe.mjs
+      - name: Commit measured evidence
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/cors-probe.json
+          if git diff --cached --quiet; then
+            echo "No change"
+          else
+            git commit -m "chore(data): update CORS/WS probe measurements [skip ci]"
+            git push
+          fi

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kalshi Demo Dashboard — Strategies & Simulation</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">K</div>
+        <div>
+          <h1>Kalshi Demo</h1>
+          <div class="sub">Market monitor + simulation</div>
+        </div>
+      </div>
+      <ul class="nav" id="nav"></ul>
+      <div class="sidebar-footer">
+        <div id="statusBar"></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h2>Strategies & Automated Simulation</h2>
+          <p>Transparent heuristic strategies that react to >= $0.10 price swings and generate simulated paper trades. No real orders are sent to Kalshi. Use this to compare strategy behavior before any real/demo API execution.</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn primary" id="btnRunSim">Run simulation pass</button>
+          <button class="btn" id="btnSave">Save settings</button>
+        </div>
+      </div>
+
+      <div class="callout warn section">
+        <strong>Not financial advice.</strong> The "High ROI" label is a <em>heuristic demo score</em> (swing magnitude + liquidity + spread + momentum/room). It is not a prediction, not validated alpha, and not investment advice. All automated trades are simulated paper trades in your browser.
+      </div>
+
+      <div class="grid kpi">
+        <div class="card kpi-card"><div class="kpi-label">Auto-trade</div><div class="kpi-value" id="kpiAuto">ON</div><div class="kpi-delta muted">Simulated only</div></div>
+        <div class="card kpi-card"><div class="kpi-label">Strategies enabled</div><div class="kpi-value" id="kpiStrategies">0</div><div class="kpi-delta muted">of total</div></div>
+        <div class="card kpi-card"><div class="kpi-label">Sim trades (total)</div><div class="kpi-value" id="kpiTrades">0</div><div class="kpi-delta muted">Paper fills</div></div>
+        <div class="card kpi-card"><div class="kpi-label">Realized P&amp;L</div><div class="kpi-value" id="kpiPnl">$0</div><div class="kpi-delta muted">Simulated</div></div>
+        <div class="card kpi-card"><div class="kpi-label">Swing threshold</div><div class="kpi-value">$0.10</div><div class="kpi-delta muted">Trigger for alerts</div></div>
+      </div>
+
+      <div class="grid two section">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Strategy configuration</h3>
+              <div class="sub">Enable/disable strategies. Changes apply to future alerts.</div>
+            </div>
+            <div>
+              <label style="font-size:.84rem;font-weight:600"><input type="checkbox" id="autoTradeToggle" /> Auto-trade on high-ROI alerts (simulated)</label>
+            </div>
+          </div>
+          <div class="card-body compact">
+            <table>
+              <thead><tr><th>Enabled</th><th>Strategy</th><th>Rule</th><th>Default</th></tr></thead>
+              <tbody id="strategyBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Performance by strategy (simulated)</h3>
+              <div class="sub">Based on local paper-trade log.</div>
+            </div>
+          </div>
+          <div class="card-body compact">
+            <table>
+              <thead><tr><th>Strategy</th><th class="num">Trades</th><th class="num">Wins</th><th class="num">Losses</th><th class="num">Win rate</th><th class="num">Realized P&amp;L</th></tr></thead>
+              <tbody id="perfBody"><tr><td colspan="6" class="empty">No strategy trades yet.</td></tr></tbody>
+            </table>
+            <div class="divider"></div>
+            <div class="small">
+              <strong>How to read:</strong> "Wins/Losses" are counted only on closed/sell/settled simulated trades. Open buys are counted as trades but not wins/losses until closed.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid two section">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Model scoring (transparent)</h3>
+              <div class="sub">Used for the "High-ROI model picks" alert chat and auto-trade gating.</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <code class="block">ROI score components (0..1-ish, heuristic):
+- swingScore   = min(1, abs(price_delta) / 0.20)        weight 35%
+- liquidity    = min(1, log10(volume_24h + 1) / 5)      weight 25%
+- spreadScore  = max(0, 1 - spread/0.10)                weight 15%
+- oiScore      = min(1, log10(open_interest + 1) / 5.5) weight 10%
+- roomScore    = room around 0.50 (not pinned)          weight 15%
+
+High-ROI trigger:
+- (abs(delta) >= $0.10 AND score >= 0.38) OR (score >= 0.62)
+
+Direction (demo): momentum-following (buy YES on up-swing, NO on down-swing),
+except mean-reversion strategy which fades extremes.
+
+This is a demo heuristic for alert prioritization/simulation only.
+It is NOT validated, NOT a forecast, and NOT financial advice.</code>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Recent strategy-triggered simulated trades</h3>
+              <div class="sub">From local paper-trade log.</div>
+            </div>
+          </div>
+          <div class="card-body compact">
+            <div class="table-wrap" style="max-height:360px;overflow:auto">
+              <table>
+                <thead><tr><th>Time</th><th>Strategy</th><th>Side</th><th>Market</th><th class="num">Qty</th><th class="num">Price</th><th>Reason</th></tr></thead>
+                <tbody id="recentStratTrades"><tr><td colspan="7" class="empty">No strategy trades yet.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section card">
+        <div class="card-header">
+          <div>
+            <h3>Simulation log / suggestions</h3>
+            <div class="sub">Operational notes for making the system more live and reliable.</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <ul class="detail-list" id="suggestionsList">
+            <li><span class="k">Use WebSocket for true real-time ticks</span><span class="v">Replace/augment polling with Kalshi WS market channels (see <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">WS endpoints</a>).</span></li>
+            <li><span class="k">Server-side authenticated proxy</span><span class="v">Needed for real demo portfolio/orders without exposing private key. Use Vercel serverless + env secrets.</span></li>
+            <li><span class="k">Event causality enrichment</span><span class="v">Add verified news/calendar feeds (with source links) to explain swings; never guess causes.</span></li>
+            <li><span class="k">Persistence</span><span class="v">Store ticks/alerts/trades in Supabase for auditability and multi-user dashboards.</span></li>
+            <li><span class="k">Risk controls</span><span class="v">Max position size, max daily loss, cooldown after swing, and slippage checks using orderbook depth.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-note" id="footerNote"></div>
+    </main>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/sim.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    (function () {
+      const UI = window.UI;
+      const Sim = window.SimFeed;
+      const engine = window.KalshiEngine.createEngine();
+      UI.renderNav('strategies');
+      UI.renderFooterNote();
+      if (!engine.state.markets || !engine.state.markets.length) engine.setMarkets(Sim.getMarkets(), 'simulated', 'not_connected', null);
+
+      function render() {
+        UI.setStatusBar(engine);
+        const strategies = engine.STRATEGIES;
+        document.getElementById('autoTradeToggle').checked = !!engine.state.autoTrade;
+        document.getElementById('kpiAuto').textContent = engine.state.autoTrade ? 'ON' : 'OFF';
+        const enabledCount = strategies.filter(s => engine.state.strategyEnabled[s.id]).length;
+        document.getElementById('kpiStrategies').textContent = String(enabledCount);
+        document.getElementById('kpiTrades').textContent = String((engine.state.portfolio.trades||[]).length);
+        document.getElementById('kpiPnl').textContent = engine.fmtUsd(engine.state.portfolio.realizedPnl || 0, 2);
+
+        const tbody = document.getElementById('strategyBody');
+        tbody.innerHTML = strategies.map(s => `
+          <tr>
+            <td><input type="checkbox" data-strat="${engine.escapeHtml(s.id)}" ${engine.state.strategyEnabled[s.id] ? 'checked' : ''} /></td>
+            <td><div style="font-weight:600">${engine.escapeHtml(s.name)}</div><div class="small mono">${engine.escapeHtml(s.id)}</div></td>
+            <td class="small">${engine.escapeHtml(s.description)}</td>
+            <td>${s.enabledByDefault ? '<span class="badge open">ON</span>' : '<span class="badge closed">OFF</span>'}</td>
+          </tr>
+        `).join('');
+        tbody.querySelectorAll('[data-strat]').forEach(cb => {
+          cb.addEventListener('change', () => { engine.state.strategyEnabled[cb.getAttribute('data-strat')] = cb.checked; engine.persist(); render(); });
+        });
+
+        // performance
+        const perfBody = document.getElementById('perfBody');
+        const rows = strategies.map(s => {
+          const st = engine.state.portfolio.strategyStats[s.id] || {trades:0,wins:0,losses:0,realizedPnl:0};
+          const closed = (st.wins||0) + (st.losses||0);
+          const wr = closed ? ((st.wins/closed)*100) : null;
+          return { name: s.name, ...st, winRate: wr };
+        });
+        perfBody.innerHTML = rows.map(r => `
+          <tr>
+            <td>${engine.escapeHtml(r.name)}</td>
+            <td class="num mono">${r.trades||0}</td>
+            <td class="num mono">${r.wins||0}</td>
+            <td class="num mono">${r.losses||0}</td>
+            <td class="num mono">${r.winRate===null?'—':r.winRate.toFixed(1)+'%'}</td>
+            <td class="num mono ${(r.realizedPnl||0)>0?'up':(r.realizedPnl||0)<0?'down':'flat'}">${(r.realizedPnl||0)>=0?'+':''}${engine.fmtUsd(r.realizedPnl||0,2)}</td>
+          </tr>
+        `).join('');
+
+        // recent strategy trades
+        const recent = (engine.state.portfolio.trades||[]).filter(t => t.strategyId && t.strategyId !== 'manual').slice(0,30);
+        const rt = document.getElementById('recentStratTrades');
+        rt.innerHTML = recent.length ? recent.map(t => `
+          <tr>
+            <td class="small nowrap">${engine.escapeHtml(engine.fmtDateTime(t.time))}</td>
+            <td class="small">${engine.escapeHtml(t.strategyId)}</td>
+            <td><span class="badge ${t.side==='YES'?'yes':'no'}">${engine.escapeHtml(t.side||'')}</span></td>
+            <td><div style="font-weight:600">${engine.escapeHtml((t.title||t.ticker||'').slice(0,55))}</div><div class="small mono">${engine.escapeHtml(t.ticker||'')}</div></td>
+            <td class="num mono">${t.qty ?? '—'}</td>
+            <td class="num mono">${t.price!==undefined?engine.fmtPrice(t.price):'—'}</td>
+            <td class="small">${engine.escapeHtml(t.reason||'')}</td>
+          </tr>
+        `).join('') : '<tr><td colspan="7" class="empty">No strategy trades yet.</td></tr>';
+      }
+
+      document.getElementById('autoTradeToggle').addEventListener('change', (e) => { engine.state.autoTrade = e.target.checked; engine.persist(); render(); });
+      document.getElementById('btnSave').addEventListener('click', () => { engine.persist(); alert('Settings saved locally in this browser.'); });
+      document.getElementById('btnRunSim').addEventListener('click', () => {
+        // Run a simulation pass: tick the simulated feed and process alerts/trades.
+        const SimFeed = window.SimFeed;
+        for (let i=0;i<5;i++) {
+          const next = SimFeed.tickSimulated();
+          // force a couple of larger moves to generate alerts
+          if (i === 2 && next[0]) next[0].display_price_dollars = Math.min(0.99, +(next[0].display_price_dollars + 0.12).toFixed(2));
+          if (i === 4 && next[3]) next[3].display_price_dollars = Math.max(0.01, +(next[3].display_price_dollars - 0.13).toFixed(2));
+          next.forEach(m => { m.last_price_dollars = m.display_price_dollars; });
+          // Merge into engine markets, preserving previous from engine state
+          const byTicker = {}; next.forEach(m => byTicker[m.ticker]=m);
+          const merged = engine.state.markets.map(m => {
+            if (!byTicker[m.ticker]) return m;
+            const n = byTicker[m.ticker];
+            return { ...m, ...n, previous_price_dollars: m.display_price_dollars };
+          });
+          engine.setMarkets(merged.length?merged:next, 'simulated', 'not_connected', null);
+        }
+        engine.persist();
+        render();
+        alert('Simulation pass completed. Check Dashboard alerts and Portfolio trade log.');
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

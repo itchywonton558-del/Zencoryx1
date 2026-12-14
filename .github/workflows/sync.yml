@@ -1,0 +1,56 @@
+# Authenticated demo portfolio sync (F-02/F-03 mitigation).
+# Signs Ed25519 requests server-side with the Actions-only private key,
+# writes data/portfolio.json, and commits it so GitHub Pages serves it.
+#
+# Required secrets (set via `gh secret set`, NEVER committed):
+#   KALSHI_DEMO_KEY_ID      — API key id (UUID)
+#   KALSHI_DEMO_PRIVATE_KEY — Ed25519 PKCS#8 PEM
+name: Portfolio sync (demo)
+
+on:
+  schedule:
+    - cron: "43 */2 * * *"   # every 2 hours
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check credentials (skip gracefully if not configured — F-10)
+        id: creds
+        env:
+          KALSHI_DEMO_KEY_ID: ${{ secrets.KALSHI_DEMO_KEY_ID }}
+          KALSHI_DEMO_PRIVATE_KEY: ${{ secrets.KALSHI_DEMO_PRIVATE_KEY }}
+        run: |
+          if [ -n "$KALSHI_DEMO_KEY_ID" ] && [ -n "$KALSHI_DEMO_PRIVATE_KEY" ]; then
+            echo "present=yes" >> "$GITHUB_OUTPUT"
+            echo "KALSHI secrets present — running signed sync."
+          else
+            echo "present=no" >> "$GITHUB_OUTPUT"
+            echo "::warning::KALSHI_DEMO_KEY_ID / KALSHI_DEMO_PRIVATE_KEY not configured (F-10) — skipping sync; data/portfolio.json stays blank (never inferred)."
+          fi
+      - name: Fetch demo portfolio (signed, server-side)
+        if: steps.creds.outputs.present == 'yes'
+        env:
+          KALSHI_DEMO_KEY_ID: ${{ secrets.KALSHI_DEMO_KEY_ID }}
+          KALSHI_DEMO_PRIVATE_KEY: ${{ secrets.KALSHI_DEMO_PRIVATE_KEY }}
+        run: node tools/sync_portfolio.mjs
+      - name: Commit snapshot
+        if: steps.creds.outputs.present == 'yes'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/portfolio.json
+          if git diff --cached --quiet; then
+            echo "No change"
+          else
+            git commit -m "chore(data): sync demo portfolio snapshot [skip ci]"
+            git push
+          fi

@@ -1,20 +1,25 @@
-# Secrets — NEVER commit keys
-*.key
-*.pem
 .env
 .env.local
+.env.*
+*.pem
+*.key
+!*.pub
+.DS_Store
+node_modules/
+__pycache__/
+*.pyc
+# Secrets — NEVER commit keys
 kalshi*.key
 kalshi*.pem
+id_ed25519*
 
 # Deps / build
-node_modules/
 dist/
 build/
 .vercel/
 .next/
 
 # OS / editor
-.DS_Store
 Thumbs.db
 .vscode/
 .idea/

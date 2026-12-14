@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Paper Portfolio · Zencoryx Kalshi Dashboard</title>
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">Z</div>
+        <div>
+          <div class="brand-name">Zencoryx</div>
+          <div class="brand-sub">Kalshi Demo Dashboard</div>
+        </div>
+      </div>
+      <nav class="nav-group">
+        <div class="nav-label">Dashboard</div>
+        <a class="nav-item" href="../index.html"><span class="nav-dot"></span>Landing</a>
+        <a class="nav-item" href="../overview.html"><span class="nav-dot"></span>Live Overview</a>
+        <a class="nav-item" href="events.html"><span class="nav-dot"></span>Events &amp; Markets</a>
+        <a class="nav-item" href="alerts.html"><span class="nav-dot"></span>Swing Alerts</a>
+        <a class="nav-item active" href="portfolio.html"><span class="nav-dot"></span>Paper Portfolio</a>
+        <a class="nav-item" href="analytics.html"><span class="nav-dot"></span>Strategy Analytics</a>
+      </nav>
+      <nav class="nav-group">
+        <div class="nav-label">Verification</div>
+        <a class="nav-item" href="sources.html"><span class="nav-dot"></span>Sources &amp; Verification</a>
+        <a class="nav-item" href="flagged.html"><span class="nav-dot"></span>Flagged for Review</a>
+        <a class="nav-item" href="about.html"><span class="nav-dot"></span>Executive Summary</a>
+      </nav>
+      <div class="sidebar-foot">
+        <div><strong>Mode:</strong> Paper/simulated trades (local browser state).</div>
+        <div style="margin-top:6px;">No real orders are sent. No credentials stored.</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Paper portfolio (Kalshi demo)</h1>
+          <p class="page-sub">Simulated trades for strategy testing. Tracks positions, P&amp;L, and performance by strategy. Uses live/snapshot market prices from the Kalshi demo API. <strong>No real orders are placed.</strong></p>
+        </div>
+        <div class="header-actions">
+          <div id="pollStatus"><span class="pill demo">Not polled yet</span></div>
+          <button class="btn primary" id="refreshBtn">Refresh prices</button>
+        </div>
+      </div>
+
+      <div class="callout info mb-16">
+        <strong>Paper-trade disclosure:</strong> This portfolio is simulated in your browser (localStorage). It is not a real Kalshi demo-account balance and does not place orders. 
+        Real demo order placement requires authenticated API signing (KALSHI-ACCESS-KEY / TIMESTAMP / SIGNATURE) and should only be done with credentials you enter locally — never stored in this repo. 
+        The official auth docs are linked on the Sources page. The provided demo key was <strong>not</strong> embedded in this site.
+      </div>
+
+      <div class="grid-4">
+        <div class="card card-pad">
+          <div class="stat-label">Cash (paper)</div>
+          <div class="stat-value" id="pfCash">—</div>
+          <div class="stat-meta">Simulated starting balance: $10,000</div>
+        </div>
+        <div class="card card-pad">
+          <div class="stat-label">Realized P&amp;L</div>
+          <div class="stat-value" id="pfRealized">—</div>
+          <div class="stat-meta">Closed/flattened trades</div>
+        </div>
+        <div class="card card-pad">
+          <div class="stat-label">Unrealized P&amp;L</div>
+          <div class="stat-value" id="pfUnrealized">—</div>
+          <div class="stat-meta">Mark-to-market at current mid/last</div>
+        </div>
+        <div class="card card-pad">
+          <div class="stat-label">Total equity</div>
+          <div class="stat-value" id="pfTotal">—</div>
+          <div class="stat-meta" id="pfStats">—</div>
+        </div>
+      </div>
+
+      <div class="grid-2 section-gap">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Place simulated trade</h2>
+              <p class="card-sub">Manual paper trade. Uses current YES/NO ask from the selected market.</p>
+            </div>
+          </div>
+          <div class="card-pad">
+            <div class="form-row">
+              <label class="label">Market</label>
+              <select id="tradeMarket"><option value="">Load markets first…</option></select>
+            </div>
+            <div class="form-row">
+              <label class="label">Side</label>
+              <select id="tradeSide">
+                <option value="YES">YES</option>
+                <option value="NO">NO</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label class="label">Action</label>
+              <select id="tradeAction">
+                <option value="BUY">BUY (open/add)</option>
+                <option value="SELL">SELL (close/reduce)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label class="label">Contracts</label>
+              <input id="tradeQty" type="number" min="1" max="500" value="10" />
+            </div>
+            <div class="flex gap-8 items-center">
+              <button class="btn primary" id="placeTradeBtn">Simulate trade</button>
+              <span class="small muted">Price source: current market snapshot/API.</span>
+            </div>
+            <div class="help mt-16">
+              <strong>Note:</strong> Simulation uses ask for buys and bid for sells when available (simple execution model). Slippage/fees are not fully modeled; real Kalshi fees and fill behavior differ. See Kalshi fee schedule in official docs.
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Settings (local only)</h2>
+              <p class="card-sub">Saved in your browser localStorage. No secrets stored.</p>
+            </div>
+          </div>
+          <div class="card-pad">
+            <div class="form-row">
+              <label class="label">Poll interval (ms)</label>
+              <input id="settingPollMs" type="number" min="3000" step="1000" value="15000" />
+            </div>
+            <div class="form-row">
+              <label class="label">Swing alert threshold ($)</label>
+              <input id="settingSwing" type="number" min="0.01" step="0.01" value="0.10" />
+            </div>
+            <div class="form-row">
+              <label class="label">Max contracts per auto-trade</label>
+              <input id="settingMaxContracts" type="number" min="1" max="500" value="10" />
+            </div>
+            <div class="form-row">
+              <label class="label"><input id="settingAutoTrade" type="checkbox" /> Enable auto paper-trade on swing alerts (rule-based strategies)</label>
+            </div>
+            <div class="flex gap-8">
+              <button class="btn primary" id="saveSettingsBtn">Save settings</button>
+              <button class="btn danger" id="resetStateBtn">Reset local state</button>
+            </div>
+            <div class="help mt-16">
+              <strong>Demo API key (not stored):</strong> The prompt included a Kalshi demo API key id and private key. This site intentionally does <em>not</em> embed or store them. To use authenticated demo endpoints, run a local script with your own env vars; never commit keys. 
+              See <code>docs/CONNECTOR_LIMITATIONS.md</code>.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card section-gap">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Open positions</h2>
+            <p class="card-sub">Current simulated positions. P&amp;L is marked against current mid/last price.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Market</th>
+                <th>Side</th>
+                <th class="t-right">Qty</th>
+                <th class="t-right">Avg entry</th>
+                <th class="t-right">Current</th>
+                <th class="t-right">U/P&amp;L $</th>
+                <th>Strategy</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody id="positionsTbody">
+              <tr><td colspan="8" class="empty">No positions yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card section-gap">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Trade log</h2>
+            <p class="card-sub">Every simulated trade is recorded with reason, strategy, and market source link.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Strategy</th>
+                <th>Market</th>
+                <th>Side</th>
+                <th>Action</th>
+                <th class="t-right">Qty</th>
+                <th class="t-right">Price</th>
+                <th>Reason</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody id="tradesTbody">
+              <tr><td colspan="9" class="empty">No trades yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card section-gap">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Event resolution tracker</h2>
+            <p class="card-sub">Tracks markets until resolved and records resolution (yes/no) when the API reports a result. Unresolved markets show blank resolution.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Topic</th>
+                <th>Event / Market</th>
+                <th>Ticker</th>
+                <th>Status</th>
+                <th>Resolved?</th>
+                <th>Result (Yes/No)</th>
+                <th>Close time</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody id="resolutionTbody">
+              <tr><td colspan="8" class="empty">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        Simulated only. Not investment advice. Real trading involves risk and requires compliance with Kalshi rules/eligibility.
+      </div>
+    </main>
+  </div>
+
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/app.js"></script>
+</body>
+</html>
