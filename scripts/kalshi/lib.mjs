@@ -27,11 +27,18 @@ export const TOPIC_LABELS = {
 /** Keyword rules applied to event/market titles + tickers when the official category
  *  does not map to one of the five topics. Order matters (first match wins). */
 const KEYWORD_RULES = [
-  ['golf', /(golf|pga|lpga|\bmasters\b|ryder cup|open championship|liv golf|tour championship|fedex cup|rsm classic|birdie|\bcut line\b|scottish open|us open golf)/i],
-  ['crypto', /(bitcoin|\bBTC\b|ethereum|\bETH\b|solana|\bSOL\b|\bXRP\b|ripple|dogecoin|\bDOGE\b|crypto|coinbase|stablecoin|altcoin|memecoin|blockchain|binance|cardano|chainlink|litecoin|\btoken\b)/i],
-  ['gas', /(\bgas\b|gasoline|gas price|gas prices|pump price|\bfuel\b|\bdiesel\b|\bAAA\b|gasbuddy|\bWTI\b|crude oil|\bbrent\b|\bbarrel\b|oil price)/i],
-  ['elections', /(election|electoral|\bvote\b|\bvoters?\b|president|presidential|senate|\bhouse\b|congress|governor|mayor|parliament|prime minister|nominee|candidate|primary|polling|\bpolls?\b|midterm|referendum|ballot|caucus|nato secretary general)/i],
-  ['culture', /(oscar|academy award|grammy|emmy|tony award|box office|movie|film|album|billboard|song of the year|celebrity|taylor swift|person of the year|coachella|eurovision|netflix|streaming|tv series|series finale|award show|festival|pop culture|rotten tomatoes|spotify)/i],
+  ['golf', /(golf|pga tour|\bPGA\b|\bLPGA\b|\bmasters\b|ryder cup|open championship|liv golf|tour championship|fedex cup|rsm classic|birdie|\bcut line\b|scottish open|presidents cup)/i],
+  ['crypto', /(bitcoin|\bBTC\b|ethereum|\bETH\b|solana|\bSOL\b|\bXRP\b|ripple|dogecoin|\bDOGE\b|crypto|coinbase|stablecoin|altcoin|memecoin|blockchain|binance|cardano|chainlink|litecoin)/i],
+  ['gas', /(gasoline|gas prices?|gas price|pump price|national average gas|gasbuddy|\bAAA\b gas|\bWTI\b|crude oil price|crude oil|\bbrent crude\b|diesel price|\bpetrol\b|natural gas price)/i],
+  ['elections', /(election|electoral|\bvoters?\b|\bvote\b|presidential|president|senate|senator|congress|governor|mayor|parliament|prime minister|nominee|candidate|primary election|presidential primary|polling|\bpolls?\b|midterms?|referendum|ballot|caucus|speaker of the house|nato secretary general)/i],
+  ['culture', /(oscar|academy award|grammy|emmy|tony award|box office|\bmovie\b|\bfilm\b|\balbum\b|billboard|song of the year|celebrity|taylor swift|person of the year|coachella|eurovision|netflix|streaming|tv series|series finale|award show|festival|pop culture|rotten tomatoes|spotify|season \d.*release)/i],
+];
+
+/** Series-ticker prefixes that identify a topic regardless of title text. */
+const TICKER_RULES = [
+  ['golf', /^KX(PGATOUR|PGAPLAYOFF|PGAFUTURE|GOLF|MASTERS|LPGA|RYDER|USOPEN|OPENCHAMP)/i],
+  ['crypto', /^KX(BTC|ETH|SOL|XRP|DOGE|CRYPTO|BITCOIN|ETHEREUM)/i],
+  ['gas', /^KX(GAS|GASOLINE|GASPRICE|GASPRICES|AAA|PETROL|DIESEL)/i],
 ];
 
 /** Official Kalshi event `category` strings mapped to our five topics (checked first). */
@@ -59,6 +66,12 @@ export function classifyTopic(e) {
   if (category) {
     for (const [topic, re] of CATEGORY_RULES) {
       if (re.test(category)) return topic;
+    }
+  }
+  const tick = String(e.seriesTicker || e.eventTicker || '');
+  if (tick) {
+    for (const [topic, re] of TICKER_RULES) {
+      if (re.test(tick)) return topic;
     }
   }
   const hay = [e.title || '', e.seriesTicker || '', e.eventTicker || '', ...(e.marketTitles || [])].join(' ');

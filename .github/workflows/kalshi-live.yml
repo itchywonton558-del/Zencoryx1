@@ -48,7 +48,7 @@ jobs:
           # The service-role key is only ever read from secrets; never printed or committed.
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: node scripts/kalshi/collect.mjs --pages 4 --max-tracked 200
+        run: node scripts/kalshi/collect.mjs --pages 15 --max-watch 12
 
       - name: Record collector output in job summary
         if: always()

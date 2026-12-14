@@ -18,12 +18,20 @@ export const CONFIG = {
   holdMinPrice: 0.70,
   holdMaxDaysToClose: 7,
   holdMaxNewPerRun: 3,
-  historyCap: 300,
+  historyCap: 90,
   alertsCap: 400,
   closedCap: 500,
   resolutionsCap: 300,
   equityCap: 500,
   runsCap: 60,
+};
+
+/** Trade-type category per strategy (used in analytics + Supabase live_trades.category). */
+export const TRADE_TYPE = {
+  'swing-reversion': 'mean-reversion',
+  'model-high-roi': 'model-selected',
+  'momentum': 'momentum',
+  'resolution-hold': 'resolution-carry',
 };
 
 export function newState(now = 0) {
@@ -40,6 +48,14 @@ export function newState(now = 0) {
 }
 
 const iso = (t) => new Date(t * 1000).toISOString();
+
+function hasOpenPosition(s, ticker) {
+  for (const id of STRATEGY_IDS) {
+    const st = s.sim && s.sim.strategies && s.sim.strategies[id];
+    if (st && st.positions && st.positions.some((p) => p.ticker === ticker)) return true;
+  }
+  return false;
+}
 
 function pushCapped(arr, item, cap) {
   arr.push(item);
@@ -61,11 +77,13 @@ export function applySnapshot(state, snap, now, opts = {}) {
   const newAlerts = [];
 
   // 1) Refresh tracked market metadata from the snapshot.
+  // Event.markets may be ticker strings (compact output) or market objects.
   for (const topic of TOPICS) {
     const t = snap.topics && snap.topics[topic];
     if (!t) continue;
     for (const ev of t.events || []) {
-      for (const m of ev.markets || []) {
+      for (const raw of ev.markets || []) {
+        const m = typeof raw === 'string' ? (snap.markets && snap.markets[raw]) : raw;
         if (!m || !m.ticker) continue;
         const tr = s.tracked[m.ticker] || { firstSeen: now };
         s.tracked[m.ticker] = {
@@ -75,6 +93,7 @@ export function applySnapshot(state, snap, now, opts = {}) {
           series_ticker: ev.series_ticker || '',
           kalshi_url: ev.kalshi_url || '',
           api_url: m.api_url || '',
+          lastSeen: now,
         };
       }
     }
@@ -109,11 +128,15 @@ export function applySnapshot(state, snap, now, opts = {}) {
       }
     }
     s.lastObs[m.ticker] = cur;
-    const h = s.history[m.ticker] || (s.history[m.ticker] = []);
-    const lastPt = h[h.length - 1];
-    const changed = !lastPt || lastPt[1] !== cur.last || lastPt[2] !== cur.bid || lastPt[3] !== cur.yesAsk;
-    if (changed) { h.push([now, cur.last, cur.bid, cur.yesAsk]); stats.newTicks++; }
-    if (h.length > CONFIG.historyCap) h.splice(0, h.length - CONFIG.historyCap);
+    const watch = snap.watch instanceof Set ? snap.watch.has(m.ticker) : (Array.isArray(snap.watch) && snap.watch.includes(m.ticker));
+    const alerted = newAlerts.some((a) => a.ticker === m.ticker);
+    if (watch || alerted || hasOpenPosition(s, m.ticker)) {
+      const h = s.history[m.ticker] || (s.history[m.ticker] = []);
+      const lastPt = h[h.length - 1];
+      const changed = !lastPt || lastPt[1] !== cur.last || lastPt[2] !== cur.bid || lastPt[3] !== cur.yesAsk;
+      if (changed) { h.push([now, cur.last, cur.bid, cur.yesAsk]); stats.newTicks++; }
+      if (h.length > CONFIG.historyCap) h.splice(0, h.length - CONFIG.historyCap);
+    }
   }
   for (const a of newAlerts) pushCapped(s.alerts, a, CONFIG.alertsCap);
 
@@ -152,6 +175,32 @@ export function applySnapshot(state, snap, now, opts = {}) {
   const resolutionByTicker = {};
   for (const r of s.resolutions) resolutionByTicker[r.ticker] = r;
   for (const r of resolvedNow) resolutionByTicker[r.ticker] = r;
+
+  // 3b) Prune to keep state compact: drop history for markets no longer watched,
+  //     drop tracked metadata for markets unseen for 7 days with no positions.
+  const watchSet = snap.watch instanceof Set ? snap.watch : new Set(Array.isArray(snap.watch) ? snap.watch : []);
+  for (const ticker of Object.keys(s.history)) {
+    if (!watchSet.has(ticker) && !hasOpenPosition(s, ticker) && !(snap.markets && snap.markets[ticker])) {
+      delete s.history[ticker];
+    }
+  }
+  const resTickers = new Set(s.resolutions.map((r) => r.ticker));
+  for (const [ticker, tr] of Object.entries(s.tracked)) {
+    const recent = tr.lastSeen != null && (now - tr.lastSeen) < 7 * 86400;
+    if (!recent && !resTickers.has(ticker) && !hasOpenPosition(s, ticker) && !(snap.markets && snap.markets[ticker])) {
+      delete s.tracked[ticker];
+      delete s.lastObs[ticker];
+      delete s.history[ticker];
+    }
+  }
+  if (snap.markets) {
+    for (const ticker of Object.keys(s.lastObs)) {
+      if (!snap.markets[ticker] && !resTickers.has(ticker) && !hasOpenPosition(s, ticker)) {
+        const tr = s.tracked[ticker];
+        if (tr && tr.lastSeen != null && (now - tr.lastSeen) > 7 * 86400) { delete s.lastObs[ticker]; }
+      }
+    }
+  }
 
   // 4) Simulated trading per strategy.
   const priceOf = (m) => (m ? { last: num(m.last), yesAsk: num(m.yes_ask), noAsk: num(m.no_ask) } : null);
@@ -242,7 +291,7 @@ function evaluateEntry(s, st, strategyId, alert, side, market, now, stats) {
   st.cash = round(st.cash - cost, 4);
   const meta = s.tracked[alert.ticker] || {};
   st.positions.push({
-    id: `${strategyId}|${alert.ticker}|${now}`, strategy: strategyId, mode: 'sim',
+    id: `${strategyId}|${alert.ticker}|${now}`, strategy: strategyId, base: TRADE_TYPE[strategyId] || 'other', mode: 'sim',
     ticker: alert.ticker, event_ticker: alert.event_ticker || meta.event_ticker || '',
     topic: alert.topic || meta.topic || null, title: alert.title || meta.title || alert.ticker,
     side, contracts, entryPrice: round(ask, 4), cost: round(cost, 4),

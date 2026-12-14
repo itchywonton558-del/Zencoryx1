@@ -2,34 +2,35 @@
 /**
  * Zencoryx1 — Kalshi DEMO live collector (session arena-1293bff5).
  *
- * Runs on a GitHub Actions runner (open internet) or any Node >= 20 host:
- *   1. Reads PUBLIC Kalshi demo REST data (no API key, no auth):
- *        GET /exchange/status
- *        GET /events?status=open&limit=200&with_nested_markets=true  (paginated)
- *        GET /markets?tickers=...            (refresh tracked tickers / catch settlements)
- *        GET /markets/{ticker}/orderbook?depth=10  (liquidity for markets that just alerted)
- *      Official docs: https://docs.kalshi.com/get_started/api_environments
- *                     https://docs.kalshi.com/api-reference/market/get-markets
- *                     https://docs.kalshi.com/api-reference/market/get-market-orderbook
- *                     https://docs.kalshi.com/api-reference/events/get-events
- *   2. Classifies events into the 5 topics only (gas, elections, culture, crypto, golf).
- *   3. Applies the deterministic engine (swing alerts ≥ $0.10, heuristic high-ROI model,
- *      four simulated-trading strategies, resolution tracking).
- *   4. Optionally fetches candidate news headlines (Google News RSS) for fresh alerts.
- *   5. Writes JSON files into data/live/ and docs/kalshi-live/data/ (static site reads them).
- *   6. Optionally mirrors to Supabase via REST when SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY
- *      are set (service role only — never shipped to the browser).
+ * Runs on a GitHub Actions runner (open internet) or any Node >= 22 host.
+ * Reads ONLY public, unauthenticated Kalshi demo REST endpoints:
+ *   GET /exchange/status
+ *   GET /events?status=open&limit=200&with_nested_markets=true   (paginated, full sweep)
+ *   GET /events?series_ticker=<S>&status=open&with_nested_markets=true  (targeted series sweep)
+ *   GET /markets?tickers=a,b,c      (refresh tracked tickers / catch settlements)
+ *   GET /markets/{ticker}/orderbook?depth=10   (liquidity for markets that just alerted)
+ * Official docs:
+ *   https://docs.kalshi.com/get_started/api_environments
+ *   https://docs.kalshi.com/api-reference/events/get-events
+ *   https://docs.kalshi.com/api-reference/market/get-markets
+ *   https://docs.kalshi.com/api-reference/market/get-market-orderbook
  *
- * Usage: node scripts/kalshi/collect.mjs [--dry-run] [--pages N] [--max-tracked N]
+ * No API key, no signing, no account access. The pasted Ed25519 key is NOT used here
+ * and must not be committed (flagged F-01: rotate it).
+ *
+ * Outputs (committed by the workflow so GitHub Pages serves live data):
+ *   data/live/*.json              full-fidelity snapshots + engine state
+ *   docs/kalshi-live/data/*.json  trimmed copies the static site reads
+ *
+ * Usage: node scripts/kalshi/collect.mjs [--dry-run] [--pages N] [--max-watch N]
  *          [--no-news] [--state FILE] [--out DIR] [--base URL]
- * Never logs or stores credentials; uses only unauthenticated public reads.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  TOPICS, classifyTopic, parseMarket, eventDollars, num, round,
-  newsSearchUrl, parseRssItems,
+  TOPICS, TOPIC_LABELS, classifyTopic, parseMarket, eventDollars, num, round,
+  newsSearchUrl, parseRssItems, STRATEGIES,
 } from './lib.mjs';
 import { applySnapshot, newState, portfolioSummary, tradeBreakdown, CONFIG } from './engine.mjs';
 
@@ -46,31 +47,42 @@ const API_BASE = String(flag('base', process.env.KALSHI_API_BASE || 'https://ext
 const OUT_DIR = path.resolve(ROOT, String(flag('out', 'data/live')));
 const STATE_FILE = path.resolve(ROOT, String(flag('state', 'data/live/state.json')));
 const DOCS_DATA_DIR = path.resolve(ROOT, 'docs/kalshi-live/data');
-const MAX_PAGES = Math.max(1, parseInt(flag('pages', '3'), 10));
-const MAX_TRACKED = Math.max(10, parseInt(flag('max-tracked', '180'), 10));
-const DRY = Boolean(flag('dry-run', false));
-const NO_NEWS = Boolean(flag('no-news', false));
+const MAX_PAGES = Math.max(1, parseInt(flag('pages', '15'), 10));
+const MAX_WATCH_EVENTS = Math.max(1, parseInt(flag('max-watch', '12'), 10)); // per topic
+const MARKETS_PER_EVENT = 6;
+const MAX_REFRESH = 300;
 const MAX_ORDERBOOKS = 12;
 const MAX_NEWS = 6;
+const MAX_TRACKED_REFRESH = 400;
 const UA = 'zencoryx1-kalshi-demo-collector/1.0 (public demo REST reads; github.com/itchywonton558-del/Zencoryx1)';
+/** Series swept explicitly so sparse topics (golf/crypto) are not missed by the open-events page cap. */
+const SERIES_SWEEP = {
+  golf: ['KXPGATOUR', 'KXPGAPLAYOFF', 'KXPGAFUTURE', 'KXGOLFMAJOR'],
+  crypto: ['KXBTCD', 'KXETHD', 'KXBTC', 'KXETH', 'KXSOL', 'KXXRP'],
+  gas: ['KXGASPRICES', 'KXGASPRICE', 'KXGASOLINE', 'KXAAA'],
+};
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function api(pathname, { tries = 3, timeout = 20000 } = {}) {
+async function api(pathname, { tries = 3, timeout = 25000, quiet404 = false } = {}) {
   let lastErr = null;
   for (let attempt = 0; attempt < tries; attempt++) {
     try {
       const res = await fetch(API_BASE + pathname, { headers: { Accept: 'application/json', 'User-Agent': UA }, signal: AbortSignal.timeout(timeout) });
-      if (res.status === 429) { await sleep(1200 * (attempt + 1)); lastErr = new Error('429 rate limited'); continue; }
+      if (res.status === 429) { await sleep(1500 * (attempt + 1)); lastErr = new Error('429 rate limited'); continue; }
       const text = await res.text();
       let json = null;
       try { json = text ? JSON.parse(text) : null; } catch { json = { raw: text.slice(0, 500) }; }
-      if (!res.ok) { const e = new Error(`HTTP ${res.status} ${pathname}`); e.status = res.status; e.body = json; throw e; }
+      if (!res.ok) {
+        const e = new Error(`HTTP ${res.status} ${pathname}`);
+        e.status = res.status; e.body = json; e.quiet = quiet404 && (res.status === 404 || res.status === 400);
+        throw e;
+      }
       return json;
     } catch (e) {
       lastErr = e;
       if (e.status && e.status >= 400 && e.status < 500 && e.status !== 429) throw e;
-      await sleep(400 * (attempt + 1));
+      await sleep(500 * (attempt + 1));
     }
   }
   throw lastErr || new Error('fetch failed');
@@ -96,63 +108,77 @@ function readState() {
   return null;
 }
 
-async function supabaseSync(state, runInfo, newAlerts, newTicks, closedUpdates, newResolutions) {
+async function supabaseSync({ state, now, newAlerts, newTicks, openedTrades, closedUpdates, newResolutions }) {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return { synced: false, reason: 'SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not set' };
   const base = url.replace(/\/+$/, '') + '/rest/v1/';
   const headers = { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' };
+  const results = [];
   const post = async (table, rows, { onConflict = null, prefer = 'return=minimal' } = {}) => {
     if (!rows.length) return { table, rows: 0, ok: true };
     const q = onConflict ? `?on_conflict=${encodeURIComponent(onConflict)}` : '';
-    const res = await fetch(base + table + q, {
-      method: 'POST', headers: { ...headers, Prefer: `${prefer}${onConflict ? ',resolution=merge-duplicates' : ''}` },
-      body: JSON.stringify(rows), signal: AbortSignal.timeout(20000),
-    });
-    const text = await res.text();
-    if (!res.ok) return { table, rows: rows.length, ok: false, status: res.status, detail: text.slice(0, 300) };
-    return { table, rows: rows.length, ok: true };
+    try {
+      const res = await fetch(base + table + q, {
+        method: 'POST', headers: { ...headers, Prefer: `${prefer}${onConflict ? ',resolution=merge-duplicates' : ''}` },
+        body: JSON.stringify(rows), signal: AbortSignal.timeout(20000),
+      });
+      const text = await res.text();
+      return { table, rows: rows.length, ok: res.ok, status: res.status, detail: res.ok ? null : text.slice(0, 300) };
+    } catch (e) { return { table, rows: rows.length, ok: false, detail: String(e.message || e).slice(0, 200) }; }
   };
-  const out = [];
   try {
-    out.push(await post('live_engine_state', [{ key: 'collector_state', value: state, updated_at: new Date(runInfo.now * 1000).toISOString() }], { onConflict: 'key' }));
-    out.push(await post('live_ticks', newTicks));
-    out.push(await post('live_alerts', newAlerts.map((a) => ({
+    results.push(await post('live_engine_state', [{ key: 'collector_state', value: state, updated_at: new Date(now * 1000).toISOString() }], { onConflict: 'key' }));
+    results.push(await post('live_ticks', newTicks));
+    results.push(await post('live_alerts', newAlerts.map((a) => ({
       ts: a.iso, ticker: a.ticker, event_ticker: a.event_ticker, topic: a.topic, title: a.title,
       from_price: a.from, to_price: a.to, delta: a.delta, direction: a.direction, basis: a.basis,
       model_prob: a.model.modelProb, edge: a.model.edge, roi: a.model.roi, high_roi: a.model.highRoi,
       source_url: a.source_url, kalshi_url: a.kalshi_url, catalysts: a.catalysts || [],
     })), { onConflict: 'ticker,ts' }));
-    out.push(await post('live_trades', runInfo.openedTrades.map((t) => ({
-      mode: 'sim', strategy: t.strategy, category: t.strategy === 'model-high-roi' ? 'model-selected' : t.strategy === 'momentum' ? 'momentum' : t.strategy === 'resolution-hold' ? 'resolution-carry' : 'mean-reversion',
-      ticker: t.ticker, event_ticker: t.event_ticker, topic: t.topic, title: t.title, side: t.side,
-      contracts: t.contracts, entry_price: t.entryPrice, cost: t.cost, status: 'open',
-      opened_at: t.openedIso, note: `basis=${t.basis} from=${t.from} to=${t.to} delta=${t.delta}`,
+    results.push(await post('live_trades', openedTrades.map((t) => ({
+      mode: 'sim', strategy: t.strategy, category: t.base, ticker: t.ticker, event_ticker: t.event_ticker,
+      topic: t.topic, title: t.title, side: t.side, contracts: t.contracts, entry_price: t.entryPrice,
+      cost: t.cost, status: 'open', opened_at: t.openedIso,
+      note: `basis=${t.basis} from=${t.from} to=${t.to} delta=${t.delta}${t.resolutionReason ? '; ' + t.resolutionReason : ''}`,
       source_url: t.source_url, kalshi_url: t.kalshi_url,
     }))));
     for (const c of closedUpdates) {
       const filter = `mode=eq.sim&strategy=eq.${encodeURIComponent(c.strategy)}&ticker=eq.${encodeURIComponent(c.ticker)}&status=eq.open&opened_at=eq.${encodeURIComponent(c.openedIso)}`;
-      const res = await fetch(base + 'live_trades?' + filter, {
-        method: 'PATCH', headers, signal: AbortSignal.timeout(15000),
-        body: JSON.stringify({ status: 'closed', exit_price: c.exitPrice, pnl: c.pnl, pnl_pct: c.pnlPct, closed_at: c.closedIso, resolution: c.resolution }),
-      });
-      out.push({ table: 'live_trades(patch)', ok: res.ok, status: res.status });
+      try {
+        const res = await fetch(base + 'live_trades?' + filter, {
+          method: 'PATCH', headers, signal: AbortSignal.timeout(15000),
+          body: JSON.stringify({ status: 'closed', exit_price: c.exitPrice, pnl: c.pnl, pnl_pct: c.pnlPct, closed_at: c.closedIso, resolution: c.resolution }),
+        });
+        results.push({ table: 'live_trades(patch)', ok: res.ok, status: res.status });
+      } catch (e) { results.push({ table: 'live_trades(patch)', ok: false, detail: String(e.message || e).slice(0, 120) }); }
     }
-    out.push(await post('live_resolutions', newResolutions.map((r) => ({
+    results.push(await post('live_resolutions', newResolutions.map((r) => ({
       ticker: r.ticker, event_ticker: r.event_ticker, topic: r.topic, title: r.title, result: r.result,
-      settlement_value_dollars: r.settlementValue, resolved_at: r.settlementTs, first_tracked_at: r.firstTrackedAt ? new Date(r.firstTrackedAt * 1000).toISOString() : null,
+      settlement_value_dollars: r.settlementValue, resolved_at: r.settlementTs,
+      first_tracked_at: r.firstTrackedAt ? new Date(r.firstTrackedAt * 1000).toISOString() : null,
       source_url: r.source_url, kalshi_url: r.kalshi_url, recorded_at: r.recordedAt,
     })), { onConflict: 'ticker' }));
     const totals = portfolioSummary(state);
-    out.push(await post('live_portfolio', [{
-      ts: new Date(runInfo.now * 1000).toISOString(), cash: totals.cash, equity: totals.equity,
+    results.push(await post('live_portfolio', [{
+      ts: new Date(now * 1000).toISOString(), cash: totals.cash, equity: totals.equity,
       realized_pnl: totals.realizedPnl, unrealized_pnl: totals.unrealizedPnl, open_positions: totals.openPositions,
       demo_balance: null, demo_portfolio_value: null, data: totals,
     }]));
-    return { synced: out.every((r) => r.ok), results: out };
+    return { synced: results.every((r) => r.ok), results };
   } catch (e) {
-    return { synced: false, reason: String(e.message || e), results: out };
+    return { synced: false, reason: String(e.message || e), results };
   }
+}
+
+function mergeEvent(store, ev) {
+  if (!ev || !ev.event_ticker) return;
+  const prev = store[ev.event_ticker];
+  if (!prev) { store[ev.event_ticker] = ev; return; }
+  // keep newest data but never lose existing markets
+  const seen = new Set((ev.markets || []).map((m) => m.ticker));
+  const merged = { ...prev, ...ev, markets: [...(ev.markets || []), ...(prev.markets || []).filter((m) => !seen.has(m.ticker))] };
+  store[ev.event_ticker] = merged;
 }
 
 async function main() {
@@ -161,40 +187,61 @@ async function main() {
   const state = prior || newState(now);
   const log = { now, iso: new Date(now * 1000).toISOString(), apiBase: API_BASE, dryRun: DRY, steps: [], warnings: [] };
 
-  // 1) Exchange status (official endpoint; documents that we reached the demo exchange).
+  // 1) Exchange status.
   let exchange = null;
   try {
     exchange = await api('/exchange/status');
-    log.steps.push({ step: 'exchange_status', ok: true, exchange_active: exchange.exchange_active, trading_active: exchange.trading_active });
+    log.steps.push({ step: 'exchange_status', ok: true, exchange_active: exchange.exchange_active, trading_active: exchange.trading_active, exchange_index_statuses: (exchange.exchange_index_statuses || []).length });
   } catch (e) {
     log.steps.push({ step: 'exchange_status', ok: false, error: String(e.message || e) });
     log.warnings.push('exchange/status failed: ' + String(e.message || e));
   }
 
-  // 2) Discover open events with nested markets (paginate up to MAX_PAGES).
-  const events = [];
+  // 2) Full open-events sweep (paginated).
+  const rawEvents = {};
   let cursor = '';
   let pages = 0;
+  let cursorExhausted = false;
   do {
     const qs = new URLSearchParams({ status: 'open', limit: '200', with_nested_markets: 'true' });
     if (cursor) qs.set('cursor', cursor);
     let page;
     try { page = await api('/events?' + qs.toString()); }
-    catch (e) { log.warnings.push(`events page ${pages + 1} failed: ${e.message}`); break; }
-    for (const ev of page.events || []) events.push(ev);
+    catch (e) { log.warnings.push(`events page ${pages + 1} failed: ${String(e.message || e).slice(0, 160)}`); break; }
+    for (const ev of page.events || []) mergeEvent(rawEvents, ev);
     cursor = page.cursor || '';
     pages++;
-    await sleep(120);
+    if (!cursor) cursorExhausted = true;
+    await sleep(100);
   } while (cursor && pages < MAX_PAGES);
-  log.steps.push({ step: 'events_discovery', ok: true, pages, events: events.length });
+  log.steps.push({ step: 'open_events_sweep', ok: true, pages, cursor_exhausted: cursorExhausted, events: Object.keys(rawEvents).length });
 
-  // 3) Classify events into the five topics.
+  // 3) Targeted series sweep for sparse topics (golf/crypto/gas candidates).
+  const seriesStats = { requested: 0, ok: 0, empty: 0, missing: 0 };
+  for (const [topic, seriesList] of Object.entries(SERIES_SWEEP)) {
+    for (const s of seriesList) {
+      seriesStats.requested++;
+      try {
+        const qs = new URLSearchParams({ status: 'open', series_ticker: s, limit: '200', with_nested_markets: 'true' });
+        const page = await api('/events?' + qs.toString(), { quiet404: true });
+        const evs = page.events || [];
+        if (!evs.length) seriesStats.empty++; else seriesStats.ok++;
+        for (const ev of evs) mergeEvent(rawEvents, ev);
+        await sleep(80);
+      } catch (e) {
+        if (e.quiet) seriesStats.missing++;
+        else log.warnings.push(`series ${s} failed: ${String(e.message || e).slice(0, 120)}`);
+      }
+    }
+  }
+  log.steps.push({ step: 'series_sweep', ok: true, ...seriesStats });
+
+  // 4) Classify into the five topics only.
   const topicBuckets = {};
   for (const t of TOPICS) topicBuckets[t] = { events: [] };
   const markets = {};
-  const allEventsMeta = {};
   let classifiedEvents = 0, classifiedMarkets = 0;
-  for (const ev of events) {
+  for (const ev of Object.values(rawEvents)) {
     const evMarkets = (ev.markets || []).filter((m) => m && m.ticker);
     if (!evMarkets.length) continue;
     const topic = classifyTopic({
@@ -209,11 +256,12 @@ async function main() {
       p.event_title = ev.title || '';
       p.category = ev.category || '';
       p.kalshi_url = `https://kalshi.com/events/${ev.event_ticker}`;
+      p.series_ticker = ev.series_ticker || '';
       return p;
     });
     for (const p of parsed) { markets[p.ticker] = p; classifiedMarkets++; }
     const dollars = eventDollars(parsed);
-    const evRec = {
+    topicBuckets[topic].events.push({
       event_ticker: ev.event_ticker, series_ticker: ev.series_ticker || '', topic,
       title: ev.title || '', sub_title: ev.sub_title || '', category: ev.category || '',
       mutually_exclusive: Boolean(ev.mutually_exclusive),
@@ -224,12 +272,11 @@ async function main() {
       last_updated_ts: ev.last_updated_ts || '',
       ...dollars,
       markets: parsed.map((p) => p.ticker),
-    };
-    allEventsMeta[ev.event_ticker] = evRec;
-    topicBuckets[topic].events.push(evRec);
+      _markets: parsed.map((p) => ({ ticker: p.ticker, title: p.title, yes_sub_title: p.yes_sub_title, last: p.last, yes_bid: p.yes_bid, yes_ask: p.yes_ask, no_bid: p.no_bid, no_ask: p.no_ask, volume: p.volume, volume24h: p.volume24h, open_interest: p.open_interest, est_traded_dollars: p.est_traded_dollars, volume_notional: p.volume_notional, close_time: p.close_time, status: p.status, result: p.result })),
+    });
   }
   for (const t of TOPICS) {
-    topicBuckets[t].events.sort((a, b) => (b.volume_notional - a.volume_notional) || (b.est_traded_dollars - a.est_traded_dollars));
+    topicBuckets[t].events.sort((a, b) => (b.est_traded_dollars - a.est_traded_dollars) || (b.volume_notional - a.volume_notional));
     topicBuckets[t].counts = {
       events: topicBuckets[t].events.length,
       markets: topicBuckets[t].events.reduce((s, e) => s + e.markets.length, 0),
@@ -240,48 +287,64 @@ async function main() {
   }
   log.steps.push({ step: 'classify', ok: true, classifiedEvents, classifiedMarkets });
 
-  // 4) Refresh previously tracked tickers that are missing from the open snapshot
-  //    (they may have closed/settled) — batched GET /markets?tickers=.
-  const trackedTickers = Object.keys(state.tracked || {});
-  const missing = trackedTickers.filter((t) => !markets[t]).slice(0, MAX_TRACKED);
+  // 5) Build the WATCH LIST: top-dollar events per topic (highest-dollar live events)
+  //    + any market we already alerted on, hold a position in, or track recently.
+  const watch = new Set();
+  for (const t of TOPICS) {
+    for (const ev of topicBuckets[t].events.slice(0, MAX_WATCH_EVENTS)) {
+      const top = [...ev._markets].sort((a, b) => (b.est_traded_dollars - a.est_traded_dollars) || (b.open_interest - a.open_interest)).slice(0, MARKETS_PER_EVENT);
+      for (const m of top) watch.add(m.ticker);
+    }
+  }
+  for (const a of (state.alerts || []).slice(-250)) watch.add(a.ticker);
+  for (const [ticker, tr] of Object.entries(state.tracked || {})) {
+    if (tr.lastSeen != null && now - tr.lastSeen < 3 * 86400) watch.add(ticker);
+  }
+  for (const id of Object.keys(state.sim.strategies)) {
+    for (const p of state.sim.strategies[id].positions) watch.add(p.ticker);
+  }
+  for (const r of state.resolutions.slice(-150)) watch.add(r.ticker);
+  // Make sure every watch ticker has a market record in this snapshot when available.
+  const watchTickers = [...watch].slice(0, 900);
+
+  // 6) Refresh watch tickers that are missing from the open snapshot (closed/settled?).
+  const missing = watchTickers.filter((t) => !markets[t]).slice(0, MAX_REFRESH);
   const resolvedExtra = {};
-  const settledLookup = { requested: 0, found: 0 };
+  const refreshStats = { requested: 0, found: 0, resolved: 0 };
   for (let i = 0; i < missing.length; i += 40) {
     const batch = missing.slice(i, i + 40);
     try {
       const qs = new URLSearchParams({ tickers: batch.join(',') });
       const res = await api('/markets?' + qs.toString());
-      settledLookup.requested += batch.length;
+      refreshStats.requested += batch.length;
       for (const m of res.markets || []) {
         const p = parseMarket(m);
-        settledLookup.found++;
+        refreshStats.found++;
         const tr = state.tracked[p.ticker] || {};
         if (p.status === 'finalized' || p.status === 'settled' || p.result === 'yes' || p.result === 'no') {
+          p.topic = tr.topic || null; p.kalshi_url = tr.kalshi_url || `https://kalshi.com/events/${p.event_ticker}`;
           resolvedExtra[p.ticker] = p;
+          refreshStats.resolved++;
         } else if (tr.topic) {
           p.topic = tr.topic; p.event_title = tr.event_title || ''; p.kalshi_url = tr.kalshi_url || `https://kalshi.com/events/${p.event_ticker}`;
-          if (state.lastObs[p.ticker]) {
-            // keep the market visible in snapshots so the engine can keep marking positions
-            markets[p.ticker] = p;
-            const ev = allEventsMeta[p.event_ticker];
-            if (ev && topicBuckets[tr.topic]) {
-              // attach to bucket only if the event is already there (avoid duplicates)
-              if (!ev.markets.includes(p.ticker)) ev.markets.push(p.ticker);
-            }
-          }
+          markets[p.ticker] = p;
         }
       }
-      await sleep(120);
-    } catch (e) { log.warnings.push(`tickers refresh failed for ${batch.length}: ${String(e.message || e).slice(0, 160)}`); }
+      await sleep(100);
+    } catch (e) { log.warnings.push(`tickers refresh failed for ${batch.length}: ${String(e.message || e).slice(0, 140)}`); }
   }
-  log.steps.push({ step: 'refresh_tracked', ok: true, missing: missing.length, ...settledLookup });
+  log.steps.push({ step: 'refresh_watch', ok: true, watch: watchTickers.length, missing: missing.length, ...refreshStats });
 
-  // 5) Run the deterministic engine.
-  const snap = { markets, topics: topicBuckets, resolvedExtra };
+  // 7) Run the deterministic engine on the snapshot (only watch markets feed price history).
+  const snap = { markets, topics: topicBuckets, resolvedExtra, watch: new Set(watchTickers) };
   const result = applySnapshot(state, snap, now);
   const next = result.state;
 
-  // 6) Orderbook snapshots for markets that alerted this run (liquidity display).
+  // Record watch membership on tracked meta (for tracked.json output).
+  for (const t of watchTickers) { if (next.tracked[t]) next.tracked[t].watch = true; }
+  for (const [ticker, tr] of Object.entries(next.tracked)) { if (!watch.has(ticker)) tr.watch = false; }
+
+  // 8) Orderbook snapshots for markets that alerted this run (liquidity display).
   const orderbooks = {};
   const obTickers = [...new Set(result.newAlerts.map((a) => a.ticker))].slice(0, MAX_ORDERBOOKS);
   for (const t of obTickers) {
@@ -291,65 +354,95 @@ async function main() {
       const yes = (fp.yes_dollars || []).map(([p, c]) => ({ price: num(p), count: num(c) })).sort((a, b) => b.price - a.price);
       const no = (fp.no_dollars || []).map(([p, c]) => ({ price: num(p), count: num(c) })).sort((a, b) => b.price - a.price);
       orderbooks[t] = {
-        fetchedAt: now,
-        yesBids: yes.slice(0, 10),
-        noBids: no.slice(0, 10),
+        fetchedAt: now, fetchedIso: new Date(now * 1000).toISOString(),
+        yesBids: yes.slice(0, 10), noBids: no.slice(0, 10),
         bestYesBid: yes.length ? yes[0].price : null,
         bestNoBid: no.length ? no[0].price : null,
         impliedYesAsk: no.length ? round(1 - no[0].price, 4) : null,
         source_url: `https://external-api.demo.kalshi.co/trade-api/v2/markets/${encodeURIComponent(t)}/orderbook`,
       };
-      await sleep(100);
+      await sleep(90);
     } catch (e) { log.warnings.push(`orderbook ${t} failed: ${String(e.message || e).slice(0, 120)}`); }
   }
+  // persist latest orderbook info inside alerts + state
+  for (const a of result.newAlerts) {
+    if (orderbooks[a.ticker]) a.orderbook = orderbooks[a.ticker];
+  }
+  const alertIndex = new Map(next.alerts.map((a) => [a.id, a]));
+  for (const a of result.newAlerts) { if (alertIndex.has(a.id)) Object.assign(alertIndex.get(a.id), a); }
 
-  // 7) Candidate news headlines for fresh alerts (never asserted as the cause).
+  // 9) Candidate news headlines for fresh alerts (never asserted as the cause).
   if (!NO_NEWS && result.newAlerts.length) {
     let fetched = 0;
     for (const a of result.newAlerts) {
       if (fetched >= MAX_NEWS) break;
       if (a.catalysts && a.catalysts.length) continue;
       const n = await newsFor(a.title);
-      a.catalysts = n.items.map((it) => ({ ...it, source: 'Google News RSS', note: 'candidate headline near alert time; causality NOT established' }));
+      a.catalysts = n.items.map((it) => ({ ...it, feed: 'Google News RSS', note: 'candidate headline; causality NOT established' }));
       if (n.note) a.catalystsNote = n.note;
       fetched++;
-      await sleep(250);
+      await sleep(220);
     }
+    for (const a of result.newAlerts) { if (alertIndex.has(a.id)) Object.assign(alertIndex.get(a.id), a); }
   }
-  // persist new alerts with catalysts into state (replace stored copies)
-  const alertIndex = new Map(next.alerts.map((a) => [a.id, a]));
-  for (const a of result.newAlerts) { if (alertIndex.has(a.id)) Object.assign(alertIndex.get(a.id), a); }
 
-  // 8) Build output documents.
-  const marketList = Object.values(markets).map((m) => ({
-    ticker: m.ticker, event_ticker: m.event_ticker, event_title: m.event_title, topic: m.topic,
-    title: m.title, yes_sub_title: m.yes_sub_title, no_sub_title: m.no_sub_title,
-    status: m.status, result: m.result, close_time: m.close_time, updated_time: m.updated_time,
-    last: m.last, yes_bid: m.yes_bid, yes_ask: m.yes_ask, no_bid: m.no_bid, no_ask: m.no_ask,
-    volume: m.volume, volume24h: m.volume24h, open_interest: m.open_interest,
-    volume_notional: m.volume_notional, est_traded_dollars: m.est_traded_dollars, oi_notional: m.oi_notional,
-    notional: m.notional, rules_primary: m.rules_primary, category: m.category,
-    kalshi_url: m.kalshi_url, api_url: m.api_url,
-  })).sort((a, b) => (b.est_traded_dollars - a.est_traded_dollars) || (b.volume_notional - a.volume_notional));
+  // 10) Build trimmed output documents.
+  const topicsOut = {};
+  for (const t of TOPICS) {
+    topicsOut[t] = {
+      topic: t, label: TOPIC_LABELS[t], counts: topicBuckets[t].counts,
+      events: topicBuckets[t].events.slice(0, 30).map((ev) => ({
+        event_ticker: ev.event_ticker, series_ticker: ev.series_ticker, title: ev.title, sub_title: ev.sub_title,
+        category: ev.category, mutually_exclusive: ev.mutually_exclusive, kalshi_url: ev.kalshi_url, api_url: ev.api_url,
+        volume_notional: ev.volume_notional, est_traded_dollars: ev.est_traded_dollars, oi_notional: ev.oi_notional,
+        volume: ev.volume, open_interest: ev.open_interest, last_updated_ts: ev.last_updated_ts,
+        settlement_sources: ev.settlement_sources,
+        markets: ev._markets.slice(0, 25),
+      })),
+    };
+  }
+  const marketList = watchTickers
+    .map((t) => markets[t])
+    .filter(Boolean)
+    .map((m) => ({
+      ticker: m.ticker, event_ticker: m.event_ticker, event_title: m.event_title, topic: m.topic,
+      title: m.title, yes_sub_title: m.yes_sub_title, no_sub_title: m.no_sub_title,
+      status: m.status, result: m.result, close_time: m.close_time, updated_time: m.updated_time,
+      last: m.last, yes_bid: m.yes_bid, yes_ask: m.yes_ask, no_bid: m.no_bid, no_ask: m.no_ask,
+      volume: m.volume, volume24h: m.volume24h, open_interest: m.open_interest,
+      volume_notional: m.volume_notional, est_traded_dollars: m.est_traded_dollars, oi_notional: m.oi_notional,
+      notional: m.notional, rules_primary: m.rules_primary, category: m.category,
+      kalshi_url: m.kalshi_url, api_url: m.api_url,
+    }))
+    .sort((a, b) => (b.est_traded_dollars - a.est_traded_dollars) || (b.volume_notional - a.volume_notional));
 
   const trackedRows = Object.entries(next.tracked)
-    .filter(([ticker]) => next.lastObs[ticker])
     .map(([ticker, meta]) => {
       const m = markets[ticker];
       const obs = next.lastObs[ticker];
       const res = next.resolutions.find((r) => r.ticker === ticker);
+      if (!m && !obs && !res) return null;
       return {
         ticker, event_ticker: meta.event_ticker, topic: meta.topic, title: meta.title, event_title: meta.event_title,
-        kalshi_url: meta.kalshi_url, api_url: meta.api_url,
+        kalshi_url: meta.kalshi_url, api_url: meta.api_url, watch: Boolean(meta.watch),
         first_seen: meta.firstSeen, first_seen_iso: new Date(meta.firstSeen * 1000).toISOString(),
-        last_obs_ts: obs.t, last: obs.last, yes_bid: obs.bid, yes_ask: obs.yesAsk,
-        status: m ? m.status : (res ? 'finalized' : 'unknown'),
+        last_seen: meta.lastSeen || null,
+        last_obs_ts: obs ? obs.t : null, last: obs ? obs.last : (m ? m.last : null),
+        yes_bid: obs ? obs.bid : null, yes_ask: obs ? obs.yesAsk : null,
+        status: res ? 'finalized' : (m ? m.status : 'unseen'),
         result: res ? res.result : (m ? m.result : ''),
         resolved_yes: res ? res.result === 'yes' : null,
         resolved_ts: res ? res.settlementTs : null,
-        latest: m || null,
+        first_tracked_iso: meta.firstSeen ? new Date(meta.firstSeen * 1000).toISOString() : null,
+        latest: m ? {
+          last: m.last, yes_bid: m.yes_bid, yes_ask: m.yes_ask, no_bid: m.no_bid, no_ask: m.no_ask,
+          volume: m.volume, volume24h: m.volume24h, open_interest: m.open_interest,
+          volume_notional: m.volume_notional, est_traded_dollars: m.est_traded_dollars, oi_notional: m.oi_notional,
+          close_time: m.close_time, status: m.status,
+        } : null,
       };
     })
+    .filter(Boolean)
     .sort((a, b) => ((b.latest && b.latest.est_traded_dollars) || 0) - ((a.latest && a.latest.est_traded_dollars) || 0));
 
   const totals = portfolioSummary(next);
@@ -368,49 +461,45 @@ async function main() {
     generatedAt: now, generatedIso: new Date(now * 1000).toISOString(),
     environment: /demo/i.test(API_BASE) ? 'demo' : 'custom',
     apiBase: API_BASE,
-    dataSource: 'Kalshi DEMO public REST API (unauthenticated market data) — official: https://docs.kalshi.com/get_started/api_environments',
+    dataSource: 'Kalshi DEMO public REST API — unauthenticated market data (official: https://docs.kalshi.com/get_started/api_environments)',
     authUsed: false,
-    exchange,
-    topics: TOPICS.map((t) => ({ topic: t, ...topicBuckets[t].counts })),
+    exchange: exchange ? { exchange_active: exchange.exchange_active, trading_active: exchange.trading_active } : null,
+    topics: TOPICS.map((t) => ({ topic: t, label: TOPIC_LABELS[t], ...topicBuckets[t].counts })),
     counts: {
-      events: Object.keys(allEventsMeta).length,
-      markets: marketList.length,
-      tracked: trackedRows.length,
-      alerts: next.alerts.length,
-      highRoiAlerts: next.alerts.filter((a) => a.model && a.model.highRoi).length,
-      resolutions: next.resolutions.length,
-      openPositions: openPositions.length,
-      closedTrades: closedTrades.length,
-      runs: next.runCount,
+      events: classifiedEvents, markets: classifiedMarkets, watch: marketList.length, tracked: trackedRows.length,
+      alerts: next.alerts.length, highRoiAlerts: next.alerts.filter((a) => a.model && a.model.highRoi).length,
+      resolutions: next.resolutions.length, openPositions: openPositions.length, closedTrades: closedTrades.length, runs: next.runCount,
     },
     lastRun: {
       now, iso: log.iso, seen: result.stats.seen, newAlerts: result.stats.newAlerts, highRoiAlerts: result.stats.highRoiAlerts,
       newTicks: result.stats.newTicks, newResolutions: result.stats.newResolutions, opened: result.stats.opened,
-      settled: result.stats.settled, skipped: result.stats.skipped.length,
+      settled: result.stats.settled, skipped: result.stats.skipped.length, pages, cursorExhausted, seriesStats,
     },
     config: {
       alertThreshold: CONFIG.alertThreshold, startCash: CONFIG.startCash, contracts: CONFIG.contracts,
-      model: CONFIG.model, maxOpenPerStrategy: CONFIG.maxOpenPerStrategy,
+      model: CONFIG.model, maxOpenPerStrategy: CONFIG.maxOpenPerStrategy, maxWatchEventsPerTopic: MAX_WATCH_EVENTS,
+      marketsPerEvent: MARKETS_PER_EVENT,
     },
     strategyIds: Object.keys(next.sim.strategies),
     warnings: log.warnings,
   };
 
+  const trimmedTicks = trimTicks(next.history, 90);
   const files = {
     'meta.json': meta,
     'markets.json': marketList,
-    'events.json': { generatedAt: now, topics: Object.fromEntries(TOPICS.map((t) => [t, { counts: topicBuckets[t].counts, events: topicBuckets[t].events }])) },
+    'events.json': { generatedAt: now, topics: topicsOut },
     'tracked.json': trackedRows,
-    'ticks.json': { generatedAt: now, cap: CONFIG.historyCap, ticks: next.history },
+    'ticks.json': { generatedAt: now, cap: CONFIG.historyCap, markets: Object.keys(trimmedTicks).length, ticks: trimmedTicks },
     'alerts.json': { generatedAt: now, threshold: CONFIG.alertThreshold, alerts: [...next.alerts].reverse() },
     'resolutions.json': { generatedAt: now, resolutions: [...next.resolutions].sort((a, b) => b.resolvedAt - a.resolvedAt) },
     'portfolio.json': {
       generatedAt: now, summary: totals, breakdown, byStrategy: totals.byStrategy,
-      equityCurve: next.sim.equityCurve, openPositions, closedTrades: closedTrades.slice(0, 300),
-      note: 'Simulated paper trading only. No money, no Kalshi account orders. Fees excluded (flag). Entries use quoted ask prices from the public demo API.',
+      equityCurve: next.sim.equityCurve, openPositions, closedTrades: closedTrades.slice(0, 250),
+      note: 'Simulated paper trading only — no account orders, no money. Fees excluded (see flagged page). Entries use quoted ask prices from the public demo API.',
     },
-    'strategies.json': { generatedAt: now, strategies: (await import('./lib.mjs')).STRATEGIES, stats: totals.byStrategy },
-    'orderbooks.json': { generatedAt: now, orderbooks },
+    'strategies.json': { generatedAt: now, strategies: STRATEGIES, stats: totals.byStrategy },
+    'orderbooks.json': { generatedAt: now, note: 'Captured at alert time for markets that swung >= $0.10 in the last collector run.', fetched: Math.max(0, ...Object.values(orderbooks).map((o) => o.fetchedAt || 0)), orderbooks },
     'runs.json': { generatedAt: now, runs: next.runs },
     'state.json': next,
   };
@@ -420,38 +509,38 @@ async function main() {
     for (const [name, data] of Object.entries(files)) {
       fs.writeFileSync(path.join(OUT_DIR, name), JSON.stringify(data, null, name === 'state.json' || name === 'ticks.json' ? 0 : 2));
     }
-    // Static-site copies (GitHub Pages publishes docs/).
     fs.mkdirSync(DOCS_DATA_DIR, { recursive: true });
     for (const [name, data] of Object.entries(files)) {
-      if (name === 'state.json' || name === 'ticks.json') continue;
+      if (name === 'state.json') continue;
+      if (name === 'ticks.json') { fs.writeFileSync(path.join(DOCS_DATA_DIR, name), JSON.stringify({ generatedAt: now, cap: 90, ticks: trimTicks(next.history, 60) })); continue; }
       fs.writeFileSync(path.join(DOCS_DATA_DIR, name), JSON.stringify(data));
     }
-    fs.writeFileSync(path.join(DOCS_DATA_DIR, 'ticks.json'), JSON.stringify({ generatedAt: now, cap: CONFIG.historyCap, ticks: trimTicks(next.history, 120) }));
   }
 
-  // 9) Optional Supabase mirror (service role; server-side only).
+  // 11) Optional Supabase mirror (service role; server-side only).
   const newTicksRows = [];
-  for (const m of Object.values(markets)) {
-    const h = next.history[m.ticker];
+  for (const t of watchTickers) {
+    const m = markets[t];
+    const h = next.history[t];
     const last = h && h[h.length - 1];
-    if (last && last[0] === now) {
-      newTicksRows.push({ ticker: m.ticker, ts: new Date(now * 1000).toISOString(), yes_bid: last[2], yes_ask: last[3], last_price: last[1], mid: round((last[2] + last[3]) / 2, 4), volume: m.volume, open_interest: m.open_interest });
+    if (m && last && last[0] === now) {
+      newTicksRows.push({ ticker: m.ticker, ts: new Date(now * 1000).toISOString(), yes_bid: m.yes_bid, yes_ask: m.yes_ask, last_price: m.last, mid: round((m.yes_bid + m.yes_ask) / 2, 4), volume: m.volume, open_interest: m.open_interest });
     }
   }
   const openedTrades = [];
-  for (const id of Object.keys(next.sim.strategies)) {
-    for (const p of next.sim.strategies[id].positions) if (p.openedAt === now) openedTrades.push(p);
-  }
   const closedUpdates = [];
   for (const id of Object.keys(next.sim.strategies)) {
+    for (const p of next.sim.strategies[id].positions) if (p.openedAt === now) openedTrades.push(p);
     for (const t of next.sim.strategies[id].closed) if (t.closedAt === now) closedUpdates.push(t);
   }
-  const sync = DRY ? { synced: false, reason: 'dry-run' } : await supabaseSync(next, { now, openedTrades }, result.newAlerts, newTicksRows, closedUpdates, next.resolutions.filter((r) => r.recordedAt === log.iso));
-  log.steps.push({ step: 'supabase_sync', ...{ ok: Boolean(sync.synced), reason: sync.reason || null } });
+  const newResolutions = next.resolutions.filter((r) => r.recordedAt === log.iso);
+  const sync = DRY ? { synced: false, reason: 'dry-run' } : await supabaseSync({ state: next, now, newAlerts: result.newAlerts, newTicks: newTicksRows, openedTrades, closedUpdates, newResolutions });
+  log.steps.push({ step: 'supabase_sync', ok: Boolean(sync.synced), reason: sync.reason || null });
 
-  // 10) Run log (kept in state + printed).
-  const runRecord = { ...log, stats: result.stats, equity: totals.equity, supabase: sync.synced };
-  next.runs[next.runs.length - 1] = { ...next.runs[next.runs.length - 1], warnings: log.warnings.length, supabase: sync.synced };
+  // 12) Run record.
+  const runRecord = { ...log, stats: result.stats, equity: totals.equity, counts: meta.counts, supabase: sync.synced };
+  const lastRunIdx = next.runs.length - 1;
+  if (lastRunIdx >= 0) next.runs[lastRunIdx] = { ...next.runs[lastRunIdx], warnings: log.warnings.length, supabase: sync.synced };
   if (!DRY) {
     fs.writeFileSync(path.join(OUT_DIR, 'state.json'), JSON.stringify(next));
     fs.writeFileSync(path.join(OUT_DIR, 'run-last.json'), JSON.stringify(runRecord, null, 2));
