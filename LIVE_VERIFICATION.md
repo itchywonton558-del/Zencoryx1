@@ -103,3 +103,38 @@ empty rather than filled.
 | LV-05 | "Highest-dollar live events" is estimated as Σ(volume_fp × price) per event, because the API has no single "dollar volume" field. | Treat as an estimate; raw `volume_fp`/`open_interest_fp` are shown alongside | https://docs.kalshi.com/api-reference/market/get-markets |
 | LV-06 | WebSocket channels are not used; the engine polls. | Optional next step: subscribe to `orderbook_delta` / `market_lifecycle_v2` | https://docs.kalshi.com/websockets/websocket-connection |
 | LV-07 | GitHub Pages is served from the legacy source `main:/` (root `index.html`); the Actions workflow only validates. `PUT /pages` returns 403 with the current token. | Repository Settings → Pages → confirm source | https://docs.github.com/rest/pages/pages |
+
+## Exchange sharding (verified live — official docs)
+
+Official references:
+- Exchange sharding — https://docs.kalshi.com/getting_started/exchange_sharding
+- Intra-account transfer — https://docs.kalshi.com/api-reference/portfolio/intra-account-transfer
+
+| Step | Result |
+|---|---|
+| First automated demo order on the 15-minute BTC market | HTTP **404** `insufficient_shard_balance` — details (raw from API): *"This account has no balance on the exchange index (shard) this market trades on… transfer funds to that exchange index with POST /portfolio/intra_exchange_instance_transfer, then retry."* The market's `exchange_index` is **2** (Crypto); demo cash sat on shard 0. |
+| Official shard map | shard 0 = all other categories · 1 = Exotics (Combos) · **2 = Crypto, Commodities** · 3 = Sports (Tennis, Baseball, Basketball) — https://docs.kalshi.com/getting_started/exchange_sharding |
+| Balance breakdown before the transfer (`GET /portfolio/balance`) | `[{"balance":"2568.6326","exchange_index":0},{"balance":"0.0000","exchange_index":1},{"balance":"0.0000","exchange_index":2},{"balance":"0.0000","exchange_index":3},{"balance":"0.0000","exchange_index":4}]` |
+| Transfer executed via engine `/transfer?from=0&to=2&dollars=10` | `POST /portfolio/intra_exchange_instance_transfer` body `{source:"event_contract", destination:"event_contract", amount:100000, source_exchange_shard:0, destination_exchange_shard:2}` (amount = centicents, 10000 = $1.00 per schema) → HTTP 200 `{"transfer_id":"524e3c13-f058-4a18-908d-3598e01b6868"}` |
+| Balance breakdown after transfer | `[{"balance":"2558.6326","exchange_index":0},{"balance":"0.0000","exchange_index":1},{"balance":"10.0000","exchange_index":2},…]` · total `balance: 256863` unchanged · `portfolio_value: 125` cents |
+| Order on shard 2 after funding | `POST /portfolio/events/orders` with `exchange_index: 2` → HTTP 201, `order_id 01a276f0-b828-7170-a835-05f936ccca59`, `fill_count "0.00"`, `remaining_count "0.00"` — IOC order unfilled (quote had moved to 0.95 ask; limit 0.9250), recorded as `unfilled` (not an error) |
+
+Engine change made because of this finding: every demo order (automated or manual) now checks the market's
+`exchange_index` and, when that shard lacks funds, moves enough from the shard with the most cash
+(typically shard 0) via `POST /portfolio/intra_exchange_instance_transfer` before placing the order, and
+sends `exchange_index` explicitly on the order create. Auto-route (`exchange_index: -1`/omitted) is also
+official, but the API does **not** auto-fund the shard for API orders.
+
+## Alerts + paper strategies (verified live)
+
+| Item | Raw values |
+|---|---|
+| Alert #1 23:42:32Z | `KXBTC15M-26DEC141845-45` (crypto) "BTC price up in next 15 mins?" · from `0.48` → to `0.79` · delta `+0.31` · `volume_confirmed` · model `yes` prob 0.914 · edge 0.1240 · ROI 0.1570 · `high_roi=false` |
+| Alert #2 23:42:37Z | same market · `0.79` → `0.89` · delta `+0.10` · `quiet_move` · model `no` prob 0.830 · edge 0.0600 · ROI 0.5455 · `high_roi=true` |
+| Paper trade #1 | strategy `follow_confirmed` (momentum) · side YES · 10 contracts · entry `0.79` (ask) · exit `0.88` · `take_profit` · P&L `+0.9000` · cost `7.9000` |
+| Paper trade #2 | strategy `baseline_follow_all` (momentum_all) · side YES · 10 contracts · entry `0.79` · exit `0.88` · `take_profit` · P&L `+0.9000` |
+| Paper book after closing | `sim_equity 10001.80` (start 10000.00) · `sim_open 0` · realized P&L `+1.80` |
+| Demo order attempt on the high-ROI alert | HTTP 404 `insufficient_shard_balance` (see sharding section) · recorded in `demo_order` id=2 with status `error` |
+
+Source for every row: the official API endpoints listed at the top of this file; raw rows are stored in
+Supabase tables `alert`, `sim_trade`, `demo_order`, `engine_run`.

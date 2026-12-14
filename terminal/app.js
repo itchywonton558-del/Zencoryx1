@@ -441,8 +441,11 @@
     var pos = (snap.positions && snap.positions.market_positions) || [];
     var fills = (snap.fills && snap.fills.fills) || [];
     var orders = (snap.orders && snap.orders.orders) || [];
+    var bd = bal.balance_breakdown || [];
+    var shardTxt = bd.length ? bd.map(function (b) { return 's' + b.exchange_index + ' ' + usd(Number(b.balance), 2); }).join(' · ') : '';
     var html = '<div class="rowline" style="margin-bottom:8px">' +
       '<span class="chip">cash ' + (bal.balance === undefined ? '—' : usd(bal.balance / 100, 2)) + '</span>' +
+      (shardTxt ? '<span class="chip" title="exchange shards: 0 default, 1 combos, 2 crypto+commodities, 3 sports (tennis/baseball/basketball) — https://docs.kalshi.com/getting_started/exchange_sharding">shards: ' + esc(shardTxt) + '</span>' : '') +
       (bal.portfolio_value !== undefined ? '<span class="chip">portfolio value ' + usd(bal.portfolio_value / 100, 2) + '</span>' : '') +
       '<span class="chip">positions ' + pos.length + '</span><span class="chip">fills ' + fills.length + '</span><span class="chip">orders ' + orders.length + '</span>' +
       '<span class="muted small">snapshot ' + esc(clock(snap.ts)) + ' · <a href="https://demo.kalshi.co/portfolio" target="_blank" rel="noopener">demo.kalshi.co</a></span></div>';
