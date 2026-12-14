@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analysis &amp; Findings — Kalshi Demo</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">Kalshi<span>Demo</span></div>
+  <nav class="nav">
+    <a href="index.html">Home</a>
+    <a href="dashboard.html">Live Dashboard</a>
+    <a href="analysis.html" class="active">Analysis</a>
+    <a href="executive-summary.html">Executive Summary</a>
+    <a href="verification.html">Verification</a>
+    <a href="flagged.html">Flagged for Review</a>
+  </nav>
+</div>
+
+<main>
+  <h1>Analysis &amp; Findings</h1>
+  <p class="sub">Portfolio performance, strategy categorization, ROI model, and UX suggestions for a more live, interactive site.</p>
+
+  <div class="grid c2">
+    <div class="card">
+      <h3>Portfolio performance (demo)</h3>
+      <div class="grid c3">
+        <div><div class="muted">Realized P&L</div><div class="stat small" id="an-pnl">—</div></div>
+        <div><div class="muted">Win rate</div><div class="stat small" id="an-wr">—</div></div>
+        <div><div class="muted">Trades</div><div class="stat small" id="an-n">—</div></div>
+      </div>
+      <p class="muted" id="an-note">Figures combine the CI-synced account snapshot (data/portfolio.json) with the local paper-trading engine.</p>
+    </div>
+    <div class="card">
+      <h3>ROI model (transparent definition)</h3>
+      <p class="mono" style="background:var(--panel2);padding:10px;border-radius:8px;border:1px solid var(--border);font-size:12.5px">
+        score = ( min(3, log10(1+liquidity)) + min(3, swings_1h/5×3) ) × (1 − |price − 0.50| × 0.8)<br>
+        high-ROI ⇔ score ≥ 1.0
+      </p>
+      <p class="muted">
+        liquidity = contracts on top-5 bid+ask levels · swings_1h = qualifying ≥$0.10 swings in last hour ·
+        distFactor boosts two-sided flow near $0.50. This is a <b>model heuristic for filtering the chat</b>,
+        not a prediction of returns. Tracked in <code>js/alerts.js</code>.
+      </p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>Trades by strategy category</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Strategy</th><th>Definition</th><th class="num">Trades</th><th class="num">Wins</th><th class="num">P&L</th></tr></thead>
+        <tbody id="an-cats"><tr><td colspan="5" class="muted">Run the simulator on the dashboard to populate.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>Recent resolutions by topic</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Topic</th><th>Yes</th><th>No</th><th>Total</th></tr></thead>
+        <tbody id="an-res"><tr><td colspan="4" class="muted">No resolutions recorded yet.</td></tr></tbody>
+      </table>
+    </div>
+    <p class="muted">Resolution counts come from the official <code>result</code> field of closed markets — see
+      <a href="https://docs.kalshi.com/openapi.yaml" target="_blank" rel="noopener">OpenAPI</a>. Never inferred.</p>
+  </div>
+
+  <div class="grid c2" style="margin-top:14px">
+    <div class="card">
+      <h3>Suggestions — make the site more live &amp; interactive</h3>
+      <ol>
+        <li><b>Sound + browser notifications</b> on ≥$0.10 swings (opt-in) so traders don't watch the screen.</li>
+        <li><b>Pin favorites:</b> star markets to keep them at the top of both chats and the chart selector.</li>
+        <li><b>Crosshair tooltip</b> on charts showing exact price/time on hover; drag-to-zoom on the X axis.</li>
+        <li><b>Sparkline column</b> in the market table (mini 1h price line per row) for faster scanning.</li>
+        <li><b>Jump markers:</b> vertical lines on the chart at each alert with the news-search link on click.</li>
+        <li><b>Depth heatmap:</b> color-grade the liquidity ladder so thin books stand out instantly.</li>
+        <li><b>Strategy backtest panel:</b> replay today's recorded ticks through each strategy side-by-side.</li>
+        <li><b>Keyboard shortcuts</b> (1–5 topics, R refresh, S start/stop sim) for desk use.</li>
+        <li><b>Dark/light theme toggle</b> persisted in localStorage.</li>
+        <li><b>Mobile bottom-nav</b> with chat/chart/portfolio tabs for checking alerts on the go.</li>
+      </ol>
+      <p class="muted">Items 4–6 are partially implemented (sparkline pending); the rest are backlog —
+        tracked in Linear (T-backlog) and <code>COORDINATION.md</code>.</p>
+    </div>
+    <div class="card">
+      <h3>How topics stay organized</h3>
+      <p>Topics are <b>separate filters</b> (chips on the dashboard) but events within a topic are
+        <b>grouped together</b>: the market table sorts by 24h volume inside the active topic,
+        the resolution table groups by topic chip, and both chat feeds tag every alert with its topic chip.
+        Classification runs live against API titles — see <code>js/config.js</code> keywords.</p>
+      <h3>Data flow for analysis</h3>
+      <ol>
+        <li>Browser records ticks + alerts + paper fills (localStorage + in-memory).</li>
+        <li>GitHub Actions syncs the real demo portfolio → <code>data/portfolio.json</code> → Supabase <code>kalshi_trades</code>.</li>
+        <li>This page aggregates: strategy categories, resolution counts, portfolio snapshot.</li>
+      </ol>
+    </div>
+  </div>
+</main>
+
+<footer>Findings use demo data only (F-05) · <a href="flagged.html">Flagged for Review</a></footer>
+<script src="js/config.js"></script>
+<script>
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+// Portfolio snapshot
+fetch("data/portfolio.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(p=>{
+  if(!p) return;
+  const rp = p.realizedPnl;
+  if(rp!=null){
+    const el=document.getElementById("an-pnl");
+    el.textContent=(rp>=0?"+$":"-$")+Math.abs(rp).toFixed(2);
+    el.className="stat small "+(rp>=0?"up":"down");
+  }
+  if(p.winRate!=null) document.getElementById("an-wr").textContent=Math.round(p.winRate*100)+"%";
+  if(p.tradeCount!=null) document.getElementById("an-n").textContent=p.tradeCount;
+  if(p.note) document.getElementById("an-note").textContent=p.note;
+  if(p.byStrategy){
+    document.getElementById("an-cats").innerHTML=Object.entries(p.byStrategy).map(([k,v])=>`
+      <tr>
+        <td>${escapeHtml((window.KALSHI_CONFIG.strategies[k]||{label:k}).label)}</td>
+        <td class="muted">${escapeHtml((window.KALSHI_CONFIG.strategies[k]||{description:""}).description||"")}</td>
+        <td class="num">${v.count??0}</td>
+        <td class="num">${v.wins??0}</td>
+        <td class="num ${(v.pnl??0)>=0?"up":"down"}">${(v.pnl??0)>=0?"+":""}$${(v.pnl??0).toFixed(2)}</td>
+      </tr>`).join("");
+  }
+}).catch(()=>{});
+
+// Resolutions by topic from localStorage (dashboard writes this)
+try{
+  const res=JSON.parse(localStorage.getItem("kx_resolutions")||"{}");
+  const counts={};
+  for(const r of Object.values(res)){
+    counts[r.topic]=counts[r.topic]||{yes:0,no:0};
+    if(r.result==="yes")counts[r.topic].yes++;
+    else if(r.result==="no")counts[r.topic].no++;
+  }
+  const rows=Object.entries(counts);
+  if(rows.length){
+    document.getElementById("an-res").innerHTML=rows.map(([t,v])=>`
+      <tr>
+        <td><span class="chip ${t}">${(window.KALSHI_CONFIG.topics[t]||{label:t}).label}</span></td>
+        <td class="num up">${v.yes}</td>
+        <td class="num down">${v.no}</td>
+        <td class="num">${v.yes+v.no}</td>
+      </tr>`).join("");
+  }
+}catch(e){}
+</script>
+</body>
+</html>

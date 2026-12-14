@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalshi Demo — Live Trading Dashboard</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">Kalshi<span>Demo</span></div>
+  <nav class="nav">
+    <a href="index.html" class="active">Home</a>
+    <a href="dashboard.html">Live Dashboard</a>
+    <a href="analysis.html">Analysis</a>
+    <a href="executive-summary.html">Executive Summary</a>
+    <a href="verification.html">Verification</a>
+    <a href="flagged.html">Flagged for Review</a>
+  </nav>
+  <div class="conn"><span class="dot"></span><span>static site · live data in dashboard</span></div>
+</div>
+
+<main>
+  <div class="hero">
+    <h1>Kalshi Demo — Live Event Dashboard</h1>
+    <p>
+      A clean, trader-focused dashboard for Kalshi <b>demo</b> event contracts across five topics:
+      <b>Gas Prices · Elections · Culture · Crypto · Golf</b>.
+      It streams live prices, alerts on swings <b>≥ $0.10</b> in either direction via two scrolling chats
+      (all events + a high-ROI model filter), charts price over selectable time ranges,
+      shows order-book liquidity at every price, tracks events until they resolve Yes/No,
+      and runs paper-trading strategies against the demo account.
+    </p>
+    <p class="muted">
+      Built from official sources only: <a href="https://docs.kalshi.com" target="_blank" rel="noopener">docs.kalshi.com</a> ·
+      <a href="https://docs.kalshi.com/openapi.yaml" target="_blank" rel="noopener">OpenAPI</a> ·
+      <a href="https://docs.kalshi.com/asyncapi.yaml" target="_blank" rel="noopener">AsyncAPI</a>.
+      Unverified items are published on the <a href="flagged.html">Flagged for Review</a> page — nothing is inferred.
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="dashboard.html" style="display:inline-block;text-decoration:none">▶ Open Live Dashboard</a>
+      <a class="btn" href="executive-summary.html" style="display:inline-block;text-decoration:none">Executive Summary</a>
+      <a class="btn" href="verification.html" style="display:inline-block;text-decoration:none">Verification Tables</a>
+    </div>
+  </div>
+
+  <div class="cards-links">
+    <a class="card-link" href="dashboard.html">
+      <h3>📡 Live Dashboard</h3>
+      <p>Two scrolling alert chats (≥$0.10 swings), price chart with sec/min/hour ranges, liquidity depth, topic filters, resolution tracker, simulated trading.</p>
+    </a>
+    <a class="card-link" href="analysis.html">
+      <h3>📊 Analysis &amp; Findings</h3>
+      <p>Portfolio performance, strategy categorization, ROI model definition, and suggestions to make the site more live and interactive.</p>
+    </a>
+    <a class="card-link" href="executive-summary.html">
+      <h3>📝 Executive Summary</h3>
+      <p>Important details in one place: endpoints, auth model, what works in-browser vs. server-side, and current limitations.</p>
+    </a>
+    <a class="card-link" href="verification.html">
+      <h3>✅ Verification Tables</h3>
+      <p>Every claim row carries an official source link. Values that can't be confirmed are left blank and flagged — never filled in.</p>
+    </a>
+    <a class="card-link" href="flagged.html">
+      <h3>⚠️ Flagged for Review</h3>
+      <p>Irregularities, limitations of connected tools, CORS findings, and items needing manual review — with source links.</p>
+    </a>
+    <a class="card-link" href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">
+      <h3>🐙 Repository</h3>
+      <p>Source code, coordination board (COORDINATION.md), CI workflows, and verification evidence.</p>
+    </a>
+  </div>
+
+  <h2>Connected tools suite</h2>
+  <div class="table-wrap card">
+    <table>
+      <thead><tr><th>Tool</th><th>Role in this project</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>GitHub</td><td>Repo, Actions (CORS probe + portfolio sync), Pages hosting, PR workflow</td><td><span class="pill ok">used</span></td></tr>
+        <tr><td>Vercel</td><td>Secondary static deploy of the same site</td><td><span class="pill ok">used</span></td></tr>
+        <tr><td>Supabase</td><td>Trade log table (<code>kalshi_trades</code>) for cross-session analysis</td><td><span class="pill ok">used</span></td></tr>
+        <tr><td>Linear</td><td>Issue mirror of the COORDINATION.md task board</td><td><span class="pill ok">used</span></td></tr>
+        <tr><td>Notion</td><td>Project overview document</td><td><span class="pill ok">used</span></td></tr>
+        <tr><td>Google Docs</td><td>Executive summary document</td><td><span class="pill ok">used</span></td></tr>
+        <tr><td>Google Sheets</td><td>Verification log (one row per claim)</td><td><span class="pill ok">used</span></td></tr>
+        <tr><td>Google Drive / Slides</td><td>Drive hosts the Docs/Sheets; slide deck is optional follow-up</td><td><span class="pill warn">partial</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<footer>
+  Sources: <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments</a> ·
+  <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">Demo environment</a> ·
+  <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">API keys</a>
+</footer>
+<script src="js/config.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+# Deploy the static Kalshi demo dashboard to GitHub Pages.
+# Validation only (no build step — plain HTML/CSS/JS).
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main, "arena/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax-check JS modules
+        run: |
+          for f in js/*.js tools/*.mjs; do
+            node --check "$f" && echo "OK $f"
+          done
+      - name: JSON validity (data files)
+        run: |
+          for f in data/*.json; do
+            node -e "JSON.parse(require('fs').readFileSync('$f','utf8')); console.log('OK $f')"
+          done
+      - name: Required pages present
+        run: |
+          for f in index.html dashboard.html executive-summary.html verification.html flagged.html analysis.html css/styles.css; do
+            test -f "$f" || { echo "MISSING $f"; exit 1; }
+          done
+
+  deploy:
+    needs: validate
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4
