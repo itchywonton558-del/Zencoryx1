@@ -15,9 +15,10 @@ function withEnv(values, fn) {
 
 test('health reports demo-only posture without exposing secret material', async () => {
   const { privateKey } = crypto.generateKeyPairSync('ed25519');
+  const rawPkcs8 = privateKey.export({ type: 'pkcs8', format: 'pem' }).replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
   await withEnv({
     KALSHI_KEY_ID: 'unit-test-key',
-    KALSHI_PRIVATE_KEY_PEM: privateKey.export({ type: 'pkcs8', format: 'pem' }),
+    KALSHI_PRIVATE_KEY_PEM: rawPkcs8,
     SUPABASE_URL: 'https://example.supabase.co',
     SUPABASE_SERVICE_ROLE_KEY: 'unit-test-service-key',
     DESK_DEMO_TRADING_ENABLED: 'false',
@@ -80,6 +81,25 @@ test('Create Order V2 adapter posts all required fields and signs the official d
       const message = Buffer.from(`${headers['KALSHI-ACCESS-TIMESTAMP']}POST/trade-api/v2/portfolio/events/orders`);
       assert.equal(crypto.verify(null, message, publicKey, Buffer.from(headers['KALSHI-ACCESS-SIGNATURE'], 'base64')), true);
     });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('public reads honor Retry-After on 429 and preserve fixed-point book mapping', async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls += 1;
+    if (calls === 1) return new Response(JSON.stringify({ code: 'too_many_requests', message: 'slow down' }), { status: 429, headers: { 'Retry-After': '0' } });
+    return new Response(JSON.stringify({ orderbook_fp: { yes_dollars: [['0.4000', '10.00']], no_dollars: [['0.5500', '20.00']] } }), { status: 200 });
+  };
+  try {
+    const response = await handleRequest(new Request('https://example.supabase.co/functions/v1/desk-api/orderbook?ticker=KXBTC-26DEC15&depth=1'));
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(calls, 2);
+    assert.equal(body.rows.find((row) => row.side === 'ask').price, 0.45);
   } finally {
     globalThis.fetch = originalFetch;
   }

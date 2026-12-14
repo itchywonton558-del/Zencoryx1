@@ -77,14 +77,31 @@ function json(req, status, payload) {
   return new Response(status === 204 ? null : JSON.stringify(payload), { status, headers });
 }
 
+function normalizedPem(raw) {
+  if (!raw) return null;
+  const text = String(raw).replace(/\\n/g, '\n').trim();
+  if (!text) return null;
+  if (text.includes('-----BEGIN')) return text;
+  const body = text.replace(/\s+/g, '');
+  if (!/^[A-Za-z0-9+/=]+$/.test(body)) throw new HttpError(500, 'invalid_private_key', 'Kalshi private key is neither PEM nor base64 PKCS#8.');
+  return `-----BEGIN PRIVATE KEY-----\n${(body.match(/.{1,64}/g) || []).join('\n')}\n-----END PRIVATE KEY-----`;
+}
+
+function derFromPem(pem) {
+  const binary = atob(pem.replace(/-----[^-]+-----/g, '').replace(/\s+/g, ''));
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
+  return bytes;
+}
+
 let loadedKey = null;
 let loadedKeySource = null;
 function signingKey() {
-  const pem = env('KALSHI_PRIVATE_KEY_PEM') || env('KALSHI_PRIVATE_KEY');
+  const raw = env('KALSHI_PRIVATE_KEY_PEM') || env('KALSHI_PRIVATE_KEY');
+  const pem = normalizedPem(raw);
   if (!pem) return null;
   if (loadedKey && loadedKeySource === pem) return loadedKey;
-  const normalized = pem.includes('\\n') ? pem.replace(/\\n/g, '\n') : pem;
-  const key = crypto.createPrivateKey(normalized);
+  const key = crypto.createPrivateKey(pem);
   if (!['ed25519', 'rsa'].includes(key.asymmetricKeyType)) {
     throw new HttpError(500, 'unsupported_key_type', 'Kalshi key must be Ed25519 or RSA.');
   }
@@ -93,24 +110,92 @@ function signingKey() {
   return key;
 }
 
-function authHeaders(method, pathname) {
+let webKeyCache = null;
+async function webSigningKey() {
+  const raw = env('KALSHI_PRIVATE_KEY_PEM') || env('KALSHI_PRIVATE_KEY');
+  const pem = normalizedPem(raw);
+  if (!pem) return null;
+  if (!webKeyCache || webKeyCache.source !== pem) {
+    const source = pem;
+    webKeyCache = {
+      source,
+      promise: (async () => {
+        const der = derFromPem(pem);
+        try {
+          const key = await globalThis.crypto.subtle.importKey('pkcs8', der, { name: 'Ed25519' }, false, ['sign']);
+          return { key, type: 'ed25519' };
+        } catch (edError) {
+          try {
+            const key = await globalThis.crypto.subtle.importKey('pkcs8', der, { name: 'RSA-PSS', hash: 'SHA-256' }, false, ['sign']);
+            return { key, type: 'rsa' };
+          } catch {
+            throw new HttpError(500, 'invalid_private_key', `Unable to import Kalshi PKCS#8 key: ${edError.name}`);
+          }
+        }
+      })(),
+    };
+  }
+  return webKeyCache.promise;
+}
+
+async function keyType() {
+  if (!normalizedPem(env('KALSHI_PRIVATE_KEY_PEM') || env('KALSHI_PRIVATE_KEY'))) return null;
+  return globalThis.Deno?.env ? (await webSigningKey()).type : signingKey().asymmetricKeyType;
+}
+
+function bytesToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
+async function authHeaders(method, pathname) {
   const keyId = env('KALSHI_KEY_ID');
-  const key = signingKey();
-  if (!keyId || !key) throw new HttpError(503, 'auth_not_configured', 'Kalshi demo server credentials are not configured.');
+  if (!keyId) throw new HttpError(503, 'auth_not_configured', 'Kalshi demo server credentials are not configured.');
   const timestamp = String(Date.now());
-  const message = Buffer.from(`${timestamp}${method.toUpperCase()}${pathname}`, 'utf8');
-  const signature = key.asymmetricKeyType === 'ed25519'
-    ? crypto.sign(null, message, key)
-    : crypto.sign('sha256', message, {
-      key,
-      padding: crypto.constants.RSA_PKCS1_PSS_PADDING,
-      saltLength: crypto.constants.RSA_PSS_SALTLEN_DIGEST,
-    });
+  const text = `${timestamp}${method.toUpperCase()}${pathname}`;
+  let signature;
+  if (globalThis.Deno?.env) {
+    const { key, type } = await webSigningKey();
+    const message = new TextEncoder().encode(text);
+    signature = type === 'ed25519'
+      ? await globalThis.crypto.subtle.sign('Ed25519', key, message)
+      : await globalThis.crypto.subtle.sign({ name: 'RSA-PSS', saltLength: 32 }, key, message);
+    signature = bytesToBase64(signature);
+  } else {
+    const key = signingKey();
+    if (!key) throw new HttpError(503, 'auth_not_configured', 'Kalshi demo server credentials are not configured.');
+    const message = Buffer.from(text, 'utf8');
+    const signed = key.asymmetricKeyType === 'ed25519'
+      ? crypto.sign(null, message, key)
+      : crypto.sign('sha256', message, {
+        key,
+        padding: crypto.constants.RSA_PKCS1_PSS_PADDING,
+        saltLength: crypto.constants.RSA_PSS_SALTLEN_DIGEST,
+      });
+    signature = signed.toString('base64');
+  }
   return {
     'KALSHI-ACCESS-KEY': keyId,
     'KALSHI-ACCESS-TIMESTAMP': timestamp,
-    'KALSHI-ACCESS-SIGNATURE': signature.toString('base64'),
+    'KALSHI-ACCESS-SIGNATURE': signature,
   };
+}
+
+let upstreamQueue = Promise.resolve();
+let nextUpstreamSlot = 0;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+async function upstreamSlot() {
+  if (!globalThis.Deno?.env) return;
+  const prior = upstreamQueue;
+  let release;
+  upstreamQueue = new Promise((resolve) => { release = resolve; });
+  await prior;
+  const wait = Math.max(0, nextUpstreamSlot - Date.now());
+  if (wait) await sleep(wait);
+  nextUpstreamSlot = Date.now() + 175;
+  release();
 }
 
 async function kalshi(route, { method = 'GET', body, signed = false, timeoutMs = 20_000 } = {}) {
@@ -119,26 +204,42 @@ async function kalshi(route, { method = 'GET', body, signed = false, timeoutMs =
   if (url.origin !== 'https://external-api.demo.kalshi.co' || !url.pathname.startsWith('/trade-api/v2/')) {
     throw new HttpError(400, 'demo_host_required', 'Only the official Kalshi demo host is permitted.');
   }
-  const headers = { Accept: 'application/json', ...(signed ? authHeaders(method, url.pathname) : {}) };
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
-  let response;
-  try {
-    response = await fetch(url, {
-      method,
-      headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-  } catch (error) {
-    throw new HttpError(504, 'kalshi_unreachable', `Kalshi demo request failed: ${error.name}`);
+  const maxAttempts = method === 'GET' ? 5 : 3;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    if (method === 'GET') await upstreamSlot();
+    const headers = { Accept: 'application/json', ...(signed ? await authHeaders(method, url.pathname) : {}) };
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    let response;
+    try {
+      response = await fetch(url, {
+        method,
+        headers,
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+    } catch (error) {
+      if (method === 'GET' && attempt + 1 < maxAttempts) {
+        await sleep(400 * (2 ** attempt));
+        continue;
+      }
+      // Never blind-retry an ambiguous order network failure; reconciliation owns it.
+      throw new HttpError(504, 'kalshi_unreachable', `Kalshi demo request failed: ${error.name}`);
+    }
+    const text = await response.text();
+    let data;
+    try { data = text ? JSON.parse(text) : {}; } catch { data = { message: text.slice(0, 200) }; }
+    if (response.status === 429 && attempt + 1 < maxAttempts) {
+      const retryAfter = Number(response.headers.get('retry-after'));
+      const delay = Number.isFinite(retryAfter) && retryAfter >= 0 ? retryAfter * 1000 : 800 * (2 ** attempt);
+      await sleep(Math.min(15_000, delay) + Math.floor(Math.random() * 150));
+      continue;
+    }
+    if (!response.ok) {
+      throw new HttpError(response.status, data?.code || 'kalshi_error', data?.message || data?.error || `Kalshi HTTP ${response.status}`, data?.details);
+    }
+    return { data, source: url.toString(), status: response.status };
   }
-  const text = await response.text();
-  let data;
-  try { data = text ? JSON.parse(text) : {}; } catch { throw new HttpError(502, 'upstream_non_json', 'Kalshi returned non-JSON data.'); }
-  if (!response.ok) {
-    throw new HttpError(response.status, data?.code || 'kalshi_error', data?.message || `Kalshi HTTP ${response.status}`, data?.details);
-  }
-  return { data, source: url.toString(), status: response.status };
+  throw new HttpError(429, 'rate_limited', 'Kalshi demo rate limit persisted after backoff.');
 }
 
 function dbConfig() {
@@ -424,11 +525,11 @@ export async function discoverOpenEvents() {
     const existingEvents = await dbAll('z7_events', 'is_tracked=eq.true&select=*', { maxRows: 1000 });
     const existingMap = new Map(existingEvents.map((event) => [event.event_ticker, event]));
     const unresolved = existingEvents.filter((event) => !event.all_finalized_at);
-    const [seriesResult, eventPages, marketPages] = await Promise.all([
-      kalshi('/series?include_volume=true&include_product_metadata=true'),
-      fetchAllPages('/events', { limit: '200', status: 'open', with_nested_markets: 'false' }, 'events', { maxPages: 200, deadline }),
-      fetchAllPages('/markets', { limit: '1000', status: 'open', mve_filter: 'exclude' }, 'markets', { maxPages: 120, deadline }),
-    ]);
+    // Sequential scans plus upstreamSlot avoid bursting into the shared demo
+    // rate budget used by other read-only sessions.
+    const seriesResult = await kalshi('/series?include_volume=true&include_product_metadata=true');
+    const eventPages = await fetchAllPages('/events', { limit: '200', status: 'open', with_nested_markets: 'false' }, 'events', { maxPages: 200, deadline });
+    const marketPages = await fetchAllPages('/markets', { limit: '1000', status: 'open', mve_filter: 'exclude' }, 'markets', { maxPages: 120, deadline });
     const allSeries = Array.isArray(seriesResult.data.series) ? seriesResult.data.series : [];
     const seriesMap = new Map();
     const topicSeriesCounts = Object.fromEntries(TOPICS.map((topic) => [topic.slug, 0]));
@@ -1223,11 +1324,11 @@ export async function handleRequest(req) {
         const result = await kalshi('/markets?limit=1&status=open&mve_filter=exclude');
         probe = { status: result.status, count: result.data.markets?.length ?? null, source: result.source };
       }
-      let keyType = null;
-      try { keyType = signingKey()?.asymmetricKeyType || null; } catch { keyType = 'invalid'; }
-      return json(req, keyType === 'invalid' ? 500 : 200, {
-        ok: keyType !== 'invalid', service: 'zencoryx-desk-api', version: 3, demo_only: true,
-        auth_configured: Boolean(env('KALSHI_KEY_ID') && keyType && keyType !== 'invalid'), key_type: keyType,
+      let detectedKeyType = null;
+      try { detectedKeyType = await keyType(); } catch { detectedKeyType = 'invalid'; }
+      return json(req, detectedKeyType === 'invalid' ? 500 : 200, {
+        ok: detectedKeyType !== 'invalid', service: 'zencoryx-desk-api', version: 4, demo_only: true,
+        auth_configured: Boolean(env('KALSHI_KEY_ID') && detectedKeyType && detectedKeyType !== 'invalid'), key_type: detectedKeyType,
         persistence_configured: Boolean(env('SUPABASE_URL') && env('SUPABASE_SERVICE_ROLE_KEY')),
         demo_trading_enabled: env('DESK_DEMO_TRADING_ENABLED') === 'true',
         public_order_endpoint: false, probe, time: new Date().toISOString(), sources: OFFICIAL_SOURCES,
@@ -1237,7 +1338,7 @@ export async function handleRequest(req) {
       const status = await kalshi('/exchange/status', { signed: true });
       const balance = await kalshi('/portfolio/balance', { signed: true });
       return json(req, 200, {
-        ok: true, environment: 'demo', key_type: signingKey()?.asymmetricKeyType,
+        ok: true, environment: 'demo', key_type: await keyType(),
         checks: [
           { name: 'signed_exchange_status', status: status.status, source: status.source },
           { name: 'signed_balance', status: balance.status, balance_dollars: finite(balance.data.balance_dollars), source: balance.source },
