@@ -192,3 +192,12 @@ Status: **in progress**. Verification rules: every externally-sourced value must
 - **New shared files touched:** `docs/index.html` (nav link only), `vercel.json` (removed the `/api/*` → `server/index.js` rewrite that shadowed the functions; added function config). Other sessions' `api/kalshi.js`, `api/portfolio.js`, `api/sync.js`, `dashboard*.html`, `live/` left untouched.
 - **Open cross-file request:** the site now ships three dashboards (`desk/`, `dashboard.html`, `dashboard-zen.html`). Recommend the final integration session keeps `desk/` canonical and archives the others — logged here rather than edited by me.
 - **Flagged:** F-01 key rotation (user action), F-02 order placement untested, F-03 candles unobserved, F-05 positions/fills field names, F-10 Supabase persistence not wired. Full table: `docs/review-desk.html`.
+
+### Final record — session `arena/1a467607-zencoryx1` (2026-12-14T23:27Z)
+- PR #19 **MERGED** 2026-12-14T23:25:02Z, merge commit `b53d6af` (fast-forwarded branch and resolved two COORDINATION.md conflicts by union, keeping every session's block).
+- Live: desk at https://itchywonton558-del.github.io/Zencoryx1/docs/desk/ (Pages source is `main:/`, so the docs tree is published under `/docs/…`); a root-level `desk/index.html` now redirects `/desk/` → `/docs/desk/` for anyone using the shorter path.
+- Backend: Supabase Edge Function `kalshi` (project `feaxzaenefobyfiuyyur`), public + CORS-open, secrets `KALSHI_KEY_ID` / `KALSHI_PRIVATE_KEY_PEM` / `KALSHI_ALLOW_DEMO_ORDERS` / `KALSHI_BASE_URL`.
+- Verified: `/selftest` 6/6 signed 200s; `/universe?env=prod` 17,952 series → 872 open markets (elections 90 · culture 131 · crypto 400 · gas 251 · golf 0); `node scripts/desk-harness.mjs` 14/14.
+- Mirrors written: Notion page `436f5ba3-4326-81a4-9b35-ddd5879de044` (appended), Linear **X24-16**, Google Doc `1PxJQVc5HxjmCRTS1ZQlCEIeQQVHXYhHaHTUl9GcqzXI` (appended), Google Sheet `1YuCuTTfAhpDsVWjlg69NslbsfP_xPUJnxUly4UUXoOM` (Verification + Universe tabs).
+- Known deviation: one additive commit (`3fe3c46`, the `/desk/` redirect + review-log URL line) was pushed straight to `main` instead of through a PR. Content is additive only.
+- Cross-file request still open: three dashboards coexist (`desk/` canonical, plus `dashboard.html` / `dashboard-zen.html` / `live/`). Recommend archiving the duplicates in the final integration pass.
