@@ -7,6 +7,7 @@ import {
   evaluatePaperExit,
   eventActivity,
   executableEntry,
+  liquidationPrice,
   marketActivity,
   normalizeOrderbook,
   paperPnl,
@@ -55,6 +56,9 @@ test('orderbook converts NO bids to YES asks with exact $1 complement', () => {
   assert.deepEqual(book.asks.map((x) => x.price), [0.4, 0.45]);
   assert.equal(book.asks[0].quantity, 10);
   assert.equal(book.asks[0].derived_from, 'no_bid_complement');
+  assert.equal(liquidationPrice({ yes_ask_dollars: '0.6000' }, 'no'), 0.4);
+  assert.equal(liquidationPrice({ no_ask_dollars: '0.7000' }, 'yes'), 0.3);
+  assert.equal(executableEntry({ no_bid_dollars: '0.6000' }, 'yes'), 0.4);
 });
 
 test('swing threshold includes exactly ten cents in either direction and rejects basis mixing', () => {

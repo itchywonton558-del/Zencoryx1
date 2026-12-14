@@ -235,7 +235,9 @@ function takerFee(price, contracts, multiplier = 1) {
 function executableEntry(market, side) {
   if (side === 'yes') {
     const ticks = priceTicks(market?.yes_ask_dollars);
-    return ticks !== null && ticks > 0 && ticks < 10_000 ? ticks / 10_000 : null;
+    if (ticks !== null && ticks > 0 && ticks < 10_000) return ticks / 10_000;
+    const noBid = priceTicks(market?.no_bid_dollars);
+    return noBid !== null && noBid > 0 && noBid < 10_000 ? (10_000 - noBid) / 10_000 : null;
   }
   if (side === 'no') {
     const ticks = priceTicks(market?.no_ask_dollars);
@@ -250,7 +252,8 @@ function liquidationPrice(market, side) {
   const key = side === 'yes' ? 'yes_bid_dollars' : 'no_bid_dollars';
   const direct = priceTicks(market?.[key]);
   if (direct !== null && direct > 0 && direct < 10_000) return direct / 10_000;
-  const complement = priceTicks(side === 'yes' ? market?.yes_ask_dollars : market?.no_ask_dollars);
+  // Opposite outcome ask = $1 - this outcome's liquidation bid.
+  const complement = priceTicks(side === 'yes' ? market?.no_ask_dollars : market?.yes_ask_dollars);
   return complement !== null && complement > 0 && complement < 10_000 ? (10_000 - complement) / 10_000 : null;
 }
 
@@ -641,7 +644,8 @@ async function dbRequest(table, { method = 'GET', query = '', body, prefer, rang
 async function dbAll(table, query = '', { pageSize = 1000, maxRows = 10_000, allowPartial = false } = {}) {
   const rows = [];
   for (let offset = 0; offset < maxRows; offset += pageSize) {
-    const page = await dbRequest(table, { query, range: `${offset}-${offset + pageSize - 1}` });
+    const currentPageSize = Math.min(pageSize, maxRows - offset);
+    const page = await dbRequest(table, { query, range: `${offset}-${offset + currentPageSize - 1}` });
     if (!Array.isArray(page)) throw new HttpError(502, 'persistence_shape', `Expected rows from ${table}.`);
     rows.push(...page);
     if (page.length < pageSize) return rows;
@@ -1247,6 +1251,7 @@ export async function collectQuotes() {
     let alertsInserted = 0;
     let modelAlerts = 0;
     let simOpened = 0;
+    const scheduledPositions = new Set();
     for (const candidate of swingCandidates) {
       const inserted = await dbUpsert('z7_swings', [candidate.row], 'ticker,detection_method,baseline_at,observed_at', { ignore: true, returning: true });
       const alert = inserted[0];
@@ -1254,20 +1259,23 @@ export async function collectQuotes() {
       alertsInserted += 1;
       if (alert.model_liked) modelAlerts += 1;
       const market = freshMap.get(alert.ticker);
-      const orders = strategyOrdersForSwing(market, candidate.jump, candidate.model, alert.observed_at);
+      const orders = strategyOrdersForSwing(market, candidate.jump, candidate.model, observedAt);
       const tradeRows = [];
       for (const order of orders) {
-        if ((openCountByStrategy[order.strategy] || 0) >= 20 || exitedNow.has(`${order.strategy}:${alert.ticker}`)) continue;
+        const positionKey = `${order.strategy}:${alert.ticker}`;
+        const alreadyOpen = (openByTicker.get(alert.ticker) || []).some((trade) => trade.strategy === order.strategy && !exitedNow.has(positionKey));
+        if ((openCountByStrategy[order.strategy] || 0) >= 20 || exitedNow.has(positionKey) || alreadyOpen || scheduledPositions.has(positionKey)) continue;
+        scheduledPositions.add(positionKey);
         const fee = takerFee(order.entry_price, order.quantity, updatedMarkets.find((row) => row.ticker === alert.ticker)?.fee_multiplier || 1) || 0;
         tradeRows.push({
           ...order, entry_fee_estimate: fee, topic: alert.topic, event_ticker: alert.event_ticker,
           ticker: alert.ticker, swing_id: alert.id, source_url: marketSource(alert.ticker),
         });
-        openCountByStrategy[order.strategy] = (openCountByStrategy[order.strategy] || 0) + 1;
       }
       if (tradeRows.length) {
         const opened = await dbUpsert('z7_sim_trades', tradeRows, null, { ignore: true, returning: true });
         simOpened += opened.length;
+        for (const trade of opened) openCountByStrategy[trade.strategy] = (openCountByStrategy[trade.strategy] || 0) + 1;
       }
     }
     const summary = {
