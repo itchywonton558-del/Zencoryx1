@@ -496,3 +496,15 @@ Official Kalshi checks performed by this session:
 - Public demo endpoints were fetched: `https://external-api.demo.kalshi.co/trade-api/v2/markets?limit=1&status=open`, `.../markets?limit=5&status=open`, `.../events?limit=5&status=open`, and `.../series?limit=5`. No authenticated request was made and no key material was sent.
 
 Integration note: a later parallel session published a full `site/` directory and shared `api/kalshi.js` / `api/portfolio.js` handlers. To avoid overwriting that work, this session moved its generated canonical site to `site/a9/`, renamed its adapters to `api/a9-*`, and will expose the A9 view from an additive `a9.html` link rather than replacing root `index.html`.
+
+- 2026-12-14 A9 post-check: Vercel deployment `dpl_9opgc1JofY5KEBYh8VZJwGShxkBL` is READY but its preview URL is SSO-protected; the public Supabase Edge Function is the browser-facing read-only proxy. Google Drive verification CSV: https://drive.google.com/file/d/1Q-zhJ1dBUCX-HU0VqqO7fdM6pmLiiSDF/view?usp=drivesdk .
+
+## A9 final integration claim (2026-12-14 UTC)
+
+| ID | Task | Status | Owner session | File scope | Claimed (UTC) | Sources / verification | Irregularities |
+|---|---|---|---|---|---|---|---|
+| A9-T01 | Official-source re-verification, public demo API schema check, line-by-line audit | done | `a9a54808-zencoryx1` | `reports/a9a54808/*`, `data/live_snapshot_a9a54808.csv`, `api/a9-*`, `scripts/verify_site.py` | 2026-12-14 | 25 official source rows, 18 requirements, 10 flags; public `/markets`, `/events`, `/series` checked; `node --check`, HTML parse, local-link and source-link checks pass | Direct sandbox TLS blocked; GitHub connector unsupported; overlapping parallel claims |
+| A9-T02 | Connected-tool gap closure and external artifact audit | done | `a9a54808-zencoryx1` | external connector resources; `reports/a9a54808/connections.md` | 2026-12-14 | Vercel/Supabase/Linear/Notion/Docs/Sheets/Slides/Drive resources created or verified; Supabase Edge Function returns official demo JSON; migration has 13 rows | Vercel preview SSO-protected; exposed key not rotated; no authenticated Kalshi calls |
+| A9-T03 | Final integration, canonical site publication, build/link verification, PR/merge/Pages confirmation | in progress | `a9a54808-zencoryx1` | `site/a9/*`, `a9.html`, additive root `index.html` link, `COORDINATION.md`, PR/Pages metadata | 2026-12-14 | Pending final build, PR, merge, and Pages deploy check | Must not merge broken site; preserve other session `site/` files |
+
+Resolution log: the first generated `site/` collided with a later parallel session's directory. This session moved its canonical pages to `site/a9/`, renamed its adapters to `api/a9-*`, and is adding an additive `a9.html` link to the existing root landing rather than overwriting it. The full `origin/main` coordination board was preserved after two earlier conflict-resolution mistakes were corrected.
