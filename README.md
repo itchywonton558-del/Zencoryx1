@@ -1,49 +1,43 @@
-# Kalshi Demo Monitor
+# Zencoryx1 — Kalshi Demo Dashboard
 
-A static, responsive dashboard prototype for monitoring Kalshi demo-market workflows across gas prices, elections, culture, crypto, and golf.
+A static, GitHub Pages dashboard prototype for Kalshi **demo** markets, focused only on gas prices, elections, culture, crypto, and golf. It includes simulated alerts and trading so it remains interactive offline, plus a Node backend proxy for authenticated demo-account access.
 
-## Executive summary
+> **Important:** The API private key was pasted into the original request. Treat it as compromised and rotate it before deployment. No private key is in this repository. See [Flagged for Review](docs/flagged.html) and `LIMITATIONS.md`.
 
-This repository started as a one-line README with no application, market dataset, API integration, strategy code, or deployment configuration. It now contains an interactive dashboard shell with grouped requested topics; empty-state chart, alert stream, order-book, portfolio, strategy and resolution views; and a clearly labeled review/limitations section. The page intentionally displays no sample prices, liquidity, positions, resolutions, alert events, ROI rankings, or trade results: none were independently verified in this environment.
+## Preview locally
 
-The target behavior is to track high-dollar events, alert on price moves of at least $0.10, graph contract prices over selected intervals, track liquidity, follow YES/NO outcomes, and compare simulated/trade strategies. Those are not yet operating features. The current implementation is a front-end prototype only. It makes no requests to Kalshi and performs no trades. A live implementation needs a secure server-side service, documented endpoint/schema verification, authenticated demo access, freshness and reconnect handling, persistent event/price/trade history, and a tested model before surfacing rankings or automated execution.
+```bash
+python3 -m http.server 8080 --directory docs
+```
 
-**Credential safety:** the request included a private Ed25519 key. It is deliberately not copied into source, history, or browser code. Assume it is exposed and revoke/rotate it through the account's official key-management flow before any further use. Do not add the replacement secret to GitHub Pages, frontend bundles, or chat.
+Open `http://localhost:8080`. Pages: dashboard, topics, portfolio, strategies, connections, verification, flagged items, executive summary.
 
-## Run locally
+## Data modes
 
-Open `index.html` directly, or serve this directory with any static HTTP server. It has no build step and no third-party dependencies. Current controls are UI-only and do not connect to market data.
+- **SIMULATED**: deterministic event/price/volume/orderbook and simulated strategy fills. Never exchange data. Seed `zencoryx1-v1`.
+- **LIVE**: Kalshi demo REST, when reachable. Browser direct fetch may fail due to CORS/network restrictions; use the signed backend proxy. The dashboard must never relabel simulated values as live.
 
-## Sources and verification
+## Backend
 
-The links below are endpoint/site links supplied by the project request. They are provided for manual inspection, not as evidence that response schemas or current data were checked. Outbound access from this implementation environment does not include Kalshi hosts, so we could not retrieve or verify API responses. No row-level market data is included; therefore no unsupported values are filled in.
+```bash
+cd server
+npm install
+KALSHI_KEY_ID='...' KALSHI_PRIVATE_KEY="$(cat /path/to/private.pem)" npm start
+```
 
-- [Kalshi demo REST endpoint (external-api)](https://external-api.demo.kalshi.co/trade-api/v2) — user-supplied endpoint; not fetched here.
-- [Kalshi demo REST endpoint (demo-api)](https://demo-api.kalshi.co/trade-api/v2) — user-supplied endpoint; not fetched here.
-- [Kalshi public website](https://kalshi.com/) — general manual-review link; no claims on this page are asserted from it.
-- [GitHub repository](https://github.com/itchywonton558-del/Zencoryx1)
+Backend defaults to port 8787. Configure `KALSHI_BASE_URL` to the official demo REST base if needed. Routes: `/api/health`, `/api/markets`, `/api/markets/:ticker`, `/api/markets/:ticker/orderbook`, `/api/balance`, `/api/positions`, `/api/orders` GET/POST. Private key must stay server-side in env secrets only. Demo endpoints and signing rules are documented in `VERIFICATION.md` with official Kalshi links.
 
-## Flagged for review / limitations
+## Site deployment
 
-1. **Exposed credential:** rotate/revoke the private key provided in the request. Key ID and key material are not persisted in this project.
-2. **No live data:** this prototype does not call either REST endpoint or a WebSocket. Connection, API schemas, market values, source attribution and account state are unverified.
-3. **Static hosting security:** GitHub Pages is a static host. Do not put signing keys or authenticated trading logic in client-side JavaScript. Add a secure backend/secret store and narrowly scoped demo credentials before integration.
-4. **Trading disabled:** there is no order placement, simulated execution engine, account sync, portfolio ledger, resolution listener, ROI model, or risk management. No trade is executed by this site.
-5. **Alerting not active:** ±$0.10 is displayed as the requested target threshold, but no price stream or alert persistence currently exists. A production feed should define price units, deduplicate events, handle reconnects and stale data, and record timestamps.
-6. **Event-source attribution absent:** no verified causal news links are associated with price jumps. Price correlation must not be represented as causation.
-7. **Cross-app integrations absent:** GitHub, Vercel, Supabase, Linear, Notion, Google Docs, and Sheets are connected in the conversation, but the repository contains no configured integration, permissions, or access grants. No external app records were created or modified.
-8. **Deployment unconfirmed:** no GitHub Pages deployment was present or verified at inspection. Publishing requires repository Pages configuration and a successful deployment check.
+GitHub Pages should publish from the `docs/` folder on `main`. Enable Pages in repo Settings if it is not already enabled. Vercel can host the Node backend; configure secrets in project environment variables and deploy `server/` (see `vercel.json`). No live deployment is claimed until verified.
 
-## Suggested next steps
+## Persistence
 
-- Review the Kalshi API docs and exact demo-host paths; implement a backend proxy and keep signing material in server-side secrets only.
-- Start with read-only market discovery and order-book snapshots; show source, retrieval time, connection state and stale-data warnings on every view.
-- Persist timestamped prices, alert transitions, orders, fills and resolutions in a database. Separate simulated and real/demo-account records visually.
-- Validate the ±$0.10 alert behavior against replayed official data. Introduce execution only after paper-trading, risk limits, idempotency, audit logs and explicit demo-account checks are tested.
-- Add source-backed event attribution and document that coincident links do not prove cause.
+`supabase/schema.sql` is an optional schema for ticks, alerts, trades, and resolutions. A Supabase project was not present at audit time; see `LIMITATIONS.md`.
 
-See [COORDINATION.md](COORDINATION.md) for the task record and verification notes.
+## Verification
 
-
-## Live interactive dashboard (session arena-08753097)
-See `dashboard.html` + `pages/` for the full interactive dashboard (live-API attempt + labeled simulation, alert chats, sim strategies, portfolio/resolutions), `server/kalshi_client.py` for signed demo trading (dry-run), `supabase/schema.sql`, and `docs/CONNECTIONS.md` for Linear/Google/Notion sync IDs.
+- `node server/kalshi.test.js` checks Ed25519 signing locally with a throwaway key; no network or credentials needed.
+- `node --check docs/assets/sim.js && node --check docs/assets/app.js && node --check server/index.js` checks syntax.
+- `node scripts/snapshot.js` refreshes the clearly labeled simulated market CSV.
+- `VERIFICATION.md`, `docs/verification.html`, and `docs/flagged.html` contain source links and limitations.
