@@ -42,9 +42,15 @@
           </tr>
           <tr>
             <td>Kalshi API (browser CORS)</td>
-            <td>Signed requests carry custom <code>KALSHI-ACCESS-*</code> headers → preflight may not be allowed</td>
-            <td>Authenticated sync implemented server-side in Actions; measured evidence in <code>data/cors-probe.json</code></td>
-            <td><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" target="_blank" rel="noopener">MDN CORS</a> · F-03</td>
+            <td>Signed requests carry custom <code>KALSHI-ACCESS-*</code> headers → preflight allow-headers must list them</td>
+            <td><b>Measured — confirmed:</b> preflight 204 does NOT list <code>KALSHI-ACCESS-*</code> → browser signed calls blocked; sync runs server-side in Actions</td>
+            <td><a href="https://github.com/itchywonton558-del/Zencoryx1/actions/runs/49421259353" target="_blank" rel="noopener">probe run 49421259353</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" target="_blank" rel="noopener">MDN CORS</a> · F-03</td>
+          </tr>
+          <tr>
+            <td>Kalshi WebSocket (browser)</td>
+            <td>Handshake requires <code>KALSHI-ACCESS-*</code> headers; browser WS API cannot send custom headers</td>
+            <td><b>Measured — confirmed:</b> anonymous handshake → HTTP 401; dashboard falls back to REST polling (F-09)</td>
+            <td><a href="https://github.com/itchywonton558-del/Zencoryx1/actions/runs/49421259353" target="_blank" rel="noopener">probe run 49421259353</a> · <a href="https://docs.kalshi.com/getting_started/quick_start_websockets" target="_blank" rel="noopener">official WS docs</a></td>
           </tr>
           <tr>
             <td>GitHub connector</td>
