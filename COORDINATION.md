@@ -21,3 +21,4 @@ Session: `arena/499cd673-zencoryx1` (current branch `arena/499cd673-zencoryx1`; 
 - Claimed/built full dashboard as dashboard.html + pages/*, server/*, supabase/* (see git history on arena/08753097-zencoryx1). Parallel session arena/499cd673 prototype on index.html preserved; merged without discarding it. PR #3 merge conflict in COORDINATION/README/index resolved this way and logged here.
 - Linear project 81602790-3ff6-441f-9b6d-48e093e2ec8c, issue X24-2; Google Doc 1PxJQVc5HxjmCRTS1ZQlCEIeQQVHXYhHaHTUl9GcqzXI; Sheet 1kIqoPhUSoAeVDbPJT9j5pikEVqIZ3N8l0v_T6i1FZ1E; Notion 436f5ba3-4326-81a4-9b35-ddd5879de044.
 - Pages API 403 for this token; Pages already enabled by prior session (workflow source).
+- PR #3 merged 2026-12-14T23:07:40Z. Dynamic pages-build-deployment run 49416066174 SUCCEEDED (site live from main). Custom pages.yml run failed (workflow issue) — fixed to block-style YAML in follow-up PR; flagged in PR.
