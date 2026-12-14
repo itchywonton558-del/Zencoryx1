@@ -17,7 +17,7 @@
 | T5 | Simulated trading, strategy and portfolio | done (SIMULATED) | arena-28d1d1c2 | `docs/assets/sim.js`, `server/simulator.js`, `data/**`, portfolio/strategy pages | Simulator source and deterministic CSV export; marked synthetic | Simulated fills/resolutions are not Kalshi activity (F-04/F-08) |
 | T6 | Static GitHub Pages site | done (local build) | arena-28d1d1c2 | `docs/**`, `.github/workflows/pages.yml` | Internal link crawl passed; JS syntax passed; Pages deployment pending | Pages setting and deployed status not verified |
 | T7 | External mirrors (Linear, Notion, Google, Vercel, Supabase) | needs review | arena-28d1d1c2 | `LIMITATIONS.md`, `supabase/schema.sql` | Connector audit logged in limitations | No projects/docs/sheets were created; apps were empty/default or not provisioned; F-06 |
-| T8 | Final integration, PR, merge, deploy verification | in progress | arena-28d1d1c2 | `VERIFICATION.md`, PR, this file | Tests/link crawl pass locally; PR/deploy still to be checked | Do not claim site live before Pages deploy success |
+| T8 | Final integration, PR, merge, deploy verification | done (workflow passed; public root source limitation) | arena-28d1d1c2 | `VERIFICATION.md`, PR, this file | PR #4 merged; Pages workflow run 49416236438 build+deploy passed; local checks passed | GitHub Pages API still reports legacy branch-root source; changing Pages settings returned 403. Public URL TLS fetch blocked from sandbox, so content delivery not independently confirmed |
 
 ## External system status
 | System | Result / resource |
@@ -38,6 +38,6 @@
 - 2026-12-14 — Review `VERIFICATION.md`, `LIMITATIONS.md`, and `docs/flagged.html` for source links and limitations.
 
 ## PR / merge / Pages
-- PR: pending
-- Merge result: pending
-- GitHub Pages deployment: pending; repo Pages configuration and deployed URL not yet verified.
+- PR #4: https://github.com/itchywonton558-del/Zencoryx1/pull/4
+- Merge result: merged 2026-12-14; merge commit `db3cdb286d33019f33df1339c51da45fef984e2a`.
+- GitHub Pages workflow run `49416236438`: build and deploy jobs passed. `gh api .../pages` still reports `build_type=legacy`, source `main:/`; attempts to switch to workflow returned HTTP 403 (resource not accessible). Public URL is https://itchywonton558-del.github.io/Zencoryx1/; TLS fetch from sandbox failed, so the visible deployed content was not independently verified. Site files are in `docs/`; the existing Pages root source may not serve `docs/index.html` as the root landing page. Flagged for platform/repo setting follow-up.
