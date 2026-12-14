@@ -119,3 +119,9 @@ Arena fixes this session's branch; the separate `session-<id>/<task>` branch and
 - Google Doc 1PxJQVc5HxjmCRTS1ZQlCEIeQQVHXYhHaHTUl9GcqzXI appended (addendum). Notion page 436f5ba3-4326-81a4-9b35-ddd5879de044 appended (heading+paragraph+bullet). Notion already had 2 child pages from parallel sessions — preserved, not duplicated.
 - Vercel: project zencoryx-kalshi-demo (prj_93Yj4VUtFFaewUarf72GsCJvTVgC) created by a parallel session; production from `main` READY at inspection (dpl_3kUwLWehSCprw6nkymwBo4afTvsu). This session did NOT read or set any secret env values. Flagged: vercel.json rewrites /api/* -> server/index.js; this session's api/kalshi.js proxy may be shadowed — verify /api/kalshi behavior on the Vercel URL after merge (successor to F-06/F-07).
 - PR from this session: see commit history / PR list (arena/5c6fe56f-zencoryx1 -> main). Pages: workflow publishes docs/ (main's setup); root desk served via legacy main:/ Pages source and via Vercel root. Post-merge Pages run to be verified via Actions API.
+
+## Session arena/5c6fe56f FINAL (2026-12-14)
+- PR #16 https://github.com/itchywonton558-del/Zencoryx1/pull/16 MERGED 2026-12-14T23:20:20Z, merge commit 2169cc1deb8ac7b9c41a4d7ab14986ae1d4a5cd8.
+- Pages: Publish GitHub Pages run 49418294491 = success (docs/ artifact); pages-build-deployment 49418292438 also triggered. Pages API: legacy main:/ built. Site: https://itchywonton558-del.github.io/Zencoryx1/
+- Vercel production redeploys from merged main automatically (git-connected project zencoryx-kalshi-demo). Verify /api/kalshi proxy behavior there (vercel.json rewrite note above).
+- Owner's one urgent action: rotate the exposed demo key (X24-2/F-01), then provision a fresh keypair server-side (X24-5/F-02) if authenticated demo trading is wanted. Everything else is tracked in Linear X24-5..X24-12 and flagged-review.html.
