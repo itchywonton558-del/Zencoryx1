@@ -51,8 +51,8 @@ const DEFAULT_OUT_DIR = path.resolve(ROOT, 'data/live');
 const WRITE_DOCS_COPY = OUT_DIR === DEFAULT_OUT_DIR || args.includes('--docs-dir');
 const DRY = Boolean(flag('dry-run', false));
 const MAX_PAGES = Math.max(1, parseInt(flag('pages', '15'), 10));
-const MAX_WATCH_EVENTS = Math.max(1, parseInt(flag('max-watch', '12'), 10)); // per topic
-const MARKETS_PER_EVENT = 6;
+const MAX_WATCH_EVENTS = Math.max(1, parseInt(flag('max-watch', '25'), 10)); // per topic
+const MARKETS_PER_EVENT = 8;
 const MAX_REFRESH = 300;
 const MAX_ORDERBOOKS = 12;
 const MAX_NEWS = 6;
@@ -338,8 +338,10 @@ async function main() {
   }
   log.steps.push({ step: 'refresh_watch', ok: true, watch: watchTickers.length, missing: missing.length, ...refreshStats });
 
-  // 7) Run the deterministic engine on the snapshot (only watch markets feed price history).
-  const snap = { markets, topics: topicBuckets, resolvedExtra, watch: new Set(watchTickers) };
+  // 7) Run the deterministic engine on the snapshot (only watch markets are tracked/observed).
+  const snapMarkets = {};
+  for (const t of watchTickers) if (markets[t]) snapMarkets[t] = markets[t];
+  const snap = { markets: snapMarkets, topics: topicBuckets, resolvedExtra, watch: new Set(watchTickers) };
   const result = applySnapshot(state, snap, now);
   const next = result.state;
 
@@ -394,13 +396,13 @@ async function main() {
   for (const t of TOPICS) {
     topicsOut[t] = {
       topic: t, label: TOPIC_LABELS[t], counts: topicBuckets[t].counts,
-      events: topicBuckets[t].events.slice(0, 30).map((ev) => ({
+      events: topicBuckets[t].events.slice(0, 15).map((ev) => ({
         event_ticker: ev.event_ticker, series_ticker: ev.series_ticker, title: ev.title, sub_title: ev.sub_title,
         category: ev.category, mutually_exclusive: ev.mutually_exclusive, kalshi_url: ev.kalshi_url, api_url: ev.api_url,
         volume_notional: ev.volume_notional, est_traded_dollars: ev.est_traded_dollars, oi_notional: ev.oi_notional,
         volume: ev.volume, open_interest: ev.open_interest, last_updated_ts: ev.last_updated_ts,
         settlement_sources: ev.settlement_sources,
-        markets: ev._markets.slice(0, 25),
+        markets: ev._markets.slice(0, 15),
       })),
     };
   }
@@ -487,7 +489,7 @@ async function main() {
     warnings: log.warnings,
   };
 
-  const trimmedTicks = trimTicks(next.history, 90);
+  const trimmedTicks = trimTicks(next.history, 60);
   const files = {
     'meta.json': meta,
     'markets.json': marketList,
@@ -523,7 +525,7 @@ async function main() {
       fs.mkdirSync(DOCS_DATA_DIR, { recursive: true });
       for (const [name, data] of Object.entries(files)) {
         if (name === 'state.json') continue;
-        if (name === 'ticks.json') { fs.writeFileSync(path.join(DOCS_DATA_DIR, name), JSON.stringify({ generatedAt: now, cap: 90, ticks: trimTicks(next.history, 60) })); continue; }
+        if (name === 'ticks.json') { fs.writeFileSync(path.join(DOCS_DATA_DIR, name), JSON.stringify({ generatedAt: now, cap: 60, ticks: trimTicks(next.history, 40) })); continue; }
         fs.writeFileSync(path.join(DOCS_DATA_DIR, name), JSON.stringify(data));
       }
     }

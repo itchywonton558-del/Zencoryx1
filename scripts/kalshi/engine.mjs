@@ -78,6 +78,9 @@ export function applySnapshot(state, snap, now, opts = {}) {
 
   // 1) Refresh tracked market metadata from the snapshot.
   // Event.markets may be ticker strings (compact output) or market objects.
+  // When snap.watch is given, only watch-listed markets are tracked (keeps state small).
+  const restrictToWatch = snap.watch instanceof Set || Array.isArray(snap.watch);
+  const watchOnly = snap.watch instanceof Set ? snap.watch : new Set(Array.isArray(snap.watch) ? snap.watch : []);
   for (const topic of TOPICS) {
     const t = snap.topics && snap.topics[topic];
     if (!t) continue;
@@ -85,6 +88,7 @@ export function applySnapshot(state, snap, now, opts = {}) {
       for (const raw of ev.markets || []) {
         const m = typeof raw === 'string' ? (snap.markets && snap.markets[raw]) : raw;
         if (!m || !m.ticker) continue;
+        if (restrictToWatch && !watchOnly.has(m.ticker)) continue;
         const tr = s.tracked[m.ticker] || { firstSeen: now };
         s.tracked[m.ticker] = {
           ...tr,
@@ -187,7 +191,15 @@ export function applySnapshot(state, snap, now, opts = {}) {
   const resTickers = new Set(s.resolutions.map((r) => r.ticker));
   for (const [ticker, tr] of Object.entries(s.tracked)) {
     const recent = tr.lastSeen != null && (now - tr.lastSeen) < 7 * 86400;
-    if (!recent && !resTickers.has(ticker) && !hasOpenPosition(s, ticker) && !(snap.markets && snap.markets[ticker])) {
+    const notWatched = tr.watch === false || (snap.watch instanceof Set && !snap.watch.has(ticker));
+    const keepForContext = resTickers.has(ticker) || hasOpenPosition(s, ticker) || Boolean(snap.markets && snap.markets[ticker]);
+    if (notWatched && !keepForContext) {
+      delete s.tracked[ticker];
+      delete s.lastObs[ticker];
+      delete s.history[ticker];
+      continue;
+    }
+    if (!recent && !keepForContext) {
       delete s.tracked[ticker];
       delete s.lastObs[ticker];
       delete s.history[ticker];
