@@ -1,0 +1,2 @@
+# Executive Summary — Zencoryx Kalshi Demo
+See pages/executive-summary.html for the full version. Built: live-topic dashboard (gas/elections/culture/crypto/golf), ≥$0.10 swing alerts (all + ROI picks), price/liquidity charts, auto paper-trading of 3 strategies, portfolio + resolution tracking, server-side signed demo client (dry-run), Supabase schema, Pages CI. Private key from chat was NOT committed — rotate it (Flagged F-01). Sandbox cannot reach Kalshi (F-02); dashboard tries live API in-browser, else labeled simulation.
