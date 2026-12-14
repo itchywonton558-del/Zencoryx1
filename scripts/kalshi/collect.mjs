@@ -354,7 +354,11 @@ async function main() {
   const orderbooks = {};
   const obSet = new Set(result.newAlerts.map((a) => a.ticker));
   for (const t of TOPICS) {
-    const tops = marketList.filter((m) => m.topic === t).slice(0, 3).map((m) => m.ticker);
+    const tops = Object.values(snapMarkets)
+      .filter((m) => m.topic === t)
+      .sort((a, b) => (b.est_traded_dollars - a.est_traded_dollars) || (b.volume_notional - a.volume_notional))
+      .slice(0, 4)
+      .map((m) => m.ticker);
     for (const tk of tops) obSet.add(tk);
   }
   const obTickers = [...obSet].slice(0, MAX_ORDERBOOKS);
