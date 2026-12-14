@@ -6,6 +6,8 @@ Session: `arena/499cd673-zencoryx1` (current branch `arena/499cd673-zencoryx1`; 
 |---|---|---|---|
 | Build Kalshi demo dashboard prototype, executive summary, limitations and review log | done | arena/499cd673-zencoryx1 | `index.html`, `README.md`, `COORDINATION.md` |
 
+| Extend dashboard documentation and validate current Pages/market API references | in progress | arena/df3c9e6c-zencoryx1 | `README.md`, `COORDINATION.md` |
+
 ## Task notes
 - Claim recorded on 2026-12-14. No other claims or coordination file existed at inspection.
 - External Kalshi network access is not available in this runtime's allowlist; do not represent market data, endpoint schemas, or site deployment state as verified.
