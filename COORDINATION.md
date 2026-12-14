@@ -45,6 +45,7 @@ Arena fixes this session's branch; the separate `session-<id>/<task>` branch and
 | Session ID | Branch | Scope | Status | Last commit (UTC) |
 |---|---|---|---|---|
 | `arena-28d1d1c2` | `arena/28d1d1c2-zencoryx1` | Integration; repository files listed below | **in progress** | 2026-12-14 |
+| `arena-d3f63fdc` | `arena/d3f63fdc-zencoryx1` | Live data + signed API + persistence: `api/**`, `docs/**` (live rebuild), `docs/data/**`, `supabase/**`, `scripts/live*`, `LIVE_*.md`; will not edit `COORDINATION.md` rows owned by other sessions (append-only) | **in progress** | 2026-12-14 |
 
 ## Task board
 | # | Task | Status | Owner | Files | Sources / verification | Irregularities |
@@ -291,7 +292,6 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 - GitHub Pages deploy: legacy Pages build was cancelled and custom deploy-pages workflow failed due to legacy-vs-actions source mismatch. Fixing workflow to validation-only (legacy main:/ serves root). Will confirm deploy success after fix PR merges.
 - Cross-file request still open: three dashboards coexist (`desk/` canonical, plus `dashboard.html` / `dashboard-zen.html` / `live/`). Recommend archiving the duplicates in the final integration pass.
 
-
 ---
 
 # Session arena/1ce6e992-zencoryx1 (session-1ce6e992) — merged board
@@ -427,3 +427,15 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 - Merge method: `gh pr merge 26 --merge` (succeeded after resolving main-branch conflicts twice; no `--auto`)
 - Pages deploy: `pages-build-deployment` run 49420485569 succeeded (build+deploy+report-build-status all green). `Validate Dashboard` run 49420486109 succeeded.
 - GitHub Pages URL: https://itchywonton558-del.github.io/Zencoryx1/ (deployment status confirmed via GitHub Actions; sandbox cannot TLS-fetch public URL).
+
+## Claim — session `arena-d3f63fdc` (2026-12-14)
+Session `arena-d3f63fdc` on branch `arena/d3f63fdc-zencoryx1` claims the following NEW task IDs (append-only; existing T1–T8 rows untouched):
+| # | Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|---|
+| T9 | Provision Supabase project schema (events, markets, price_tick, alerts, sim_trades, positions, resolutions, sources, engine_runs) | in progress | arena-d3f63fdc | `supabase/schema_live.sql`, `supabase/**` | Project `feaxzaenefobyfiuyyur` created 2026-12-14 |
+| T10 | Provision Vercel signed API (Ed25519) for Kalshi demo REST: status, markets, orderbook, candlesticks, portfolio, engine tick, trade | in progress | arena-d3f63fdc | `api/**`, `vercel.live.json`, `docs/data/**` | Secrets only in Vercel env vars; never committed |
+| T11 | Verify signed Kalshi demo calls live (balance, positions, orders) + record sources | in progress | arena-d3f63fdc | `LIVE_VERIFICATION.md` | Blocked from sandbox; executed from Vercel edge |
+| T12 | Rebuild `docs/` site on real demo data: landing, 5 topic pages, dashboard (chart + orderbook + 2 alert chats), portfolio, strategies, resolutions, flagged, verification, connections, exec summary | in progress | arena-d3f63fdc | `docs/**` | Every table row carries an official source link |
+| T13 | Demo-account simulated trading engine (strategies) + trade log + performance analytics | in progress | arena-d3f63fdc | `api/**`, `supabase/**`, `docs/data/**` | Only executed if demo balance allows; otherwise flagged |
+| T14 | External mirrors: Linear project/issues, Notion page, Google Doc, Google Sheet, Google Drive folder | in progress | arena-d3f63fdc | `COORDINATION.md` (this append), `CONNECTIONS.md` | Record IDs/URLs here |
+| T15 | Integration: replace root `index.html` with redirect to `docs/`, PR → main, merge, confirm Pages deploy | in progress | arena-d3f63fdc | `index.html`, `COORDINATION.md`, this append | Root URL currently serves stale prototype (legacy Pages source `main:/`) |
