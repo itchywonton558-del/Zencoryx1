@@ -168,3 +168,8 @@ Arena fixes this session's branch; the separate `session-<id>/<task>` branch and
 - **I-06 WebSocket unverified.** `wss://external-api-demo…` endpoints are official per docs but cannot be exercised with available tools; REST only verified.
 - **I-07 LIVE badge values are snapshots.** `docs/dashboard-zen.html` LIVE data comes from its own browser fetch; this session independently re-fetched the same endpoints (schema matches). displayed sizes move with the book (e.g., 480 → 450 contracts @ $0.01 observed minutes apart) — treat page values as time snapshots, not asserted constants.
 - **F-01 remains open:** the pasted demo Ed25519 private key is not in the repo (grep-verified) but must be rotated; tracked as Linear X24-2.
+
+### PR / merge / Pages (this session)
+- PR: https://github.com/itchywonton558-del/Zencoryx1/pull/17 (this branch → main). Merge result and Pages run recorded below after merge.
+- Linear issue for I-01: X24-15 https://linear.app/x2412/issue/X24-15/i-01-manual-set-github-pages-source-to-github-actions-api-put-returns
+- Notion: verification record appended to page `436f5ba3-4326-81a4-9b35-ddd5879de044`.
