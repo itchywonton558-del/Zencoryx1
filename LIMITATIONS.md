@@ -1,69 +1,80 @@
-# Limitations Log — Connected Tools (manual review)
+# Limitations Log — Connected Tools and Data
 
-> Every limitation below was observed on **2026-12-14** via connector `validate_credential` / `list_*` calls or sandbox tests. "Resolution attempted" records what was tried; "Follow-up" is for manual review. Nothing here blocks the merge — unresolved items also appear on `docs/flagged.html`.
+**Observed:** 2026-12-14 · **Rule:** every limitation has a resolution attempt, a follow-up, and an official source link. Unresolved items also appear on `pages/flagged-review.html`.
 
-## 1. GitHub
-- **Status:** Connected via `gh` CLI (repo `itchywonton558-del/Zencoryx1`, branch `arena/28d1d1c2-zencoryx1`).
-- **Limitation:** No dedicated GitHub connector in this environment (`list_connector_tools` → `unsupported`); all GitHub work goes through `git`/`gh`. Pages enablement requires repo settings access — if Pages is off, the workflow in `.github/workflows/pages.yml` + manual Settings → Pages step is needed.
-- **Resolution attempted:** Used `gh repo view`, `git push`, and a Pages workflow file. Verified branch push succeeds.
-- **Follow-up:** Confirm Pages source = `docs/` (or workflow deploy) in repo Settings; confirm the Pages URL in `COORDINATION.md`.
+## GitHub
 
-## 2. Vercel
-- **Status:** Credentials valid (`validate_credential` → success). `list_projects` → **0 projects** (empty account).
-- **Limitation:** No project exists yet, so there is no live backend URL to point the dashboard at. The signed Kalshi proxy cannot run on GitHub Pages (static only).
-- **Resolution attempted:** Created `server/` (Node/Express + `ws`) and `api/` serverless functions + `vercel.json` so a one-click Vercel deploy provides the proxy. Dashboard auto-detects `?api=` or same-origin `/api`.
-- **Follow-up:** Create the Vercel project from this repo, set env vars `KALSHI_KEY_ID` / `KALSHI_PRIVATE_KEY`, deploy, and record the URL in `COORDINATION.md`.
+- **Status:** Authenticated `git`/`gh` CLI works. GitHub connector lookup returned `unsupported`. Pages API reports legacy `build_type`, source `main:/`, and status `built`; a custom workflow also succeeds.
+- **Limitation:** Changing Pages source to workflow or `/docs` via API returned HTTP 403. Multiple earlier sessions published competing root, `docs/`, and `docs/live/` prototypes.
+- **Resolution attempted:** Final integration aligned the canonical root landing to the active legacy source, converted legacy HTML pages to labeled aliases, and updated the workflow to validate and upload the root artifact.
+- **Follow-up:** A repository admin can confirm Pages settings in the UI. Official docs: <https://docs.github.com/en/rest/pages/pages> and <https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site>.
 
-## 3. Supabase
-- **Status:** Credentials valid. `list_projects` → **0 projects** (empty account).
-- **Limitation:** No project/database exists yet, so portfolio/alert persistence has nowhere to write. Dashboard currently persists to `localStorage` only.
-- **Resolution attempted:** Added `supabase/schema.sql` (events, price_ticks, alerts, trades, portfolio_snapshots) ready to apply via `create_migration` once a project exists.
-- **Follow-up:** Create a Supabase project, run the migration, add `SUPABASE_URL` / `SUPABASE_ANON_KEY` to the backend, and switch the dashboard to remote persistence.
+## Vercel
 
-## 4. Linear
-- **Status:** Credentials valid; authenticated as Colby M. Team **X24** (`5d26d68c-5df6-40f8-98f9-c9831176fc76`) exists.
-- **Limitation:** No Kalshi project/issues existed at audit time; Linear cannot execute trades or host the dashboard (tracking only).
-- **Resolution attempted:** Create a Linear project + issues mirroring `COORDINATION.md` tasks T1–T8 (IDs logged in `COORDINATION.md`).
-- **Follow-up:** Verify issues appear under team X24; keep Linear as the issue tracker, repo as source of truth.
+- **Status:** Credentials validated. Project `zencoryx1-kalshi-relay` (`prj_ut1316S7aFYpMF6b2HD1olMnaEVS`) created and linked to the GitHub repository. Non-secret `KALSHI_BASE_URL` environment variable set to the official demo host.
+- **Limitation:** Connector deployment-from-files returned `files[0].data should be string` despite string payloads. No private key was configured and no production relay was verified.
+- **Resolution attempted:** Added public, read-only `api/health.js` and `api/kalshi.js` functions in the repository for a git-based deployment; kept the static site independent of the relay.
+- **Follow-up:** Confirm a git deployment succeeds and test the health endpoint. Official docs: <https://vercel.com/docs/projects>, <https://vercel.com/docs/environment-variables>, and <https://vercel.com/docs/deployments/environments>.
 
-## 5. Notion
-- **Status:** Credentials valid. Search returns only default template pages (Welcome / To Do List / People).
-- **Limitation:** No Kalshi workspace pages exist yet; Notion is documentation-only (no live data, no trading).
-- **Resolution attempted:** Create a top-level Notion page with the executive summary + limitations summary and link it from `docs/connections.html`.
-- **Follow-up:** Confirm the page URL; keep Notion as a readable mirror, repo as source of truth.
+## Supabase
 
-## 6. Google Docs
-- **Status:** Credentials valid.
-- **Limitation:** No Kalshi doc existed at audit time; Docs cannot run live charts/trading.
-- **Resolution attempted:** Create a Google Doc containing the executive summary (same content as `EXECUTIVE_SUMMARY.md`).
-- **Follow-up:** Record the Doc ID/URL in `COORDINATION.md`; treat the repo copy as canonical.
+- **Status:** Credentials validated. An active project `zencoryx-kalshi-demo` (`feaxzaenefobyfiuyyur`) was discovered with five migrations and 27 public tables reporting RLS enabled. Health checks passed.
+- **Limitation:** Earlier session reported zero projects. A list/create race created a duplicate project, which was deleted. No client persistence or browser write path is wired.
+- **Resolution attempted:** Verified health, migration history, and RLS through connector calls; retained `supabase/schema.sql` as a proposal.
+- **Follow-up:** Test anon/authenticated/service-role policies before exposing any client writes. Official docs: <https://supabase.com/docs/guides/database/postgres/row-level-security> and <https://supabase.com/docs/guides/api/securing-your-api>.
 
-## 7. Google Sheets
-- **Status:** Credentials valid.
-- **Limitation:** No Kalshi spreadsheet existed at audit time; Sheets cannot stream WebSocket data.
-- **Resolution attempted:** Create a spreadsheet with tabs mirroring `data/*.csv` (verified markets, simulated trades, portfolio, sources).
-- **Follow-up:** Record the Sheet ID/URL; refresh tabs from `data/` on each release.
+## Linear
 
-## 8. Google Drive
-- **Status:** Credentials valid.
-- **Limitation:** No Kalshi folder existed at audit time; Drive is file storage only.
-- **Resolution attempted:** Upload `EXECUTIVE_SUMMARY.md` + `data/*.csv` to a `Zencoryx1-Kalshi-Demo` Drive folder.
-- **Follow-up:** Record the folder ID/URL.
+- **Status:** Credentials validated as Colby M.; team X24 exists. Project `81602790-3ff6-441f-9b6d-48e093e2ec8c` and issue X24-2 were discovered.
+- **Limitation:** Tracking only; cannot execute trades or host a live dashboard.
+- **Resolution attempted:** Created final project update and attached the canonical Pages URL to X24-2.
+- **Follow-up:** Keep repository as source of truth. Official docs: <https://linear.app/docs/projects> and <https://linear.app/docs/api-and-webhooks>.
 
-## 9. Kalshi demo API (from this sandbox)
-- **Status:** Endpoints verified against official docs (see `VERIFICATION.md`). Direct sandbox HTTPS to `external-api.demo.kalshi.co` fails (TLS EOF — outbound allowlist), so live calls must originate from the user's browser or Vercel.
-- **Limitation:** Browser CORS for Kalshi public REST is **unverified** from here; authenticated calls must never expose the private key to the browser.
-- **Resolution attempted:** Three-tier data strategy in the dashboard: (1) backend proxy if `?api=`/same-origin available, (2) direct public REST from browser, (3) labeled SIMULATED feed. Backend signs with Ed25519 per official spec.
-- **Follow-up:** From a browser, confirm which tier activates; if CORS blocks (2), deploy the Vercel backend and use tier (1).
+## Notion
 
-## 10. Security — exposed private key ⚠️
-- **Status:** The prompt contained a full Ed25519 private key. It is **not** in the repo (verified: no `*.key`/`*.pem` files; `.gitignore` blocks them).
-- **Limitation:** Anyone with the prompt transcript may hold the key. Demo funds only, but the key must be treated as compromised.
-- **Resolution attempted:** Kept the key out of all files; backend reads it from env vars only; flagged as F-01.
-- **Follow-up (manual, required):** **Rotate/delete the key** in Kalshi demo account settings and create a fresh key; store it only in Vercel/Supabase env vars.
+- **Status:** Credentials validated. Page `436f5ba3-4326-81a4-9b35-ddd5879de044` exists.
+- **Limitation:** Documentation mirror only; no live data stream.
+- **Resolution attempted:** Appended final integration heading, canonical site link, and limitations note.
+- **Follow-up:** Treat repository as canonical. Official docs: <https://developers.notion.com/guides/get-started/quick-start>.
 
-## 11. Simulated trading fidelity
-- **Status:** Simulator models fills at quoted prices with configurable slippage/fees (default 0 for clarity).
-- **Limitation:** Simulated fills ≠ exchange fills; no queue position, partial fills, or rate limits modeled. P&L is for strategy comparison, not a promise of real returns.
-- **Resolution attempted:** Label every simulated trade `SIMULATED`; provide a "Route to demo account" path via the signed backend for real demo fills.
-- **Follow-up:** Backtest on resolved history; compare simulated vs demo-account fills before trusting ROI signals.
+## Google Docs
+
+- **Status:** Credentials validated. Document `1PxJQVc5HxjmCRTS1ZQlCEIeQQVHXYhHaHTUl9GcqzXI` updated with a final addendum.
+- **Limitation:** Cannot run live charts or sign API requests; earlier prototype text remains in the same document.
+- **Resolution attempted:** Appended a clearly dated final integration addendum with official source links.
+- **Follow-up:** Use the canonical site for current status. Official docs: <https://developers.google.com/docs/api/how-tos/move-text>.
+
+## Google Sheets
+
+- **Status:** Credentials validated. Spreadsheet `1kIqoPhUSoAeVDbPJT9j5pikEVqIZ3N8l0v_T6i1FZ1E` updated with a source-linked final verification table in `SimTrades!A1:D8`.
+- **Limitation:** Static cells; no WebSocket stream or automatic reconciliation.
+- **Resolution attempted:** Wrote final verification rows with official links.
+- **Follow-up:** Refresh from `data/verified-snapshot.json` on each release. Official docs: <https://developers.google.com/sheets/api/guides/values>.
+
+## Google Slides
+
+- **Status:** Credentials validated. Presentation `15wNl7kaI899jVt33nh9dDWgkNNR3r_K_Khd6iHtZ8-4` received a final integration slide.
+- **Limitation:** Presentation only; no live data connection.
+- **Resolution attempted:** Created a `TITLE_AND_BODY` slide with canonical status, limitations, and official links.
+- **Follow-up:** Treat deck as a static brief. Official docs: <https://developers.google.com/slides/api/guides/overview>.
+
+## Google Drive
+
+- **Status:** Credentials validated. Drive search found six Kalshi/Zencoryx resources; no private-key file was uploaded.
+- **Limitation:** File storage only; permissions and ownership require manual review.
+- **Resolution attempted:** Searched files and preserved existing docs/sheets/slides.
+- **Follow-up:** Review sharing permissions. Official docs: <https://developers.google.com/drive/api/guides/search-files>.
+
+## Kalshi demo API
+
+- **Status:** Official demo REST JSON was fetched for exchange status, series, events, markets, candlesticks, and orderbook. Both supplied REST hosts returned exchange-status JSON.
+- **Limitation:** Direct `bash` egress to Kalshi hosts is blocked in this sandbox; browser CORS is not independently verified. Authenticated WebSocket, account balance, positions, and order execution were not used because the pasted private key is exposed.
+- **Resolution attempted:** Used `fetch_page` for official JSON, documented signing requirements, kept the static site on verified snapshots, and added optional public refresh plus a read-only relay path.
+- **Follow-up:** Rotate the key, deploy a secure server-side relay, and verify WebSocket subscriptions. Official docs: <https://docs.kalshi.com/getting_started/api_environments>, <https://docs.kalshi.com/getting_started/quick_start_market_data>, <https://docs.kalshi.com/getting_started/quick_start_websockets>, and <https://docs.kalshi.com/getting_started/api_keys>.
+
+## Data fidelity
+
+- **Status:** Verified candlestick closes drive the chart, alerts, and deterministic simulated backtests.
+- **Limitation:** Simulated fills do not model queue position, partial fills, fees, slippage, or rate limits. No second-level REST candles, dollar-volume field, high-ROI model, or causal attribution is verified.
+- **Resolution attempted:** Labeled all simulated values, blanked unverified fields, and published F-IDs on Flagged for Review.
+- **Follow-up:** Backtest out-of-sample and compare with demo-account fills before trusting any strategy result. Official docs: <https://docs.kalshi.com/api-reference/market/get-market-candlesticks> and <https://docs.kalshi.com/api-reference/market/get-markets>.

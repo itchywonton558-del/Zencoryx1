@@ -1,47 +1,44 @@
-# Kalshi Demo Market Monitor
+# Kalshi Demo Desk — canonical site
 
-Focused dashboard for Kalshi demo markets in gas prices, elections, culture, crypto, and golf. The repository now includes the previously integrated GitHub Pages site under `docs/` and a live-capable, API-backed dashboard source at the repository root (`index.html`, `app.js`, `style.css`) with topic pages, order book, candlestick view, price-alert feed, a proposed Supabase schema, and a read-only Node service.
+This repository publishes a clean, source-linked GitHub Pages dashboard for Kalshi **demo** markets in five topics: gas prices, elections, culture, crypto, and golf. The canonical live site is <https://itchywonton558-del.github.io/Zencoryx1/>.
 
-## Executive summary
+The site uses verified point-in-time public REST responses from the official Kalshi demo API. It includes a simplified price chart, ≥ $0.10 swing streams, order-book snapshot, resolution tracker, category subpages, connected-tool limitations, verification log, and a clearly labeled Flagged for Review page. Deterministic simulated strategy backtests are computed from verified historical candlestick closes; they are not exchange fills.
 
-The existing Pages site and its simulated/paper-trading views are clearly marked simulated; they are not Kalshi market observations, account positions, real fills, or verified P&L. The root dashboard source polls the Kalshi demo REST API via the optional Node proxy, classifies events by keyword, requests market data/orderbook/candlesticks, and detects observed quote changes of at least $0.10. Alerts persist only in browser local storage. No live WebSocket, event-causality attribution, model ROI ranking, order placement, portfolio reconciliation or resolution ingestion is active. Do not use any values or strategies as investment advice.
+## Important safety and data rules
 
-Kalshi documentation was checked for environment URLs and Ed25519 signing. The request included a private signing key; it was not copied into the repository, and must be revoked/rotated before use. The workspace cannot reach Kalshi hosts, so the current API response schema and market data are not verified from this session. The UI leaves unavailable values blank and surfaces feed errors.
+- The private Ed25519 key pasted into the original request is treated as exposed. It is not stored in the repository, browser code, connected apps, server configuration, or logs. Rotate/revoke it before any authenticated use. Official key guidance: <https://docs.kalshi.com/getting_started/api_keys>.
+- No authenticated Kalshi account calls, balance/position sync, order placement, or live WebSocket connection are performed by the static site.
+- Unverified values—including dollar volume, account balance, positions, second-level prices, ROI model scores, and causal news attribution—remain blank and are flagged.
+- Every table row in the canonical site links to an official source. Values are never inferred.
 
-## Root dashboard preview / API service
-
-Run a static server from repo root to preview the root interface. Without a backend it reports unavailable data. The optional API proxy:
+## Build and verify locally
 
 ```sh
-KALSHI_API_KEY_ID='your-demo-key-id' \
-KALSHI_PRIVATE_KEY_PEM="$(cat /secure/location/kalshi-demo.pem)" \
-PORT=8080 node server/server.mjs
+python3 scripts/build_site.py
+python3 scripts/verify_site.py
+node --check assets/dashboard.js
 ```
 
-Keep the PEM only in server-side secret storage. The proxy defaults to `https://external-api.demo.kalshi.co` and allows GETs only for market/event routes. It does not expose portfolio or write routes. Add authentication, rate-limiting and a strict `ALLOWED_ORIGIN` before internet deployment; this is a prototype service, not hardened production code.
+The verifier checks HTML parsing, local links, source links in static table rows, data provenance in `data/verified-snapshot.json`, generated dashboard row renderers, JavaScript syntax, and private-key markers. `scripts/build_site.py` regenerates canonical HTML pages from the verified snapshot and converts legacy parallel-session pages into clearly labeled aliases.
 
-## Pages deployment
+To preview locally, run a static server from the repository root, for example `python3 -m http.server 8000`, and open `index.html`. Browser-side refresh of public market data is optional; if CORS blocks it, the verified snapshot remains visible and the error is surfaced.
 
-Current GitHub Pages workflow publishes `docs/` on `main`; repository Pages status was `built` on 2026-12-14 at `https://itchywonton558-del.github.io/Zencoryx1/`. Existing pages and their clear simulated labels are maintained. The root live-capable dashboard source is copied to the published `docs/live/` subdirectory and linked from the landing navigation; it requires a same-origin proxy to populate API data. The optional Node backend itself is not published by Pages; Pages is static and cannot run Node.
+## Optional read-only backend
 
-## Source and review documents
+`api/health.js` and `api/kalshi.js` are public, read-only Vercel-style functions. They allow only official Kalshi demo market/event/series paths and do not accept or store key material. To use a relay, set the relay URL in the dashboard input. The included Node servers under `server/` are retained from earlier sessions for audit; do not configure them with an exposed key.
 
-- [Official source register](docs/SOURCES.md)
-- [Connected-tools capability / limitation log](docs/INTEGRATIONS.md)
-- [Flagged for Review](pages/flagged-review.html) (root dashboard source)
-- [Integrated site review findings](docs/flagged.html)
-- [Existing limitations](LIMITATIONS.md)
-- [Verification log](VERIFICATION.md)
+Vercel project configuration is documented in `vercel.json`; see <https://vercel.com/docs/projects> and <https://vercel.com/docs/environment-variables>. Supabase schema and RLS guidance are in `supabase/schema.sql`; see <https://supabase.com/docs/guides/database/postgres/row-level-security>.
 
-## Known limitations
+## Official sources
 
-- No real API feed is deployed; upstream routes and response shapes remain to be checked in an authorized demo environment.
-- Polling at 10 seconds can miss intermediate price moves and is not a substitute for WebSocket streaming.
-- Alert history/baseline is browser-local. No persistent event/price stream is set up.
-- Keyword categories can be wrong; volume sorting uses reported contract volume, not dollar liquidity.
-- Model watchlist is a manual category filter, not an ROI model.
-- No trading, portfolio, resolution or P&L integration is active. Existing simulator content is explicitly simulated.
-- No external Vercel, Supabase, Linear, Notion, or Google resource was configured/modified by this session. Supabase schema is a proposal only.
-- The shared private key was exposed in the prompt; rotate/revoke it.
+- Kalshi API environments and endpoints: <https://docs.kalshi.com/getting_started/api_environments>
+- Demo environment: <https://docs.kalshi.com/getting_started/demo_env>
+- Public market data: <https://docs.kalshi.com/getting_started/quick_start_market_data>
+- Authenticated requests: <https://docs.kalshi.com/getting_started/quick_start_authenticated_requests>
+- API keys: <https://docs.kalshi.com/getting_started/api_keys>
+- WebSocket quick start: <https://docs.kalshi.com/getting_started/quick_start_websockets>
+- Orderbook responses: <https://docs.kalshi.com/getting_started/orderbook_responses>
+- Market candlesticks: <https://docs.kalshi.com/api-reference/market/get-market-candlesticks>
+- GitHub Pages publishing source: <https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site>
 
-See [COORDINATION.md](COORDINATION.md) for parallel task status and notes.
+See `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `VERIFICATION.md`, `REVIEW_LOG.md`, `COORDINATION.md`, and the site pages under `pages/` for the full audit trail.
