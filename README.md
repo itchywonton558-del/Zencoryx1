@@ -45,3 +45,7 @@ Current GitHub Pages workflow publishes `docs/` on `main`; repository Pages stat
 - The shared private key was exposed in the prompt; rotate/revoke it.
 
 See [COORDINATION.md](COORDINATION.md) for parallel task status and notes.
+
+
+## Session arena-7fdb913a additions (2026-12-14, PR #11)
+Parallel-session integration: this session's dashboard variant is preserved at `docs/dashboard-zen.html` + `docs/portfolio-zen.html` (`docs/assets/app-zen.js`), topic-locked pages at `docs/topics/*.html`, a second signed proxy at `server/server.js` (env-gated demo orders via Create Order V2), applied Supabase migration in `supabase/migrations/`, page builders + link checker in `scripts/`, and review pages `docs/limitations.html` + `docs/sources.html`. The canonical live site remains main's `/docs` integration (GitHub Pages workflow). Rotate the pasted demo key before any authenticated use; no keys are committed.

@@ -78,3 +78,12 @@
 - FINAL (arena-08753097): PR #3 https://github.com/itchywonton558-del/Zencoryx1/pull/3 MERGED; PR #6 (workflow fix) MERGED; pages-build-deployment run 49416726035 SUCCEEDED 2026-12-14. Site: https://itchywonton558-del.github.io/Zencoryx1/ (curl from sandbox blocked by egress allowlist, HTTP status unverified from here — flagged F-02; deployment success taken from GitHub Actions run status).
 - Merged origin/main during rebase after parallel sessions' PRs; kept the shared Pages workflow and preserved all files.
 - FINAL (arena-08753097): PR #3 + PR #6 merged; Pages run 49416726035 succeeded; site https://itchywonton558-del.github.io/Zencoryx1/
+
+---
+## Session arena-7fdb913a integration (2026-12-14) — PR #11 merge resolution
+- Parallel sessions had already integrated on main (PRs #1/#3/#4/#5/#6/#7/#10; Pages live at https://itchywonton558-del.github.io/Zencoryx1/ from /docs). This session merged origin/main into its branch to resolve PR #11 conflicts WITHOUT discarding that work.
+- Shared conflicting paths (docs/index.html, dashboard.html, portfolio.html, executive-summary.html, flagged.html, assets/app.js, assets/style.css): kept MAIN's live integrated versions. This session's full dashboard preserved as docs/dashboard-zen.html + docs/portfolio-zen.html (assets/app-zen.js, style-zen.css) and topic-locked pages at docs/topics/*.html (rewired to zen assets).
+- Unique additions kept: server/server.js (signed proxy incl. gated demo orders; main also has server/index.js + server/server.mjs read-only proxies), supabase/migrations/20261214_zencoryx_kalshi_demo.sql (applied), scripts/build-pages.py, scripts/build-static.py, scripts/check-links.js, docs/limitations.html, docs/sources.html, root package.json.
+- .env.example union: scrubbed the API Key ID value present in main's example to a placeholder (treat pasted keypair as compromised, F-01).
+- Suite IDs (this session): Supabase zencoryx-kalshi-demo feaxzaenefobyfiuyyur (migration applied, 4 strategies); Linear project 5f64bdaa-1a86-46cc-a9fc-ebc4fea8bb92 issues X24-3/X24-4; Notion page 436f5ba3-4326-814a-a064-c6627d66767d; Google Doc 1DIruLbtW4ej1F3rNzCuUNzAV9RxqHevJ1b5gXUWKnRc; Google Sheet 1H3TVotpu3ciXXw7vUGMbwI3FNK_SPKVknZRLbv0TDCI; Vercel project prj_93Yj4VUtFFaewUarf72GsCJvTVgC preview dpl_4C51kGUyrC1EPjFA4yLbGwRJcNob READY.
+- Live-page limits from main sessions remain: no deployed backend feed (404 documented), polling not WS. Our server/server.js is the candidate backend to deploy to Vercel/Node host next.

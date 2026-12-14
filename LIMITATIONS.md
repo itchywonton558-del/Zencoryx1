@@ -67,3 +67,6 @@
 - **Limitation:** Simulated fills ≠ exchange fills; no queue position, partial fills, or rate limits modeled. P&L is for strategy comparison, not a promise of real returns.
 - **Resolution attempted:** Label every simulated trade `SIMULATED`; provide a "Route to demo account" path via the signed backend for real demo fills.
 - **Follow-up:** Backtest on resolved history; compare simulated vs demo-account fills before trusting ROI signals.
+
+## Appendix — session arena-7fdb913a
+Also see `docs/limitations.html` + `docs/flagged.html` (F-01..F-10) from this session: pasted-key rotation, sandbox Kalshi network block, Pages-static signing limits, heuristic topics/ROI, Supabase writer + WS roadmap. Suite resolution log (Linear/Notion/Google/Vercel IDs) is in COORDINATION.md.
