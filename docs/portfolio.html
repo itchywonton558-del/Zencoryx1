@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio — Zencoryx1</title><link rel="stylesheet" href="assets/style.css"></head>
+<body>
+<header class="top"><div class="brand">Zencoryx1 <small>Portfolio — simulated by default, demo-account ready</small></div>
+<nav class="main"><a href="index.html">Home</a><a href="dashboard.html">Live Dashboard</a><a href="topics.html">Topics</a><a class="active" href="portfolio.html">Portfolio</a><a href="strategies.html">Strategies</a><a href="connections.html">Connections</a><a href="verification.html">Verification</a><a href="flagged.html">Flagged for Review</a><a href="executive-summary.html">Executive Summary</a></nav></header>
+<main class="wrap"><h1>Portfolio Performance</h1>
+<p class="muted">Simulated bankroll starts at <b>$10,000</b>. Enable <b>Auto simulated trading</b> on the <a href="dashboard.html">dashboard</a> to generate trades. To track the real Kalshi <b>demo account</b> instead, deploy the backend and use <code>GET /api/balance</code> / <code>/api/positions</code> / <code>/api/orders</code> (signed) — see <a href="connections.html">Connections</a>.</p>
+<div class="card"><h2>Equity curve (simulated)</h2><canvas id="equityChart" class="mini" height="120"></canvas><p class="small muted">Open the dashboard to see the live curve. Settled P&amp;L only; open positions are marked <i>open</i> in the trades table.</p></div>
+<div class="grid cols-2" style="margin-top:14px">
+<div class="card"><h2>P&amp;L by topic (simulated)</h2><table id="pnlByTopic"></table></div>
+<div class="card"><h2>Trade categorization</h2><p class="small">Every trade is categorized by <b>topic</b> (gas/elections/culture/crypto/golf), <b>strategy</b> (momentum/meanrev/value/fade), <b>side</b> (YES/NO), and <b>outcome</b> (open / settled-yes / settled-no). Use these cuts to build new strategies: e.g. “value trades in crypto” vs “momentum in golf”.</p><p class="small">Source for demo-account fields: <a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Kalshi authenticated requests</a> (<code>/portfolio/positions</code>, <code>/portfolio/orders</code>).</p></div>
+</div>
+<div class="card" style="margin-top:14px"><h2>Simulated trades (live)</h2><table id="tradesTable"></table></div>
+<div class="card" style="margin-top:14px"><h2>Resolutions</h2><table id="resolutionsTable"></table></div>
+</main>
+<footer>Zencoryx1 · Kalshi demo · Simulated P&amp;L is for strategy comparison only (see <a href="flagged.html">F-04</a>)</footer>
+<script src="assets/sim.js"></script><script src="assets/app.js"></script>
+</body></html>

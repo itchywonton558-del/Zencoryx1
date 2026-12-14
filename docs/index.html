@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zencoryx1 — Kalshi Demo Dashboard</title><link rel="stylesheet" href="assets/style.css"></head>
+<body>
+<header class="top"><div class="brand">Zencoryx1 <small>Kalshi Demo Dashboard · Gas · Elections · Culture · Crypto · Golf</small></div>
+<nav class="main">
+<a class="active" href="index.html">Home</a><a href="dashboard.html">Live Dashboard · Simulator</a><a href="live/index.html">Demo API monitor · requires backend</a><a href="topics.html">Topics</a>
+<a href="portfolio.html">Portfolio</a><a href="strategies.html">Strategies</a><a href="connections.html">Connections</a>
+<a href="verification.html">Verification</a><a href="flagged.html">Flagged for Review</a><a href="executive-summary.html">Executive Summary</a>
+</nav></header>
+<main class="wrap">
+<h1>Kalshi Demo Dashboard</h1>
+<p class="muted">Live alerting + simulated trading for the highest-dollar events in five topics only. Demo environment — no real money. <span class="badge demo">DEMO</span> <span class="badge sim">SIMULATED until backend is deployed</span></p>
+<div class="kpi">
+<div class="k"><span class="muted small">Swing alert threshold</span><br><b>≥ $0.10</b><br><span class="small muted">either direction</span></div>
+<div class="k"><span class="muted small">High-ROI filter</span><br><b>ROI ≥ 25%</b><br><span class="small muted">edge ≥ $0.05</span></div>
+<div class="k"><span class="muted small">Chart windows</span><br><b>30s / 5m / 1h</b><br><span class="small muted">X=time · Y=price $0–$1</span></div>
+<div class="k"><span class="muted small">Starting bankroll</span><br><b>$10,000</b><br><span class="small muted">simulated, demo-mirror</span></div>
+</div>
+<div class="grid cols-2" style="margin-top:14px">
+<div class="card"><h2>What this does</h2>
+<ul>
+<li>Tracks the <b>highest-dollar live events</b> in <b>Gas Prices, Elections, Culture, Crypto, Golf</b> until they resolve <b>Yes / No</b>.</li>
+<li>Two scrolling alert chats: <b>All Events</b> and <b>High-ROI only</b> — every swing ≥ $0.10, with catalyst links.</li>
+<li>Live price charts + <b>liquidity depth</b> (contracts available at each price).</li>
+<li>Automated <b>simulated trades</b> across 4 strategies; portfolio P&amp;L by topic &amp; strategy.</li>
+<li>Optional signed backend routes orders to the real <b>Kalshi demo account</b>.</li>
+</ul>
+<p><a class="btn" href="dashboard.html">Open the live dashboard →</a></p></div>
+<div class="card"><h2>How to go LIVE</h2>
+<ol>
+<li>Deploy <code>server/</code> to Vercel (see <code>vercel.json</code>).</li>
+<li>Set env vars <code>KALSHI_KEY_ID</code> + <code>KALSHI_PRIVATE_KEY</code> (rotate the pasted key first!).</li>
+<li>Open <code>dashboard.html?api=&lt;your-backend-url&gt;/api</code>.</li>
+<li>Until then the dashboard runs in clearly-labeled <b>SIMULATED</b> mode so it is always live &amp; interactive.</li>
+</ol>
+<div class="callout"><b>⚠️ Security:</b> the API private key was pasted in chat — <b>rotate it now</b> in Kalshi demo settings. Details: <a href="flagged.html">Flagged for Review F-01</a>.</div>
+</div>
+</div>
+<div class="card" style="margin-top:14px"><h2>Verified endpoints (official docs)</h2>
+<table>
+<tr><th>Item</th><th>Value</th><th>Official source</th></tr>
+<tr><td>Demo REST (recommended)</td><td><code>https://external-api.demo.kalshi.co/trade-api/v2</code></td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments and Endpoints</a></td></tr>
+<tr><td>Demo WebSocket (recommended)</td><td><code>wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2</code></td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments and Endpoints</a></td></tr>
+<tr><td>Auth (Ed25519)</td><td>Sign <code>timestamp+METHOD+path</code> (no query string), base64; timestamp ±30s</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Quick Start: Authenticated Requests</a></td></tr>
+<tr><td>OpenAPI spec</td><td><code>https://docs.kalshi.com/openapi.yaml</code></td><td><a href="https://docs.kalshi.com/welcome" target="_blank" rel="noopener">Kalshi API Documentation home</a></td></tr>
+</table>
+<p class="small muted">Every table row on this site carries an official source link or is flagged <b>unverified</b>. See <a href="verification.html">Verification</a>.</p></div>
+</main>
+<footer>Zencoryx1 · Kalshi <b>demo</b> only · Simulated data is always labeled SIMULATED · Sources: Kalshi official docs (docs.kalshi.com) · <a href="https://github.com/itchywonton558-del/Zencoryx1">GitHub repo</a></footer>
+</body></html>
