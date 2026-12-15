@@ -24,13 +24,15 @@ function open(page) {
 async function waitFor(check) { for(let i=0;i<50;i++){if(check())return;await new Promise((resolve)=>setTimeout(resolve,10));} throw new Error('dashboard did not render'); }
 
 test('all 12 generated pages execute without runtime errors and static evidence rows are source-linked', async () => {
-  for(const page of pages){const x=open(page);await waitFor(()=>x.document.body.dataset.ready==='true');assert.deepEqual(x.errors,[],page);const staticRows=[...x.document.querySelectorAll('tbody tr')].filter((r)=>!r.querySelector('[colspan]'));if(['flagged','connections','sources'].includes(page)){assert.ok(staticRows.length>0,page);for(const row of staticRows)assert.ok(row.querySelector('a[href^="https://"]'),page);}x.window.close();}
+  for(const page of pages){const x=open(page);await waitFor(()=>x.document.body.dataset.ready==='true'&&x.document.body.dataset.polling!=='busy');assert.deepEqual(x.errors,[],page);const staticRows=[...x.document.querySelectorAll('tbody tr')].filter((r)=>!r.querySelector('[colspan]'));if(['flagged','connections','sources'].includes(page)){assert.ok(staticRows.length>0,page);for(const row of staticRows)assert.ok(row.querySelector('a[href^="https://"]'),page);}x.window.close();}
 });
 
 test('overview renders 25 strict events, grouped contracts, both chats and source-linked orderbook', async () => {
   const x=open('index');await waitFor(()=>x.document.querySelector('#kpiMarkets')?.textContent==='25');
   assert.equal(x.document.querySelectorAll('#marketRows tr').length,25);
   assert.equal(x.document.querySelectorAll('#marketRows details').length,25);
+  assert.ok(x.document.querySelector('#marketRows details a[data-chart]'));
+  assert.equal(x.document.querySelector('#marketRows details a[data-chart]').getAttribute('href'),'#priceChart');
   assert.ok(x.document.querySelector('#marketRows').textContent.includes('Event API'));
   assert.ok(x.document.querySelector('#marketRows').textContent.includes('KXAAAGASM'));
   assert.ok(!x.document.querySelector('#marketRows').textContent.includes('KXWTIMAX'));
@@ -49,6 +51,7 @@ test('topic filtering, market search and chart ranges are interactive', async ()
   x.document.querySelector('#topicTabs [data-topic="gas"]').click();assert.equal(x.document.querySelectorAll('#marketRows tr').length,5);assert.equal(x.document.querySelector('#kpiMarkets').textContent,'5');
   const input=x.document.querySelector('#marketSearch');input.value='diesel';input.dispatchEvent(new x.window.Event('input',{bubbles:true}));assert.ok(x.document.querySelectorAll('#marketRows tr').length>=1);assert.ok(!x.document.querySelector('#marketRows').textContent.includes('KXAAAGASM'));
   const button=x.document.querySelector('[data-window="60"]');button.click();assert.equal(button.classList.contains('active'),true);assert.equal(x.document.querySelector('[data-window="86400"]').classList.contains('active'),false);
+  const chartLink=x.document.querySelector('#marketRows details a[data-chart]');if(chartLink){chartLink.click();assert.equal(x.document.querySelector('#chartMarket').value,chartLink.dataset.chart);await waitFor(()=>x.document.body.dataset.polling==='idle');}
   x.window.close();
 });
 

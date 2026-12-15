@@ -82,7 +82,7 @@ export function fee(price, count = 1, enabled = true, multiplier = 1) {
   const cost = Math.round(price * count * 10000) / 10000;
   return round(Math.ceil((cost + multiplier * 0.07 * count * price * (1 - price) - 1e-12) * 10000) / 10000 - cost);
 }
-export function feeMultiplier(series) { return ['KXBTCY', 'KXETHY', 'KXCITRINI', 'KXDOED', 'KXELECTIRAN', 'KXGAMBLINGREPEAL', 'KXGREENLAND', 'KXIRANDEMOCRACY', 'KXLLM1'].includes(String(series || '').toUpperCase()) ? 0 : 1; }
+export function feeMultiplier(series) { return ['KXBTCY', 'KXETHY', 'KXCITRINI', 'KXDOED', 'KXELECTIRAN', 'KXGAMBLINGREPEAL', 'KXGREENLAND', 'KXIRANDEMOCRACY'].includes(String(series || '').toUpperCase()) ? 0 : 1; }
 export function sideFor(strategy, direction) { return strategy === 'fade' ? (direction === 'up' ? 'no' : 'yes') : (direction === 'up' ? 'yes' : 'no'); }
 
 export function buildSignals(ticks, market, options = {}) {

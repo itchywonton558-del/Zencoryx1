@@ -48,7 +48,7 @@ test('complete-scan leaders outrank fallback rows and select distinct active eve
   assert.equal(rows[0].ticker,'E-2'); assert.equal(rows[0].event_dollar_volume_24h,2); assert.equal(rows[0].contracts.length,2);
 });
 test('series-fee scenario applies verified fee exemptions without changing base', () => {
-  assert.equal(feeMultiplier('KXBTCY'),0); assert.equal(feeMultiplier('KXETHY'),0); assert.equal(feeMultiplier('KXOTHER'),1);
+  assert.equal(feeMultiplier('KXBTCY'),0); assert.equal(feeMultiplier('KXETHY'),0); assert.equal(feeMultiplier('KXLLM1'),1); assert.equal(feeMultiplier('KXOTHER'),1);
   const h=[point(100,.4),point(3700,.5),point(7300,.52),point(10900,.55)];const s=buildSignals(h,{...market,series_ticker:'KXBTCY'});const general=backtest(s,{'TEST-A':h},'fade',base);const series=backtest(s,{'TEST-A':h},'fade',{id:'series-fee',fee:true,slippage:0,seriesFees:true});assert.equal(general.trades[0].entryFee,.0175);assert.equal(series.trades[0].entryFee,0);assert.equal(series.trades[0].exitFee,0);
 });
 test('account gate caps attempts, rejects duplicate/open tickers and requires demo-specific credentials', () => {
