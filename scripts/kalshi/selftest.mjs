@@ -18,9 +18,14 @@ test('classifyTopic: official categories map to topics', () => {
   assert.equal(classifyTopic({ category: 'Elections', title: 'Who wins?' }), 'elections');
   assert.equal(classifyTopic({ category: 'Crypto', title: 'BTC above 100k?' }), 'crypto');
   assert.equal(classifyTopic({ category: 'Golf', title: 'Masters winner' }), 'golf');
+  assert.equal(classifyTopic({ category: 'Entertainment', title: 'Awards' }), 'culture');
+  assert.equal(classifyTopic({ category: 'Social', title: 'Trend' }), 'culture');
+  assert.equal(classifyTopic({ category: 'Boilermakers', title: 'Anything' }), null);
 });
 test('classifyTopic: keyword fallback and tickers', () => {
   assert.equal(classifyTopic({ title: 'National average gas price above $4?', seriesTicker: 'KXGAS' }), 'gas');
+  assert.equal(classifyTopic({ title: 'How low will US diesel prices get?', seriesTicker: 'KXDIESELMINY' }), 'gas');
+  assert.equal(classifyTopic({ title: 'Will Las Vegas host event?', seriesTicker: 'KXVEGAS' }), null);
   assert.equal(classifyTopic({ title: 'Will Bitcoin hit $150k?', eventTicker: 'KXBTC-26' }), 'crypto');
   assert.equal(classifyTopic({ title: 'The Masters winner', seriesTicker: 'KXMASTERS' }), 'golf');
   assert.equal(classifyTopic({ title: 'Best Picture at the Oscars' }), 'culture');

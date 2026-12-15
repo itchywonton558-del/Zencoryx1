@@ -44,11 +44,11 @@ const TICKER_RULES = [
 
 /** Official Kalshi event `category` strings mapped to our five topics (checked first). */
 const CATEGORY_RULES = [
-  ['golf', /golf/i],
-  ['crypto', /crypto|digital asset/i],
-  ['gas', /gas|energy|oil/i],
+  ['golf', /\bgolf\b/i],
+  ['crypto', /\bcrypto\b|digital asset/i],
+  ['gas', /\b(gas|energy|oil)\b/i],
   ['elections', /election|politic/i],
-  ['culture', /culture|entertain|media|movies|music|television/i],
+  ['culture', /culture|entertain|\bsocial\b|media|movies|music|television/i],
 ];
 
 export function normTopic(t) {

@@ -2,7 +2,7 @@
 
 > **Purpose:** Coordinate parallel agent sessions and avoid duplicate work. Claim with session ID + scope, commit/push the claim, and do not edit another owner's files. Rebase before pushes. Unverified items belong on the public Flagged for Review page and do not block merge.
 
-## Arena Session `arena-b16a898d` (2026-12-15, ACTIVE)
+## Arena Session `arena-b16a898d` (2026-12-15, DONE)
 - **Session ID:** `arena-b16a898d`
 - **Branch:** `arena/b16a898d-zencoryx1` (Arena-fixed; branched from `49ec60fcf178b5a4128b927176448b0296b846c8` on `main`. System constraint forbids switching/creating/pushing any other branch — all work, commits, push, and PR use this branch.)
 - **Parallel activity observed:** `gh run list --workflow=kalshi-live.yml` showed a queued `workflow_dispatch` run (`49465843836`) on branch `arena/ce231922-zencoryx1`; that branch is NOT touched by this session.
@@ -24,7 +24,7 @@
 | Claim & repo review | done | arena-b16a898d | `COORDINATION.md` | Full scan completed; 6 broken Kalshi doc URLs, 1 broken HTML tag, F-02/F-10 contradiction, `check-links.js` `<base>` bug, 2 resolved markets, RMCI volume recovered, COORDINATION.md duplication noted |
 | Fix link checker + 404 docs URLs + HTML/data defects | done | arena-b16a898d | scope above | Verified via `fetch_page` & local checks (`npm run check` exit 0: 150 docs / 1,784 links / 0 broken) |
 | Publish 2026-12-15 review page & doc addenda | done | arena-b16a898d | `review-2026-12-15.html`, `*.md`, `index.html` | 26/26 table rows linked to official `https://` sources |
-| Final QA, PR, merge, Pages confirmation | in progress | arena-b16a898d | repo | Opening PR to `main`, awaiting checks, merging, verifying Pages deploy |
+| Final QA, PR, merge, Pages confirmation | done | arena-b16a898d | repo | PR #42 https://github.com/itchywonton558-del/Zencoryx1/pull/42 MERGED `2026-12-15T04:50:48Z` (`8be50fabc57be644ac6333e96c7d87617a1ff438`). `Validate Dashboard` run `49466248964` SUCCESS; `Kalshi demo live collector` run `49466249064` SUCCESS (snapshot `f81136c`); `pages-build-deployment` runs `49466246867` and `49466337360` SUCCESS. Live verified: https://itchywonton558-del.github.io/Zencoryx1/ and https://itchywonton558-del.github.io/Zencoryx1/review-2026-12-15.html. Observed parallel PR #44 (`arena/2f3c8485-zencoryx1`) merged cleanly afterwards (`4e058da`). |
 
 ---
 
@@ -1089,6 +1089,22 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 - **Flag (needs review):** Trading/portfolio features need the Ed25519 private key, which is not in this repo or the env (only the key ID was provided). Authenticated demo trading remains unexecuted; public market data only. The key ID was posted in plain text in the brief; consider rotating it at https://demo.kalshi.co/account/profile.
 
 ---
+## Session `2f3c8485` — line-by-line signer/V2/URL/link audit & fixes (2026-12-15)
+- **Session ID:** `2f3c8485` · **Branch:** `arena/2f3c8485-zencoryx1` (Arena-fixed; do not switch/create branches per session constraint) · **Base:** `49ec60fcf178b5a4128b927176448b0296b846c8` (`main`)
+- **Claimed at:** 2026-12-15T04:50Z
+- **Connector states (`list_connector_tools`, 2026-12-15):** `github` = `unsupported` (`git`/`gh` CLI used); `vercel`, `supabase`, `linear`, `notion`, `google_docs`, `google_sheets` = `disconnected` in this session (prior-session external resources documented in repo are preserved, not re-verified here).
+- **Security:** User provided Kalshi demo API key ID (redacted; never written to tracked files) and key type `Ed25519`, without the private key. No authenticated Kalshi calls or orders executed; key rotation still recommended.
+
+| Task | Status | Owner | Scope (files) | Notes |
+|---|---|---|---|---|
+| R-1 Fix broken Ed25519 signing paths (missing `/trade-api/v2` + query strip) and V2 order payload mismatches | in progress | 2f3c8485 | `server/kalshi-server.mjs`, `api/portfolio.js`, `api/a9-signing.js`, `api/a9-order.js`, `tools/sync_portfolio.mjs`, `server/kalshi_client.py`, `scripts/test-signers.mjs` | Official signing & Create Order V2 docs fetched 2026-12-15 |
+| R-2 Fix 15 broken official `docs.kalshi.com` URLs verified failing via `fetch_page` | in progress | 2f3c8485 | `.github/workflows/kalshi-live.yml`, `scripts/kalshi/collect.mjs`, `scripts/kalshi/probe-cors.mjs`, `docs/kalshi-live/connections.html`, `data/live/meta.json`, `data/live/cors-probe.json`, `docs/kalshi-live/data/meta.json`, `docs/kalshi-live/data/cors-probe.json`, `pages/flagged-review.html`, `docs/live/pages/flagged-review.html`, `flagged-review.html`, `docs/dashboard.html` | Replace `get_started/`, `api-reference/markets/`, `api-reference/series/`, `create-order` |
+| R-3 Update stale V1-order removal docs & widen gas/culture collector rules | in progress | 2f3c8485 | `docs/api-verification.html`, `site/limitations.html`, `docs/session-e14d2f5e6cc7/limitations.html`, `scripts/kalshi/lib.mjs`, `scripts/kalshi/collect.mjs`, `scripts/kalshi/selftest.mjs` | Official V2 doc states legacy `/portfolio/orders` returns `410 Gone`; add verified demo gas/diesel series |
+| R-4 Fix `<base href>` handling in `scripts/check-links.js` | in progress | 2f3c8485 | `scripts/check-links.js` | Resolves 26 false-positive broken links on `reports/a9a54808/a9_landing.html` while checking real targets |
+| R-5 Record 2026-12-15 audit findings, connector states & verification links | in progress | 2f3c8485 | `LIMITATIONS.md`, `VERIFICATION.md`, `EXECUTIVE_SUMMARY.md`, `REVIEW_LOG.md`, `data/flagged.json`, `pages/flagged.html`, `docs/kalshi-live/flagged.html` | All rows linked to official sources |
+| R-6 Verify, PR to `main`, merge without waiting, verify Pages deploy | pending | 2f3c8485 | `COORDINATION.md` | Stay on `arena/2f3c8485-zencoryx1` |
+
+---
 ## Session `arena/db71dd17-zencoryx1` — line-by-line verification, signing/V2/URL/regex/CI remediation (2026-12-15)
 - **Session ID:** `arena-db71dd17`
 - **Branch (system-fixed):** `arena/db71dd17-zencoryx1` (branched from `49ec60fcf178b5a4128b927176448b0296b846c8` on `main`). Arena fixes this session's branch; no separate `session-<id>/<task>` branch is created.
@@ -1111,5 +1127,5 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 - Topic regex & gas/golf sweep verified (`node scripts/kalshi/selftest.mjs`: 21/21 passed + `app.js` regex assertions, commit `89b12dc`).
 - Link checker & CI guards verified (`npm run check`: 54 JS files OK, 149 HTML docs / 1759 relative links / 0 broken; `verify_site.py`: 6/6 PASS; `verify_audit_site.py`: 35 checks PASS; dead-URL `git grep` guard: 0 hits, commit `e1a8ce6`).
 - Live Pages verified prior to PR via `fetch_page` (`https://itchywonton558-del.github.io/Zencoryx1/`).
-- Needs manual review (non-blocking): `Vercel – zencoryx-kalshi-api` failure on `main` (`49ec60f`, `dpl_7Eb73gqLjDY1uNzTE2qHmhZgo9q5`), `kalshi-live.yml` cron schedule silence (~5h), disconnected connectors in this session (`vercel/supabase/linear/notion/google_docs/google_sheets`; `github=unsupported`), missing private key for authenticated demo trading, and Kalshi demo data irregularities (`KXMAXSHARDINGTEST` in `Crypto`, non-standard categories, >500M demo election volumes).
-- **Merge conflict log (2026-12-15):** while PR #43 was open, `origin/main` advanced to PR #42 (`8be50fa`, `arena-b16a898d`). Merged `origin/main` into `arena/db71dd17-zencoryx1`; resolved 4 conflicts (`EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `docs/dashboard.html`, `scripts/check-links.js`) preserving all of PR #42's work (`review-2026-12-15.html`, updated `data/markets_snapshot.json`, `data/flagged.json`, `flagged.html`, `pages/flagged.html`, `docs/CONNECTOR_LIMITATIONS.md`, `VERIFICATION.md`, `README.md`, `index.html`) alongside all of `arena-db71dd17`'s signing, V2 order, topic-regex, series-sweep, and CI guard fixes. PR #43 Vercel checks also confirmed Hobby build rate-limit (`https://vercel.com/vercx?upgradeToPro=build-rate-limit`).
+- Needs manual review (non-blocking): Vercel Hobby build rate-limit (`https://vercel.com/vercx?upgradeToPro=build-rate-limit`), disconnected connectors in this session (`vercel/supabase/linear/notion/google_docs/google_sheets`; `github=unsupported`), missing private key for authenticated demo trading, and Kalshi demo data irregularities (`KXMAXSHARDINGTEST` in `Crypto`, non-standard categories, >500M demo election volumes).
+- **Merge conflict log (2026-12-15):** while PR #43 was open, `origin/main` advanced to PR #42 (`8be50fa`, `arena-b16a898d`). Merged `origin/main` into `arena/db71dd17-zencoryx1`; resolved 4 conflicts (`EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `docs/dashboard.html`, `scripts/check-links.js`) preserving all of PR #42's work (`review-2026-12-15.html`, updated `data/markets_snapshot.json`, `data/flagged.json`, `flagged.html`, `pages/flagged.html`, `docs/CONNECTOR_LIMITATIONS.md`, `VERIFICATION.md`, `README.md`, `index.html`) alongside all of `arena-db71dd17`'s signing, V2 order, topic-regex, series-sweep, and CI guard fixes. PR #43 Vercel checks also confirmed Hobby build rate-limit (`https://vercel.com/vercx?upgradeToPro=build-rate-limit`). Merged PR #44 (`4e058da`) and PR #45 (`d6645eb`) preserving live snapshot `f81136c`, `tools/sync_portfolio.mjs`, `scripts/test-signers.mjs`, `docs/api-verification.html`, and reconciling strict V2 `bid`/`ask` in `api/a9-order.js` and `server/kalshi_client.py` plus union of gas/golf sweep series and anchored ticker regexes; `kalshi-live.yml` resumed with `f81136c` (`2026-12-15T04:51Z`).

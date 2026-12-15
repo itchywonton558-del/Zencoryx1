@@ -40,20 +40,18 @@ const a9Msg = Buffer.from(`${hdrs['KALSHI-ACCESS-TIMESTAMP']}POST/trade-api/v2/p
 assert.strictEqual(crypto.verify(null, a9Msg, publicKey, Buffer.from(hdrs['KALSHI-ACCESS-SIGNATURE'], 'base64')), true, 'a9 signing must sign /trade-api/v2 path without query');
 console.log('PASS: api/a9-signing includes /trade-api/v2 prefix and strips query');
 
-// api/a9-order: V2 single-book bid/ask normalization and fixed-point strings.
-const pYes = buildV2OrderPayload({ ticker: 'KXTEST-1', side: 'yes', action: 'buy', count: 2, price: 0.4 });
-assert.strictEqual(pYes.side, 'bid');
-assert.strictEqual(pYes.count, '2.00');
-assert.strictEqual(pYes.price, '0.4000');
-const pNo = buildV2OrderPayload({ ticker: 'KXTEST-1', side: 'no', action: 'buy', count: 3, price: 0.35 });
-assert.strictEqual(pNo.side, 'ask');
-assert.strictEqual(pNo.count, '3.00');
-assert.strictEqual(pNo.price, '0.6500');
+// api/a9-order: strict V2 single-book bid/ask validation and fixed-point strings.
 const pBid = buildV2OrderPayload({ ticker: 'KXTEST-1', side: 'bid', count: 5, price: 0.56 });
 assert.strictEqual(pBid.side, 'bid');
 assert.strictEqual(pBid.count, '5.00');
 assert.strictEqual(pBid.price, '0.5600');
+const pAsk = buildV2OrderPayload({ ticker: 'KXTEST-1', side: 'ask', count: 3, price: 0.65 });
+assert.strictEqual(pAsk.side, 'ask');
+assert.strictEqual(pAsk.count, '3.00');
+assert.strictEqual(pAsk.price, '0.6500');
+assert.strictEqual(buildV2OrderPayload({ ticker: 'KXTEST-1', side: 'yes', count: 2, price: 0.4 }), null);
+assert.strictEqual(buildV2OrderPayload({ ticker: 'KXTEST-1', side: 'no', count: 3, price: 0.35 }), null);
 assert.strictEqual(buildV2OrderPayload({ ticker: 'KXTEST-1', side: 'invalid', count: 1, price: 0.5 }), null);
-console.log('PASS: api/a9-order V2 single-book normalization verified');
+console.log('PASS: api/a9-order V2 single-book validation verified');
 
 console.log('All kalshi signing tests passed.');

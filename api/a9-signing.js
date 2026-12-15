@@ -10,19 +10,21 @@ function signingConfig() {
   return { keyId, privateKeyPem, base, configured: Boolean(keyId && privateKeyPem) };
 }
 
-function signedPathFor(base, path) {
+function signPathFor(base, path) {
+  // Official spec: sign full URL path from API root (e.g. /trade-api/v2/portfolio/balance), without query string.
   const raw = String(path || '');
   if (raw.startsWith('/trade-api/')) return raw.split('?')[0];
   const rel = raw.startsWith('/') ? raw : '/' + raw;
-  return new URL(base.replace(/\/+$/, '') + rel).pathname;
+  return new URL(String(base).replace(/\/+$/, '') + rel).pathname;
 }
+const signedPathFor = signPathFor;
 
 function signedHeaders(method, path, overrides) {
   const cfg = overrides || signingConfig();
   if (!cfg.configured) throw new Error('Kalshi signing credentials are not configured');
   const key = crypto.createPrivateKey(cfg.privateKeyPem);
   const timestamp = String(Date.now());
-  const signPath = signedPathFor(cfg.base, path);
+  const signPath = signPathFor(cfg.base, path);
   const message = Buffer.from(timestamp + method.toUpperCase() + signPath, 'utf8');
   let signature;
   if (key.asymmetricKeyType === 'ed25519') {
@@ -53,4 +55,4 @@ async function signedFetch(method, path, body) {
   return { status: r.status, body: await r.text() };
 }
 
-module.exports = { signingConfig, signedPathFor, signedHeaders, signedFetch };
+module.exports = { signingConfig, signPathFor, signedPathFor, signedHeaders, signedFetch };

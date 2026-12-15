@@ -1,4 +1,5 @@
 // Verify every relative href/src in every HTML document resolves on disk.
+// Honors <base href="..."> when present (for example reports/a9a54808/a9_landing.html).
 // This covers both the canonical root desk and the /docs research archive.
 const fs = require('fs');
 const path = require('path');
