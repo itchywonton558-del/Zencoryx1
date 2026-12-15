@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalshi Demo · Session 98f46c26 — connected suite &amp; strategy re-test</title>
+<style>body{font:1rem/1.55 system-ui,sans-serif;color:#162839;background:#f5f8fa;max-width:70rem;margin:3rem auto;padding:0 1rem}a{color:#075d90}nav{display:flex;flex-wrap:wrap;gap:.9rem}table{border-collapse:collapse;width:100%;background:white}th,td{text-align:left;vertical-align:top;padding:.6rem;border-bottom:1px solid #d2dde4}th{background:#e5edf2}.table{overflow:auto}code{overflow-wrap:anywhere}.neg{color:#a4262c;font-weight:600}.ok{color:#0b6a0b;font-weight:600}.muted{color:#5b6b78}</style>
+<main>
+<nav aria-label="Site"><a href="../../index.html">Home</a><a href="../kalshi-live/dashboard.html">Live desk</a><a href="../kalshi-live/strategy-testing.html">Strategy testing</a><a href="../kalshi-live/demo-account.html">Demo account</a><a href="limitations.html">Connected-tool limitations</a><a href="flagged.html">Flagged for Review</a></nav>
+
+<h1>Session 98f46c26 — connected-suite integration &amp; strategy re-test</h1>
+<p><time datetime="2026-12-15">December 15, 2026</time> (UTC) · Branch <code>arena/98f46c26-zencoryx1</code>.
+This session (1) exercised the full connected tool suite end to end, (2) re-tested the pre-registered strategy hypotheses plus a new
+pre-registered H4 against the <strong>latest</strong> recorded Kalshi demo dataset, and (3) published this sub-site with the connected-tools
+limitations and flagged items for manual review. All market numbers come from the recorded collector snapshot; nothing is inferred.
+Kalshi <strong>demo</strong> environment (mock funds). Not financial advice.</p>
+
+<h2>1. Strategy re-test (hypothesis → test → robustness critique)</h2>
+<p>H1–H3 were pre-registered in <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/HYPOTHESIS.md"><code>data/strategy-lab/HYPOTHESIS.md</code></a>;
+this session's <strong>H4 (liquidity-guarded fade)</strong> was pre-registered in
+<a href="H4-preregistration.md"><code>H4-preregistration.md</code></a> and committed as <code>5bc420a</code> at 18:35:45Z — <em>before</em> the first test run at 18:38:20Z.
+Runner: <code>node scripts/session-98f46c26/retest.mjs --reps 300 --seed 42</code> (engine imported read-only from the shared lab core;
+full machine-readable output: <a href="data/retest.json"><code>data/retest.json</code></a>).
+Dataset: <strong>1,844 recorded ticks</strong> (H4 universe 1,347), <strong>895 markets</strong>, <strong>102 recorded resolutions</strong>,
+range 2026-12-15 (recorded history as committed by the collector).</p>
+
+<div class="table"><table><thead><tr>
+<th scope="col">Hyp</th><th scope="col">Rule (abbreviated)</th><th scope="col">Trades (closed)</th><th scope="col">Net P&amp;L</th>
+<th scope="col">Bootstrap 95% CI (per trade $)</th><th scope="col">Perm. p</th><th scope="col">Positive folds</th>
+<th scope="col">Survives $0.02 slip</th><th scope="col">Survives 1.5× fees</th><th scope="col">Verdict (pre-registered criteria)</th>
+</tr></thead><tbody>
+<tr><td>H1</td><td>Fade ≥$0.10 swing, spread ≤$0.06, +$0.08/−$0.05/15&nbsp;min</td><td>31 (20)</td><td class="neg">−$27.86</td><td>[−2.20, −0.68]</td><td>0.209</td><td>0 / 4</td><td class="neg">no (−$14.53)</td><td class="neg">no (−$34.34)</td><td><strong>NOT SUPPORTED</strong> — negative expected value after costs</td></tr>
+<tr><td>H2</td><td>Follow ≥$0.10 swing, +$0.12/−$0.06/30&nbsp;min</td><td>51 (31)</td><td class="neg">−$93.45</td><td>[−3.94, −2.26]</td><td>0.944</td><td>0 / 4</td><td class="neg">no (−$103.69)</td><td class="neg">no (−$102.08)</td><td><strong>NOT SUPPORTED</strong> — negative expected value after costs</td></tr>
+<tr><td>H3</td><td>Momentum + execution-quality / high-ROI filter</td><td>0 (0)</td><td>—</td><td>—</td><td>—</td><td>0 / 4</td><td>—</td><td>—</td><td><strong>NOT TESTABLE</strong> — 0 qualifying trades (data gap, not a profit verdict)</td></tr>
+<tr><td>H4</td><td>H1 fade restricted to recorded volume<sub>24h</sub> ≥ 50 (missing excluded)</td><td>29 (19)</td><td class="neg">−$27.48</td><td>[−2.25, −0.68]</td><td>0.262</td><td>0 / 4</td><td class="neg">no (−$13.74)</td><td class="neg">no (−$33.83)</td><td><strong>NOT SUPPORTED</strong> — negative expected value after costs</td></tr>
+</tbody></table></div>
+
+<h3>Robustness critique (why nothing passes)</h3>
+<ul>
+<li><strong>Every criterion fails where testable:</strong> permutation p ≥ 0.05 for all traded hypotheses; bootstrap CIs exclude zero only on the <em>negative</em> side; 0 of 4 walk-forward folds positive; both cost-stress and fee-stress keep P&amp;L negative.</li>
+<li><strong>H4 guard adds no value:</strong> mean P&amp;L per closed trade −$1.45 vs H1 −$1.39 — slightly <em>worse</em>. The pre-registered "guard adds value" claim is therefore recorded as false regardless of absolute verdict (<a href="H4-preregistration.md">criterion</a>).</li>
+<li><strong>H3 filter:</strong> still 0 qualifying trades on fresh data, so the high-ROI heuristic remains untestable, not disproved.</li>
+<li><strong>Walk-forward candidate gate: 0 candidates.</strong> No parameter cell was net positive out-of-sample across ≥2 folds, so nothing is promoted to the demo forward-test lane.</li>
+<li><strong>Deflated Sharpe reported</strong> per hypothesis in <a href="data/retest.json">retest.json</a> (selection-risk disclosure; sample far below the T the method needs).</li>
+<li><strong>Consistency check:</strong> independent parallel rerun (session efaa3d51, commit <code>bfc03ef</code>) also found H1 ≈ −$28 and H2 negative on a slightly earlier snapshot — same verdicts; small numeric drift is dataset growth between runs, not a discrepancy.</li>
+</ul>
+<p class="muted">Headline: <strong>profitability remains NOT DEMONSTRATED</strong> on the latest recorded demo data. The honest next step stays the same as the project-wide plan: accumulate out-of-sample demo fills (blocked on owner actions in <a href="flagged.html">Flagged for Review</a>), freeze parameters, and re-test only against new data.</p>
+
+<h2>2. Connected suite — live evidence (every row source-linked)</h2>
+<p>State checked this session via each connector's own tools. Writes below are real, created by this session; nothing is claimed without a link.</p>
+<div class="table"><table><thead><tr><th scope="col">Tool</th><th scope="col">State (2026-12-15)</th><th scope="col">Evidence created / observed this session</th><th scope="col">Source</th></tr></thead><tbody>
+<tr><td>GitHub</td><td class="ok">verified</td><td><code>gh</code>/<code>git</code> CLI: branch <code>arena/98f46c26-zencoryx1</code> pushed, PR → <code>main</code>, Pages deploy verified at session end</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1">itchywonton558-del/Zencoryx1</a></td></tr>
+<tr><td>Vercel</td><td class="ok">verified (read-only)</td><td>Team <code>vercx</code> (Hobby); <code>zencoryx1-kalshi-relay</code> production <strong>READY / PROMOTED</strong> on <code>main</code> at <code>1c23443</code>; env var <em>names</em> present (values redacted by connector). <strong>Zero setting changes</strong> — deploy-quota and pause are owned by other sessions</td><td><a href="https://zencoryx1-kalshi-relay.vercel.app/api/health">relay /api/health</a> · <a href="https://vercel.com/docs">Vercel docs</a></td></tr>
+<tr><td>Supabase</td><td class="ok">verified</td><td>Project <code>zencoryx-kalshi-demo</code> (<code>feaxzaenefobyfiuyyur</code>) <code>ACTIVE_HEALTHY</code>, Postgres 17; evidence table <code>session_98f46c26_evidence</code> created (RLS enabled) and populated</td><td><a href="https://supabase.com/dashboard">Supabase dashboard</a> · <a href="https://supabase.com/docs">docs</a></td></tr>
+<tr><td>Linear</td><td class="ok">verified</td><td>Team <code>X24</code>; three issues filed with sources: key rotation (Urgent), Actions secrets (High), Vercel quota/unpause (Medium)</td><td><a href="https://linear.app/x2412/issue/X24-27">X24-27</a> · <a href="https://linear.app/x2412/issue/X24-28">X24-28</a> · <a href="https://linear.app/x2412/issue/X24-29">X24-29</a></td></tr>
+<tr><td>Notion</td><td class="ok">verified</td><td>Report page created under the workspace “Zencoryx — Kalshi Demo”</td><td><a href="https://app.notion.com/p/Kalshi-Demo-Session-98f46c26-Report-437f5ba34326818db3dbda950e8ee6ac">Session 98f46c26 Report</a></td></tr>
+<tr><td>Google Docs</td><td class="ok">verified</td><td>Executive-summary document created and populated</td><td><a href="https://docs.google.com/document/d/1cgrdp5emg-EG0NDjW81iOVxT_TSBWMlMpfBUlolgGI8/edit">Executive Summary (98f46c26)</a></td></tr>
+<tr><td>Google Sheets</td><td class="ok">verified</td><td>Workbook with <em>Connected suite</em>, <em>Strategy tests</em> and <em>Trade log</em> tabs written (53 cells, then strategy rows appended after the run)</td><td><a href="https://docs.google.com/spreadsheets/d/1FE8wPbl34JcrQ_YSIoRr-VxdA_Jff-5eALuy94t_Vq0/edit">Verification &amp; Trade Log</a></td></tr>
+</tbody></table></div>
+
+<h2>3. Automated trading status (paper vs simulated)</h2>
+<ul>
+<li><strong>Paper/simulated:</strong> continuous — the collector workflow records ticks, fires ≥$0.10 swing alerts, tracks resolutions and runs the paper portfolio on the public demo API (no key needed). Live desk: <a href="../kalshi-live/dashboard.html">docs/kalshi-live/dashboard.html</a>.</li>
+<li><strong>Authenticated demo orders:</strong> still <strong>dry-run</strong>. The trading workflow needs repository Actions secrets set by the owner (F-33 / Linear <a href="https://linear.app/x2412/issue/X24-28">X24-28</a>). This session placed <strong>zero</strong> authenticated orders; the demo-key <em>Trade log</em> row records that explicitly.</li>
+</ul>
+
+<h2>4. Deliverables</h2>
+<ul>
+<li><a href="H4-preregistration.md">H4 pre-registration</a> (committed before first run) · <a href="data/retest.json">retest.json</a> (full battery output) · <code>scripts/session-98f46c26/retest.mjs</code> (runner) · <code>tests/session-98f46c26-retest.test.mjs</code> (fixture tests)</li>
+<li><a href="limitations.html">Limitations of the connected tools</a> (manual-review section) · <a href="flagged.html">Flagged for Review</a> (irregularities with source links)</li>
+<li>External mirrors: <a href="https://docs.google.com/document/d/1cgrdp5emg-EG0NDjW81iOVxT_TSBWMlMpfBUlolgGI8/edit">Google Doc</a> · <a href="https://docs.google.com/spreadsheets/d/1FE8wPbl34JcrQ_YSIoRr-VxdA_Jff-5eALuy94t_Vq0/edit">Google Sheet</a> · <a href="https://app.notion.com/p/Kalshi-Demo-Session-98f46c26-Report-437f5ba34326818db3dbda950e8ee6ac">Notion page</a> · Linear <a href="https://linear.app/x2412/issue/X24-27">X24-27</a>/<a href="https://linear.app/x2412/issue/X24-28">X24-28</a>/<a href="https://linear.app/x2412/issue/X24-29">X24-29</a></li>
+</ul>
+
+<h2>Sources (official)</h2>
+<ul>
+<li>Kalshi demo environment: <a href="https://docs.kalshi.com/getting_started/demo_env">docs.kalshi.com — demo env</a> · API keys: <a href="https://docs.kalshi.com/getting_started/api_keys">docs.kalshi.com — API keys</a> · Fees: <a href="https://docs.kalshi.com/getting_started/fee_rounding">docs.kalshi.com — fee rounding</a></li>
+<li>Markets &amp; candles: <a href="https://docs.kalshi.com/api-reference/market/get-markets">get-markets</a> · <a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks">get-market-candlesticks</a></li>
+<li>Recorded dataset: <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/engine-state.json">data/live/engine-state.json</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/markets.json">data/live/markets.json</a></li>
+<li>Deflated Sharpe: <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2460551">Bailey &amp; López de Prado (2014)</a></li>
+</ul>
+</main></html>

@@ -1,0 +1,4313 @@
+{
+  "session": "98f46c26",
+  "lab_version": "strategy-lab-v1",
+  "generated_at": "2026-12-15T18:43:42.455Z",
+  "seed": 42,
+  "reps": 300,
+  "preregistration": {
+    "h1_h3": "https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/HYPOTHESIS.md",
+    "h4": "https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/session-98f46c26/H4-preregistration.md",
+    "h4_commit": "5bc420a8628143007aa9055b60eec56c7a6ada14 (committed before first run)"
+  },
+  "dataset": {
+    "ticks": 1844,
+    "ticks_h4_universe": 1347,
+    "markets": 895,
+    "markets_in_h4_universe": 43,
+    "resolutions": 102,
+    "tick_range": [
+      "2026-12-08T09:00:00.000Z",
+      "2026-12-15T18:25:42.000Z"
+    ],
+    "tick_shape": "merged REST observation + official hourly candle closes per market, [ts, last, yes_bid, yes_ask]",
+    "h4_guard": "recorded volume24h >= 50 contracts; missing volume excluded",
+    "sources": {
+      "state": "https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/engine-state.json",
+      "markets": "https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/markets.json",
+      "candles": "https://docs.kalshi.com/api-reference/market/get-market-candlesticks",
+      "markets_doc": "https://docs.kalshi.com/api-reference/market/get-markets",
+      "fees": "https://docs.kalshi.com/getting_started/fee_rounding",
+      "demo_env": "https://docs.kalshi.com/getting_started/demo_env"
+    }
+  },
+  "results": [
+    {
+      "hypothesis": {
+        "id": "H1",
+        "name": "Swing mean reversion (\"fade the move\")",
+        "claim": "After a >= $0.10 dislocation, buying the side that just got cheaper at the ask, only when the spread <= $0.06, is profitable after fees within a 15-minute time stop.",
+        "falsify": "Permutation p >= 0.05, or bootstrap 95% CI includes 0, or loses money in >= 2 of 4 folds, or 2-tick slip + 1.5x fees flips P&L negative.",
+        "volumeGuard": null
+      },
+      "base_run": {
+        "strategy": "swing_fade",
+        "params": {
+          "thresholdTicks": 1000,
+          "spreadMax": 0.06,
+          "target": 0.08,
+          "stop": 0.05,
+          "maxMinutes": 15,
+          "maxEntry": 1,
+          "stake": 10,
+          "maxOpen": 20
+        },
+        "data_start": "2026-12-08T09:00:00.000Z",
+        "data_end": "2026-12-15T18:25:42.000Z",
+        "tick_count": 1844,
+        "trade_count": 31,
+        "closed_trade_count": 20,
+        "open_trade_count": 11,
+        "win_rate": 0.2,
+        "realized_pnl": -27.86,
+        "ending_equity": 9957.980000000003,
+        "max_drawdown": 42.0199999999968
+      },
+      "conservative_no_resolution_run": {
+        "realized_pnl": -27.86,
+        "trades": 31
+      },
+      "passes": {
+        "permutation_p_lt_0_05": false,
+        "bootstrap_ci_excludes_zero": false,
+        "positive_in_2_of_4_folds": false,
+        "survives_2tick_slip": false,
+        "survives_1_5x_fees": false
+      },
+      "profitable_after_costs": false,
+      "verdict": "NOT SUPPORTED — negative expected value after costs on recorded data",
+      "robustness": {
+        "bootstrap": {
+          "n": 20,
+          "mean": -1.393,
+          "ci95": [
+            -2.2025,
+            -0.6759999999999997
+          ],
+          "pMeanLe0": 1,
+          "reps": 2000,
+          "seed": 42
+        },
+        "permutation": {
+          "actual_pnl": -27.86,
+          "null_mean": -33.29963333333337,
+          "null_p95": -22.860000000000003,
+          "p_value": 0.20930232558139536,
+          "reps": 300,
+          "seed": 43
+        },
+        "walk_forward_folds": [
+          {
+            "fold": 1,
+            "from": "2026-12-08T09:00:00.000Z",
+            "to": "2026-12-11T13:00:00.000Z",
+            "ticks": 58,
+            "trades": 1,
+            "closed": 0,
+            "realized_pnl": 0,
+            "ending_equity": 9999.75,
+            "max_drawdown": 0.25
+          },
+          {
+            "fold": 2,
+            "from": "2026-12-11T14:00:00.000Z",
+            "to": "2026-12-14T18:00:00.000Z",
+            "ticks": 89,
+            "trades": 1,
+            "closed": 1,
+            "realized_pnl": -1.2600000000000005,
+            "ending_equity": 9998.74,
+            "max_drawdown": 1.7199999999993452
+          },
+          {
+            "fold": 3,
+            "from": "2026-12-14T19:00:00.000Z",
+            "to": "2026-12-15T07:20:03.000Z",
+            "ticks": 689,
+            "trades": 10,
+            "closed": 4,
+            "realized_pnl": -5.709999999999999,
+            "ending_equity": 9987.010000000002,
+            "max_drawdown": 14.219999999999345
+          },
+          {
+            "fold": 4,
+            "from": "2026-12-15T07:22:31.000Z",
+            "to": "2026-12-15T18:25:42.000Z",
+            "ticks": 1008,
+            "trades": 16,
+            "closed": 5,
+            "realized_pnl": -8.860000000000001,
+            "ending_equity": 9976.980000000001,
+            "max_drawdown": 23.019999999998618
+          }
+        ],
+        "walk_forward_positive_folds": 0,
+        "slip_stress": [
+          {
+            "slip_dollars": 0.01,
+            "realized_pnl": -31.359999999999992,
+            "trades": 25,
+            "ending_equity": 9953.039999999999
+          },
+          {
+            "slip_dollars": 0.02,
+            "realized_pnl": -14.530000000000003,
+            "trades": 16,
+            "ending_equity": 9967.779999999995
+          },
+          {
+            "slip_dollars": 0.03,
+            "realized_pnl": 0,
+            "trades": 0,
+            "ending_equity": 10000
+          }
+        ],
+        "fee_stress": [
+          {
+            "fee_multiplier": 1.5,
+            "realized_pnl": -34.34499999999999
+          },
+          {
+            "fee_multiplier": 2,
+            "realized_pnl": -40.82999999999999
+          }
+        ],
+        "walk_forward_optimization": {
+          "oos": [
+            {
+              "fold": 2,
+              "chosen_params": {
+                "thresholdTicks": 800,
+                "spreadMax": 0.04,
+                "maxMinutes": 15,
+                "maxEntry": 0.9
+              },
+              "train_pnl": 0,
+              "test_pnl": -1.2600000000000005,
+              "test_trades": 1,
+              "test_equity": 9998.74
+            },
+            {
+              "fold": 3,
+              "chosen_params": {
+                "thresholdTicks": 1300,
+                "spreadMax": 0.04,
+                "maxMinutes": 15,
+                "maxEntry": 0.9
+              },
+              "train_pnl": -0.3799999999999992,
+              "test_pnl": -1.2999999999999996,
+              "test_trades": 3,
+              "test_equity": 9994.17
+            },
+            {
+              "fold": 4,
+              "chosen_params": {
+                "thresholdTicks": 1300,
+                "spreadMax": 0.04,
+                "maxMinutes": 30,
+                "maxEntry": 0.9
+              },
+              "train_pnl": 5.86,
+              "test_pnl": -0.7799999999999986,
+              "test_trades": 10,
+              "test_equity": 9987.67
+            }
+          ],
+          "oos_total_pnl": -3.3399999999999985,
+          "hindsight_best": {
+            "cell": {
+              "thresholdTicks": 800,
+              "spreadMax": 0.04,
+              "maxMinutes": 30,
+              "maxEntry": 0.9
+            },
+            "realized_pnl": 7.470000000000003,
+            "trades": 29
+          }
+        },
+        "deflated_sharpe": {
+          "valid": true,
+          "T": 20,
+          "mean_trade_return": -0.13509415956793958,
+          "sharpe_per_trade": -0.7990874299938622,
+          "skew": -1.1446769435104232,
+          "kurtosis": 4.83826257906116,
+          "psr_vs_zero": 0.00002718636022825428,
+          "trials": 54,
+          "expected_max_sharpe": 0.8376671814744729,
+          "deflated_sharpe": 1.768882412068074e-17,
+          "source": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2460551"
+        }
+      },
+      "closed_trades": [
+        {
+          "ticker": "KXAAAGASM-26DEC31-3.30",
+          "topic": "gas",
+          "event_ticker": "KXAAAGASM-26DEC31",
+          "side": "yes",
+          "entry_price": 0.32,
+          "quantity": 31,
+          "opened_at": "2026-12-14T06:00:00.000Z",
+          "exit_price": 0.31,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-14T07:00:00.000Z",
+          "realized_pnl": -1.2600000000000005,
+          "kalshi_url": "https://kalshi.com/events/KXAAAGASM-26DEC31"
+        },
+        {
+          "ticker": "KXPGATOUR-MAST27-SSCH",
+          "topic": "golf",
+          "event_ticker": "KXPGATOUR-MAST27",
+          "side": "no",
+          "entry_price": 0.82,
+          "quantity": 12,
+          "opened_at": "2026-12-11T07:00:00.000Z",
+          "exit_price": 0.81,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-14T18:00:00.000Z",
+          "realized_pnl": -0.3799999999999992,
+          "kalshi_url": "https://kalshi.com/events/KXPGATOUR-MAST27"
+        },
+        {
+          "ticker": "KXRT-AVE-60",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "yes",
+          "entry_price": 0.83,
+          "quantity": 12,
+          "opened_at": "2026-12-15T05:13:30.000Z",
+          "exit_price": 0.72,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T05:17:20.000Z",
+          "realized_pnl": -1.6099999999999985,
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXRT-AVE-75",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "yes",
+          "entry_price": 0.53,
+          "quantity": 18,
+          "opened_at": "2026-12-15T05:18:38.000Z",
+          "exit_price": 0.52,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T05:50:08.000Z",
+          "realized_pnl": -0.8200000000000016,
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXRT-AVE-70",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "yes",
+          "entry_price": 0.38,
+          "quantity": 26,
+          "opened_at": "2026-12-15T07:07:33.000Z",
+          "exit_price": 0.32,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T07:09:06.000Z",
+          "realized_pnl": -2.3900000000000006,
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-BEN",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "yes",
+          "entry_price": 0.85,
+          "quantity": 11,
+          "opened_at": "2026-12-15T07:17:01.000Z",
+          "exit_price": 0.79,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T07:18:04.000Z",
+          "realized_pnl": -0.8899999999999983,
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXBTCD-26DEC1517-T41999.99",
+          "topic": "crypto",
+          "event_ticker": "KXBTCD-26DEC1517",
+          "side": "yes",
+          "entry_price": 0.82,
+          "quantity": 12,
+          "opened_at": "2026-12-15T07:07:33.000Z",
+          "exit_price": 0.85,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T07:23:31.000Z",
+          "realized_pnl": 0.11999999999999943,
+          "kalshi_url": "https://kalshi.com/events/KXBTCD-26DEC1517"
+        },
+        {
+          "ticker": "KXRT-AVE-75",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "yes",
+          "entry_price": 0.18,
+          "quantity": 55,
+          "opened_at": "2026-12-15T07:07:33.000Z",
+          "exit_price": 0.17,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T07:23:31.000Z",
+          "realized_pnl": -1.6699999999999988,
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXRT-AVE-80",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "yes",
+          "entry_price": 0.09,
+          "quantity": 111,
+          "opened_at": "2026-12-15T07:07:33.000Z",
+          "exit_price": 0.07,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T07:23:31.000Z",
+          "realized_pnl": -3.37,
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXRT-DUNE-80",
+          "topic": "culture",
+          "event_ticker": "KXRT-DUNE",
+          "side": "yes",
+          "entry_price": 0.12,
+          "quantity": 83,
+          "opened_at": "2026-12-15T07:07:33.000Z",
+          "exit_price": 0.1,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T07:23:31.000Z",
+          "realized_pnl": -2.8099999999999987,
+          "kalshi_url": "https://kalshi.com/events/KXRT-DUNE"
+        },
+        {
+          "ticker": "KXBTCD-26DEC1517-T42499.99",
+          "topic": "crypto",
+          "event_ticker": "KXBTCD-26DEC1517",
+          "side": "yes",
+          "entry_price": 0.75,
+          "quantity": 13,
+          "opened_at": "2026-12-15T07:07:33.000Z",
+          "exit_price": 0.79,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T07:25:29.000Z",
+          "realized_pnl": 0.17999999999999958,
+          "kalshi_url": "https://kalshi.com/events/KXBTCD-26DEC1517"
+        },
+        {
+          "ticker": "KXRT-AVE-60",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "yes",
+          "entry_price": 0.71,
+          "quantity": 14,
+          "opened_at": "2026-12-15T07:07:33.000Z",
+          "exit_price": 0.72,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T07:25:29.000Z",
+          "realized_pnl": -0.26999999999999946,
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-TOM",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "no",
+          "entry_price": 0.49,
+          "quantity": 20,
+          "opened_at": "2026-12-15T07:34:27.000Z",
+          "exit_price": 0.4,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T07:36:34.000Z",
+          "realized_pnl": -2.4900000000000007,
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-TOM",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "no",
+          "entry_price": 0.35,
+          "quantity": 28,
+          "opened_at": "2026-12-15T07:43:54.000Z",
+          "exit_price": 0.43,
+          "exit_reason": "target",
+          "closed_at": "2026-12-15T08:01:37.000Z",
+          "realized_pnl": 1.3000000000000003,
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-TOM",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "no",
+          "entry_price": 0.38,
+          "quantity": 26,
+          "opened_at": "2026-12-15T08:06:35.000Z",
+          "exit_price": 0.31,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T08:07:25.000Z",
+          "realized_pnl": -2.6400000000000006,
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "no",
+          "entry_price": 0.15,
+          "quantity": 66,
+          "opened_at": "2026-12-15T08:38:53.000Z",
+          "exit_price": 0.06,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T08:51:22.000Z",
+          "realized_pnl": -6.800000000000001,
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXBTCY-27JAN0100-B47500",
+          "topic": "crypto",
+          "event_ticker": "KXBTCY-27JAN0100",
+          "side": "no",
+          "entry_price": 0.67,
+          "quantity": 14,
+          "opened_at": "2026-12-15T12:00:00.000Z",
+          "exit_price": 0.65,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T13:00:00.000Z",
+          "realized_pnl": -0.7300000000000011,
+          "kalshi_url": "https://kalshi.com/events/KXBTCY-27JAN0100"
+        },
+        {
+          "ticker": "KXRT-DUNE-75",
+          "topic": "culture",
+          "event_ticker": "KXRT-DUNE",
+          "side": "yes",
+          "entry_price": 0.77,
+          "quantity": 12,
+          "opened_at": "2026-12-15T15:00:00.000Z",
+          "exit_price": 0.75,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T16:00:00.000Z",
+          "realized_pnl": -0.5500000000000003,
+          "kalshi_url": "https://kalshi.com/events/KXRT-DUNE"
+        },
+        {
+          "ticker": "KXBTC40VS50-BTC-27DEC30",
+          "topic": "crypto",
+          "event_ticker": "KXBTC40VS50-BTC-27DEC30",
+          "side": "no",
+          "entry_price": 0.46,
+          "quantity": 21,
+          "opened_at": "2026-12-15T08:51:22.000Z",
+          "exit_price": 0.53,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T18:22:59.000Z",
+          "realized_pnl": 0.7300000000000005,
+          "kalshi_url": "https://kalshi.com/events/KXBTC40VS50-BTC-27DEC30"
+        },
+        {
+          "ticker": "KXAAAGASW-26DEC21-3.3000",
+          "topic": "gas",
+          "event_ticker": "KXAAAGASW-26DEC21",
+          "side": "yes",
+          "entry_price": 0.61,
+          "quantity": 16,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "exit_price": 0.55,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T18:25:42.000Z",
+          "realized_pnl": -1.5099999999999991,
+          "kalshi_url": "https://kalshi.com/events/KXAAAGASW-26DEC21"
+        }
+      ],
+      "open_trades": [
+        {
+          "ticker": "KXAAAGASW-26DEC21-3.3200",
+          "topic": "gas",
+          "event_ticker": "KXAAAGASW-26DEC21",
+          "side": "yes",
+          "entry_price": 0.25,
+          "quantity": 40,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXAAAGASW-26DEC21"
+        },
+        {
+          "ticker": "KXAAAGASW-26DEC21-3.3400",
+          "topic": "gas",
+          "event_ticker": "KXAAAGASW-26DEC21",
+          "side": "yes",
+          "entry_price": 0.1,
+          "quantity": 100,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXAAAGASW-26DEC21"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-BENE",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "no",
+          "entry_price": 0.09,
+          "quantity": 111,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-TEY",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "yes",
+          "entry_price": 0.6,
+          "quantity": 16,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXRT-AVE-50",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "yes",
+          "entry_price": 0.78,
+          "quantity": 12,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXRT-AVE-55",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "yes",
+          "entry_price": 0.65,
+          "quantity": 15,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXRT-AVE-60",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "yes",
+          "entry_price": 0.5,
+          "quantity": 20,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXRT-AVE-65",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "yes",
+          "entry_price": 0.27,
+          "quantity": 37,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXRT-AVE-70",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "yes",
+          "entry_price": 0.22,
+          "quantity": 45,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXAAAGASM-26DEC31-3.30",
+          "topic": "gas",
+          "event_ticker": "KXAAAGASM-26DEC31",
+          "side": "yes",
+          "entry_price": 0.15,
+          "quantity": 66,
+          "opened_at": "2026-12-15T18:25:42.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXAAAGASM-26DEC31"
+        },
+        {
+          "ticker": "KXBTC15M-26DEC151330-30",
+          "topic": "crypto",
+          "event_ticker": "KXBTC15M-26DEC151330",
+          "side": "yes",
+          "entry_price": 0.62,
+          "quantity": 16,
+          "opened_at": "2026-12-15T18:25:42.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXBTC15M-26DEC151330"
+        }
+      ],
+      "grid_rows": [
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.04,
+            "maxMinutes": 15,
+            "maxEntry": 0.9
+          },
+          "trades": 29,
+          "closed": 16,
+          "realized_pnl": 0.07000000000000628,
+          "win_rate": 0.25,
+          "max_drawdown": 28.989999999997963
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.04,
+            "maxMinutes": 15,
+            "maxEntry": 0.95
+          },
+          "trades": 29,
+          "closed": 16,
+          "realized_pnl": 0.07000000000000628,
+          "win_rate": 0.25,
+          "max_drawdown": 28.989999999997963
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.04,
+            "maxMinutes": 15,
+            "maxEntry": 1
+          },
+          "trades": 29,
+          "closed": 16,
+          "realized_pnl": 0.07000000000000628,
+          "win_rate": 0.25,
+          "max_drawdown": 28.989999999997963
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.04,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 29,
+          "closed": 16,
+          "realized_pnl": 7.470000000000003,
+          "win_rate": 0.3125,
+          "max_drawdown": 24.859999999996944
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.04,
+            "maxMinutes": 30,
+            "maxEntry": 0.95
+          },
+          "trades": 29,
+          "closed": 16,
+          "realized_pnl": 7.470000000000003,
+          "win_rate": 0.3125,
+          "max_drawdown": 24.859999999996944
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.04,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 29,
+          "closed": 16,
+          "realized_pnl": 7.470000000000003,
+          "win_rate": 0.3125,
+          "max_drawdown": 24.859999999996944
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.06,
+            "maxMinutes": 15,
+            "maxEntry": 0.9
+          },
+          "trades": 38,
+          "closed": 25,
+          "realized_pnl": -33.209999999999994,
+          "win_rate": 0.16,
+          "max_drawdown": 62.2699999999968
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.06,
+            "maxMinutes": 15,
+            "maxEntry": 0.95
+          },
+          "trades": 38,
+          "closed": 25,
+          "realized_pnl": -33.209999999999994,
+          "win_rate": 0.16,
+          "max_drawdown": 62.2699999999968
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.06,
+            "maxMinutes": 15,
+            "maxEntry": 1
+          },
+          "trades": 38,
+          "closed": 25,
+          "realized_pnl": -33.209999999999994,
+          "win_rate": 0.16,
+          "max_drawdown": 62.2699999999968
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.06,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 38,
+          "closed": 25,
+          "realized_pnl": -33.349999999999994,
+          "win_rate": 0.16,
+          "max_drawdown": 62.40999999999622
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.06,
+            "maxMinutes": 30,
+            "maxEntry": 0.95
+          },
+          "trades": 38,
+          "closed": 25,
+          "realized_pnl": -33.349999999999994,
+          "win_rate": 0.16,
+          "max_drawdown": 62.40999999999622
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.06,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 38,
+          "closed": 25,
+          "realized_pnl": -33.349999999999994,
+          "win_rate": 0.16,
+          "max_drawdown": 62.40999999999622
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.08,
+            "maxMinutes": 15,
+            "maxEntry": 0.9
+          },
+          "trades": 44,
+          "closed": 31,
+          "realized_pnl": -57.16,
+          "win_rate": 0.12903225806451613,
+          "max_drawdown": 84.1399999999976
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.08,
+            "maxMinutes": 15,
+            "maxEntry": 0.95
+          },
+          "trades": 44,
+          "closed": 31,
+          "realized_pnl": -57.16,
+          "win_rate": 0.12903225806451613,
+          "max_drawdown": 84.1399999999976
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.08,
+            "maxMinutes": 15,
+            "maxEntry": 1
+          },
+          "trades": 44,
+          "closed": 31,
+          "realized_pnl": -57.16,
+          "win_rate": 0.12903225806451613,
+          "max_drawdown": 84.1399999999976
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.08,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 44,
+          "closed": 31,
+          "realized_pnl": -57.3,
+          "win_rate": 0.12903225806451613,
+          "max_drawdown": 84.27999999999702
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.08,
+            "maxMinutes": 30,
+            "maxEntry": 0.95
+          },
+          "trades": 44,
+          "closed": 31,
+          "realized_pnl": -57.3,
+          "win_rate": 0.12903225806451613,
+          "max_drawdown": 84.27999999999702
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.08,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 44,
+          "closed": 31,
+          "realized_pnl": -57.3,
+          "win_rate": 0.12903225806451613,
+          "max_drawdown": 84.27999999999702
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.04,
+            "maxMinutes": 15,
+            "maxEntry": 0.9
+          },
+          "trades": 25,
+          "closed": 14,
+          "realized_pnl": -15.309999999999999,
+          "win_rate": 0.21428571428571427,
+          "max_drawdown": 29.469999999997526
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.04,
+            "maxMinutes": 15,
+            "maxEntry": 0.95
+          },
+          "trades": 25,
+          "closed": 14,
+          "realized_pnl": -15.309999999999999,
+          "win_rate": 0.21428571428571427,
+          "max_drawdown": 29.469999999997526
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.04,
+            "maxMinutes": 15,
+            "maxEntry": 1
+          },
+          "trades": 25,
+          "closed": 14,
+          "realized_pnl": -15.309999999999999,
+          "win_rate": 0.21428571428571427,
+          "max_drawdown": 29.469999999997526
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.04,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 25,
+          "closed": 14,
+          "realized_pnl": -7.78,
+          "win_rate": 0.2857142857142857,
+          "max_drawdown": 25.20999999999549
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.04,
+            "maxMinutes": 30,
+            "maxEntry": 0.95
+          },
+          "trades": 25,
+          "closed": 14,
+          "realized_pnl": -7.78,
+          "win_rate": 0.2857142857142857,
+          "max_drawdown": 25.20999999999549
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.04,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 25,
+          "closed": 14,
+          "realized_pnl": -7.78,
+          "win_rate": 0.2857142857142857,
+          "max_drawdown": 25.20999999999549
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.06,
+            "maxMinutes": 15,
+            "maxEntry": 0.9
+          },
+          "trades": 31,
+          "closed": 20,
+          "realized_pnl": -27.86,
+          "win_rate": 0.2,
+          "max_drawdown": 42.0199999999968
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.06,
+            "maxMinutes": 15,
+            "maxEntry": 0.95
+          },
+          "trades": 31,
+          "closed": 20,
+          "realized_pnl": -27.86,
+          "win_rate": 0.2,
+          "max_drawdown": 42.0199999999968
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.06,
+            "maxMinutes": 15,
+            "maxEntry": 1
+          },
+          "trades": 31,
+          "closed": 20,
+          "realized_pnl": -27.86,
+          "win_rate": 0.2,
+          "max_drawdown": 42.0199999999968
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.06,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 31,
+          "closed": 20,
+          "realized_pnl": -27.87,
+          "win_rate": 0.2,
+          "max_drawdown": 42.0299999999952
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.06,
+            "maxMinutes": 30,
+            "maxEntry": 0.95
+          },
+          "trades": 31,
+          "closed": 20,
+          "realized_pnl": -27.87,
+          "win_rate": 0.2,
+          "max_drawdown": 42.0299999999952
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.06,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 31,
+          "closed": 20,
+          "realized_pnl": -27.87,
+          "win_rate": 0.2,
+          "max_drawdown": 42.0299999999952
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.08,
+            "maxMinutes": 15,
+            "maxEntry": 0.9
+          },
+          "trades": 35,
+          "closed": 24,
+          "realized_pnl": -41.68999999999999,
+          "win_rate": 0.20833333333333334,
+          "max_drawdown": 55.849999999998545
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.08,
+            "maxMinutes": 15,
+            "maxEntry": 0.95
+          },
+          "trades": 35,
+          "closed": 24,
+          "realized_pnl": -41.68999999999999,
+          "win_rate": 0.20833333333333334,
+          "max_drawdown": 55.849999999998545
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.08,
+            "maxMinutes": 15,
+            "maxEntry": 1
+          },
+          "trades": 35,
+          "closed": 24,
+          "realized_pnl": -41.68999999999999,
+          "win_rate": 0.20833333333333334,
+          "max_drawdown": 55.849999999998545
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.08,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 35,
+          "closed": 24,
+          "realized_pnl": -41.699999999999996,
+          "win_rate": 0.20833333333333334,
+          "max_drawdown": 55.859999999996944
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.08,
+            "maxMinutes": 30,
+            "maxEntry": 0.95
+          },
+          "trades": 35,
+          "closed": 24,
+          "realized_pnl": -41.699999999999996,
+          "win_rate": 0.20833333333333334,
+          "max_drawdown": 55.859999999996944
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.08,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 35,
+          "closed": 24,
+          "realized_pnl": -41.699999999999996,
+          "win_rate": 0.20833333333333334,
+          "max_drawdown": 55.859999999996944
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.04,
+            "maxMinutes": 15,
+            "maxEntry": 0.9
+          },
+          "trades": 15,
+          "closed": 7,
+          "realized_pnl": -7.609999999999997,
+          "win_rate": 0.14285714285714285,
+          "max_drawdown": 19.159999999998035
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.04,
+            "maxMinutes": 15,
+            "maxEntry": 0.95
+          },
+          "trades": 15,
+          "closed": 7,
+          "realized_pnl": -7.609999999999997,
+          "win_rate": 0.14285714285714285,
+          "max_drawdown": 19.159999999998035
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.04,
+            "maxMinutes": 15,
+            "maxEntry": 1
+          },
+          "trades": 15,
+          "closed": 7,
+          "realized_pnl": -7.609999999999997,
+          "win_rate": 0.14285714285714285,
+          "max_drawdown": 19.159999999998035
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.04,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 15,
+          "closed": 7,
+          "realized_pnl": -0.7199999999999971,
+          "win_rate": 0.2857142857142857,
+          "max_drawdown": 18.12999999999738
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.04,
+            "maxMinutes": 30,
+            "maxEntry": 0.95
+          },
+          "trades": 15,
+          "closed": 7,
+          "realized_pnl": -0.7199999999999971,
+          "win_rate": 0.2857142857142857,
+          "max_drawdown": 18.12999999999738
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.04,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 15,
+          "closed": 7,
+          "realized_pnl": -0.7199999999999971,
+          "win_rate": 0.2857142857142857,
+          "max_drawdown": 18.12999999999738
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.06,
+            "maxMinutes": 15,
+            "maxEntry": 0.9
+          },
+          "trades": 17,
+          "closed": 9,
+          "realized_pnl": -10.889999999999995,
+          "win_rate": 0.1111111111111111,
+          "max_drawdown": 22.43999999999869
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.06,
+            "maxMinutes": 15,
+            "maxEntry": 0.95
+          },
+          "trades": 17,
+          "closed": 9,
+          "realized_pnl": -10.889999999999995,
+          "win_rate": 0.1111111111111111,
+          "max_drawdown": 22.43999999999869
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.06,
+            "maxMinutes": 15,
+            "maxEntry": 1
+          },
+          "trades": 17,
+          "closed": 9,
+          "realized_pnl": -10.889999999999995,
+          "win_rate": 0.1111111111111111,
+          "max_drawdown": 22.43999999999869
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.06,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 17,
+          "closed": 9,
+          "realized_pnl": -3.9999999999999964,
+          "win_rate": 0.2222222222222222,
+          "max_drawdown": 19.419999999998254
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.06,
+            "maxMinutes": 30,
+            "maxEntry": 0.95
+          },
+          "trades": 17,
+          "closed": 9,
+          "realized_pnl": -3.9999999999999964,
+          "win_rate": 0.2222222222222222,
+          "max_drawdown": 19.419999999998254
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.06,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 17,
+          "closed": 9,
+          "realized_pnl": -3.9999999999999964,
+          "win_rate": 0.2222222222222222,
+          "max_drawdown": 19.419999999998254
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.08,
+            "maxMinutes": 15,
+            "maxEntry": 0.9
+          },
+          "trades": 20,
+          "closed": 12,
+          "realized_pnl": -22.899999999999995,
+          "win_rate": 0.08333333333333333,
+          "max_drawdown": 34.45000000000073
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.08,
+            "maxMinutes": 15,
+            "maxEntry": 0.95
+          },
+          "trades": 20,
+          "closed": 12,
+          "realized_pnl": -22.899999999999995,
+          "win_rate": 0.08333333333333333,
+          "max_drawdown": 34.45000000000073
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.08,
+            "maxMinutes": 15,
+            "maxEntry": 1
+          },
+          "trades": 20,
+          "closed": 12,
+          "realized_pnl": -22.899999999999995,
+          "win_rate": 0.08333333333333333,
+          "max_drawdown": 34.45000000000073
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.08,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 20,
+          "closed": 12,
+          "realized_pnl": -16.009999999999998,
+          "win_rate": 0.16666666666666666,
+          "max_drawdown": 27.55999999999949
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.08,
+            "maxMinutes": 30,
+            "maxEntry": 0.95
+          },
+          "trades": 20,
+          "closed": 12,
+          "realized_pnl": -16.009999999999998,
+          "win_rate": 0.16666666666666666,
+          "max_drawdown": 27.55999999999949
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.08,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 20,
+          "closed": 12,
+          "realized_pnl": -16.009999999999998,
+          "win_rate": 0.16666666666666666,
+          "max_drawdown": 27.55999999999949
+        }
+      ]
+    },
+    {
+      "hypothesis": {
+        "id": "H2",
+        "name": "Swing momentum (\"follow the move\")",
+        "claim": "After a >= $0.10 move, continuation is profitable: buy the side that moved at the ask, exit +$0.12 / -$0.06 / 30 minutes / resolution.",
+        "falsify": "Same criteria as H1.",
+        "volumeGuard": null
+      },
+      "base_run": {
+        "strategy": "swing_momentum",
+        "params": {
+          "thresholdTicks": 1000,
+          "spreadMax": 1,
+          "target": 0.12,
+          "stop": 0.06,
+          "maxMinutes": 30,
+          "maxEntry": 1,
+          "stake": 10,
+          "maxOpen": 20
+        },
+        "data_start": "2026-12-08T09:00:00.000Z",
+        "data_end": "2026-12-15T18:25:42.000Z",
+        "tick_count": 1844,
+        "trade_count": 51,
+        "closed_trade_count": 31,
+        "open_trade_count": 20,
+        "win_rate": 0,
+        "realized_pnl": -93.45,
+        "ending_equity": 9846.249999999996,
+        "max_drawdown": 153.87000000000262
+      },
+      "conservative_no_resolution_run": {
+        "realized_pnl": -93.45,
+        "trades": 51
+      },
+      "passes": {
+        "permutation_p_lt_0_05": false,
+        "bootstrap_ci_excludes_zero": false,
+        "positive_in_2_of_4_folds": false,
+        "survives_2tick_slip": false,
+        "survives_1_5x_fees": false
+      },
+      "profitable_after_costs": false,
+      "verdict": "NOT SUPPORTED — negative expected value after costs on recorded data",
+      "robustness": {
+        "bootstrap": {
+          "n": 31,
+          "mean": -3.014516129032258,
+          "ci95": [
+            -3.936451612903226,
+            -2.263548387096775
+          ],
+          "pMeanLe0": 1,
+          "reps": 2000,
+          "seed": 42
+        },
+        "permutation": {
+          "actual_pnl": -93.45,
+          "null_mean": -76.30749999999999,
+          "null_p95": -57.669999999999995,
+          "p_value": 0.9435215946843853,
+          "reps": 300,
+          "seed": 43
+        },
+        "walk_forward_folds": [
+          {
+            "fold": 1,
+            "from": "2026-12-08T09:00:00.000Z",
+            "to": "2026-12-11T13:00:00.000Z",
+            "ticks": 58,
+            "trades": 1,
+            "closed": 0,
+            "realized_pnl": 0,
+            "ending_equity": 9998.91,
+            "max_drawdown": 1.0900000000001455
+          },
+          {
+            "fold": 2,
+            "from": "2026-12-11T14:00:00.000Z",
+            "to": "2026-12-14T18:00:00.000Z",
+            "ticks": 89,
+            "trades": 1,
+            "closed": 1,
+            "realized_pnl": -0.9099999999999995,
+            "ending_equity": 9999.09,
+            "max_drawdown": 0.9099999999998545
+          },
+          {
+            "fold": 3,
+            "from": "2026-12-14T19:00:00.000Z",
+            "to": "2026-12-15T07:20:03.000Z",
+            "ticks": 689,
+            "trades": 20,
+            "closed": 11,
+            "realized_pnl": -34.59,
+            "ending_equity": 9929.420000000002,
+            "max_drawdown": 70.57999999999811
+          },
+          {
+            "fold": 4,
+            "from": "2026-12-15T07:22:31.000Z",
+            "to": "2026-12-15T18:25:42.000Z",
+            "ticks": 1008,
+            "trades": 25,
+            "closed": 6,
+            "realized_pnl": -18.049999999999997,
+            "ending_equity": 9960.950000000003,
+            "max_drawdown": 39.169999999996435
+          }
+        ],
+        "walk_forward_positive_folds": 0,
+        "slip_stress": [
+          {
+            "slip_dollars": 0.01,
+            "realized_pnl": -102.21000000000002,
+            "trades": 52,
+            "ending_equity": 9837.520000000002
+          },
+          {
+            "slip_dollars": 0.02,
+            "realized_pnl": -103.69,
+            "trades": 49,
+            "ending_equity": 9870.529999999999
+          },
+          {
+            "slip_dollars": 0.03,
+            "realized_pnl": -122.69999999999997,
+            "trades": 46,
+            "ending_equity": 9858.539999999997
+          }
+        ],
+        "fee_stress": [
+          {
+            "fee_multiplier": 1.5,
+            "realized_pnl": -102.07999999999998
+          },
+          {
+            "fee_multiplier": 2,
+            "realized_pnl": -110.71000000000002
+          }
+        ],
+        "walk_forward_optimization": {
+          "oos": [
+            {
+              "fold": 2,
+              "chosen_params": {
+                "thresholdTicks": 800,
+                "target": 0.1,
+                "maxMinutes": 30,
+                "maxEntry": 0.9
+              },
+              "train_pnl": 0,
+              "test_pnl": -0.9099999999999995,
+              "test_trades": 1,
+              "test_equity": 9999.09
+            },
+            {
+              "fold": 3,
+              "chosen_params": {
+                "thresholdTicks": 1300,
+                "target": 0.1,
+                "maxMinutes": 30,
+                "maxEntry": 0.9
+              },
+              "train_pnl": -1.6300000000000012,
+              "test_pnl": -20.560000000000002,
+              "test_trades": 9,
+              "test_equity": 9974.069999999996
+            },
+            {
+              "fold": 4,
+              "chosen_params": {
+                "thresholdTicks": 800,
+                "target": 0.1,
+                "maxMinutes": 60,
+                "maxEntry": 0.9
+              },
+              "train_pnl": -20.590000000000003,
+              "test_pnl": -44.79,
+              "test_trades": 26,
+              "test_equity": 9942.960000000003
+            }
+          ],
+          "oos_total_pnl": -66.26,
+          "hindsight_best": {
+            "cell": {
+              "thresholdTicks": 1300,
+              "target": 0.1,
+              "maxMinutes": 30,
+              "maxEntry": 0.9
+            },
+            "realized_pnl": -44.95,
+            "trades": 24
+          }
+        },
+        "deflated_sharpe": {
+          "valid": true,
+          "T": 31,
+          "mean_trade_return": -0.3011262540636371,
+          "sharpe_per_trade": -1.2671252952332732,
+          "skew": -1.4383345833854502,
+          "kurtosis": 4.65221045326381,
+          "psr_vs_zero": 6.669848305846155e-18,
+          "trials": 36,
+          "expected_max_sharpe": 0.545706605954293,
+          "deflated_sharpe": 5.358601910541521e-35,
+          "source": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2460551"
+        }
+      },
+      "closed_trades": [
+        {
+          "ticker": "KXAAAGASM-26DEC31-3.30",
+          "topic": "gas",
+          "event_ticker": "KXAAAGASM-26DEC31",
+          "side": "no",
+          "entry_price": 0.72,
+          "quantity": 13,
+          "opened_at": "2026-12-14T06:00:00.000Z",
+          "exit_price": 0.68,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-14T07:00:00.000Z",
+          "realized_pnl": -0.9099999999999995,
+          "kalshi_url": "https://kalshi.com/events/KXAAAGASM-26DEC31"
+        },
+        {
+          "ticker": "KXPGATOUR-MAST27-SSCH",
+          "topic": "golf",
+          "event_ticker": "KXPGATOUR-MAST27",
+          "side": "yes",
+          "entry_price": 0.19,
+          "quantity": 52,
+          "opened_at": "2026-12-11T07:00:00.000Z",
+          "exit_price": 0.18,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-14T18:00:00.000Z",
+          "realized_pnl": -1.6300000000000012,
+          "kalshi_url": "https://kalshi.com/events/KXPGATOUR-MAST27"
+        },
+        {
+          "ticker": "KXRT-AVE-75",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "no",
+          "entry_price": 0.53,
+          "quantity": 18,
+          "opened_at": "2026-12-15T05:18:38.000Z",
+          "exit_price": 0.44,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T05:23:24.000Z",
+          "realized_pnl": -2.260000000000001,
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXRT-AVE-60",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "no",
+          "entry_price": 0.23,
+          "quantity": 43,
+          "opened_at": "2026-12-15T05:13:30.000Z",
+          "exit_price": 0.17,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T05:50:08.000Z",
+          "realized_pnl": -3.5500000000000003,
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXRT-AVE-75",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "yes",
+          "entry_price": 0.55,
+          "quantity": 18,
+          "opened_at": "2026-12-15T05:50:08.000Z",
+          "exit_price": 0.15,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T07:07:33.000Z",
+          "realized_pnl": -7.690000000000001,
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "yes",
+          "entry_price": 0.89,
+          "quantity": 11,
+          "opened_at": "2026-12-15T07:07:33.000Z",
+          "exit_price": 0.82,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T07:09:06.000Z",
+          "realized_pnl": -0.9700000000000013,
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXRT-AVE-70",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "no",
+          "entry_price": 0.68,
+          "quantity": 14,
+          "opened_at": "2026-12-15T07:07:33.000Z",
+          "exit_price": 0.61,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T07:09:06.000Z",
+          "realized_pnl": -1.4400000000000022,
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-BEN",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "yes",
+          "entry_price": 0.88,
+          "quantity": 11,
+          "opened_at": "2026-12-15T07:10:06.000Z",
+          "exit_price": 0.79,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T07:12:03.000Z",
+          "realized_pnl": -1.2099999999999986,
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXBTCD-26DEC1517-T42499.99",
+          "topic": "crypto",
+          "event_ticker": "KXBTCD-26DEC1517",
+          "side": "no",
+          "entry_price": 0.26,
+          "quantity": 38,
+          "opened_at": "2026-12-15T07:07:33.000Z",
+          "exit_price": 0.19,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T07:13:02.000Z",
+          "realized_pnl": -3.590000000000001,
+          "kalshi_url": "https://kalshi.com/events/KXBTCD-26DEC1517"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-TOM",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "no",
+          "entry_price": 0.68,
+          "quantity": 14,
+          "opened_at": "2026-12-15T07:12:03.000Z",
+          "exit_price": 0.55,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T07:13:02.000Z",
+          "realized_pnl": -2.2900000000000005,
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-BENE",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "no",
+          "entry_price": 0.28,
+          "quantity": 35,
+          "opened_at": "2026-12-15T07:14:09.000Z",
+          "exit_price": 0.18,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T07:15:06.000Z",
+          "realized_pnl": -4.370000000000001,
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-TOM",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "yes",
+          "entry_price": 0.47,
+          "quantity": 21,
+          "opened_at": "2026-12-15T07:14:09.000Z",
+          "exit_price": 0.34,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T07:15:06.000Z",
+          "realized_pnl": -3.429999999999999,
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-BEN",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "no",
+          "entry_price": 0.21,
+          "quantity": 47,
+          "opened_at": "2026-12-15T07:17:01.000Z",
+          "exit_price": 0.15,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T07:18:04.000Z",
+          "realized_pnl": -3.789999999999999,
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXBTCD-26DEC1517-T41999.99",
+          "topic": "crypto",
+          "event_ticker": "KXBTCD-26DEC1517",
+          "side": "no",
+          "entry_price": 0.19,
+          "quantity": 52,
+          "opened_at": "2026-12-15T07:07:33.000Z",
+          "exit_price": 0.13,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T07:23:31.000Z",
+          "realized_pnl": -4.110000000000001,
+          "kalshi_url": "https://kalshi.com/events/KXBTCD-26DEC1517"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-BENE",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "yes",
+          "entry_price": 0.82,
+          "quantity": 12,
+          "opened_at": "2026-12-15T07:17:01.000Z",
+          "exit_price": 0.75,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T07:23:31.000Z",
+          "realized_pnl": -1.13,
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "no",
+          "entry_price": 0.24,
+          "quantity": 41,
+          "opened_at": "2026-12-15T07:20:03.000Z",
+          "exit_price": 0.13,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T07:23:31.000Z",
+          "realized_pnl": -5.37,
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "yes",
+          "entry_price": 0.87,
+          "quantity": 11,
+          "opened_at": "2026-12-15T07:30:28.000Z",
+          "exit_price": 0.71,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T07:31:27.000Z",
+          "realized_pnl": -2.0100000000000007,
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-TOM",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "yes",
+          "entry_price": 0.54,
+          "quantity": 18,
+          "opened_at": "2026-12-15T07:34:27.000Z",
+          "exit_price": 0.48,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T07:36:34.000Z",
+          "realized_pnl": -1.7200000000000002,
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXRT-AVE-80",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "no",
+          "entry_price": 0.94,
+          "quantity": 10,
+          "opened_at": "2026-12-15T07:07:33.000Z",
+          "exit_price": 0.9,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T07:42:27.000Z",
+          "realized_pnl": -0.5099999999999986,
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXRT-DUNE-80",
+          "topic": "culture",
+          "event_ticker": "KXRT-DUNE",
+          "side": "no",
+          "entry_price": 0.9,
+          "quantity": 11,
+          "opened_at": "2026-12-15T07:07:33.000Z",
+          "exit_price": 0.89,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T07:42:27.000Z",
+          "realized_pnl": -0.25999999999999945,
+          "kalshi_url": "https://kalshi.com/events/KXRT-DUNE"
+        },
+        {
+          "ticker": "KXRT-AVE-75",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "no",
+          "entry_price": 0.84,
+          "quantity": 11,
+          "opened_at": "2026-12-15T07:09:06.000Z",
+          "exit_price": 0.81,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T07:43:54.000Z",
+          "realized_pnl": -0.56,
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-TOM",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "yes",
+          "entry_price": 0.71,
+          "quantity": 14,
+          "opened_at": "2026-12-15T07:43:54.000Z",
+          "exit_price": 0.61,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T07:48:55.000Z",
+          "realized_pnl": -1.8500000000000003,
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "no",
+          "entry_price": 0.29,
+          "quantity": 34,
+          "opened_at": "2026-12-15T07:32:27.000Z",
+          "exit_price": 0.25,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T08:10:09.000Z",
+          "realized_pnl": -2.3099999999999996,
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXBRENTD-26DEC1517-T83.50",
+          "topic": "gas",
+          "event_ticker": "KXBRENTD-26DEC1517",
+          "side": "no",
+          "entry_price": 0.95,
+          "quantity": 10,
+          "opened_at": "2026-12-15T08:38:53.000Z",
+          "exit_price": 0.05,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T08:51:22.000Z",
+          "realized_pnl": -9.079999999999998,
+          "kalshi_url": "https://kalshi.com/events/KXBRENTD-26DEC1517"
+        },
+        {
+          "ticker": "KXBTCY-27JAN0100-B47500",
+          "topic": "crypto",
+          "event_ticker": "KXBTCY-27JAN0100",
+          "side": "yes",
+          "entry_price": 0.34,
+          "quantity": 29,
+          "opened_at": "2026-12-15T12:00:00.000Z",
+          "exit_price": 0.34,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T13:00:00.000Z",
+          "realized_pnl": -0.92,
+          "kalshi_url": "https://kalshi.com/events/KXBTCY-27JAN0100"
+        },
+        {
+          "ticker": "KXRT-DUNE-75",
+          "topic": "culture",
+          "event_ticker": "KXRT-DUNE",
+          "side": "no",
+          "entry_price": 0.27,
+          "quantity": 37,
+          "opened_at": "2026-12-15T15:00:00.000Z",
+          "exit_price": 0.22,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T16:00:00.000Z",
+          "realized_pnl": -2.82,
+          "kalshi_url": "https://kalshi.com/events/KXRT-DUNE"
+        },
+        {
+          "ticker": "KXBRENTD-26DEC1517-T82.50",
+          "topic": "gas",
+          "event_ticker": "KXBRENTD-26DEC1517",
+          "side": "no",
+          "entry_price": 0.95,
+          "quantity": 10,
+          "opened_at": "2026-12-15T08:38:53.000Z",
+          "exit_price": 0.02,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T18:22:59.000Z",
+          "realized_pnl": -9.36,
+          "kalshi_url": "https://kalshi.com/events/KXBRENTD-26DEC1517"
+        },
+        {
+          "ticker": "KXBTC40VS50-BTC-27DEC30",
+          "topic": "crypto",
+          "event_ticker": "KXBTC40VS50-BTC-27DEC30",
+          "side": "yes",
+          "entry_price": 0.57,
+          "quantity": 17,
+          "opened_at": "2026-12-15T08:51:22.000Z",
+          "exit_price": 0.45,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T18:22:59.000Z",
+          "realized_pnl": -2.639999999999999,
+          "kalshi_url": "https://kalshi.com/events/KXBTC40VS50-BTC-27DEC30"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "yes",
+          "entry_price": 0.91,
+          "quantity": 10,
+          "opened_at": "2026-12-15T08:38:53.000Z",
+          "exit_price": 0.59,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T18:22:59.000Z",
+          "realized_pnl": -3.43,
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-TOM",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "yes",
+          "entry_price": 0.83,
+          "quantity": 12,
+          "opened_at": "2026-12-15T08:38:53.000Z",
+          "exit_price": 0.47,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T18:22:59.000Z",
+          "realized_pnl": -4.6499999999999995,
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-BRI",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "no",
+          "entry_price": 0.45,
+          "quantity": 22,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "exit_price": 0.32,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T18:25:42.000Z",
+          "realized_pnl": -3.5900000000000003,
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        }
+      ],
+      "open_trades": [
+        {
+          "ticker": "KXNEWSCOTUSCONF-29JAN20-7",
+          "topic": "elections",
+          "event_ticker": "KXNEWSCOTUSCONF-29JAN20",
+          "side": "yes",
+          "entry_price": 0.99,
+          "quantity": 10,
+          "opened_at": "2026-12-15T07:07:33.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXNEWSCOTUSCONF-29JAN20"
+        },
+        {
+          "ticker": "KXPERFORMSUPERBOWL-26-MIL",
+          "topic": "culture",
+          "event_ticker": "KXPERFORMSUPERBOWL-26",
+          "side": "yes",
+          "entry_price": 0.97,
+          "quantity": 10,
+          "opened_at": "2026-12-15T07:07:33.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXPERFORMSUPERBOWL-26"
+        },
+        {
+          "ticker": "KXSBHEADLINE-26-DUA",
+          "topic": "culture",
+          "event_ticker": "KXSBHEADLINE-26",
+          "side": "yes",
+          "entry_price": 0.97,
+          "quantity": 10,
+          "opened_at": "2026-12-15T07:07:33.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXSBHEADLINE-26"
+        },
+        {
+          "ticker": "KXBRENTD-26DEC1517-T84",
+          "topic": "gas",
+          "event_ticker": "KXBRENTD-26DEC1517",
+          "side": "yes",
+          "entry_price": 0.85,
+          "quantity": 11,
+          "opened_at": "2026-12-15T08:38:53.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXBRENTD-26DEC1517"
+        },
+        {
+          "ticker": "KXBTCY-27JAN0100-B97500",
+          "topic": "crypto",
+          "event_ticker": "KXBTCY-27JAN0100",
+          "side": "yes",
+          "entry_price": 0.97,
+          "quantity": 10,
+          "opened_at": "2026-12-15T13:00:00.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXBTCY-27JAN0100"
+        },
+        {
+          "ticker": "KXAAAGASW-26DEC21-3.3000",
+          "topic": "gas",
+          "event_ticker": "KXAAAGASW-26DEC21",
+          "side": "no",
+          "entry_price": 0.4,
+          "quantity": 25,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXAAAGASW-26DEC21"
+        },
+        {
+          "ticker": "KXAAAGASW-26DEC21-3.3200",
+          "topic": "gas",
+          "event_ticker": "KXAAAGASW-26DEC21",
+          "side": "no",
+          "entry_price": 0.76,
+          "quantity": 13,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXAAAGASW-26DEC21"
+        },
+        {
+          "ticker": "KXAAAGASW-26DEC21-3.3400",
+          "topic": "gas",
+          "event_ticker": "KXAAAGASW-26DEC21",
+          "side": "no",
+          "entry_price": 0.91,
+          "quantity": 10,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXAAAGASW-26DEC21"
+        },
+        {
+          "ticker": "KXBRENTD-26DEC1517-T83.50",
+          "topic": "gas",
+          "event_ticker": "KXBRENTD-26DEC1517",
+          "side": "yes",
+          "entry_price": 0.98,
+          "quantity": 10,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXBRENTD-26DEC1517"
+        },
+        {
+          "ticker": "KXBRENTW-26DEC1817-T81.99",
+          "topic": "gas",
+          "event_ticker": "KXBRENTW-26DEC1817",
+          "side": "yes",
+          "entry_price": 0.98,
+          "quantity": 10,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXBRENTW-26DEC1817"
+        },
+        {
+          "ticker": "KXBTCY-27JAN0100-B87500",
+          "topic": "crypto",
+          "event_ticker": "KXBTCY-27JAN0100",
+          "side": "yes",
+          "entry_price": 0.99,
+          "quantity": 10,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXBTCY-27JAN0100"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-BENE",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "yes",
+          "entry_price": 0.95,
+          "quantity": 10,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-TEY",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "no",
+          "entry_price": 0.41,
+          "quantity": 24,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXRT-AVE-50",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "no",
+          "entry_price": 0.23,
+          "quantity": 43,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXRT-AVE-55",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "no",
+          "entry_price": 0.36,
+          "quantity": 27,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXRT-AVE-60",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "no",
+          "entry_price": 0.52,
+          "quantity": 19,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXRT-AVE-65",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "no",
+          "entry_price": 0.74,
+          "quantity": 13,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXRT-AVE-70",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "no",
+          "entry_price": 0.8,
+          "quantity": 12,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXWTI-26DEC1614-T75.99",
+          "topic": "gas",
+          "event_ticker": "KXWTI-26DEC1614",
+          "side": "no",
+          "entry_price": 0.98,
+          "quantity": 10,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXWTI-26DEC1614"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "no",
+          "entry_price": 0.41,
+          "quantity": 24,
+          "opened_at": "2026-12-15T18:25:42.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        }
+      ],
+      "grid_rows": [
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "target": 0.1,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 44,
+          "closed": 30,
+          "realized_pnl": -72.44,
+          "win_rate": 0.03333333333333333,
+          "max_drawdown": 90.9600000000064
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "target": 0.1,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 55,
+          "closed": 35,
+          "realized_pnl": -92.12,
+          "win_rate": 0.02857142857142857,
+          "max_drawdown": 142.76000000000568
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "target": 0.1,
+            "maxMinutes": 60,
+            "maxEntry": 0.9
+          },
+          "trades": 44,
+          "closed": 30,
+          "realized_pnl": -70.13,
+          "win_rate": 0.06666666666666667,
+          "max_drawdown": 88.6500000000051
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "target": 0.1,
+            "maxMinutes": 60,
+            "maxEntry": 1
+          },
+          "trades": 55,
+          "closed": 35,
+          "realized_pnl": -89.75999999999999,
+          "win_rate": 0.05714285714285714,
+          "max_drawdown": 140.40000000000327
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "target": 0.12,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 44,
+          "closed": 30,
+          "realized_pnl": -72.44,
+          "win_rate": 0.03333333333333333,
+          "max_drawdown": 90.9600000000064
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "target": 0.12,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 55,
+          "closed": 35,
+          "realized_pnl": -92.12,
+          "win_rate": 0.02857142857142857,
+          "max_drawdown": 142.76000000000568
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "target": 0.12,
+            "maxMinutes": 60,
+            "maxEntry": 0.9
+          },
+          "trades": 44,
+          "closed": 30,
+          "realized_pnl": -70.13,
+          "win_rate": 0.06666666666666667,
+          "max_drawdown": 88.6500000000051
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "target": 0.12,
+            "maxMinutes": 60,
+            "maxEntry": 1
+          },
+          "trades": 55,
+          "closed": 35,
+          "realized_pnl": -89.75999999999999,
+          "win_rate": 0.05714285714285714,
+          "max_drawdown": 140.40000000000327
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "target": 0.15,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 44,
+          "closed": 30,
+          "realized_pnl": -73.00999999999999,
+          "win_rate": 0.03333333333333333,
+          "max_drawdown": 91.53000000000429
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "target": 0.15,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 55,
+          "closed": 35,
+          "realized_pnl": -92.69,
+          "win_rate": 0.02857142857142857,
+          "max_drawdown": 143.33000000000357
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "target": 0.15,
+            "maxMinutes": 60,
+            "maxEntry": 0.9
+          },
+          "trades": 42,
+          "closed": 28,
+          "realized_pnl": -59.510000000000005,
+          "win_rate": 0.07142857142857142,
+          "max_drawdown": 78.03000000000429
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "target": 0.15,
+            "maxMinutes": 60,
+            "maxEntry": 1
+          },
+          "trades": 53,
+          "closed": 33,
+          "realized_pnl": -79.14,
+          "win_rate": 0.06060606060606061,
+          "max_drawdown": 129.78000000000247
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "target": 0.1,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 40,
+          "closed": 28,
+          "realized_pnl": -74.71000000000001,
+          "win_rate": 0,
+          "max_drawdown": 87.59000000000378
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "target": 0.1,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 51,
+          "closed": 31,
+          "realized_pnl": -93.45,
+          "win_rate": 0,
+          "max_drawdown": 153.87000000000262
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "target": 0.1,
+            "maxMinutes": 60,
+            "maxEntry": 0.9
+          },
+          "trades": 40,
+          "closed": 28,
+          "realized_pnl": -79.44000000000001,
+          "win_rate": 0,
+          "max_drawdown": 92.32000000000335
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "target": 0.1,
+            "maxMinutes": 60,
+            "maxEntry": 1
+          },
+          "trades": 51,
+          "closed": 31,
+          "realized_pnl": -98.03,
+          "win_rate": 0,
+          "max_drawdown": 158.45000000000255
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "target": 0.12,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 40,
+          "closed": 28,
+          "realized_pnl": -74.71000000000001,
+          "win_rate": 0,
+          "max_drawdown": 87.59000000000378
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "target": 0.12,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 51,
+          "closed": 31,
+          "realized_pnl": -93.45,
+          "win_rate": 0,
+          "max_drawdown": 153.87000000000262
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "target": 0.12,
+            "maxMinutes": 60,
+            "maxEntry": 0.9
+          },
+          "trades": 40,
+          "closed": 28,
+          "realized_pnl": -79.44000000000001,
+          "win_rate": 0,
+          "max_drawdown": 92.32000000000335
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "target": 0.12,
+            "maxMinutes": 60,
+            "maxEntry": 1
+          },
+          "trades": 51,
+          "closed": 31,
+          "realized_pnl": -98.03,
+          "win_rate": 0,
+          "max_drawdown": 158.45000000000255
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "target": 0.15,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 40,
+          "closed": 28,
+          "realized_pnl": -74.71000000000001,
+          "win_rate": 0,
+          "max_drawdown": 87.59000000000378
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "target": 0.15,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 51,
+          "closed": 31,
+          "realized_pnl": -93.45,
+          "win_rate": 0,
+          "max_drawdown": 153.87000000000262
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "target": 0.15,
+            "maxMinutes": 60,
+            "maxEntry": 0.9
+          },
+          "trades": 40,
+          "closed": 28,
+          "realized_pnl": -79.44000000000001,
+          "win_rate": 0,
+          "max_drawdown": 92.32000000000335
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "target": 0.15,
+            "maxMinutes": 60,
+            "maxEntry": 1
+          },
+          "trades": 51,
+          "closed": 31,
+          "realized_pnl": -98.03,
+          "win_rate": 0,
+          "max_drawdown": 158.45000000000255
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "target": 0.1,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 24,
+          "closed": 15,
+          "realized_pnl": -44.95,
+          "win_rate": 0,
+          "max_drawdown": 55.88000000000284
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "target": 0.1,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 37,
+          "closed": 18,
+          "realized_pnl": -63.9,
+          "win_rate": 0,
+          "max_drawdown": 121.10000000000036
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "target": 0.1,
+            "maxMinutes": 60,
+            "maxEntry": 0.9
+          },
+          "trades": 24,
+          "closed": 15,
+          "realized_pnl": -49.68000000000001,
+          "win_rate": 0,
+          "max_drawdown": 60.6100000000024
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "target": 0.1,
+            "maxMinutes": 60,
+            "maxEntry": 1
+          },
+          "trades": 38,
+          "closed": 18,
+          "realized_pnl": -68.27000000000001,
+          "win_rate": 0,
+          "max_drawdown": 128.76000000000204
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "target": 0.12,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 24,
+          "closed": 15,
+          "realized_pnl": -44.95,
+          "win_rate": 0,
+          "max_drawdown": 55.88000000000284
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "target": 0.12,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 37,
+          "closed": 18,
+          "realized_pnl": -63.9,
+          "win_rate": 0,
+          "max_drawdown": 121.10000000000036
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "target": 0.12,
+            "maxMinutes": 60,
+            "maxEntry": 0.9
+          },
+          "trades": 24,
+          "closed": 15,
+          "realized_pnl": -49.68000000000001,
+          "win_rate": 0,
+          "max_drawdown": 60.6100000000024
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "target": 0.12,
+            "maxMinutes": 60,
+            "maxEntry": 1
+          },
+          "trades": 38,
+          "closed": 18,
+          "realized_pnl": -68.27000000000001,
+          "win_rate": 0,
+          "max_drawdown": 128.76000000000204
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "target": 0.15,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 24,
+          "closed": 15,
+          "realized_pnl": -44.95,
+          "win_rate": 0,
+          "max_drawdown": 55.88000000000284
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "target": 0.15,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 37,
+          "closed": 18,
+          "realized_pnl": -63.9,
+          "win_rate": 0,
+          "max_drawdown": 121.10000000000036
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "target": 0.15,
+            "maxMinutes": 60,
+            "maxEntry": 0.9
+          },
+          "trades": 24,
+          "closed": 15,
+          "realized_pnl": -49.68000000000001,
+          "win_rate": 0,
+          "max_drawdown": 60.6100000000024
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "target": 0.15,
+            "maxMinutes": 60,
+            "maxEntry": 1
+          },
+          "trades": 38,
+          "closed": 18,
+          "realized_pnl": -68.27000000000001,
+          "win_rate": 0,
+          "max_drawdown": 128.76000000000204
+        }
+      ]
+    },
+    {
+      "hypothesis": {
+        "id": "H3",
+        "name": "Execution-quality filtered moves (high-ROI heuristic)",
+        "claim": "Restricting momentum entries to execution-quality candidates (spread <= $0.08, >= 50 contracts 24h volume, <= 72h to close, >= 100% gross winning payoff) raises expectancy versus unfiltered momentum.",
+        "falsify": "Same criteria as H1, plus: mean per-trade P&L must exceed H2 after costs or the filter adds no value.",
+        "volumeGuard": null
+      },
+      "base_run": {
+        "strategy": "liquid_payoff",
+        "params": {
+          "thresholdTicks": 1000,
+          "spreadMax": 1,
+          "target": 0.15,
+          "stop": 0.08,
+          "maxMinutes": 240,
+          "maxEntry": 1,
+          "stake": 10,
+          "maxOpen": 20
+        },
+        "data_start": "2026-12-08T09:00:00.000Z",
+        "data_end": "2026-12-15T18:25:42.000Z",
+        "tick_count": 1844,
+        "trade_count": 0,
+        "closed_trade_count": 0,
+        "open_trade_count": 0,
+        "win_rate": null,
+        "realized_pnl": 0,
+        "ending_equity": 10000,
+        "max_drawdown": 0
+      },
+      "conservative_no_resolution_run": {
+        "realized_pnl": 0,
+        "trades": 0
+      },
+      "passes": {
+        "permutation_p_lt_0_05": false,
+        "bootstrap_ci_excludes_zero": false,
+        "positive_in_2_of_4_folds": false,
+        "survives_2tick_slip": false,
+        "survives_1_5x_fees": false
+      },
+      "profitable_after_costs": false,
+      "verdict": "NOT TESTABLE — 0 trades passed the pre-registered rule on recorded data (data gap, not a profit verdict)",
+      "robustness": {
+        "bootstrap": {
+          "n": 0,
+          "mean": null,
+          "ci95": [
+            null,
+            null
+          ],
+          "pMeanLe0": null,
+          "reps": 2000,
+          "seed": 42
+        },
+        "permutation": {
+          "actual_pnl": 0,
+          "null_mean": 0,
+          "null_p95": 0,
+          "p_value": 1,
+          "reps": 300,
+          "seed": 43
+        },
+        "walk_forward_folds": [
+          {
+            "fold": 1,
+            "from": "2026-12-08T09:00:00.000Z",
+            "to": "2026-12-11T13:00:00.000Z",
+            "ticks": 58,
+            "trades": 0,
+            "closed": 0,
+            "realized_pnl": 0,
+            "ending_equity": 10000,
+            "max_drawdown": 0
+          },
+          {
+            "fold": 2,
+            "from": "2026-12-11T14:00:00.000Z",
+            "to": "2026-12-14T18:00:00.000Z",
+            "ticks": 89,
+            "trades": 0,
+            "closed": 0,
+            "realized_pnl": 0,
+            "ending_equity": 10000,
+            "max_drawdown": 0
+          },
+          {
+            "fold": 3,
+            "from": "2026-12-14T19:00:00.000Z",
+            "to": "2026-12-15T07:20:03.000Z",
+            "ticks": 689,
+            "trades": 0,
+            "closed": 0,
+            "realized_pnl": 0,
+            "ending_equity": 10000,
+            "max_drawdown": 0
+          },
+          {
+            "fold": 4,
+            "from": "2026-12-15T07:22:31.000Z",
+            "to": "2026-12-15T18:25:42.000Z",
+            "ticks": 1008,
+            "trades": 0,
+            "closed": 0,
+            "realized_pnl": 0,
+            "ending_equity": 10000,
+            "max_drawdown": 0
+          }
+        ],
+        "walk_forward_positive_folds": 0,
+        "slip_stress": [
+          {
+            "slip_dollars": 0.01,
+            "realized_pnl": 0,
+            "trades": 0,
+            "ending_equity": 10000
+          },
+          {
+            "slip_dollars": 0.02,
+            "realized_pnl": 0,
+            "trades": 0,
+            "ending_equity": 10000
+          },
+          {
+            "slip_dollars": 0.03,
+            "realized_pnl": 0,
+            "trades": 0,
+            "ending_equity": 10000
+          }
+        ],
+        "fee_stress": [
+          {
+            "fee_multiplier": 1.5,
+            "realized_pnl": 0
+          },
+          {
+            "fee_multiplier": 2,
+            "realized_pnl": 0
+          }
+        ],
+        "walk_forward_optimization": {
+          "oos": [
+            {
+              "fold": 2,
+              "chosen_params": {
+                "thresholdTicks": 800,
+                "target": 0.12,
+                "maxMinutes": 120
+              },
+              "train_pnl": 0,
+              "test_pnl": 0,
+              "test_trades": 0,
+              "test_equity": 10000
+            },
+            {
+              "fold": 3,
+              "chosen_params": {
+                "thresholdTicks": 800,
+                "target": 0.12,
+                "maxMinutes": 120
+              },
+              "train_pnl": 0,
+              "test_pnl": 0,
+              "test_trades": 0,
+              "test_equity": 10000
+            },
+            {
+              "fold": 4,
+              "chosen_params": {
+                "thresholdTicks": 800,
+                "target": 0.12,
+                "maxMinutes": 120
+              },
+              "train_pnl": 0,
+              "test_pnl": 0,
+              "test_trades": 0,
+              "test_equity": 10000
+            }
+          ],
+          "oos_total_pnl": 0,
+          "hindsight_best": {
+            "cell": {
+              "thresholdTicks": 800,
+              "target": 0.12,
+              "maxMinutes": 120
+            },
+            "realized_pnl": 0,
+            "trades": 0
+          }
+        },
+        "deflated_sharpe": {
+          "valid": false,
+          "reason": "needs >= 3 trade returns",
+          "T": 0
+        }
+      },
+      "closed_trades": [],
+      "open_trades": [],
+      "grid_rows": [
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "target": 0.12,
+            "maxMinutes": 120
+          },
+          "trades": 0,
+          "closed": 0,
+          "realized_pnl": 0,
+          "win_rate": null,
+          "max_drawdown": 0
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "target": 0.12,
+            "maxMinutes": 240
+          },
+          "trades": 0,
+          "closed": 0,
+          "realized_pnl": 0,
+          "win_rate": null,
+          "max_drawdown": 0
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "target": 0.15,
+            "maxMinutes": 120
+          },
+          "trades": 0,
+          "closed": 0,
+          "realized_pnl": 0,
+          "win_rate": null,
+          "max_drawdown": 0
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "target": 0.15,
+            "maxMinutes": 240
+          },
+          "trades": 0,
+          "closed": 0,
+          "realized_pnl": 0,
+          "win_rate": null,
+          "max_drawdown": 0
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "target": 0.12,
+            "maxMinutes": 120
+          },
+          "trades": 0,
+          "closed": 0,
+          "realized_pnl": 0,
+          "win_rate": null,
+          "max_drawdown": 0
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "target": 0.12,
+            "maxMinutes": 240
+          },
+          "trades": 0,
+          "closed": 0,
+          "realized_pnl": 0,
+          "win_rate": null,
+          "max_drawdown": 0
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "target": 0.15,
+            "maxMinutes": 120
+          },
+          "trades": 0,
+          "closed": 0,
+          "realized_pnl": 0,
+          "win_rate": null,
+          "max_drawdown": 0
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "target": 0.15,
+            "maxMinutes": 240
+          },
+          "trades": 0,
+          "closed": 0,
+          "realized_pnl": 0,
+          "win_rate": null,
+          "max_drawdown": 0
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "target": 0.12,
+            "maxMinutes": 120
+          },
+          "trades": 0,
+          "closed": 0,
+          "realized_pnl": 0,
+          "win_rate": null,
+          "max_drawdown": 0
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "target": 0.12,
+            "maxMinutes": 240
+          },
+          "trades": 0,
+          "closed": 0,
+          "realized_pnl": 0,
+          "win_rate": null,
+          "max_drawdown": 0
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "target": 0.15,
+            "maxMinutes": 120
+          },
+          "trades": 0,
+          "closed": 0,
+          "realized_pnl": 0,
+          "win_rate": null,
+          "max_drawdown": 0
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "target": 0.15,
+            "maxMinutes": 240
+          },
+          "trades": 0,
+          "closed": 0,
+          "realized_pnl": 0,
+          "win_rate": null,
+          "max_drawdown": 0
+        }
+      ]
+    },
+    {
+      "hypothesis": {
+        "id": "H4",
+        "name": "Liquidity-guarded swing fade (session pre-registration)",
+        "claim": "H1 fade restricted to markets with recorded volume24h >= 50 contracts has higher per-trade expectancy and/or stronger robustness than unfiltered H1.",
+        "falsify": "Same criteria as H1. Guard-adds-value claim additionally requires H4 mean P&L per closed trade > H1; otherwise \"the guard adds no value\" is recorded.",
+        "volumeGuard": 50
+      },
+      "base_run": {
+        "strategy": "swing_fade",
+        "params": {
+          "thresholdTicks": 1000,
+          "spreadMax": 0.06,
+          "target": 0.08,
+          "stop": 0.05,
+          "maxMinutes": 15,
+          "maxEntry": 1,
+          "stake": 10,
+          "maxOpen": 20
+        },
+        "data_start": "2026-12-11T22:00:00.000Z",
+        "data_end": "2026-12-15T18:25:42.000Z",
+        "tick_count": 1347,
+        "trade_count": 29,
+        "closed_trade_count": 19,
+        "open_trade_count": 10,
+        "win_rate": 0.21052631578947367,
+        "realized_pnl": -27.48,
+        "ending_equity": 9959.990000000002,
+        "max_drawdown": 40.0099999999984
+      },
+      "conservative_no_resolution_run": {
+        "realized_pnl": -27.48,
+        "trades": 29
+      },
+      "passes": {
+        "permutation_p_lt_0_05": false,
+        "bootstrap_ci_excludes_zero": false,
+        "positive_in_2_of_4_folds": false,
+        "survives_2tick_slip": false,
+        "survives_1_5x_fees": false
+      },
+      "profitable_after_costs": false,
+      "verdict": "NOT SUPPORTED — negative expected value after costs on recorded data",
+      "robustness": {
+        "bootstrap": {
+          "n": 19,
+          "mean": -1.4463157894736842,
+          "ci95": [
+            -2.249473684210526,
+            -0.6773684210526311
+          ],
+          "pMeanLe0": 1,
+          "reps": 2000,
+          "seed": 42
+        },
+        "permutation": {
+          "actual_pnl": -27.48,
+          "null_mean": -32.44363333333333,
+          "null_p95": -22.460000000000004,
+          "p_value": 0.26245847176079734,
+          "reps": 300,
+          "seed": 43
+        },
+        "walk_forward_folds": [
+          {
+            "fold": 1,
+            "from": "2026-12-11T22:00:00.000Z",
+            "to": "2026-12-14T13:00:00.000Z",
+            "ticks": 39,
+            "trades": 1,
+            "closed": 1,
+            "realized_pnl": -1.2600000000000005,
+            "ending_equity": 9998.74,
+            "max_drawdown": 1.7199999999993452
+          },
+          {
+            "fold": 2,
+            "from": "2026-12-14T14:00:00.000Z",
+            "to": "2026-12-15T05:17:20.000Z",
+            "ticks": 164,
+            "trades": 1,
+            "closed": 1,
+            "realized_pnl": -1.6099999999999985,
+            "ending_equity": 9998.39,
+            "max_drawdown": 1.610000000000582
+          },
+          {
+            "fold": 3,
+            "from": "2026-12-15T05:18:38.000Z",
+            "to": "2026-12-15T07:42:27.000Z",
+            "ticks": 625,
+            "trades": 10,
+            "closed": 10,
+            "realized_pnl": -14.889999999999997,
+            "ending_equity": 9985.11,
+            "max_drawdown": 14.889999999999418
+          },
+          {
+            "fold": 4,
+            "from": "2026-12-15T07:43:54.000Z",
+            "to": "2026-12-15T18:25:42.000Z",
+            "ticks": 519,
+            "trades": 15,
+            "closed": 5,
+            "realized_pnl": -8.860000000000001,
+            "ending_equity": 9978.61,
+            "max_drawdown": 21.389999999999418
+          }
+        ],
+        "walk_forward_positive_folds": 0,
+        "slip_stress": [
+          {
+            "slip_dollars": 0.01,
+            "realized_pnl": -30.739999999999995,
+            "trades": 23,
+            "ending_equity": 9956.98
+          },
+          {
+            "slip_dollars": 0.02,
+            "realized_pnl": -13.740000000000004,
+            "trades": 14,
+            "ending_equity": 9973.339999999997
+          },
+          {
+            "slip_dollars": 0.03,
+            "realized_pnl": 0,
+            "trades": 0,
+            "ending_equity": 10000
+          }
+        ],
+        "fee_stress": [
+          {
+            "fee_multiplier": 1.5,
+            "realized_pnl": -33.834999999999994
+          },
+          {
+            "fee_multiplier": 2,
+            "realized_pnl": -40.19
+          }
+        ],
+        "walk_forward_optimization": {
+          "oos": [
+            {
+              "fold": 2,
+              "chosen_params": {
+                "thresholdTicks": 1300,
+                "spreadMax": 0.04,
+                "maxMinutes": 15,
+                "maxEntry": 0.9
+              },
+              "train_pnl": 0,
+              "test_pnl": 0,
+              "test_trades": 0,
+              "test_equity": 10000
+            },
+            {
+              "fold": 3,
+              "chosen_params": {
+                "thresholdTicks": 1300,
+                "spreadMax": 0.04,
+                "maxMinutes": 15,
+                "maxEntry": 0.9
+              },
+              "train_pnl": 0,
+              "test_pnl": -6.339999999999998,
+              "test_trades": 4,
+              "test_equity": 9993.34
+            },
+            {
+              "fold": 4,
+              "chosen_params": {
+                "thresholdTicks": 1300,
+                "spreadMax": 0.04,
+                "maxMinutes": 30,
+                "maxEntry": 0.9
+              },
+              "train_pnl": 2.869999999999999,
+              "test_pnl": -0.7799999999999986,
+              "test_trades": 9,
+              "test_equity": 9989.3
+            }
+          ],
+          "oos_total_pnl": -7.1199999999999966,
+          "hindsight_best": {
+            "cell": {
+              "thresholdTicks": 800,
+              "spreadMax": 0.04,
+              "maxMinutes": 30,
+              "maxEntry": 0.9
+            },
+            "realized_pnl": 7.850000000000002,
+            "trades": 26
+          }
+        },
+        "deflated_sharpe": {
+          "valid": true,
+          "T": 19,
+          "mean_trade_return": -0.1401983604384055,
+          "sharpe_per_trade": -0.8146205584828303,
+          "skew": -1.067251209690999,
+          "kurtosis": 4.6053354064526175,
+          "psr_vs_zero": 0.00004504019351124401,
+          "trials": 54,
+          "expected_max_sharpe": 0.8795895557242076,
+          "deflated_sharpe": 4.891395146957451e-17,
+          "source": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2460551"
+        }
+      },
+      "closed_trades": [
+        {
+          "ticker": "KXAAAGASM-26DEC31-3.30",
+          "topic": "gas",
+          "event_ticker": "KXAAAGASM-26DEC31",
+          "side": "yes",
+          "entry_price": 0.32,
+          "quantity": 31,
+          "opened_at": "2026-12-14T06:00:00.000Z",
+          "exit_price": 0.31,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-14T07:00:00.000Z",
+          "realized_pnl": -1.2600000000000005,
+          "kalshi_url": "https://kalshi.com/events/KXAAAGASM-26DEC31"
+        },
+        {
+          "ticker": "KXRT-AVE-60",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "yes",
+          "entry_price": 0.83,
+          "quantity": 12,
+          "opened_at": "2026-12-15T05:13:30.000Z",
+          "exit_price": 0.72,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T05:17:20.000Z",
+          "realized_pnl": -1.6099999999999985,
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXRT-AVE-75",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "yes",
+          "entry_price": 0.53,
+          "quantity": 18,
+          "opened_at": "2026-12-15T05:18:38.000Z",
+          "exit_price": 0.52,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T05:50:08.000Z",
+          "realized_pnl": -0.8200000000000016,
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXRT-AVE-70",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "yes",
+          "entry_price": 0.38,
+          "quantity": 26,
+          "opened_at": "2026-12-15T07:07:33.000Z",
+          "exit_price": 0.32,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T07:09:06.000Z",
+          "realized_pnl": -2.3900000000000006,
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-BEN",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "yes",
+          "entry_price": 0.85,
+          "quantity": 11,
+          "opened_at": "2026-12-15T07:17:01.000Z",
+          "exit_price": 0.79,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T07:18:04.000Z",
+          "realized_pnl": -0.8899999999999983,
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXBTCD-26DEC1517-T41999.99",
+          "topic": "crypto",
+          "event_ticker": "KXBTCD-26DEC1517",
+          "side": "yes",
+          "entry_price": 0.82,
+          "quantity": 12,
+          "opened_at": "2026-12-15T07:07:33.000Z",
+          "exit_price": 0.85,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T07:23:31.000Z",
+          "realized_pnl": 0.11999999999999943,
+          "kalshi_url": "https://kalshi.com/events/KXBTCD-26DEC1517"
+        },
+        {
+          "ticker": "KXRT-AVE-75",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "yes",
+          "entry_price": 0.18,
+          "quantity": 55,
+          "opened_at": "2026-12-15T07:07:33.000Z",
+          "exit_price": 0.17,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T07:23:31.000Z",
+          "realized_pnl": -1.6699999999999988,
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXRT-AVE-80",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "yes",
+          "entry_price": 0.09,
+          "quantity": 111,
+          "opened_at": "2026-12-15T07:07:33.000Z",
+          "exit_price": 0.07,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T07:23:31.000Z",
+          "realized_pnl": -3.37,
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXRT-DUNE-80",
+          "topic": "culture",
+          "event_ticker": "KXRT-DUNE",
+          "side": "yes",
+          "entry_price": 0.12,
+          "quantity": 83,
+          "opened_at": "2026-12-15T07:07:33.000Z",
+          "exit_price": 0.1,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T07:23:31.000Z",
+          "realized_pnl": -2.8099999999999987,
+          "kalshi_url": "https://kalshi.com/events/KXRT-DUNE"
+        },
+        {
+          "ticker": "KXBTCD-26DEC1517-T42499.99",
+          "topic": "crypto",
+          "event_ticker": "KXBTCD-26DEC1517",
+          "side": "yes",
+          "entry_price": 0.75,
+          "quantity": 13,
+          "opened_at": "2026-12-15T07:07:33.000Z",
+          "exit_price": 0.79,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T07:25:29.000Z",
+          "realized_pnl": 0.17999999999999958,
+          "kalshi_url": "https://kalshi.com/events/KXBTCD-26DEC1517"
+        },
+        {
+          "ticker": "KXRT-AVE-60",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "yes",
+          "entry_price": 0.71,
+          "quantity": 14,
+          "opened_at": "2026-12-15T07:07:33.000Z",
+          "exit_price": 0.72,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T07:25:29.000Z",
+          "realized_pnl": -0.26999999999999946,
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-TOM",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "no",
+          "entry_price": 0.49,
+          "quantity": 20,
+          "opened_at": "2026-12-15T07:34:27.000Z",
+          "exit_price": 0.4,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T07:36:34.000Z",
+          "realized_pnl": -2.4900000000000007,
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-TOM",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "no",
+          "entry_price": 0.35,
+          "quantity": 28,
+          "opened_at": "2026-12-15T07:43:54.000Z",
+          "exit_price": 0.43,
+          "exit_reason": "target",
+          "closed_at": "2026-12-15T08:01:37.000Z",
+          "realized_pnl": 1.3000000000000003,
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-TOM",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "no",
+          "entry_price": 0.38,
+          "quantity": 26,
+          "opened_at": "2026-12-15T08:06:35.000Z",
+          "exit_price": 0.31,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T08:07:25.000Z",
+          "realized_pnl": -2.6400000000000006,
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "no",
+          "entry_price": 0.15,
+          "quantity": 66,
+          "opened_at": "2026-12-15T08:38:53.000Z",
+          "exit_price": 0.06,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T08:51:22.000Z",
+          "realized_pnl": -6.800000000000001,
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXBTCY-27JAN0100-B47500",
+          "topic": "crypto",
+          "event_ticker": "KXBTCY-27JAN0100",
+          "side": "no",
+          "entry_price": 0.67,
+          "quantity": 14,
+          "opened_at": "2026-12-15T12:00:00.000Z",
+          "exit_price": 0.65,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T13:00:00.000Z",
+          "realized_pnl": -0.7300000000000011,
+          "kalshi_url": "https://kalshi.com/events/KXBTCY-27JAN0100"
+        },
+        {
+          "ticker": "KXRT-DUNE-75",
+          "topic": "culture",
+          "event_ticker": "KXRT-DUNE",
+          "side": "yes",
+          "entry_price": 0.77,
+          "quantity": 12,
+          "opened_at": "2026-12-15T15:00:00.000Z",
+          "exit_price": 0.75,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T16:00:00.000Z",
+          "realized_pnl": -0.5500000000000003,
+          "kalshi_url": "https://kalshi.com/events/KXRT-DUNE"
+        },
+        {
+          "ticker": "KXBTC40VS50-BTC-27DEC30",
+          "topic": "crypto",
+          "event_ticker": "KXBTC40VS50-BTC-27DEC30",
+          "side": "no",
+          "entry_price": 0.46,
+          "quantity": 21,
+          "opened_at": "2026-12-15T08:51:22.000Z",
+          "exit_price": 0.53,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T18:22:59.000Z",
+          "realized_pnl": 0.7300000000000005,
+          "kalshi_url": "https://kalshi.com/events/KXBTC40VS50-BTC-27DEC30"
+        },
+        {
+          "ticker": "KXAAAGASW-26DEC21-3.3000",
+          "topic": "gas",
+          "event_ticker": "KXAAAGASW-26DEC21",
+          "side": "yes",
+          "entry_price": 0.61,
+          "quantity": 16,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "exit_price": 0.55,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T18:25:42.000Z",
+          "realized_pnl": -1.5099999999999991,
+          "kalshi_url": "https://kalshi.com/events/KXAAAGASW-26DEC21"
+        }
+      ],
+      "open_trades": [
+        {
+          "ticker": "KXAAAGASW-26DEC21-3.3200",
+          "topic": "gas",
+          "event_ticker": "KXAAAGASW-26DEC21",
+          "side": "yes",
+          "entry_price": 0.25,
+          "quantity": 40,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXAAAGASW-26DEC21"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-BENE",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "no",
+          "entry_price": 0.09,
+          "quantity": 111,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-TEY",
+          "topic": "culture",
+          "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+          "side": "yes",
+          "entry_price": 0.6,
+          "quantity": 16,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+        },
+        {
+          "ticker": "KXRT-AVE-50",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "yes",
+          "entry_price": 0.78,
+          "quantity": 12,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXRT-AVE-55",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "yes",
+          "entry_price": 0.65,
+          "quantity": 15,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXRT-AVE-60",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "yes",
+          "entry_price": 0.5,
+          "quantity": 20,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXRT-AVE-65",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "yes",
+          "entry_price": 0.27,
+          "quantity": 37,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXRT-AVE-70",
+          "topic": "culture",
+          "event_ticker": "KXRT-AVE",
+          "side": "yes",
+          "entry_price": 0.22,
+          "quantity": 45,
+          "opened_at": "2026-12-15T18:22:59.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
+        },
+        {
+          "ticker": "KXAAAGASM-26DEC31-3.30",
+          "topic": "gas",
+          "event_ticker": "KXAAAGASM-26DEC31",
+          "side": "yes",
+          "entry_price": 0.15,
+          "quantity": 66,
+          "opened_at": "2026-12-15T18:25:42.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXAAAGASM-26DEC31"
+        },
+        {
+          "ticker": "KXBTC15M-26DEC151330-30",
+          "topic": "crypto",
+          "event_ticker": "KXBTC15M-26DEC151330",
+          "side": "yes",
+          "entry_price": 0.62,
+          "quantity": 16,
+          "opened_at": "2026-12-15T18:25:42.000Z",
+          "kalshi_url": "https://kalshi.com/events/KXBTC15M-26DEC151330"
+        }
+      ],
+      "grid_rows": [
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.04,
+            "maxMinutes": 15,
+            "maxEntry": 0.9
+          },
+          "trades": 26,
+          "closed": 15,
+          "realized_pnl": 0.4500000000000053,
+          "win_rate": 0.26666666666666666,
+          "max_drawdown": 23.799999999999272
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.04,
+            "maxMinutes": 15,
+            "maxEntry": 0.95
+          },
+          "trades": 26,
+          "closed": 15,
+          "realized_pnl": 0.4500000000000053,
+          "win_rate": 0.26666666666666666,
+          "max_drawdown": 23.799999999999272
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.04,
+            "maxMinutes": 15,
+            "maxEntry": 1
+          },
+          "trades": 26,
+          "closed": 15,
+          "realized_pnl": 0.4500000000000053,
+          "win_rate": 0.26666666666666666,
+          "max_drawdown": 23.799999999999272
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.04,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 26,
+          "closed": 15,
+          "realized_pnl": 7.850000000000002,
+          "win_rate": 0.3333333333333333,
+          "max_drawdown": 20.049999999997453
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.04,
+            "maxMinutes": 30,
+            "maxEntry": 0.95
+          },
+          "trades": 26,
+          "closed": 15,
+          "realized_pnl": 7.850000000000002,
+          "win_rate": 0.3333333333333333,
+          "max_drawdown": 20.049999999997453
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.04,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 26,
+          "closed": 15,
+          "realized_pnl": 7.850000000000002,
+          "win_rate": 0.3333333333333333,
+          "max_drawdown": 20.049999999997453
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.06,
+            "maxMinutes": 15,
+            "maxEntry": 0.9
+          },
+          "trades": 35,
+          "closed": 24,
+          "realized_pnl": -32.83,
+          "win_rate": 0.16666666666666666,
+          "max_drawdown": 57.07999999999811
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.06,
+            "maxMinutes": 15,
+            "maxEntry": 0.95
+          },
+          "trades": 35,
+          "closed": 24,
+          "realized_pnl": -32.83,
+          "win_rate": 0.16666666666666666,
+          "max_drawdown": 57.07999999999811
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.06,
+            "maxMinutes": 15,
+            "maxEntry": 1
+          },
+          "trades": 35,
+          "closed": 24,
+          "realized_pnl": -32.83,
+          "win_rate": 0.16666666666666666,
+          "max_drawdown": 57.07999999999811
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.06,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 35,
+          "closed": 24,
+          "realized_pnl": -32.969999999999985,
+          "win_rate": 0.16666666666666666,
+          "max_drawdown": 57.219999999997526
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.06,
+            "maxMinutes": 30,
+            "maxEntry": 0.95
+          },
+          "trades": 35,
+          "closed": 24,
+          "realized_pnl": -32.969999999999985,
+          "win_rate": 0.16666666666666666,
+          "max_drawdown": 57.219999999997526
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.06,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 35,
+          "closed": 24,
+          "realized_pnl": -32.969999999999985,
+          "win_rate": 0.16666666666666666,
+          "max_drawdown": 57.219999999997526
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.08,
+            "maxMinutes": 15,
+            "maxEntry": 0.9
+          },
+          "trades": 41,
+          "closed": 30,
+          "realized_pnl": -56.78,
+          "win_rate": 0.13333333333333333,
+          "max_drawdown": 78.94999999999891
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.08,
+            "maxMinutes": 15,
+            "maxEntry": 0.95
+          },
+          "trades": 41,
+          "closed": 30,
+          "realized_pnl": -56.78,
+          "win_rate": 0.13333333333333333,
+          "max_drawdown": 78.94999999999891
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.08,
+            "maxMinutes": 15,
+            "maxEntry": 1
+          },
+          "trades": 41,
+          "closed": 30,
+          "realized_pnl": -56.78,
+          "win_rate": 0.13333333333333333,
+          "max_drawdown": 78.94999999999891
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.08,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 41,
+          "closed": 30,
+          "realized_pnl": -56.92,
+          "win_rate": 0.13333333333333333,
+          "max_drawdown": 79.08999999999833
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.08,
+            "maxMinutes": 30,
+            "maxEntry": 0.95
+          },
+          "trades": 41,
+          "closed": 30,
+          "realized_pnl": -56.92,
+          "win_rate": 0.13333333333333333,
+          "max_drawdown": 79.08999999999833
+        },
+        {
+          "params": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.08,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 41,
+          "closed": 30,
+          "realized_pnl": -56.92,
+          "win_rate": 0.13333333333333333,
+          "max_drawdown": 79.08999999999833
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.04,
+            "maxMinutes": 15,
+            "maxEntry": 0.9
+          },
+          "trades": 23,
+          "closed": 13,
+          "realized_pnl": -14.93,
+          "win_rate": 0.23076923076923078,
+          "max_drawdown": 27.459999999999127
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.04,
+            "maxMinutes": 15,
+            "maxEntry": 0.95
+          },
+          "trades": 23,
+          "closed": 13,
+          "realized_pnl": -14.93,
+          "win_rate": 0.23076923076923078,
+          "max_drawdown": 27.459999999999127
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.04,
+            "maxMinutes": 15,
+            "maxEntry": 1
+          },
+          "trades": 23,
+          "closed": 13,
+          "realized_pnl": -14.93,
+          "win_rate": 0.23076923076923078,
+          "max_drawdown": 27.459999999999127
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.04,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 23,
+          "closed": 13,
+          "realized_pnl": -7.400000000000001,
+          "win_rate": 0.3076923076923077,
+          "max_drawdown": 23.57999999999629
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.04,
+            "maxMinutes": 30,
+            "maxEntry": 0.95
+          },
+          "trades": 23,
+          "closed": 13,
+          "realized_pnl": -7.400000000000001,
+          "win_rate": 0.3076923076923077,
+          "max_drawdown": 23.57999999999629
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.04,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 23,
+          "closed": 13,
+          "realized_pnl": -7.400000000000001,
+          "win_rate": 0.3076923076923077,
+          "max_drawdown": 23.57999999999629
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.06,
+            "maxMinutes": 15,
+            "maxEntry": 0.9
+          },
+          "trades": 29,
+          "closed": 19,
+          "realized_pnl": -27.48,
+          "win_rate": 0.21052631578947367,
+          "max_drawdown": 40.0099999999984
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.06,
+            "maxMinutes": 15,
+            "maxEntry": 0.95
+          },
+          "trades": 29,
+          "closed": 19,
+          "realized_pnl": -27.48,
+          "win_rate": 0.21052631578947367,
+          "max_drawdown": 40.0099999999984
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.06,
+            "maxMinutes": 15,
+            "maxEntry": 1
+          },
+          "trades": 29,
+          "closed": 19,
+          "realized_pnl": -27.48,
+          "win_rate": 0.21052631578947367,
+          "max_drawdown": 40.0099999999984
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.06,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 29,
+          "closed": 19,
+          "realized_pnl": -27.49,
+          "win_rate": 0.21052631578947367,
+          "max_drawdown": 40.0199999999968
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.06,
+            "maxMinutes": 30,
+            "maxEntry": 0.95
+          },
+          "trades": 29,
+          "closed": 19,
+          "realized_pnl": -27.49,
+          "win_rate": 0.21052631578947367,
+          "max_drawdown": 40.0199999999968
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.06,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 29,
+          "closed": 19,
+          "realized_pnl": -27.49,
+          "win_rate": 0.21052631578947367,
+          "max_drawdown": 40.0199999999968
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.08,
+            "maxMinutes": 15,
+            "maxEntry": 0.9
+          },
+          "trades": 33,
+          "closed": 23,
+          "realized_pnl": -41.309999999999995,
+          "win_rate": 0.21739130434782608,
+          "max_drawdown": 53.840000000000146
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.08,
+            "maxMinutes": 15,
+            "maxEntry": 0.95
+          },
+          "trades": 33,
+          "closed": 23,
+          "realized_pnl": -41.309999999999995,
+          "win_rate": 0.21739130434782608,
+          "max_drawdown": 53.840000000000146
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.08,
+            "maxMinutes": 15,
+            "maxEntry": 1
+          },
+          "trades": 33,
+          "closed": 23,
+          "realized_pnl": -41.309999999999995,
+          "win_rate": 0.21739130434782608,
+          "max_drawdown": 53.840000000000146
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.08,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 33,
+          "closed": 23,
+          "realized_pnl": -41.31999999999999,
+          "win_rate": 0.21739130434782608,
+          "max_drawdown": 53.849999999998545
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.08,
+            "maxMinutes": 30,
+            "maxEntry": 0.95
+          },
+          "trades": 33,
+          "closed": 23,
+          "realized_pnl": -41.31999999999999,
+          "win_rate": 0.21739130434782608,
+          "max_drawdown": 53.849999999998545
+        },
+        {
+          "params": {
+            "thresholdTicks": 1000,
+            "spreadMax": 0.08,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 33,
+          "closed": 23,
+          "realized_pnl": -41.31999999999999,
+          "win_rate": 0.21739130434782608,
+          "max_drawdown": 53.849999999998545
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.04,
+            "maxMinutes": 15,
+            "maxEntry": 0.9
+          },
+          "trades": 13,
+          "closed": 6,
+          "realized_pnl": -7.229999999999997,
+          "win_rate": 0.16666666666666666,
+          "max_drawdown": 17.149999999999636
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.04,
+            "maxMinutes": 15,
+            "maxEntry": 0.95
+          },
+          "trades": 13,
+          "closed": 6,
+          "realized_pnl": -7.229999999999997,
+          "win_rate": 0.16666666666666666,
+          "max_drawdown": 17.149999999999636
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.04,
+            "maxMinutes": 15,
+            "maxEntry": 1
+          },
+          "trades": 13,
+          "closed": 6,
+          "realized_pnl": -7.229999999999997,
+          "win_rate": 0.16666666666666666,
+          "max_drawdown": 17.149999999999636
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.04,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 13,
+          "closed": 6,
+          "realized_pnl": -0.3399999999999981,
+          "win_rate": 0.3333333333333333,
+          "max_drawdown": 16.49999999999818
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.04,
+            "maxMinutes": 30,
+            "maxEntry": 0.95
+          },
+          "trades": 13,
+          "closed": 6,
+          "realized_pnl": -0.3399999999999981,
+          "win_rate": 0.3333333333333333,
+          "max_drawdown": 16.49999999999818
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.04,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 13,
+          "closed": 6,
+          "realized_pnl": -0.3399999999999981,
+          "win_rate": 0.3333333333333333,
+          "max_drawdown": 16.49999999999818
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.06,
+            "maxMinutes": 15,
+            "maxEntry": 0.9
+          },
+          "trades": 15,
+          "closed": 8,
+          "realized_pnl": -10.509999999999996,
+          "win_rate": 0.125,
+          "max_drawdown": 20.43000000000029
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.06,
+            "maxMinutes": 15,
+            "maxEntry": 0.95
+          },
+          "trades": 15,
+          "closed": 8,
+          "realized_pnl": -10.509999999999996,
+          "win_rate": 0.125,
+          "max_drawdown": 20.43000000000029
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.06,
+            "maxMinutes": 15,
+            "maxEntry": 1
+          },
+          "trades": 15,
+          "closed": 8,
+          "realized_pnl": -10.509999999999996,
+          "win_rate": 0.125,
+          "max_drawdown": 20.43000000000029
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.06,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 15,
+          "closed": 8,
+          "realized_pnl": -3.6199999999999974,
+          "win_rate": 0.25,
+          "max_drawdown": 17.789999999999054
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.06,
+            "maxMinutes": 30,
+            "maxEntry": 0.95
+          },
+          "trades": 15,
+          "closed": 8,
+          "realized_pnl": -3.6199999999999974,
+          "win_rate": 0.25,
+          "max_drawdown": 17.789999999999054
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.06,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 15,
+          "closed": 8,
+          "realized_pnl": -3.6199999999999974,
+          "win_rate": 0.25,
+          "max_drawdown": 17.789999999999054
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.08,
+            "maxMinutes": 15,
+            "maxEntry": 0.9
+          },
+          "trades": 18,
+          "closed": 11,
+          "realized_pnl": -22.519999999999992,
+          "win_rate": 0.09090909090909091,
+          "max_drawdown": 32.44000000000233
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.08,
+            "maxMinutes": 15,
+            "maxEntry": 0.95
+          },
+          "trades": 18,
+          "closed": 11,
+          "realized_pnl": -22.519999999999992,
+          "win_rate": 0.09090909090909091,
+          "max_drawdown": 32.44000000000233
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.08,
+            "maxMinutes": 15,
+            "maxEntry": 1
+          },
+          "trades": 18,
+          "closed": 11,
+          "realized_pnl": -22.519999999999992,
+          "win_rate": 0.09090909090909091,
+          "max_drawdown": 32.44000000000233
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.08,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "trades": 18,
+          "closed": 11,
+          "realized_pnl": -15.629999999999999,
+          "win_rate": 0.18181818181818182,
+          "max_drawdown": 25.55000000000109
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.08,
+            "maxMinutes": 30,
+            "maxEntry": 0.95
+          },
+          "trades": 18,
+          "closed": 11,
+          "realized_pnl": -15.629999999999999,
+          "win_rate": 0.18181818181818182,
+          "max_drawdown": 25.55000000000109
+        },
+        {
+          "params": {
+            "thresholdTicks": 1300,
+            "spreadMax": 0.08,
+            "maxMinutes": 30,
+            "maxEntry": 1
+          },
+          "trades": 18,
+          "closed": 11,
+          "realized_pnl": -15.629999999999999,
+          "win_rate": 0.18181818181818182,
+          "max_drawdown": 25.55000000000109
+        }
+      ]
+    }
+  ],
+  "comparison": {
+    "h2_vs_h3_filter_adds_value": null,
+    "h3_mean_pnl_per_closed_trade": null,
+    "h2_mean_pnl_per_closed_trade": -3.014516129032258,
+    "h4_vs_h1_guard_adds_value": false,
+    "h4_mean_pnl_per_closed_trade": -1.4463157894736842,
+    "h1_mean_pnl_per_closed_trade": -1.393,
+    "caveat": "Per-trade means on small samples; read the bootstrap CIs before drawing conclusions."
+  },
+  "wfo_forward_test_candidates": [],
+  "headline": "No hypothesis passes all pre-registered falsification criteria on the latest recorded DEMO data — profitability remains NOT DEMONSTRATED.",
+  "meta": {
+    "falsification_criteria": "data/strategy-lab/HYPOTHESIS.md (H1–H3) + docs/session-98f46c26/H4-preregistration.md (H4)",
+    "limitations": [
+      "Recorded REST observations + official hourly candlesticks only — no second-level trade tape (F-06).",
+      "Sample is days of DEMO data; demo volumes include test artifacts (D-R7).",
+      "Walk-forward folds reset positions at boundaries (conservative).",
+      "H4 volume guard uses the snapshot field; markets missing volume are excluded (never inferred).",
+      "Multiple testing across H1–H4; DSR rows report selection risk.",
+      "Not financial advice; Kalshi demo environment (mock funds)."
+    ]
+  }
+}

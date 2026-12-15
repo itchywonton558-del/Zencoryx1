@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalshi Demo · Limitations of the connected tools (manual review)</title>
+<style>body{font:1rem/1.55 system-ui,sans-serif;color:#162839;background:#f5f8fa;max-width:70rem;margin:3rem auto;padding:0 1rem}a{color:#075d90}nav{display:flex;flex-wrap:wrap;gap:.9rem}table{border-collapse:collapse;width:100%;background:white}th,td{text-align:left;vertical-align:top;padding:.6rem;border-bottom:1px solid #d2dde4}th{background:#e5edf2}.table{overflow:auto}code{overflow-wrap:anywhere}.warn{color:#8a5a00;font-weight:600}</style>
+<main>
+<nav aria-label="Site"><a href="../../index.html">Home</a><a href="index.html">Session 98f46c26</a><a href="flagged.html">Flagged for Review</a><a href="../kalshi-live/flagged.html">Project flagged log</a></nav>
+
+<h1>Limitations of the connected tools — manual review</h1>
+<p><time datetime="2026-12-15">December 15, 2026</time> · Session <code>98f46c26</code>. Every row states what was
+<em>actually verified</em> this session versus what remains unverified, with the official reference or the concrete error.
+Statuses are read from each connector's own <code>list_connector_tools</code>/tool results — not assumed. Nothing here is inferred;
+unverified cells are left explicitly marked.</p>
+
+<div class="table"><table><thead><tr>
+<th scope="col">Tool</th><th scope="col">Connector state</th><th scope="col">What works (verified this session)</th>
+<th scope="col">Limitations / what did NOT work</th><th scope="col">Reference</th>
+</tr></thead><tbody>
+
+<tr><td>GitHub</td><td><code>unsupported</code> as a connector — <code>git</code>/<code>gh</code> CLI used</td>
+<td>Clone, branch, commit, push, PR creation/merge, Actions runs, Pages status via CLI and API.</td>
+<td class="warn">No GitHub connector toolset in Arena. Prior sessions measured <code>gh secret list</code> → HTTP 403, so <strong>repository secret presence is unverified from the sandbox</strong>; secrets must be set in the GitHub UI. Actions log <em>blobs</em> are unreachable from the sandbox (results read via check-run annotations).</td>
+<td><a href="https://docs.github.com/en/pages">GitHub Pages docs</a> · <a href="https://docs.github.com/en/actions">Actions docs</a></td></tr>
+
+<tr><td>Vercel</td><td class="ok" style="color:#0b6a0b;font-weight:600">enabled (read-only this session)</td>
+<td>Team <code>vercx</code> (Hobby, OWNER) listed; projects listed; <code>zencoryx1-kalshi-relay</code> production <strong>READY/PROMOTED</strong> on <code>main</code> @ <code>1c23443</code>; env var <em>names</em> visible (sensitive values redacted by the connector).</td>
+<td class="warn">Earlier sessions hit <strong>402 <code>api-deployments-young-hobby-team-24h</code></strong> (Hobby &gt;100 deploys/24h quota) and <code>zencoryx-kalshi-demo</code> is <strong>paused</strong> (503 <code>DEPLOYMENT_PAUSED</code>, F-45-01/F-21). This session therefore made <strong>zero</strong> Vercel setting/deploy changes; unpause + quota are owner decisions (Linear <a href="https://linear.app/x2412/issue/X24-29">X24-29</a>). Deployment <em>logs</em> were not read. Previews are SSO-protected (302).</td>
+<td><a href="https://vercel.com/docs/deployments">Vercel deployments</a> · <a href="https://vercel.com/docs/limits/plans">plan limits</a></td></tr>
+
+<tr><td>Supabase</td><td class="ok" style="color:#0b6a0b;font-weight:600">enabled</td>
+<td>Project <code>zencoryx-kalshi-demo</code> (<code>feaxzaenefobyfiuyyur</code>) <code>ACTIVE_HEALTHY</code> (Postgres 17.12, us-east-1); SQL executed: namespaced table <code>session_98f46c26_evidence</code> created with RLS enabled, 8 evidence rows inserted.</td>
+<td class="warn">Free-tier project shared with earlier sessions' edge functions (<code>kalshi/portfolio</code>) — this session did not touch them. <strong>No automated sync</strong> from Supabase back into the repo site; the table is evidence, not a pipeline. RLS is enabled with <em>no</em> public policies, so the table is not publicly readable (intentional).</td>
+<td><a href="https://supabase.com/docs">Supabase docs</a> · <a href="https://supabase.com/docs/guides/database/postgres/row-level-security">RLS</a></td></tr>
+
+<tr><td>Linear</td><td class="ok" style="color:#0b6a0b;font-weight:600">enabled</td>
+<td>Team <code>X24</code> listed; issues <a href="https://linear.app/x2412/issue/X24-27">X24-27</a>, <a href="https://linear.app/x2412/issue/X24-28">X24-28</a>, <a href="https://linear.app/x2412/issue/X24-29">X24-29</a> created with source links.</td>
+<td class="warn">Issues are unassigned (no assignee IDs known — none inferred). <strong>No two-way sync</strong>: repo state changes do not update Linear automatically, so issue status can go stale; treat the repo/COORDINATION board as the system of record. Webhooks not configured.</td>
+<td><a href="https://linear.app/docs">Linear docs</a></td></tr>
+
+<tr><td>Notion</td><td class="ok" style="color:#0b6a0b;font-weight:600">enabled</td>
+<td>Page “Kalshi Demo — Session 98f46c26 Report” created under the existing workspace page; search/list verified.</td>
+<td class="warn">Page is private to the integration/workspace share (<code>public_url: null</code>) — external viewers need workspace access. <strong>No scheduled export</strong> of repo content into Notion; content is a point-in-time snapshot. Concurrent sessions also write to this workspace (pages showed edits at 18:27Z) — additive writes only were used.</td>
+<td><a href="https://developers.notion.com/">Notion API</a></td></tr>
+
+<tr><td>Google Docs</td><td class="ok" style="color:#0b6a0b;font-weight:600">enabled</td>
+<td>Document created; executive summary appended (append verified by API reply + revision ID).</td>
+<td class="warn">Plain-text append only (no rich formatting pass). <strong>No automated refresh</strong> — the doc mirrors the repo at creation time and will drift until manually updated. Link-sharing state not modified (inherits the account default; may be private to the owner).</td>
+<td><a href="https://developers.google.com/workspace/docs/api">Google Docs API</a></td></tr>
+
+<tr><td>Google Sheets</td><td class="ok" style="color:#0b6a0b;font-weight:600">enabled</td>
+<td>Workbook “Kalshi Demo — Verification &amp; Trade Log (session 98f46c26)” created with 3 tabs; 53 cells written (connected-suite + trade-log rows), strategy-result rows appended after the test run.</td>
+<td class="warn">Writes are one-way snapshots; <strong>no live link</strong> to the collector, so the trade log does not auto-update. Cells contain no credentials or account identifiers (by policy). Formula/chart rendering not used — values are literal.</td>
+<td><a href="https://developers.google.com/workspace/sheets/api">Google Sheets API</a></td></tr>
+
+<tr><td>Kalshi demo API</td><td>public data reachable via collector; <strong>direct sandbox egress blocked</strong></td>
+<td>Collector workflow (GitHub Actions) reaches <code>external-api.demo.kalshi.co</code> and commits snapshots; official docs reachable for reference.</td>
+<td class="warn">This sandbox's egress allowlist does not include <code>*.kalshi.co</code> (measured: curl → no connection), so this session could not make live REST calls itself — all market numbers come from the committed collector snapshot, and authenticated trading is blocked on owner secrets (F-33 / <a href="https://linear.app/x2412/issue/X24-28">X24-28</a>). WebSocket feed is not consumed by this session.</td>
+<td><a href="https://docs.kalshi.com/">docs.kalshi.com</a> · <a href="https://docs.kalshi.com/getting_started/quick_start_websockets">WebSockets</a></td></tr>
+</tbody></table></div>
+
+<h2>How to review manually (5 minutes)</h2>
+<ol>
+<li>Open the <a href="index.html">session overview</a> and click every evidence link in the connected-suite table — each must resolve to the resource named.</li>
+<li>In Linear, confirm <a href="https://linear.app/x2412/issue/X24-27">X24-27</a> (key rotation) is actioned first — the demo key was exposed in chat (F-01).</li>
+<li>In Vercel, decide on <a href="https://linear.app/x2412/issue/X24-29">X24-29</a>: promote/redeploy after quota reset and unpause <code>zencoryx-kalshi-demo</code> if still desired (F-21/F-45-01).</li>
+<li>In GitHub → Settings → Secrets, set <code>KALSHI_DEMO_KEY_ID</code>/<code>KALSHI_DEMO_PRIVATE_KEY</code> to leave dry-run (F-33 / <a href="https://linear.app/x2412/issue/X24-28">X24-28</a>), then watch the trading workflow's first real (demo) fills land in the ledger.</li>
+<li>Re-run <code>node scripts/session-98f46c26/retest.mjs</code> after new data lands; only a hypothesis that passes all six pre-registered criteria on <em>new</em> data may advance.</li>
+</ol>
+
+<p><a href="flagged.html">Flagged for Review (this session)</a> · <a href="../kalshi-live/flagged.html">Project-wide flagged log</a> · <a href="index.html">Back to session overview</a></p>
+</main></html>
