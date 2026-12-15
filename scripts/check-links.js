@@ -23,11 +23,8 @@ for (const file of htmlFiles.sort()) {
   const html = fs.readFileSync(file, 'utf8');
   const baseMatch = html.match(/<base\s+[^>]*href=["']([^"']+)["']/i);
   let resolveDir = path.dirname(file);
-  if (baseMatch) {
-    const baseHref = baseMatch[1].trim();
-    if (!/^(https?:|\/\/)/i.test(baseHref)) {
-      resolveDir = path.resolve(path.dirname(file), baseHref);
-    }
+  if (baseMatch && !/^(https?:|\/\/)/i.test(baseMatch[1].trim())) {
+    resolveDir = path.resolve(path.dirname(file), baseMatch[1].trim());
   }
   const re = /(?:href|src)=["']([^"']+)["']/g;
   let match;

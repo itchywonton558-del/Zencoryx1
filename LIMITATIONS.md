@@ -137,13 +137,31 @@ Also see `docs/limitations.html` + `docs/flagged.html` (F-01..F-10) from this se
 - **Model/data:** ROI scores are unvalidated heuristics; simulated fills omit fees/slippage/queue; news-search links are not causal proof; WebSocket streaming is not exercised. https://docs.kalshi.com/websockets/websocket-connection · https://docs.kalshi.com/api-reference/events/get-events
 - **Parallel sessions:** duplicate dashboard variants and external mirrors are preserved. Use [`findings.html`](findings.html) and [`COORDINATION.md`](COORDINATION.md) as the current source of truth.
 
+## 2026-12-15 Addendum — session `arena-b16a898d` (`arena/b16a898d-zencoryx1`)
+
+Observed live on **2026-12-15** via `list_connector_tools`:
+
+| System | Status (2026-12-15) | Limitation / Action |
+|---|---|---|
+| GitHub connector | `unsupported` | Used pre-authenticated `git`/`gh` CLI instead. |
+| Vercel | `disconnected` | External project/env vars from 2026-12-14 could not be re-verified or updated today; reconnect in Arena if needed. |
+| Supabase | `disconnected` | Database/tables from 2026-12-14 could not be queried or updated today; reconnect in Arena if needed. |
+| Linear | `disconnected` | Earlier issues (`X24-2`…`X24-15`) could not be read/updated today; reconnect in Arena if needed. |
+| Notion | `disconnected` | Earlier pages could not be read/updated today; repo markdown is canonical. |
+| Google Docs | `disconnected` | Earlier docs could not be read/updated today; repo markdown is canonical. |
+| Google Sheets | `disconnected` | Earlier sheets could not be read/updated today; CSVs in `data/` are canonical. |
+| Kalshi Demo Auth | No private key supplied | Only API key ID (`<redacted-key-id>`) and key type (`Ed25519`) were provided; no signed calls or demo orders were executed. Rotate any previously pasted key. |
+| `COORDINATION.md` history | Merge duplication | Lines 545+ duplicate lines 1–544 from an earlier merge; preserved intact without deleting prior logs. |
+| Collector vs snapshot sweep depth | Partial pagination | `data/live/meta.json` (45 pages / 9,000 events) classified 2 gas events, while `verified/data.json` (60 pages / 12,000 events, `complete: false`) classified 229 gas markets. |
+| `data/flagged.json` F-02 contradiction | Resolved | Prior draft claimed `KALSHI_DEMO_PRIVATE_KEY` was stored via `gh secret set`, contradicting F-10 (HTTP 403). Aligned F-02 with F-10 and added F-11 for disconnected connectors. |
+
 ## Audit addendum — `arena-db71dd17` (2026-12-15)
 
 ### Connected-tools state observed in THIS session (`list_connector_tools`)
 | App / Tool | Status this session | Notes |
 |---|---|---|
 | GitHub | `unsupported` (connector) | `git` and `gh` CLI pre-authenticated and used for repo, PR, Actions, and Pages checks |
-| Vercel | `disconnected` | Prior sessions' deployments remain visible via GitHub commit statuses; connector not enabled here |
+| Vercel | `disconnected` | PR #43 check targetUrl confirmed Hobby build rate-limit (`https://vercel.com/vercx?upgradeToPro=build-rate-limit`); connector not enabled here |
 | Supabase | `disconnected` | Prior sessions' project/schema references preserved historically; not accessed or modified here |
 | Linear | `disconnected` | Prior sessions' issue IDs preserved historically; not accessed or modified here |
 | Notion | `disconnected` | Prior sessions' page IDs preserved historically; not accessed or modified here |
@@ -152,7 +170,7 @@ Also see `docs/limitations.html` + `docs/flagged.html` (F-01..F-10) from this se
 
 ### Runtime & data limitations observed (2026-12-15)
 - **Sandbox egress & credentials:** Shell egress is restricted to GitHub/npm/PyPI hosts (`*.kalshi.co` unreachable from bash). Only a Kalshi demo API Key ID (`<redacted-key-id>`) was supplied in the brief — no Ed25519 private key — so no authenticated balance/position/order requests were executed. Rotate the key at https://demo.kalshi.co/account/profile if shared unintentionally.
-- **Vercel status check on `main` (`49ec60f`):** `Vercel – zencoryx-kalshi-demo` = `success`, `Vercel – zencoryx1-kalshi-relay` = `success`, `Vercel – zencoryx-kalshi-api` = `failure` (`dpl_7Eb73gqLjDY1uNzTE2qHmhZgo9q5`). Logs could not be inspected here because the Vercel connector is `disconnected`; PR #41 noted Hobby build rate-limiting — flagged for manual review.
+- **Vercel status checks:** On PR #43, all three Vercel checks (`zencoryx-kalshi-api`, `zencoryx-kalshi-demo`, `zencoryx1-kalshi-relay`) failed with `targetUrl: https://vercel.com/vercx?upgradeToPro=build-rate-limit` — confirmed Hobby build rate-limit, not a code error.
 - **Scheduled collector (`kalshi-live.yml`):** Workflow state is `active`, but the latest run on `main` was push-triggered (`49422682213`, `2026-12-14T23:46Z`). No `schedule` cron run appeared over the subsequent ~5 hours — flagged for manual review (check GitHub Actions cron throttling / repo activity).
 - **Demo API data irregularities (`verified/data.json`, 2026-12-15T04:37Z partial 60-page sweep):** `KXMAXSHARDINGTEST` appears under `category: "Crypto"`; non-standard demo categories include `"harrison-test"` (9), `"Test"` (1), `"undefined"` (1), and duplicate `"Science & Technology"` (1) alongside `"Science and Technology"` (110); demo election markets report `volume_fp` > 500M contracts (demo-only activity, not real money).
 - **Branch constraint:** System-fixed branch `arena/db71dd17-zencoryx1` used instead of creating a separate `session-<id>/<task>` branch.

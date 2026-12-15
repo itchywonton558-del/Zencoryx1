@@ -2,6 +2,32 @@
 
 > **Purpose:** Coordinate parallel agent sessions and avoid duplicate work. Claim with session ID + scope, commit/push the claim, and do not edit another owner's files. Rebase before pushes. Unverified items belong on the public Flagged for Review page and do not block merge.
 
+## Arena Session `arena-b16a898d` (2026-12-15, ACTIVE)
+- **Session ID:** `arena-b16a898d`
+- **Branch:** `arena/b16a898d-zencoryx1` (Arena-fixed; branched from `49ec60fcf178b5a4128b927176448b0296b846c8` on `main`. System constraint forbids switching/creating/pushing any other branch — all work, commits, push, and PR use this branch.)
+- **Parallel activity observed:** `gh run list --workflow=kalshi-live.yml` showed a queued `workflow_dispatch` run (`49465843836`) on branch `arena/ce231922-zencoryx1`; that branch is NOT touched by this session.
+- **Note on COORDINATION.md:** Lines 545+ duplicate lines 1–544 (artifact of an earlier merge; preserved intact without deleting prior records).
+- **Connected apps state (checked 2026-12-15 via `list_connector_tools`):** `github` = `unsupported` (`git`/`gh` CLI used instead); `vercel` = `disconnected`; `supabase` = `disconnected`; `linear` = `disconnected`; `notion` = `disconnected`; `google_docs` = `disconnected`; `google_sheets` = `disconnected`. External mirrors from 2026-12-14 sessions were NOT re-verified or modified today.
+- **Credentials:** Only API key ID (`<redacted-key-id>`) and key type (`Ed25519`) were provided in this prompt — **no private key**. No key ID UUID or private key is committed anywhere (passes `scripts/verify_site.py` credential hygiene).
+- **Claimed scope (targeted bugfixes + 2026-12-15 live verification & review page):**
+  - `COORDINATION.md` (this claim + final PR/merge/Pages log)
+  - `scripts/check-links.js` (fix `<base href>` handling so `npm run check` passes without 26 false positives on `reports/a9a54808/a9_landing.html`)
+  - Broken 404 `docs.kalshi.com` URL fixes only: `.github/workflows/kalshi-live.yml`, `scripts/kalshi/collect.mjs`, `scripts/kalshi/probe-cors.mjs`, `docs/kalshi-live/connections.html`, `data/live/meta.json`, `data/live/cors-probe.json`, `docs/kalshi-live/data/meta.json`, `docs/kalshi-live/data/cors-probe.json`, `pages/flagged-review.html`, `docs/live/pages/flagged-review.html`, `flagged-review.html`, `docs/dashboard.html`
+  - `flagged.html` (fix unclosed `<code>gh</code CLI` tag + link to 2026-12-15 review page)
+  - `data/flagged.json` (resolve internal F-02 vs F-10 contradiction; add 2026-12-15 connector/key status note)
+  - `data/markets_snapshot.json` + `data/verified_snapshot.csv` + `pages/flagged.html` (update live-verified fields for `KXPGATOUR-MAST27-RMCI` resolving F-010, and record finalized `result: "yes"` resolutions for `KXBTC15M-26DEC141830-30` — also fixing its `eventTicker` typo — and `KXDEMOFUTHOURLY-26DEC15H00-UP`)
+  - `review-2026-12-15.html` (new clean, source-linked 2026-12-15 Executive Summary, Connected Tools Audit, Defect Fixes, Live Re-Checks, Flagged Items & Interactive Improvements page)
+  - `index.html` (additive link to `review-2026-12-15.html`), plus concise 2026-12-15 addenda in `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `VERIFICATION.md`, `docs/CONNECTOR_LIMITATIONS.md`, `README.md`
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| Claim & repo review | done | arena-b16a898d | `COORDINATION.md` | Full scan completed; 6 broken Kalshi doc URLs, 1 broken HTML tag, F-02/F-10 contradiction, `check-links.js` `<base>` bug, 2 resolved markets, RMCI volume recovered, COORDINATION.md duplication noted |
+| Fix link checker + 404 docs URLs + HTML/data defects | done | arena-b16a898d | scope above | Verified via `fetch_page` & local checks (`npm run check` exit 0: 150 docs / 1,784 links / 0 broken) |
+| Publish 2026-12-15 review page & doc addenda | done | arena-b16a898d | `review-2026-12-15.html`, `*.md`, `index.html` | 26/26 table rows linked to official `https://` sources |
+| Final QA, PR, merge, Pages confirmation | in progress | arena-b16a898d | repo | Opening PR to `main`, awaiting checks, merging, verifying Pages deploy |
+
+---
+
 ## Arena Session e14d2f5e6cc7 (this session, 2026-12-14)
 - **Session ID:** e14d2f5e6cc7
 - **Branch:** `arena/72788aad-zencoryx1` (Arena-fixed; do not rename/switch)
@@ -1086,3 +1112,4 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 - Link checker & CI guards verified (`npm run check`: 54 JS files OK, 149 HTML docs / 1759 relative links / 0 broken; `verify_site.py`: 6/6 PASS; `verify_audit_site.py`: 35 checks PASS; dead-URL `git grep` guard: 0 hits, commit `e1a8ce6`).
 - Live Pages verified prior to PR via `fetch_page` (`https://itchywonton558-del.github.io/Zencoryx1/`).
 - Needs manual review (non-blocking): `Vercel – zencoryx-kalshi-api` failure on `main` (`49ec60f`, `dpl_7Eb73gqLjDY1uNzTE2qHmhZgo9q5`), `kalshi-live.yml` cron schedule silence (~5h), disconnected connectors in this session (`vercel/supabase/linear/notion/google_docs/google_sheets`; `github=unsupported`), missing private key for authenticated demo trading, and Kalshi demo data irregularities (`KXMAXSHARDINGTEST` in `Crypto`, non-standard categories, >500M demo election volumes).
+- **Merge conflict log (2026-12-15):** while PR #43 was open, `origin/main` advanced to PR #42 (`8be50fa`, `arena-b16a898d`). Merged `origin/main` into `arena/db71dd17-zencoryx1`; resolved 4 conflicts (`EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `docs/dashboard.html`, `scripts/check-links.js`) preserving all of PR #42's work (`review-2026-12-15.html`, updated `data/markets_snapshot.json`, `data/flagged.json`, `flagged.html`, `pages/flagged.html`, `docs/CONNECTOR_LIMITATIONS.md`, `VERIFICATION.md`, `README.md`, `index.html`) alongside all of `arena-db71dd17`'s signing, V2 order, topic-regex, series-sweep, and CI guard fixes. PR #43 Vercel checks also confirmed Hobby build rate-limit (`https://vercel.com/vercx?upgradeToPro=build-rate-limit`).
