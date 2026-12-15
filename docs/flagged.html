@@ -7,7 +7,7 @@
 <main class="wrap"><h1>Flagged for Review</h1>
 <p class="muted">Unverified items and irregularities for manual review after the site is live. Request changes anytime — nothing here blocks the merge.</p>
 <table>
-<tr><th>ID</th><th>Item</th><th>Severity</th><th>Action for reviewer</th><th>Source</th></tr>
+<tr><th>ID</th><th>Item</th><th>Severity</th><th>Action for reviewer</th><th>Source <a href="https://docs.kalshi.com/welcome" target="_blank" rel="noopener">official source</a></th></tr>
 <tr><td><b>F-01</b></td><td>Ed25519 private key was pasted in the prompt → treat as compromised (demo only). Key is <b>not</b> in the repo.</td><td>High</td><td><b>Rotate/delete the key</b> in Kalshi demo settings; create a fresh key; store only in Vercel/Supabase env vars.</td><td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Kalshi API Keys</a></td></tr>
 <tr><td><b>F-02</b></td><td>Sandbox cannot reach <code>kalshi.co</code> directly → live market values unverified from here.</td><td>Medium</td><td>Open the dashboard from your browser; confirm LIVE vs SIMULATED badge.</td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments</a></td></tr>
 <tr><td><b>F-03</b></td><td>Browser CORS for Kalshi public REST unverified.</td><td>Medium</td><td>If direct fetch fails, deploy backend and use <code>?api=</code>.</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated Requests</a></td></tr>

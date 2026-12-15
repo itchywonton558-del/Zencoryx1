@@ -98,3 +98,9 @@ Full detail: `VERIFICATION.md` (line-by-line), `LIMITATIONS.md`, `docs/flagged.h
 
 ## Connected tools
 Vercel, Supabase, Linear, Notion, Google Docs/Sheets/Drive connectors validated (read). GitHub used for repo/PR/deploy. See `COORDINATION.md` and `docs/connections.html`.
+
+## Final integration addendum — `arena-df1da94c` (2026-12-14)
+
+The newer `main` tree contains several parallel dashboard variants, including a collector-backed live desk under `docs/kalshi-live/`. This final pass adds one canonical [`findings.html`](findings.html) index and a time-stamped official demo API snapshot in [`data/verified_snapshot.csv`](data/verified_snapshot.csv), links them from the root and docs landings, and enforces source-or-unverified coverage on static table rows. Official sources: https://docs.kalshi.com/welcome · https://demo-api.kalshi.co/trade-api/v2/markets/KXDEMOFUTHOURLY-26DEC15H00-UP · https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md.
+
+Current suite state: Vercel production deployment READY (static mirror), Supabase ACTIVE_HEALTHY with strategies and additional `live_*` tables, Linear/Notion/Google mirrors verified, Google Slides credential validated but unused. `KALSHI_ALLOW_DEMO_ORDERS=0` and a restrictive `ALLOWED_ORIGIN` were set. Authenticated balance/positions/orders remain blank and unverified; the pasted demo key must be rotated. Full checks and irregularities: [`VERIFICATION.md`](VERIFICATION.md), [`LIMITATIONS.md`](LIMITATIONS.md), [`flagged-review.html`](flagged-review.html).

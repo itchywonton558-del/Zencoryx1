@@ -127,3 +127,12 @@ Also see `docs/limitations.html` + `docs/flagged.html` (F-01..F-10) from this se
 - **Supabase sync**: schema exists but dashboard does not write to Supabase; service-key/RLS decision pending.
 - **WebSocket**: not implemented as a browser-direct WS (Kalshi WS needs auth handshake; private key must not be in browser). REST polling used.
 - **Exposed key**: private key pasted earlier in chat must be rotated before any authenticated use. Not stored in repo by this session.
+
+## Final integration limitations — `arena-df1da94c` (2026-12-14)
+
+- **Command sandbox vs web tool:** direct shell egress to Kalshi hosts remains blocked; the separate web fetch tool and browser-rendered pages reached the public demo REST API. One snapshot is recorded, not a continuous feed. https://docs.kalshi.com/getting_started/demo_env
+- **Authenticated account:** no balance, position, order, or fill was queried; demo orders are disabled on Vercel. Rotate the exposed key before any signed request. https://docs.kalshi.com/api-reference/portfolio/get-balance
+- **GitHub Pages:** Pages API still returns HTTP 403 for `build_type=workflow`; the custom workflow is validation-only and legacy `main:/` publishes the root. Manual Settings change remains optional. https://docs.github.com/en/pages
+- **Supabase:** remote migrations and `live_*` tables from parallel sessions are not fully represented in repo SQL; RLS/write credentials still need a decision. https://supabase.com/docs/guides/cli/managing-environments
+- **Model/data:** ROI scores are unvalidated heuristics; simulated fills omit fees/slippage/queue; news-search links are not causal proof; WebSocket streaming is not exercised. https://docs.kalshi.com/websockets/websocket-connection · https://docs.kalshi.com/api-reference/events/get-events
+- **Parallel sessions:** duplicate dashboard variants and external mirrors are preserved. Use [`findings.html`](findings.html) and [`COORDINATION.md`](COORDINATION.md) as the current source of truth.

@@ -9,11 +9,11 @@
 <div id="strategyList" class="grid cols-2"></div>
 <div class="card" style="margin-top:14px"><h2>Strategy definitions (exact rules)</h2>
 <table>
-<tr><th>Strategy</th><th>Rule (per tick, per live event)</th><th>Source / note</th></tr>
-<tr><td>Momentum</td><td>Buy YES if 5-tick Δ &gt; +$0.03 and price &lt; $0.85</td><td>Rule defined in <code>docs/assets/sim.js</code> <code>strategySignal()</code>; verified as code, not as market truth</td></tr>
-<tr><td>Mean-Reversion</td><td>Buy YES if 5-tick Δ &lt; −$0.08 and model edge ≥ $0.05</td><td>Same code location</td></tr>
-<tr><td>Value / High-ROI</td><td>Buy YES if ROI ≥ 25% and edge ≥ $0.05 (ROI = edge/price)</td><td>Same filter as the High-ROI chat</td></tr>
-<tr><td>Liquidity Fade</td><td>Buy NO if YES price &gt; $0.90 or &lt; $0.10 and |edge| &gt; $0.03</td><td>Same code location</td></tr>
+<tr><th>Strategy</th><th>Rule (per tick, per live event)</th><th>Source / note <a href="https://docs.kalshi.com/welcome" target="_blank" rel="noopener">official source</a></th></tr>
+<tr><td>Momentum</td><td>Buy YES if 5-tick Δ &gt; +$0.03 and price &lt; $0.85</td><td>Rule defined in <code>docs/assets/sim.js</code> <code>strategySignal()</code>; verified as code, not as market truth<br><span class="unverified">Unverified / project observation</span> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener">Repo log</a> · <a href="https://docs.kalshi.com/welcome" target="_blank" rel="noopener">Official docs index</a></td></tr>
+<tr><td>Mean-Reversion</td><td>Buy YES if 5-tick Δ &lt; −$0.08 and model edge ≥ $0.05</td><td>Same code location<br><span class="unverified">Unverified / project observation</span> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener">Repo log</a> · <a href="https://docs.kalshi.com/welcome" target="_blank" rel="noopener">Official docs index</a></td></tr>
+<tr><td>Value / High-ROI</td><td>Buy YES if ROI ≥ 25% and edge ≥ $0.05 (ROI = edge/price)</td><td>Same filter as the High-ROI chat<br><span class="unverified">Unverified / project observation</span> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener">Repo log</a> · <a href="https://docs.kalshi.com/welcome" target="_blank" rel="noopener">Official docs index</a></td></tr>
+<tr><td>Liquidity Fade</td><td>Buy NO if YES price &gt; $0.90 or &lt; $0.10 and |edge| &gt; $0.03</td><td>Same code location<br><span class="unverified">Unverified / project observation</span> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener">Repo log</a> · <a href="https://docs.kalshi.com/welcome" target="_blank" rel="noopener">Official docs index</a></td></tr>
 </table>
 <p class="small muted">One open position per (strategy, event) at a time. Costs are deducted from the $10,000 bankroll at entry; settlement credits $1/contract on a win.</p></div>
 <div class="card" style="margin-top:14px"><h2>Building new strategies from results</h2>
