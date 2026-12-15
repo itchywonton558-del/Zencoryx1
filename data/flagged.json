@@ -454,6 +454,112 @@
         }
       ],
       "resolution": "api/health.js now derives authConfigured and privateRoutesLocked from env (this branch). Manual review should treat health as configuration-only. See tools/connected-tools.html."
+    },
+    {
+      "id": "F-641-01",
+      "severity": "high",
+      "status": "fixed in code (session f64126a0)",
+      "title": "POST /api/sync lacked caller authentication gate",
+      "detail": "api/sync.js forwarded POST bodies to allowlisted Supabase tables using SUPABASE_SERVICE_ROLE_KEY without verifying DESK_ACCESS_TOKEN.",
+      "sources": [
+        {
+          "label": "Supabase API security",
+          "url": "https://supabase.com/docs/guides/api/securing-your-api"
+        }
+      ],
+      "resolution": "Added fail-closed gate.privateRouteDecision(req) and Authorization, x-desk-token CORS headers; verified in scripts/test-desk-gate.mjs."
+    },
+    {
+      "id": "F-641-02",
+      "severity": "high",
+      "status": "blocked by Vercel 402 24h limit — owner 1-click promote ready (session f64126a0)",
+      "title": "Vercel prod still ran pre-PR-#55 commit 49ec60f (F-45-01 live); new deploy hit 402 api-deployments-young-hobby-team-24h",
+      "detail": "With Vercel connector enabled on 2026-12-15T07:13Z, zencoryx-kalshi-demo (holds sensitive KALSHI_KEY_ID/PRIVATE_KEY/PRIVATE_KEY_PEM, no DESK_ACCESS_TOKEN; 49ec60f api/a9-portfolio.js has zero token check) and zencoryx1-kalshi-relay both still serve 49ec60f (/api/health falsely returns 'No private key stored'), while zencoryx-kalshi-api prod ERRORed on missing backend/. Calling create_deployment returned HTTP 402 (api-deployments-young-hobby-team-24h: >100 deployments in 24h). The connector has no promote_deployment tool; existing secrets were untouched and projects were not paused.",
+      "sources": [
+        {
+          "label": "Vercel promoting deployments",
+          "url": "https://vercel.com/docs/deployments/promoting-a-deployment"
+        },
+        {
+          "label": "Vercel rate limits",
+          "url": "https://vercel.com/docs/limits#rate-limits"
+        }
+      ],
+      "resolution": "In Vercel UI (0 new builds required): promote dpl_Dhc3E5Pf3j5N3DrkRUxWRD6UxrNE (zencoryx-kalshi-demo, 573ce80, has desk-gate.js), dpl_rLD4moDsych9HD5wHH6tpekvJyyR (zencoryx1-kalshi-relay, 573ce80), and dpl_8xdBUTYmBhK1E8KT1WF1kYF4N7cL (zencoryx-kalshi-api, 4225add, has backend/). Redeploy main after 24h to also activate PR #71's api/sync.js gate and CORS fixes."
+    },
+    {
+      "id": "F-641-03",
+      "severity": "medium",
+      "status": "fixed in code (session f64126a0)",
+      "title": "CORS preflight and /health lock-state gaps in API handlers",
+      "detail": "api/[...route].js and api/a9-portfolio.js omitted Authorization, x-desk-token from Access-Control-Allow-Headers; api/[...route].js and server/index.js omitted privateRoutesLocked from /health.",
+      "sources": [
+        {
+          "label": "MDN CORS guide",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS"
+        }
+      ],
+      "resolution": "Updated CORS headers and /health payloads; all 7 handlers covered by scripts/test-desk-gate.mjs (wired into npm run check and pages.yml)."
+    },
+    {
+      "id": "F-641-04",
+      "severity": "medium",
+      "status": "open (analysis published, session f64126a0)",
+      "title": "Stale-last mark-to-market inflation (+$10.40 phantom bias on 23 open positions)",
+      "detail": "scripts/kalshi/engine.mjs marks positions to last_price_dollars even when volume24h = 0. On KXVPRESNOMD-28-PB (last $0.96 vs live $0.07/$0.08 book), open unrealized P&L flips from -$6.90 executable liquidation bid to +$3.50 reported (+$10.40 phantom inflation).",
+      "sources": [
+        {
+          "label": "Official demo record: KXVPRESNOMD-28-PB",
+          "url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXVPRESNOMD-28-PB"
+        }
+      ],
+      "resolution": "Documented in docs/session-f64126a0/index.html and analysis.json; recommend switching collector markPosition() to executable bid with stale/crossed quote filtering."
+    },
+    {
+      "id": "F-641-05",
+      "severity": "medium",
+      "status": "open (demo data anomaly, session f64126a0)",
+      "title": "Crossed and stale demo orderbooks (5/898 markets > $0.10 outside bid/ask)",
+      "detail": "KXHORMUZNORM-26MAR17-B260801 shows a crossed demo book (yes_bid $0.43 > yes_ask $0.38) and only 12/33 snapshotted orderbooks are two-sided.",
+      "sources": [
+        {
+          "label": "Official demo record: KXHORMUZNORM-26MAR17-B260801",
+          "url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXHORMUZNORM-26MAR17-B260801"
+        }
+      ],
+      "resolution": "Trading strategies must drop crossed, zero-volume, and wide-spread quotes before entry or mark-to-market."
+    },
+    {
+      "id": "F-641-06",
+      "severity": "medium",
+      "status": "open (strategy risk, session f64126a0)",
+      "title": "Correlated exposure, zero-fee simulator, and underpowered sample (n=6, 2 events)",
+      "detail": "resolution-hold concentrates 67.4% of cost in KXBTCD-26DEC1517 (N_eff=1.97); swing-reversion concentrates 97.2% in KXRT-AVE (N_eff=1.06). Closed trades omit $0.8346 official taker fees (July 7, 2026 PDF) and show -$11.7346 net P&L (binomial p=0.4278).",
+      "sources": [
+        {
+          "label": "Kalshi Fee Schedule PDF (July 7, 2026)",
+          "url": "https://kalshi.com/docs/kalshi-fee-schedule.pdf"
+        }
+      ],
+      "resolution": "H1-H4 falsification criteria and power targets (183-783 independent events) published in docs/session-f64126a0/index.html."
+    },
+    {
+      "id": "F-641-07",
+      "severity": "info",
+      "status": "manual action required (session f64126a0)",
+      "title": "Disconnected connectors, Supabase Edge Function redeploy & key rotation",
+      "detail": "supabase, linear, notion, google_docs, and google_sheets were disconnected in session f64126a0; github connector unsupported (CLI used). Prompt contains conflicting text ('Use only github' vs 'full suite of connections'). Demo Ed25519 key was pasted in chat.",
+      "sources": [
+        {
+          "label": "Kalshi API keys",
+          "url": "https://docs.kalshi.com/getting_started/api_keys"
+        },
+        {
+          "label": "Supabase Edge Functions deploy",
+          "url": "https://supabase.com/docs/guides/functions/deploy"
+        }
+      ],
+      "resolution": "Rotate the demo Ed25519 key, confirm Supabase Edge Function redeploy from main, and optionally set DESK_ACCESS_TOKEN for authenticated reads."
     }
   ]
 }

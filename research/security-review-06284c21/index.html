@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A security response and credential-boundary audit for the Kalshi demo project.">
+<title>Credential safety review · Zencoryx</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1520;--panel:#142434;--line:#304354;--text:#eaf2f8;--muted:#b4c4d2;--teal:#67e2bd;--warn:#ffcf8a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,sans-serif}main{max-width:980px;margin:36px auto;padding:0 22px 64px}a{color:var(--teal)}.eyebrow{color:var(--teal);font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:.78rem}h1{line-height:1.12;font-size:clamp(2rem,5vw,3.2rem)}h2{margin-top:0}p{max-width:78ch;color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin:18px 0}.alert{border-left:5px solid var(--warn)}table{width:100%;border-collapse:collapse}th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid var(--line)}th{color:var(--teal)}code{color:#f5d79d}li{margin:.5em 0;color:var(--muted)}.small{font-size:.9rem}
+</style>
+</head>
+<body><main>
+<p><a href="../../index.html">← Main dashboard</a> · <a href="../../flagged.html">Flagged for Review</a></p>
+<p class="eyebrow">Security · manual review</p>
+<h1>Credential safety review</h1>
+<p>This page documents what this repository-only review could establish. It does not connect to Kalshi, GitHub deployment settings, Vercel, or Supabase, and it does not perform any authenticated operation.</p>
+<section class="panel alert"><h2>Action required: replace exposed signing credentials</h2>
+<p>Any private signing key that has been shared outside an authorized secret manager should be treated as compromised. Revoke that key in the Kalshi demo account and issue a replacement. The value is intentionally not reproduced here. Do not use it for account queries, paper-account reconciliation, or order submission.</p>
+<p>This agent cannot revoke a key, inspect account access, or install a replacement in deployment settings. Until an account owner completes rotation and independently verifies the environment, this project must not be treated as connected to that account.</p></section>
+<section class="panel"><h2>Repository check</h2>
+<table><thead><tr><th>Check</th><th>Result</th><th>Scope and limitation</th><th>Review source</th></tr></thead><tbody>
+<tr><td>Tracked PEM private-key blocks</td><td id="pem-result">Not yet run</td><td>The local checker parses PEM-looking blocks through OpenSSL without printing their contents. It examines the current Git index only; it cannot certify deployment variables, local untracked files, alternate encodings, or old history.</td><td><a href="check-tracked-keys.py">Checker source</a></td></tr>
+<tr><td>Signing boundary</td><td>Configuration-only review</td><td>Application signing code reads server environment configuration. This review did not validate live deployment settings, access policy, or whether any environment variable is populated.</td><td><a href="https://docs.kalshi.com/getting_started/api_keys" rel="noopener noreferrer">Kalshi API key documentation</a></td></tr>
+<tr><td>Static-site boundary</td><td>Do not place private keys in browser code</td><td>GitHub Pages is a static publishing service. A browser-delivered signing key is not a secret; use a server-side secret store and authenticated server routes, never committed JS or HTML.</td><td><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages" rel="noopener noreferrer">GitHub Pages documentation</a></td></tr>
+<tr><td>CI secret handling</td><td>Not checked in deployment settings</td><td>Actions secrets are only available to workflows through configured secret contexts. This repository audit cannot see whether required secrets exist or whether any workflow run actually used them.</td><td><a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions" rel="noopener noreferrer">GitHub Actions secrets guidance</a></td></tr>
+</tbody></table>
+<p class="small">Run from the repository root: <code>python3 research/security-review-06284c21/check-tracked-keys.py</code>. This is a narrow leak check, not a complete secret scanner or guarantee of safety.</p></section>
+<section class="panel"><h2>Manual action checklist</h2><ol>
+<li>Revoke the previously shared demo signing key and create a replacement key using Kalshi's official account controls.</li>
+<li>Store the new key only in approved server-side secret settings; never place it in Git, static assets, browser storage, URLs, logs, or chat.</li>
+<li>Review GitHub Actions, hosting, and database environments separately. Confirm access controls and secret rotation dates with the account owner.</li>
+<li>Only after rotation and deployment review, use a least-privilege, read-only demo-account balance/positions check. Do not enable order writes until explicit safeguards, limits, and rollback are verified.</li>
+<li>Record test timestamps and sanitized outcomes; do not publish account identifiers, balances, signatures, or credential material.</li>
+</ol></section>
+<section class="panel"><h2>Project status</h2><p>Current trading status from this session: <strong>no account calls, no order writes, and no authenticated performance verification performed.</strong> Public-market snapshots and simulated trades in the repository do not establish actual demo-account performance or profitability.</p><p>Official-source links above are provided for manual review. They were not freshly fetched during this restricted GitHub-only repository task; the deployment configuration and live account remain unverified.</p></section>
+<footer><p class="small">Review record · 2026-12-15 UTC · <a href="../../COORDINATION.md">Task coordination log</a> · <a href="../../VERIFICATION.md">Verification notes</a></p></footer>
+</main></body></html>

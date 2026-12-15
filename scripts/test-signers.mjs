@@ -67,10 +67,11 @@ await check('server/kalshi-server.mjs, api/portfolio.js, tools/sync_portfolio.mj
   }
 });
 
-await check('api/a9-order.js rejects legacy side="yes"/"no" when orders enabled', async () => {
+await check('api/a9-order.js fails closed without DESK_ACCESS_TOKEN and rejects legacy side="yes" with valid token', async () => {
   const prevAllow = process.env.KALSHI_ALLOW_DEMO_ORDERS;
   const prevKey = process.env.KALSHI_KEY_ID;
   const prevPem = process.env.KALSHI_PRIVATE_KEY_PEM;
+  const prevToken = process.env.DESK_ACCESS_TOKEN;
   let statusCode = null;
   let payload = null;
   const res = {
@@ -84,13 +85,22 @@ await check('api/a9-order.js rejects legacy side="yes"/"no" when orders enabled'
     process.env.KALSHI_ALLOW_DEMO_ORDERS = '1';
     process.env.KALSHI_KEY_ID = 'throwaway-test-id';
     process.env.KALSHI_PRIVATE_KEY_PEM = pem;
-    await a9Order({ method: 'POST', body: { ticker: 'KXTEST-1', side: 'yes', count: 1, price: 0.5 } }, res);
+    delete process.env.DESK_ACCESS_TOKEN;
+    await a9Order({ method: 'POST', headers: {}, body: { ticker: 'KXTEST-1', side: 'yes', count: 1, price: 0.5 } }, res);
+    assert.equal(statusCode, 403);
+    assert.equal(payload.error, 'private_routes_locked');
+
+    process.env.DESK_ACCESS_TOKEN = 'throwaway-desk-token-test';
+    statusCode = null;
+    payload = null;
+    await a9Order({ method: 'POST', headers: { 'x-desk-token': 'throwaway-desk-token-test' }, body: { ticker: 'KXTEST-1', side: 'yes', count: 1, price: 0.5 } }, res);
     assert.equal(statusCode, 400);
     assert.match(payload.error, /bid\|ask/);
   } finally {
     if (prevAllow === undefined) delete process.env.KALSHI_ALLOW_DEMO_ORDERS; else process.env.KALSHI_ALLOW_DEMO_ORDERS = prevAllow;
     if (prevKey === undefined) delete process.env.KALSHI_KEY_ID; else process.env.KALSHI_KEY_ID = prevKey;
     if (prevPem === undefined) delete process.env.KALSHI_PRIVATE_KEY_PEM; else process.env.KALSHI_PRIVATE_KEY_PEM = prevPem;
+    if (prevToken === undefined) delete process.env.DESK_ACCESS_TOKEN; else process.env.DESK_ACCESS_TOKEN = prevToken;
   }
 });
 

@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Execution lab · Kalshi demo</title>
+<style>body{background:#101620;color:#e4ebfa;font:16px/1.6 system-ui;margin:6vh auto;padding:0 5%;max-width:1050px}a,strong{color:#64e3bc}h1{font-size:clamp(32px,5vw,56px);letter-spacing:-2px;margin:15px 0}select,section{background:#1b2637;color:inherit;border:1px solid #34455e;padding:12px;border-radius:12px}section{overflow:auto;margin:20px 0}table{width:100%;white-space:nowrap;text-align:left;font:14px monospace}td,th{padding:12px;border-bottom:1px solid #34455e}p{color:#b0bfd5}label{display:inline-block;margin:6px}</style>
+<a href='../../index.html'>← Dashboard</a>　 /　 RESEARCH　·　DEMO ONLY
+<h1>Does the jump reverse?</h1>
+<p>Executive summary · Test whether fading a ≥10¢ last-price move beats following it after crossing the spread twice. No proven edge. Replay one contract per signal at the next recorded quote, sell one observation later. Compare longer delays and stress costs before trusting any positive result.</p>
+<label>Strategy <select id=mode><option>Fade</option><option>Follow</option></select></label>
+<label>Entry observation <select id=lag><option>1</option><option>2</option><option>3</option></select></label>
+<label>Round-trip stress <select id=cost><option value=2>2¢</option><option value=0>0¢</option><option value=5>5¢</option></select></label>
+<label>Topic <select id=topic><option>All</option><option>crypto</option><option>culture</option><option>gas</option><option>elections</option><option>golf</option></select></label>
+<section><strong id=summary>Loading snapshot…</strong><table><thead><tr><th>Market ↗</th><th>Signal UTC</th><th>Side</th><th>Buy ¢</th><th>Sell ¢</th><th>Net ¢</th><th>Review</th></tr></thead><tbody></tbody></table></section>
+<h2>Flagged for Review</h2><p>Derived from <a href='../../data/live/engine-state.json'>collector history</a>, not independently rechecked against Kalshi. Market links identify instruments, not historical fills. Missing or invalid quotes stay blank. NO uses complementary YES quotes. Observations are irregular; overlapping signals are correlated. No depth guarantee, actual fees, portfolio sizing or authentic account results. Next: capture timestamped depth and test on untouched future events.</p>
+<p>GitHub only · External integrations not tested. <a href='../../docs/session-af5f208c/connected-tools-review.html'>Historical integration log</a> · <a href='../../flagged.html'>Review queue</a></p>
+<script src='lab.js'></script>
