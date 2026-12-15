@@ -2028,3 +2028,11 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 - **What is live vs pending:** live now — GitHub Pages desk (built), `flagged.html` F-32/F-33, Demo account page with snapshot fallback, all offline tests in CI. Pending one Vercel deploy (≤24h quota or owner) — the sanitized `/api/account/summary` read path on relay; pending owner Actions secrets — the 30-minute trading loop leaving dry-run (F-33 lists both, plus unpause/redeploy of `zencoryx-kalshi-demo` per F-21).
 - **Delivered files:** `server/index.js` (summary route + env aliases + BASE_URL normalization + bounded `POST /api/orders`), `api/health.js` (env aliases), `tests/desk-account-summary.test.mjs` (6/6), `.github/workflows/demo-account-verify.yml` (tests + probes, no secrets), `docs/kalshi-live/demo-account.html` (live section + path bullet), `docs/kalshi-live/flagged.html` (F-32, F-33), `docs/kalshi-live/executive-summary.html` (built bullet, flag bullet, page card), `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md` addenda, this record.
 - **Rebase/conflict log:** append-only COORDINATION conflicts against parallel records resolved by keeping both sides (three hunks total across two pre-merge merges); EXECUTIVE_SUMMARY.md addendum conflict likewise union-merged. No file owned by another active session was edited; `api/demo-exec.js`, `data/demo-trades/**`, `scripts/**`, existing workflows, `data/live/**` untouched.
+
+## Session efaa3d51 — acceptance audit
+
+| Task | Status | Owner | Files |
+|---|---|---|---|
+| Acceptance evidence and strategy rerun | in progress | efaa3d51 | `docs/acceptance-efaa3d51/**`, append-only `COORDINATION.md` |
+
+Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or other sessions’ scopes.
