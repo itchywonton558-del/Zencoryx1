@@ -2041,3 +2041,8 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 
 - **Done — acceptance audit:** `docs/acceptance-efaa3d51/index.html` publishes the executive readout and flags, with official Kalshi and vendor references. Reran lab at `bfc03ef` with seed 42 / 1,000 reps: H1 −$28.41 over 19; H2 −$72.79 over 36; H3 no qualifying trades. No shared data regenerated in the commit. All six non-GitHub requested connectors passed credential validation; operational synchronization not verified. Existing saved account was dry-run; no order submitted and no credentials persisted.
 - **Verification:** `npm run check` passed after making the unauthenticated/empty portfolio test deterministic; 236 HTML documents, 3,100 relative links, zero broken. This is not a full re-verification of every historical market row against the exchange.
+## Session 8bab9246 — independent operational and security review
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| Audit current demo execution safeguards, runtime status, and connected-tool limitations | in progress | 8bab9246 | `docs/session-8bab9246/**`, this board section | Independent read-only review of shared implementation; no edits to other sessions' scopes. |
