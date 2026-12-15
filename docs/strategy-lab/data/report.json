@@ -1,0 +1,5420 @@
+{
+  "version": 1,
+  "generatedIso": "2026-12-15T07:18:44.674Z",
+  "environment": "demo",
+  "contractsPerTrade": 10,
+  "dataset": {
+    "mode": "fallback_local_snapshot",
+    "collectedAt": "2026-12-15T07:07:33.000Z",
+    "apiBase": "https://external-api.demo.kalshi.co/trade-api/v2",
+    "marketsCount": 2,
+    "strictMarketsCount": 2,
+    "uniqueEventsCount": 2,
+    "totalBars": 10,
+    "earliestSettlementIso": "2026-12-15T05:25:48.196717Z",
+    "latestSettlementIso": "2026-12-15T05:24:47.956183Z",
+    "topics": [
+      {
+        "topic": "crypto",
+        "markets": 2,
+        "strictMarkets": 2,
+        "uniqueEvents": 2,
+        "yes": 1,
+        "no": 1,
+        "bars": 10
+      }
+    ],
+    "collectorStats": null,
+    "collectorWarnings": [
+      "Full historical dataset not yet fetched; run .github/workflows/strategy-lab.yml on GitHub Actions to fetch settled markets and candlesticks from external-api.demo.kalshi.co."
+    ]
+  },
+  "headlineVerdict": "NO_STRATEGY_PROVEN_PROFITABLE",
+  "feeSchedule": {
+    "effectiveDate": "2026-07-07",
+    "pdfUrl": "https://kalshi.com/docs/kalshi-fee-schedule.pdf",
+    "pageUrl": "https://kalshi.com/fee-schedule",
+    "takerFormula": "round_up(M * 0.07 * C * P * (1 - P))",
+    "makerFormula": "round_up(M * 0.0175 * C * P * (1 - P))",
+    "defaultRounding": "cent (matches printed table in July 7, 2026 PDF; centicent tested in stress matrix)",
+    "overridesCount": 18
+  },
+  "liveSnapshotMeta": {
+    "generatedIso": "2026-12-15T07:07:33.000Z",
+    "runs": 19,
+    "alerts": 67,
+    "highRoiAlerts": 41,
+    "resolutions": 99,
+    "openPositions": 44,
+    "closedTrades": 6
+  },
+  "strategies": [
+    {
+      "id": "H1a-reversion-spread-taker",
+      "group": "hypothesis",
+      "name": "H1a: Spread- & Fee-Filtered Swing Reversion (Taker)",
+      "tradeType": "mean-reversion",
+      "execution": "taker",
+      "maxPerEvent": 1,
+      "hypothesis": "Large single-bar trade-price jumps (|Δ| ≥ $0.10) on two-sided, liquid, tight-spread books (spread ≤ $0.06) contain transient liquidity-shock overreaction that retraces by enough to exceed the executable ask plus official Kalshi taker fee.",
+      "nullHypothesis": "After paying the quoted ask and official taker fee (0.07 × C × P × (1−P)), mean P&L per independent event cluster is ≤ 0.",
+      "mechanism": "Fixes three defects in the live engine’s naive swing-reversion: (1) rejects wide/ghost spreads, (2) computes expected edge against the actual executable ask rather than last_price, and (3) deducts the official taker fee before gating edge ≥ $0.03 and caps exposure at 1 contract family per event.",
+      "ruleSummary": "|Δ last| ≥ $0.10 (prior traded bar, volume > 0), two-sided spread ≤ $0.06, fade to cheap side, require fair_side(retrace=0.35) − breakeven_taker(ask) ≥ $0.03, max 1/event, hold to resolution.",
+      "params": {
+        "swingMin": 0.1,
+        "retrace": 0.35,
+        "maxSpread": 0.06,
+        "minNetEdge": 0.03,
+        "minHoursToClose": 1
+      },
+      "verdict": "INSUFFICIENT_DATA",
+      "gatesPassed": 0,
+      "gatesTotal": 10,
+      "gates": [
+        {
+          "id": "G1_min_events_prod",
+          "label": "Production sample size (≥ 200 independent events)",
+          "value": "0 events",
+          "threshold": "≥ 200",
+          "pass": false,
+          "severity": "sample"
+        },
+        {
+          "id": "G2_min_events_exp",
+          "label": "Exploratory sample size (≥ 30 independent events)",
+          "value": "0 events",
+          "threshold": "≥ 30",
+          "pass": false,
+          "severity": "sample"
+        },
+        {
+          "id": "G3_net_base",
+          "label": "Base net P&L > $0 (after official Kalshi fees)",
+          "value": "$0.00",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "core"
+        },
+        {
+          "id": "G4_oos_net",
+          "label": "Chronological OOS holdout (40%) net P&L > $0",
+          "value": "n/a",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "core"
+        },
+        {
+          "id": "G5_boot_ci",
+          "label": "Event-clustered bootstrap 95% CI lower bound > $0",
+          "value": "n/a",
+          "threshold": "low > $0",
+          "pass": false,
+          "severity": "stat"
+        },
+        {
+          "id": "G6_fdr",
+          "label": "BH-FDR adjusted sign-flip p-value < 0.05",
+          "value": "n/a",
+          "threshold": "< 0.05",
+          "pass": false,
+          "severity": "stat"
+        },
+        {
+          "id": "G7_loeo",
+          "label": "Leave-one-event-out net P&L > $0",
+          "value": "n/a",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "conc"
+        },
+        {
+          "id": "G8_slip_1c",
+          "label": "Survives official fee + 1¢ adverse slippage",
+          "value": "$0.00",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "cost"
+        },
+        {
+          "id": "G9_delay1",
+          "label": "Survives 1-bar execution delay + 1¢ slippage",
+          "value": "$0.00",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "cost"
+        },
+        {
+          "id": "G10_plateau",
+          "label": "Parameter plateau ≥ 60% of tested cells profitable",
+          "value": "n/a",
+          "threshold": "≥ 60%",
+          "pass": false,
+          "severity": "overfit"
+        }
+      ],
+      "metrics": {
+        "signals": 0,
+        "unfilled": 0,
+        "skippedCap": 0,
+        "fillRate": null,
+        "tradesCount": 0,
+        "eventCount": 0,
+        "wins": 0,
+        "losses": 0,
+        "winRate": null,
+        "totalCost": 0,
+        "grossPnl": 0,
+        "totalFees": 0,
+        "netPnl": 0,
+        "roiOnCost": null,
+        "profitFactor": null,
+        "maxDrawdown": 0,
+        "meanEventPnl": null,
+        "eventTStat": null
+      },
+      "strictTopicCheck": {
+        "trades": 0,
+        "events": 0,
+        "netPnl": 0,
+        "verdict": "INSUFFICIENT_DATA"
+      },
+      "byTopic": [],
+      "split": {
+        "splitTs": null,
+        "is": {
+          "events": 0,
+          "netPnl": 0,
+          "mean": null
+        },
+        "oos": {
+          "events": 0,
+          "netPnl": null,
+          "mean": null
+        }
+      },
+      "boot": {
+        "n": 0,
+        "iterations": 0,
+        "mean": null,
+        "ci95Low": null,
+        "ci95High": null,
+        "totalCi95Low": null,
+        "totalCi95High": null,
+        "probPositive": null
+      },
+      "perm": {
+        "n": 0,
+        "iterations": 0,
+        "observed": null,
+        "pOneSided": null,
+        "pTwoSided": null
+      },
+      "multipleTesting": {
+        "mTested": 0,
+        "fdrQ": null,
+        "bonferroniP": null
+      },
+      "concentration": {
+        "totalNet": 0,
+        "bestEvent": null,
+        "loeoNet": null,
+        "leaveTop3Net": null,
+        "topEventShare": null,
+        "byTopicDrop": [],
+        "hhi": null
+      },
+      "power": {
+        "n": 0,
+        "mean": null,
+        "sd": null,
+        "cohenD": null,
+        "nRequired80Pct": null
+      },
+      "stress": [
+        {
+          "id": "gross_0c_d0",
+          "label": "Gross (no fee, 0¢ slip, 0-bar)",
+          "feeMode": "zero",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "base_0c_d0",
+          "label": "Base (official fee, 0¢ slip, 0-bar)",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "centicent_0c_d0",
+          "label": "Official centicent rounding, 0¢ slip",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_1c_d0",
+          "label": "Official fee + 1¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.01,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_2c_d0",
+          "label": "Official fee + 2¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.02,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_3c_d0",
+          "label": "Official fee + 3¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.03,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_5c_d0",
+          "label": "Official fee + 5¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.05,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_0c",
+          "label": "Official fee + 1-bar delay, 0¢ slip",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_1c",
+          "label": "Official fee + 1-bar delay + 1¢ slip",
+          "feeMode": "official",
+          "slippage": 0.01,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_2c",
+          "label": "Official fee + 1-bar delay + 2¢ slip",
+          "feeMode": "official",
+          "slippage": 0.02,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        }
+      ],
+      "grid": {
+        "xName": "swingMin",
+        "xVals": [
+          0.06,
+          0.08,
+          0.1,
+          0.12,
+          0.15
+        ],
+        "yName": "maxSpread",
+        "yVals": [
+          0.03,
+          0.05,
+          0.06,
+          0.08,
+          0.12
+        ],
+        "cells": [
+          {
+            "x": 0.06,
+            "y": 0.03,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.08,
+            "y": 0.03,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.1,
+            "y": 0.03,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.12,
+            "y": 0.03,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.15,
+            "y": 0.03,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.06,
+            "y": 0.05,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.08,
+            "y": 0.05,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.1,
+            "y": 0.05,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.12,
+            "y": 0.05,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.15,
+            "y": 0.05,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.06,
+            "y": 0.06,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.08,
+            "y": 0.06,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.1,
+            "y": 0.06,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.12,
+            "y": 0.06,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.15,
+            "y": 0.06,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.06,
+            "y": 0.08,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.08,
+            "y": 0.08,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.1,
+            "y": 0.08,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.12,
+            "y": 0.08,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.15,
+            "y": 0.08,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.06,
+            "y": 0.12,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.08,
+            "y": 0.12,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.1,
+            "y": 0.12,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.12,
+            "y": 0.12,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.15,
+            "y": 0.12,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          }
+        ],
+        "testedCells": 0,
+        "positiveCells": 0,
+        "plateauPct": null
+      },
+      "equityCurve": [
+        {
+          "t": null,
+          "equity": 10000,
+          "netPnl": 0
+        }
+      ]
+    },
+    {
+      "id": "H1b-reversion-maker",
+      "group": "hypothesis",
+      "name": "H1b: Passive Maker Swing Reversion (Resting Limit)",
+      "tradeType": "mean-reversion-maker",
+      "execution": "maker",
+      "maxPerEvent": 1,
+      "hypothesis": "Because Kalshi’s general taker fee is 4× higher than its maker fee (0.07 vs 0.0175, and 0 on most series) and crossing the bid-ask spread immediately destroys $0.02–$0.08/contract, posting a passive resting limit order on the faded side captures overreaction without paying taker costs or crossing the spread.",
+      "nullHypothesis": "Conditioned on orders that actually get filled by a later bar trading through the limit price, adverse selection dominates fee/spread savings so net P&L per event is ≤ 0.",
+      "mechanism": "Posts a resting bid at current side bid (+$0.01 if spread ≥ $0.03) after |Δ| ≥ $0.10. Fill is simulated conservatively: ONLY filled if a subsequent bar within 6 bars trades at/below our limit (or ask drops to/below our limit). Queue priority cannot be proven from candle data (flagged caveat).",
+      "ruleSummary": "|Δ last| ≥ $0.10, two-sided spread ≤ $0.12, post passive limit at side_bid (or +1¢ if spread ≥ 3¢), timeout 6 bars, maker fee schedule, max 1/event.",
+      "params": {
+        "swingMin": 0.1,
+        "maxSpread": 0.12,
+        "timeoutBars": 6,
+        "minHoursToClose": 2
+      },
+      "verdict": "INSUFFICIENT_DATA",
+      "gatesPassed": 0,
+      "gatesTotal": 10,
+      "gates": [
+        {
+          "id": "G1_min_events_prod",
+          "label": "Production sample size (≥ 200 independent events)",
+          "value": "0 events",
+          "threshold": "≥ 200",
+          "pass": false,
+          "severity": "sample"
+        },
+        {
+          "id": "G2_min_events_exp",
+          "label": "Exploratory sample size (≥ 30 independent events)",
+          "value": "0 events",
+          "threshold": "≥ 30",
+          "pass": false,
+          "severity": "sample"
+        },
+        {
+          "id": "G3_net_base",
+          "label": "Base net P&L > $0 (after official Kalshi fees)",
+          "value": "$0.00",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "core"
+        },
+        {
+          "id": "G4_oos_net",
+          "label": "Chronological OOS holdout (40%) net P&L > $0",
+          "value": "n/a",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "core"
+        },
+        {
+          "id": "G5_boot_ci",
+          "label": "Event-clustered bootstrap 95% CI lower bound > $0",
+          "value": "n/a",
+          "threshold": "low > $0",
+          "pass": false,
+          "severity": "stat"
+        },
+        {
+          "id": "G6_fdr",
+          "label": "BH-FDR adjusted sign-flip p-value < 0.05",
+          "value": "n/a",
+          "threshold": "< 0.05",
+          "pass": false,
+          "severity": "stat"
+        },
+        {
+          "id": "G7_loeo",
+          "label": "Leave-one-event-out net P&L > $0",
+          "value": "n/a",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "conc"
+        },
+        {
+          "id": "G8_slip_1c",
+          "label": "Survives official fee + 1¢ adverse slippage",
+          "value": "$0.00",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "cost"
+        },
+        {
+          "id": "G9_delay1",
+          "label": "Survives 1-bar execution delay + 1¢ slippage",
+          "value": "$0.00",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "cost"
+        },
+        {
+          "id": "G10_plateau",
+          "label": "Parameter plateau ≥ 60% of tested cells profitable",
+          "value": "n/a",
+          "threshold": "≥ 60%",
+          "pass": false,
+          "severity": "overfit"
+        }
+      ],
+      "metrics": {
+        "signals": 0,
+        "unfilled": 0,
+        "skippedCap": 0,
+        "fillRate": null,
+        "tradesCount": 0,
+        "eventCount": 0,
+        "wins": 0,
+        "losses": 0,
+        "winRate": null,
+        "totalCost": 0,
+        "grossPnl": 0,
+        "totalFees": 0,
+        "netPnl": 0,
+        "roiOnCost": null,
+        "profitFactor": null,
+        "maxDrawdown": 0,
+        "meanEventPnl": null,
+        "eventTStat": null
+      },
+      "strictTopicCheck": {
+        "trades": 0,
+        "events": 0,
+        "netPnl": 0,
+        "verdict": "INSUFFICIENT_DATA"
+      },
+      "byTopic": [],
+      "split": {
+        "splitTs": null,
+        "is": {
+          "events": 0,
+          "netPnl": 0,
+          "mean": null
+        },
+        "oos": {
+          "events": 0,
+          "netPnl": null,
+          "mean": null
+        }
+      },
+      "boot": {
+        "n": 0,
+        "iterations": 0,
+        "mean": null,
+        "ci95Low": null,
+        "ci95High": null,
+        "totalCi95Low": null,
+        "totalCi95High": null,
+        "probPositive": null
+      },
+      "perm": {
+        "n": 0,
+        "iterations": 0,
+        "observed": null,
+        "pOneSided": null,
+        "pTwoSided": null
+      },
+      "multipleTesting": {
+        "mTested": 0,
+        "fdrQ": null,
+        "bonferroniP": null
+      },
+      "concentration": {
+        "totalNet": 0,
+        "bestEvent": null,
+        "loeoNet": null,
+        "leaveTop3Net": null,
+        "topEventShare": null,
+        "byTopicDrop": [],
+        "hhi": null
+      },
+      "power": {
+        "n": 0,
+        "mean": null,
+        "sd": null,
+        "cohenD": null,
+        "nRequired80Pct": null
+      },
+      "stress": [
+        {
+          "id": "gross_0c_d0",
+          "label": "Gross (no fee, 0¢ slip, 0-bar)",
+          "feeMode": "zero",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "base_0c_d0",
+          "label": "Base (official fee, 0¢ slip, 0-bar)",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "centicent_0c_d0",
+          "label": "Official centicent rounding, 0¢ slip",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_1c_d0",
+          "label": "Official fee + 1¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.01,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_2c_d0",
+          "label": "Official fee + 2¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.02,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_3c_d0",
+          "label": "Official fee + 3¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.03,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_5c_d0",
+          "label": "Official fee + 5¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.05,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_0c",
+          "label": "Official fee + 1-bar delay, 0¢ slip",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_1c",
+          "label": "Official fee + 1-bar delay + 1¢ slip",
+          "feeMode": "official",
+          "slippage": 0.01,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_2c",
+          "label": "Official fee + 1-bar delay + 2¢ slip",
+          "feeMode": "official",
+          "slippage": 0.02,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        }
+      ],
+      "grid": {
+        "xName": "swingMin",
+        "xVals": [
+          0.06,
+          0.08,
+          0.1,
+          0.12,
+          0.15
+        ],
+        "yName": "maxSpread",
+        "yVals": [
+          0.04,
+          0.06,
+          0.08,
+          0.12,
+          0.18
+        ],
+        "cells": [
+          {
+            "x": 0.06,
+            "y": 0.04,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.08,
+            "y": 0.04,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.1,
+            "y": 0.04,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.12,
+            "y": 0.04,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.15,
+            "y": 0.04,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.06,
+            "y": 0.06,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.08,
+            "y": 0.06,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.1,
+            "y": 0.06,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.12,
+            "y": 0.06,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.15,
+            "y": 0.06,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.06,
+            "y": 0.08,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.08,
+            "y": 0.08,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.1,
+            "y": 0.08,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.12,
+            "y": 0.08,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.15,
+            "y": 0.08,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.06,
+            "y": 0.12,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.08,
+            "y": 0.12,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.1,
+            "y": 0.12,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.12,
+            "y": 0.12,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.15,
+            "y": 0.12,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.06,
+            "y": 0.18,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.08,
+            "y": 0.18,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.1,
+            "y": 0.18,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.12,
+            "y": 0.18,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.15,
+            "y": 0.18,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          }
+        ],
+        "testedCells": 0,
+        "positiveCells": 0,
+        "plateauPct": null
+      },
+      "equityCurve": [
+        {
+          "t": null,
+          "equity": 10000,
+          "netPnl": 0
+        }
+      ]
+    },
+    {
+      "id": "H2a-favorite-calibration-carry",
+      "group": "hypothesis",
+      "name": "H2a: Two-Sided Favorite-Longshot Carry (Diversified)",
+      "tradeType": "calibration-carry",
+      "execution": "taker",
+      "maxPerEvent": 1,
+      "hypothesis": "Prediction markets often exhibit favorite-longshot bias (retail demand overpays for low-probability lottery tickets and underprices high-probability outcomes). Buying the favorite side (YES or NO, not YES-only) at ask ∈ [$0.80, $0.96] where the Kalshi parabolic fee P(1−P) shrinks to ≤ $0.011/contract yields positive expected value per event.",
+      "nullHypothesis": "High-probability Kalshi demo contracts are efficiently calibrated (or under-win due to surprise jumps), so realized win rate ≤ ask + taker fee and net P&L per event is ≤ 0.",
+      "mechanism": "Fixes the live resolution-hold defects: (1) trades BOTH YES and NO favorites, (2) strictly caps at 1 contract per event_ticker to prevent correlated wipeout, (3) skips ask > $0.96 where fee + single-tail risk cannot be compensated, and (4) requires active two-sided spread ≤ $0.06.",
+      "ruleSummary": "First qualifying bar per event with 1 ≤ hoursToClose ≤ 168, spread ≤ $0.06, executable ask of favored side ∈ [$0.80, $0.96], taker fee deducted, max 1/event.",
+      "params": {
+        "askMin": 0.8,
+        "askMax": 0.96,
+        "maxSpread": 0.06,
+        "minHoursToClose": 1,
+        "maxHoursToClose": 168,
+        "minVolume": 0
+      },
+      "verdict": "INSUFFICIENT_DATA",
+      "gatesPassed": 0,
+      "gatesTotal": 10,
+      "gates": [
+        {
+          "id": "G1_min_events_prod",
+          "label": "Production sample size (≥ 200 independent events)",
+          "value": "0 events",
+          "threshold": "≥ 200",
+          "pass": false,
+          "severity": "sample"
+        },
+        {
+          "id": "G2_min_events_exp",
+          "label": "Exploratory sample size (≥ 30 independent events)",
+          "value": "0 events",
+          "threshold": "≥ 30",
+          "pass": false,
+          "severity": "sample"
+        },
+        {
+          "id": "G3_net_base",
+          "label": "Base net P&L > $0 (after official Kalshi fees)",
+          "value": "$0.00",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "core"
+        },
+        {
+          "id": "G4_oos_net",
+          "label": "Chronological OOS holdout (40%) net P&L > $0",
+          "value": "n/a",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "core"
+        },
+        {
+          "id": "G5_boot_ci",
+          "label": "Event-clustered bootstrap 95% CI lower bound > $0",
+          "value": "n/a",
+          "threshold": "low > $0",
+          "pass": false,
+          "severity": "stat"
+        },
+        {
+          "id": "G6_fdr",
+          "label": "BH-FDR adjusted sign-flip p-value < 0.05",
+          "value": "n/a",
+          "threshold": "< 0.05",
+          "pass": false,
+          "severity": "stat"
+        },
+        {
+          "id": "G7_loeo",
+          "label": "Leave-one-event-out net P&L > $0",
+          "value": "n/a",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "conc"
+        },
+        {
+          "id": "G8_slip_1c",
+          "label": "Survives official fee + 1¢ adverse slippage",
+          "value": "$0.00",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "cost"
+        },
+        {
+          "id": "G9_delay1",
+          "label": "Survives 1-bar execution delay + 1¢ slippage",
+          "value": "$0.00",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "cost"
+        },
+        {
+          "id": "G10_plateau",
+          "label": "Parameter plateau ≥ 60% of tested cells profitable",
+          "value": "n/a",
+          "threshold": "≥ 60%",
+          "pass": false,
+          "severity": "overfit"
+        }
+      ],
+      "metrics": {
+        "signals": 0,
+        "unfilled": 0,
+        "skippedCap": 0,
+        "fillRate": null,
+        "tradesCount": 0,
+        "eventCount": 0,
+        "wins": 0,
+        "losses": 0,
+        "winRate": null,
+        "totalCost": 0,
+        "grossPnl": 0,
+        "totalFees": 0,
+        "netPnl": 0,
+        "roiOnCost": null,
+        "profitFactor": null,
+        "maxDrawdown": 0,
+        "meanEventPnl": null,
+        "eventTStat": null
+      },
+      "strictTopicCheck": {
+        "trades": 0,
+        "events": 0,
+        "netPnl": 0,
+        "verdict": "INSUFFICIENT_DATA"
+      },
+      "byTopic": [],
+      "split": {
+        "splitTs": null,
+        "is": {
+          "events": 0,
+          "netPnl": 0,
+          "mean": null
+        },
+        "oos": {
+          "events": 0,
+          "netPnl": null,
+          "mean": null
+        }
+      },
+      "boot": {
+        "n": 0,
+        "iterations": 0,
+        "mean": null,
+        "ci95Low": null,
+        "ci95High": null,
+        "totalCi95Low": null,
+        "totalCi95High": null,
+        "probPositive": null
+      },
+      "perm": {
+        "n": 0,
+        "iterations": 0,
+        "observed": null,
+        "pOneSided": null,
+        "pTwoSided": null
+      },
+      "multipleTesting": {
+        "mTested": 0,
+        "fdrQ": null,
+        "bonferroniP": null
+      },
+      "concentration": {
+        "totalNet": 0,
+        "bestEvent": null,
+        "loeoNet": null,
+        "leaveTop3Net": null,
+        "topEventShare": null,
+        "byTopicDrop": [],
+        "hhi": null
+      },
+      "power": {
+        "n": 0,
+        "mean": null,
+        "sd": null,
+        "cohenD": null,
+        "nRequired80Pct": null
+      },
+      "stress": [
+        {
+          "id": "gross_0c_d0",
+          "label": "Gross (no fee, 0¢ slip, 0-bar)",
+          "feeMode": "zero",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "base_0c_d0",
+          "label": "Base (official fee, 0¢ slip, 0-bar)",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "centicent_0c_d0",
+          "label": "Official centicent rounding, 0¢ slip",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_1c_d0",
+          "label": "Official fee + 1¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.01,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_2c_d0",
+          "label": "Official fee + 2¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.02,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_3c_d0",
+          "label": "Official fee + 3¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.03,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_5c_d0",
+          "label": "Official fee + 5¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.05,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_0c",
+          "label": "Official fee + 1-bar delay, 0¢ slip",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_1c",
+          "label": "Official fee + 1-bar delay + 1¢ slip",
+          "feeMode": "official",
+          "slippage": 0.01,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_2c",
+          "label": "Official fee + 1-bar delay + 2¢ slip",
+          "feeMode": "official",
+          "slippage": 0.02,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        }
+      ],
+      "grid": {
+        "xName": "askMin",
+        "xVals": [
+          0.72,
+          0.76,
+          0.8,
+          0.84,
+          0.88
+        ],
+        "yName": "maxSpread",
+        "yVals": [
+          0.02,
+          0.04,
+          0.06,
+          0.08,
+          0.12
+        ],
+        "cells": [
+          {
+            "x": 0.72,
+            "y": 0.02,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.76,
+            "y": 0.02,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.8,
+            "y": 0.02,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.84,
+            "y": 0.02,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.88,
+            "y": 0.02,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.72,
+            "y": 0.04,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.76,
+            "y": 0.04,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.8,
+            "y": 0.04,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.84,
+            "y": 0.04,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.88,
+            "y": 0.04,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.72,
+            "y": 0.06,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.76,
+            "y": 0.06,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.8,
+            "y": 0.06,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.84,
+            "y": 0.06,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.88,
+            "y": 0.06,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.72,
+            "y": 0.08,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.76,
+            "y": 0.08,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.8,
+            "y": 0.08,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.84,
+            "y": 0.08,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.88,
+            "y": 0.08,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.72,
+            "y": 0.12,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.76,
+            "y": 0.12,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.8,
+            "y": 0.12,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.84,
+            "y": 0.12,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.88,
+            "y": 0.12,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          }
+        ],
+        "testedCells": 0,
+        "positiveCells": 0,
+        "plateauPct": null
+      },
+      "equityCurve": [
+        {
+          "t": null,
+          "equity": 10000,
+          "netPnl": 0
+        }
+      ]
+    },
+    {
+      "id": "H2b-extreme-longshot-fade",
+      "group": "hypothesis",
+      "name": "H2b: Extreme Longshot Fade (Maker/Tight Ask ≥ $0.88)",
+      "tradeType": "longshot-fade",
+      "execution": "taker",
+      "maxPerEvent": 1,
+      "hypothesis": "Fading only extreme longshots (opposite side ≤ $0.12, so favored ask ∈ [$0.88, $0.96]) concentrates exposure in the tail where Kalshi’s P(1−P) fee is smallest (≤ $0.0074/contract) and favorite-longshot mispricing is empirically strongest.",
+      "nullHypothesis": "Extreme demo favorites suffer tail reversals at a rate ≥ (1 − ask − fee), yielding net P&L per event ≤ 0.",
+      "mechanism": "Stricter tail slice of H2a requiring a real traded bar (volume > 0) confirming someone actually bought the longshot, spread ≤ $0.05, and max 1/event.",
+      "ruleSummary": "Traded bar (volume > 0), 1 ≤ hoursToClose ≤ 336, spread ≤ $0.05, favored side ask ∈ [$0.88, $0.96], max 1/event.",
+      "params": {
+        "askMin": 0.88,
+        "askMax": 0.96,
+        "maxSpread": 0.05,
+        "minHoursToClose": 1,
+        "maxHoursToClose": 336
+      },
+      "verdict": "INSUFFICIENT_DATA",
+      "gatesPassed": 0,
+      "gatesTotal": 10,
+      "gates": [
+        {
+          "id": "G1_min_events_prod",
+          "label": "Production sample size (≥ 200 independent events)",
+          "value": "0 events",
+          "threshold": "≥ 200",
+          "pass": false,
+          "severity": "sample"
+        },
+        {
+          "id": "G2_min_events_exp",
+          "label": "Exploratory sample size (≥ 30 independent events)",
+          "value": "0 events",
+          "threshold": "≥ 30",
+          "pass": false,
+          "severity": "sample"
+        },
+        {
+          "id": "G3_net_base",
+          "label": "Base net P&L > $0 (after official Kalshi fees)",
+          "value": "$0.00",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "core"
+        },
+        {
+          "id": "G4_oos_net",
+          "label": "Chronological OOS holdout (40%) net P&L > $0",
+          "value": "n/a",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "core"
+        },
+        {
+          "id": "G5_boot_ci",
+          "label": "Event-clustered bootstrap 95% CI lower bound > $0",
+          "value": "n/a",
+          "threshold": "low > $0",
+          "pass": false,
+          "severity": "stat"
+        },
+        {
+          "id": "G6_fdr",
+          "label": "BH-FDR adjusted sign-flip p-value < 0.05",
+          "value": "n/a",
+          "threshold": "< 0.05",
+          "pass": false,
+          "severity": "stat"
+        },
+        {
+          "id": "G7_loeo",
+          "label": "Leave-one-event-out net P&L > $0",
+          "value": "n/a",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "conc"
+        },
+        {
+          "id": "G8_slip_1c",
+          "label": "Survives official fee + 1¢ adverse slippage",
+          "value": "$0.00",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "cost"
+        },
+        {
+          "id": "G9_delay1",
+          "label": "Survives 1-bar execution delay + 1¢ slippage",
+          "value": "$0.00",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "cost"
+        },
+        {
+          "id": "G10_plateau",
+          "label": "Parameter plateau ≥ 60% of tested cells profitable",
+          "value": "n/a",
+          "threshold": "≥ 60%",
+          "pass": false,
+          "severity": "overfit"
+        }
+      ],
+      "metrics": {
+        "signals": 0,
+        "unfilled": 0,
+        "skippedCap": 0,
+        "fillRate": null,
+        "tradesCount": 0,
+        "eventCount": 0,
+        "wins": 0,
+        "losses": 0,
+        "winRate": null,
+        "totalCost": 0,
+        "grossPnl": 0,
+        "totalFees": 0,
+        "netPnl": 0,
+        "roiOnCost": null,
+        "profitFactor": null,
+        "maxDrawdown": 0,
+        "meanEventPnl": null,
+        "eventTStat": null
+      },
+      "strictTopicCheck": {
+        "trades": 0,
+        "events": 0,
+        "netPnl": 0,
+        "verdict": "INSUFFICIENT_DATA"
+      },
+      "byTopic": [],
+      "split": {
+        "splitTs": null,
+        "is": {
+          "events": 0,
+          "netPnl": 0,
+          "mean": null
+        },
+        "oos": {
+          "events": 0,
+          "netPnl": null,
+          "mean": null
+        }
+      },
+      "boot": {
+        "n": 0,
+        "iterations": 0,
+        "mean": null,
+        "ci95Low": null,
+        "ci95High": null,
+        "totalCi95Low": null,
+        "totalCi95High": null,
+        "probPositive": null
+      },
+      "perm": {
+        "n": 0,
+        "iterations": 0,
+        "observed": null,
+        "pOneSided": null,
+        "pTwoSided": null
+      },
+      "multipleTesting": {
+        "mTested": 0,
+        "fdrQ": null,
+        "bonferroniP": null
+      },
+      "concentration": {
+        "totalNet": 0,
+        "bestEvent": null,
+        "loeoNet": null,
+        "leaveTop3Net": null,
+        "topEventShare": null,
+        "byTopicDrop": [],
+        "hhi": null
+      },
+      "power": {
+        "n": 0,
+        "mean": null,
+        "sd": null,
+        "cohenD": null,
+        "nRequired80Pct": null
+      },
+      "stress": [
+        {
+          "id": "gross_0c_d0",
+          "label": "Gross (no fee, 0¢ slip, 0-bar)",
+          "feeMode": "zero",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "base_0c_d0",
+          "label": "Base (official fee, 0¢ slip, 0-bar)",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "centicent_0c_d0",
+          "label": "Official centicent rounding, 0¢ slip",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_1c_d0",
+          "label": "Official fee + 1¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.01,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_2c_d0",
+          "label": "Official fee + 2¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.02,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_3c_d0",
+          "label": "Official fee + 3¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.03,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_5c_d0",
+          "label": "Official fee + 5¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.05,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_0c",
+          "label": "Official fee + 1-bar delay, 0¢ slip",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_1c",
+          "label": "Official fee + 1-bar delay + 1¢ slip",
+          "feeMode": "official",
+          "slippage": 0.01,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_2c",
+          "label": "Official fee + 1-bar delay + 2¢ slip",
+          "feeMode": "official",
+          "slippage": 0.02,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        }
+      ],
+      "grid": {
+        "xName": "askMin",
+        "xVals": [
+          0.84,
+          0.86,
+          0.88,
+          0.9,
+          0.92
+        ],
+        "yName": "maxSpread",
+        "yVals": [
+          0.02,
+          0.03,
+          0.05,
+          0.08,
+          0.1
+        ],
+        "cells": [
+          {
+            "x": 0.84,
+            "y": 0.02,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.86,
+            "y": 0.02,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.88,
+            "y": 0.02,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.9,
+            "y": 0.02,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.92,
+            "y": 0.02,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.84,
+            "y": 0.03,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.86,
+            "y": 0.03,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.88,
+            "y": 0.03,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.9,
+            "y": 0.03,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.92,
+            "y": 0.03,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.84,
+            "y": 0.05,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.86,
+            "y": 0.05,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.88,
+            "y": 0.05,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.9,
+            "y": 0.05,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.92,
+            "y": 0.05,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.84,
+            "y": 0.08,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.86,
+            "y": 0.08,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.88,
+            "y": 0.08,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.9,
+            "y": 0.08,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.92,
+            "y": 0.08,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.84,
+            "y": 0.1,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.86,
+            "y": 0.1,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.88,
+            "y": 0.1,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.9,
+            "y": 0.1,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.92,
+            "y": 0.1,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          }
+        ],
+        "testedCells": 0,
+        "positiveCells": 0,
+        "plateauPct": null
+      },
+      "equityCurve": [
+        {
+          "t": null,
+          "equity": 10000,
+          "netPnl": 0
+        }
+      ]
+    },
+    {
+      "id": "H3-near-close-momentum",
+      "group": "hypothesis",
+      "name": "H3: Near-Resolution Information Drift (Momentum)",
+      "tradeType": "momentum-near-close",
+      "execution": "taker",
+      "maxPerEvent": 1,
+      "hypothesis": "Within 24 hours of close, large traded jumps (|Δ| ≥ $0.10) backed by tight spreads represent genuine fundamental/index information arrival (e.g., BTC approaching strike, poll/review release), NOT noise — so following the move outperforms fading it.",
+      "nullHypothesis": "Near-close jumps are already fully priced into the post-jump ask, so following the jump yields net P&L per event ≤ 0 after spread and taker fee.",
+      "mechanism": "Direct economic falsification test of H1a in the late-life regime: buys the moving side when 0.5 ≤ hoursToClose ≤ 24, |Δ| ≥ $0.10, volume ≥ 5, spread ≤ $0.06, and post-jump price is still in [0.15, 0.85] (room to drift).",
+      "ruleSummary": "0.5 ≤ hoursToClose ≤ 24, |Δ last| ≥ $0.10, volume ≥ 5, spread ≤ $0.06, ask ∈ [$0.15, $0.85], buy moving side, max 1/event.",
+      "params": {
+        "swingMin": 0.1,
+        "maxSpread": 0.06,
+        "minHoursToClose": 0.5,
+        "maxHoursToClose": 24,
+        "minVolume": 5,
+        "askMin": 0.15,
+        "askMax": 0.85
+      },
+      "verdict": "INSUFFICIENT_DATA",
+      "gatesPassed": 0,
+      "gatesTotal": 10,
+      "gates": [
+        {
+          "id": "G1_min_events_prod",
+          "label": "Production sample size (≥ 200 independent events)",
+          "value": "0 events",
+          "threshold": "≥ 200",
+          "pass": false,
+          "severity": "sample"
+        },
+        {
+          "id": "G2_min_events_exp",
+          "label": "Exploratory sample size (≥ 30 independent events)",
+          "value": "0 events",
+          "threshold": "≥ 30",
+          "pass": false,
+          "severity": "sample"
+        },
+        {
+          "id": "G3_net_base",
+          "label": "Base net P&L > $0 (after official Kalshi fees)",
+          "value": "$0.00",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "core"
+        },
+        {
+          "id": "G4_oos_net",
+          "label": "Chronological OOS holdout (40%) net P&L > $0",
+          "value": "n/a",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "core"
+        },
+        {
+          "id": "G5_boot_ci",
+          "label": "Event-clustered bootstrap 95% CI lower bound > $0",
+          "value": "n/a",
+          "threshold": "low > $0",
+          "pass": false,
+          "severity": "stat"
+        },
+        {
+          "id": "G6_fdr",
+          "label": "BH-FDR adjusted sign-flip p-value < 0.05",
+          "value": "n/a",
+          "threshold": "< 0.05",
+          "pass": false,
+          "severity": "stat"
+        },
+        {
+          "id": "G7_loeo",
+          "label": "Leave-one-event-out net P&L > $0",
+          "value": "n/a",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "conc"
+        },
+        {
+          "id": "G8_slip_1c",
+          "label": "Survives official fee + 1¢ adverse slippage",
+          "value": "$0.00",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "cost"
+        },
+        {
+          "id": "G9_delay1",
+          "label": "Survives 1-bar execution delay + 1¢ slippage",
+          "value": "$0.00",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "cost"
+        },
+        {
+          "id": "G10_plateau",
+          "label": "Parameter plateau ≥ 60% of tested cells profitable",
+          "value": "n/a",
+          "threshold": "≥ 60%",
+          "pass": false,
+          "severity": "overfit"
+        }
+      ],
+      "metrics": {
+        "signals": 0,
+        "unfilled": 0,
+        "skippedCap": 0,
+        "fillRate": null,
+        "tradesCount": 0,
+        "eventCount": 0,
+        "wins": 0,
+        "losses": 0,
+        "winRate": null,
+        "totalCost": 0,
+        "grossPnl": 0,
+        "totalFees": 0,
+        "netPnl": 0,
+        "roiOnCost": null,
+        "profitFactor": null,
+        "maxDrawdown": 0,
+        "meanEventPnl": null,
+        "eventTStat": null
+      },
+      "strictTopicCheck": {
+        "trades": 0,
+        "events": 0,
+        "netPnl": 0,
+        "verdict": "INSUFFICIENT_DATA"
+      },
+      "byTopic": [],
+      "split": {
+        "splitTs": null,
+        "is": {
+          "events": 0,
+          "netPnl": 0,
+          "mean": null
+        },
+        "oos": {
+          "events": 0,
+          "netPnl": null,
+          "mean": null
+        }
+      },
+      "boot": {
+        "n": 0,
+        "iterations": 0,
+        "mean": null,
+        "ci95Low": null,
+        "ci95High": null,
+        "totalCi95Low": null,
+        "totalCi95High": null,
+        "probPositive": null
+      },
+      "perm": {
+        "n": 0,
+        "iterations": 0,
+        "observed": null,
+        "pOneSided": null,
+        "pTwoSided": null
+      },
+      "multipleTesting": {
+        "mTested": 0,
+        "fdrQ": null,
+        "bonferroniP": null
+      },
+      "concentration": {
+        "totalNet": 0,
+        "bestEvent": null,
+        "loeoNet": null,
+        "leaveTop3Net": null,
+        "topEventShare": null,
+        "byTopicDrop": [],
+        "hhi": null
+      },
+      "power": {
+        "n": 0,
+        "mean": null,
+        "sd": null,
+        "cohenD": null,
+        "nRequired80Pct": null
+      },
+      "stress": [
+        {
+          "id": "gross_0c_d0",
+          "label": "Gross (no fee, 0¢ slip, 0-bar)",
+          "feeMode": "zero",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "base_0c_d0",
+          "label": "Base (official fee, 0¢ slip, 0-bar)",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "centicent_0c_d0",
+          "label": "Official centicent rounding, 0¢ slip",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_1c_d0",
+          "label": "Official fee + 1¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.01,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_2c_d0",
+          "label": "Official fee + 2¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.02,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_3c_d0",
+          "label": "Official fee + 3¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.03,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_5c_d0",
+          "label": "Official fee + 5¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.05,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_0c",
+          "label": "Official fee + 1-bar delay, 0¢ slip",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_1c",
+          "label": "Official fee + 1-bar delay + 1¢ slip",
+          "feeMode": "official",
+          "slippage": 0.01,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_2c",
+          "label": "Official fee + 1-bar delay + 2¢ slip",
+          "feeMode": "official",
+          "slippage": 0.02,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        }
+      ],
+      "grid": {
+        "xName": "swingMin",
+        "xVals": [
+          0.06,
+          0.08,
+          0.1,
+          0.12,
+          0.15
+        ],
+        "yName": "maxHoursToClose",
+        "yVals": [
+          6,
+          12,
+          24,
+          48,
+          72
+        ],
+        "cells": [
+          {
+            "x": 0.06,
+            "y": 6,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.08,
+            "y": 6,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.1,
+            "y": 6,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.12,
+            "y": 6,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.15,
+            "y": 6,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.06,
+            "y": 12,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.08,
+            "y": 12,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.1,
+            "y": 12,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.12,
+            "y": 12,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.15,
+            "y": 12,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.06,
+            "y": 24,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.08,
+            "y": 24,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.1,
+            "y": 24,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.12,
+            "y": 24,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.15,
+            "y": 24,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.06,
+            "y": 48,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.08,
+            "y": 48,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.1,
+            "y": 48,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.12,
+            "y": 48,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.15,
+            "y": 48,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.06,
+            "y": 72,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.08,
+            "y": 72,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.1,
+            "y": 72,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.12,
+            "y": 72,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 0.15,
+            "y": 72,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          }
+        ],
+        "testedCells": 0,
+        "positiveCells": 0,
+        "plateauPct": null
+      },
+      "equityCurve": [
+        {
+          "t": null,
+          "equity": 10000,
+          "netPnl": 0
+        }
+      ]
+    },
+    {
+      "id": "H4-zscore-reversion-tp",
+      "group": "hypothesis",
+      "name": "H4: Volatility-Normalized Z-Score Reversion + Take-Profit",
+      "tradeType": "stat-reversion-tp",
+      "execution": "taker",
+      "maxPerEvent": 1,
+      "hypothesis": "A $0.10 jump in a volatile 15-minute crypto market is routine noise, whereas a $0.10 jump that is ≥ 2.5σ above the market’s own causal rolling volatility (with ≥ 24h left to close) is an abnormal dislocation. Taking profit at +$0.08 (or after 24h) reduces binary resolution variance.",
+      "nullHypothesis": "High-Z early-life moves reflect permanent regime shifts rather than mean-reverting shocks; net P&L after round-trip taker fees and spreads is ≤ 0.",
+      "mechanism": "Computes causal rolling std of prior traded bar deltas (no lookahead). Triggers fade when |Δ| ≥ $0.10 and |z| ≥ 2.5, spread ≤ $0.06, hoursToClose ≥ 24. Exits early when liquidation bid ≥ entry + $0.08 or holds up to 48 bars / resolution.",
+      "ruleSummary": "|Δ| ≥ $0.10 & |z| ≥ 2.5 (causal lookback 12), spread ≤ $0.06, htc ≥ 24h, fade side, take-profit +$0.08 at bid (with exit fee) or 48-bar / resolution exit.",
+      "params": {
+        "swingMin": 0.1,
+        "zMin": 2.5,
+        "lookback": 12,
+        "maxSpread": 0.06,
+        "minHoursToClose": 24,
+        "takeProfit": 0.08,
+        "maxHoldBars": 48
+      },
+      "verdict": "INSUFFICIENT_DATA",
+      "gatesPassed": 0,
+      "gatesTotal": 10,
+      "gates": [
+        {
+          "id": "G1_min_events_prod",
+          "label": "Production sample size (≥ 200 independent events)",
+          "value": "0 events",
+          "threshold": "≥ 200",
+          "pass": false,
+          "severity": "sample"
+        },
+        {
+          "id": "G2_min_events_exp",
+          "label": "Exploratory sample size (≥ 30 independent events)",
+          "value": "0 events",
+          "threshold": "≥ 30",
+          "pass": false,
+          "severity": "sample"
+        },
+        {
+          "id": "G3_net_base",
+          "label": "Base net P&L > $0 (after official Kalshi fees)",
+          "value": "$0.00",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "core"
+        },
+        {
+          "id": "G4_oos_net",
+          "label": "Chronological OOS holdout (40%) net P&L > $0",
+          "value": "n/a",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "core"
+        },
+        {
+          "id": "G5_boot_ci",
+          "label": "Event-clustered bootstrap 95% CI lower bound > $0",
+          "value": "n/a",
+          "threshold": "low > $0",
+          "pass": false,
+          "severity": "stat"
+        },
+        {
+          "id": "G6_fdr",
+          "label": "BH-FDR adjusted sign-flip p-value < 0.05",
+          "value": "n/a",
+          "threshold": "< 0.05",
+          "pass": false,
+          "severity": "stat"
+        },
+        {
+          "id": "G7_loeo",
+          "label": "Leave-one-event-out net P&L > $0",
+          "value": "n/a",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "conc"
+        },
+        {
+          "id": "G8_slip_1c",
+          "label": "Survives official fee + 1¢ adverse slippage",
+          "value": "$0.00",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "cost"
+        },
+        {
+          "id": "G9_delay1",
+          "label": "Survives 1-bar execution delay + 1¢ slippage",
+          "value": "$0.00",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "cost"
+        },
+        {
+          "id": "G10_plateau",
+          "label": "Parameter plateau ≥ 60% of tested cells profitable",
+          "value": "n/a",
+          "threshold": "≥ 60%",
+          "pass": false,
+          "severity": "overfit"
+        }
+      ],
+      "metrics": {
+        "signals": 0,
+        "unfilled": 0,
+        "skippedCap": 0,
+        "fillRate": null,
+        "tradesCount": 0,
+        "eventCount": 0,
+        "wins": 0,
+        "losses": 0,
+        "winRate": null,
+        "totalCost": 0,
+        "grossPnl": 0,
+        "totalFees": 0,
+        "netPnl": 0,
+        "roiOnCost": null,
+        "profitFactor": null,
+        "maxDrawdown": 0,
+        "meanEventPnl": null,
+        "eventTStat": null
+      },
+      "strictTopicCheck": {
+        "trades": 0,
+        "events": 0,
+        "netPnl": 0,
+        "verdict": "INSUFFICIENT_DATA"
+      },
+      "byTopic": [],
+      "split": {
+        "splitTs": null,
+        "is": {
+          "events": 0,
+          "netPnl": 0,
+          "mean": null
+        },
+        "oos": {
+          "events": 0,
+          "netPnl": null,
+          "mean": null
+        }
+      },
+      "boot": {
+        "n": 0,
+        "iterations": 0,
+        "mean": null,
+        "ci95Low": null,
+        "ci95High": null,
+        "totalCi95Low": null,
+        "totalCi95High": null,
+        "probPositive": null
+      },
+      "perm": {
+        "n": 0,
+        "iterations": 0,
+        "observed": null,
+        "pOneSided": null,
+        "pTwoSided": null
+      },
+      "multipleTesting": {
+        "mTested": 0,
+        "fdrQ": null,
+        "bonferroniP": null
+      },
+      "concentration": {
+        "totalNet": 0,
+        "bestEvent": null,
+        "loeoNet": null,
+        "leaveTop3Net": null,
+        "topEventShare": null,
+        "byTopicDrop": [],
+        "hhi": null
+      },
+      "power": {
+        "n": 0,
+        "mean": null,
+        "sd": null,
+        "cohenD": null,
+        "nRequired80Pct": null
+      },
+      "stress": [
+        {
+          "id": "gross_0c_d0",
+          "label": "Gross (no fee, 0¢ slip, 0-bar)",
+          "feeMode": "zero",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "base_0c_d0",
+          "label": "Base (official fee, 0¢ slip, 0-bar)",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "centicent_0c_d0",
+          "label": "Official centicent rounding, 0¢ slip",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_1c_d0",
+          "label": "Official fee + 1¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.01,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_2c_d0",
+          "label": "Official fee + 2¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.02,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_3c_d0",
+          "label": "Official fee + 3¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.03,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_5c_d0",
+          "label": "Official fee + 5¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.05,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_0c",
+          "label": "Official fee + 1-bar delay, 0¢ slip",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_1c",
+          "label": "Official fee + 1-bar delay + 1¢ slip",
+          "feeMode": "official",
+          "slippage": 0.01,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_2c",
+          "label": "Official fee + 1-bar delay + 2¢ slip",
+          "feeMode": "official",
+          "slippage": 0.02,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        }
+      ],
+      "grid": {
+        "xName": "zMin",
+        "xVals": [
+          1.5,
+          2,
+          2.5,
+          3,
+          3.5
+        ],
+        "yName": "takeProfit",
+        "yVals": [
+          0.04,
+          0.06,
+          0.08,
+          0.1,
+          0.14
+        ],
+        "cells": [
+          {
+            "x": 1.5,
+            "y": 0.04,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 2,
+            "y": 0.04,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 2.5,
+            "y": 0.04,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 3,
+            "y": 0.04,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 3.5,
+            "y": 0.04,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 1.5,
+            "y": 0.06,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 2,
+            "y": 0.06,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 2.5,
+            "y": 0.06,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 3,
+            "y": 0.06,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 3.5,
+            "y": 0.06,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 1.5,
+            "y": 0.08,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 2,
+            "y": 0.08,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 2.5,
+            "y": 0.08,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 3,
+            "y": 0.08,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 3.5,
+            "y": 0.08,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 1.5,
+            "y": 0.1,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 2,
+            "y": 0.1,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 2.5,
+            "y": 0.1,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 3,
+            "y": 0.1,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 3.5,
+            "y": 0.1,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 1.5,
+            "y": 0.14,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 2,
+            "y": 0.14,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 2.5,
+            "y": 0.14,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 3,
+            "y": 0.14,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          },
+          {
+            "x": 3.5,
+            "y": 0.14,
+            "trades": 0,
+            "events": 0,
+            "netPnl": 0,
+            "roi": null
+          }
+        ],
+        "testedCells": 0,
+        "positiveCells": 0,
+        "plateauPct": null
+      },
+      "equityCurve": [
+        {
+          "t": null,
+          "equity": 10000,
+          "netPnl": 0
+        }
+      ]
+    },
+    {
+      "id": "H5-ladder-monotonicity",
+      "group": "hypothesis",
+      "name": "H5: Cross-Strike Ladder Monotonicity / Inversion Arb",
+      "tradeType": "relative-value-arb",
+      "execution": "taker",
+      "maxPerEvent": 1,
+      "hypothesis": "Within threshold-ladder events (e.g. \"above K₁\" vs \"above K₂\" where K₁ < K₂, strike_type=\"greater\"), {X > K₂} ⊆ {X > K₁} implies P(YES K₂) ≤ P(YES K₁) strictly at settlement. When stale demo quotes invert such that yes_ask(K₁) + no_ask(K₂) + fees < $1.00, buying YES K₁ + NO K₂ locks in a risk-free $1.00–$2.00 payoff.",
+      "nullHypothesis": "Executable ask-side monotonicity inversions (after fees) do not exist or have zero depth/fail to persist past a 1-bar delay.",
+      "mechanism": "Pure structural arbitrage scan across sibling `strike_type=\"greater\"` markets in the same `event_ticker` at identical candle timestamp `t`. Evaluates locked payoff `min(payoff) = $1.00` minus `yes_ask(low) + (1 - yes_bid(high)) + fees` (if both resolve on the same underlying index).",
+      "ruleSummary": "Same event_ticker, two strike_type=\"greater\" markets K_low < K_high at same timestamp t, yes_ask(K_low) + no_ask(K_high) + both taker fees < $1.00 − $0.01.",
+      "params": {
+        "minLockedProfit": 0.01
+      },
+      "verdict": "INSUFFICIENT_DATA",
+      "gatesPassed": 1,
+      "gatesTotal": 10,
+      "gates": [
+        {
+          "id": "G1_min_events_prod",
+          "label": "Production sample size (≥ 200 independent events)",
+          "value": "0 events",
+          "threshold": "≥ 200",
+          "pass": false,
+          "severity": "sample"
+        },
+        {
+          "id": "G2_min_events_exp",
+          "label": "Exploratory sample size (≥ 30 independent events)",
+          "value": "0 events",
+          "threshold": "≥ 30",
+          "pass": false,
+          "severity": "sample"
+        },
+        {
+          "id": "G3_net_base",
+          "label": "Base net P&L > $0 (after official Kalshi fees)",
+          "value": "$0.00",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "core"
+        },
+        {
+          "id": "G4_oos_net",
+          "label": "Chronological OOS holdout (40%) net P&L > $0",
+          "value": "n/a",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "core"
+        },
+        {
+          "id": "G5_boot_ci",
+          "label": "Event-clustered bootstrap 95% CI lower bound > $0",
+          "value": "n/a",
+          "threshold": "low > $0",
+          "pass": false,
+          "severity": "stat"
+        },
+        {
+          "id": "G6_fdr",
+          "label": "BH-FDR adjusted sign-flip p-value < 0.05",
+          "value": "n/a",
+          "threshold": "< 0.05",
+          "pass": false,
+          "severity": "stat"
+        },
+        {
+          "id": "G7_loeo",
+          "label": "Leave-one-event-out net P&L > $0",
+          "value": "n/a",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "conc"
+        },
+        {
+          "id": "G8_slip_1c",
+          "label": "Survives official fee + 1¢ adverse slippage",
+          "value": "$0.00",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "cost"
+        },
+        {
+          "id": "G9_delay1",
+          "label": "Survives 1-bar execution delay + 1¢ slippage",
+          "value": "$0.00",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "cost"
+        },
+        {
+          "id": "G10_plateau",
+          "label": "Parameter plateau ≥ 60% of tested cells profitable",
+          "value": "n/a",
+          "threshold": "≥ 60%",
+          "pass": true,
+          "severity": "overfit"
+        }
+      ],
+      "metrics": {
+        "signals": 0,
+        "unfilled": 0,
+        "skippedCap": 0,
+        "fillRate": null,
+        "tradesCount": 0,
+        "eventCount": 0,
+        "wins": 0,
+        "losses": 0,
+        "winRate": null,
+        "totalCost": 0,
+        "grossPnl": 0,
+        "totalFees": 0,
+        "netPnl": 0,
+        "roiOnCost": null,
+        "profitFactor": null,
+        "maxDrawdown": 0,
+        "meanEventPnl": null,
+        "eventTStat": null
+      },
+      "strictTopicCheck": {
+        "trades": 0,
+        "events": 0,
+        "netPnl": 0,
+        "verdict": "INSUFFICIENT_DATA"
+      },
+      "byTopic": [],
+      "split": {
+        "splitTs": null,
+        "is": {
+          "events": 0,
+          "netPnl": 0,
+          "mean": null
+        },
+        "oos": {
+          "events": 0,
+          "netPnl": null,
+          "mean": null
+        }
+      },
+      "boot": {
+        "n": 0,
+        "iterations": 0,
+        "mean": null,
+        "ci95Low": null,
+        "ci95High": null,
+        "totalCi95Low": null,
+        "totalCi95High": null,
+        "probPositive": null
+      },
+      "perm": {
+        "n": 0,
+        "iterations": 0,
+        "observed": null,
+        "pOneSided": null,
+        "pTwoSided": null
+      },
+      "multipleTesting": {
+        "mTested": 0,
+        "fdrQ": null,
+        "bonferroniP": null
+      },
+      "concentration": {
+        "totalNet": 0,
+        "bestEvent": null,
+        "loeoNet": null,
+        "leaveTop3Net": null,
+        "topEventShare": null,
+        "byTopicDrop": [],
+        "hhi": null
+      },
+      "power": {
+        "n": 0,
+        "mean": null,
+        "sd": null,
+        "cohenD": null,
+        "nRequired80Pct": null
+      },
+      "stress": [
+        {
+          "id": "gross_0c_d0",
+          "label": "Gross (no fee, 0¢ slip, 0-bar)",
+          "feeMode": "zero",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "base_0c_d0",
+          "label": "Base (official fee, 0¢ slip, 0-bar)",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "centicent_0c_d0",
+          "label": "Official centicent rounding, 0¢ slip",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_1c_d0",
+          "label": "Official fee + 1¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.01,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_2c_d0",
+          "label": "Official fee + 2¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.02,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_3c_d0",
+          "label": "Official fee + 3¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.03,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_5c_d0",
+          "label": "Official fee + 5¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.05,
+          "delayBars": 0,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_0c",
+          "label": "Official fee + 1-bar delay, 0¢ slip",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_1c",
+          "label": "Official fee + 1-bar delay + 1¢ slip",
+          "feeMode": "official",
+          "slippage": 0.01,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_2c",
+          "label": "Official fee + 1-bar delay + 2¢ slip",
+          "feeMode": "official",
+          "slippage": 0.02,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": null,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        }
+      ],
+      "grid": null,
+      "equityCurve": [
+        {
+          "t": null,
+          "equity": 10000,
+          "netPnl": 0
+        }
+      ]
+    },
+    {
+      "id": "B1-naive-reversion",
+      "group": "baseline",
+      "name": "B1 (Baseline): Naive Unfiltered Swing Reversion",
+      "tradeType": "baseline-reversion",
+      "execution": "taker",
+      "maxPerEvent": 999,
+      "hypothesis": "Replicates the existing live desk `swing-reversion` rule (fade every |Δ| ≥ $0.10 at ask, no spread cap, no fee filter, no per-event cap) as a benchmark to test whether H1a/H1b actually improve on it.",
+      "nullHypothesis": "Net P&L per event after real taker fees is ≤ 0.",
+      "mechanism": "Control strategy mirroring scripts/kalshi/engine.mjs `swing-reversion` with real Kalshi fees applied post-entry.",
+      "ruleSummary": "|Δ last| ≥ $0.10, buy cheaper side at quoted ask (0 < ask < 1), no spread filter, no per-event cap.",
+      "params": {
+        "swingMin": 0.1
+      },
+      "verdict": "INSUFFICIENT_DATA",
+      "gatesPassed": 4,
+      "gatesTotal": 10,
+      "gates": [
+        {
+          "id": "G1_min_events_prod",
+          "label": "Production sample size (≥ 200 independent events)",
+          "value": "2 events",
+          "threshold": "≥ 200",
+          "pass": false,
+          "severity": "sample"
+        },
+        {
+          "id": "G2_min_events_exp",
+          "label": "Exploratory sample size (≥ 30 independent events)",
+          "value": "2 events",
+          "threshold": "≥ 30",
+          "pass": false,
+          "severity": "sample"
+        },
+        {
+          "id": "G3_net_base",
+          "label": "Base net P&L > $0 (after official Kalshi fees)",
+          "value": "$2.21",
+          "threshold": "> $0",
+          "pass": true,
+          "severity": "core"
+        },
+        {
+          "id": "G4_oos_net",
+          "label": "Chronological OOS holdout (40%) net P&L > $0",
+          "value": "n/a",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "core"
+        },
+        {
+          "id": "G5_boot_ci",
+          "label": "Event-clustered bootstrap 95% CI lower bound > $0",
+          "value": "n/a",
+          "threshold": "low > $0",
+          "pass": false,
+          "severity": "stat"
+        },
+        {
+          "id": "G6_fdr",
+          "label": "BH-FDR adjusted sign-flip p-value < 0.05",
+          "value": "n/a",
+          "threshold": "< 0.05",
+          "pass": false,
+          "severity": "stat"
+        },
+        {
+          "id": "G7_loeo",
+          "label": "Leave-one-event-out net P&L > $0",
+          "value": "$-2.01",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "conc"
+        },
+        {
+          "id": "G8_slip_1c",
+          "label": "Survives official fee + 1¢ adverse slippage",
+          "value": "$2.00",
+          "threshold": "> $0",
+          "pass": true,
+          "severity": "cost"
+        },
+        {
+          "id": "G9_delay1",
+          "label": "Survives 1-bar execution delay + 1¢ slippage",
+          "value": "$5.93",
+          "threshold": "> $0",
+          "pass": true,
+          "severity": "cost"
+        },
+        {
+          "id": "G10_plateau",
+          "label": "Parameter plateau ≥ 60% of tested cells profitable",
+          "value": "n/a",
+          "threshold": "≥ 60%",
+          "pass": true,
+          "severity": "overfit"
+        }
+      ],
+      "metrics": {
+        "signals": 2,
+        "unfilled": 0,
+        "skippedCap": 0,
+        "fillRate": 1,
+        "tradesCount": 2,
+        "eventCount": 2,
+        "wins": 1,
+        "losses": 1,
+        "winRate": 0.5,
+        "totalCost": 7.5,
+        "grossPnl": 2.5,
+        "totalFees": 0.29,
+        "netPnl": 2.21,
+        "roiOnCost": 0.2947,
+        "profitFactor": 2.0995,
+        "maxDrawdown": 2.01,
+        "meanEventPnl": 1.105,
+        "eventTStat": 0.3547
+      },
+      "strictTopicCheck": {
+        "trades": 2,
+        "events": 2,
+        "netPnl": 2.21,
+        "verdict": "INSUFFICIENT_DATA"
+      },
+      "byTopic": [
+        {
+          "topic": "crypto",
+          "trades": 2,
+          "events": 2,
+          "wins": 1,
+          "winRate": 0.5,
+          "cost": 7.5,
+          "netPnl": 2.21,
+          "roi": 0.2947
+        }
+      ],
+      "split": {
+        "splitTs": null,
+        "is": {
+          "events": 2,
+          "netPnl": 2.21,
+          "mean": null
+        },
+        "oos": {
+          "events": 0,
+          "netPnl": null,
+          "mean": null
+        }
+      },
+      "boot": {
+        "n": 2,
+        "iterations": 0,
+        "mean": null,
+        "ci95Low": null,
+        "ci95High": null,
+        "totalCi95Low": null,
+        "totalCi95High": null,
+        "probPositive": null
+      },
+      "perm": {
+        "n": 2,
+        "iterations": 0,
+        "observed": null,
+        "pOneSided": null,
+        "pTwoSided": null
+      },
+      "multipleTesting": {
+        "mTested": 0,
+        "fdrQ": null,
+        "bonferroniP": null
+      },
+      "concentration": {
+        "totalNet": 2.21,
+        "bestEvent": {
+          "event_ticker": "KXBTC15M-26DEC150015",
+          "topic": "crypto",
+          "netPnl": 4.22,
+          "trades": 1
+        },
+        "loeoNet": -2.01,
+        "leaveTop3Net": null,
+        "topEventShare": 1.9095,
+        "worstTopicDropNet": null,
+        "byTopicDrop": [
+          {
+            "droppedTopic": "crypto",
+            "topicNetPnl": 2.21,
+            "remainingNetPnl": 0
+          }
+        ],
+        "hhi": 0.5629
+      },
+      "power": {
+        "n": 2,
+        "mean": null,
+        "sd": null,
+        "cohenD": null,
+        "nRequired80Pct": null
+      },
+      "stress": [
+        {
+          "id": "gross_0c_d0",
+          "label": "Gross (no fee, 0¢ slip, 0-bar)",
+          "feeMode": "zero",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 2,
+          "events": 2,
+          "fillRate": 1,
+          "netPnl": 2.5,
+          "roiOnCost": 0.3333,
+          "maxDrawdown": 1.9
+        },
+        {
+          "id": "base_0c_d0",
+          "label": "Base (official fee, 0¢ slip, 0-bar)",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 2,
+          "events": 2,
+          "fillRate": 1,
+          "netPnl": 2.21,
+          "roiOnCost": 0.2947,
+          "maxDrawdown": 2.01
+        },
+        {
+          "id": "centicent_0c_d0",
+          "label": "Official centicent rounding, 0¢ slip",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 2,
+          "events": 2,
+          "fillRate": 1,
+          "netPnl": 2.22,
+          "roiOnCost": 0.296,
+          "maxDrawdown": 2.01
+        },
+        {
+          "id": "slip_1c_d0",
+          "label": "Official fee + 1¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.01,
+          "delayBars": 0,
+          "trades": 2,
+          "events": 2,
+          "fillRate": 1,
+          "netPnl": 2,
+          "roiOnCost": 0.2597,
+          "maxDrawdown": 2.12
+        },
+        {
+          "id": "slip_2c_d0",
+          "label": "Official fee + 2¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.02,
+          "delayBars": 0,
+          "trades": 2,
+          "events": 2,
+          "fillRate": 1,
+          "netPnl": 1.8,
+          "roiOnCost": 0.2278,
+          "maxDrawdown": 2.22
+        },
+        {
+          "id": "slip_3c_d0",
+          "label": "Official fee + 3¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.03,
+          "delayBars": 0,
+          "trades": 2,
+          "events": 2,
+          "fillRate": 1,
+          "netPnl": 1.6,
+          "roiOnCost": 0.1975,
+          "maxDrawdown": 2.33
+        },
+        {
+          "id": "slip_5c_d0",
+          "label": "Official fee + 5¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.05,
+          "delayBars": 0,
+          "trades": 2,
+          "events": 2,
+          "fillRate": 1,
+          "netPnl": 1.2,
+          "roiOnCost": 0.1412,
+          "maxDrawdown": 2.53
+        },
+        {
+          "id": "delay1_0c",
+          "label": "Official fee + 1-bar delay, 0¢ slip",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 1,
+          "trades": 1,
+          "events": 1,
+          "fillRate": 0.5,
+          "netPnl": 6.03,
+          "roiOnCost": 1.5868,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_1c",
+          "label": "Official fee + 1-bar delay + 1¢ slip",
+          "feeMode": "official",
+          "slippage": 0.01,
+          "delayBars": 1,
+          "trades": 1,
+          "events": 1,
+          "fillRate": 0.5,
+          "netPnl": 5.93,
+          "roiOnCost": 1.5205,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_2c",
+          "label": "Official fee + 1-bar delay + 2¢ slip",
+          "feeMode": "official",
+          "slippage": 0.02,
+          "delayBars": 1,
+          "trades": 1,
+          "events": 1,
+          "fillRate": 0.5,
+          "netPnl": 5.83,
+          "roiOnCost": 1.4575,
+          "maxDrawdown": 0
+        }
+      ],
+      "grid": null,
+      "equityCurve": [
+        {
+          "t": 1797311200,
+          "equity": 10000,
+          "netPnl": 0
+        },
+        {
+          "t": 1797312287,
+          "equity": 10004.22,
+          "netPnl": 4.22
+        },
+        {
+          "t": 1797312348,
+          "equity": 10002.21,
+          "netPnl": 2.21
+        }
+      ]
+    },
+    {
+      "id": "B2-naive-high-roi",
+      "group": "baseline",
+      "name": "B2 (Baseline): Naive High-ROI Heuristic (Existing Rule)",
+      "tradeType": "baseline-model",
+      "execution": "taker",
+      "maxPerEvent": 999,
+      "hypothesis": "Replicates the existing live desk `model-high-roi` rule (retrace=0.35, edge ≥ $0.05, ROI ≥ 25% computed vs last_price, filled at ask, no per-event cap) as a direct benchmark.",
+      "nullHypothesis": "Net P&L per event after real taker fees is ≤ 0.",
+      "mechanism": "Control mirroring scripts/kalshi/lib.mjs `modelScore` + `engine.mjs`.",
+      "ruleSummary": "|Δ last| ≥ $0.10, edge = 0.35|Δ| ≥ $0.05, ROI = edge/last_side ≥ 25%, fill at ask, no per-event cap.",
+      "params": {
+        "swingMin": 0.1,
+        "retrace": 0.35,
+        "edgeMin": 0.05,
+        "roiMin": 0.25
+      },
+      "verdict": "INSUFFICIENT_DATA",
+      "gatesPassed": 1,
+      "gatesTotal": 10,
+      "gates": [
+        {
+          "id": "G1_min_events_prod",
+          "label": "Production sample size (≥ 200 independent events)",
+          "value": "2 events",
+          "threshold": "≥ 200",
+          "pass": false,
+          "severity": "sample"
+        },
+        {
+          "id": "G2_min_events_exp",
+          "label": "Exploratory sample size (≥ 30 independent events)",
+          "value": "2 events",
+          "threshold": "≥ 30",
+          "pass": false,
+          "severity": "sample"
+        },
+        {
+          "id": "G3_net_base",
+          "label": "Base net P&L > $0 (after official Kalshi fees)",
+          "value": "$-3.81",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "core"
+        },
+        {
+          "id": "G4_oos_net",
+          "label": "Chronological OOS holdout (40%) net P&L > $0",
+          "value": "n/a",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "core"
+        },
+        {
+          "id": "G5_boot_ci",
+          "label": "Event-clustered bootstrap 95% CI lower bound > $0",
+          "value": "n/a",
+          "threshold": "low > $0",
+          "pass": false,
+          "severity": "stat"
+        },
+        {
+          "id": "G6_fdr",
+          "label": "BH-FDR adjusted sign-flip p-value < 0.05",
+          "value": "n/a",
+          "threshold": "< 0.05",
+          "pass": false,
+          "severity": "stat"
+        },
+        {
+          "id": "G7_loeo",
+          "label": "Leave-one-event-out net P&L > $0",
+          "value": "$-2.01",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "conc"
+        },
+        {
+          "id": "G8_slip_1c",
+          "label": "Survives official fee + 1¢ adverse slippage",
+          "value": "$-4.03",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "cost"
+        },
+        {
+          "id": "G9_delay1",
+          "label": "Survives 1-bar execution delay + 1¢ slippage",
+          "value": "$0.00",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "cost"
+        },
+        {
+          "id": "G10_plateau",
+          "label": "Parameter plateau ≥ 60% of tested cells profitable",
+          "value": "n/a",
+          "threshold": "≥ 60%",
+          "pass": true,
+          "severity": "overfit"
+        }
+      ],
+      "metrics": {
+        "signals": 2,
+        "unfilled": 0,
+        "skippedCap": 0,
+        "fillRate": 1,
+        "tradesCount": 2,
+        "eventCount": 2,
+        "wins": 0,
+        "losses": 2,
+        "winRate": 0,
+        "totalCost": 3.6,
+        "grossPnl": -3.6,
+        "totalFees": 0.21,
+        "netPnl": -3.81,
+        "roiOnCost": -1.0583,
+        "profitFactor": 0,
+        "maxDrawdown": 3.81,
+        "meanEventPnl": -1.905,
+        "eventTStat": -18.1429
+      },
+      "strictTopicCheck": {
+        "trades": 2,
+        "events": 2,
+        "netPnl": -3.81,
+        "verdict": "INSUFFICIENT_DATA"
+      },
+      "byTopic": [
+        {
+          "topic": "crypto",
+          "trades": 2,
+          "events": 2,
+          "wins": 0,
+          "winRate": 0,
+          "cost": 3.6,
+          "netPnl": -3.81,
+          "roi": -1.0583
+        }
+      ],
+      "split": {
+        "splitTs": null,
+        "is": {
+          "events": 2,
+          "netPnl": -3.81,
+          "mean": null
+        },
+        "oos": {
+          "events": 0,
+          "netPnl": null,
+          "mean": null
+        }
+      },
+      "boot": {
+        "n": 2,
+        "iterations": 0,
+        "mean": null,
+        "ci95Low": null,
+        "ci95High": null,
+        "totalCi95Low": null,
+        "totalCi95High": null,
+        "probPositive": null
+      },
+      "perm": {
+        "n": 2,
+        "iterations": 0,
+        "observed": null,
+        "pOneSided": null,
+        "pTwoSided": null
+      },
+      "multipleTesting": {
+        "mTested": 0,
+        "fdrQ": null,
+        "bonferroniP": null
+      },
+      "concentration": {
+        "totalNet": -3.81,
+        "bestEvent": {
+          "event_ticker": "KXBTC15M-26DEC150015",
+          "topic": "crypto",
+          "netPnl": -1.8,
+          "trades": 1
+        },
+        "loeoNet": -2.01,
+        "leaveTop3Net": null,
+        "topEventShare": null,
+        "worstTopicDropNet": null,
+        "byTopicDrop": [
+          {
+            "droppedTopic": "crypto",
+            "topicNetPnl": -3.81,
+            "remainingNetPnl": 0
+          }
+        ],
+        "hhi": 0.5015
+      },
+      "power": {
+        "n": 2,
+        "mean": null,
+        "sd": null,
+        "cohenD": null,
+        "nRequired80Pct": null
+      },
+      "stress": [
+        {
+          "id": "gross_0c_d0",
+          "label": "Gross (no fee, 0¢ slip, 0-bar)",
+          "feeMode": "zero",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 2,
+          "events": 2,
+          "fillRate": 1,
+          "netPnl": -3.6,
+          "roiOnCost": -1,
+          "maxDrawdown": 3.6
+        },
+        {
+          "id": "base_0c_d0",
+          "label": "Base (official fee, 0¢ slip, 0-bar)",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 2,
+          "events": 2,
+          "fillRate": 1,
+          "netPnl": -3.81,
+          "roiOnCost": -1.0583,
+          "maxDrawdown": 3.81
+        },
+        {
+          "id": "centicent_0c_d0",
+          "label": "Official centicent rounding, 0¢ slip",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 2,
+          "events": 2,
+          "fillRate": 1,
+          "netPnl": -3.81,
+          "roiOnCost": -1.0574,
+          "maxDrawdown": 3.81
+        },
+        {
+          "id": "slip_1c_d0",
+          "label": "Official fee + 1¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.01,
+          "delayBars": 0,
+          "trades": 2,
+          "events": 2,
+          "fillRate": 1,
+          "netPnl": -4.03,
+          "roiOnCost": -1.0605,
+          "maxDrawdown": 4.03
+        },
+        {
+          "id": "slip_2c_d0",
+          "label": "Official fee + 2¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.02,
+          "delayBars": 0,
+          "trades": 2,
+          "events": 2,
+          "fillRate": 1,
+          "netPnl": -4.23,
+          "roiOnCost": -1.0575,
+          "maxDrawdown": 4.23
+        },
+        {
+          "id": "slip_3c_d0",
+          "label": "Official fee + 3¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.03,
+          "delayBars": 0,
+          "trades": 2,
+          "events": 2,
+          "fillRate": 1,
+          "netPnl": -4.45,
+          "roiOnCost": -1.0595,
+          "maxDrawdown": 4.45
+        },
+        {
+          "id": "slip_5c_d0",
+          "label": "Official fee + 5¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.05,
+          "delayBars": 0,
+          "trades": 2,
+          "events": 2,
+          "fillRate": 1,
+          "netPnl": -4.86,
+          "roiOnCost": -1.0565,
+          "maxDrawdown": 4.86
+        },
+        {
+          "id": "delay1_0c",
+          "label": "Official fee + 1-bar delay, 0¢ slip",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": 0,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_1c",
+          "label": "Official fee + 1-bar delay + 1¢ slip",
+          "feeMode": "official",
+          "slippage": 0.01,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": 0,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_2c",
+          "label": "Official fee + 1-bar delay + 2¢ slip",
+          "feeMode": "official",
+          "slippage": 0.02,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": 0,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        }
+      ],
+      "grid": null,
+      "equityCurve": [
+        {
+          "t": 1797311610,
+          "equity": 10000,
+          "netPnl": 0
+        },
+        {
+          "t": 1797312287,
+          "equity": 9998.2,
+          "netPnl": -1.8
+        },
+        {
+          "t": 1797312348,
+          "equity": 9996.19,
+          "netPnl": -3.81
+        }
+      ]
+    },
+    {
+      "id": "B3-naive-momentum",
+      "group": "baseline",
+      "name": "B3 (Baseline): Naive Unfiltered Swing Momentum",
+      "tradeType": "baseline-momentum",
+      "execution": "taker",
+      "maxPerEvent": 999,
+      "hypothesis": "Replicates the existing live desk `momentum` rule (follow every |Δ| ≥ $0.10 at ask) to test raw drift without regime/spread filters.",
+      "nullHypothesis": "Net P&L per event after real taker fees is ≤ 0.",
+      "mechanism": "Control mirroring scripts/kalshi/engine.mjs `momentum`.",
+      "ruleSummary": "|Δ last| ≥ $0.10, buy moving side at ask (0 < ask < 1), no spread filter, no per-event cap.",
+      "params": {
+        "swingMin": 0.1
+      },
+      "verdict": "INSUFFICIENT_DATA",
+      "gatesPassed": 1,
+      "gatesTotal": 10,
+      "gates": [
+        {
+          "id": "G1_min_events_prod",
+          "label": "Production sample size (≥ 200 independent events)",
+          "value": "2 events",
+          "threshold": "≥ 200",
+          "pass": false,
+          "severity": "sample"
+        },
+        {
+          "id": "G2_min_events_exp",
+          "label": "Exploratory sample size (≥ 30 independent events)",
+          "value": "2 events",
+          "threshold": "≥ 30",
+          "pass": false,
+          "severity": "sample"
+        },
+        {
+          "id": "G3_net_base",
+          "label": "Base net P&L > $0 (after official Kalshi fees)",
+          "value": "$-10.16",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "core"
+        },
+        {
+          "id": "G4_oos_net",
+          "label": "Chronological OOS holdout (40%) net P&L > $0",
+          "value": "n/a",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "core"
+        },
+        {
+          "id": "G5_boot_ci",
+          "label": "Event-clustered bootstrap 95% CI lower bound > $0",
+          "value": "n/a",
+          "threshold": "low > $0",
+          "pass": false,
+          "severity": "stat"
+        },
+        {
+          "id": "G6_fdr",
+          "label": "BH-FDR adjusted sign-flip p-value < 0.05",
+          "value": "n/a",
+          "threshold": "< 0.05",
+          "pass": false,
+          "severity": "stat"
+        },
+        {
+          "id": "G7_loeo",
+          "label": "Leave-one-event-out net P&L > $0",
+          "value": "$-5.48",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "conc"
+        },
+        {
+          "id": "G8_slip_1c",
+          "label": "Survives official fee + 1¢ adverse slippage",
+          "value": "$-10.36",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "cost"
+        },
+        {
+          "id": "G9_delay1",
+          "label": "Survives 1-bar execution delay + 1¢ slippage",
+          "value": "$-6.57",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "cost"
+        },
+        {
+          "id": "G10_plateau",
+          "label": "Parameter plateau ≥ 60% of tested cells profitable",
+          "value": "n/a",
+          "threshold": "≥ 60%",
+          "pass": true,
+          "severity": "overfit"
+        }
+      ],
+      "metrics": {
+        "signals": 2,
+        "unfilled": 0,
+        "skippedCap": 0,
+        "fillRate": 1,
+        "tradesCount": 2,
+        "eventCount": 2,
+        "wins": 0,
+        "losses": 2,
+        "winRate": 0,
+        "totalCost": 9.8,
+        "grossPnl": -9.8,
+        "totalFees": 0.36,
+        "netPnl": -10.16,
+        "roiOnCost": -1.0367,
+        "profitFactor": 0,
+        "maxDrawdown": 10.16,
+        "meanEventPnl": -5.08,
+        "eventTStat": -12.7
+      },
+      "strictTopicCheck": {
+        "trades": 2,
+        "events": 2,
+        "netPnl": -10.16,
+        "verdict": "INSUFFICIENT_DATA"
+      },
+      "byTopic": [
+        {
+          "topic": "crypto",
+          "trades": 2,
+          "events": 2,
+          "wins": 0,
+          "winRate": 0,
+          "cost": 9.8,
+          "netPnl": -10.16,
+          "roi": -1.0367
+        }
+      ],
+      "split": {
+        "splitTs": null,
+        "is": {
+          "events": 2,
+          "netPnl": -10.16,
+          "mean": null
+        },
+        "oos": {
+          "events": 0,
+          "netPnl": null,
+          "mean": null
+        }
+      },
+      "boot": {
+        "n": 2,
+        "iterations": 0,
+        "mean": null,
+        "ci95Low": null,
+        "ci95High": null,
+        "totalCi95Low": null,
+        "totalCi95High": null,
+        "probPositive": null
+      },
+      "perm": {
+        "n": 2,
+        "iterations": 0,
+        "observed": null,
+        "pOneSided": null,
+        "pTwoSided": null
+      },
+      "multipleTesting": {
+        "mTested": 0,
+        "fdrQ": null,
+        "bonferroniP": null
+      },
+      "concentration": {
+        "totalNet": -10.16,
+        "bestEvent": {
+          "event_ticker": "KXBTC15M-26DEC150015",
+          "topic": "crypto",
+          "netPnl": -4.68,
+          "trades": 1
+        },
+        "loeoNet": -5.48,
+        "leaveTop3Net": null,
+        "topEventShare": null,
+        "worstTopicDropNet": null,
+        "byTopicDrop": [
+          {
+            "droppedTopic": "crypto",
+            "topicNetPnl": -10.16,
+            "remainingNetPnl": 0
+          }
+        ],
+        "hhi": 0.5031
+      },
+      "power": {
+        "n": 2,
+        "mean": null,
+        "sd": null,
+        "cohenD": null,
+        "nRequired80Pct": null
+      },
+      "stress": [
+        {
+          "id": "gross_0c_d0",
+          "label": "Gross (no fee, 0¢ slip, 0-bar)",
+          "feeMode": "zero",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 2,
+          "events": 2,
+          "fillRate": 1,
+          "netPnl": -9.8,
+          "roiOnCost": -1,
+          "maxDrawdown": 9.8
+        },
+        {
+          "id": "base_0c_d0",
+          "label": "Base (official fee, 0¢ slip, 0-bar)",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 2,
+          "events": 2,
+          "fillRate": 1,
+          "netPnl": -10.16,
+          "roiOnCost": -1.0367,
+          "maxDrawdown": 10.16
+        },
+        {
+          "id": "centicent_0c_d0",
+          "label": "Official centicent rounding, 0¢ slip",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 2,
+          "events": 2,
+          "fillRate": 1,
+          "netPnl": -10.15,
+          "roiOnCost": -1.0355,
+          "maxDrawdown": 10.15
+        },
+        {
+          "id": "slip_1c_d0",
+          "label": "Official fee + 1¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.01,
+          "delayBars": 0,
+          "trades": 2,
+          "events": 2,
+          "fillRate": 1,
+          "netPnl": -10.36,
+          "roiOnCost": -1.036,
+          "maxDrawdown": 10.36
+        },
+        {
+          "id": "slip_2c_d0",
+          "label": "Official fee + 2¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.02,
+          "delayBars": 0,
+          "trades": 2,
+          "events": 2,
+          "fillRate": 1,
+          "netPnl": -10.56,
+          "roiOnCost": -1.0353,
+          "maxDrawdown": 10.56
+        },
+        {
+          "id": "slip_3c_d0",
+          "label": "Official fee + 3¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.03,
+          "delayBars": 0,
+          "trades": 2,
+          "events": 2,
+          "fillRate": 1,
+          "netPnl": -10.76,
+          "roiOnCost": -1.0346,
+          "maxDrawdown": 10.76
+        },
+        {
+          "id": "slip_5c_d0",
+          "label": "Official fee + 5¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.05,
+          "delayBars": 0,
+          "trades": 2,
+          "events": 2,
+          "fillRate": 1,
+          "netPnl": -11.16,
+          "roiOnCost": -1.0333,
+          "maxDrawdown": 11.16
+        },
+        {
+          "id": "delay1_0c",
+          "label": "Official fee + 1-bar delay, 0¢ slip",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 1,
+          "trades": 1,
+          "events": 1,
+          "fillRate": 0.5,
+          "netPnl": -6.47,
+          "roiOnCost": -1.027,
+          "maxDrawdown": 6.47
+        },
+        {
+          "id": "delay1_1c",
+          "label": "Official fee + 1-bar delay + 1¢ slip",
+          "feeMode": "official",
+          "slippage": 0.01,
+          "delayBars": 1,
+          "trades": 1,
+          "events": 1,
+          "fillRate": 0.5,
+          "netPnl": -6.57,
+          "roiOnCost": -1.0266,
+          "maxDrawdown": 6.57
+        },
+        {
+          "id": "delay1_2c",
+          "label": "Official fee + 1-bar delay + 2¢ slip",
+          "feeMode": "official",
+          "slippage": 0.02,
+          "delayBars": 1,
+          "trades": 1,
+          "events": 1,
+          "fillRate": 0.5,
+          "netPnl": -6.66,
+          "roiOnCost": -1.0246,
+          "maxDrawdown": 6.66
+        }
+      ],
+      "grid": null,
+      "equityCurve": [
+        {
+          "t": 1797311200,
+          "equity": 10000,
+          "netPnl": 0
+        },
+        {
+          "t": 1797312287,
+          "equity": 9995.32,
+          "netPnl": -4.68
+        },
+        {
+          "t": 1797312348,
+          "equity": 9989.84,
+          "netPnl": -10.16
+        }
+      ]
+    },
+    {
+      "id": "B4-naive-yes-hold",
+      "group": "baseline",
+      "name": "B4 (Baseline): Naive YES-Only Favorite Hold (Existing Rule)",
+      "tradeType": "baseline-carry",
+      "execution": "taker",
+      "maxPerEvent": 999,
+      "hypothesis": "Replicates the existing live desk `resolution-hold` rule (YES ≥ $0.70, ≤ 7 days to close, no spread cap, no per-event cap) as benchmark for H2a/H2b.",
+      "nullHypothesis": "Net P&L per event after real taker fees is ≤ 0.",
+      "mechanism": "Control mirroring scripts/kalshi/engine.mjs `resolution-hold`.",
+      "ruleSummary": "First bar with last ≥ $0.70, 0 ≤ htc ≤ 168h, buy YES at ask, no spread cap, no per-event cap.",
+      "params": {
+        "holdMin": 0.7,
+        "maxHoursToClose": 168
+      },
+      "verdict": "INSUFFICIENT_DATA",
+      "gatesPassed": 3,
+      "gatesTotal": 10,
+      "gates": [
+        {
+          "id": "G1_min_events_prod",
+          "label": "Production sample size (≥ 200 independent events)",
+          "value": "1 events",
+          "threshold": "≥ 200",
+          "pass": false,
+          "severity": "sample"
+        },
+        {
+          "id": "G2_min_events_exp",
+          "label": "Exploratory sample size (≥ 30 independent events)",
+          "value": "1 events",
+          "threshold": "≥ 30",
+          "pass": false,
+          "severity": "sample"
+        },
+        {
+          "id": "G3_net_base",
+          "label": "Base net P&L > $0 (after official Kalshi fees)",
+          "value": "$0.46",
+          "threshold": "> $0",
+          "pass": true,
+          "severity": "core"
+        },
+        {
+          "id": "G4_oos_net",
+          "label": "Chronological OOS holdout (40%) net P&L > $0",
+          "value": "n/a",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "core"
+        },
+        {
+          "id": "G5_boot_ci",
+          "label": "Event-clustered bootstrap 95% CI lower bound > $0",
+          "value": "n/a",
+          "threshold": "low > $0",
+          "pass": false,
+          "severity": "stat"
+        },
+        {
+          "id": "G6_fdr",
+          "label": "BH-FDR adjusted sign-flip p-value < 0.05",
+          "value": "n/a",
+          "threshold": "< 0.05",
+          "pass": false,
+          "severity": "stat"
+        },
+        {
+          "id": "G7_loeo",
+          "label": "Leave-one-event-out net P&L > $0",
+          "value": "n/a",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "conc"
+        },
+        {
+          "id": "G8_slip_1c",
+          "label": "Survives official fee + 1¢ adverse slippage",
+          "value": "$0.37",
+          "threshold": "> $0",
+          "pass": true,
+          "severity": "cost"
+        },
+        {
+          "id": "G9_delay1",
+          "label": "Survives 1-bar execution delay + 1¢ slippage",
+          "value": "$0.00",
+          "threshold": "> $0",
+          "pass": false,
+          "severity": "cost"
+        },
+        {
+          "id": "G10_plateau",
+          "label": "Parameter plateau ≥ 60% of tested cells profitable",
+          "value": "n/a",
+          "threshold": "≥ 60%",
+          "pass": true,
+          "severity": "overfit"
+        }
+      ],
+      "metrics": {
+        "signals": 1,
+        "unfilled": 0,
+        "skippedCap": 0,
+        "fillRate": 1,
+        "tradesCount": 1,
+        "eventCount": 1,
+        "wins": 1,
+        "losses": 0,
+        "winRate": 1,
+        "totalCost": 9.5,
+        "grossPnl": 0.5,
+        "totalFees": 0.04,
+        "netPnl": 0.46,
+        "roiOnCost": 0.0484,
+        "profitFactor": 99.99,
+        "maxDrawdown": 0,
+        "meanEventPnl": 0.46,
+        "eventTStat": null
+      },
+      "strictTopicCheck": {
+        "trades": 1,
+        "events": 1,
+        "netPnl": 0.46,
+        "verdict": "INSUFFICIENT_DATA"
+      },
+      "byTopic": [
+        {
+          "topic": "crypto",
+          "trades": 1,
+          "events": 1,
+          "wins": 1,
+          "winRate": 1,
+          "cost": 9.5,
+          "netPnl": 0.46,
+          "roi": 0.0484
+        }
+      ],
+      "split": {
+        "splitTs": null,
+        "is": {
+          "events": 1,
+          "netPnl": 0.46,
+          "mean": null
+        },
+        "oos": {
+          "events": 0,
+          "netPnl": null,
+          "mean": null
+        }
+      },
+      "boot": {
+        "n": 1,
+        "iterations": 0,
+        "mean": null,
+        "ci95Low": null,
+        "ci95High": null,
+        "totalCi95Low": null,
+        "totalCi95High": null,
+        "probPositive": null
+      },
+      "perm": {
+        "n": 1,
+        "iterations": 0,
+        "observed": null,
+        "pOneSided": null,
+        "pTwoSided": null
+      },
+      "multipleTesting": {
+        "mTested": 0,
+        "fdrQ": null,
+        "bonferroniP": null
+      },
+      "concentration": {
+        "totalNet": 0.46,
+        "bestEvent": {
+          "event_ticker": "KXBTC15M-26DEC150015",
+          "topic": "crypto",
+          "netPnl": 0.46,
+          "trades": 1
+        },
+        "loeoNet": null,
+        "leaveTop3Net": null,
+        "topEventShare": 1,
+        "worstTopicDropNet": null,
+        "byTopicDrop": [
+          {
+            "droppedTopic": "crypto",
+            "topicNetPnl": 0.46,
+            "remainingNetPnl": 0
+          }
+        ],
+        "hhi": 1
+      },
+      "power": {
+        "n": 1,
+        "mean": null,
+        "sd": null,
+        "cohenD": null,
+        "nRequired80Pct": null
+      },
+      "stress": [
+        {
+          "id": "gross_0c_d0",
+          "label": "Gross (no fee, 0¢ slip, 0-bar)",
+          "feeMode": "zero",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 1,
+          "events": 1,
+          "fillRate": 1,
+          "netPnl": 0.5,
+          "roiOnCost": 0.0526,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "base_0c_d0",
+          "label": "Base (official fee, 0¢ slip, 0-bar)",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 1,
+          "events": 1,
+          "fillRate": 1,
+          "netPnl": 0.46,
+          "roiOnCost": 0.0484,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "centicent_0c_d0",
+          "label": "Official centicent rounding, 0¢ slip",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 0,
+          "trades": 1,
+          "events": 1,
+          "fillRate": 1,
+          "netPnl": 0.47,
+          "roiOnCost": 0.0491,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_1c_d0",
+          "label": "Official fee + 1¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.01,
+          "delayBars": 0,
+          "trades": 1,
+          "events": 1,
+          "fillRate": 1,
+          "netPnl": 0.37,
+          "roiOnCost": 0.0385,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_2c_d0",
+          "label": "Official fee + 2¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.02,
+          "delayBars": 0,
+          "trades": 1,
+          "events": 1,
+          "fillRate": 1,
+          "netPnl": 0.27,
+          "roiOnCost": 0.0278,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_3c_d0",
+          "label": "Official fee + 3¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.03,
+          "delayBars": 0,
+          "trades": 1,
+          "events": 1,
+          "fillRate": 1,
+          "netPnl": 0.18,
+          "roiOnCost": 0.0184,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "slip_5c_d0",
+          "label": "Official fee + 5¢ slip, 0-bar",
+          "feeMode": "official",
+          "slippage": 0.05,
+          "delayBars": 0,
+          "trades": 1,
+          "events": 1,
+          "fillRate": 1,
+          "netPnl": -0.01,
+          "roiOnCost": -0.0009,
+          "maxDrawdown": 0.01
+        },
+        {
+          "id": "delay1_0c",
+          "label": "Official fee + 1-bar delay, 0¢ slip",
+          "feeMode": "official",
+          "slippage": 0,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": 0,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_1c",
+          "label": "Official fee + 1-bar delay + 1¢ slip",
+          "feeMode": "official",
+          "slippage": 0.01,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": 0,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        },
+        {
+          "id": "delay1_2c",
+          "label": "Official fee + 1-bar delay + 2¢ slip",
+          "feeMode": "official",
+          "slippage": 0.02,
+          "delayBars": 1,
+          "trades": 0,
+          "events": 0,
+          "fillRate": 0,
+          "netPnl": 0,
+          "roiOnCost": null,
+          "maxDrawdown": 0
+        }
+      ],
+      "grid": null,
+      "equityCurve": [
+        {
+          "t": 1797311610,
+          "equity": 10000,
+          "netPnl": 0
+        },
+        {
+          "t": 1797312287,
+          "equity": 10000.46,
+          "netPnl": 0.46
+        }
+      ]
+    }
+  ],
+  "calibration": {
+    "totalMarkets": 0,
+    "baseRate": null,
+    "brier": null,
+    "brierClimatology": null,
+    "brierSkill": null,
+    "bins": [
+      {
+        "lo": 0,
+        "hi": 0.1,
+        "label": "0–10%",
+        "count": 0,
+        "events": 0,
+        "avgPred": null,
+        "avgOutcome": null,
+        "gap": null
+      },
+      {
+        "lo": 0.1,
+        "hi": 0.2,
+        "label": "10–20%",
+        "count": 0,
+        "events": 0,
+        "avgPred": null,
+        "avgOutcome": null,
+        "gap": null
+      },
+      {
+        "lo": 0.2,
+        "hi": 0.3,
+        "label": "20–30%",
+        "count": 0,
+        "events": 0,
+        "avgPred": null,
+        "avgOutcome": null,
+        "gap": null
+      },
+      {
+        "lo": 0.3,
+        "hi": 0.4,
+        "label": "30–40%",
+        "count": 0,
+        "events": 0,
+        "avgPred": null,
+        "avgOutcome": null,
+        "gap": null
+      },
+      {
+        "lo": 0.4,
+        "hi": 0.5,
+        "label": "40–50%",
+        "count": 0,
+        "events": 0,
+        "avgPred": null,
+        "avgOutcome": null,
+        "gap": null
+      },
+      {
+        "lo": 0.5,
+        "hi": 0.6,
+        "label": "50–60%",
+        "count": 0,
+        "events": 0,
+        "avgPred": null,
+        "avgOutcome": null,
+        "gap": null
+      },
+      {
+        "lo": 0.6,
+        "hi": 0.7,
+        "label": "60–70%",
+        "count": 0,
+        "events": 0,
+        "avgPred": null,
+        "avgOutcome": null,
+        "gap": null
+      },
+      {
+        "lo": 0.7,
+        "hi": 0.8,
+        "label": "70–80%",
+        "count": 0,
+        "events": 0,
+        "avgPred": null,
+        "avgOutcome": null,
+        "gap": null
+      },
+      {
+        "lo": 0.8,
+        "hi": 0.9,
+        "label": "80–90%",
+        "count": 0,
+        "events": 0,
+        "avgPred": null,
+        "avgOutcome": null,
+        "gap": null
+      },
+      {
+        "lo": 0.9,
+        "hi": 1,
+        "label": "90–100%",
+        "count": 0,
+        "events": 0,
+        "avgPred": null,
+        "avgOutcome": null,
+        "gap": null
+      }
+    ]
+  },
+  "liveAudit": {
+    "available": true,
+    "generatedIso": "2026-12-15T07:07:33.000Z",
+    "summary": {
+      "closedTrades": 6,
+      "uniqueClosedTickers": 2,
+      "uniqueClosedEvents": 2,
+      "grossClosedPnl": -10.9,
+      "estTakerFeesClosed": 0.86,
+      "netClosedPnlAfterFees": -11.76,
+      "allMathReconciled": true,
+      "askVsModelGapCount": 1,
+      "openPositions": 44,
+      "matchedBidCount": 44,
+      "unmatchedBidCount": 0,
+      "sumUnrealizedLast": -41.2,
+      "sumUnrealizedLastMatched": -41.2,
+      "sumUnrealizedBid": -66.5,
+      "markToLastInflation": 25.3,
+      "zeroBidOpenCount": 0,
+      "alertsTotal": 67
+    },
+    "feeScheduleUrl": "https://kalshi.com/docs/kalshi-fee-schedule.pdf",
+    "closedRepriced": [
+      {
+        "id": "swing-reversion|KXBTCD-26DEC1500-T44699.99|1797310370",
+        "strategy": "swing-reversion",
+        "ticker": "KXBTCD-26DEC1500-T44699.99",
+        "event_ticker": "KXBTCD-26DEC1500",
+        "side": "yes",
+        "contracts": 10,
+        "entryPrice": 0.19,
+        "modelSidePrice": 0.19,
+        "askGap": 0,
+        "cost": 1.9,
+        "grossPnl": -1.9,
+        "estTakerFee": 0.11,
+        "netPnlAfterFee": -2.01,
+        "resolution": "no",
+        "mathOk": true,
+        "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1500-T44699.99"
+      },
+      {
+        "id": "swing-reversion|KXBTC15M-26DEC150015-15|1797311200",
+        "strategy": "swing-reversion",
+        "ticker": "KXBTC15M-26DEC150015-15",
+        "event_ticker": "KXBTC15M-26DEC150015",
+        "side": "yes",
+        "contracts": 10,
+        "entryPrice": 0.56,
+        "modelSidePrice": 0.55,
+        "askGap": 0.01,
+        "cost": 5.6,
+        "grossPnl": 4.4,
+        "estTakerFee": 0.18,
+        "netPnlAfterFee": 4.22,
+        "resolution": "yes",
+        "mathOk": true,
+        "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC150015-15"
+      },
+      {
+        "id": "model-high-roi|KXBTCD-26DEC1500-T44699.99|1797310370",
+        "strategy": "model-high-roi",
+        "ticker": "KXBTCD-26DEC1500-T44699.99",
+        "event_ticker": "KXBTCD-26DEC1500",
+        "side": "yes",
+        "contracts": 10,
+        "entryPrice": 0.19,
+        "modelSidePrice": 0.19,
+        "askGap": 0,
+        "cost": 1.9,
+        "grossPnl": -1.9,
+        "estTakerFee": 0.11,
+        "netPnlAfterFee": -2.01,
+        "resolution": "no",
+        "mathOk": true,
+        "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1500-T44699.99"
+      },
+      {
+        "id": "model-high-roi|KXBTC15M-26DEC150015-15|1797311610",
+        "strategy": "model-high-roi",
+        "ticker": "KXBTC15M-26DEC150015-15",
+        "event_ticker": "KXBTC15M-26DEC150015",
+        "side": "no",
+        "contracts": 10,
+        "entryPrice": 0.17,
+        "modelSidePrice": 0.05,
+        "askGap": 0.12,
+        "cost": 1.7,
+        "grossPnl": -1.7,
+        "estTakerFee": 0.1,
+        "netPnlAfterFee": -1.8,
+        "resolution": "yes",
+        "mathOk": true,
+        "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC150015-15"
+      },
+      {
+        "id": "momentum|KXBTCD-26DEC1500-T44699.99|1797310744",
+        "strategy": "momentum",
+        "ticker": "KXBTCD-26DEC1500-T44699.99",
+        "event_ticker": "KXBTCD-26DEC1500",
+        "side": "yes",
+        "contracts": 10,
+        "entryPrice": 0.53,
+        "modelSidePrice": 0.53,
+        "askGap": 0,
+        "cost": 5.3,
+        "grossPnl": -5.3,
+        "estTakerFee": 0.18,
+        "netPnlAfterFee": -5.48,
+        "resolution": "no",
+        "mathOk": true,
+        "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1500-T44699.99"
+      },
+      {
+        "id": "momentum|KXBTC15M-26DEC150015-15|1797311200",
+        "strategy": "momentum",
+        "ticker": "KXBTC15M-26DEC150015-15",
+        "event_ticker": "KXBTC15M-26DEC150015",
+        "side": "no",
+        "contracts": 10,
+        "entryPrice": 0.45,
+        "modelSidePrice": 0.45,
+        "askGap": 0,
+        "cost": 4.5,
+        "grossPnl": -4.5,
+        "estTakerFee": 0.18,
+        "netPnlAfterFee": -4.68,
+        "resolution": "yes",
+        "mathOk": true,
+        "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC150015-15"
+      }
+    ],
+    "phantomMarks": [
+      {
+        "id": "momentum|KXSBHEADLINE-26-DUA|1797318453",
+        "strategy": "momentum",
+        "ticker": "KXSBHEADLINE-26-DUA",
+        "side": "yes",
+        "entryPrice": 0.97,
+        "markLast": 0.96,
+        "currentBid": 0.02,
+        "spread": 0.95,
+        "unrealizedLast": -0.1,
+        "unrealizedBid": -9.5,
+        "distortion": 9.4,
+        "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXSBHEADLINE-26-DUA"
+      },
+      {
+        "id": "swing-reversion|KXVPRESNOMD-28-PB|1797310744",
+        "strategy": "swing-reversion",
+        "ticker": "KXVPRESNOMD-28-PB",
+        "side": "yes",
+        "entryPrice": 0.08,
+        "markLast": 0.96,
+        "currentBid": 0.07,
+        "spread": 0.01,
+        "unrealizedLast": 8.8,
+        "unrealizedBid": -0.1,
+        "distortion": 8.9,
+        "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXVPRESNOMD-28-PB"
+      },
+      {
+        "id": "model-high-roi|KXVPRESNOMD-28-PB|1797310744",
+        "strategy": "model-high-roi",
+        "ticker": "KXVPRESNOMD-28-PB",
+        "side": "yes",
+        "entryPrice": 0.08,
+        "markLast": 0.96,
+        "currentBid": 0.07,
+        "spread": 0.01,
+        "unrealizedLast": 8.8,
+        "unrealizedBid": -0.1,
+        "distortion": 8.9,
+        "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXVPRESNOMD-28-PB"
+      },
+      {
+        "id": "momentum|KXVPRESNOMD-28-PB|1797310744",
+        "strategy": "momentum",
+        "ticker": "KXVPRESNOMD-28-PB",
+        "side": "no",
+        "entryPrice": 0.93,
+        "markLast": 0.04,
+        "currentBid": 0.92,
+        "spread": 0.01,
+        "unrealizedLast": -8.9,
+        "unrealizedBid": -0.1,
+        "distortion": -8.8,
+        "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXVPRESNOMD-28-PB"
+      },
+      {
+        "id": "swing-reversion|KXROLEINPRODUCTIONDOOMSDAY-BEN|1797318453",
+        "strategy": "swing-reversion",
+        "ticker": "KXROLEINPRODUCTIONDOOMSDAY-BEN",
+        "side": "no",
+        "entryPrice": 0.23,
+        "markLast": 0.23,
+        "currentBid": 0.12,
+        "spread": 0.11,
+        "unrealizedLast": 0,
+        "unrealizedBid": -1.1,
+        "distortion": 1.1,
+        "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-BEN"
+      }
+    ],
+    "concentrationRows": [
+      {
+        "strategy": "swing-reversion",
+        "openPositions": 12,
+        "uniqueEvents": 5,
+        "topEvent": "KXRT-AVE",
+        "topEventCount": 6,
+        "topEventShare": 0.5
+      },
+      {
+        "strategy": "model-high-roi",
+        "openPositions": 8,
+        "uniqueEvents": 6,
+        "topEvent": "KXRT-AVE",
+        "topEventCount": 3,
+        "topEventShare": 0.375
+      },
+      {
+        "strategy": "momentum",
+        "openPositions": 12,
+        "uniqueEvents": 5,
+        "topEvent": "KXRT-AVE",
+        "topEventCount": 6,
+        "topEventShare": 0.5
+      },
+      {
+        "strategy": "resolution-hold",
+        "openPositions": 12,
+        "uniqueEvents": 3,
+        "topEvent": "KXBTCD-26DEC1517",
+        "topEventCount": 8,
+        "topEventShare": 0.6667
+      }
+    ],
+    "spillover": [
+      {
+        "topic": "elections",
+        "event_ticker": "KXHORMUZNORM-26MAR17",
+        "series_ticker": "KXHORMUZNORM",
+        "title": "When will traffic at the Strait of Hormuz return to normal?",
+        "category": "Politics",
+        "reason": "Kalshi category \"Politics\" — non-election wording in title/series",
+        "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXHORMUZNORM-26MAR17"
+      },
+      {
+        "topic": "elections",
+        "event_ticker": "KXCITRINI-28JUL01",
+        "series_ticker": "KXCITRINI",
+        "title": "Will the Citrini scenario happen?",
+        "category": "Elections",
+        "reason": "Kalshi category \"Elections\" — non-election wording in title/series",
+        "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXCITRINI-28JUL01"
+      },
+      {
+        "topic": "culture",
+        "event_ticker": "KXTRUMPADMINLEAVE-26DEC31",
+        "series_ticker": "KXTRUMPADMINLEAVE",
+        "title": "Who will leave their role in the Trump Administration before 2027?",
+        "category": "Social",
+        "reason": "Political cabinet departure mapped into Culture",
+        "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXTRUMPADMINLEAVE-26DEC31"
+      }
+    ]
+  }
+}

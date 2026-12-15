@@ -1,0 +1,134 @@
+name: Strategy Lab (Collect, Backtest & Demo Paper Runner)
+
+on:
+  push:
+    branches: ["main", "arena/b6623c9f-zencoryx1"]
+    paths:
+      - "scripts/strategy-lab/**"
+      - ".github/workflows/strategy-lab.yml"
+      - "docs/strategy-lab/*.html"
+      - "docs/strategy-lab/*.js"
+      - "docs/strategy-lab/*.css"
+  schedule:
+    # Run every 6 hours (note: GitHub disables schedules on inactive forks/repos; see flagged.html)
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Execution mode (paper = zero order writes; live-demo = gated demo V2 orders)"
+        required: true
+        default: "paper"
+        type: choice
+        options:
+          - paper
+          - live-demo
+      confirm_demo_orders:
+        description: "Type DEMO-ONLY to actually arm live-demo V2 orders (ignored in paper mode)"
+        required: false
+        default: ""
+        type: string
+      strategy:
+        description: "Strategy ID for demo-trader.mjs"
+        required: false
+        default: "H2a-favorite-calibration-carry"
+        type: string
+      contracts:
+        description: "Contracts per order (hard-capped at 10; default 1)"
+        required: false
+        default: "1"
+        type: string
+      skip_collect:
+        description: "Skip re-fetching historical candlesticks from Kalshi demo API"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: strategy-lab-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  run-lab:
+    runs-on: ubuntu-latest
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Syntax check & unit/E2E tests
+        run: |
+          set -e
+          for f in scripts/strategy-lab/*.mjs docs/strategy-lab/app.js; do
+            node --check "$f"
+          done
+          node --test scripts/strategy-lab/test.mjs
+
+      - name: Collect settled historical demo markets & candlesticks (public, unauthenticated)
+        if: ${{ inputs.skip_collect != true }}
+        run: |
+          node scripts/strategy-lab/collect-history.mjs \
+            --base https://external-api.demo.kalshi.co/trade-api/v2 \
+            --max-per-topic 120 \
+            --max-total 450 \
+            --pages-per-series 4 \
+            --event-pages 15 \
+            --min-volume 1
+
+      - name: Run causal backtest, robustness critique & live-ledger audit
+        run: node scripts/strategy-lab/run.mjs --contracts 10
+
+      - name: Run demo trader (paper default; read-only reconcile if secrets set)
+        env:
+          KALSHI_DEMO_KEY_ID: ${{ secrets.KALSHI_DEMO_KEY_ID || secrets.KALSHI_KEY_ID }}
+          KALSHI_DEMO_PRIVATE_KEY: ${{ secrets.KALSHI_DEMO_PRIVATE_KEY || secrets.KALSHI_PRIVATE_KEY_PEM || secrets.KALSHI_PRIVATE_KEY }}
+          ALLOW_DEMO_AUTO_TRADE: ${{ (github.event_name == 'workflow_dispatch' && inputs.mode == 'live-demo' && inputs.confirm_demo_orders == 'DEMO-ONLY') && '1' || '0' }}
+        run: |
+          MODE="${{ inputs.mode || 'paper' }}"
+          STRAT="${{ inputs.strategy || 'H2a-favorite-calibration-carry' }}"
+          QTY="${{ inputs.contracts || '1' }}"
+          node scripts/strategy-lab/demo-trader.mjs \
+            --mode "$MODE" \
+            --strategy "$STRAT" \
+            --contracts "$QTY" \
+            --max-notional 5 \
+            --max-orders 3
+
+      - name: Validate generated JSON artifacts
+        run: |
+          set -e
+          ls -lh docs/strategy-lab/data/
+          for f in docs/strategy-lab/data/*.json; do
+            node -e "JSON.parse(require('fs').readFileSync('$f','utf8')); console.log('OK', '$f')"
+          done
+          # Guard: keep history-dataset.json under 18 MB so repo stays lightweight
+          if [ -f docs/strategy-lab/data/history-dataset.json ]; then
+            SZ=$(stat -c%s docs/strategy-lab/data/history-dataset.json)
+            echo "history-dataset.json bytes=$SZ"
+            test "$SZ" -lt 18874368
+          fi
+
+      - name: Commit updated strategy-lab data artifacts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/strategy-lab/data/report.json docs/strategy-lab/data/trades.json docs/strategy-lab/data/trades.csv docs/strategy-lab/data/trader-last.json
+          if [ -f docs/strategy-lab/data/history-dataset.json ]; then
+            git add docs/strategy-lab/data/history-dataset.json
+          fi
+          if git diff --cached --quiet; then
+            echo "No strategy-lab data changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(strategy-lab): refresh demo historical dataset & backtest [skip ci]"
+          git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}"
