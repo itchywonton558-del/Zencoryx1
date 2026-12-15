@@ -39,6 +39,8 @@ def main():
     new_ob = load("docs/kalshi-live/data/orderbooks.json")
     old_meta = show("docs/kalshi-live/data/meta.json") or {}
     new_meta = load("docs/kalshi-live/data/meta.json")
+    old_z7 = show("docs/terminal/data/live-markets.json") or {}
+    new_z7 = load("docs/terminal/data/live-markets.json")
     # Durable engine state: commit it when git has no copy yet, or at least every 3 runs,
     # so alert baselines survive an Actions-cache miss without committing every 15 minutes.
     old_state = show("data/live/engine-state.json")
@@ -57,6 +59,12 @@ def main():
         why.append("closed-trades")
     if set((new_ob.get("orderbooks") or {}).keys()) != set((old_ob.get("orderbooks") or {}).keys()):
         why.append("orderbooks")
+    old_leaders = [(row.get("topic"), row.get("topic_rank"), row.get("event_ticker")) for row in old_z7.get("events", [])]
+    new_leaders = [(row.get("topic"), row.get("topic_rank"), row.get("event_ticker")) for row in new_z7.get("events", [])]
+    if new_leaders and not old_leaders:
+        why.append("z7-first-run")
+    elif new_leaders != old_leaders:
+        why.append("z7-leaders")
     if old_state is None and new_runs:
         why.append("state-first-commit")
     elif isinstance(old_runs, int) and isinstance(new_runs, int) and new_runs - old_runs >= 3:
@@ -69,6 +77,15 @@ def main():
             why.append("heartbeat")
     except Exception:
         why.append("first-run")
+    try:
+        old_z7_t = datetime.datetime.fromisoformat(old_z7.get("meta", {}).get("generated_at", "").replace("Z", "+00:00"))
+        new_z7_t = datetime.datetime.fromisoformat(new_z7.get("meta", {}).get("generated_at", "").replace("Z", "+00:00"))
+        if (new_z7_t - old_z7_t).total_seconds() >= 2700:
+            if "z7-heartbeat" not in why:
+                why.append("z7-heartbeat")
+    except Exception:
+        if new_z7 and "z7-first-run" not in why:
+            why.append("z7-first-run")
 
     reason = ",".join(why) or "none"
     print(f"meaningful change: {reason}")

@@ -16,6 +16,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup Node.js for reproducible terminal tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install pinned dependencies
+        run: npm ci
+
       - name: Validate core dashboard files
         run: |
           set -e
@@ -150,3 +159,6 @@ jobs:
             exit 1
           fi
           echo "Signing, link check, and official URL guard passed."
+
+      - name: Validate Z7 autonomous demo terminal and generated artifacts
+        run: npm run check:terminal

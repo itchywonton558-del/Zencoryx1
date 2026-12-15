@@ -33,6 +33,7 @@ import {
   newsSearchUrl, parseRssItems, STRATEGIES, modelScore,
 } from './lib.mjs';
 import { applySnapshot, newState, portfolioSummary, tradeBreakdown, CONFIG, TRADE_TYPE } from './engine.mjs';
+import { writeTerminalSnapshot } from '../z7/export.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -57,7 +58,7 @@ const DOCS_DATA_DIR = path.resolve(ROOT, String(flag('docs-dir', 'docs/kalshi-li
 const DEFAULT_OUT_DIR = path.resolve(ROOT, 'data/live');
 const WRITE_DOCS_COPY = OUT_DIR === DEFAULT_OUT_DIR || args.includes('--docs-dir');
 const DRY = Boolean(flag('dry-run', false));
-const MAX_PAGES = Math.max(1, parseInt(flag('pages', '45'), 10));
+const MAX_PAGES = Math.max(1, parseInt(flag('pages', '500'), 10));
 const MAX_WATCH_EVENTS = Math.max(1, parseInt(flag('max-watch', '25'), 10)); // per topic
 const MARKETS_PER_EVENT = 8;
 const MAX_REFRESH = 300;
@@ -294,6 +295,20 @@ async function main() {
     }
   }
   log.steps.push({ step: 'series_sweep', ok: true, ...seriesStats });
+
+  // 3b) Canonical Z7 terminal artifact. Production output is all-or-nothing:
+  // a capped/failed open-event sweep must never be presented as complete leaders.
+  if (WRITE_DOCS_COPY && !DRY) {
+    if (!cursorExhausted) {
+      throw new Error(`Open-event cursor was not exhausted after ${pages} pages; refusing to publish partial rankings.`);
+    }
+    const z7Stats = await writeTerminalSnapshot({
+      rawEvents: Object.values(rawEvents), api,
+      outputDir: path.join(ROOT, 'docs', 'terminal', 'data'), now,
+      sweep: { pages, cursorExhausted, globalOpenEvents: Object.keys(rawEvents).length },
+    });
+    log.steps.push({ step: 'z7_terminal_snapshot', ok: true, ...z7Stats });
+  }
 
   // 4) Classify into the five topics only.
   const topicBuckets = {};

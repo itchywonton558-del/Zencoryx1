@@ -1,0 +1,83 @@
+{
+  "updated_at": "2026-12-15T00:36:00Z",
+  "release": "arena-7c04567a-v10",
+  "checks": [
+    {
+      "id": "V-01",
+      "check": "Domain, Ed25519 signing, V2 order payload, risk cap, 429 backoff and causal replay unit tests",
+      "status": "passed",
+      "evidence": "28/28 node:test checks passed, including real 695-contract artifact validation, decimal strikes, scheduler fencing and Actions-tier DOM behavior.",
+      "source": "https://github.com/itchywonton558-del/Zencoryx1/tree/0d94c4e0d83ccb90a0cc578bd876882aab099415/tests"
+    },
+    {
+      "id": "V-02",
+      "check": "Standalone Supabase Edge bundle syntax, import and health handler",
+      "status": "passed",
+      "evidence": "v10 slim-ingest bundle SHA-256 66829a56ea9064ddbc1cb8289301d349ef7387ebd3aba77203e81c4d020dd834; reproducible pinned esbuild check passed.",
+      "source": "https://github.com/itchywonton558-del/Zencoryx1/blob/0d94c4e0d83ccb90a0cc578bd876882aab099415/supabase/functions/desk-api/bundle.js"
+    },
+    {
+      "id": "V-03",
+      "check": "Isolated Postgres schema, RLS and four scheduler definitions",
+      "status": "passed",
+      "evidence": "Migration arena_7c04567a_live_terminal applied; z7-quotes-15s, z7-discover-5m, z7-account-60s and z7-maintenance-daily are active.",
+      "source": "https://supabase.com/dashboard/project/feaxzaenefobyfiuyyur/database/migrations"
+    },
+    {
+      "id": "V-04",
+      "check": "Deployed Deno WebCrypto Ed25519 signed Kalshi demo requests",
+      "status": "passed",
+      "evidence": "GET /exchange/status and GET /portfolio/balance both returned HTTP 200 at 2026-12-14T23:51:18Z.",
+      "source": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/selftest"
+    },
+    {
+      "id": "V-05",
+      "check": "Account-wide balance/positions/orders/fills/settlements reconciliation",
+      "status": "passed",
+      "evidence": "Account job succeeded in 1360ms at 2026-12-14T23:54:03Z with one position, two orders and one fill from account-wide activity.",
+      "source": "https://docs.kalshi.com/api-reference/portfolio/get-positions"
+    },
+    {
+      "id": "V-06",
+      "check": "Legacy public order-gateway security probe and mitigation",
+      "status": "mitigated",
+      "evidence": "pg_net request 83 with empty JSON returned 400 ticker_required without caller auth; KALSHI_ALLOW_DEMO_ORDERS set to 0. desk-api exposes no public order route.",
+      "source": "https://docs.kalshi.com/api-reference/orders/create-order-v2"
+    },
+    {
+      "id": "V-10",
+      "check": "Database scheduler lease fencing against stale workers",
+      "status": "passed",
+      "evidence": "PL/pgSQL assertions passed: overlapping claim rejected; legacy finish and wrong UUID ignored; rightful UUID completed.",
+      "source": "https://supabase.com/docs/guides/cron"
+    },
+    {
+      "id": "V-11",
+      "check": "Supabase slim artifact ingestion and 15-second tracked quote collection",
+      "status": "pending",
+      "evidence": "Real Actions artifact passes v10 validation locally; awaiting pinned server ingestion and first scheduled quote run.",
+      "source": "https://supabase.com/docs/guides/functions"
+    },
+    {
+      "id": "V-07",
+      "check": "Complete cursor-exhausted live discovery and strict top-five event ranking",
+      "status": "passed",
+      "evidence": "Actions run 49429841110 succeeded; commit 3927da6 scanned 17,225 open events / 87 exhausted pages, evaluated 8,578 in-scope events and 88,045 child binary markets, and published 25 leaders / 69 quote tickers.",
+      "source": "https://github.com/itchywonton558-del/Zencoryx1/actions/runs/49429841110"
+    },
+    {
+      "id": "V-08",
+      "check": "Terminal generator, recursive link/CSP/source audit and 14-page DOM smoke test",
+      "status": "passed",
+      "evidence": "14/14 HTML pages passed static audit and jsdom execution; real CSV 25-row source audit, chart window, YES/NO depth, Actions warmup tier, dialogs and exports verified.",
+      "source": "https://github.com/itchywonton558-del/Zencoryx1/blob/arena/7c04567a-zencoryx1/tests/desk-terminal.test.mjs"
+    },
+    {
+      "id": "V-09",
+      "check": "Pull request, merge to main, GitHub Actions and public Pages/Vercel delivery",
+      "status": "pending",
+      "evidence": "Pending final integration; updated only after measured deployment and public-content fetches.",
+      "source": "https://github.com/itchywonton558-del/Zencoryx1/actions"
+    }
+  ]
+}

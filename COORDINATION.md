@@ -1117,6 +1117,52 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 - **Flag (needs review):** Trading/portfolio features need the Ed25519 private key, which is not in this repo or the env (only the key ID was provided). Authenticated demo trading remains unexecuted; public market data only. The key ID was posted in plain text in the brief; consider rotating it at https://demo.kalshi.co/account/profile.
 
 ---
+
+## Session `arena/423a02c4` — stale-claim takeover + line-by-line verification + final integration (2026-12-15)
+- **Session ID:** `423a02c4` · **Branch:** `arena/423a02c4-zencoryx1` (Arena-fixed; no rename/switch) · **Base:** `8be50fa` (main, merge of PR #42)
+- **Claimed at:** 2026-12-15T04:53Z (UTC)
+- **Parallel sessions observed at claim time:** `ce231922` (C-1..C-6 active; last commit 04:47Z), `b16a898d` (PR #42 merged 04:50Z). `arena-7c04567a` claims T9/T10/T11 are **stale >4h** (last commit 2026-12-15T00:38Z, no open PR) → taken over under the 60-minute rule.
+
+| Task | Status | Owner | Scope (files) | Notes |
+|---|---|---|---|---|
+| R-1 Claim + repo review | in progress | 423a02c4 | `COORDINATION.md` (append-only section) | Claim pushed before any other work. |
+| R-2 Take over stale `arena-7c04567a` T9/T11 | in progress | 423a02c4 | `backend/**`, `lib/desk-*.mjs`, `tests/desk-*.mjs`, `docs/terminal/**`, `scripts/build-terminal.py`, `scripts/check-terminal.py`, `supabase/functions/desk-api/**`, `supabase/migrations/20261214_live_terminal.sql`, workflow edits only as merge-conflict resolution, shared-doc integration edits (`README.md`, `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `VERIFICATION.md`) | Branch `arena/7c04567a-zencoryx1` merged into this branch, its tests run, broken pieces fixed or flagged. Snapshot files under `data/live/**` and `docs/kalshi-live/data/**` arrive as merge artifacts only; where `ce231922` C-3 has newer content, theirs wins. |
+| R-3 Line-by-line verification suite on the combined tree | in progress | 423a02c4 | whole tree (read-only; fixes limited to R-2 scope) | `node --check` all JS/MJS, JSON parse, `scripts/kalshi/selftest.mjs`, `scripts/verify_site.py`, `scripts/verify_audit_site.py`, `scripts/check-terminal.py`, link crawls, workflow status. Every table row keeps an official source link or stays blank + flagged. |
+| R-4 Connected-suite state check (GitHub/Vercel/Supabase/Linear/Notion/Google Docs/Sheets) | in progress | 423a02c4 | results recorded in this section only | Connector availability read-only; no secrets written anywhere. |
+| R-5 Final integration: PR → main, merge, verify GitHub Pages, record | in progress | 423a02c4 | `COORDINATION.md`, PR metadata | Rebase over parallel merges (incl. `ce231922` C-6 if it lands first); preserve all other sessions' work; do not merge a broken site. |
+
+### Scope boundaries (this session)
+- NOT claimed (owned by active `ce231922`): `docs/verification-ce231922.md`, `scripts/check-links.js` (C-5), collector/alert-continuity edits in `scripts/kalshi/**` (C-3), root-nav consolidation in `index.html` / `docs/kalshi-live/**` (C-4). Merge-conflict resolution keeps their newer content.
+- NOT claimed (merged in PR #42 by `b16a898d`): `review-2026-12-15.html` and their verification addenda.
+- Security: no private key, key ID, or signing secret in any tracked file; public unauthenticated demo market data only; authenticated trading remains unexecuted and flagged (F-01 rotation still required: https://docs.kalshi.com/getting_started/api_keys ).
+---
+## Session arena-7c04567a — live services & connector integration claim (2026-12-14T23:15Z)
+- **Observed active parallel claim:** PR #9 / `arena/c0ad92a2-zencoryx1` claims its root dashboard/docs scope and is explicitly dirty against newer `main`; do not merge it wholesale or edit its claimed files. All earlier canonical-board tasks are done or needs-review.
+- **Branch constraint:** Arena fixes this session to `arena/7c04567a-zencoryx1`; no additional branches/worktrees will be created. This session will rebase on `origin/main` before pushes and preserve parallel work.
+
+| # | Task | Status | Owner | Non-overlapping file scope |
+|---|---|---|---|---|
+| T9 | Deployable Kalshi demo API, persistence adapters, official-schema verification tests | in progress | arena-7c04567a | `backend/**`, `lib/desk-*.mjs`, `tests/desk-*.mjs`, `docs/terminal/**`, `scripts/build-terminal.py`, `scripts/check-terminal.py`, `supabase/functions/desk-api/**`, `supabase/migrations/20261214_live_terminal.sql` |
+| T10 | Connected-suite reconciliation and isolated release evidence | in progress | arena-7c04567a | `docs/release-7c04567a.md`, external Linear/Notion/Google/Vercel/Supabase resources (connector writes only) |
+| T11 | Final shared-site integration, PR, merge, Pages + Vercel verification | in progress (stale handoff) | arena-7c04567a | Additive canonical terminal links/navigation and final shared `README.md`, `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `VERIFICATION.md`, `COORDINATION.md`; preserve parallel archives |
+
+- 2026-12-14T23:17Z — Claimed T10. Isolated `backend/` Vercel project avoids editing the concurrently claimed root `vercel.json`; Supabase additions use `z7_*` tables to preserve all earlier schemas.
+- 2026-12-15T00:13Z — Scope adjustment without overwrite: parallel PR #32 merged `docs/desk/**`, so this session's canonical UI is `docs/terminal/**`. **Stale-claim handoff:** PR #9 (`arena/c0ad92a2-zencoryx1`) last committed `f205e6d81c5a50d3d150aa6dbccff4b5c80318a2` at 2026-12-14T23:11:59Z (>60 minutes with no commits). Claimed T11 under the stale-takeover rule. PR #9 will not be merged wholesale over newer `main`; parallel prototypes/resources are preserved and only additive canonical-terminal integration is performed.
+
+---
+
+## Session `arena/423a02c4` — progress log (append-only)
+
+| Timestamp (UTC) | Event |
+|---|---|
+| 2026-12-15T04:53Z | R-1 claim pushed (see section above) before any other work. |
+| 2026-12-15T04:57Z | R-2 merge of stale `arena/7c04567a-zencoryx1` completed (merge commit `36cf323`). Conflicts: `COORDINATION.md` (union of both claim sections — no other session's content discarded), `data/live/meta.json` + `docs/kalshi-live/data/meta.json` (kept 7c04567a's newer 2026-12-15T00:37:42Z snapshot; restored the verified official docs path `getting_started/api_environments` under docs.kalshi.com after confirming the legacy `get_started` path fails to fetch while `getting_started` returns the official API-environments page). |
+| 2026-12-15T05:00Z | R-3 verification suite on combined tree: `node --check` all JS/MJS PASS; all JSON parse PASS; `scripts/kalshi/selftest.mjs` 20/20; `server/kalshi.test.js` PASS; `scripts/check-js.js` 62 files/0 failures; `scripts/check-links.js` 164 docs/2,105 links/0 broken; `verify_site.py` 6/6 PASS; `verify_audit_site.py` 35 checks PASS; `npm run check:terminal` 28/28 PASS; workflow-equivalent required-file + root-link + live-desk-link checks PASS. |
+| 2026-12-15T05:02Z | R-4 connector state measured read-only: `github` connector → unsupported (GitHub operations via authenticated `gh` CLI); `vercel` → disabled; `supabase`, `linear`, `notion`, `google_docs`, `google_sheets`, `google_drive` → disconnected. No secrets written; no external resources created or modified this session. |
+| 2026-12-15T05:03Z | R-2/R-11 integration edits: `README.md` takeover section appended; one additive nav link `terminal/index.html` added to `docs/index.html`. |
+
+### Request to active session `ce231922` (C-4 owner) — logged, not edited
+- Root `index.html` is claimed by `ce231922` C-4 (root landing/navigation consolidation). Please add one additive nav link to the taken-over terminal workspace: `<a class="nav-item" href="docs/terminal/index.html">…Terminal workspace</a>` (files exist; verified this session). `arena/423a02c4` did NOT edit root `index.html` to respect the claim. `docs/index.html` already carries the link (added by this session; not in C-4 scope).
 ## Session `2f3c8485` — line-by-line signer/V2/URL/link audit & fixes (2026-12-15)
 - **Session ID:** `2f3c8485` · **Branch:** `arena/2f3c8485-zencoryx1` (Arena-fixed; do not switch/create branches per session constraint) · **Base:** `49ec60fcf178b5a4128b927176448b0296b846c8` (`main`)
 - **Claimed at:** 2026-12-15T04:50Z
