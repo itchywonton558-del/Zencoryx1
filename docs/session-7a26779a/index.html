@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Live demo-account verification &amp; Vercel production-state audit — Session 7a26779a</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand">
+        <span class="mark">Z</span>
+        <div>Zencoryx1 · Session 7a26779a<small>Live demo-account verification · Vercel production-state audit</small></div>
+      </div>
+      <nav class="links" aria-label="Session navigation">
+        <a class="active" href="index.html">Summary &amp; Evidence</a>
+        <a href="../../index.html">Repo Home</a>
+        <a href="../kalshi-live/portfolio.html">Live desk · Portfolio</a>
+        <a href="../kalshi-live/flagged.html">Flagged for Review</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <span class="pill bad">LIVE EXPOSURE CONFIRMED 07:17–07:19Z</span>
+    <span class="pill ok">VERCEL PROJECT PAUSED 07:21:38Z</span>
+    <span class="pill warn">SUPABASE EDGE FUNCTION STILL OPEN</span>
+    <h1>Live demo-account verification, Vercel production-state audit &amp; closure attempt</h1>
+    <p class="lead">
+      This session read the <strong>live, unauthenticated production endpoints</strong> that were serving signed Kalshi
+      <em>demo</em> account data, audited all three Vercel projects through the enabled connector, attempted a production
+      redeploy (blocked by Vercel's Hobby 24-hour deployment quota), and — because the stale build could not be replaced —
+      <strong>paused the leaking <code>zencoryx-kalshi-demo</code> project</strong> to stop the exposure while it is fixed.
+      The second open path, a Supabase edge function, is <strong>still serving signed demo data unauthenticated</strong> and
+      could not be closed from this session (the <code>supabase</code> connector is disconnected and the repo has no
+      credentials for it). Every value below is quoted from a response observed at the stated time, or from an official
+      source linked in the same row. Nothing is inferred; where a value is unconfirmed it is left blank and flagged.
+    </p>
+
+    <div class="kpis">
+      <div class="card"><div class="kpi-label">Demo cash balance (observed)</div><div class="kpi-val">$2,568.63</div><div class="kpi-sub">balance_dollars 2568.6326 · updated 07:14:47Z</div></div>
+      <div class="card"><div class="kpi-label">Open demo position</div><div class="kpi-val">5 YES</div><div class="kpi-sub">KXBTCY-27JAN0100-B42500 · cost $1.30 · fee $0.0674</div></div>
+      <div class="card"><div class="kpi-label">Executed orders in account</div><div class="kpi-val">1</div><div class="kpi-sub">+ 1 canceled · 1 fill · no strategy owner</div></div>
+      <div class="card"><div class="kpi-label">Open unauthenticated paths</div><div class="kpi-val">1</div><div class="kpi-sub">Vercel paused · Supabase edge still open</div></div>
+    </div>
+
+    <h2>1. Executive summary</h2>
+    <ul class="tight">
+      <li><strong>Two production surfaces were serving signed demo-account data to anonymous callers.</strong> Between 07:17Z and 07:19Z the production Vercel project <code>zencoryx-kalshi-demo</code> returned HTTP 200 on <code>/api/balance</code>, <code>/api/positions</code>, <code>/api/orders</code> and <code>/api/fills</code> with no token, and the Supabase edge function <code>/functions/v1/kalshi/portfolio</code> did the same at 07:14:47Z and again at 07:26Z. This is the known finding <code>F-45-01</code> — reproduced live by this session.</li>
+      <li><strong>Why it was still open.</strong> The production deployment <code>dpl_DLk2SwQKWRuwkpkhcSeFebtUWJNi</code> is built from commit <code>49ec60f</code> (PR #41), which predates the fail-closed <code>DESK_ACCESS_TOKEN</code> gate now in <code>api/</code>, <code>server/</code> and <code>supabase/functions/kalshi/index.ts</code> on <code>main</code>. The project also shows <code>gitProviderOptions.createDeployments: "disabled"</code> and no <code>productionBranch</code> deploys have replaced it since 04:45:34Z.</li>
+      <li><strong>The redeploy is still blocked.</strong> <code>create_deployment</code> via the Vercel connector returned <code>402 api-deployments-young-hobby-team-24h</code> (Hobby plan's 24-hour deployment cap; the connector exposes no <code>promote_deployment</code>). Vercel's own docs state that environment-variable changes only apply to <em>new</em> deployments, so editing env vars cannot fix the running build.</li>
+      <li><strong>Mitigation applied:</strong> <code>pause_project</code> on <code>prj_93Yj4VUtFFaewUarf72GsCJvTVgC</code> returned success; <code>get_project</code> then reported <code>paused: true</code>, <code>live: false</code> (project <code>updated_at</code> 07:21:38Z). Post-pause probes of <code>/api/balance</code>, <code>/api/health</code> and both alternate production aliases now fail closed. This is reversible with the connector's <code>unpause_project</code>.</li>
+      <li><strong>Not fixed here:</strong> the Supabase edge function is older than the repo's gated source (its <code>/health</code> has no <code>privateRoutesLocked</code> field, reports <code>keyConfigured:true</code> and <code>signingKeyImported:true</code>, and <code>/portfolio</code> returns signed data without a token). It still holds a live demo signing key of unknown identity. <code>supabase</code> connector = <code>disconnected</code>.</li>
+      <li><strong>Demo account snapshot (sanitized):</strong> cash <code>$2,568.6326</code>; one open position — 5 YES on <code>KXBTCY-27JAN0100-B42500</code> at <code>$0.26</code> (cost <code>$1.30</code>, taker fee <code>$0.0674</code>); one executed buy, one canceled sell; one fill. The paper engine has <strong>no matching position</strong> on that ticker (44 open / 6 closed paper trades, 0 on this ticker) — the demo fill is an <strong>orphan</strong> relative to the simulated strategies.</li>
+      <li><strong>Fee contradiction (unresolved):</strong> the demo fill charged a taker fee of <code>$0.0674</code> (= ceil-to-$0.0001 of 0.07·5·0.26·0.74 = 0.06734), while <a href="https://kalshi.com/fee-schedule" target="_blank" rel="noopener">kalshi.com/fee-schedule</a> fetched 2026-12-15 lists <code>KXBTCY</code> as <em>"no fees"</em>. Flagged as <code>F-7A-05</code>; neither value is asserted.</li>
+    </ul>
+
+    <h2>2. Live evidence — what was observed (UTC, 2026-12-15)</h2>
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr><th>Time (UTC)</th><th>Endpoint (unauthenticated)</th><th>HTTP</th><th>What came back</th><th>Official reference</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>07:14:47Z</td>
+            <td class="mono">feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/portfolio</td>
+            <td><span class="pill bad">200</span></td>
+            <td>Signed <em>demo</em> account payload: balance <code>256863</code> / <code>balance_dollars 2568.6326</code>, portfolio_value <code>110</code> (<code>$1.10</code>), 1 position (5 YES <code>KXBTCY-27JAN0100-B42500</code>), 2 orders, 1 fill. Includes an account <code>user_id</code> (redacted in this session's artifacts).</td>
+            <td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Kalshi Get Balance</a> · <a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener">Get Positions</a></td>
+          </tr>
+          <tr>
+            <td>07:16:28Z</td>
+            <td class="mono">feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/health</td>
+            <td><span class="pill bad">200</span></td>
+            <td><code>service zencoryx1-kalshi-desk</code>, <code>keyConfigured:true</code>, <code>signingKeyImported:true</code>, <code>demoOrdersEnabled:false</code>, <code>defaultMarketEnv:"prod (public read-only)"</code>, <code>privateRoutes:"demo only"</code>, demo exchange-status signed 200 / prod unsigned 200; <strong>no</strong> <code>privateRoutesLocked</code> field → deployed function predates the repo's fail-closed gate.</td>
+            <td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Kalshi API keys</a></td>
+          </tr>
+          <tr>
+            <td>07:17–07:19Z</td>
+            <td class="mono">zencoryx-kalshi-demo.vercel.app/api/balance · /positions · /orders · /fills</td>
+            <td><span class="pill bad">200</span></td>
+            <td>Same signed demo-account data as the Supabase payload, served by the stale production deployment on <code>49ec60f</code> (pre-gate).</td>
+            <td><a href="https://docs.kalshi.com/api-reference/portfolio/get-fills" target="_blank" rel="noopener">Kalshi Get Fills</a> · <a href="https://vercel.com/docs/deployments" target="_blank" rel="noopener">Vercel deployments</a></td>
+          </tr>
+          <tr>
+            <td>07:17–07:19Z</td>
+            <td class="mono">zencoryx-kalshi-demo.vercel.app/api/health</td>
+            <td><span class="pill warn">200</span></td>
+            <td>Old static payload <code>{ok:true, service:"zencoryx1-readonly-kalshi-relay", authConfigured:false, note:"No private key stored."}</code> — contradicts the live signed data above.</td>
+            <td><a href="https://vercel.com/docs/environment-variables" target="_blank" rel="noopener">Vercel env vars</a></td>
+          </tr>
+          <tr>
+            <td>07:18Z</td>
+            <td class="mono">external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCY-27JAN0100-B42500</td>
+            <td><span class="pill ok">200</span></td>
+            <td>Public demo market: <code>active</code>, last <code>0.25</code>, yes bid <code>0.25</code>/ask <code>0.26</code>, no bid <code>0.74</code>/ask <code>0.75</code>, volume <code>93,857,612.74</code>, OI <code>25,315,161.81</code>, close <code>2027-01-01T05:00Z</code>.</td>
+            <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCY-27JAN0100-B42500" target="_blank" rel="noopener">Demo API market</a> · <a href="https://docs.kalshi.com/api-reference/market/get-market" target="_blank" rel="noopener">Get Market</a></td>
+          </tr>
+          <tr>
+            <td>07:22–07:28Z</td>
+            <td class="mono">…/functions/v1/kalshi/markets?status=open&amp;limit=1 (default) and …&amp;env=demo; …/kalshi/universe</td>
+            <td><span class="pill ok">200</span></td>
+            <td>Default <code>/markets</code> → <code>meta.signed:false</code>, <code>meta.base https://external-api.kalshi.com/trade-api/v2</code> (public production read). With <code>&amp;env=demo</code> → <code>meta.signed:true</code>, demo base. <code>/universe</code> returned 827 open / 628 settled markets — confirms the Supabase relay fallback still serves market data after the Vercel pause.</td>
+            <td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Kalshi Get Markets</a> · <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments</a></td>
+          </tr>
+          <tr>
+            <td>07:23Z</td>
+            <td class="mono">zencoryx-kalshi-demo.vercel.app/api/balance and /api/health (after pause)</td>
+            <td><span class="pill ok">closed</span></td>
+            <td>Both requests fail to fetch / 503 <code>DEPLOYMENT_PAUSED</code> — the pause took effect. Also confirmed on the two alternate production aliases.</td>
+            <td><a href="https://vercel.com/docs/projects/managing-projects" target="_blank" rel="noopener">Vercel pause project</a></td>
+          </tr>
+          <tr>
+            <td>07:26Z</td>
+            <td class="mono">feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/portfolio</td>
+            <td><span class="pill bad">200</span></td>
+            <td>Re-probed <strong>after</strong> the Vercel pause: same signed demo-account payload, still unauthenticated. The Supabase path remains open.</td>
+            <td><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener">Kalshi Get Positions</a> · <a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener">Supabase Edge Functions</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>3. Vercel production state &amp; connector action log (observed via the enabled connector)</h2>
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr><th>Project</th><th>Project ID</th><th>Production deployment</th><th>State before</th><th>Action taken</th><th>State after</th><th>Source</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>zencoryx-kalshi-demo</strong></td>
+            <td><code>prj_93Yj4VUtFFaewUarf72GsCJvTVgC</code></td>
+            <td><code>dpl_DLk2SwQKWRuwkpkhcSeFebtUWJNi</code> @ <code>49ec60f</code>, READY/PROMOTED, created 04:45:34Z</td>
+            <td><span class="pill bad">live &amp; leaking</span> signed demo data, no token</td>
+            <td><code>create_deployment</code> → <span class="pill bad">402</span> <code>api-deployments-young-hobby-team-24h</code>; then <code>pause_project</code> → success</td>
+            <td><code>paused: true</code>, <code>live: false</code> (project <code>updated_at</code> 07:21:38Z); routes fail closed</td>
+            <td><a href="https://vercel.com/docs/projects/managing-projects" target="_blank" rel="noopener">Vercel pause</a> · <a href="https://vercel.com/docs/limits" target="_blank" rel="noopener">Vercel limits</a></td>
+          </tr>
+          <tr>
+            <td><strong>zencoryx1-kalshi-relay</strong></td>
+            <td><code>prj_ut1316S7aFYpMF6b2HD1olMnaEVS</code></td>
+            <td><code>dpl_AfcoqR9LuPnsFgKsreQSLUMyBZc6</code> @ <code>49ec60f</code>, READY/PROMOTED</td>
+            <td><span class="pill warn">stale</span>; public market-data relay only (no signing env, <code>/api/health</code> reports <code>authConfigured:false</code>)</td>
+            <td>None — no signing data exposed; left serving public demo market data</td>
+            <td>Unchanged; <code>/api/health</code> and <code>/api/kalshi?path=/markets</code> verified returning public demo data at 07:22Z (plain <code>/api/markets</code> did not answer the probe)</td>
+            <td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Kalshi environments</a></td>
+          </tr>
+          <tr>
+            <td><strong>zencoryx-kalshi-api</strong></td>
+            <td><code>prj_AjIfiW8neVxWwgKSBxqpcm34EXyR</code></td>
+            <td><code>dpl_7Eb73gqLjDY1uNzTE2qHmhZgo9q5</code> — <span class="pill bad">ERROR</span></td>
+            <td>Build failed: root directory <code>backend</code> does not exist at <code>49ec60f</code>; no alias assigned</td>
+            <td>None — nothing served (alias unassigned)</td>
+            <td>Unchanged (ERROR)</td>
+            <td><a href="https://vercel.com/docs/projects/overview#root-directory" target="_blank" rel="noopener">Vercel root directory</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notice warn">
+      <strong>Why the redeploy cannot be closed from this session:</strong> Vercel's Hobby plan caps deployments per 24 hours
+      (<code>402 api-deployments-young-hobby-team-24h</code>); the connector has no <code>promote_deployment</code> tool; and
+      Vercel documents that <em>"any change you make to environment variables are not applied to previous deployments, they
+      only apply to new deployments"</em> — so no env-var edit can gate the running build. Pausing was the only available
+      live mitigation. Re-run a production deploy from gated <code>main</code> once the quota window resets.
+    </div>
+
+    <h2>4. Demo account — sanitized snapshot (observed 07:14:47Z; raw read 07:17–07:19Z)</h2>
+    <p class="small">Stored in <code>data/demo-account/snapshot.json</code> and <code>data/demo-account/summary.json</code>. Fields <code>user_id</code> and <code>subaccount_number</code> were removed; no key id, key, signature or header is stored.</p>
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr><th>Field</th><th>Value (as returned)</th><th>Note</th><th>Official source</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>balance (cents)</td><td class="num">256863</td><td>Integer balance field</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance</a></td></tr>
+          <tr><td>balance_dollars</td><td class="num">2568.6326</td><td>Shard 0: 2558.6326 · Shard 2: 10.0000</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance</a></td></tr>
+          <tr><td>portfolio_value_dollars</td><td class="num">1.1000</td><td>As returned; which price it marks at is unclear — flagged, not interpreted</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance</a></td></tr>
+          <tr><td>updated_ts</td><td class="num">1797318887</td><td>= 2026-12-15T07:14:47Z</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance</a></td></tr>
+          <tr><td>open position</td><td>5 YES · <code>KXBTCY-27JAN0100-B42500</code></td><td><code>market_exposure_dollars 1.300000</code>, <code>fees_paid_dollars 0.067400</code>, <code>netting_enabled false</code>, last_updated 2026-12-14T23:38:33Z</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener">Get Positions</a></td></tr>
+          <tr><td>executed order</td><td>buy 5 @ yes 0.2600 (taker)</td><td><code>taker_fee 0.0674</code>, <code>taker_fill_cost 1.3000</code>, <code>client_order_id zc-man-mxnwynah</code>, <code>status executed</code></td><td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order V2</a></td></tr>
+          <tr><td>canceled order</td><td>sell 3 @ no 0.0750</td><td><code>KXBTC15M-26DEC141845-45</code>, <code>exchange_index 2</code>, <code>status canceled</code>, <code>zc-man-mxnx55nj</code>, 23:43:37Z</td><td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order V2</a></td></tr>
+          <tr><td>fill</td><td>1 fill · <code>is_taker true</code></td><td><code>fee_cost 0.067400</code>, ts <code>1797291513</code> = 2026-12-14T23:38:33Z</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-fills" target="_blank" rel="noopener">Get Fills</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="kv-grid">
+      <div class="card">
+        <h3>Mark-to-market (arithmetic over the recorded fields only)</h3>
+        <ul class="tight">
+          <li>Cost incl. fee: <code>1.3000 + 0.0674 = $1.3674</code></li>
+          <li>At last <code>0.25</code>: 5 × 0.25 = <code>$1.2500</code> → <span class="neg">−$0.1174</span></li>
+          <li>At ask <code>0.26</code>: 5 × 0.26 = <code>$1.3000</code> → <span class="neg">−$0.0674</span></li>
+          <li>Realized P&amp;L on the account: <code>$0.000000</code> (returned field)</li>
+        </ul>
+        <div class="small">Sources: <a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCY-27JAN0100-B42500" target="_blank" rel="noopener">demo market read</a> · <a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener">Get Positions</a></div>
+      </div>
+      <div class="card">
+        <h3>Reconciliation vs the paper engine</h3>
+        <ul class="tight">
+          <li>Paper snapshot <code>data/live/portfolio.json</code> (generated 07:15:06Z): 44 open · 6 closed (1W/5L), realized <span class="neg">−$10.90</span></li>
+          <li>Paper positions on <code>KXBTCY-27JAN0100-B42500</code>: <strong>0</strong></li>
+          <li>Verdict: the demo-account fill is an <strong>orphan</strong> — no simulated strategy holds that ticker</li>
+          <li><code>zc-man-</code> client-order prefix does not appear in <code>scripts/kalshi/*.mjs</code>; origin <strong>unverified</strong></li>
+        </ul>
+        <div class="small">Source: <a href="../kalshi-live/portfolio.html">live desk · Portfolio</a> · <a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener">Get Positions</a></div>
+      </div>
+    </div>
+
+    <h2>5. Official-source verification &amp; fee contradiction</h2>
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr><th>Claim checked</th><th>Official source (fetched 2026-12-15)</th><th>Finding</th><th>Verdict</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Fee actually charged on the demo fill</td>
+            <td><a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">docs.kalshi.com · fee rounding</a></td>
+            <td>Observed <code>fee_cost 0.067400</code> = ceil-to-$0.0001 of <code>0.07 × 5 × 0.26 × 0.74 = 0.06734</code> — consistent with the standard taker formula.</td>
+            <td><span class="pill warn">matches formula</span></td>
+          </tr>
+          <tr>
+            <td>Fee schedule for <code>KXBTCY</code></td>
+            <td><a href="https://kalshi.com/fee-schedule" target="_blank" rel="noopener">kalshi.com/fee-schedule</a></td>
+            <td>Page lists <code>KXBTCY</code> ("BTC price range EOY") as <strong>"no fees"</strong>; standard taker range $0.07–$1.75 per 100 otherwise.</td>
+            <td><span class="pill bad">contradicts charge</span></td>
+          </tr>
+          <tr>
+            <td>Demo API base &amp; signing</td>
+            <td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">docs.kalshi.com · api_keys</a></td>
+            <td>Ed25519 recommended; three <code>KALSHI-ACCESS-*</code> headers; timestamp ±30 s; sign path without query; demo base <code>https://external-api.demo.kalshi.co/trade-api/v2</code>.</td>
+            <td><span class="pill ok">consistent</span></td>
+          </tr>
+          <tr>
+            <td>Vercel env-var propagation</td>
+            <td><a href="https://vercel.com/docs/environment-variables" target="_blank" rel="noopener">vercel.com/docs/environment-variables</a></td>
+            <td>"Any change you make to environment variables are not applied to previous deployments, they only apply to new deployments."</td>
+            <td><span class="pill ok">confirms blocker</span></td>
+          </tr>
+          <tr>
+            <td>Vercel pause semantics</td>
+            <td><a href="https://vercel.com/docs/projects/managing-projects" target="_blank" rel="noopener">vercel.com/docs/projects/managing-projects</a></td>
+            <td>Paused production visitors see <code>503 DEPLOYMENT_PAUSED</code>; resume with <em>Resume Project</em> / <code>unpause_project</code>.</td>
+            <td><span class="pill ok">confirms mitigation</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notice bad">
+      <strong>Fee discrepancy is unresolved and is flagged, not resolved by guessing.</strong> The demo account was charged
+      <code>$0.067400</code> on a <code>KXBTCY</code> taker fill while the public fee-schedule page says that series carries no
+      fees. One of the two is stale or the demo environment applies a different schedule; this session does not assert either.
+      See <a href="../kalshi-live/flagged.html">Flagged for Review</a>.
+    </div>
+
+    <h2>6. Flags raised this session (all non-blocking; published with sources)</h2>
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Flag</th><th>Status / evidence</th><th>Source</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>F-7A-01</strong></td><td>Vercel prod serves signed demo data unauthenticated (F-45-01 live)</td><td><span class="pill ok">mitigated</span> by pausing the project 07:21:38Z; redeploy still blocked (402 quota)</td><td><a href="https://vercel.com/docs/projects/managing-projects" target="_blank" rel="noopener">Vercel pause</a></td></tr>
+          <tr><td><strong>F-7A-02</strong></td><td>Supabase edge function still serves signed demo data unauthenticated; holds a live signing key</td><td><span class="pill bad">open</span> — re-probed 07:26Z; connector disconnected; deployed fn older than repo source</td><td><a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener">Supabase Edge Functions</a></td></tr>
+          <tr><td><strong>F-7A-03</strong></td><td>Demo-account fill is an orphan vs paper engine; <code>zc-man-</code> origin unverified</td><td><span class="pill warn">open</span> — 0 paper positions on ticker; prefix absent from main code</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener">Get Positions</a></td></tr>
+          <tr><td><strong>F-7A-04</strong></td><td><code>zencoryx-kalshi-api</code> production deploy in ERROR; <code>zencoryx1-kalshi-relay</code> stale on 49ec60f</td><td><span class="pill warn">open</span> — api alias unassigned; relay public-only, no signing env</td><td><a href="https://vercel.com/docs/deployments" target="_blank" rel="noopener">Vercel deployments</a></td></tr>
+          <tr><td><strong>F-7A-05</strong></td><td>Fee contradiction: demo charged $0.067400 on KXBTCY while fee schedule lists KXBTCY "no fees"</td><td><span class="pill warn">unresolved</span> — neither asserted</td><td><a href="https://kalshi.com/fee-schedule" target="_blank" rel="noopener">Fee schedule</a> · <a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">Fee rounding</a></td></tr>
+          <tr><td><strong>F-7A-06</strong></td><td>Actions history: 0 <code>schedule</code>-triggered runs among 469 total; only 1 <code>Portfolio sync (demo)</code> run (manual dispatch)</td><td><span class="pill warn">open</span> — cron workflows exist but have never fired; <code>data/portfolio.json</code> remains all null</td><td><a href="https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#schedule" target="_blank" rel="noopener">GitHub schedule events</a></td></tr>
+          <tr><td><strong>F-7A-07</strong></td><td>Brief re-exposed the demo Ed25519 private key</td><td><span class="pill bad">rotate</span> — never written to any file or printed; no signed request made this session</td><td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Kalshi API keys</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>7. What a human needs to do next</h2>
+    <ul class="tight">
+      <li><strong>Rotate/revoke the demo key</strong> at Kalshi — it was pasted in the brief and is treated as compromised (F-01 / F-7A-07).</li>
+      <li><strong>Gate the Supabase edge function:</strong> deploy the repo's <code>supabase/functions/kalshi/index.ts</code> (fail-closed <code>DESK_ACCESS_TOKEN</code> gate at lines 18–35, 377, 394) and set <code>DESK_ACCESS_TOKEN</code>; the live function predates it and returns signed data unauthenticated.</li>
+      <li><strong>After the Hobby 24-hour quota resets,</strong> redeploy gated <code>main</code> to Vercel production for <code>zencoryx-kalshi-demo</code>, then use the connector's <code>unpause_project</code> (or the dashboard's Resume Project). Only unpause immediately before a deploy that can succeed — a live unpause re-exposes the stale signed routes within seconds.</li>
+      <li><strong>Decide on the Cron:</strong> the workflows define <code>schedule</code> triggers (e.g. <code>sync.yml</code> <code>43 */2 * * *</code>, <code>kalshi-live.yml</code> <code>*/15 * * * *</code>) but GitHub reports zero schedule-triggered runs — verify in repo Settings → Actions that scheduled workflows are enabled on the default branch.</li>
+    </ul>
+
+    <h2>8. Method &amp; honesty notes</h2>
+    <ul class="tight">
+      <li><strong>No secrets used or stored.</strong> Every read above was an <em>unauthenticated</em> GET; no order was created; the demo key from the brief was never used for signing and is not in any file.</li>
+      <li><strong>Sanitized artifacts.</strong> <code>data/demo-account/snapshot.json</code> and <code>summary.json</code> drop <code>user_id</code> and <code>subaccount_number</code>; they keep the demo-only order/fill ids and note that those ids are already publicly exposed by the stale deployments.</li>
+      <li><strong>No inference.</strong> Where a field's meaning is unclear (e.g. <code>portfolio_value_dollars 1.1000</code>) it is quoted and flagged, not explained away. Derived figures (mark-to-market, cost incl. fee) are arithmetic over quoted fields with the formula shown.</li>
+      <li><strong>Scope.</strong> This session did not edit <code>scripts/</code>, <code>api/</code>, <code>server/</code>, <code>data/live/</code> or other sessions' pages. It added only this page, <code>data/demo-account/</code>, one archive-grid line in root <code>index.html</code>, and its own section in <code>COORDINATION.md</code>.</li>
+      <li><strong>Parallel-session note.</strong> Session <code>364b271b</code> also paused the same project during its own remediation window; this session's pause was applied independently at 07:21:38Z and is the state observed going forward.</li>
+    </ul>
+
+    <footer>
+      Research and demo use only — not financial advice. Official docs:
+      <a href="https://docs.kalshi.com" target="_blank" rel="noopener">docs.kalshi.com</a> ·
+      Demo REST base:
+      <a href="https://external-api.demo.kalshi.co/trade-api/v2" target="_blank" rel="noopener">external-api.demo.kalshi.co/trade-api/v2</a> ·
+      Session <code>7a26779a</code> · 2026-12-15.
+    </footer>
+  </main>
+</body>
+</html>
