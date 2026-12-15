@@ -61,7 +61,7 @@ function corsHeaders(req) {
   if (!allowed) return null;
   return {
     ...(origin ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {}),
-    'Access-Control-Allow-Headers': 'content-type,x-desk-collector-key',
+    'Access-Control-Allow-Headers': 'content-type,authorization,x-desk-token,x-desk-collector-key',
     'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
     'Access-Control-Max-Age': '600',
     'Cache-Control': 'no-store',
@@ -75,6 +75,32 @@ function json(req, status, payload) {
   const headers = corsHeaders(req);
   if (!headers) return Response.json({ error: { code: 'origin_not_allowed', message: 'Origin is not permitted.' } }, { status: 403 });
   return new Response(status === 204 ? null : JSON.stringify(payload), { status, headers });
+}
+
+// F-45-01 (fourth surface, verified live 2026-12-15): signed demo-account data served by
+// this function (/selftest balance, /snapshot account + account job metadata + demo orders)
+// must be fail-closed. It answers only when DESK_ACCESS_TOKEN is set as a function secret
+// AND the caller presents it as `x-desk-token: <token>` or `Authorization: Bearer <token>`.
+// No token configured => locked (403). Public market-data routes are unaffected
+// (Kalshi serves them without auth: https://docs.kalshi.com/getting_started/quick_start_market_data).
+function deskToken() {
+  return env('DESK_ACCESS_TOKEN').trim();
+}
+
+function timingSafeEqualStr(a, b) {
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+function privateAllowed(req) {
+  const token = deskToken();
+  if (!token) return false;
+  const direct = (req.headers.get('x-desk-token') || '').trim();
+  const auth = req.headers.get('authorization') || '';
+  const match = /^Bearer\s+(.+)$/i.exec(auth);
+  const got = direct || (match ? match[1].trim() : '');
+  return Boolean(got) && got.length === token.length && timingSafeEqualStr(got, token);
 }
 
 function normalizedPem(raw) {
@@ -1432,7 +1458,15 @@ function publicAccount(snapshot) {
   };
 }
 
-async function snapshot(reqUrl) {
+// Account-scoped job rows (name "account": balance/positions/orders/fills/execution counts)
+// are signed demo-account data (F-45-01) and are omitted from /snapshot for ungated callers.
+const ACCOUNT_JOB_NAMES = new Set(['account']);
+
+function publicJobs(jobs) {
+  return (Array.isArray(jobs) ? jobs : []).filter((job) => !(job && typeof job === 'object' && ACCOUNT_JOB_NAMES.has(job.name)));
+}
+
+async function snapshot(reqUrl, { allowAccount = false } = {}) {
   const topic = String(reqUrl.searchParams.get('topic') || 'all');
   if (topic !== 'all' && !TOPIC_MAP[topic]) throw new HttpError(400, 'invalid_topic', 'Unknown topic.');
   const topicFilter = topic === 'all' ? '' : `&topic=eq.${encodeURIComponent(topic)}`;
@@ -1446,8 +1480,8 @@ async function snapshot(reqUrl) {
     dbAll('z7_flags', 'select=*&order=code.asc', { maxRows: 100 }),
     dbAll('z7_jobs', 'select=*&order=name.asc', { maxRows: 20 }),
     dbAll('z7_backtests', 'select=*&order=created_at.desc&limit=30', { maxRows: 40 }),
-    dbAll('z7_account_snapshots', 'select=*&order=captured_at.desc&limit=1', { maxRows: 1 }),
-    dbAll('z7_demo_orders', 'select=*&order=submitted_at.desc&limit=30', { maxRows: 40 }),
+    allowAccount ? dbAll('z7_account_snapshots', 'select=*&order=captured_at.desc&limit=1', { maxRows: 1 }) : Promise.resolve([]),
+    allowAccount ? dbAll('z7_demo_orders', 'select=*&order=submitted_at.desc&limit=30', { maxRows: 40 }) : Promise.resolve([]),
   ]);
   const latestBacktests = [];
   const seenStrategies = new Set();
@@ -1460,6 +1494,8 @@ async function snapshot(reqUrl) {
       environment: 'Kalshi Demo',
       generated_at: new Date().toISOString(),
       topic,
+      private_routes_locked: !deskToken(),
+      account_gated: allowAccount,
       ranking: 'Complete open scan -> series-scope filter -> event aggregation of volume_24h_fp * notional_value_dollars; lifetime payout notional breaks ties. Price-weighted turnover is labeled estimated.',
       swing_definition: 'YES last-trade move >= $0.1000, using actual consecutive public trades (last 10 minutes) or a rolling observed last-trade anchor up to 5 minutes. Quote/mid changes never masquerade as trade swings.',
       model_caveat: 'Selective feed is execution-quality-v1, not calibrated probability. Gross payoff ROI != expected ROI; expected ROI is intentionally null.',
@@ -1477,9 +1513,9 @@ async function snapshot(reqUrl) {
     backtest_status: latestBacktests.length ? 'complete' : 'warming_up',
     resolutions,
     flags,
-    jobs,
-    account: publicAccount(accounts[0]),
-    demo_orders: demoOrders,
+    jobs: allowAccount ? jobs : publicJobs(jobs),
+    account: allowAccount ? publicAccount(accounts[0]) : { connected: false, environment: 'demo', locked: true },
+    demo_orders: allowAccount ? demoOrders : [],
   };
 }
 
@@ -1609,10 +1645,20 @@ export async function handleRequest(req) {
         auth_configured: Boolean(env('KALSHI_KEY_ID') && detectedKeyType && detectedKeyType !== 'invalid'), key_type: detectedKeyType,
         persistence_configured: Boolean(env('SUPABASE_URL') && env('SUPABASE_SERVICE_ROLE_KEY')),
         demo_trading_enabled: env('DESK_DEMO_TRADING_ENABLED') === 'true',
-        public_order_endpoint: false, probe, time: new Date().toISOString(), sources: OFFICIAL_SOURCES,
+        public_order_endpoint: false,
+        private_routes_locked: !deskToken(),
+        probe, time: new Date().toISOString(), sources: OFFICIAL_SOURCES,
       });
     }
     if (route === 'selftest') {
+      // F-45-01: signed demo-account probes are fail-closed behind DESK_ACCESS_TOKEN.
+      if (!deskToken()) {
+        return json(req, 403, {
+          error: { code: 'private_routes_locked', message: 'Signed demo-account routes are disabled until DESK_ACCESS_TOKEN is set on this function and sent as x-desk-token or Authorization: Bearer.' },
+          source: 'https://docs.kalshi.com/getting_started/quick_start_authenticated_requests',
+        });
+      }
+      if (!privateAllowed(req)) return json(req, 401, { error: { code: 'invalid_desk_token', message: 'Send the server-side DESK_ACCESS_TOKEN as x-desk-token or Authorization: Bearer <token>.' } });
       const status = await kalshi('/exchange/status', { signed: true });
       const balance = await kalshi('/portfolio/balance', { signed: true });
       return json(req, 200, {
@@ -1624,7 +1670,7 @@ export async function handleRequest(req) {
         order_write_tested_separately: true, time: new Date().toISOString(),
       });
     }
-    if (route === 'snapshot') return json(req, 200, await snapshot(url));
+    if (route === 'snapshot') return json(req, 200, await snapshot(url, { allowAccount: privateAllowed(req) }));
     if (route === 'event') return json(req, 200, await eventDetail(url));
     if (route === 'chart') return json(req, 200, await chartData(url));
     if (route === 'orderbook') return json(req, 200, await orderbookData(url));
