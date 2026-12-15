@@ -19,6 +19,7 @@
   const TOPIC_LABELS = { gas: 'Gas prices', elections: 'Elections', culture: 'Culture', crypto: 'Crypto', golf: 'Golf' };
   const THRESHOLD = 0.10;
   const POLL_MS = 15000;
+  let chartMarkers = [];
   const state = {
     page: (document.body && document.body.dataset.page) || 'dashboard',
     topic: (document.body && document.body.dataset.topic) || '',
@@ -88,7 +89,7 @@
     ['portfolio.html', 'Portfolio'], ['strategies.html', 'Strategies'], ['strategy-lab.html', 'Strategy lab'],
     ['strategy-testing.html', 'Strategy testing'],
     ['demo-account.html', 'Demo account'], ['hypothesis.html', 'Hypothesis'],
-    ['resolutions.html', 'Resolutions'],
+    ['resolutions.html', 'Resolutions'], ['event-ledger.html', 'Event ledger'],
     ['executive-summary.html', 'Executive summary'], ['flagged.html', 'Flagged for review'],
     ['sources.html', 'Sources & verification'], ['connections.html', 'Connections'],
     ['suggestions.html', 'Make it more live'], ['session-597ed386.html', 'Snapshot audit'],
@@ -259,7 +260,7 @@
         <span class="when">${esc(when)}</span></div>
       <div><b>${esc(a.title || a.ticker)}</b> <span class="mono dim">${esc(a.ticker)}</span></div>
       ${model.side ? `<div class="small muted">Heuristic model: ${esc(String(model.side).toUpperCase())} · edge ${fmtC(model.edge)} · ROI ${(n(model.roi) * 100).toFixed(0)}% · fair YES ${fmtC(model.modelProb)} — reversion heuristic, not predictive</div>` : ''}
-      ${cand ? `<div class="small">Candidate headlines (Google News RSS · causality NOT established):<br>${cand}</div>` : ''}
+      ${cand ? `<div class="small">Candidate headlines (Google News RSS search, not time-windowed · causality NOT established):<br>${cand}</div>` : ''}
       <div class="links">${links}</div>
     </div>`;
   }
@@ -399,6 +400,7 @@
   function renderChart() {
     const canvas = $('#priceChart');
     if (!canvas) return;
+    chartMarkers = [];
     const ticker = state.selectedTicker || (state.data.markets || [])[0] && state.data.markets[0].ticker;
     if (!ticker) return;
     const meta = state.marketIndex[ticker] || {};
@@ -473,6 +475,7 @@
     // alert markers
     for (const a of alerts) {
       const x = xOf(a.ts);
+      chartMarkers.push({ x, alert: a });
       ctx.strokeStyle = a.delta > 0 ? '#22c55e' : '#ef4444'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + H); ctx.stroke();
       ctx.fillStyle = a.delta > 0 ? '#86efac' : '#fca5a5'; ctx.font = '10px ui-monospace, monospace';
@@ -493,6 +496,45 @@
     if (sec < 3600) return Math.round(sec / 60) + 'm';
     if (sec < 86400) return Math.round(sec / 3600) + 'h';
     return Math.round(sec / 86400) + 'd';
+  }
+
+  function jumpPanelHtml(a) {
+    if (!a) return '';
+    const cats = (a.catalysts || []).slice(0, 2).map((c) => {
+      const meta = [c.source, c.published ? 'published ' + c.published : ''].filter(Boolean).join(' · ');
+      return `<a href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener noreferrer">${esc((c.title || 'Candidate headline').slice(0, 120))}</a>${meta ? `<div class="small muted">${esc(meta)} · candidate only</div>` : ''}`;
+    }).join('<br>');
+    const links = [
+      `<a href="${esc(safeUrl(a.kalshi_url))}" target="_blank" rel="noopener noreferrer">Kalshi event ↗</a>`,
+      `<a href="${esc(safeUrl(a.source_url) || apiMarketUrl(a.ticker))}" target="_blank" rel="noopener noreferrer">API market ↗</a>`,
+      '<a href="event-ledger.html">Event ledger ↗</a>',
+    ];
+    return `<div class="row" style="justify-content:space-between"><b>${esc(a.title || a.ticker)}</b><span class="small muted">${esc(fmtTs(a.ts))}</span></div>
+      <div class="small mono">${esc(a.ticker)} · ${esc(a.basis || '')}${a.origin === 'candlestick' ? ' · official candle history' : ''}</div>
+      <div><b class="${dirClass(a.delta)}">${fmtD(a.delta)}</b> <span class="small muted">${fmtC(a.from)} → ${fmtC(a.to)}</span>${a.model && a.model.side ? ` · heuristic ${esc(String(a.model.side).toUpperCase())}, edge ${fmtC(a.model.edge)}, ROI ${(n(a.model.roi) * 100).toFixed(0)}%` : ''}</div>
+      <div class="small">${cats || '<span class="muted">no candidate headline attached</span>'}</div>
+      <div class="small">${links.join(' · ')}</div>`;
+  }
+
+  function bindChartClicks() {
+    const canvas = $('#priceChart');
+    if (!canvas || canvas.dataset.bound === '1') return;
+    canvas.dataset.bound = '1';
+    canvas.addEventListener('click', (ev) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = ev.clientX - rect.left;
+      const hit = chartMarkers.slice().sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
+      const panel = $('#jumpPanel');
+      if (!panel) return;
+      if (!hit || Math.abs(hit.x - x) > 8) { panel.hidden = true; return; }
+      panel.hidden = false;
+      panel.innerHTML = jumpPanelHtml(hit.alert);
+    });
+    canvas.addEventListener('mousemove', (ev) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = ev.clientX - rect.left;
+      canvas.style.cursor = chartMarkers.some((m) => Math.abs(m.x - x) <= 8) ? 'pointer' : 'default';
+    });
   }
 
   function renderChartControls() {
@@ -904,13 +946,199 @@
     }
   }
 
+  // ---------- event ledger ----------
+  // Joins the swing-alert log and the settled-markets log into one row per event. Nothing is
+  // invented: every field is an official API value already stored by the collector, or a count
+  // over those values (shown as such).
+  function ledgerResolution(ev) {
+    const rs = ev.resolutions || [];
+    const yes = rs.filter((r) => r.result === 'yes').length;
+    const no = rs.filter((r) => r.result === 'no').length;
+    const other = rs.length - yes - no;
+    if (!rs.length) return { kind: 'open', yes: 0, no: 0, other: 0 };
+    if (yes && no) return { kind: 'mixed', yes, no, other };
+    if (yes) return { kind: 'yes', yes, no, other };
+    if (no) return { kind: 'no', yes, no, other };
+    return { kind: 'unknown', yes: 0, no: 0, other };
+  }
+
+  function ledgerRows() {
+    const alerts = ((state.data.alerts || {}).alerts || []);
+    const resolutions = ((state.data.resolutions || {}).resolutions || []);
+    const markets = state.data.markets || [];
+    const byEvent = new Map();
+    const ensure = (ticker) => {
+      if (!byEvent.has(ticker)) byEvent.set(ticker, { ticker, alerts: [], resolutions: [], markets: [] });
+      return byEvent.get(ticker);
+    };
+    alerts.forEach((a) => { if (a.event_ticker) ensure(a.event_ticker).alerts.push(a); });
+    resolutions.forEach((r) => { if (r.event_ticker) ensure(r.event_ticker).resolutions.push(r); });
+    markets.forEach((m) => { const ev = byEvent.get(m.event_ticker); if (ev) ev.markets.push(m); });
+    return Array.from(byEvent.values()).map((ev) => {
+      const first = (arr) => (arr && arr.length ? arr[0] : null);
+      const a0 = first(ev.alerts), r0 = first(ev.resolutions), m0 = first(ev.markets);
+      const title = (a0 && a0.title) || (r0 && r0.title) || (m0 && m0.title) || ev.ticker;
+      const topic = (a0 && a0.topic) || (r0 && r0.topic) || (m0 && m0.topic) || '';
+      const deltas = ev.alerts.map((a) => Math.abs(n(a.delta) || 0));
+      const biggest = deltas.length ? Math.max.apply(null, deltas) : 0;
+      const lastTs = ev.alerts.reduce((max, a) => Math.max(max, n(a.ts) || 0), 0);
+      const settledAt = ev.resolutions.reduce((max, r) => Math.max(max, Date.parse(r.settlementTs) || 0), 0);
+      const early = ev.resolutions.filter((r) => {
+        const st = Date.parse(r.settlementTs);
+        const ft = typeof r.firstTrackedAt === 'number' ? r.firstTrackedAt * 1000 : Date.parse(r.firstTrackedAt);
+        return st && ft && ft > st;
+      }).length;
+      return {
+        ticker: ev.ticker, alerts: ev.alerts, resolutions: ev.resolutions, markets: ev.markets,
+        title, topic, biggest, lastTs, settledAt, early,
+        activity: Math.max(lastTs, settledAt),
+        marketCount: ev.markets.length,
+        topDelta: ev.alerts.length ? n(ev.alerts.reduce((best, a) => (Math.abs(n(a.delta) || 0) > Math.abs(n(best.delta) || 0) ? a : best), ev.alerts[0]).delta) : null,
+        resolution: ledgerResolution(ev),
+      };
+    }).sort((a, b) => b.activity - a.activity);
+  }
+
+  function ledgerDetailHtml(e) {
+    const alerts = e.alerts.slice().sort((a, b) => (n(b.ts) || 0) - (n(a.ts) || 0));
+    const basis = {};
+    alerts.forEach((a) => { const k = a.basis || 'last_price'; basis[k] = (basis[k] || 0) + 1; });
+    const high = alerts.filter((a) => a.model && a.model.highRoi).length;
+    const headed = alerts.filter((a) => (a.catalysts || []).length).length;
+    const summary = alerts.length
+      ? `<div class="small muted" style="margin-bottom:8px">${alerts.length} swing${alerts.length === 1 ? '' : 's'} · basis: ${Object.keys(basis).map((k) => `${esc(k)} (${basis[k]})`).join(' · ')} · ${high} high-ROI (heuristic) · ${headed} with candidate headlines</div>`
+      : `<div class="small muted" style="margin-bottom:8px">No ≥ $0.10 swing was recorded for this event.</div>`;
+    const rows = alerts.map((a) => {
+      const cats = (a.catalysts || []).slice(0, 2).map((c) => {
+        const label = [c.title || 'Candidate headline', c.source ? '· ' + c.source : '', c.published ? '· ' + c.published : ''].filter(Boolean).join(' ');
+        return `<a href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+      }).join('<br>');
+      const model = a.model && a.model.side
+        ? `${esc(String(a.model.side).toUpperCase())} · edge ${fmtC(a.model.edge)} · ROI ${(n(a.model.roi) * 100).toFixed(0)}%${a.model.highRoi ? ' · <span class="tag hi">high-ROI</span>' : ''}`
+        : '<span class="muted">—</span>';
+      return `<tr>
+        <td class="small">${esc(fmtTs(a.ts))}</td>
+        <td class="small"><a href="${esc(safeUrl(a.source_url) || apiMarketUrl(a.ticker))}" target="_blank" rel="noopener noreferrer">${esc(a.ticker)}</a></td>
+        <td class="num">${fmtC(a.from)} → ${fmtC(a.to)}</td>
+        <td class="num ${dirClass(a.delta)}">${fmtD(a.delta)}</td>
+        <td class="small">${esc(a.basis || '')}${a.origin === 'candlestick' ? ' · official candle history' : ''}</td>
+        <td class="small">${model}</td>
+        <td class="small">${cats || '<span class="muted">no candidate headline attached</span>'}</td>
+      </tr>`;
+    }).join('');
+    const res = e.resolution;
+    let settlement;
+    if (e.resolutions.length) {
+      const latest = Math.max.apply(null, e.resolutions.map((r) => Date.parse(r.settlementTs) || 0));
+      const legs = e.resolutions.slice(0, 6).map((r) => {
+        const ft = typeof r.firstTrackedAt === 'number' ? r.firstTrackedAt * 1000 : Date.parse(r.firstTrackedAt);
+        const late = ft && Date.parse(r.settlementTs) && ft > Date.parse(r.settlementTs);
+        return `<div class="small">${esc(r.ticker)} — <b>${esc(String(r.result || '').toUpperCase())}</b> · settled ${esc(fmtTs(r.settlementTs))}${late ? ' · <span style="color:#f59e0b">settled before first tracked</span>' : ''} · <a href="${esc(safeUrl(r.source_url) || apiMarketUrl(r.ticker))}" target="_blank" rel="noopener noreferrer">API ↗</a></div>`;
+      }).join('');
+      settlement = `<div class="small" style="margin-bottom:4px"><b>Settlement:</b> ${e.resolutions.length} market${e.resolutions.length === 1 ? '' : 's'} · ${res.yes} YES · ${res.no} NO${res.other ? ` · ${res.other} other` : ''} · latest ${esc(fmtTs(latest / 1000))}</div>${legs}${e.resolutions.length > 6 ? `<div class="small muted">+ ${e.resolutions.length - 6} more market${e.resolutions.length - 6 === 1 ? '' : 's'}</div>` : ''}`;
+    } else {
+      settlement = `<div class="small muted"><b>Settlement:</b> none recorded — the event is still open in the collector’s data.</div>`;
+    }
+    return `<div style="padding:10px 8px 14px;border-bottom:1px solid var(--line)">${summary}${alerts.length ? `<div class="tblwrap short" style="margin:6px 0"><table><thead><tr><th>Time (UTC)</th><th>Market</th><th class="num">From → to</th><th class="num">Move</th><th>Basis</th><th>Heuristic</th><th>Candidate headlines</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}${settlement}</div>`;
+  }
+
+  function ledgerRowHtml(e) {
+    const res = e.resolution;
+    const resBadge = res.kind === 'open'
+      ? '<span class="tag">open</span>'
+      : res.kind === 'mixed'
+        ? '<span class="tag" style="color:#fbbf24;border-color:#78350f">mixed</span>'
+        : res.kind === 'unknown'
+          ? '<span class="tag">unknown</span>'
+          : `<span class="tag ${res.kind === 'yes' ? 'up' : 'down'}">${res.kind === 'yes' ? 'YES' : 'NO'}</span>`;
+    const resDetail = res.kind === 'open'
+      ? 'not settled in the recorded window'
+      : res.kind === 'mixed'
+        ? `${res.yes} yes / ${res.no} no legs`
+        : `${res.yes + res.no} market${res.yes + res.no === 1 ? '' : 's'} settled`;
+    const top = e.alerts.reduce((best, a) => (Math.abs(n(a.delta) || 0) > Math.abs(n(best.delta) || 0) ? a : best), e.alerts[0]);
+    const topDelta = e.topDelta;
+    const moveCell = topDelta == null ? '<span class="muted">—</span>' : `<span class="${topDelta > 0 ? 'up' : 'down'}">${fmtD(topDelta)}</span><div class="small muted">${top ? esc(top.basis || '') : ''}</div>`;
+    const kUrl = (e.alerts[0] && e.alerts[0].kalshi_url) || (e.resolutions[0] && e.resolutions[0].kalshi_url) || ('https://kalshi.com/events/' + encodeURIComponent(e.ticker));
+    return `<tr class="ledger-row" tabindex="0" role="button" aria-expanded="false" data-ledger="${esc(e.ticker)}">
+      <td><b>${esc(e.title)}</b><div class="small mono dim">${esc(e.ticker)}</div><div class="small muted">${e.marketCount ? `${e.marketCount} market${e.marketCount === 1 ? '' : 's'} in the snapshot` : 'not in the current snapshot'}</div></td>
+      <td>${topicTag(e.topic)}</td>
+      <td class="num">${e.alerts.length}</td>
+      <td>${moveCell}</td>
+      <td class="small">${e.lastTs ? esc(fmtTs(e.lastTs)) : '<span class="muted">—</span>'}</td>
+      <td>${resBadge}<div class="small muted">${resDetail}</div>${e.early ? `<div class="small" style="color:#f59e0b">${e.early} settled before first tracked</div>` : ''}</td>
+      <td class="small">${e.settledAt ? esc(fmtTs(e.settledAt / 1000)) : '<span class="muted">—</span>'}</td>
+      <td class="small tablelinks"><a href="${esc(safeUrl(kUrl))}" target="_blank" rel="noopener noreferrer">Kalshi event ↗</a><a href="${esc(API + '/events/' + encodeURIComponent(e.ticker))}" target="_blank" rel="noopener noreferrer">API ↗</a></td>
+    </tr>
+    <tr class="ledger-detail" hidden><td colspan="8">${ledgerDetailHtml(e)}</td></tr>`;
+  }
+
+  function renderEventLedger() {
+    const body = $('#ledgerBody');
+    if (!body) return;
+    const rows = ledgerRows();
+    const swung = rows.filter((e) => e.alerts.length).length;
+    const settled = rows.filter((e) => e.resolutions.length).length;
+    const mixed = rows.filter((e) => e.resolution.kind === 'mixed').length;
+    const open = rows.filter((e) => e.resolution.kind === 'open').length;
+    const biggest = rows.reduce((max, e) => Math.max(max, e.biggest), 0);
+    const kHost = $('#ledgerKpis');
+    if (kHost) kHost.innerHTML = [
+      ['Events in the ledger', fmtInt(rows.length), 'alerts + resolutions joined'],
+      ['Events with a ≥ $0.10 swing', fmtInt(swung), 'at least one tracked alert'],
+      ['Settled', fmtInt(settled), mixed ? `${mixed} mixed YES / NO` : 'single-outcome events'],
+      ['Still open', fmtInt(open), 'no settlement recorded'],
+      ['Largest single swing', biggest > 0 ? fmtUsd(biggest, 2) : '—', 'absolute price move'],
+    ].map(([label, value, sub]) => `<div class="k"><label>${label}</label><b>${value}</b><div class="small muted">${sub}</div></div>`).join('');
+    const topic = ($('#ledgerTopic') || {}).value || 'all';
+    const status = ($('#ledgerStatus') || {}).value || 'all';
+    const q = (($('#ledgerSearch') || {}).value || '').trim().toLowerCase();
+    const sortBy = ($('#ledgerSort') || {}).value || 'activity';
+    let view = rows.filter((e) => {
+      if (topic !== 'all' && e.topic !== topic) return false;
+      if (status === 'open' && e.resolution.kind !== 'open') return false;
+      if (status === 'resolved' && e.resolutions.length === 0) return false;
+      if (status === 'mixed' && e.resolution.kind !== 'mixed') return false;
+      if (q && (e.title + ' ' + e.ticker + ' ' + (e.topic || '')).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    view = view.slice().sort((a, b) => {
+      if (sortBy === 'biggest') return b.biggest - a.biggest;
+      if (sortBy === 'swings') return b.alerts.length - a.alerts.length;
+      if (sortBy === 'title') return a.title.localeCompare(b.title);
+      return b.activity - a.activity;
+    });
+    body.innerHTML = view.length
+      ? `<table><thead><tr><th>Event</th><th>Topic</th><th class="num">Swings</th><th>Largest move</th><th>Last swing</th><th>Resolution</th><th>Settled</th><th>Source</th></tr></thead><tbody>${view.map(ledgerRowHtml).join('')}</tbody></table>`
+      : `<div class="empty"><strong>No events match this filter.</strong>Clear the search or choose another topic or status.</div>`;
+    view.forEach((e) => {
+      const tr = body.querySelector(`tr.ledger-row[data-ledger="${cssEscape(e.ticker)}"]`);
+      if (!tr) return;
+      const toggle = () => {
+        const detail = tr.nextElementSibling;
+        if (!detail || !detail.classList.contains('ledger-detail')) return;
+        const open = detail.hidden;
+        detail.hidden = !open;
+        tr.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      tr.addEventListener('click', toggle);
+      tr.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle(); } });
+    });
+    const cnt = $('#ledgerCount');
+    if (cnt) cnt.textContent = view.length === rows.length
+      ? `${rows.length} event${rows.length === 1 ? '' : 's'} in the ledger`
+      : `${view.length} of ${rows.length} events shown`;
+  }
+
+  function cssEscape(s) { return String(s).replace(/["\\]/g, '\\$&'); }
+
   // ---------- boot ----------
   async function boot() {
     renderChrome();
     await loadAll();
     renderLiveStatus();
     if (state.page === 'dashboard') {
-      renderKpis(); renderChartControls(); renderOrderbook(); renderChart(); renderChats(); renderMarketTable(); renderLiveTape(); renderEventLeaders();
+      renderKpis(); renderChartControls(); bindChartClicks(); renderOrderbook(); renderChart(); renderChats(); renderMarketTable(); renderLiveTape(); renderEventLeaders();
       const rt = $('#runInfo');
       if (rt) {
         const m = state.data.meta || {};
@@ -927,6 +1155,12 @@
     } else if (state.page === 'resolutions') {
       renderResolutions();
       const f = $('#resFilter'); if (f) f.addEventListener('input', renderResolutions);
+    } else if (state.page === 'event-ledger') {
+      renderEventLedger();
+      const lt = $('#ledgerTopic'); if (lt) lt.addEventListener('change', renderEventLedger);
+      const ls = $('#ledgerStatus'); if (ls) ls.addEventListener('change', renderEventLedger);
+      const lq = $('#ledgerSearch'); if (lq) lq.addEventListener('input', renderEventLedger);
+      const lo = $('#ledgerSort'); if (lo) lo.addEventListener('change', renderEventLedger);
     } else if (state.page === 'sources') {
       renderSources();
     } else if (state.page === 'index') {
