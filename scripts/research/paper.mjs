@@ -1,4 +1,4 @@
-import { DEFAULTS, TOPICS, executable, fee, iso, marketUrl, modelScore, round, swing } from './strategy.mjs';
+import { DEFAULTS, TOPICS, executable, fee, feeMultiplier, iso, marketUrl, modelScore, round, seriesOf, swing } from './strategy.mjs';
 
 export function newPaper() { return { version: 1, generatedAt: null, startingCash: DEFAULTS.startingCash, strategies: { fade: { cash: DEFAULTS.startingCash, open: [], closed: [], seen: [] }, momentum: { cash: DEFAULTS.startingCash, open: [], closed: [], seen: [] } }, observations: {}, alerts: [], resolutions: [], pending: [], runs: [] }; }
 export function sanitizePaper(p) { if (p?.version === 1 && p.strategies?.fade && p.strategies?.momentum) return structuredClone(p); return newPaper(); }
@@ -28,7 +28,7 @@ export function advancePaper(prior, markets, now, { resolutions = [], maxNew = 4
         if (Number.isFinite(rt) && rt >= pos.entryT) { closePaper(p, strategy, pos, { price: pos.side === r.result ? 1 : 0, fee: 0, reason: 'official-settlement', source: r.source_url || r.source || marketUrl(pos.ticker) }, rt); continue; }
       }
       const m = byTicker.get(pos.ticker); const q = m && executable(observation(m, now), pos.side, DEFAULTS.maxSpread);
-      if (q && now - pos.entryT >= DEFAULTS.minHold && now - pos.entryT <= DEFAULTS.maxHold) closePaper(p, strategy, pos, { price: q.bid, fee: fee(q.bid, pos.contracts, true), reason: 'observed-bid', source: m.api_url || marketUrl(pos.ticker) }, now);
+      if (q && now - pos.entryT >= DEFAULTS.minHold && now - pos.entryT <= DEFAULTS.maxHold) closePaper(p, strategy, pos, { price: q.bid, fee: fee(q.bid, pos.contracts, true, feeMultiplier(seriesOf(m))), reason: 'observed-bid', source: m.api_url || marketUrl(pos.ticker) }, now);
     }
   }
   let opened = 0;
@@ -44,10 +44,10 @@ export function advancePaper(prior, markets, now, { resolutions = [], maxNew = 4
       const q = executable(observation(m, now), side, DEFAULTS.maxSpread);
       if (!q || q.ask < DEFAULTS.minPrice || q.ask > DEFAULTS.maxPrice) continue;
       if (st.open.length >= DEFAULTS.maxOpen || st.open.filter((v) => v.event === m.event_ticker).length >= DEFAULTS.maxEvent) continue;
-      const entryFee = fee(q.ask, 1, true), cost = round(q.ask);
+      const multiplier = feeMultiplier(seriesOf(m)); const entryFee = fee(q.ask, 1, true, multiplier), cost = round(q.ask);
       if (entryFee === null || cost + entryFee > st.cash) continue;
       st.cash = round(st.cash - cost - entryFee);
-      st.open.push({ id, ticker: m.ticker, event: m.event_ticker, topic: m.topic, title: m.title || m.event_title || m.ticker, side, contracts: 1, entryT: now, entryIso: iso(now), entryPrice: q.ask, cost, entryFee, source: m.api_url || marketUrl(m.ticker), candleSource: null, alertId: alert.id, strategy, mode: 'paper' });
+      st.open.push({ id, ticker: m.ticker, event: m.event_ticker, topic: m.topic, title: m.title || m.event_title || m.ticker, side, contracts: 1, entryT: now, entryIso: iso(now), entryPrice: q.ask, cost, entryFee, feeMultiplier: multiplier, source: m.api_url || marketUrl(m.ticker), candleSource: null, alertId: alert.id, strategy, mode: 'paper' });
       st.seen.push(id); opened++;
       if (opened >= maxNew) break;
     }

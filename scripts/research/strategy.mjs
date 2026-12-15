@@ -18,6 +18,7 @@ export const STRATEGIES = [
 export const SCENARIOS = [
   { id: 'base', name: 'Base / general taker fees', fee: true, slippage: 0 },
   { id: 'stress', name: 'Stress / fees + $0.02 slippage', fee: true, slippage: 0.02 },
+  { id: 'series-fee', name: 'Series overrides / known fee exemptions', fee: true, slippage: 0, seriesFees: true },
   { id: 'no-fee', name: 'Sensitivity / no fees (not assumed actual)', fee: false, slippage: 0 },
 ];
 export const DEFAULTS = { threshold: 0.10, minGap: 60, maxGap: 7200, minHold: 3600, maxHold: 14400, maxSpread: 0.08, minPrice: 0.02, maxPrice: 0.98, maxOpen: 8, maxEvent: 2, contracts: 1, startingCash: 1000 };
@@ -81,7 +82,7 @@ export function fee(price, count = 1, enabled = true, multiplier = 1) {
   const cost = Math.round(price * count * 10000) / 10000;
   return round(Math.ceil((cost + multiplier * 0.07 * count * price * (1 - price) - 1e-12) * 10000) / 10000 - cost);
 }
-export function feeMultiplier(series) { return ['KXBTCY', 'KXETHY', 'KXCITRINI'].includes(String(series || '').toUpperCase()) ? 0 : 1; }
+export function feeMultiplier(series) { return ['KXBTCY', 'KXETHY', 'KXCITRINI', 'KXDOED', 'KXELECTIRAN', 'KXGAMBLINGREPEAL', 'KXGREENLAND', 'KXIRANDEMOCRACY', 'KXLLM1'].includes(String(series || '').toUpperCase()) ? 0 : 1; }
 export function sideFor(strategy, direction) { return strategy === 'fade' ? (direction === 'up' ? 'no' : 'yes') : (direction === 'up' ? 'yes' : 'no'); }
 
 export function buildSignals(ticks, market, options = {}) {
@@ -94,7 +95,7 @@ export function buildSignals(ticks, market, options = {}) {
     const sw = swing(prev.last, signal.last, opt.threshold);
     if (!sw) continue;
     const model = modelScore(sw.to, sw.delta);
-    const row = { ticker: market.ticker, event: market.event_ticker || market.event || null, topic: market.topic || null, title: market.title || market.event_title || market.ticker, signalT: signal.t, entryT: next.t, gap, entryGap, from: sw.from, to: sw.to, delta: sw.delta, direction: sw.direction, model, source: market.api_url || marketUrl(market.ticker), candleSource: candleUrl(seriesOf(market), market.ticker, prev.t, next.t), signalPoint: signal, entryPoint: next, provenance: signal.source === 'official-candle' && prev.source === 'official-candle' ? 'official-candle' : 'mixed-collector-snapshot' };
+    const row = { ticker: market.ticker, event: market.event_ticker || market.event || null, series: seriesOf(market), topic: market.topic || null, title: market.title || market.event_title || market.ticker, signalT: signal.t, entryT: next.t, gap, entryGap, from: sw.from, to: sw.to, delta: sw.delta, direction: sw.direction, model, source: market.api_url || marketUrl(market.ticker), candleSource: candleUrl(seriesOf(market), market.ticker, prev.t, next.t), signalPoint: signal, entryPoint: next, provenance: signal.source === 'official-candle' && prev.source === 'official-candle' ? 'official-candle' : 'mixed-collector-snapshot' };
     out.push(row);
   }
   return out;
@@ -107,7 +108,7 @@ function exitTrade(trade, point, resolution, scenario) {
   const q = executable(point, trade.side, trade.maxSpread);
   if (!q || q.bid <= 0 || q.bid >= 1) return null;
   const price = round(Math.max(0.01, q.bid - scenario.slippage));
-  return { t: point.t, price, fee: fee(price, trade.contracts, scenario.fee), reason: 'observed-bid', source: point.url || trade.candleSource || trade.source };
+  return { t: point.t, price, fee: fee(price, trade.contracts, scenario.fee, trade.feeMultiplier), reason: 'observed-bid', source: point.url || trade.candleSource || trade.source };
 }
 
 export function backtest(signals, histories, strategy, scenario, options = {}) {
@@ -123,9 +124,10 @@ export function backtest(signals, histories, strategy, scenario, options = {}) {
     if (trades.some((t) => t.ticker === signal.ticker && t.entryT === signal.entryT)) continue;
     const active = trades.filter((t) => t.entryT <= signal.entryT && (t.exitT === null || t.exitT >= signal.entryT));
     if (active.length >= opt.maxOpen || active.filter((t) => t.event === signal.event).length >= opt.maxEvent || active.some((t) => t.ticker === signal.ticker)) { skipped.push({ ticker: signal.ticker, t: signal.entryT, reason: 'concentration-or-open-limit' }); continue; }
-    const cost = round(price * opt.contracts), entryFee = fee(price, opt.contracts, scenario.fee);
+    const multiplier = scenario.seriesFees ? feeMultiplier(signal.series) : 1;
+    const cost = round(price * opt.contracts), entryFee = fee(price, opt.contracts, scenario.fee, multiplier);
     if (entryFee === null) continue;
-    const trade = { strategy, scenario: scenario.id, ticker: signal.ticker, event: signal.event, topic: signal.topic, title: signal.title, side, contracts: opt.contracts, signalT: signal.signalT, entryT: signal.entryT, entryPrice: price, cost, entryFee, exitT: null, exitPrice: null, exitFee: null, pnl: null, outcome: 'censored', from: signal.from, to: signal.to, delta: signal.delta, model: signal.model, source: signal.source, candleSource: signal.candleSource, provenance: signal.provenance, maxSpread: opt.maxSpread };
+    const trade = { strategy, scenario: scenario.id, ticker: signal.ticker, event: signal.event, series: signal.series || null, topic: signal.topic, title: signal.title, side, contracts: opt.contracts, signalT: signal.signalT, entryT: signal.entryT, entryPrice: price, cost, entryFee, feeMultiplier: multiplier, exitT: null, exitPrice: null, exitFee: null, pnl: null, outcome: 'censored', from: signal.from, to: signal.to, delta: signal.delta, model: signal.model, source: signal.source, candleSource: signal.candleSource, provenance: signal.provenance, maxSpread: opt.maxSpread };
     const hist = normalizeTicks(histories[signal.ticker] || []);
     const resolution = options.resolutions?.[signal.ticker] || null;
     for (const p of hist) {
@@ -169,7 +171,8 @@ export function evaluateAll(tickers, marketMap, histories, resolutions = {}) {
   }
   const base = results.find((r) => r.strategy === 'fade' && r.scenario === 'base');
   const control = results.find((r) => r.strategy === 'momentum' && r.scenario === 'base');
-  const verdict = base?.test.completed >= 20 && base.test.meanPnl > 0 && control?.test.meanPnl !== null && base.test.meanPnl > control.test.meanPnl ? 'candidate only — not proof of profitability' : 'not established — insufficient or non-positive out-of-sample evidence';
+  const stress = results.find((r) => r.strategy === 'fade' && r.scenario === 'stress');
+  const verdict = base?.test.completed >= 20 && base.test.meanPnl > 0 && stress?.test.meanPnl > 0 && control?.test.meanPnl !== null && base.test.meanPnl > control.test.meanPnl ? 'candidate only — not proof of profitability' : 'not established — insufficient or non-positive out-of-sample evidence';
   return { signals, split: { cutoff: split.cutoff, reason: split.reason, train: split.train.length, test: split.test.length }, results, verdict };
 }
 
