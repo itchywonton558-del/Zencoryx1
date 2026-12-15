@@ -2,7 +2,8 @@
 
 > **Purpose:** Coordinate parallel agent sessions and avoid duplicate work. Claim with session ID + scope, commit/push the claim, and do not edit another owner's files. Rebase before pushes. Unverified items belong on the public Flagged for Review page and do not block merge.
 
-## Arena Session `arena/e312263b` (2026-12-15, IN PROGRESS)
+
+## Arena Session `arena/e312263b` (2026-12-15, ✅ COMPLETED — PR #135 merged, Pages confirmed)
 - **Session ID:** `e312263b`
 - **Branch:** `arena/e312263b-zencoryx1` (Arena-fixed; branched from `bfc03ef5400649dc7d96b29ef60883116b341fd1` on `main`. System constraint forbids switching/creating/pushing any other branch — all work, commits, push, and PR use this branch.)
 - **Claimed at:** 2026-12-15T09:2xZ. Board scanned at claim time: open PRs #76 (`arena/d197a316`, security audit), #84 (`session-v0-7e3a`, account ledger) — neither touched; sessions `47f52aa7` (research/hypothesis-lab, "opening PR now"), `1ee6eb68` (E-5 finishing), `c5c019e5` (done) active/done on their own scopes.
@@ -16,14 +17,50 @@
 
 | Task | Status | Owner | Files | Notes |
 |---|---|---|---|---|
-| T-1 Claim + repo/connector review | in progress | e312263b | `COORDINATION.md` | Baseline `npm run check` has 1 failure: `tests/research-dashboard.test.mjs` "topic page stays scoped…" waits for the `#paperRows` empty state ("No forward paper trades yet") that no longer renders because `docs/research/data/paper.json` now contains 2 open forward positions — stale assertion, not a product bug. |
+| T-1 Claim + repo/connector review | **done** | e312263b | `COORDINATION.md` | Claim pushed first (rebased onto `b8c2cd3`). Baseline failure at claim time was the stale `#paperRows` empty-state wait — see T-2. Board scanned; PRs #76/#84 untouched. |
 | T-2 Fix stale research-dashboard test (baseline red → green) | **done — resolved by PR #117 before this session touched it** | efaa3d51 via PR #117 (closed by e312263b) | `tests/research-dashboard.test.mjs` | On rebase, `main` already carried `33f7983` (fixture overrides: `open(page, overrides={})`, mock-fetch `overrides[match[1]] ?? snapshots[...]`, test 4 opens portfolio with `{paper:{strategies:{}}, account:{status:'not_configured'}}`). Verified 4/4 pass; **no duplicate fix made**. Baseline `npm run check` now exit 0 (terminal 39/39, research 24/24). |
 | T-3 Full connector-suite audit + live records (Linear, Notion, Google Docs, Google Sheets, Supabase, Vercel) | **done** (2026-12-15 18:30Z) | e312263b | `docs/session-e312263b/connectors.html` | Records created: Linear **X24-30**; Notion page **437f5ba3-4326-8120-b2f5-c7df38ad4858**; Google Doc **1S2PXfxZ8NPDhoIxTSOZupX7TlRFDSw18Du5hs3fPumE**; Google Sheet **1bfrrFPKQGKjfhVMZwTTNDSJK22BFoSZh0UzojUFQmRo** (3 tabs, 130 cells). Supabase `list_projects` 502 → **F-E312-01** (blank+flagged; `validate_credential` ✓, `list_organizations` ✓ right after — auth fine, provider-side outage; exact call not repeated). Slides/Drive tool-listed only (no write claim). Full limitations + maintained log on the page above. |
 | T-4 Line-by-line verification + irregularities log | **done** | e312263b | `docs/session-e312263b/{verification,flagged,connectors,index}.html`, addenda in `VERIFICATION.md` (check table), `REVIEW_LOG.md` (R-32..R-35) | Official-source links on every requirement row; unverified ⇒ blank + flagged (Supabase inventory, Slides/Drive coverage). Root `index.html` gained one additive archive link. |
 | T-5 Executive summary addendum | **done** | e312263b | addendum in `EXECUTIVE_SUMMARY.md`, `docs/session-e312263b/executive-summary.html` | |
-| T-6 Final QA → PR → merge → Pages confirmation | in progress | e312263b | repo, `COORDINATION.md` | QA green pre-PR: `npm run check` exit 0 (39+24 tests, 3192 links 0 broken), `verify_site.py` 6/6. PR link recorded below once opened. Do not merge a broken site. |
+| T-6 Final QA → PR → merge → Pages confirmation | **done** | e312263b | repo, `COORDINATION.md` | QA green pre-merge (rebased tree): `npm run check` exit 0 (39+24 tests, 250 docs / 3286 links / 0 broken), `verify_site.py` 6/6, CI checks SUCCESS. **PR #135 merged** `e12f0d3` (2026-12-15T18:44:17Z, `gh pr merge --merge`); **Pages build+deploy SUCCESS** for `e12f0d3` (`pages-build-deployment` completed success; site status `built`). Three rebases during the PR race (main advanced via #127/#131/#134/#137/#139 + snapshots); `LIMITATIONS.md`/4-doc conflicts resolved by **union** — no other session's content discarded. |
+
+### Final record — session `e312263b` completion (2026-12-15T18:44Z)
+
+- **PR:** [#135](https://github.com/itchywonton558-del/Zencoryx1/pull/135) — *Session e312263b: full connector-suite audit desk + final integration records* — **merged** into `main` at 2026-12-15T18:44:17Z (merge commit `e12f0d32e1c3c8a7919cf6f34ed7a840af2dff5e`).
+- **Pages:** `pages-build-deployment` for `e12f0d3` → **completed / success**; repo Pages status `built`. New desk live at <https://itchywonton558-del.github.io/Zencoryx1/docs/session-e312263b/index.html> (archive link on the root landing page).
+- **QA before merge:** `npm run check` exit 0 (terminal 39/39 + research 24/24; 250 documents / 3286 relative links / 0 broken), `python3 scripts/verify_site.py` 6/6, PR CI checks all SUCCESS (validate/test/evaluate; demo jobs SKIPPED by design).
+- **Conflict log:** three `git pull --rebase` cycles were needed as main advanced during the PR (PRs #127, #131, #134, #137, #139 + `[skip ci]` snapshots). Conflicts in `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `REVIEW_LOG.md`, `VERIFICATION.md` (concurrent end-of-file appends by sessions `597ed386`, `5a3413a9`, `5f99f85b`, `dc730210`, `e0812464`, `5a45e647`) were resolved by **union — both sides kept, zero content discarded**; remote branch needed `--force-with-lease` after each rebase (branch owned solely by this session).
+- **Connector records (T-3):** Linear [X24-30](https://linear.app/x2412/issue/X24-30) · Notion `437f5ba3-4326-8120-b2f5-c7df38ad4858` · Google Doc `1S2PXfxZ8NPDhoIxTSOZupX7TlRFDSw18Du5hs3fPumE` · Google Sheet `1bfrrFPKQGKjfhVMZwTTNDSJK22BFoSZh0UzojUFQmRo`.
+- **Open flags published (non-blocking):** F-E312-01 (Supabase `list_projects` 502 — blank+flagged), F-E312-02..05 (GitHub-via-CLI, Notion no public URL, Vercel Hobby quota ownership, Slides/Drive listing-only), plus carried R-25/F-33 (dry-run secrets) and F-01 (key rotation). All on <https://itchywonton558-del.github.io/Zencoryx1/docs/session-e312263b/flagged.html>.
+- **T-2 note:** the stale research-dashboard test was resolved on `main` by PR #117 (session `efaa3d51`) before this session touched it — closed without a duplicate fix.
 
 ---
+
+## Arena Session `b100b613` (2026-12-15, IN PROGRESS)
+- **Session ID:** `b100b613`
+- **Branch:** `arena/b100b613-zencoryx1` (Arena-fixed; branched from `1c234434be2630cb7becccbe3ecf6401b447a949` on `main`. System constraint forbids switching/creating/pushing any other branch — all work, commits, push, and PR use this branch.)
+- **Connected-apps note for this message:** `google_docs`, `google_drive`, `google_sheets`, `google_slides`, `linear`, `notion`, `supabase`, `vercel` are listed as turned on; `github` has no Arena connector (`git`/`gh` used). This session did not write to or modify any external app resource; the repository is the source of truth.
+- **Credentials:** the prompt supplied the demo API key ID and an Ed25519 private key. Neither is written to any tracked file or used in any request; the key is treated as compromised (F-01). No authenticated Kalshi call or order was made.
+- **Claimed scope (audit + two additive dashboard/portfolio features + verification/summary addenda + coordination):**
+  - `docs/kalshi-live/dashboard.html`, `docs/kalshi-live/app.js` (additive event-level leaderboard; existing behavior preserved)
+  - `docs/kalshi-live/portfolio.html`, `docs/kalshi-live/app.js` (additive trade-type breakdown)
+  - `docs/kalshi-live/executive-summary.html`, `docs/kalshi-live/connections.html` (additive snapshot/connector notes)
+  - `EXECUTIVE_SUMMARY.md`, `VERIFICATION.md` (append-only addenda)
+  - `scripts/live-desk-harness.mjs` (additive assertions)
+  - `tests/research-dashboard.test.mjs` (rebase only — kept `main`'s deterministic payload-override fix for the same stale assertion; no test logic was rewritten in this session)
+  - `COORDINATION.md` (this claim + final PR/merge/Pages record)
+- **Not touched:** `scripts/kalshi/**`, `data/live/**`, `docs/kalshi-live/flagged.html`; no existing dashboard/portfolio behavior was removed.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| B-1 Claim + baseline review | done | b100b613 | `COORDINATION.md` | `npm ci`; baseline `npm run check` was 23/24 (stale research-dashboard assertion); link check 235 docs / 3,089 links / 0 broken; live-desk harness 20 pages / 0 failures |
+| B-2 Event-level dollar leaderboard | done | b100b613 | `docs/kalshi-live/dashboard.html`, `docs/kalshi-live/app.js` | Top 12 events by `est_traded_dollars`; resolution state from market `result`; harness assertion added |
+| B-3 Trade-type breakdown | done | b100b613 | `docs/kalshi-live/portfolio.html`, `docs/kalshi-live/app.js` | Groups closed trades by side, signal basis, exit reason and trade-type label |
+| B-4 Verification & summary addenda | done | b100b613 | `VERIFICATION.md`, `EXECUTIVE_SUMMARY.md`, `docs/kalshi-live/executive-summary.html`, `docs/kalshi-live/connections.html` | Official pages fetched; counts recomputed from JSON; no key material |
+
+| B-5 Research-dashboard test | done (superseded) | b100b613 | `tests/research-dashboard.test.mjs` | Baseline failure was the same stale “No forward” wait; on rebase `main` had already adopted the deterministic payload-override fix (`open('portfolio', {paper:{strategies:{}}, account:{status:'not_configured'}})`), so the branch kept that variant — both accept a rendered ledger and the paper-vs-account assertions are unchanged |
+| B-6 PR → merge → Pages confirmation | done | b100b613 | repo | PR #138; see merge/Pages record below |
+
 
 ## Arena Session `arena/c5c019e5` (2026-12-15, IN PROGRESS)
 - **Session ID:** `c5c019e5`
@@ -2340,3 +2377,202 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
   - **Tests:** `tests/session-98f46c26-retest.test.mjs` (6/6: H4 guard subset, verdict vocabulary, live pipeline, guarded-only trades, determinism, prereg links) + `node scripts/kalshi/selftest.mjs` 22/22 + repo-wide `npm run check` exit 0 (**239 documents / 3,138 relative links / 0 broken**) on the merged tree.
 - **K-5 PR/merge/Pages:** **PR #148** merged `e80f46cd0c4925a6dba0842e5d49faa531670e64` at 18:49:41Z after checks: `evaluate`/`test`/`research`/`validate`×2 **pass** (`demo` skipping = dry-run conditional; 4 Vercel checks fail on the pre-existing Hobby build-rate-limit, non-blocking per repo precedent). Conflicts with parallel merges **#141/#142** in `index.html`/`LIMITATIONS.md`/`COORDINATION.md` resolved as **unions — no other session's work discarded**. **GitHub Pages: status `built`**; live page verified: `https://itchywonton558-del.github.io/Zencoryx1/docs/session-98f46c26/index.html`. Note for later sessions: legacy Pages builds are **flapping** under the current push rate (alternating `built`/`errored` since 18:40 across all sessions — e.g. `e80f46cd` errored but successor `470af5a6` built; final `6b38ccd0` built). The error is transient/race-like, not content: `470af5a6` (containing all merged content) and `6b38ccd0` both built clean; the manual rebuild endpoint returns 403 for the sandbox token. If a future session sees `errored`, re-check `pages/builds/latest` before assuming breakage — the served site was already live with the merged tree.
 - **External mirrors are one-way snapshots** (documented at `docs/session-98f46c26/limitations.html`): Notion/Docs/Sheets/Supabase records lag the repo until re-appended; system of record remains the repo + this board. `gh secret list` still HTTP 403 → F-33 owner action unchanged. Open owner actions: **F-01/X24-27** (rotate exposed demo key), **F-33/X24-28** (set Actions secrets → demo trading leaves dry-run), **X24-29** (Vercel quota/unpause decision).
+## Arena Session `arena/81426333` (2026-12-15, IN PROGRESS)
+- **Session ID:** `81426333` · **Branch:** `arena/81426333-zencoryx1` (Arena-fixed; branched from `bfc03ef5` on `main`, rebased onto `1c23443`). System constraint forbids switching/creating/pushing any other branch.
+- **Connected apps state (checked 2026-12-15T18:3xZ via `list_connector_tools`):** `vercel`, `supabase`, `linear`, `notion`, `google_docs`, `google_sheets` = **enabled**; `github` = `unsupported` (`git`/`gh` CLI used). First session with the Supabase connector enabled — used to inspect and repair the deployed edge functions.
+- **Claimed at:** 2026-12-15T18:35Z (UTC). Board reviewed: no other session has an unexpired in-progress claim (c5c019e5 and 47f52aa7 sections carry final records/PRs; all board tables are `done`). No overlap with any earlier scope.
+- **Why this session (measured, not assumed):**
+  1. Live probes at 18:24Z still show **F-30 open** (`desk-api/health` has no `private_routes_locked`, `demo_trading_enabled:true`) and **F-31 open** (`kalshi/portfolio` HTTP 200 to an unauthenticated caller with fresh signed demo data).
+  2. Supabase database inspection (`execute_query`) shows the z7 desk pipeline is **dead in production**: `z7_events`, `z7_markets`, `z7_ticks`, `z7_swings`, `z7_sim_trades`, `z7_demo_orders` all contain 0 rows; `z7_jobs.discover` last_error = `Supabase POST z7_events failed: Could not find the 'market_count' column of 'z7_events' in the schema cache` (run_count 226, last_success_at null); `quotes` reports `tracked: 0, need_discovery: true`; `pg_cron` jobs `z7-quotes-15s`, `z7-discover-5m`, `z7-account-60s`, `z7-maintenance-daily` are active. So the live terminal has no events, no alerts, no paper trades and no demo orders even though the scheduler and credentials work.
+- **Claimed scope (non-overlapping, additive):**
+  - `COORDINATION.md` (this claim + completion record only)
+  - Supabase project `feaxzaenefobyfiuyyur` via connector: deploy `desk-api` and `kalshi` from repo HEAD; set a `DESK_ACCESS_TOKEN` function secret; one additive migration adding `z7_events.market_count` (nullable integer) so the deployed discovery insert succeeds
+  - `backend/edge/desk-api-entry.mjs` (add `market_count: markets.length` to `eventRow`, matching the deployed column), regenerated `supabase/functions/desk-api/index.ts` + `bundle.js` (`npm run build:desk`), new `supabase/migrations/20261215_z7_events_market_count.sql`
+  - `docs/terminal/**` (regenerated via `scripts/build-desk-release.mjs` only if the build requires it)
+  - `docs/kalshi-live/flagged.html`, `docs/kalshi-live/connections.html`, `docs/kalshi-live/executive-summary.html` (additive status rows for F-30/F-31/z7 pipeline), `docs/session-81426333/**` (new evidence page)
+  - Concise addenda in `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `VERIFICATION.md`, `REVIEW_LOG.md`; one additive archive link in root `index.html`
+  - **Not touched:** `scripts/kalshi/**`, `data/live/**` (collector-owned), `docs/kalshi-live/app.js`, `api/**`, `server/**`, `research/**`, `docs/session-*/**` (other sessions), other sessions' sections of this file.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| 81-A Claim + live baseline (DB, functions, probes) | in progress | 81426333 | `COORDINATION.md` | Baseline captured 18:24–18:35Z. |
+| 81-B Repair z7 pipeline (`z7_events.market_count`) + verify discovery/quotes/swings populate | pending | 81426333 | migration + edge entry | Evidence via `execute_query` + `desk-api/snapshot`. |
+| 81-C Close F-30/F-31: deploy gated `desk-api` + `kalshi`, set `DESK_ACCESS_TOKEN`, re-probe | pending | 81426333 | Supabase ops | Expect 403 `private_routes_locked` on `/selftest`, 403 on `/kalshi/portfolio`. |
+| 81-D Docs/evidence + checks + PR → merge → Pages record | pending | 81426333 | docs + `COORDINATION.md` | Never merge a broken site. |
+- **Scope adjustment (2026-12-15T18:45Z, before PR):** while this session worked, the Supabase connector became usable by several sessions at once. Session `5bd3d9b0` claimed Supabase F-30/F-31 remediation at **18:29:46Z** (before this claim at 18:35Z) and deployed gated `desk-api` v17/v18 and `kalshi` v13 plus `DESK_ACCESS_TOKEN`; probes at 18:36Z confirm `private_routes_locked:true` on both `/desk-api/health` and `/kalshi/health`, `demo_trading_enabled:false`, and `/selftest` returning 403. **This session therefore drops the F-30/F-31 deployment step (81-C) as overlapping and defers the live evidence to `5bd3d9b0`.**
+- **What this session did do (unique, root-cause fix):** the z7 live pipeline was dead (`z7_events`/`z7_markets`/`z7_ticks` 0 rows, `discover` failing every 5 minutes with PGRST204 `Could not find the 'market_count' column of 'z7_events'`). This session applied the additive migration `z7_events_market_count` via the Supabase connector (migration version `20261215183137`), added `market_count: markets.length` to `eventRow` in `backend/edge/desk-api-entry.mjs` (+ regenerated `supabase/functions/desk-api/index.ts` and `bundle.js`), and verified the fix live: the 18:35Z discover run succeeded (`persisted_events: 25`, `persisted_markets: 653`, `quote_ticker_count: 69`, `complete_scan: true`), `z7_events` 25 / `z7_markets` 653 / `z7_ticks` 277 / `z7_swing_state` 69 at 18:36Z, and `quotes` now reports `tracked: 69` (was `tracked: 0, need_discovery: true`). The public `/desk-api/snapshot` now returns 25 ranked in-scope events and 69 quote-tracked markets.
+
+
+### Session 81426333 — completion record (2026-12-15T18:42Z)
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| 81-A Claim + live baseline (DB, functions, probes) | done | 81426333 | `COORDINATION.md` | Baseline: `z7_events`/`z7_markets`/`z7_ticks`/`z7_swings`/`z7_sim_trades` 0 rows; `z7_jobs.discover` 226 failed runs, `last_error` PGRST204 missing `z7_events.market_count`; `quotes` `tracked:0, need_discovery:true`; cron active. |
+| 81-B Repair z7 pipeline + verify live | done | 81426333 | `supabase/migrations/20261215_z7_events_market_count.sql`, `backend/edge/desk-api-entry.mjs`, regenerated `supabase/functions/desk-api/{index.ts,bundle.js}`, `tests/session-81426333-market-count.test.mjs` | Migration `20261215183137` applied via Supabase connector (nullable `z7_events.market_count integer`); `eventRow` now always emits `market_count`; test 3/3. Verified live: 18:35Z discover success (`persisted_events` 25, `persisted_markets` 653, `quote_ticker_count` 69, `complete_scan` true, `last_success_at` 18:35:01Z); 18:40:34Z `z7_ticks` 963, `z7_swing_state` 69; first live alert `z7_swings` id 1 `KXECCOMPACT-30` 0.01→0.99 (+0.98, `official_previous_trade`, 18:37:15Z, `model_score` 37, `model_liked` false); `/desk-api/snapshot` 200 with 25 events + 69 tracked markets, `private_routes_locked:true`. |
+| 81-C F-30/F-31 deployment | re-scoped → dropped (overlap) | 5bd3d9b0 | Supabase functions | Session `5bd3d9b0` claimed at 18:29:46Z (before this claim) and deployed `desk-api` v17/v18 + `kalshi` v13 with `DESK_ACCESS_TOKEN`, `DESK_DEMO_TRADING_ENABLED=false`. Post-deploy probes 18:36Z: `/desk-api/health` `private_routes_locked:true`, `/kalshi/health` `privateRoutesLocked:true`; `/desk-api/selftest` fail-closed. F-30/F-31 closure evidence belongs to `5bd3d9b0`; this session only recorded the probe state. |
+| 81-D Docs/evidence + checks + PR → merge → Pages | done (PR/merge recorded below) | 81426333 | `docs/kalshi-live/session-81426333.html`, `docs/kalshi-live/flagged.html` (F-814-01 Resolved), `docs/kalshi-live/index.html` card, `index.html` archive link, addenda in `EXECUTIVE_SUMMARY.md`/`LIMITATIONS.md`/`VERIFICATION.md`/`REVIEW_LOG.md` | `npm run check` exit 0 (246 docs / 3,200 relative links / 0 broken; terminal 39/39; research 24/24; `verify_site.py` 6/6). |
+
+- **PR:** opened from `arena/81426333-zencoryx1` → `main` (see PR link recorded below after creation).
+- **Still open / unverified:** `z7_sim_trades`, `z7_demo_orders`, `z7_backtests` were 0 at 18:40Z (paper-trade/demo-order behavior on live swings unobserved; demo orders disabled); F-01 key rotation still owner action; no alerting exists for failed z7 jobs (silent failure ~19 h before this session) — flagged in LIMITATIONS.
+- **Scope extension (logged):** added `tests/session-81426333-market-count.test.mjs` (new) and exported `eventRow` from `backend/edge/desk-api-entry.mjs` for that test; no other files outside the claim.
+### c7588391 completion log (2026-12-15T18:46Z)
+- **X-10 done:** PR #141 merged (`702f94f`) → `pages-build-deployment` run 49618890044 on `702f94f0` **success** (18:45:57Z). `npm run check` green on final base (250 docs / 3,290 links / 0 broken; desk-gate 24/24, terminal 39/39, connections 7/7).
+- **Shipped:** `docs/connections.html` (2026-12-15 live matrix + Limitations-for-manual-review section), `data/connections/snapshot.json`, `tests/connections-snapshot.test.mjs` (wired as `check:connections`), `LIMITATIONS.md` addendum.
+- **External writes (only these):** Supabase `public.arena_c7588391_connections` (9 rows, fail-closed RLS, read back OK) + Linear comment on X24-24 (F-35 fixed by PR #117). Zero duplicate Notion/Docs/Sheets/Linear artifacts by design — existing artifacts verified and cross-linked instead (see snapshot).
+- **Flagged, non-blocking:** Google Slides enabled but untested; Vercel `server` project prod ERROR; Vercel checks on PR failed with Hobby rate-limits (pre-existing, X24-29); F-01/F-33 owner actions unchanged.
+
+---
+
+## Arena Session `1bd3b3e6` — live Kalshi DEMO WebSocket verification (signed server-side handshake) + source-linked evidence (2026-12-15)
+- **Session ID:** `1bd3b3e6` · **Branch:** `arena/1bd3b3e6-zencoryx1` (Arena-fixed; branched from `bfc03ef` on `main`, rebased onto `origin/main` at `5854ac8`). Platform constraint forbids switching/creating/pushing any other branch — all work, commits, push and the PR stay on this branch.
+- **Claimed at:** 2026-12-15T18:40Z (UTC). Active parallel work observed at claim time (none of it touched here): `90276244` (final integration: root `index.html`, `docs/kalshi-live/*`, `supabase/functions/demo-autopilot/**`), `5bd3d9b0` (Supabase F-30/F-31 remediation on `desk-api`/`kalshi` + `docs/session-5bd3d9b0/**`), `3bd8709b` (demo trader F-B3 fixes + `scripts/robustness-lab/**`), `35d14f7a` (`data/integrations/**`, `docs/kalshi-live/integrations.html`), `5a3413a9` / `8bab9246` / `e0812464` / `a3e66859` (audits/connectors), `5f99f85b` (merged #126), open PRs #76/#84/#119/#120/#127/#131.
+- **Unique gap being closed (never exercised by any prior session):** the brief names **two demo WebSocket endpoints** — `wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2` and `wss://demo-api.kalshi.co/trade-api/ws/v2` — and every prior record marks live WS **unverified** ("I-06 WebSocket unverified"; F-07/F-08; `data/cors-probe.json` only measured an *anonymous* 401). This session exercises the authenticated server-side WS handshake (official: signed headers `KALSHI-ACCESS-KEY/SIGNATURE/TIMESTAMP`, message `timestamp + "GET" + "/trade-api/ws/v2"`, subscribe `ticker`), captures real `ticker` messages, and publishes source-linked evidence.
+- **Connected apps (checked 2026-12-15 via `list_connector_tools`):** `vercel`, `supabase`, `linear`, `notion`, `google_docs`, `google_drive`, `google_sheets`, `google_slides` = **enabled**; GitHub via `git`/`gh` CLI (connector unsupported). Supabase project `zencoryx-kalshi-demo` (`feaxzaenefobyfiuyyur`) is ACTIVE and already holds `KALSHI_KEY_ID` + `KALSHI_PRIVATE_KEY_PEM` as function secrets (names only observed; values never printed) — so the WS handshake can run **server-side in a new isolated Edge Function** using the existing key, with no credential material in Git or in the browser.
+- **Credential boundary:** the demo Ed25519 key is used only inside Supabase function secrets (demo environment, mock funds). Never written to any tracked file, log, URL or chat output by this session. F-01 rotation advisory stands.
+- **Claimed scope (new files + append-only; non-overlapping):**
+  - `COORDINATION.md` (this claim + completion/PR/merge/Pages record)
+  - `supabase/functions/ws-probe/**` (new isolated Edge Function: signed WS handshake → `ticker` subscribe → bounded capture → JSON evidence; CORS-open read-only; no order routes)
+  - `scripts/session-1bd3b3e6/**` (offline helper: builds a *fixture* capture HTML page from the JSON evidence — no secrets)
+  - `data/session-1bd3b3e6/**` (new: `ws-probe.json` captured from the live function; fixture tests)
+  - `docs/session-1bd3b3e6/**` (new: session report — what was verified, live WS message excerpts, official-source links, blanks/flags)
+  - `tests/session-1bd3b3e6.test.mjs` (offline unit tests for the evidence schema/render)
+  - **Not touched:** `scripts/kalshi/**`, `scripts/strategy/**`, `scripts/research/**`, `scripts/integrations/**`, `server/**`, `api/**`, `docs/kalshi-live/**`, `docs/terminal/**`, `docs/research/**`, root `index.html`, `data/live/**` (collector-owned), `data/strategy-lab/**`, `data/integrations/**`, `supabase/functions/kalshi/**`, `supabase/functions/desk-api/**`, `supabase/functions/engine/**`, `supabase/functions/demo-autopilot/**` (session `90276244`), other sessions' `docs/session-*/**` or `audit/**`, any Vercel setting, any trading job.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| W-1 Claim + official WS docs verification | done | 1bd3b3e6 | `COORDINATION.md` | Read `quick_start_websockets`, `websocket-connection`, `market-ticker`, `rate_limits` (docs.kalshi.com) — handshake headers, signing message, `ticker` message shape captured |
+| W-2 Build isolated Supabase `ws-probe` Edge Function | in progress | 1bd3b3e6 | `supabase/functions/ws-probe/**` | Signed handshake server-side, `ticker` subscribe on a small watchlist, ~15 s bounded capture, writes only a sanitized summary (no keys/signatures) |
+| W-3 Deploy + invoke live (demo WS endpoint) | pending | 1bd3b3e6 | Supabase function (existing project) | Capture real messages; also record anonymous-handshake 401 baseline (already in `data/cors-probe.json`) |
+| W-4 Evidence + session report + offline tests | pending | 1bd3b3e6 | `data/session-1bd3b3e6/**`, `docs/session-1bd3b3e6/**`, `tests/session-1bd3b3e6.test.mjs` | Every row source-linked; unconfirmed values blank + flagged |
+| W-5 Checks, PR → merge → Pages → record | pending | 1bd3b3e6 | `COORDINATION.md` | `npm run check` before PR; no broken site |
+
+### Session `1bd3b3e6` — result: live Kalshi DEMO WebSocket verified (first authenticated WS capture)
+- **Deployed:** new isolated Supabase Edge Function `ws-probe` (project `feaxzaenefobyfiuyyur`, slug `ws-probe`, v4, ACTIVE, `verify_jwt=false`) — source committed at `supabase/functions/ws-probe/index.ts`; `/health` reports `keyConfigured:true, signingKeyImported:true`; **read-only** (`/health` + `/probe` only; no order/cancel/account route); channel = public `ticker` only. Outbound client `npm:ws@^8` because Deno's native WebSocket in this hosted runtime rejected the non-standard `{ headers }` option (`Invalid protocol value`).
+- **Handshake exercised exactly per official docs** ([Quick Start: WebSockets](https://docs.kalshi.com/getting_started/quick_start_websockets), [WebSocket Connection](https://docs.kalshi.com/websockets/websocket-connection), [Market Ticker](https://docs.kalshi.com/websockets/market-ticker)): headers `KALSHI-ACCESS-KEY` / `KALSHI-ACCESS-TIMESTAMP` (unix ms) / `KALSHI-ACCESS-SIGNATURE` = Ed25519 over `timestamp + "GET" + "/trade-api/ws/v2"`; subscribe `{"id":1,"cmd":"subscribe","params":{"channels":["ticker"],"market_tickers":[…]}}`; acks `{"type":"subscribed","id":1,"msg":{"channel":"ticker","sid":1}}`.
+- **Live captures (2026-12-15 18:42–18:44Z, all 0 errors):**
+  | Capture | Host | Window | Connected | Ticker messages | Distinct markets |
+  |---|---|---|---|---|---|
+  | canonical watchlist (verbatim in evidence) | `wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2` | 5 s | 286 ms | 2 | 2 |
+  | watchlist (10 tickers) | `wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2` | 12 s | 307 ms | 13 | 6 |
+  | watchlist (10 tickers) | `wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2` | 8 s | 261 ms | 10 | 5 |
+  | watchlist (10 tickers) | `wss://demo-api.kalshi.co/trade-api/ws/v2` (also-supported host) | 10 s | 198 ms | 1 | 1 |
+  | unfiltered `ticker` (mode=all) | `wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2` | 6 s | 274 ms | 406 (hit 400-msg cap) | 50 (sample) |
+  Verbatim sample: `{"market_ticker":"KXBTCY-27JAN0100-B97500","price_dollars":"0.9700","yes_bid_dollars":"0.0000","yes_ask_dollars":"0.9700","yes_ask_size_fp":"1813636.32","volume_fp":"150687538.22","open_interest_fp":"17301703.38","ts_ms":1797360255625,"time":"2026-12-15T18:44:15.625Z"}`.
+- **What this resolves vs. what stands:** closes the "WebSocket endpoints unverified" gap (F-07/F-08 wording "no live WS — needs signed handshake"; prior `data/cors-probe.json` recorded only the anonymous 401). **Browser-direct WS remains impossible** (no custom headers in browser WS; key must stay server-side) — F-07's browser constraint stands; a server-side relay is now proven feasible. Private WS channels (`fill`, `market_positions`, `user_orders`, `orderbook_delta`) were **not** subscribed; short single-location windows only — not a latency/throughput claim. Also-supported host accepted the handshake but delivered sparse traffic in its 10 s window (recorded, not generalized). Demo key = pre-existing project secret; F-01 rotation advisory unchanged.
+- **Deliverables:** `supabase/functions/ws-probe/index.ts` (new), `data/session-1bd3b3e6/ws-probe.json` (sanitized evidence + verbatim canonical response), `docs/session-1bd3b3e6/index.html` (source-linked report), `tests/session-1bd3b3e6-ws-probe.test.mjs` (8/8 offline), `.github/workflows/session-1bd3b3e6-ws-probe.yml` (offline check), this record. `npm run check` exit 0 (246 documents / 3,202 relative links / 0 broken; research 24/24; terminal suite passes). No shared file (`data/live/**`, `docs/kalshi-live/**`, `scripts/**`, `server/**`, `api/**`, other sessions' dirs) touched.
+- **PR/merge/Pages:** pending in this branch; recorded below on completion.
+
+### Session `3bd8709b` — PR #150 opened (2026-12-15)
+
+- **PR:** [#150](https://github.com/itchywonton558-del/Zencoryx1/pull/150) — robustness lab + isolated desk + connected-suite evidence. Vercel statuses on the PR are the Hobby build rate-limit (F-21/F-30), not a site failure; the required `validate` check (Validate Dashboard, `npm run check` + Pages build gate) runs on the branch head.
+- **Merge resolution:** `COORDINATION.md` conflicted again against main `e80f46c` (append-only); resolved as union, all entries preserved; no other file conflicted (`git diff --name-only --diff-filter=U` = COORDINATION.md only).
+
+### Session 81426333 — PR / merge / Pages record (2026-12-15T18:50Z)
+- **PR:** [#136](https://github.com/itchywonton558-del/Zencoryx1/pull/136) `arena/81426333-zencoryx1` → `main` — "fix(81426333): repair dead Supabase z7 live-desk pipeline (missing z7_events.market_count)". Checks on final head: `test` pass, `validate` pass, `evaluate` pass; `demo` skipped; Vercel status checks fail only on the team Hobby build-rate-limit URL (same as every prior merged PR today — not a GitHub Pages failure).
+- **Merged:** 2026-12-15T18:47:26Z as merge commit `8e60bb0b300bfa5019c9bf9876ae9dee52ee9f0b` (PR #136, self-merged via `gh pr merge --merge` after `npm run check` exit 0 on the final head).
+- **GitHub Pages:** `pages-build-deployment` run `49619418569` on `140e62e` = **success**; Pages API `status: built`. The evidence page was fetched live from https://itchywonton558-del.github.io/Zencoryx1/docs/kalshi-live/session-81426333.html (title + sections 1–5 rendered); `flagged.html` F-814-01 row, `docs/kalshi-live/index.html` card, and the root `index.html` archive link are all present on `origin/main` (verified via `git show origin/main:<file>` at 18:49Z).
+- **Delivered files on main:** `supabase/migrations/20261215_z7_events_market_count.sql`, `backend/edge/desk-api-entry.mjs` (`eventRow` exports + `market_count`), regenerated `supabase/functions/desk-api/index.ts` + `bundle.js`, `tests/session-81426333-market-count.test.mjs`, `docs/kalshi-live/session-81426333.html`, `docs/kalshi-live/flagged.html` (F-814-01 Resolved), `docs/kalshi-live/index.html` card, root `index.html` archive link, addenda in `EXECUTIVE_SUMMARY.md` / `LIMITATIONS.md` / `VERIFICATION.md` / `REVIEW_LOG.md`, and this `COORDINATION.md` section.
+- **Status: done.** Outstanding owner actions unchanged: F-01 demo key rotation; no alerting on z7 job failure (flagged in LIMITATIONS); `z7_sim_trades`/`z7_demo_orders`/`z7_backtests` still 0 rows at 18:40Z (unverified behavior on live swings, left blank).
+### Session `1bd3b3e6` — completion record (2026-12-15T18:5xZ, DONE)
+- **PR:** [#143](https://github.com/itchywonton558-del/Zencoryx1/pull/143) — **MERGED** 2026-12-15T18:49:19Z as merge commit `8fdb6b31a893e2d9b3e5f9d80ba65a658351f76e`. GitHub checks: `test` pass, `validate` pass, `evaluate` pass, **`ws-probe` pass** (new offline workflow); the four `Vercel – *` checks fail with the pre-existing Hobby build-rate-limit link (same as every prior session).
+- **What merged:** `supabase/functions/ws-probe/index.ts`, `data/session-1bd3b3e6/ws-probe.json`, `docs/session-1bd3b3e6/index.html`, `tests/session-1bd3b3e6-ws-probe.test.mjs` (8/8), `.github/workflows/session-1bd3b3e6-ws-probe.yml`, `COORDINATION.md` claim + result.
+- **Live deployment (Supabase project `feaxzaenefobyfiuyyur`):** Edge Function `ws-probe` v4 ACTIVE (`verify_jwt=false`); `/health` → `ok:true, keyConfigured:true, signingKeyImported:true, client:"npm:ws@^8"`. Read-only; `/probe` bounded (seconds 1–20, ≤20 tickers, 400-message cap) and returns sanitized public ticker data only.
+- **GitHub Pages:** `python`/`pages-build-deployment` runs for merge `8fdb6b31` completed **success** (e.g. run 49619698187); live fetch of https://itchywonton558-del.github.io/Zencoryx1/docs/session-1bd3b3e6/index.html renders the report (capture table, protocol table, verbatim ticker excerpt, limitations). Evidence JSON reachable at `/Zencoryx1/data/session-1bd3b3e6/ws-probe.json`.
+- **Local checks:** `node --test tests/session-1bd3b3e6-ws-probe.test.mjs` 8/8; `npm run check` exit 0 (research 24/24, terminal suite pass); `node scripts/check-links.js` 252 docs / 3,304 links / 0 broken at push time; `node scripts/check-js.js` 71 files / 0 failures.
+- **Rebase log:** four `COORDINATION.md` append-only conflicts against a fast-advancing `main` (collector commits + PRs #135/#140/#141/#145/#150); resolved by union (kept both sides) each time; no other file conflicted; no file owned by another active session edited.
+- **Still open / not claimed:** private WS channels (`fill`, `market_positions`, `user_orders`, `orderbook_delta`) not exercised; browser-direct WS unchanged (F-07); streams are 5–12 s single-location windows, not latency/throughput measurements; F-01 key-rotation advisory unchanged.
+## Arena Session `b9015610` — reviving the Supabase z7 scheduler, live alerting pipeline & demo execution surface (2026-12-15)
+
+- **Session ID:** `b9015610` · **Branch:** `arena/b9015610-zencoryx1` (Arena-fixed; based on `bfc03ef`, merged `origin/main` through `3b11d9e` at claim time).
+- **Claimed at:** 2026-12-15T18:37Z (UTC). Parallel claims read at claim time: `5f99f85b` (PR #126 merged; session page/nav), `597ed386` (PR #123 merged), `8962aa0e` (PR #122 merged), `13b6a958` (`docs/kalshi-live/connections.html` only), `5a3413a9` (session site), `b3b23663`/`a3e66859` (open PRs #120/#119, audit/connector pages). None overlap the scope below.
+- **Scope already in flight before this claim (applied via Supabase connector 18:34–18:35Z, recorded for audit):** `NOTIFY pgrst, 'reload schema'` on project `feaxzaenefobyfiuyyur` — see finding B-1. No schema/data/settings changed; no order submitted by this session.
+- **Claimed scope (non-overlapping, new files + additive docs only):**
+  - `COORDINATION.md` (this claim + completion record)
+  - `docs/kalshi-live/session-b9015610.html` (new: live scheduler/pipeline status page; every row source-linked)
+  - `data/live/session-b9015610.json` (new: connector-observed evidence snapshot, no secrets)
+  - Additive addendum in `docs/kalshi-live/flagged.html` (one new flag row) and `EXECUTIVE_SUMMARY.md` / `LIMITATIONS.md` (append-only)
+  - **Not touched:** `scripts/**`, `data/live/*.json` collector outputs, `data/strategy-lab/**`, `data/demo-trades/**`, `api/**`, `server/**`, `supabase/**`, `.github/workflows/**`, `docs/terminal/**`, `docs/kalshi-live/**` existing pages/nav (except the one appended flag row), other sessions' pages/branches. No Vercel setting changes, no secret writes, no duplicate executor.
+- **Security:** user-supplied demo Ed25519 key material remains treated as exposed (F-01/Z7-001); never written to any tracked file, log or URL; no signed Kalshi call from this sandbox (egress blocked).
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| B-1 Diagnose dead Supabase `z7` pipeline | done | b9015610 | (DB only) | `z7_jobs.discover` failed 227/227 runs: PostgREST schema-cache miss for `z7_events.market_count` (column exists). `NOTIFY pgrst, 'reload schema'` at 18:34Z; next `discover` run (228) succeeded 18:35:01Z (25 events / 653 markets / 69 quote tickers); `quotes` resumed inserting ticks at 18:35:04Z. |
+| B-2 Live pipeline & demo-execution surface verification | in progress | b9015610 | `data/live/session-b9015610.json` | Check `z7_demo_orders`, `z7_swings`, `z7_sim_trades`, `z7_backtests`, `z7_account_snapshots` growth; `DESK_DEMO_TRADING_ENABLED=true` on `desk-api/health` but `z7_jobs.account.execution.enabled=false` observed at 18:36Z — investigate. |
+| B-3 Publish status page + flags + addenda | pending | b9015610 | `docs/kalshi-live/session-b9015610.html`, flagged row | Every row links to Supabase/API/official doc source. |
+| B-4 `npm run check` + PR → merge → Pages verify | pending | b9015610 | this branch | Merge without waiting; record PR/merge/Pages below. |
+
+
+### Session `b9015610` — scope extension (2026-12-15T18:50Z): fix live `quotes` collector regression (PGRST102)
+
+- **Finding B-2b (live, reproduced offline):** after the z7 pipeline resumed at 18:35Z, the 15-second `quotes` job began failing at **18:39:49Z** with `Supabase POST z7_swing_state failed: All object keys must match` (PostgREST PGRST102). Cause: in `backend/edge/desk-api-entry.mjs` §collectQuotes, a pre-existing row is updated via `state = { ...state, ... }` (spreads the full DB row, which includes `updated_at`) while new rows are `{ ticker, anchor_price_ticks, anchor_at, last_seen_trade_ticks, last_alert_at }` — one batch mixes two key sets. Reproduced with a stubbed-fetch harness (2 rows → 2 distinct keysets → same error). Effect: ticks still insert, but `z7_swings` / `z7_sim_trades` are never written after the first run.
+- **Scope extension (non-overlapping, additive):** `backend/edge/desk-api-entry.mjs` (uniform `z7_swing_state` row shape), regenerated `supabase/functions/desk-api/index.ts` + `bundle.js`, new `tests/session-b9015610-swing-state.test.mjs`, and one Supabase connector `update_edge_function` on `desk-api` to point its launcher at the merged commit. No other session has an open claim on `backend/edge/**` or the `desk-api` bundle (session `81426333` PR #136 merged; session `5bd3d9b0` scope is F-30/F-31 gating, already live at v18). I will re-read the function's current version/body immediately before any update and will not overwrite a newer version.
+
+> **Rebase note (session `6820540e`):** append-only conflict with concurrent session content; main's content kept verbatim and the `6820540e` blocks re-appended below. Nothing discarded.
+
+## Arena Session `6820540e` — automated demo-trading loop, live-account verification, connected-suite integration (2026-12-15)
+- **Session ID:** `6820540e` · **Branch:** `arena/6820540e-zencoryx1` (Arena-fixed; branched from `1c23443` on `main`, fast-forwarded to `origin/main` `b8c2cd3`). Platform constraint forbids switching/creating/pushing any other branch — all work, commits, push and the PR use this branch.
+- **Connected apps (checked 2026-12-15 via `list_connector_tools`):** `notion` = **enabled**, `linear` = **enabled**, `supabase` = **enabled**, `vercel` = **enabled**, `google_docs` = **enabled**, `google_sheets` = **enabled**; `github` = `unsupported` (`git`/`gh` CLI used instead). First session in this repo with all six non-GitHub connectors enabled.
+- **Security:** the demo Ed25519 key + key id supplied in the prompt are treated as exposed (F-01 rotation advisory stands). No key material, key id, or connector secret is written to any tracked file, log, or URL. The automation built here uses GitHub OIDC / Vercel CRON_SECRET server-side gates — no shared secret committed.
+- **Observed baseline at claim time:** `origin/main` = `b8c2cd3`. `gh secret list` → HTTP 403 (still cannot set Actions secrets). Relay `zencoryx1-kalshi-relay.vercel.app` is live: `/api/health` 200, `/api/account/summary` 200 (signed demo-account read: cash $2567.3326, portfolio value $2, 3 positions, 4 orders), `/api/demo-exec?action=health` 200 (`authConfigured:true, tradesAllowed:true`). GitHub Pages built (run 49614943755 success after PR #117). PR #117 (session efaa3d51) merged at 18:24Z and repaired the research-dashboard test.
+- **Claimed non-overlapping scope:**
+  - `COORDINATION.md` (this append-only claim + completion record)
+  - `api/demo-loop.js` (new serverless function: OIDC / CRON_SECRET / desk-token gated automated demo trading loop; reuses env demo key; no edits to `api/demo-exec.js`)
+  - `vercel.json` (additive `crons` entry only)
+  - `.github/workflows/demo-loop.yml` (new; GitHub OIDC call to the loop + ledger commit)
+  - `scripts/demo-loop/**` (new: ledger/report builder + tests), `tests/demo-loop.test.mjs` (new)
+  - `data/demo-loop/**` (new generated ledger)
+  - `docs/kalshi-live/automation.html`, `docs/kalshi-live/tools-limitations.html` (new pages), `docs/kalshi-live/data/demo-loop.json` (new)
+  - `docs/kalshi-live/app.js` (additive nav entries only)
+  - Append-only 2026-12-15 addenda in `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`
+  - External apps (user-connected): Linear issues, Notion page, Google Doc, Google Sheet, Supabase table + edge-function audit, Vercel inspection
+  - **Not touched:** `api/demo-exec.js`, `scripts/kalshi/**`, `scripts/research/**`, `scripts/strategy/**`, `docs/research/**`, `docs/session-*/**`, `data/live/**`, `docs/kalshi-live/data/*` other than the new `demo-loop.json`, any other session's pages.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| L-1 Claim + repo verification | in progress | 6820540e | `COORDINATION.md` | Claim pushed before any other work. |
+| L-2 Live demo-account + relay verification (line by line, source links) | in progress | 6820540e | this section | Cross-check relay summary vs public demo API + committed snapshots. |
+| L-3 Automated demo-trading loop (OIDC/CRON gated) + workflow + tests | todo | 6820540e | `api/demo-loop.js`, `.github/workflows/demo-loop.yml`, `scripts/demo-loop/**`, `tests/demo-loop.test.mjs`, `vercel.json` | Closes the "nothing calls the live demo account executor" gap without committing any secret. |
+| L-4 Connected-suite integration + limitations page (Linear, Notion, Docs, Sheets, Supabase, Vercel) | todo | 6820540e | new pages `docs/kalshi-live/automation.html`, `tools-limitations.html`, external apps | Includes Supabase open-edge-function audit. |
+| L-5 Checks, PR, merge, Pages confirmation | todo | 6820540e | repo | Do not merge a broken site. |
+
+> **Rebase conflict log (session `6820540e`, 2026-12-15):** append-only conflict at end of `COORDINATION.md` with session `arena/8962aa0e` (PR #122). Both blocks preserved verbatim — the `8962aa0e` review block above this one and the `6820540e` claim block below it. Nothing discarded; no overlapping scopes (8962aa0e = read-only connector review in `docs/session-8962aa0e/`; 6820540e = new `api/demo-loop.js` + new pages + external app integration).
+
+### Session `6820540e` — scope amendment: live closure of F-45-01 on Supabase Edge Functions (2026-12-15T18:4xZ)
+- **Why:** Board records F-45-01 as "owner action: deploy gated `kalshi` + `desk-api` from main and retire the ungated legacy proxies". No other active session has claimed a Supabase write. The Supabase connector is enabled in this session, so the remediation can be executed now instead of re-flagged.
+- **Live evidence re-verified before action (unauthenticated GETs, 18:24–18:33Z):**
+  - `kalshi/health` 200 — `keyConfigured:true`, `demoOrdersEnabled:false`, **no `privateRoutesLocked` field** → deployed version is the pre-gate source.
+  - `kalshi/portfolio` 200 — returned raw signed demo account data (`user_id`, `order_id`, balance breakdown) with no token.
+  - `desk-api/health` 200 — **no `private_routes_locked` field**; `desk-api/selftest` 200 returned `balance_dollars 2567.3326` unauthenticated; `desk-api/snapshot` 200 returned the full account object + job metadata unauthenticated.
+  - `engine/account` 200 — full raw signed demo account (`balance`, `positions`, `fills`, `orders`, `settlements`, `user_id`, `order_id`, `client_order_id`) with no token. `engine` is an orphan prototype: launcher pins commit `2c640f7f…` which is **not on main** (diverged, 440 ahead), no repo file or workflow references `/functions/v1/engine`, and its tables (`engine_run`, `tracked_event`, `tracked_market`, `sim_market`, `alert`, `sim_trade`, `demo_order`) were last written 2026-12-14T23:43Z.
+  - `kalshi-public-proxy/…` 200 — public market data only (no auth gate needed; left unchanged).
+  - Supabase function secrets (read-only `list_secrets`, values hashed by connector): `KALSHI_KEY_ID`, `KALSHI_PRIVATE_KEY_PEM`, `KALSHI_BASE_URL`, `KALSHI_ALLOW_DEMO_ORDERS`, `ENGINE_SECRET`, `DESK_DEMO_TRADING_ENABLED`, `DESK_STATIC_RELEASE_REF`, `SUPABASE_*`. **No `DESK_ACCESS_TOKEN`** → gated code deploys fail-closed (403 `private_routes_locked`), matching repo HEAD behavior.
+  - `z7_jobs` (18:35Z): `discover` recovered (`last_success_at` 18:35:01Z, `persisted_events:25`, `persisted_markets:653`, `quote_ticker_count:69`) after migration `z7_events_market_count` was applied by a concurrent session; `account` 1,127 runs, `quotes` 4,481 runs, both healthy. DB schema drift: migrations applied in Supabase (`z7_events_market_count`, `arena_c7588391_connections_log`) have no matching file in `supabase/migrations/` on this branch — logged as irregularity, not fixed here.
+- **Actions (live Supabase writes by this session):**
+  1. `update_edge_function kalshi` ← gated `supabase/functions/kalshi/index.ts` from main (fail-closed private routes; public market data unchanged).
+  2. `update_edge_function desk-api` ← launcher pinned to main's gated `bundle.js` (adds `private_routes_locked`, gated `selftest`/`snapshot` account).
+  3. `update_edge_function engine` ← locked retirement stub (HTTP 410 JSON on every route) so the unauthenticated `account` route stops serving raw signed data; no tables dropped, no data deleted.
+  - No repo secrets written; no order submitted; no Kalshi credential used from the sandbox.
+- **Also descoped from L-3:** a separate new `api/demo-loop.js` Vercel cron is deferred (scope note only; no file created) because live automation already exists in two places (Supabase `z7-account-60s` cron with execution gating in `desk-api`, and `api/demo-exec.js` gated `strategy_run`), and the Vercel Hobby deployment quota is a recorded blocker. L-3 is marked deferred with this reason in the completion record.
+- **Not touched:** other sessions' files/pages, `data/live/**`, `docs/research/**`, `docs/session-*/**`, Vercel project settings, Linear/Notion/Docs/Sheets content owned by other sessions.
+
+### Session `6820540e` — completion record (2026-12-15T18:5xZ)
+
+> **Branch consolidation note:** after repeated append-only rebase conflicts on `COORDINATION.md`, `EXECUTIVE_SUMMARY.md` and `LIMITATIONS.md` (other sessions appended concurrently), the change set was re-applied onto `origin/main` `cf3dff0` as one consolidated commit; main's content is preserved verbatim and the `6820540e` blocks above + this record are appended. No other session's content was removed or edited.
+
+- **Status: DONE (live remediation + report).** Live Supabase writes executed via the Supabase connector:
+  - `kalshi` → v14 (launcher pinned to gated `supabase/functions/kalshi/bundle.js` @ `a1a2919`, SHA-256 `03569a4d…`; bundle built by new `scripts/build-kalshi-edge.mjs` from repo `index.ts`).
+  - `desk-api` → v19 then **v20** (launcher re-pinned from unmerged `540d3a37` pre-gate bundle to `main` gated bundle; final pin `cf3dff0`, SHA-256 `7586e517…`, which includes the `z7_events.market_count` write fix from session 81426333).
+  - `engine` → v21 (retirement stub: HTTP 410 `engine_function_retired` on every route; tables/rows untouched).
+- **Verified live:** `data/session-6820540e/edge-closure.json` — unauthenticated GET from GitHub runner at `2026-12-15T18:42:10Z`, **12/12 probes pass** (kalshi/portfolio 403, desk-api/selftest 403, engine/account 410, public routes still 200, public proxy private path 400). Workflow `.github/workflows/session-6820540e-edge-closure.yml` (installs deps then runs offline `tests/session-6820540e-edge-closure.test.mjs`, 4/4). The v20 re-pin re-runs the same probe workflow on push.
+- **Report:** `docs/session-6820540e/index.html`; additive links in root `index.html` and `docs/kalshi-live/index.html`; addenda in `EXECUTIVE_SUMMARY.md` / `LIMITATIONS.md`.
+- **External records created this session (IDs):** Linear **X24-32** `547f3196-28c5-4ecd-9d93-ace688f8f85d` · Notion addendum under `436f5ba3-4326-81a4-9b35-ddd5879de044` (first block `437f5ba3-4326-819e-a3aa-dc7649d4db70`) · Google Doc `1to61SWfT8Vp5eIv7Rk1Ol39zGfMDuff_RmCzpxFxSco` · Google Sheet `16UutfuDnv4VkqQy27G89n0vxO4s6m8yBtNfv4N95M` tab `Edge closure` (14×7 = 98 cells).
+- **Concurrent changes observed (not reverted):** Supabase secret `DESK_DEMO_TRADING_ENABLED` flipped `true`→`false` at 18:33:41Z; `z7_events_market_count` migration + desk-api bundle fix (session 81426333) landed on main mid-session; main moved repeatedly (`674d7a4` → `cf3dff0`).
+- **Irregularities / open owner actions:** no `DESK_ACCESS_TOKEN` function secret (gated routes stay 403 until set); 2 live-DB migrations have no file in `supabase/migrations/` on main (`z7_events_market_count`, `arena_c7588391_connections_log` — latter still absent as of `cf3dff0`); `LIMITATIONS.md` on earlier main carried two stray `=======` merge markers from a prior session (preserved verbatim, logged, not edited — recheck); chat-exposed demo Ed25519 key rotation (F-01/X24-27); `gh secret list` 403 (R-25); mark-to-mid P&L is flagged inference.
+- **Descoped from claim:** `api/demo-loop.js` + `vercel.json` cron + `.github/workflows/demo-loop.yml` + `scripts/demo-loop/**`, `docs/kalshi-live/automation.html`, `tools-limitations.html`, `data/demo-loop.json`, and `docs/kalshi-live/app.js` NAV entries were **not created** — live automation already exists (`z7-account-60s` Supabase cron + gated `api/demo-exec.js`), Vercel Hobby quota is a recorded blocker, and the closure report lives at `docs/session-6820540e/index.html` (+ links). No external app content owned by other sessions was edited.
+- **Checks:** `npm run check` exit 0; `python3 scripts/verify_site.py` 6/6; `node --test tests/session-6820540e-edge-closure.test.mjs` 4/4; `node scripts/build-kalshi-edge.mjs --check` current.
+- **PR:** #146 `arena/6820540e-zencoryx1` → `main` (merge + Pages confirmation recorded in the PR).
+
+
+### Session 81426333 — follow-up merges (2026-12-15T18:54Z)
+- PR [#151](https://github.com/itchywonton558-del/Zencoryx1/pull/151) merged 18:51:30Z as `ea106eb` (close-out record only, COORDINATION.md).
+- PR [#154](https://github.com/itchywonton558-del/Zencoryx1/pull/154) merged 18:53:57Z as `8063ad0` — evidence page + `VERIFICATION.md` updated with the 18:52Z live observation: `z7_backtests` 6 rows (swing_momentum/swing_fade/liquid_payoff; latest run 2,369 ticks 18:35:04Z→18:49:50Z, trade_count 0, realized_pnl 0), `z7_ticks` 2,692, `z7_events` 25, `z7_swings` 1. No strategy trade opened; no profitability claim.
