@@ -40,10 +40,12 @@ function sign(text, pem) {
 }
 
 async function kalshiGet(pathWithQuery) {
-  const [p] = pathWithQuery.split("?");
+  const base = REST.replace(/\/+$/, "");
+  // Official spec: sign full URL path from API root (e.g. /trade-api/v2/portfolio/balance), without query string.
+  const fullPath = new URL(base + pathWithQuery).pathname;
   const ts = String(Date.now());
-  const sig = sign(ts + "GET" + p, PEM);
-  const res = await fetch(REST + pathWithQuery, {
+  const sig = sign(ts + "GET" + fullPath, PEM);
+  const res = await fetch(base + pathWithQuery, {
     headers: {
       "KALSHI-ACCESS-KEY": KEY_ID,
       "KALSHI-ACCESS-TIMESTAMP": ts,
@@ -52,7 +54,7 @@ async function kalshiGet(pathWithQuery) {
     }
   });
   const body = await res.text();
-  if (!res.ok) throw new Error(`GET ${p} -> ${res.status}: ${body.slice(0, 400)}`);
+  if (!res.ok) throw new Error(`GET ${fullPath} -> ${res.status}: ${body.slice(0, 400)}`);
   return JSON.parse(body);
 }
 

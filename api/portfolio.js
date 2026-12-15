@@ -11,8 +11,14 @@ const BASE = (process.env.KALSHI_API_BASE || 'https://external-api.demo.kalshi.c
 function configured() { return !!(process.env.KALSHI_API_KEY_ID && process.env.KALSHI_PRIVATE_KEY_PEM); }
 function sign(method, path) {
   const ts = String(Date.now());
+  // Official spec: sign full URL path from API root (e.g. /trade-api/v2/portfolio/balance), without query string.
+  const signPath = new URL(BASE + path).pathname;
   const key = crypto.createPrivateKey(process.env.KALSHI_PRIVATE_KEY_PEM);
-  const sig = crypto.sign(null, Buffer.from(ts + method + path), key).toString('base64');
+  const msg = Buffer.from(ts + method.toUpperCase() + signPath, 'utf8');
+  const sig = (key.asymmetricKeyType === 'ed25519'
+    ? crypto.sign(null, msg, key)
+    : crypto.sign('sha256', msg, { key, padding: crypto.constants.RSA_PKCS1_PSS_PADDING, saltLength: crypto.constants.RSA_PSS_SALTLEN_DIGEST })
+  ).toString('base64');
   return { 'KALSHI-ACCESS-KEY': process.env.KALSHI_API_KEY_ID, 'KALSHI-ACCESS-SIGNATURE': sig, 'KALSHI-ACCESS-TIMESTAMP': ts };
 }
 async function call(method, path, jsonBody) {

@@ -19,8 +19,10 @@ module.exports = async (req, res) => {
   const side = String(b.side || '');
   const count = Number(b.count || 0);
   const price = Number(b.price || 0);
-  if (!/^[A-Za-z0-9._~-]+$/.test(ticker) || !['yes', 'no'].includes(side) || !Number.isInteger(count) || count < 1 || count > 10 || !(price > 0 && price < 1)) {
-    res.status(400).json({ error: 'invalid demo order parameters' });
+  // Official Create Order (V2) requires single-book side "bid" or "ask" (quoted from YES side).
+  // https://docs.kalshi.com/api-reference/orders/create-order-v2
+  if (!/^[A-Za-z0-9._~-]+$/.test(ticker) || !['bid', 'ask'].includes(side) || !Number.isInteger(count) || count < 1 || count > 10 || !(price > 0 && price < 1)) {
+    res.status(400).json({ error: 'invalid demo order parameters: V2 requires ticker, side (bid|ask), integer count 1-10, price 0<p<1' });
     return;
   }
   const payload = {
