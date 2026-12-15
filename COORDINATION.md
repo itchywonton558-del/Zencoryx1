@@ -1444,3 +1444,13 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 ### Security / credentials note (this session)
 - This session has NO apps connected (github connector unsupported by Arena; vercel disabled; supabase/linear/notion/google docs/google sheets disconnected — verified via `list_connector_tools` 2026-12-15T05:00Z). Recorded in `docs/session-97894ab0/connections.md`.
 - Ed25519 private key was never provided in this session; `gh secret list` is 403 for the integration token; the `Portfolio sync (demo)` run of 2026-12-14T23:37:56Z shows step `Fetch demo portfolio (signed, server-side)` **skipped** after `Check credentials` → repo secrets `KALSHI_DEMO_KEY_ID`/`KALSHI_DEMO_PRIVATE_KEY` are NOT configured (supports desk F-01 / audit F-09). Authenticated demo trading remains unexecuted; public market data only.
+
+---
+
+## Session `731912c2` — strategy hypothesis and robustness plan (2026-12-15)
+- **Branch:** `arena/731912c2-zencoryx1` (Arena-fixed; unchanged).
+- **Scope:** new standalone strategy research note `docs/strategy-lab-2026-12-15.md` and this append-only record. No strategy engine, runtime data, credentials, or shared navigation edited.
+- **Status:** done locally; report links to the committed local snapshot and official Kalshi API-environment and fee-schedule sources.
+- **Work:** formalized a falsifiable post-jump reversion hypothesis; established falsification controls, chronological train/validation/holdout partitions, execution-cost accounting, statistical and exposure measures, and a minimum promotion bar. Critiqued current snapshot as small simulated evidence (6 closed trades total; 1 win / 5 losses) and explicitly distinguished paper simulation from authenticated demo-account performance. Documented the conversation-exposed credential as compromised and requiring rotation before authenticated use.
+- **Verification:** `npm ci` succeeded (0 reported vulnerabilities); `npm run check` passed: signing tests, 63-file JS syntax, 173-document/2,300-link check, terminal audit, and 28/28 tests. Repo status was clean before the report was added; no private key or identifier was copied into the repository.
+- **Limitations / manual review:** report statistics reflect the checked-in artifact at its timestamp only; no authenticated account reconciliation or fresh external Kalshi API fetch was performed in this session. Strategy remains unproven; retain demo-only restrictions and the existing flagged credential rotation item.
