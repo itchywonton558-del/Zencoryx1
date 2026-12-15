@@ -28,6 +28,22 @@
 
 ---
 
+## Arena Session af5f208c — current connector availability review (2026-12-15)
+- **Session ID:** `af5f208c`
+- **Branch:** `arena/af5f208c-zencoryx1` (Arena-fixed; stay on this branch)
+- **Base:** `49ec60fcf178b5a4128b927176448b0296b846c8` (`main` at session start)
+- **Status:** in_progress
+- **Claimed scope:** `docs/session-af5f208c/**` plus this board entry only. This is a non-overlapping connected-tool availability and manual-review audit; no edits to root landing/navigation, `docs/kalshi-live/**`, `scripts/check-links.js`, `scripts/kalshi/**`, or live data.
+- **Parallel coordination:** The remote `arena/ce231922-zencoryx1` board entry claims the landing/navigation, live desk, collector, and link-checker work. Those files are excluded from this scope. Request for final integration: add a link to `docs/session-af5f208c/connected-tools-review.html` from the canonical landing or review page; this session will not edit that shared navigation.
+
+| Task | Status | Owner | Files |
+|---|---|---|---|
+| AF-1 Current connector availability audit and manual-review page | in_progress | af5f208c | `docs/session-af5f208c/**` |
+| AF-2 Verify cited capabilities against official vendor documentation | in_progress | af5f208c | `docs/session-af5f208c/**` |
+| AF-3 Hand off link request to final integration session | needs_review | af5f208c | `COORDINATION.md` (request only; no shared navigation edit) |
+
+---
+
 ## Arena Session e14d2f5e6cc7 (this session, 2026-12-14)
 - **Session ID:** e14d2f5e6cc7
 - **Branch:** `arena/72788aad-zencoryx1` (Arena-fixed; do not rename/switch)
