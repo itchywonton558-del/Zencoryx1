@@ -1,9 +1,9 @@
 {
-  "generatedAt": 1797362215,
-  "generatedIso": "2026-12-15T19:16:55.000Z",
+  "generatedAt": 1797362410,
+  "generatedIso": "2026-12-15T19:20:10.000Z",
   "mode": "github-live",
-  "upstreamGeneratedAt": 1797362151,
-  "upstreamGeneratedIso": "2026-12-15T19:15:51.000Z",
+  "upstreamGeneratedAt": 1797362334,
+  "upstreamGeneratedIso": "2026-12-15T19:18:54.000Z",
   "source": "data/live/markets.json and docs/kalshi-live/data/ticks.json (GitHub snapshot); independently fetched official candles when available",
   "official": {
     "market": "https://docs.kalshi.com/api-reference/market/get-markets",
@@ -64,10 +64,10 @@
     }
   ],
   "split": {
-    "cutoff": 1797359642,
+    "cutoff": 1797359703,
     "reason": null,
-    "train": 69,
-    "test": 37
+    "train": 71,
+    "test": 35
   },
   "verdict": "not established — insufficient or non-positive out-of-sample evidence",
   "signals": [
@@ -92,6 +92,50 @@
       "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASM-26DEC31-3.30",
       "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26DEC31-3.30/candlesticks?start_ts=1796994000&end_ts=1797001200&period_interval=60",
       "provenance": "official-candle"
+    },
+    {
+      "ticker": "KXPRESNOMD-28-ESLO",
+      "event": "KXPRESNOMD-28",
+      "topic": "elections",
+      "title": "Will Elissa Slotkin be the nominee for the Presidency for the Democratic party?",
+      "signalT": 1797361979,
+      "signalIso": "2026-12-15T19:12:59.000Z",
+      "entryT": 1797362151,
+      "from": 0.017,
+      "to": 0.807,
+      "delta": 0.79,
+      "direction": "up",
+      "model": {
+        "side": "no",
+        "edge": 0.2765,
+        "roi": 1.4326,
+        "highRoi": true
+      },
+      "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-ESLO",
+      "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXPRESNOMD/markets/KXPRESNOMD-28-ESLO/candlesticks?start_ts=1797361602&end_ts=1797362151&period_interval=60",
+      "provenance": "mixed-collector-snapshot"
+    },
+    {
+      "ticker": "KXPRESNOMD-28-ESLO",
+      "event": "KXPRESNOMD-28",
+      "topic": "elections",
+      "title": "Will Elissa Slotkin be the nominee for the Presidency for the Democratic party?",
+      "signalT": 1797362151,
+      "signalIso": "2026-12-15T19:15:51.000Z",
+      "entryT": 1797362334,
+      "from": 0.807,
+      "to": 0.016,
+      "delta": -0.791,
+      "direction": "down",
+      "model": {
+        "side": "yes",
+        "edge": 0.2769,
+        "roi": 17.3063,
+        "highRoi": true
+      },
+      "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-ESLO",
+      "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXPRESNOMD/markets/KXPRESNOMD-28-ESLO/candlesticks?start_ts=1797361979&end_ts=1797362334&period_interval=60",
+      "provenance": "mixed-collector-snapshot"
     },
     {
       "ticker": "KXRT-DUNE-75",
@@ -688,116 +732,6 @@
       "provenance": "mixed-collector-snapshot"
     },
     {
-      "ticker": "KXBTCD-26DEC1514-T45399.99",
-      "event": "KXBTCD-26DEC1514",
-      "topic": "crypto",
-      "title": "Bitcoin price on Dec 15, 2026?",
-      "signalT": 1797360435,
-      "signalIso": "2026-12-15T18:47:15.000Z",
-      "entryT": 1797360504,
-      "from": 0.35,
-      "to": 0.21,
-      "delta": -0.14,
-      "direction": "down",
-      "model": {
-        "side": "yes",
-        "edge": 0.049,
-        "roi": 0.2333,
-        "highRoi": false
-      },
-      "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45399.99",
-      "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1514-T45399.99/candlesticks?start_ts=1797360368&end_ts=1797360504&period_interval=60",
-      "provenance": "mixed-collector-snapshot"
-    },
-    {
-      "ticker": "KXBTCD-26DEC1514-T45399.99",
-      "event": "KXBTCD-26DEC1514",
-      "topic": "crypto",
-      "title": "Bitcoin price on Dec 15, 2026?",
-      "signalT": 1797360504,
-      "signalIso": "2026-12-15T18:48:24.000Z",
-      "entryT": 1797360580,
-      "from": 0.21,
-      "to": 0.11,
-      "delta": -0.1,
-      "direction": "down",
-      "model": {
-        "side": "yes",
-        "edge": 0.035,
-        "roi": 0.3182,
-        "highRoi": false
-      },
-      "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45399.99",
-      "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1514-T45399.99/candlesticks?start_ts=1797360435&end_ts=1797360580&period_interval=60",
-      "provenance": "mixed-collector-snapshot"
-    },
-    {
-      "ticker": "KXBTCD-26DEC1514-T45299.99",
-      "event": "KXBTCD-26DEC1514",
-      "topic": "crypto",
-      "title": "Bitcoin price on Dec 15, 2026?",
-      "signalT": 1797360435,
-      "signalIso": "2026-12-15T18:47:15.000Z",
-      "entryT": 1797360504,
-      "from": 0.68,
-      "to": 0.53,
-      "delta": -0.15,
-      "direction": "down",
-      "model": {
-        "side": "yes",
-        "edge": 0.0525,
-        "roi": 0.0991,
-        "highRoi": false
-      },
-      "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45299.99",
-      "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1514-T45299.99/candlesticks?start_ts=1797360368&end_ts=1797360504&period_interval=60",
-      "provenance": "mixed-collector-snapshot"
-    },
-    {
-      "ticker": "KXBTCD-26DEC1514-T45299.99",
-      "event": "KXBTCD-26DEC1514",
-      "topic": "crypto",
-      "title": "Bitcoin price on Dec 15, 2026?",
-      "signalT": 1797360504,
-      "signalIso": "2026-12-15T18:48:24.000Z",
-      "entryT": 1797360580,
-      "from": 0.53,
-      "to": 0.4,
-      "delta": -0.13,
-      "direction": "down",
-      "model": {
-        "side": "yes",
-        "edge": 0.0455,
-        "roi": 0.1138,
-        "highRoi": false
-      },
-      "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45299.99",
-      "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1514-T45299.99/candlesticks?start_ts=1797360435&end_ts=1797360580&period_interval=60",
-      "provenance": "mixed-collector-snapshot"
-    },
-    {
-      "ticker": "KXBTCD-26DEC1514-T45299.99",
-      "event": "KXBTCD-26DEC1514",
-      "topic": "crypto",
-      "title": "Bitcoin price on Dec 15, 2026?",
-      "signalT": 1797360718,
-      "signalIso": "2026-12-15T18:51:58.000Z",
-      "entryT": 1797360790,
-      "from": 0.36,
-      "to": 0.53,
-      "delta": 0.17,
-      "direction": "up",
-      "model": {
-        "side": "no",
-        "edge": 0.0595,
-        "roi": 0.1266,
-        "highRoi": false
-      },
-      "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45299.99",
-      "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1514-T45299.99/candlesticks?start_ts=1797360645&end_ts=1797360790&period_interval=60",
-      "provenance": "mixed-collector-snapshot"
-    },
-    {
       "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
       "event": "KXROLEINPRODUCTIONDOOMSDAY",
       "topic": "culture",
@@ -1238,6 +1172,28 @@
       "provenance": "mixed-collector-snapshot"
     },
     {
+      "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+      "event": "KXROLEINPRODUCTIONDOOMSDAY",
+      "topic": "culture",
+      "title": "Will Mark Ruffalo perform as Hulk in Avengers: Doomsday?",
+      "signalT": 1797362151,
+      "signalIso": "2026-12-15T19:15:51.000Z",
+      "entryT": 1797362334,
+      "from": 0.56,
+      "to": 0.68,
+      "delta": 0.12,
+      "direction": "up",
+      "model": {
+        "side": "no",
+        "edge": 0.042,
+        "roi": 0.1313,
+        "highRoi": false
+      },
+      "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-MAR",
+      "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXROLEINPRODUCTIONDOOMSDAY/markets/KXROLEINPRODUCTIONDOOMSDAY-MAR/candlesticks?start_ts=1797361979&end_ts=1797362334&period_interval=60",
+      "provenance": "mixed-collector-snapshot"
+    },
+    {
       "ticker": "KXWRAPPEDGLOBAL-27ART2-TAY",
       "event": "KXWRAPPEDGLOBAL-27ART2",
       "topic": "culture",
@@ -1411,6 +1367,72 @@
       },
       "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45199.99",
       "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1514-T45199.99/candlesticks?start_ts=1797360645&end_ts=1797360790&period_interval=60",
+      "provenance": "mixed-collector-snapshot"
+    },
+    {
+      "ticker": "KXBTCD-26DEC1514-T45299.99",
+      "event": "KXBTCD-26DEC1514",
+      "topic": "crypto",
+      "title": "Bitcoin price on Dec 15, 2026?",
+      "signalT": 1797360435,
+      "signalIso": "2026-12-15T18:47:15.000Z",
+      "entryT": 1797360504,
+      "from": 0.68,
+      "to": 0.53,
+      "delta": -0.15,
+      "direction": "down",
+      "model": {
+        "side": "yes",
+        "edge": 0.0525,
+        "roi": 0.0991,
+        "highRoi": false
+      },
+      "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45299.99",
+      "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1514-T45299.99/candlesticks?start_ts=1797360368&end_ts=1797360504&period_interval=60",
+      "provenance": "mixed-collector-snapshot"
+    },
+    {
+      "ticker": "KXBTCD-26DEC1514-T45299.99",
+      "event": "KXBTCD-26DEC1514",
+      "topic": "crypto",
+      "title": "Bitcoin price on Dec 15, 2026?",
+      "signalT": 1797360504,
+      "signalIso": "2026-12-15T18:48:24.000Z",
+      "entryT": 1797360580,
+      "from": 0.53,
+      "to": 0.4,
+      "delta": -0.13,
+      "direction": "down",
+      "model": {
+        "side": "yes",
+        "edge": 0.0455,
+        "roi": 0.1138,
+        "highRoi": false
+      },
+      "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45299.99",
+      "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1514-T45299.99/candlesticks?start_ts=1797360435&end_ts=1797360580&period_interval=60",
+      "provenance": "mixed-collector-snapshot"
+    },
+    {
+      "ticker": "KXBTCD-26DEC1514-T45299.99",
+      "event": "KXBTCD-26DEC1514",
+      "topic": "crypto",
+      "title": "Bitcoin price on Dec 15, 2026?",
+      "signalT": 1797360718,
+      "signalIso": "2026-12-15T18:51:58.000Z",
+      "entryT": 1797360790,
+      "from": 0.36,
+      "to": 0.53,
+      "delta": 0.17,
+      "direction": "up",
+      "model": {
+        "side": "no",
+        "edge": 0.0595,
+        "roi": 0.1266,
+        "highRoi": false
+      },
+      "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45299.99",
+      "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1514-T45299.99/candlesticks?start_ts=1797360645&end_ts=1797360790&period_interval=60",
       "provenance": "mixed-collector-snapshot"
     },
     {
@@ -1631,28 +1653,6 @@
       },
       "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC16-3.3800",
       "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASD/markets/KXAAAGASD-26DEC16-3.3800/candlesticks?start_ts=1797359560&end_ts=1797359703&period_interval=60",
-      "provenance": "mixed-collector-snapshot"
-    },
-    {
-      "ticker": "KXPRESNOMD-28-ESLO",
-      "event": "KXPRESNOMD-28",
-      "topic": "elections",
-      "title": "Will Elissa Slotkin be the nominee for the Presidency for the Democratic party?",
-      "signalT": 1797361979,
-      "signalIso": "2026-12-15T19:12:59.000Z",
-      "entryT": 1797362151,
-      "from": 0.017,
-      "to": 0.807,
-      "delta": 0.79,
-      "direction": "up",
-      "model": {
-        "side": "no",
-        "edge": 0.2765,
-        "roi": 1.4326,
-        "highRoi": true
-      },
-      "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-ESLO",
-      "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXPRESNOMD/markets/KXPRESNOMD-28-ESLO/candlesticks?start_ts=1797361602&end_ts=1797362151&period_interval=60",
       "provenance": "mixed-collector-snapshot"
     },
     {
@@ -2410,9 +2410,9 @@
       "scenario": "base",
       "all": {
         "signals": 106,
-        "opened": 24,
+        "opened": 25,
         "completed": 19,
-        "censored": 5,
+        "censored": 6,
         "wins": 6,
         "losses": 13,
         "winRate": 0.3158,
@@ -2422,10 +2422,10 @@
         "meanPnl": 0.0182
       },
       "train": {
-        "signals": 69,
-        "opened": 20,
+        "signals": 71,
+        "opened": 21,
         "completed": 18,
-        "censored": 2,
+        "censored": 3,
         "wins": 6,
         "losses": 12,
         "winRate": 0.3333,
@@ -2435,7 +2435,7 @@
         "meanPnl": 0.0304
       },
       "test": {
-        "signals": 37,
+        "signals": 35,
         "opened": 6,
         "completed": 1,
         "censored": 5,
@@ -2521,7 +2521,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26DEC31-3.30/candlesticks?start_ts=1796994000&end_ts=1797001200&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26DEC31-3.30/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26DEC31-3.30/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-11T14:00:00.000Z",
           "entryIso": "2026-12-11T15:00:00.000Z",
           "exitIso": "2026-12-11T16:00:00.000Z"
@@ -2560,7 +2560,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1797300000&end_ts=1797307200&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-15T03:00:00.000Z",
           "entryIso": "2026-12-15T04:00:00.000Z",
           "exitIso": "2026-12-15T05:00:00.000Z"
@@ -3066,7 +3066,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1797336000&end_ts=1797343200&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-15T13:00:00.000Z",
           "entryIso": "2026-12-15T14:00:00.000Z",
           "exitIso": "2026-12-15T15:00:00.000Z"
@@ -3105,7 +3105,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1797343200&end_ts=1797350400&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-15T15:00:00.000Z",
           "entryIso": "2026-12-15T16:00:00.000Z",
           "exitIso": "2026-12-15T17:00:00.000Z"
@@ -3344,39 +3344,77 @@
         {
           "strategy": "fade",
           "scenario": "base",
-          "ticker": "KXBTCD-26DEC1514-T45399.99",
+          "ticker": "KXBTCD-26DEC1514-T45199.99",
           "event": "KXBTCD-26DEC1514",
           "series": "KXBTCD",
           "topic": "crypto",
           "title": "Bitcoin price on Dec 15, 2026?",
-          "side": "yes",
+          "side": "no",
           "contracts": 1,
-          "signalT": 1797360435,
-          "entryT": 1797360504,
-          "entryPrice": 0.12,
-          "cost": 0.12,
-          "entryFee": 0.0074,
+          "signalT": 1797360718,
+          "entryT": 1797360790,
+          "entryPrice": 0.13,
+          "cost": 0.13,
+          "entryFee": 0.008,
           "feeMultiplier": 1,
           "exitT": null,
           "exitPrice": null,
           "exitFee": null,
           "pnl": null,
           "outcome": "censored",
-          "from": 0.35,
-          "to": 0.21,
-          "delta": -0.14,
+          "from": 0.73,
+          "to": 0.88,
+          "delta": 0.15,
           "model": {
-            "side": "yes",
-            "edge": 0.049,
-            "roi": 0.2333,
-            "highRoi": false
+            "side": "no",
+            "edge": 0.0525,
+            "roi": 0.4375,
+            "highRoi": true
           },
-          "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45399.99",
-          "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1514-T45399.99/candlesticks?start_ts=1797360368&end_ts=1797360504&period_interval=60",
+          "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45199.99",
+          "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1514-T45199.99/candlesticks?start_ts=1797360645&end_ts=1797360790&period_interval=60",
           "provenance": "mixed-collector-snapshot",
           "maxSpread": 0.08,
-          "signalIso": "2026-12-15T18:47:15.000Z",
-          "entryIso": "2026-12-15T18:48:24.000Z",
+          "signalIso": "2026-12-15T18:51:58.000Z",
+          "entryIso": "2026-12-15T18:53:10.000Z",
+          "exitIso": null
+        },
+        {
+          "strategy": "fade",
+          "scenario": "base",
+          "ticker": "KXPRESNOMD-28-ESLO",
+          "event": "KXPRESNOMD-28",
+          "series": "KXPRESNOMD",
+          "topic": "elections",
+          "title": "Will Elissa Slotkin be the nominee for the Presidency for the Democratic party?",
+          "side": "yes",
+          "contracts": 1,
+          "signalT": 1797362151,
+          "entryT": 1797362334,
+          "entryPrice": 0.02,
+          "cost": 0.02,
+          "entryFee": 0.0014,
+          "feeMultiplier": 1,
+          "exitT": null,
+          "exitPrice": null,
+          "exitFee": null,
+          "pnl": null,
+          "outcome": "censored",
+          "from": 0.807,
+          "to": 0.016,
+          "delta": -0.791,
+          "model": {
+            "side": "yes",
+            "edge": 0.2769,
+            "roi": 17.3063,
+            "highRoi": true
+          },
+          "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-ESLO",
+          "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXPRESNOMD/markets/KXPRESNOMD-28-ESLO/candlesticks?start_ts=1797361979&end_ts=1797362334&period_interval=60",
+          "provenance": "mixed-collector-snapshot",
+          "maxSpread": 0.08,
+          "signalIso": "2026-12-15T19:15:51.000Z",
+          "entryIso": "2026-12-15T19:18:54.000Z",
           "exitIso": null
         }
       ],
@@ -3657,11 +3695,6 @@
           "reason": "concentration-or-open-limit"
         },
         {
-          "ticker": "KXBTCD-26DEC1514-T45399.99",
-          "t": 1797360580,
-          "reason": "concentration-or-open-limit"
-        },
-        {
           "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
           "t": 1797360580,
           "reason": "no-two-sided-executable-quote"
@@ -3680,11 +3713,6 @@
           "ticker": "KXWRAPPEDGLOBAL-27ART2-TAY",
           "t": 1797360718,
           "reason": "no-two-sided-executable-quote"
-        },
-        {
-          "ticker": "KXBTCD-26DEC1514-T45199.99",
-          "t": 1797360790,
-          "reason": "concentration-or-open-limit"
         },
         {
           "ticker": "KXBTCD-26DEC1514-T45299.99",
@@ -3790,6 +3818,11 @@
           "ticker": "KXWRAPPEDGLOBAL-27ART2-TAY",
           "t": 1797362151,
           "reason": "no-two-sided-executable-quote"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+          "t": 1797362334,
+          "reason": "no-two-sided-executable-quote"
         }
       ]
     },
@@ -3798,9 +3831,9 @@
       "scenario": "stress",
       "all": {
         "signals": 106,
-        "opened": 24,
+        "opened": 25,
         "completed": 19,
-        "censored": 5,
+        "censored": 6,
         "wins": 5,
         "losses": 14,
         "winRate": 0.2632,
@@ -3810,10 +3843,10 @@
         "meanPnl": -0.0188
       },
       "train": {
-        "signals": 69,
-        "opened": 20,
+        "signals": 71,
+        "opened": 21,
         "completed": 18,
-        "censored": 2,
+        "censored": 3,
         "wins": 5,
         "losses": 13,
         "winRate": 0.2778,
@@ -3823,7 +3856,7 @@
         "meanPnl": -0.0075
       },
       "test": {
-        "signals": 37,
+        "signals": 35,
         "opened": 6,
         "completed": 1,
         "censored": 5,
@@ -3909,7 +3942,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26DEC31-3.30/candlesticks?start_ts=1796994000&end_ts=1797001200&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26DEC31-3.30/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26DEC31-3.30/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-11T14:00:00.000Z",
           "entryIso": "2026-12-11T15:00:00.000Z",
           "exitIso": "2026-12-11T16:00:00.000Z"
@@ -3948,7 +3981,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1797300000&end_ts=1797307200&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-15T03:00:00.000Z",
           "entryIso": "2026-12-15T04:00:00.000Z",
           "exitIso": "2026-12-15T05:00:00.000Z"
@@ -4454,7 +4487,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1797336000&end_ts=1797343200&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-15T13:00:00.000Z",
           "entryIso": "2026-12-15T14:00:00.000Z",
           "exitIso": "2026-12-15T15:00:00.000Z"
@@ -4493,7 +4526,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1797343200&end_ts=1797350400&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-15T15:00:00.000Z",
           "entryIso": "2026-12-15T16:00:00.000Z",
           "exitIso": "2026-12-15T17:00:00.000Z"
@@ -4732,39 +4765,77 @@
         {
           "strategy": "fade",
           "scenario": "stress",
-          "ticker": "KXBTCD-26DEC1514-T45399.99",
+          "ticker": "KXBTCD-26DEC1514-T45199.99",
           "event": "KXBTCD-26DEC1514",
           "series": "KXBTCD",
           "topic": "crypto",
           "title": "Bitcoin price on Dec 15, 2026?",
-          "side": "yes",
+          "side": "no",
           "contracts": 1,
-          "signalT": 1797360435,
-          "entryT": 1797360504,
-          "entryPrice": 0.14,
-          "cost": 0.14,
-          "entryFee": 0.0085,
+          "signalT": 1797360718,
+          "entryT": 1797360790,
+          "entryPrice": 0.15,
+          "cost": 0.15,
+          "entryFee": 0.009,
           "feeMultiplier": 1,
           "exitT": null,
           "exitPrice": null,
           "exitFee": null,
           "pnl": null,
           "outcome": "censored",
-          "from": 0.35,
-          "to": 0.21,
-          "delta": -0.14,
+          "from": 0.73,
+          "to": 0.88,
+          "delta": 0.15,
           "model": {
-            "side": "yes",
-            "edge": 0.049,
-            "roi": 0.2333,
-            "highRoi": false
+            "side": "no",
+            "edge": 0.0525,
+            "roi": 0.4375,
+            "highRoi": true
           },
-          "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45399.99",
-          "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1514-T45399.99/candlesticks?start_ts=1797360368&end_ts=1797360504&period_interval=60",
+          "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45199.99",
+          "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1514-T45199.99/candlesticks?start_ts=1797360645&end_ts=1797360790&period_interval=60",
           "provenance": "mixed-collector-snapshot",
           "maxSpread": 0.08,
-          "signalIso": "2026-12-15T18:47:15.000Z",
-          "entryIso": "2026-12-15T18:48:24.000Z",
+          "signalIso": "2026-12-15T18:51:58.000Z",
+          "entryIso": "2026-12-15T18:53:10.000Z",
+          "exitIso": null
+        },
+        {
+          "strategy": "fade",
+          "scenario": "stress",
+          "ticker": "KXPRESNOMD-28-ESLO",
+          "event": "KXPRESNOMD-28",
+          "series": "KXPRESNOMD",
+          "topic": "elections",
+          "title": "Will Elissa Slotkin be the nominee for the Presidency for the Democratic party?",
+          "side": "yes",
+          "contracts": 1,
+          "signalT": 1797362151,
+          "entryT": 1797362334,
+          "entryPrice": 0.04,
+          "cost": 0.04,
+          "entryFee": 0.0027,
+          "feeMultiplier": 1,
+          "exitT": null,
+          "exitPrice": null,
+          "exitFee": null,
+          "pnl": null,
+          "outcome": "censored",
+          "from": 0.807,
+          "to": 0.016,
+          "delta": -0.791,
+          "model": {
+            "side": "yes",
+            "edge": 0.2769,
+            "roi": 17.3063,
+            "highRoi": true
+          },
+          "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-ESLO",
+          "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXPRESNOMD/markets/KXPRESNOMD-28-ESLO/candlesticks?start_ts=1797361979&end_ts=1797362334&period_interval=60",
+          "provenance": "mixed-collector-snapshot",
+          "maxSpread": 0.08,
+          "signalIso": "2026-12-15T19:15:51.000Z",
+          "entryIso": "2026-12-15T19:18:54.000Z",
           "exitIso": null
         }
       ],
@@ -5045,11 +5116,6 @@
           "reason": "concentration-or-open-limit"
         },
         {
-          "ticker": "KXBTCD-26DEC1514-T45399.99",
-          "t": 1797360580,
-          "reason": "concentration-or-open-limit"
-        },
-        {
           "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
           "t": 1797360580,
           "reason": "no-two-sided-executable-quote"
@@ -5068,11 +5134,6 @@
           "ticker": "KXWRAPPEDGLOBAL-27ART2-TAY",
           "t": 1797360718,
           "reason": "no-two-sided-executable-quote"
-        },
-        {
-          "ticker": "KXBTCD-26DEC1514-T45199.99",
-          "t": 1797360790,
-          "reason": "concentration-or-open-limit"
         },
         {
           "ticker": "KXBTCD-26DEC1514-T45299.99",
@@ -5178,6 +5239,11 @@
           "ticker": "KXWRAPPEDGLOBAL-27ART2-TAY",
           "t": 1797362151,
           "reason": "no-two-sided-executable-quote"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+          "t": 1797362334,
+          "reason": "no-two-sided-executable-quote"
         }
       ]
     },
@@ -5186,9 +5252,9 @@
       "scenario": "series-fee",
       "all": {
         "signals": 106,
-        "opened": 24,
+        "opened": 25,
         "completed": 19,
-        "censored": 5,
+        "censored": 6,
         "wins": 6,
         "losses": 12,
         "winRate": 0.3158,
@@ -5198,10 +5264,10 @@
         "meanPnl": 0.0198
       },
       "train": {
-        "signals": 69,
-        "opened": 20,
+        "signals": 71,
+        "opened": 21,
         "completed": 18,
-        "censored": 2,
+        "censored": 3,
         "wins": 6,
         "losses": 11,
         "winRate": 0.3333,
@@ -5211,7 +5277,7 @@
         "meanPnl": 0.0321
       },
       "test": {
-        "signals": 37,
+        "signals": 35,
         "opened": 6,
         "completed": 1,
         "censored": 5,
@@ -5297,7 +5363,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26DEC31-3.30/candlesticks?start_ts=1796994000&end_ts=1797001200&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26DEC31-3.30/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26DEC31-3.30/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-11T14:00:00.000Z",
           "entryIso": "2026-12-11T15:00:00.000Z",
           "exitIso": "2026-12-11T16:00:00.000Z"
@@ -5336,7 +5402,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1797300000&end_ts=1797307200&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-15T03:00:00.000Z",
           "entryIso": "2026-12-15T04:00:00.000Z",
           "exitIso": "2026-12-15T05:00:00.000Z"
@@ -5842,7 +5908,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1797336000&end_ts=1797343200&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-15T13:00:00.000Z",
           "entryIso": "2026-12-15T14:00:00.000Z",
           "exitIso": "2026-12-15T15:00:00.000Z"
@@ -5881,7 +5947,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1797343200&end_ts=1797350400&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-15T15:00:00.000Z",
           "entryIso": "2026-12-15T16:00:00.000Z",
           "exitIso": "2026-12-15T17:00:00.000Z"
@@ -6120,39 +6186,77 @@
         {
           "strategy": "fade",
           "scenario": "series-fee",
-          "ticker": "KXBTCD-26DEC1514-T45399.99",
+          "ticker": "KXBTCD-26DEC1514-T45199.99",
           "event": "KXBTCD-26DEC1514",
           "series": "KXBTCD",
           "topic": "crypto",
           "title": "Bitcoin price on Dec 15, 2026?",
-          "side": "yes",
+          "side": "no",
           "contracts": 1,
-          "signalT": 1797360435,
-          "entryT": 1797360504,
-          "entryPrice": 0.12,
-          "cost": 0.12,
-          "entryFee": 0.0074,
+          "signalT": 1797360718,
+          "entryT": 1797360790,
+          "entryPrice": 0.13,
+          "cost": 0.13,
+          "entryFee": 0.008,
           "feeMultiplier": 1,
           "exitT": null,
           "exitPrice": null,
           "exitFee": null,
           "pnl": null,
           "outcome": "censored",
-          "from": 0.35,
-          "to": 0.21,
-          "delta": -0.14,
+          "from": 0.73,
+          "to": 0.88,
+          "delta": 0.15,
           "model": {
-            "side": "yes",
-            "edge": 0.049,
-            "roi": 0.2333,
-            "highRoi": false
+            "side": "no",
+            "edge": 0.0525,
+            "roi": 0.4375,
+            "highRoi": true
           },
-          "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45399.99",
-          "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1514-T45399.99/candlesticks?start_ts=1797360368&end_ts=1797360504&period_interval=60",
+          "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45199.99",
+          "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1514-T45199.99/candlesticks?start_ts=1797360645&end_ts=1797360790&period_interval=60",
           "provenance": "mixed-collector-snapshot",
           "maxSpread": 0.08,
-          "signalIso": "2026-12-15T18:47:15.000Z",
-          "entryIso": "2026-12-15T18:48:24.000Z",
+          "signalIso": "2026-12-15T18:51:58.000Z",
+          "entryIso": "2026-12-15T18:53:10.000Z",
+          "exitIso": null
+        },
+        {
+          "strategy": "fade",
+          "scenario": "series-fee",
+          "ticker": "KXPRESNOMD-28-ESLO",
+          "event": "KXPRESNOMD-28",
+          "series": "KXPRESNOMD",
+          "topic": "elections",
+          "title": "Will Elissa Slotkin be the nominee for the Presidency for the Democratic party?",
+          "side": "yes",
+          "contracts": 1,
+          "signalT": 1797362151,
+          "entryT": 1797362334,
+          "entryPrice": 0.02,
+          "cost": 0.02,
+          "entryFee": 0.0014,
+          "feeMultiplier": 1,
+          "exitT": null,
+          "exitPrice": null,
+          "exitFee": null,
+          "pnl": null,
+          "outcome": "censored",
+          "from": 0.807,
+          "to": 0.016,
+          "delta": -0.791,
+          "model": {
+            "side": "yes",
+            "edge": 0.2769,
+            "roi": 17.3063,
+            "highRoi": true
+          },
+          "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-ESLO",
+          "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXPRESNOMD/markets/KXPRESNOMD-28-ESLO/candlesticks?start_ts=1797361979&end_ts=1797362334&period_interval=60",
+          "provenance": "mixed-collector-snapshot",
+          "maxSpread": 0.08,
+          "signalIso": "2026-12-15T19:15:51.000Z",
+          "entryIso": "2026-12-15T19:18:54.000Z",
           "exitIso": null
         }
       ],
@@ -6433,11 +6537,6 @@
           "reason": "concentration-or-open-limit"
         },
         {
-          "ticker": "KXBTCD-26DEC1514-T45399.99",
-          "t": 1797360580,
-          "reason": "concentration-or-open-limit"
-        },
-        {
           "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
           "t": 1797360580,
           "reason": "no-two-sided-executable-quote"
@@ -6456,11 +6555,6 @@
           "ticker": "KXWRAPPEDGLOBAL-27ART2-TAY",
           "t": 1797360718,
           "reason": "no-two-sided-executable-quote"
-        },
-        {
-          "ticker": "KXBTCD-26DEC1514-T45199.99",
-          "t": 1797360790,
-          "reason": "concentration-or-open-limit"
         },
         {
           "ticker": "KXBTCD-26DEC1514-T45299.99",
@@ -6566,6 +6660,11 @@
           "ticker": "KXWRAPPEDGLOBAL-27ART2-TAY",
           "t": 1797362151,
           "reason": "no-two-sided-executable-quote"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+          "t": 1797362334,
+          "reason": "no-two-sided-executable-quote"
         }
       ]
     },
@@ -6574,9 +6673,9 @@
       "scenario": "no-fee",
       "all": {
         "signals": 106,
-        "opened": 24,
+        "opened": 25,
         "completed": 19,
-        "censored": 5,
+        "censored": 6,
         "wins": 8,
         "losses": 9,
         "winRate": 0.4211,
@@ -6586,10 +6685,10 @@
         "meanPnl": 0.0431
       },
       "train": {
-        "signals": 69,
-        "opened": 20,
+        "signals": 71,
+        "opened": 21,
         "completed": 18,
-        "censored": 2,
+        "censored": 3,
         "wins": 8,
         "losses": 8,
         "winRate": 0.4444,
@@ -6599,7 +6698,7 @@
         "meanPnl": 0.056
       },
       "test": {
-        "signals": 37,
+        "signals": 35,
         "opened": 6,
         "completed": 1,
         "censored": 5,
@@ -6685,7 +6784,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26DEC31-3.30/candlesticks?start_ts=1796994000&end_ts=1797001200&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26DEC31-3.30/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26DEC31-3.30/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-11T14:00:00.000Z",
           "entryIso": "2026-12-11T15:00:00.000Z",
           "exitIso": "2026-12-11T16:00:00.000Z"
@@ -6724,7 +6823,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1797300000&end_ts=1797307200&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-15T03:00:00.000Z",
           "entryIso": "2026-12-15T04:00:00.000Z",
           "exitIso": "2026-12-15T05:00:00.000Z"
@@ -7230,7 +7329,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1797336000&end_ts=1797343200&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-15T13:00:00.000Z",
           "entryIso": "2026-12-15T14:00:00.000Z",
           "exitIso": "2026-12-15T15:00:00.000Z"
@@ -7269,7 +7368,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1797343200&end_ts=1797350400&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-15T15:00:00.000Z",
           "entryIso": "2026-12-15T16:00:00.000Z",
           "exitIso": "2026-12-15T17:00:00.000Z"
@@ -7508,17 +7607,17 @@
         {
           "strategy": "fade",
           "scenario": "no-fee",
-          "ticker": "KXBTCD-26DEC1514-T45399.99",
+          "ticker": "KXBTCD-26DEC1514-T45199.99",
           "event": "KXBTCD-26DEC1514",
           "series": "KXBTCD",
           "topic": "crypto",
           "title": "Bitcoin price on Dec 15, 2026?",
-          "side": "yes",
+          "side": "no",
           "contracts": 1,
-          "signalT": 1797360435,
-          "entryT": 1797360504,
-          "entryPrice": 0.12,
-          "cost": 0.12,
+          "signalT": 1797360718,
+          "entryT": 1797360790,
+          "entryPrice": 0.13,
+          "cost": 0.13,
           "entryFee": 0,
           "feeMultiplier": 1,
           "exitT": null,
@@ -7526,21 +7625,59 @@
           "exitFee": null,
           "pnl": null,
           "outcome": "censored",
-          "from": 0.35,
-          "to": 0.21,
-          "delta": -0.14,
+          "from": 0.73,
+          "to": 0.88,
+          "delta": 0.15,
           "model": {
-            "side": "yes",
-            "edge": 0.049,
-            "roi": 0.2333,
-            "highRoi": false
+            "side": "no",
+            "edge": 0.0525,
+            "roi": 0.4375,
+            "highRoi": true
           },
-          "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45399.99",
-          "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1514-T45399.99/candlesticks?start_ts=1797360368&end_ts=1797360504&period_interval=60",
+          "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45199.99",
+          "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1514-T45199.99/candlesticks?start_ts=1797360645&end_ts=1797360790&period_interval=60",
           "provenance": "mixed-collector-snapshot",
           "maxSpread": 0.08,
-          "signalIso": "2026-12-15T18:47:15.000Z",
-          "entryIso": "2026-12-15T18:48:24.000Z",
+          "signalIso": "2026-12-15T18:51:58.000Z",
+          "entryIso": "2026-12-15T18:53:10.000Z",
+          "exitIso": null
+        },
+        {
+          "strategy": "fade",
+          "scenario": "no-fee",
+          "ticker": "KXPRESNOMD-28-ESLO",
+          "event": "KXPRESNOMD-28",
+          "series": "KXPRESNOMD",
+          "topic": "elections",
+          "title": "Will Elissa Slotkin be the nominee for the Presidency for the Democratic party?",
+          "side": "yes",
+          "contracts": 1,
+          "signalT": 1797362151,
+          "entryT": 1797362334,
+          "entryPrice": 0.02,
+          "cost": 0.02,
+          "entryFee": 0,
+          "feeMultiplier": 1,
+          "exitT": null,
+          "exitPrice": null,
+          "exitFee": null,
+          "pnl": null,
+          "outcome": "censored",
+          "from": 0.807,
+          "to": 0.016,
+          "delta": -0.791,
+          "model": {
+            "side": "yes",
+            "edge": 0.2769,
+            "roi": 17.3063,
+            "highRoi": true
+          },
+          "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-ESLO",
+          "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXPRESNOMD/markets/KXPRESNOMD-28-ESLO/candlesticks?start_ts=1797361979&end_ts=1797362334&period_interval=60",
+          "provenance": "mixed-collector-snapshot",
+          "maxSpread": 0.08,
+          "signalIso": "2026-12-15T19:15:51.000Z",
+          "entryIso": "2026-12-15T19:18:54.000Z",
           "exitIso": null
         }
       ],
@@ -7821,11 +7958,6 @@
           "reason": "concentration-or-open-limit"
         },
         {
-          "ticker": "KXBTCD-26DEC1514-T45399.99",
-          "t": 1797360580,
-          "reason": "concentration-or-open-limit"
-        },
-        {
           "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
           "t": 1797360580,
           "reason": "no-two-sided-executable-quote"
@@ -7844,11 +7976,6 @@
           "ticker": "KXWRAPPEDGLOBAL-27ART2-TAY",
           "t": 1797360718,
           "reason": "no-two-sided-executable-quote"
-        },
-        {
-          "ticker": "KXBTCD-26DEC1514-T45199.99",
-          "t": 1797360790,
-          "reason": "concentration-or-open-limit"
         },
         {
           "ticker": "KXBTCD-26DEC1514-T45299.99",
@@ -7954,6 +8081,11 @@
           "ticker": "KXWRAPPEDGLOBAL-27ART2-TAY",
           "t": 1797362151,
           "reason": "no-two-sided-executable-quote"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+          "t": 1797362334,
+          "reason": "no-two-sided-executable-quote"
         }
       ]
     },
@@ -7974,10 +8106,10 @@
         "meanPnl": -0.1098
       },
       "train": {
-        "signals": 69,
-        "opened": 20,
+        "signals": 71,
+        "opened": 21,
         "completed": 18,
-        "censored": 2,
+        "censored": 3,
         "wins": 6,
         "losses": 12,
         "winRate": 0.3333,
@@ -7987,10 +8119,10 @@
         "meanPnl": -0.1253
       },
       "test": {
-        "signals": 37,
-        "opened": 7,
+        "signals": 35,
+        "opened": 6,
         "completed": 1,
-        "censored": 6,
+        "censored": 5,
         "wins": 1,
         "losses": 0,
         "winRate": 1,
@@ -8073,7 +8205,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26DEC31-3.30/candlesticks?start_ts=1796994000&end_ts=1797001200&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26DEC31-3.30/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26DEC31-3.30/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-11T14:00:00.000Z",
           "entryIso": "2026-12-11T15:00:00.000Z",
           "exitIso": "2026-12-11T16:00:00.000Z"
@@ -8112,7 +8244,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1797300000&end_ts=1797307200&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-15T03:00:00.000Z",
           "entryIso": "2026-12-15T04:00:00.000Z",
           "exitIso": "2026-12-15T05:00:00.000Z"
@@ -8618,7 +8750,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1797336000&end_ts=1797343200&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-15T13:00:00.000Z",
           "entryIso": "2026-12-15T14:00:00.000Z",
           "exitIso": "2026-12-15T15:00:00.000Z"
@@ -8657,7 +8789,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1797343200&end_ts=1797350400&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-15T15:00:00.000Z",
           "entryIso": "2026-12-15T16:00:00.000Z",
           "exitIso": "2026-12-15T17:00:00.000Z"
@@ -8896,39 +9028,39 @@
         {
           "strategy": "momentum",
           "scenario": "base",
-          "ticker": "KXBTCD-26DEC1514-T45399.99",
+          "ticker": "KXBTCD-26DEC1514-T45199.99",
           "event": "KXBTCD-26DEC1514",
           "series": "KXBTCD",
           "topic": "crypto",
           "title": "Bitcoin price on Dec 15, 2026?",
-          "side": "no",
+          "side": "yes",
           "contracts": 1,
-          "signalT": 1797360435,
-          "entryT": 1797360504,
-          "entryPrice": 0.89,
-          "cost": 0.89,
-          "entryFee": 0.0069,
+          "signalT": 1797360718,
+          "entryT": 1797360790,
+          "entryPrice": 0.88,
+          "cost": 0.88,
+          "entryFee": 0.0074,
           "feeMultiplier": 1,
           "exitT": null,
           "exitPrice": null,
           "exitFee": null,
           "pnl": null,
           "outcome": "censored",
-          "from": 0.35,
-          "to": 0.21,
-          "delta": -0.14,
+          "from": 0.73,
+          "to": 0.88,
+          "delta": 0.15,
           "model": {
-            "side": "yes",
-            "edge": 0.049,
-            "roi": 0.2333,
-            "highRoi": false
+            "side": "no",
+            "edge": 0.0525,
+            "roi": 0.4375,
+            "highRoi": true
           },
-          "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45399.99",
-          "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1514-T45399.99/candlesticks?start_ts=1797360368&end_ts=1797360504&period_interval=60",
+          "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45199.99",
+          "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1514-T45199.99/candlesticks?start_ts=1797360645&end_ts=1797360790&period_interval=60",
           "provenance": "mixed-collector-snapshot",
           "maxSpread": 0.08,
-          "signalIso": "2026-12-15T18:47:15.000Z",
-          "entryIso": "2026-12-15T18:48:24.000Z",
+          "signalIso": "2026-12-15T18:51:58.000Z",
+          "entryIso": "2026-12-15T18:53:10.000Z",
           "exitIso": null
         },
         {
@@ -9247,11 +9379,6 @@
           "reason": "concentration-or-open-limit"
         },
         {
-          "ticker": "KXBTCD-26DEC1514-T45399.99",
-          "t": 1797360580,
-          "reason": "concentration-or-open-limit"
-        },
-        {
           "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
           "t": 1797360580,
           "reason": "no-two-sided-executable-quote"
@@ -9270,11 +9397,6 @@
           "ticker": "KXWRAPPEDGLOBAL-27ART2-TAY",
           "t": 1797360718,
           "reason": "no-two-sided-executable-quote"
-        },
-        {
-          "ticker": "KXBTCD-26DEC1514-T45199.99",
-          "t": 1797360790,
-          "reason": "concentration-or-open-limit"
         },
         {
           "ticker": "KXBTCD-26DEC1514-T45299.99",
@@ -9375,6 +9497,16 @@
           "ticker": "KXWRAPPEDGLOBAL-27ART2-TAY",
           "t": 1797362151,
           "reason": "no-two-sided-executable-quote"
+        },
+        {
+          "ticker": "KXPRESNOMD-28-ESLO",
+          "t": 1797362334,
+          "reason": "price-outside-risk-band"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+          "t": 1797362334,
+          "reason": "no-two-sided-executable-quote"
         }
       ]
     },
@@ -9395,10 +9527,10 @@
         "meanPnl": -0.1463
       },
       "train": {
-        "signals": 69,
-        "opened": 20,
+        "signals": 71,
+        "opened": 21,
         "completed": 18,
-        "censored": 2,
+        "censored": 3,
         "wins": 4,
         "losses": 14,
         "winRate": 0.2222,
@@ -9408,10 +9540,10 @@
         "meanPnl": -0.1628
       },
       "test": {
-        "signals": 37,
-        "opened": 7,
+        "signals": 35,
+        "opened": 6,
         "completed": 1,
-        "censored": 6,
+        "censored": 5,
         "wins": 1,
         "losses": 0,
         "winRate": 1,
@@ -9494,7 +9626,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26DEC31-3.30/candlesticks?start_ts=1796994000&end_ts=1797001200&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26DEC31-3.30/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26DEC31-3.30/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-11T14:00:00.000Z",
           "entryIso": "2026-12-11T15:00:00.000Z",
           "exitIso": "2026-12-11T16:00:00.000Z"
@@ -9533,7 +9665,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1797300000&end_ts=1797307200&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-15T03:00:00.000Z",
           "entryIso": "2026-12-15T04:00:00.000Z",
           "exitIso": "2026-12-15T05:00:00.000Z"
@@ -10039,7 +10171,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1797336000&end_ts=1797343200&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-15T13:00:00.000Z",
           "entryIso": "2026-12-15T14:00:00.000Z",
           "exitIso": "2026-12-15T15:00:00.000Z"
@@ -10078,7 +10210,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1797343200&end_ts=1797350400&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-15T15:00:00.000Z",
           "entryIso": "2026-12-15T16:00:00.000Z",
           "exitIso": "2026-12-15T17:00:00.000Z"
@@ -10317,39 +10449,39 @@
         {
           "strategy": "momentum",
           "scenario": "stress",
-          "ticker": "KXBTCD-26DEC1514-T45399.99",
+          "ticker": "KXBTCD-26DEC1514-T45199.99",
           "event": "KXBTCD-26DEC1514",
           "series": "KXBTCD",
           "topic": "crypto",
           "title": "Bitcoin price on Dec 15, 2026?",
-          "side": "no",
+          "side": "yes",
           "contracts": 1,
-          "signalT": 1797360435,
-          "entryT": 1797360504,
-          "entryPrice": 0.91,
-          "cost": 0.91,
-          "entryFee": 0.0058,
+          "signalT": 1797360718,
+          "entryT": 1797360790,
+          "entryPrice": 0.9,
+          "cost": 0.9,
+          "entryFee": 0.0063,
           "feeMultiplier": 1,
           "exitT": null,
           "exitPrice": null,
           "exitFee": null,
           "pnl": null,
           "outcome": "censored",
-          "from": 0.35,
-          "to": 0.21,
-          "delta": -0.14,
+          "from": 0.73,
+          "to": 0.88,
+          "delta": 0.15,
           "model": {
-            "side": "yes",
-            "edge": 0.049,
-            "roi": 0.2333,
-            "highRoi": false
+            "side": "no",
+            "edge": 0.0525,
+            "roi": 0.4375,
+            "highRoi": true
           },
-          "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45399.99",
-          "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1514-T45399.99/candlesticks?start_ts=1797360368&end_ts=1797360504&period_interval=60",
+          "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45199.99",
+          "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1514-T45199.99/candlesticks?start_ts=1797360645&end_ts=1797360790&period_interval=60",
           "provenance": "mixed-collector-snapshot",
           "maxSpread": 0.08,
-          "signalIso": "2026-12-15T18:47:15.000Z",
-          "entryIso": "2026-12-15T18:48:24.000Z",
+          "signalIso": "2026-12-15T18:51:58.000Z",
+          "entryIso": "2026-12-15T18:53:10.000Z",
           "exitIso": null
         },
         {
@@ -10668,11 +10800,6 @@
           "reason": "concentration-or-open-limit"
         },
         {
-          "ticker": "KXBTCD-26DEC1514-T45399.99",
-          "t": 1797360580,
-          "reason": "concentration-or-open-limit"
-        },
-        {
           "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
           "t": 1797360580,
           "reason": "no-two-sided-executable-quote"
@@ -10691,11 +10818,6 @@
           "ticker": "KXWRAPPEDGLOBAL-27ART2-TAY",
           "t": 1797360718,
           "reason": "no-two-sided-executable-quote"
-        },
-        {
-          "ticker": "KXBTCD-26DEC1514-T45199.99",
-          "t": 1797360790,
-          "reason": "concentration-or-open-limit"
         },
         {
           "ticker": "KXBTCD-26DEC1514-T45299.99",
@@ -10796,6 +10918,16 @@
           "ticker": "KXWRAPPEDGLOBAL-27ART2-TAY",
           "t": 1797362151,
           "reason": "no-two-sided-executable-quote"
+        },
+        {
+          "ticker": "KXPRESNOMD-28-ESLO",
+          "t": 1797362334,
+          "reason": "price-outside-risk-band"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+          "t": 1797362334,
+          "reason": "no-two-sided-executable-quote"
         }
       ]
     },
@@ -10816,10 +10948,10 @@
         "meanPnl": -0.1082
       },
       "train": {
-        "signals": 69,
-        "opened": 20,
+        "signals": 71,
+        "opened": 21,
         "completed": 18,
-        "censored": 2,
+        "censored": 3,
         "wins": 6,
         "losses": 12,
         "winRate": 0.3333,
@@ -10829,10 +10961,10 @@
         "meanPnl": -0.1236
       },
       "test": {
-        "signals": 37,
-        "opened": 7,
+        "signals": 35,
+        "opened": 6,
         "completed": 1,
-        "censored": 6,
+        "censored": 5,
         "wins": 1,
         "losses": 0,
         "winRate": 1,
@@ -10915,7 +11047,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26DEC31-3.30/candlesticks?start_ts=1796994000&end_ts=1797001200&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26DEC31-3.30/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26DEC31-3.30/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-11T14:00:00.000Z",
           "entryIso": "2026-12-11T15:00:00.000Z",
           "exitIso": "2026-12-11T16:00:00.000Z"
@@ -10954,7 +11086,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1797300000&end_ts=1797307200&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-15T03:00:00.000Z",
           "entryIso": "2026-12-15T04:00:00.000Z",
           "exitIso": "2026-12-15T05:00:00.000Z"
@@ -11460,7 +11592,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1797336000&end_ts=1797343200&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-15T13:00:00.000Z",
           "entryIso": "2026-12-15T14:00:00.000Z",
           "exitIso": "2026-12-15T15:00:00.000Z"
@@ -11499,7 +11631,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1797343200&end_ts=1797350400&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-15T15:00:00.000Z",
           "entryIso": "2026-12-15T16:00:00.000Z",
           "exitIso": "2026-12-15T17:00:00.000Z"
@@ -11738,39 +11870,39 @@
         {
           "strategy": "momentum",
           "scenario": "series-fee",
-          "ticker": "KXBTCD-26DEC1514-T45399.99",
+          "ticker": "KXBTCD-26DEC1514-T45199.99",
           "event": "KXBTCD-26DEC1514",
           "series": "KXBTCD",
           "topic": "crypto",
           "title": "Bitcoin price on Dec 15, 2026?",
-          "side": "no",
+          "side": "yes",
           "contracts": 1,
-          "signalT": 1797360435,
-          "entryT": 1797360504,
-          "entryPrice": 0.89,
-          "cost": 0.89,
-          "entryFee": 0.0069,
+          "signalT": 1797360718,
+          "entryT": 1797360790,
+          "entryPrice": 0.88,
+          "cost": 0.88,
+          "entryFee": 0.0074,
           "feeMultiplier": 1,
           "exitT": null,
           "exitPrice": null,
           "exitFee": null,
           "pnl": null,
           "outcome": "censored",
-          "from": 0.35,
-          "to": 0.21,
-          "delta": -0.14,
+          "from": 0.73,
+          "to": 0.88,
+          "delta": 0.15,
           "model": {
-            "side": "yes",
-            "edge": 0.049,
-            "roi": 0.2333,
-            "highRoi": false
+            "side": "no",
+            "edge": 0.0525,
+            "roi": 0.4375,
+            "highRoi": true
           },
-          "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45399.99",
-          "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1514-T45399.99/candlesticks?start_ts=1797360368&end_ts=1797360504&period_interval=60",
+          "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45199.99",
+          "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1514-T45199.99/candlesticks?start_ts=1797360645&end_ts=1797360790&period_interval=60",
           "provenance": "mixed-collector-snapshot",
           "maxSpread": 0.08,
-          "signalIso": "2026-12-15T18:47:15.000Z",
-          "entryIso": "2026-12-15T18:48:24.000Z",
+          "signalIso": "2026-12-15T18:51:58.000Z",
+          "entryIso": "2026-12-15T18:53:10.000Z",
           "exitIso": null
         },
         {
@@ -12089,11 +12221,6 @@
           "reason": "concentration-or-open-limit"
         },
         {
-          "ticker": "KXBTCD-26DEC1514-T45399.99",
-          "t": 1797360580,
-          "reason": "concentration-or-open-limit"
-        },
-        {
           "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
           "t": 1797360580,
           "reason": "no-two-sided-executable-quote"
@@ -12112,11 +12239,6 @@
           "ticker": "KXWRAPPEDGLOBAL-27ART2-TAY",
           "t": 1797360718,
           "reason": "no-two-sided-executable-quote"
-        },
-        {
-          "ticker": "KXBTCD-26DEC1514-T45199.99",
-          "t": 1797360790,
-          "reason": "concentration-or-open-limit"
         },
         {
           "ticker": "KXBTCD-26DEC1514-T45299.99",
@@ -12217,6 +12339,16 @@
           "ticker": "KXWRAPPEDGLOBAL-27ART2-TAY",
           "t": 1797362151,
           "reason": "no-two-sided-executable-quote"
+        },
+        {
+          "ticker": "KXPRESNOMD-28-ESLO",
+          "t": 1797362334,
+          "reason": "price-outside-risk-band"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+          "t": 1797362334,
+          "reason": "no-two-sided-executable-quote"
         }
       ]
     },
@@ -12237,10 +12369,10 @@
         "meanPnl": -0.0852
       },
       "train": {
-        "signals": 69,
-        "opened": 20,
+        "signals": 71,
+        "opened": 21,
         "completed": 18,
-        "censored": 2,
+        "censored": 3,
         "wins": 7,
         "losses": 11,
         "winRate": 0.3889,
@@ -12250,10 +12382,10 @@
         "meanPnl": -0.0999
       },
       "test": {
-        "signals": 37,
-        "opened": 7,
+        "signals": 35,
+        "opened": 6,
         "completed": 1,
-        "censored": 6,
+        "censored": 5,
         "wins": 1,
         "losses": 0,
         "winRate": 1,
@@ -12336,7 +12468,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26DEC31-3.30/candlesticks?start_ts=1796994000&end_ts=1797001200&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26DEC31-3.30/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26DEC31-3.30/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-11T14:00:00.000Z",
           "entryIso": "2026-12-11T15:00:00.000Z",
           "exitIso": "2026-12-11T16:00:00.000Z"
@@ -12375,7 +12507,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1797300000&end_ts=1797307200&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-15T03:00:00.000Z",
           "entryIso": "2026-12-15T04:00:00.000Z",
           "exitIso": "2026-12-15T05:00:00.000Z"
@@ -12881,7 +13013,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1797336000&end_ts=1797343200&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-15T13:00:00.000Z",
           "entryIso": "2026-12-15T14:00:00.000Z",
           "exitIso": "2026-12-15T15:00:00.000Z"
@@ -12920,7 +13052,7 @@
           "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1797343200&end_ts=1797350400&period_interval=60",
           "provenance": "official-candle",
           "maxSpread": 0.08,
-          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757415&end_ts=1797362215&period_interval=60",
+          "exitSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1517-T45499.99/candlesticks?start_ts=1796757610&end_ts=1797362410&period_interval=60",
           "signalIso": "2026-12-15T15:00:00.000Z",
           "entryIso": "2026-12-15T16:00:00.000Z",
           "exitIso": "2026-12-15T17:00:00.000Z"
@@ -13159,17 +13291,17 @@
         {
           "strategy": "momentum",
           "scenario": "no-fee",
-          "ticker": "KXBTCD-26DEC1514-T45399.99",
+          "ticker": "KXBTCD-26DEC1514-T45199.99",
           "event": "KXBTCD-26DEC1514",
           "series": "KXBTCD",
           "topic": "crypto",
           "title": "Bitcoin price on Dec 15, 2026?",
-          "side": "no",
+          "side": "yes",
           "contracts": 1,
-          "signalT": 1797360435,
-          "entryT": 1797360504,
-          "entryPrice": 0.89,
-          "cost": 0.89,
+          "signalT": 1797360718,
+          "entryT": 1797360790,
+          "entryPrice": 0.88,
+          "cost": 0.88,
           "entryFee": 0,
           "feeMultiplier": 1,
           "exitT": null,
@@ -13177,21 +13309,21 @@
           "exitFee": null,
           "pnl": null,
           "outcome": "censored",
-          "from": 0.35,
-          "to": 0.21,
-          "delta": -0.14,
+          "from": 0.73,
+          "to": 0.88,
+          "delta": 0.15,
           "model": {
-            "side": "yes",
-            "edge": 0.049,
-            "roi": 0.2333,
-            "highRoi": false
+            "side": "no",
+            "edge": 0.0525,
+            "roi": 0.4375,
+            "highRoi": true
           },
-          "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45399.99",
-          "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1514-T45399.99/candlesticks?start_ts=1797360368&end_ts=1797360504&period_interval=60",
+          "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45199.99",
+          "candleSource": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1514-T45199.99/candlesticks?start_ts=1797360645&end_ts=1797360790&period_interval=60",
           "provenance": "mixed-collector-snapshot",
           "maxSpread": 0.08,
-          "signalIso": "2026-12-15T18:47:15.000Z",
-          "entryIso": "2026-12-15T18:48:24.000Z",
+          "signalIso": "2026-12-15T18:51:58.000Z",
+          "entryIso": "2026-12-15T18:53:10.000Z",
           "exitIso": null
         },
         {
@@ -13510,11 +13642,6 @@
           "reason": "concentration-or-open-limit"
         },
         {
-          "ticker": "KXBTCD-26DEC1514-T45399.99",
-          "t": 1797360580,
-          "reason": "concentration-or-open-limit"
-        },
-        {
           "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
           "t": 1797360580,
           "reason": "no-two-sided-executable-quote"
@@ -13533,11 +13660,6 @@
           "ticker": "KXWRAPPEDGLOBAL-27ART2-TAY",
           "t": 1797360718,
           "reason": "no-two-sided-executable-quote"
-        },
-        {
-          "ticker": "KXBTCD-26DEC1514-T45199.99",
-          "t": 1797360790,
-          "reason": "concentration-or-open-limit"
         },
         {
           "ticker": "KXBTCD-26DEC1514-T45299.99",
@@ -13637,6 +13759,16 @@
         {
           "ticker": "KXWRAPPEDGLOBAL-27ART2-TAY",
           "t": 1797362151,
+          "reason": "no-two-sided-executable-quote"
+        },
+        {
+          "ticker": "KXPRESNOMD-28-ESLO",
+          "t": 1797362334,
+          "reason": "price-outside-risk-band"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+          "t": 1797362334,
           "reason": "no-two-sided-executable-quote"
         }
       ]
