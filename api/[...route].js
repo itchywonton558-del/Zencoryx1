@@ -28,6 +28,7 @@
  */
 'use strict';
 const crypto = require('crypto');
+const { privateRouteDecision } = require('../server/desk-gate.js');
 
 const DEFAULT_BASE = 'https://external-api.demo.kalshi.co/trade-api/v2';
 const BASE = (process.env.KALSHI_BASE_URL || DEFAULT_BASE).replace(/\/+$/, '');
@@ -183,6 +184,8 @@ module.exports = async (req, res) => {
     }
 
     if (p === '/selftest') {
+      // Signed demo-account probes only run for a caller holding DESK_ACCESS_TOKEN (F-45-01).
+      const mayReadPrivate = privateRouteDecision(req).status === 0;
       const probes = [];
       const push = (name, r) => probes.push({
         name, path: r.path + (r.qs ? '?' + r.qs : ''), status: r.status,
@@ -205,10 +208,12 @@ module.exports = async (req, res) => {
         await run('market', `/markets/${ticker}`);
         await run('orderbook', `/markets/${ticker}/orderbook?depth=5`);
       }
-      const bal = await (async () => { try { return await call('GET', '/portfolio/balance'); } catch (e) { return { status: 0, ok: false, json: { message: e.message }, ms: 0, path: '/portfolio/balance', qs: '' }; } })();
-      push('portfolio_balance', bal);
-      const pos = await (async () => { try { return await call('GET', '/portfolio/positions?limit=5'); } catch (e) { return { status: 0, ok: false, json: { message: e.message }, ms: 0, path: '/portfolio/positions', qs: '' }; } })();
-      push('portfolio_positions', pos);
+      if (mayReadPrivate) {
+        const bal = await (async () => { try { return await call('GET', '/portfolio/balance'); } catch (e) { return { status: 0, ok: false, json: { message: e.message }, ms: 0, path: '/portfolio/balance', qs: '' }; } })();
+        push('portfolio_balance', bal);
+        const pos = await (async () => { try { return await call('GET', '/portfolio/positions?limit=5'); } catch (e) { return { status: 0, ok: false, json: { message: e.message }, ms: 0, path: '/portfolio/positions', qs: '' }; } })();
+        push('portfolio_positions', pos);
+      }
       const summary = {
         ranAt: new Date().toISOString(),
         base: BASE,
@@ -278,6 +283,9 @@ module.exports = async (req, res) => {
     }
 
     if (p === '/portfolio') {
+      // F-45-01: signed demo-account data is fail-closed behind DESK_ACCESS_TOKEN.
+      const gate = privateRouteDecision(req);
+      if (gate.status) return send(res, gate.status, gate.body);
       const out = { fetchedAt: new Date().toISOString(), base: BASE };
       for (const [name, route] of [['balance', '/portfolio/balance'], ['positions', '/portfolio/positions?limit=200'], ['fills', '/portfolio/fills?limit=100'], ['orders', '/portfolio/orders?limit=100']]) {
         try {
@@ -289,6 +297,9 @@ module.exports = async (req, res) => {
     }
 
     if (p === '/order' && req.method === 'POST') {
+      // F-45-01: order placement requires BOTH the caller token and the env gate.
+      const gate = privateRouteDecision(req);
+      if (gate.status) return send(res, gate.status, gate.body);
       if (!ORDERS_ENABLED) return send(res, 403, { error: 'demo_orders_disabled', hint: 'Set KALSHI_ALLOW_DEMO_ORDERS=1 in the server environment.' });
       if (!IS_DEMO) return send(res, 403, { error: 'refusing_production_order', hint: 'This desk only places orders against a demo base URL.' });
       let body = req.body;

@@ -1,6 +1,7 @@
 // Read-only authenticated portfolio proxy. Disabled unless a rotated server-side key is configured.
 // Official docs: https://docs.kalshi.com/api-reference/portfolio/get-balance
 const { signingConfig, signedFetch } = require('./a9-signing');
+const { privateRouteDecision } = require('../server/desk-gate.js');
 
 const ALLOWED = new Set(['/portfolio/balance', '/portfolio/positions', '/portfolio/orders']);
 
@@ -16,6 +17,9 @@ module.exports = async (req, res) => {
     res.status(503).json({ authConfigured: false, error: 'rotated server-side Kalshi key required', source: 'https://docs.kalshi.com/getting_started/api_keys' });
     return;
   }
+  // F-45-01 (2026-12-15): signed account reads are fail-closed behind DESK_ACCESS_TOKEN.
+  const gate = privateRouteDecision(req);
+  if (gate.status) { res.status(gate.status).json(gate.body); return; }
   try {
     const r = await signedFetch('GET', path);
     res.status(r.status).setHeader('Content-Type', 'application/json').send(r.body);

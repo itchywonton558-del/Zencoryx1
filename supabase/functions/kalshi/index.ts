@@ -14,11 +14,30 @@ const PROD_BASE = "https://external-api.kalshi.com/trade-api/v2";
 const KEY_ID = Deno.env.get("KALSHI_KEY_ID") ?? "";
 const PEM = Deno.env.get("KALSHI_PRIVATE_KEY_PEM") ?? Deno.env.get("KALSHI_PRIVATE_KEY") ?? "";
 const ORDERS_ENABLED = (Deno.env.get("KALSHI_ALLOW_DEMO_ORDERS") ?? "0") === "1";
+// F-45-01 (verified live 2026-12-15): the signed demo-account routes are fail-closed.
+// They answer only when DESK_ACCESS_TOKEN is set as a function secret AND the caller
+// presents it (x-desk-token header or Authorization: Bearer). No token => 403.
+// Public market-data routes are unaffected (no auth needed per official docs).
+const DESK_TOKEN = (Deno.env.get("DESK_ACCESS_TOKEN") ?? "").trim();
+function privateAllowed(req: Request): boolean {
+  if (!DESK_TOKEN) return false;
+  const direct = (req.headers.get("x-desk-token") ?? "").trim();
+  const auth = req.headers.get("authorization") ?? "";
+  const m = /^Bearer\s+(.+)$/i.exec(auth);
+  const got = direct || (m ? m[1].trim() : "");
+  return Boolean(got) && got.length === DESK_TOKEN.length && timingSafeEqualStr(got, DESK_TOKEN);
+}
+function timingSafeEqualStr(a: string, b: string): boolean {
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+const PRIVATE_LOCKED = { error: "private_routes_locked", detail: "Signed demo-account routes are disabled until DESK_ACCESS_TOKEN is set on this function and sent as x-desk-token or Authorization: Bearer.", source: "https://docs.kalshi.com/getting_started/api_keys" };
 const DEMO_BASE_ENV = (Deno.env.get("KALSHI_BASE_URL") ?? DEMO_BASE).replace(/\/+$/, "");
 
 const CORS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "content-type",
+  "Access-Control-Allow-Headers": "content-type, authorization, x-desk-token",
   "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store",
@@ -272,6 +291,7 @@ Deno.serve(async (req: Request) => {
   }
 
   if (p === "/selftest") {
+    const mayReadPrivate = privateAllowed(req);
     const probes: any[] = [];
     const run = async (name: string, route: string, e: string) => {
       const r = await call("GET", route, { env: e });
@@ -287,8 +307,10 @@ Deno.serve(async (req: Request) => {
       await run("market", `/markets/${first.ticker}`, prodList.ok ? "prod" : "demo");
       await run("orderbook", `/markets/${first.ticker}/orderbook?depth=3`, prodList.ok ? "prod" : "demo");
     }
-    await run("demo_portfolio_balance", "/portfolio/balance", "demo");
-    await run("demo_portfolio_positions", "/portfolio/positions?limit=3", "demo");
+    if (mayReadPrivate) {
+      await run("demo_portfolio_balance", "/portfolio/balance", "demo");
+      await run("demo_portfolio_positions", "/portfolio/positions?limit=3", "demo");
+    }
     return json(200, {
       ranAt: new Date().toISOString(),
       allOk: probes.every((x) => x.ok), passed: probes.filter((x) => x.ok).length, total: probes.length,
@@ -351,6 +373,9 @@ Deno.serve(async (req: Request) => {
   }
 
   if (p === "/portfolio") {
+    // F-45-01: signed demo-account data is fail-closed behind DESK_ACCESS_TOKEN.
+    if (!DESK_TOKEN) return json(403, PRIVATE_LOCKED);
+    if (!privateAllowed(req)) return json(401, { error: "invalid_desk_token" });
     const out: Record<string, unknown> = { fetchedAt: new Date().toISOString(), base: DEMO_BASE_ENV, environment: "demo" };
     const routes: [string, string][] = [
       ["balance", "/portfolio/balance"], ["positions", "/portfolio/positions?limit=200"],
@@ -364,6 +389,9 @@ Deno.serve(async (req: Request) => {
   }
 
   if (p === "/order" && req.method === "POST") {
+    // F-45-01: order placement requires BOTH the env gate and the caller token.
+    if (!DESK_TOKEN) return json(403, PRIVATE_LOCKED);
+    if (!privateAllowed(req)) return json(401, { error: "invalid_desk_token" });
     if (!ORDERS_ENABLED) return json(403, { error: "demo_orders_disabled", hint: "Set KALSHI_ALLOW_DEMO_ORDERS=1." });
     let body: any = {};
     try { body = await req.json(); } catch { body = {}; }

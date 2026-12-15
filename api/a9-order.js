@@ -3,6 +3,7 @@
 // Official docs: https://docs.kalshi.com/getting_started/quick_start_create_order
 const crypto = require('crypto');
 const { signingConfig, signedFetch } = require('./a9-signing');
+const { privateRouteDecision } = require('../server/desk-gate.js');
 
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -14,6 +15,9 @@ module.exports = async (req, res) => {
     res.status(503).json({ executionEnabled: false, error: 'demo order execution disabled; rotated key and kill-switch review required', source: 'https://docs.kalshi.com/getting_started/quick_start_create_order' });
     return;
   }
+  // F-45-01 (2026-12-15): order placement requires the caller DESK_ACCESS_TOKEN as well.
+  const gate = privateRouteDecision(req);
+  if (gate.status) { res.status(gate.status).json(gate.body); return; }
   const b = req.body || {};
   const ticker = String(b.ticker || '');
   const side = String(b.side || '');

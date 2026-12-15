@@ -20,7 +20,7 @@ const app = express();
 app.use(express.json({ limit: '64kb' }));
 app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-desk-token');
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
   if (req.method === 'OPTIONS') return res.sendStatus(204);
   next();
@@ -104,8 +104,16 @@ app.get('/api/series/:seriesTicker/markets/:ticker/candlesticks', async (req, re
 });
 
 // --- Authenticated portfolio (requires KALSHI_KEY_ID + KALSHI_PRIVATE_KEY) ---
+// SECURITY (F-45-01, verified 2026-12-15): signed routes are fail-closed. They are served
+// only when the server env sets DESK_ACCESS_TOKEN and the caller presents it
+// (x-desk-token header or Authorization: Bearer). Without a token they return 403.
+// See server/desk-gate.js. Public market-data routes above need no auth (official docs:
+// https://docs.kalshi.com/getting_started/quick_start_market_data).
+const { privateRouteDecision } = require('./desk-gate.js');
 function requireAuth(req, res) {
   if (!KEY_ID || !privateKey) { res.status(401).json({ error: 'auth_not_configured', detail: 'Set KALSHI_KEY_ID and KALSHI_PRIVATE_KEY on the server (Vercel env vars). Never expose the private key in the browser.' }); return false; }
+  const gate = privateRouteDecision(req);
+  if (gate.status) { res.status(gate.status).json(gate.body); return false; }
   return true;
 }
 app.get('/api/balance', async (req, res) => {

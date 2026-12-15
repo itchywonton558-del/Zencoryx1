@@ -18,6 +18,9 @@
 import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { privateRouteDecision } = require('./desk-gate.js');
 
 const BASE = (process.env.KALSHI_API_BASE || 'https://external-api.demo.kalshi.co/trade-api/v2').replace(/\/+$/, '');
 const KEY_ID = process.env.KALSHI_API_KEY_ID || '';
@@ -42,7 +45,7 @@ async function kalshi(method, path, jsonBody) {
 }
 function send(res, status, obj) {
   const body = JSON.stringify(obj);
-  res.writeHead(status, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,DELETE,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' });
+  res.writeHead(status, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,DELETE,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-desk-token' });
   res.end(body);
 }
 const server = http.createServer(async (req, res) => {
@@ -50,6 +53,10 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,DELETE,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' }); return res.end(); }
   if (u.pathname === '/health') return send(res, 200, { ok: true, configured: !!(KEY_ID && PEM), tradesEnabled: ALLOW_TRADES, base: BASE });
   if (!KEY_ID || !PEM) return send(res, 503, { error: 'not configured: set KALSHI_API_KEY_ID and KALSHI_PRIVATE_KEY_PEM (rotated key) in env' });
+  // F-45-01 (2026-12-15): every route on this signer is a signed account route, so it is
+  // fail-closed behind DESK_ACCESS_TOKEN (x-desk-token header or Authorization: Bearer).
+  const gate = privateRouteDecision(req);
+  if (gate.status) return send(res, gate.status, gate.body);
   try {
     if (req.method === 'GET' && ['/api/portfolio/balance', '/api/portfolio/positions', '/api/portfolio/orders'].includes(u.pathname)) {
       const out = await kalshi('GET', u.pathname.replace('/api', ''));
