@@ -1449,6 +1449,22 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 
 ---
 
+## Session `08dfe91b` — active security disclosure follow-up (2026-12-15)
+
+| Task | Status | Owner | Scope | Notes |
+|---|---|---|---|---|
+| S-08 Claim + credential disclosure review | done | `08dfe91b` | `COORDINATION.md`, `docs/kalshi-live/flagged.html` | Refreshed F-01; no credential material, key identifier, or API request copied into repository files. All checks passed after installing locked dev dependencies. PR/Pages result follows below. |
+
+
+### Session `08dfe91b` — completion notes
+
+- Updated live desk F-01 to record that the demo credential was disclosed again in this session, classify it as compromised, clarify the agent cannot revoke it or provision replacement secrets, and require owner-side revoke/replace before any authenticated use. No credential value or identifier is reproduced.
+- Kept external claims narrow: F-01 links Kalshi's official [API Keys](https://docs.kalshi.com/getting_started/api_keys) and [Authenticated Requests](https://docs.kalshi.com/getting_started/quick_start_authenticated_requests) documentation. Those links were already present in-repo; they could not be freshly fetched from this environment's allowed network hosts, so this session does not claim live official-source re-verification.
+- Verification: `npm ci` (0 reported vulnerabilities); `npm run check` PASS (Kalshi signing tests, JS syntax, 173 documents / 2,300 relative links / 0 broken, 14 generated terminal pages current, terminal audit PASS, 28/28 desk tests); `python3 scripts/verify_site.py` PASS (6/6); `python3 scripts/verify_audit_site.py` PASS (35 checks); `node scripts/kalshi/selftest.mjs` PASS (21/21); `git diff --check` PASS. F-01 row source-link and status assertions PASS.
+- Connector handling: honored the request to use GitHub only; no Vercel/Supabase/Linear/Notion/Google connectors or Kalshi authenticated endpoints were used. Pages API was already reporting `status=built` before this change.
+- Coordination note: `main` advanced to `cbbaf83` during work (preserved concurrent `aaabce45` claim); before PR review it advanced again to `5068f13` (PR #65). The coordination append conflicted with the concurrent `8bbb7a76` strategy-review record; both sections were preserved without editing that session's files.
+- Manual follow-up remains open: account owner must revoke the disclosed demo key and create/provision a replacement in secret storage. This is already published as high-severity F-01 and blocks safe authenticated demo-account activity; public-market dashboard and paper simulations remain separate.
+
 ## Session `8bbb7a76` — strategy robustness critique (2026-12-15)
 - **Session ID:** `8bbb7a76` · **Branch:** `arena/8bbb7a76-zencoryx1` (Arena-fixed; remain on this branch) · **Base:** `6707bc9`.
 - **Claimed scope:** `docs/session-8bbb7a76/**` (standalone hypothesis/protocol/manual-review page); append-only record in `COORDINATION.md`. No edits to shared live collector, portfolio, dashboard navigation, or other sessions' files.
