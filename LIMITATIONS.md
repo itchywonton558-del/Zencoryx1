@@ -154,3 +154,38 @@ Observed live on **2026-12-15** via `list_connector_tools`:
 | `COORDINATION.md` history | Merge duplication | Lines 545+ duplicate lines 1–544 from an earlier merge; preserved intact without deleting prior logs. |
 | Collector vs snapshot sweep depth | Partial pagination | `data/live/meta.json` (45 pages / 9,000 events) classified 2 gas events, while `verified/data.json` (60 pages / 12,000 events, `complete: false`) classified 229 gas markets. |
 | `data/flagged.json` F-02 contradiction | Resolved | Prior draft claimed `KALSHI_DEMO_PRIVATE_KEY` was stored via `gh secret set`, contradicting F-10 (HTTP 403). Aligned F-02 with F-10 and added F-11 for disconnected connectors. |
+
+## Session `2f3c8485` limitations & audit addendum (2026-12-15)
+
+| Area | Status in this session | Limitation / finding | Mitigation / follow-up | Official source |
+|---|---|---|---|---|
+| GitHub | `list_connector_tools("github")` → `unsupported`; `git`/`gh` CLI authenticated | No connector tool; API cannot edit repo secrets or Pages build type | All git/PR/check operations executed via `git`/`gh`; Pages legacy `main:/` remains published | [GitHub Pages docs](https://docs.github.com/en/pages) |
+| Vercel | `list_connector_tools("vercel")` → `disconnected` | Cannot inspect or redeploy Vercel projects from this session; prior PR checks reported Hobby build-rate-limit | Static GitHub Pages site works independently; rotate credentials before enabling Vercel signers | [Vercel docs](https://vercel.com/docs) |
+| Supabase | `list_connector_tools("supabase")` → `disconnected` | Cannot query live tables, RLS policies, or Edge Function logs in this session | Existing `supabase/schema.sql`, migrations, and Edge Function preserved untouched | [Supabase RLS docs](https://supabase.com/docs/guides/database/postgres/row-level-security) |
+| Linear | `list_connector_tools("linear")` → `disconnected` | Cannot create/update Linear issues in this session | Prior Linear links preserved; repo `COORDINATION.md` and `REVIEW_LOG.md` updated directly | [Linear docs](https://linear.app/docs) |
+| Notion | `list_connector_tools("notion")` → `disconnected` | Cannot read/update Notion mirrors in this session | Prior Notion references preserved; repo Markdown/HTML docs updated directly | [Notion API docs](https://developers.notion.com/guides/get-started/quick-start) |
+| Google Docs | `list_connector_tools("google_docs")` → `disconnected` | Cannot create/update Google Docs mirrors in this session | Canonical executive summary updated in `EXECUTIVE_SUMMARY.md` | [Google Docs API](https://developers.google.com/docs/api) |
+| Google Sheets | `list_connector_tools("google_sheets")` → `disconnected` | Cannot update Google Sheets verification log in this session | Canonical verification tables updated in `VERIFICATION.md` and `data/flagged.json` | [Google Sheets API](https://developers.google.com/sheets/api) |
+| Kalshi Demo Auth | API key ID (redacted) + `Ed25519` provided in prompt; **private key absent** | Cannot sign balance, position, fill, order, or WS requests; bash egress allows only GitHub/npm/PyPI hosts | Fixed 4 missing-`/trade-api/v2` signers + V2 order payload bugs so server code matches official specs once a rotated key is supplied in env | [API Keys](https://docs.kalshi.com/getting_started/api_keys) |
+| Branch workflow | Arena fixed active branch `arena/2f3c8485-zencoryx1` | Conflicts with `session-<id>/<task>` instruction in prompt | All work kept on fixed active branch and merged via PR to `main` | [GitHub repo](https://github.com/itchywonton558-del/Zencoryx1) |
+
+## Audit addendum — `arena-db71dd17` (2026-12-15)
+
+### Connected-tools state observed in THIS session (`list_connector_tools`)
+| App / Tool | Status this session | Notes |
+|---|---|---|
+| GitHub | `unsupported` (connector) | `git` and `gh` CLI pre-authenticated and used for repo, PR, Actions, and Pages checks |
+| Vercel | `disconnected` | PR #43 check targetUrl confirmed Hobby build rate-limit (`https://vercel.com/vercx?upgradeToPro=build-rate-limit`); connector not enabled here |
+| Supabase | `disconnected` | Prior sessions' project/schema references preserved historically; not accessed or modified here |
+| Linear | `disconnected` | Prior sessions' issue IDs preserved historically; not accessed or modified here |
+| Notion | `disconnected` | Prior sessions' page IDs preserved historically; not accessed or modified here |
+| Google Docs | `disconnected` | Prior sessions' Doc IDs preserved historically; not accessed or modified here |
+| Google Sheets | `disconnected` | Prior sessions' Sheet IDs preserved historically; not accessed or modified here |
+
+### Runtime & data limitations observed (2026-12-15)
+- **Sandbox egress & credentials:** Shell egress is restricted to GitHub/npm/PyPI hosts (`*.kalshi.co` unreachable from bash). Only a Kalshi demo API Key ID (`<redacted-key-id>`) was supplied in the brief — no Ed25519 private key — so no authenticated balance/position/order requests were executed. Rotate the key at https://demo.kalshi.co/account/profile if shared unintentionally.
+- **Vercel status checks:** On PR #43, all three Vercel checks (`zencoryx-kalshi-api`, `zencoryx-kalshi-demo`, `zencoryx1-kalshi-relay`) failed with `targetUrl: https://vercel.com/vercx?upgradeToPro=build-rate-limit` — confirmed Hobby build rate-limit, not a code error.
+- **Scheduled collector (`kalshi-live.yml`):** Workflow resumed and committed `f81136c` (`2026-12-15T04:51Z`), resolving the earlier ~5h gap observed prior to PR #44/#45.
+- **Demo API data irregularities (`verified/data.json`, 2026-12-15T04:37Z partial 60-page sweep):** `KXMAXSHARDINGTEST` appears under `category: "Crypto"`; non-standard demo categories include `"harrison-test"` (9), `"Test"` (1), `"undefined"` (1), and duplicate `"Science & Technology"` (1) alongside `"Science and Technology"` (110); demo election markets report `volume_fp` > 500M contracts (demo-only activity, not real money).
+- **Branch constraint:** System-fixed branch `arena/db71dd17-zencoryx1` used instead of creating a separate `session-<id>/<task>` branch.
+- **Official verification references:** https://docs.kalshi.com/getting_started/api_environments · https://docs.kalshi.com/getting_started/demo_env · https://docs.kalshi.com/getting_started/api_keys · https://docs.kalshi.com/getting_started/quick_start_authenticated_requests · https://docs.kalshi.com/api-reference/orders/create-order-v2 · https://docs.kalshi.com/api-reference/orders/cancel-order-v2
