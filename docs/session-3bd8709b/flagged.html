@@ -41,7 +41,7 @@
 </tr>
 <tr>
   <td><b>F-3BD-03</b></td><td>Medium</td><td>unverifiable this session</td>
-  <td><b>Whether GitHub Actions secrets exist for the loop.</b> <code>gh secret list</code> returns HTTP 403 for this session's token. Cannot verify presence of <code>KALSHI_DEMO_KEY_ID</code> / <code>KALSHI_DEMO_PRIVATE_KEY</code>; the committed snapshot (<code>data/live/demo-account.json</code>, 18:38Z dry-run) shows <code>auth.configured: false</code> and zero orders ever submitted. Value left blank; manual review required (rotate the brief key first — F-01).</td>
+  <td><b>Whether GitHub Actions secrets exist for the loop.</b> <code>gh secret list</code> returns HTTP 403 for this session's token. Cannot verify presence of <code>KALSHI_DEMO_KEY_ID</code> / <code>KALSHI_DEMO_PRIVATE_KEY</code>; the committed snapshot (<code>data/live/demo-account.json</code> at the 18:42Z merge, main's dry-run) shows <code>auth.configured: false</code>, <code>reads</code> all false and zero orders ever submitted. Value left blank; manual review required (rotate the brief key first — F-01).</td>
   <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/demo-account.json" target="_blank" rel="noopener">demo-account.json</a> · <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">API keys doc</a></td>
 </tr>
 <tr>
@@ -56,12 +56,12 @@
 </tr>
 <tr>
   <td><b>F-3BD-06</b></td><td>Low</td><td>open (inherent)</td>
-  <td><b>Order-book snapshots only cover alert markets and top-dollar watch markets.</b> 38 order books for 178 alerts / 394 shown markets at the 18:42Z snapshot this session merged (counts grow as the collector runs; the desk shows &ldquo;no order book snapshot captured&rdquo; instead of synthesizing liquidity); the chart ladder shows "no order book snapshot captured" rather than synthesizing liquidity. The F-B3-2 depth gate therefore only fires for tickers that have a book — as intended (fail closed).</td>
+  <td><b>Order-book snapshots only cover alert markets and top-dollar watch markets.</b> 38 order books for 178 alerts / 394 shown markets at the 18:42Z snapshot this session merged (counts grow as the collector runs; the chart ladder shows "no order book snapshot captured" rather than synthesizing liquidity). The F-B3-2 depth gate therefore only fires for tickers that have a book — as intended (fail closed).</td>
   <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/orderbooks.json" target="_blank" rel="noopener">orderbooks.json</a> · <a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">Get Market Orderbook</a></td>
 </tr>
 <tr>
   <td><b>F-3BD-07</b></td><td>Low</td><td>open (data shape)</td>
-  <td><b>35 alerts reference tickers absent from the markets table</b> (expired 15-minute crypto markets no longer in the collector's market snapshot). They render with their own stored fields only and an "unverified" marker where a field is missing — no value is inferred. Similarly, 0 alerts in the snapshot carry a <code>catalysts</code> array with more than 3 entries; only the first 3 are shown.</td>
+  <td><b>At the 18:42Z snapshot, 33 alerts referenced tickers absent from the markets table</b> (expired 15-minute crypto markets no longer in the collector's market snapshot). They render with their own stored fields only and an "unverified" marker where a field is missing — no value is inferred. 79 alerts carried catalyst links; the collector caps them at 3 per alert (the desk shows up to 3).</td>
   <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/alerts.json" target="_blank" rel="noopener">alerts.json</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a></td>
 </tr>
 <tr>
