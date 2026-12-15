@@ -52,6 +52,12 @@ The matrix reports the connector tool’s result, not the vendor’s product sta
 
 `gh api repos/itchywonton558-del/Zencoryx1/pages` returned a built, public site with legacy branch source `main:/`. The official GitHub documentation says a branch-based Pages site can publish from a branch root or `/docs`; switching to a different publishing source requires repository settings access. This session did not change Pages settings.
 
+### PR and GitHub Pages deployment
+
+- [PR #51](https://github.com/itchywonton558-del/Zencoryx1/pull/51) merged at 2026-12-15 05:02:12 UTC as `5ea690172dd09379d2f2883c1e3d14cdffa54089`. Both `Validate Dashboard` runs ([49467626701](https://github.com/itchywonton558-del/Zencoryx1/actions/runs/49467626701), [49467639972](https://github.com/itchywonton558-del/Zencoryx1/actions/runs/49467639972)) succeeded.
+- GitHub Pages deployment [run 49467734368](https://github.com/itchywonton558-del/Zencoryx1/actions/runs/49467734368) succeeded. `gh api repos/itchywonton558-del/Zencoryx1/pages` returned `status=built`, `public=true`, source `main:/`.
+- After deployment, fetched the [root landing page](https://itchywonton558-del.github.io/Zencoryx1/) and the [connected-tools report](https://itchywonton558-del.github.io/Zencoryx1/docs/session-af5f208c/connected-tools-review.html); the root archive visibly links to the report and the report renders its current AF-08 resolved status.
+
 ### Public collector run cross-check
 
 The collector workflow run states were rechecked through `gh` on 2026-12-15 UTC:
