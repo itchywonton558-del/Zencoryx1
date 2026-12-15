@@ -1,0 +1,54 @@
+# Live probe of the demo-account surface (session 1ee6eb68).
+# Reads only PUBLIC endpoints — no secrets, no orders, no writes. Verifies:
+#   1. relay /api/health              — env normalization + gate state after merge
+#   2. relay /api/account/summary     — sanitized public account projection (F-32)
+#   3. relay /api/demo-exec?action=health — session 6c13b7ea execution stack (public health)
+#   4. zencoryx-kalshi-demo /api/health   — expected unreachable while paused (F-45-01)
+# Raw responses are appended to the job summary for the COORDINATION record.
+name: Demo account verify
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'arena/**']
+    paths:
+      - 'server/index.js'
+      - 'docs/kalshi-live/demo-account.html'
+      - '.github/workflows/demo-account-verify.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Offline unit tests (sanitization + demo bounds)
+        run: |
+          npm ci --silent
+          node --test tests/desk-account-summary.test.mjs
+      - name: Probe public endpoints
+        run: |
+          {
+            echo "### Demo-account live probe — $(date -u +%FT%TZ)"
+            for url in \
+              "https://zencoryx1-kalshi-relay.vercel.app/api/health" \
+              "https://zencoryx1-kalshi-relay.vercel.app/api/account/summary" \
+              "https://zencoryx1-kalshi-relay.vercel.app/api/demo-exec?action=health" \
+              "https://zencoryx-kalshi-demo.vercel.app/api/health"; do
+              echo ""
+              echo "#### ${url}"
+              code=$(curl -sS -o /tmp/probe-body -w '%{http_code}' --max-time 20 "$url" 2>/tmp/probe-err || echo "000")
+              echo "- HTTP status: \`${code}\`"
+              if [ -s /tmp/probe-err ]; then echo "- curl: $(head -c 300 /tmp/probe-err)"; fi
+              echo '- Body (first 1500 bytes):'
+              echo '```json'
+              head -c 1500 /tmp/probe-body 2>/dev/null || true
+              echo ''
+              echo '```'
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
