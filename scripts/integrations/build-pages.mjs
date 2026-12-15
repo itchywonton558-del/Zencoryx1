@@ -51,9 +51,9 @@ ${body}
 `;
 
 // ---------------------------------------------------------------- integrations.html
-const posRows = account.positions.marketPositions.map((p) => `      <tr><td class="mono small">${esc(p.ticker)}</td><td class="num">${esc(p.position)}</td><td class="num">$${esc(p.exposureDollars)}</td><td class="num">$${esc(p.feesPaidDollars)}</td><td class="num">$${esc(p.realizedPnlDollars)}</td><td class="small">${esc(p.lastUpdatedTs)}</td><td>${link(account.sources[2], 'Get Positions')}</td></tr>`).join('\n');
-const orderRows = account.orders.items.map((o) => `      <tr><td class="small">${esc(o.createdTime)}</td><td class="mono small">${esc(o.ticker)}</td><td>${esc(o.action)} ${esc(o.side)} · ${esc(o.bookSide)}</td><td class="num">${esc(o.yesPriceDollars)}</td><td class="num">${esc(o.count)} / ${esc(o.filled)}</td><td>${esc(o.status)}</td><td class="small mono">${esc(o.clientOrderIdPrefix)}…</td><td>${link(account.sources[3], 'Get Orders')}</td></tr>`).join('\n');
-const fillRows = account.fills.items.map((f) => `      <tr><td class="small">${esc(f.createdTime)}</td><td class="mono small">${esc(f.ticker)}</td><td class="num">${esc(f.count)}</td><td class="num">${esc(f.yesPriceDollars)}</td><td class="num">${esc(f.feeCostDollars)}</td><td>${f.isTaker ? 'taker' : 'maker'}</td><td>${link(account.sources[4], 'Get Fills')}</td></tr>`).join('\n');
+const posRows = account.positions.marketPositions.map((p) => `      <tr><td class="mono small">${esc(p.ticker)}</td><td class="num">${esc(p.position)}</td><td class="num">$${esc(p.exposureDollars)}</td><td class="num">$${esc(p.feesPaidDollars)}</td><td class="num">$${esc(p.realizedPnlDollars)}</td><td class="small">${esc(p.lastUpdatedTs)}</td><td>${link(account.sources[3], 'Get Positions')}</td></tr>`).join('\n');
+const orderRows = account.orders.items.map((o) => `      <tr><td class="small">${esc(o.createdTime)}</td><td class="mono small">${esc(o.ticker)}</td><td>${esc(o.action)} ${esc(o.side)} · ${esc(o.bookSide)}</td><td class="num">${esc(o.yesPriceDollars)}</td><td class="num">${esc(o.count)} / ${esc(o.filled)}</td><td>${esc(o.status)}</td><td class="small mono">${esc(o.clientOrderIdPrefix)}…</td><td>${link(account.sources[4], 'Get Orders')}</td></tr>`).join('\n');
+const fillRows = account.fills.items.map((f) => `      <tr><td class="small">${esc(f.createdTime)}</td><td class="mono small">${esc(f.ticker)}</td><td class="num">${esc(f.count)}</td><td class="num">${esc(f.yesPriceDollars)}</td><td class="num">${esc(f.feeCostDollars)}</td><td>${f.isTaker ? 'taker' : 'maker'}</td><td>${link(account.sources[5], 'Get Fills')}</td></tr>`).join('\n');
 const relayRow = account.readPaths.map((r) => `      <tr><td>${esc(r.name)}</td><td class="mono small">${link(r.url, r.url.replace(/^https:\/\//, ''))}</td><td class="small">${esc(r.observedAt)}</td><td>${esc(r.result)}</td><td class="small">${esc(r.auth)}</td></tr>`).join('\n');
 
 const vercelRows = vercel.projects.map((p) => {
@@ -96,7 +96,7 @@ ${relayRow}
 
   <h2>Balance &amp; positions (Kalshi DEMO)</h2>
   <div class="kpi">
-    <div class="k"><label>Cash</label><b>$${esc(account.balance.dollars)}</b><div class="small muted">${link(account.sources[0], 'Get Balance')}</div></div>
+    <div class="k"><label>Cash</label><b>$${esc(account.balance.dollars)}</b><div class="small muted">${link(account.sources[2], 'Get Balance')}</div></div>
     <div class="k"><label>Portfolio value</label><b>$${esc(account.balance.portfolioValueDollars)}</b><div class="small muted">as returned by /portfolio/balance · updated_ts ${esc(account.balance.updatedTsIso)} (${esc(String(account.balance.updatedTs))})</div></div>
     <div class="k"><label>Open positions</label><b>${account.positions.count}</b><div class="small muted">${esc(account.positions.eventPositions[0].eventTicker)} · ${esc(account.positions.eventPositions[0].shares)} shares</div></div>
     <div class="k"><label>Orders</label><b>${account.orders.count}</b><div class="small muted">${account.orders.statusCounts.executed} executed · ${account.orders.statusCounts.canceled} canceled</div></div>
@@ -241,9 +241,9 @@ ${reviewRows}
   </table></div>
   <h2>Verification performed this session</h2>
   <ul class="small" style="line-height:1.9">
-    <li><code>npm run check</code> on the rebased branch: JavaScript syntax 71 files / 0 failures; HTML links 250 docs / 3,286 relative links / 0 broken; terminal tests 39/39; research tests 24/24; desk release artifacts current (bundle SHA-256 <code>6ad05af6…</code>). ${link('https://github.com/itchywonton558-del/Zencoryx1/blob/main/package.json', 'package.json')}</li>
+    <li><code>npm run check</code> on the rebased branch: JavaScript syntax 71 files / 0 failures; HTML links 273 docs / 3,532 relative links / 0 broken; terminal tests 39/39; research tests 24/24; desk release artifacts current (bundle SHA-256 <code>6ad05af6…</code>). ${link('https://github.com/itchywonton558-del/Zencoryx1/blob/main/package.json', 'package.json')}</li>
     <li><code>node scripts/build-desk-edge.mjs --check</code>: readable bundle current. ${link('https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/build-desk-edge.mjs', 'build-desk-edge.mjs')}</li>
-    <li><code>node scripts/live-desk-harness.mjs</code>: 22 pages (before adding these two pages), 0 failures. ${link('https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/live-desk-harness.mjs', 'live-desk-harness.mjs')}</li>
+    <li><code>node scripts/live-desk-harness.mjs</code>: 25 pages (after rebase onto main with these two pages), 0 failures. ${link('https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/live-desk-harness.mjs', 'live-desk-harness.mjs')}</li>
     <li>Post-redeploy re-probes: <code>kalshi/health</code> → privateRoutesLocked:true; <code>desk-api/health</code> → private_routes_locked:true; <code>engine/account</code> → 410 Gone (fetch failed, non-JSON); <code>relay /api/account/summary</code> → ok:true. ${link('https://docs.kalshi.com/getting_started/api_environments', 'Kalshi API environments')}</li>
   </ul>
   <div class="notice small">Data: <code>data/integrations/*.json</code>. Related: <a href="integrations.html">Integrations</a> · <a href="connections.html">Connections</a> · <a href="flagged.html">Flagged for review</a> · <a href="sources.html">Sources &amp; verification</a>.</div>
