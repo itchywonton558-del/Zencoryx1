@@ -30,7 +30,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   TOPICS, TOPIC_LABELS, classifyTopic, parseMarket, eventDollars, num, round,
-  newsSearchUrl, parseRssItems, STRATEGIES,
+  newsSearchUrl, parseRssItems, STRATEGIES, modelScore,
 } from './lib.mjs';
 import { applySnapshot, newState, portfolioSummary, tradeBreakdown, CONFIG, TRADE_TYPE } from './engine.mjs';
 
@@ -63,6 +63,8 @@ const MARKETS_PER_EVENT = 8;
 const MAX_REFRESH = 300;
 const MAX_ORDERBOOKS = 12;
 const MAX_NEWS = 6;
+/** Published history cap per market (hourly candle history is 7 days = 168 points). */
+const HISTORY_PUB_CAP = 168;
 const NO_NEWS = Boolean(flag('no-news', false));
 const UA = 'zencoryx1-kalshi-demo-collector/1.0 (public demo REST reads; github.com/itchywonton558-del/Zencoryx1)';
 /** Series swept explicitly so sparse topics (golf/crypto) are not missed by the open-events page cap. */
@@ -461,6 +463,93 @@ async function main() {
     for (const a of result.newAlerts) { if (alertIndex.has(a.id)) Object.assign(alertIndex.get(a.id), a); }
   }
 
+  // 9b) Official candlestick history for the top watch markets (real, sourced, not invented).
+  //     GET /series/{series_ticker}/markets/{ticker}/candlesticks?start_ts&end_ts&period_interval=60
+  //     Docs: https://docs.kalshi.com/api-reference/market/get-market-candlesticks
+  //     This gives the charts a real 7-day hourly history and lets the alert chats show every
+  //     completed swing >= $0.10 that Kalshi itself recorded, each labelled `candlestick` with
+  //     the exact API URL it came from. No value is inferred: candles without a traded price
+  //     (price.close_dollars null) are skipped.
+  const candleStats = { requested: 0, ok: 0, empty: 0, failed: 0, points: 0, swings: 0, markets: 0 };
+  const candleAlerts = [];
+  if (!args.includes('--no-candles')) {
+    const perTopic = Math.max(0, parseInt(flag('candles', '5'), 10));
+    const seriesByEvent = {};
+    for (const ev of Object.values(rawEvents)) if (ev && ev.event_ticker) seriesByEvent[ev.event_ticker] = ev.series_ticker;
+    const candleMarkets = [];
+    for (const t of TOPICS) {
+      const tops = Object.values(snapMarkets)
+        .filter((m) => m.topic === t && seriesByEvent[m.event_ticker])
+        .sort((a, b) => (b.est_traded_dollars - a.est_traded_dollars) || (b.open_interest - a.open_interest))
+        .slice(0, perTopic);
+      for (const m of tops) candleMarkets.push(m);
+    }
+    const CANDLE_DAYS = 7;
+    const CANDLE_PERIOD = 60; // minutes (documented values: 1, 60, 1440)
+    const startTs = now - CANDLE_DAYS * 86400;
+    candleStats.markets = Math.min(candleMarkets.length, 40);
+    for (const m of candleMarkets.slice(0, 40)) {
+      const series = seriesByEvent[m.event_ticker];
+      const qs = new URLSearchParams({ start_ts: String(startTs), end_ts: String(now), period_interval: String(CANDLE_PERIOD) });
+      const candlePath = `/series/${encodeURIComponent(series)}/markets/${encodeURIComponent(m.ticker)}/candlesticks?${qs.toString()}`;
+      candleStats.requested++;
+      try {
+        const res = await api(candlePath, { quiet404: true, tries: 2 });
+        const candles = res.candlesticks || [];
+        const pts = [];
+        for (const c of candles) {
+          const ts = num(c.end_period_ts);
+          const close = c.price && c.price.close_dollars != null ? num(c.price.close_dollars) : null;
+          if (!ts || close == null) continue; // no trade in that period: do not invent a price
+          const bid = c.yes_bid && c.yes_bid.close_dollars != null ? num(c.yes_bid.close_dollars) : 0;
+          const ask = c.yes_ask && c.yes_ask.close_dollars != null ? num(c.yes_ask.close_dollars) : 0;
+          pts.push([ts, round(close, 4), round(bid, 4), round(ask, 4)]);
+        }
+        if (!pts.length) { candleStats.empty++; await sleep(80); continue; }
+        candleStats.ok++;
+        candleStats.points += pts.length;
+        const merged = new Map();
+        for (const p of (next.history[m.ticker] || [])) merged.set(p[0], p);
+        for (const p of pts) merged.set(p[0], p);
+        next.history[m.ticker] = [...merged.values()].sort((a, b) => a[0] - b[0]).slice(-HISTORY_PUB_CAP);
+        for (let i = 1; i < pts.length; i++) {
+          const from = pts[i - 1][1];
+          const to = pts[i][1];
+          const delta = round(to - from, 4);
+          if (Math.abs(delta) < CONFIG.alertThreshold - 1e-9) continue;
+          candleStats.swings++;
+          const ts = pts[i][0];
+          candleAlerts.push({
+            id: `cnd-${m.ticker}-${ts}`,
+            ts, iso: new Date(ts * 1000).toISOString(),
+            ticker: m.ticker, event_ticker: m.event_ticker, topic: m.topic,
+            title: m.title || m.event_title || m.ticker,
+            basis: 'hourly candlestick close', origin: 'candlestick',
+            from, to, delta, direction: delta > 0 ? 'up' : 'down',
+            threshold: CONFIG.alertThreshold,
+            model: modelScore(to, delta, CONFIG.model),
+            kalshi_url: m.kalshi_url || `https://kalshi.com/events/${m.event_ticker}`,
+            api_url: m.api_url,
+            source_url: API_BASE + candlePath,
+            catalysts: [],
+            note: 'Official candlestick history (period_interval=60 minutes, last 7 days); derived, not observed live.',
+          });
+        }
+        await sleep(120);
+      } catch (e) {
+        candleStats.failed++;
+        log.warnings.push(`candlesticks ${m.ticker} failed: ${String(e.message || e).slice(0, 120)}`);
+      }
+    }
+  }
+  if (candleAlerts.length) {
+    const seenIds = new Set(next.alerts.map((a) => a.id));
+    for (const a of candleAlerts) if (!seenIds.has(a.id)) { next.alerts.push(a); seenIds.add(a.id); }
+    next.alerts.sort((a, b) => a.ts - b.ts);
+    if (next.alerts.length > CONFIG.alertsCap) next.alerts.splice(0, next.alerts.length - CONFIG.alertsCap);
+  }
+  log.steps.push({ step: 'candlesticks', ok: candleStats.failed === 0, ...candleStats });
+
   // 10) Build SLIM static-site documents (committed to git; GitHub Pages serves them).
   //     Full engine state lives in STATE_FILE (data/live/state.json) which is gitignored
   //     and persisted between runs by the workflow's actions/cache step.
@@ -559,13 +648,13 @@ async function main() {
   const slimTicks = {};
   for (const tk of chartSet) {
     const h = next.history[tk];
-    if (h && h.length) slimTicks[tk] = h.slice(-40);
+    if (h && h.length) slimTicks[tk] = h.slice(-HISTORY_PUB_CAP);
   }
   const staticFiles = {
     'meta.json': meta,
     'markets.json': marketRows,
     'events.json': { generatedAt: now, topics: topicsOut },
-    'ticks.json': { generatedAt: now, cap: 40, note: 'Per-market [unixSeconds, last, yesBid, yesAsk] from the collector runs (watch markets + alerts + positions).', ticks: slimTicks },
+    'ticks.json': { generatedAt: now, cap: HISTORY_PUB_CAP, note: 'Per-market [unixSeconds, last, yesBid, yesAsk]: official hourly candlestick closes (7 days, GET /series/{series}/markets/{ticker}/candlesticks) merged with collector snapshots and live browser polls.', ticks: slimTicks },
     'alerts.json': { generatedAt: now, threshold: CONFIG.alertThreshold, alerts: [...next.alerts].reverse() },
     'resolutions.json': { generatedAt: now, resolutions: [...next.resolutions].sort((a, b) => b.resolvedAt - a.resolvedAt) },
     'portfolio.json': {

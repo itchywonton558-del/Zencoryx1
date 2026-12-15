@@ -235,6 +235,7 @@
       <div class="top">${topicTag(a.topic)}<b class="${cls}">${fmtD(a.delta)}</b>
         <span class="mono">${fmtC(a.from)} → ${fmtC(a.to)}</span>
         <span class="tag">${esc(a.basis || '')}</span>
+        ${a.origin === 'candlestick' ? '<span class="tag">official candle history</span>' : ''}
         ${model.highRoi ? '<span class="tag hi">HIGH ROI (heuristic)</span>' : ''}
         <span class="when">${esc(when)}</span></div>
       <div><b>${esc(a.title || a.ticker)}</b> <span class="mono dim">${esc(a.ticker)}</span></div>
