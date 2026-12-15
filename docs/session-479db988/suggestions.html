@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suggestions — a more live &amp; interactive site · Session 479db988</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Session 479db988 · suggestions</small></div></div>
+    <div class="badges"><span class="badge demo">Kalshi DEMO</span><span class="badge sim">SIMULATED TRADING</span></div>
+  </div>
+  <nav class="main">
+    <a href="index.html">Overview</a>
+    <a href="connectors.html">Connected tools</a>
+    <a href="verification.html">Verification</a>
+    <a href="suggestions.html" class="active">Suggestions</a>
+    <a href="executive-summary.html">Executive summary</a>
+    <a href="flagged.html">Flagged for review</a>
+    <a href="../kalshi-live/index.html">🟢 Live desk</a>
+    <a href="../../index.html">Repo landing</a>
+  </nav>
+</header>
+<main class="wrap">
+  <h1>Suggestions — make the desk more live and interactive</h1>
+  <p class="lead">Prioritized, concrete improvements for the canonical <a href="../kalshi-live/index.html">live desk</a>: simpler at-a-glance charts, faster data, richer alert context (event + news links on every ≥ $0.10 jump), and tighter trader workflow. Each row names an official source; nothing here claims a capability the site does not have today.</p>
+
+  <div class="notice"><b>What already exists</b> (context for the table): 15-second browser polling, collector snapshots every 15 minutes, two scrolling ≥ $0.10 alert chats with Kalshi event + API links, candidate headline links on alerts, selectable chart windows 60s–7d, order-book liquidity panel, per-topic desks, resolutions, and a paper portfolio. The suggestions below build on that.</div>
+
+  <h2>Prioritized suggestions</h2>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>ID</th><th>Suggestion</th><th>Why it helps a trader</th><th>Where it would go</th><th>Priority</th><th>Official source</th></tr></thead>
+      <tbody>
+        <tr><td>S-1</td><td><b>WebSocket ticker relay</b> — stream the official <code>ticker</code> channel through a tiny server-side signer instead of 15-second REST polls</td><td>Sub-second price updates make the ≥ $0.10 alert chat genuinely real-time; official guidance says to use WebSockets for current prices. Note: the WS handshake requires an API key even for public channels, so this needs the rotated key kept server-side only</td><td>Behind the desk header (“LIVE” badge), feeding the same chat/chart pipeline</td><td><span class="pill flag">High</span></td><td><a href="https://docs.kalshi.com/getting_started/quick_start_websockets" target="_blank" rel="noopener">Quick Start: WebSockets</a> · <a href="https://docs.kalshi.com/websockets/market-ticker" target="_blank" rel="noopener">Market Ticker channel</a></td></tr>
+        <tr><td>S-2</td><td><b>Candlestick backfill on the chart</b> — when the selected window (4h/24h/7d) is wider than stored ticks, fill it from <code>/series/…/candlesticks</code></td><td>Charts stay complete over long windows without shipping gigabytes of ticks; official periods are 1, 60 and 1,440 minutes</td><td>Dashboard chart renderer (data layer)</td><td><span class="pill flag">High</span></td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Get Market Candlesticks</a></td></tr>
+        <tr><td>S-3</td><td><b>Jump context on the chart itself</b> — every ≥ $0.10 marker gets a hover card: dollar move, Kalshi event link, API link, and the candidate headline links already collected for that alert</td><td>The brief asks charts to show the events/links that may have caused a sharp jump — the data is already in the alert records, it just needs to surface on the chart</td><td>Dashboard chart markers + alert chat (shared component)</td><td><span class="pill flag">High</span></td><td><a href="https://news.google.com/rss" target="_blank" rel="noopener">Google News RSS</a> (candidates only; causality not established) · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a></td></tr>
+        <tr><td>S-4</td><td><b>Simplified at-a-glance strip</b> — five topic sparklines (last 24 h of the topic’s top market) + one KPI row (alerts/h, watched $, open positions) on the landing page</td><td>Traders get the whole market in one glance before drilling into a topic desk; simpler than the full chart</td><td><a href="../kalshi-live/index.html">Live desk landing</a></td><td><span class="pill warn">Med</span></td><td><a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">Quick Start: Market Data</a></td></tr>
+        <tr><td>S-5</td><td><b>Desktop notification + optional sound</b> on a ≥ $0.10 alert, with a mute/cooldown toggle in the desk header</td><td>Traders can step away from the tab and still catch the swing; avoids alert spam with a cooldown</td><td>Dashboard alert pipeline (browser <code>Notification</code> API)</td><td><span class="pill warn">Med</span></td><td><a href="https://developer.mozilla.org/en-US/docs/Web/API/Notifications_API" target="_blank" rel="noopener">Notifications API (MDN)</a></td></tr>
+        <tr><td>S-6</td><td><b>Persistent alert + tick history in Supabase</b> (service-role key stays in Actions secrets, RLS on, no anon policies)</td><td>Enables backtests, strategy attribution and “what happened at 04:59?” forensics across sessions instead of JSON files in git</td><td>Collector workflow → <code>live_ticks</code> / <code>live_alerts</code> tables (schema already exists)</td><td><span class="pill warn">Med</span></td><td><a href="https://supabase.com/docs/guides/database/postgres/row-level-security" target="_blank" rel="noopener">Supabase RLS</a></td></tr>
+        <tr><td>S-7</td><td><b>Backtest the four strategies over stored tick history</b> before trusting the “high-ROI” label — fees/slippage included</td><td>Turns the transparent heuristic into a measured rule; the brief asks to analyze results and build strategies by trade type</td><td><a href="../kalshi-live/strategies.html">Strategies</a> page (new “backtest” tab)</td><td><span class="pill warn">Med</span></td><td><a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">Fee rounding</a></td></tr>
+        <tr><td>S-8</td><td><b>Next-collector countdown + stale-data badge</b> (“snapshot 14:32 old — next run in 00:58”)</td><td>Trust: a trader always knows how fresh the numbers are; prevents decisions on a stale snapshot</td><td>Desk header + landing status line</td><td><span class="pill ok">Low</span></td><td><a href="https://docs.github.com/en/actions" target="_blank" rel="noopener">GitHub Actions</a></td></tr>
+        <tr><td>S-9</td><td><b>Compare overlay</b> — plot two watched contracts on one chart (normalized 0–100 or dual price axis)</td><td>Correlation glance (e.g., BTC-dated markets vs. crypto topic leader) without switching tabs</td><td>Dashboard chart</td><td><span class="pill ok">Low</span></td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a></td></tr>
+        <tr><td>S-10</td><td><b>Volume/OI histogram under the price line</b> using <code>volume_fp</code>/<code>open_interest_fp</code></td><td>Price moves on thin volume read very differently from moves on volume — context prevents misreads</td><td>Dashboard chart footer</td><td><span class="pill ok">Low</span></td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a></td></tr>
+        <tr><td>S-11</td><td><b>Demo balance &amp; positions panel</b> once the exposed key is rotated and a server-side signer is configured</td><td>The brief asks to track performance on the Kalshi demo account itself — today only the simulated portfolio exists</td><td><a href="../kalshi-live/portfolio.html">Portfolio</a> (new “demo account” tab, server-proxied)</td><td><span class="pill flag">High (blocked)</span></td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance</a> · <a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener">Get Positions</a></td></tr>
+        <tr><td>S-12</td><td><b>Single canonical nav</b> — one “Live desk” entry on the root landing (already added by the consolidation session); retire duplicate legacy dashboards from nav over time</td><td>Fewer clicks, less confusion between parallel-session variants; keeps every artifact reachable by direct URL</td><td>Root landing navigation</td><td><span class="pill ok">Low</span></td><td><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages" target="_blank" rel="noopener">GitHub Pages</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="notice warn"><b>Honest constraints on S-1 and S-11:</b> both need an Ed25519 <i>private</i> key that no session has (only the key ID was ever provided, and it is treated as exposed). Rotate the key first — <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">API Keys docs</a> — then keep it in server-side secrets only, never in the browser bundle.</div>
+
+  <div class="pager">
+    <a href="verification.html">← Verification</a>
+    <a href="executive-summary.html">Executive summary →</a>
+  </div>
+  <footer class="foot">Session <code>479db988</code> · 2026-12-15 · Suggestions are proposals, not claims of current capability · <a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">GitHub repo</a></footer>
+</main>
+</body>
+</html>

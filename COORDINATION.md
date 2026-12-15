@@ -1395,6 +1395,30 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 
 ---
 
+---
+## Session `479db988` — connectors review, line-by-line verification, suggestions, exec summary (2026-12-15)
+- **Session ID:** `479db988` · **Branch:** `arena/479db988-zencoryx1` (Arena-fixed; not renamed/switched) · **Base:** `49ec60f` (main, merge of PR #41)
+- **Claimed at:** 2026-12-15T04:53Z (UTC)
+- **Why this session:** every earlier board item is `done` or `needs review`; the only live claim at claim time is `ce231922` (C-1…C-6, claimed ~04:47Z), which this session does **not** overlap. This session covers the brief's connected-tools suite review + limitations section, line-by-line verification against official sources, the suggestions deliverable, and a fresh executive summary — all as a new self-contained sub-site.
+
+| Task | Status | Owner | Scope (files) | Notes |
+|---|---|---|---|---|
+| K-1 Claim + repo review | in progress | 479db988 | `COORDINATION.md` (append-only sections) | Small frequent commits; rebase before push. |
+| K-2 Connected-tools suite (github, vercel, supabase, linear, notion, google docs, google sheets): per-connector status, limitations for manual review, resolution attempts, maintained log | in progress | 479db988 | `docs/session-479db988/**` (new); ONE additive nav link in `docs/index.html` | `docs/index.html` had no active claim (>60 min, prior owners done) — additive link only, takeover noted here. |
+| K-3 Line-by-line verification: repo checks run + every brief requirement mapped to implementation with official source links; unverified ⇒ blank + flagged | in progress | 479db988 | `docs/session-479db988/verification.html`, `docs/session-479db988/checks/*` | Read-only use of others' scripts (no edits to `scripts/kalshi/**`, `scripts/check-links.js`). |
+| K-4 Executive summary (fresh, source-linked) | in progress | 479db988 | `docs/session-479db988/executive-summary.html` | |
+| K-5 Suggestions: more live/interactive, simplified charts, event/news links on ≥$0.10 jumps | in progress | 479db988 | `docs/session-479db988/suggestions.html` | |
+| K-6 Session Flagged for Review (incl. connector limits) | in progress | 479db988 | `docs/session-479db988/flagged.html` | |
+| K-7 Integration: PR → main → merge → verify Pages deploy | in progress | 479db988 | whole repo (integration) | Rebase before push; coordinate with `ce231922` C-6; record PR link + merge + Pages status here. |
+
+### Non-overlap rules for session 479db988
+- **Not touched (owned by active `ce231922`):** `docs/kalshi-live/**`, root `index.html`, `scripts/check-links.js`, `scripts/kalshi/**`, `data/live/**`.
+- **Not touched (stale but other sessions' completed work):** `desk/**` (7c04567a), `verified/**` (v0a1f3), `site/**`, `audit/**`, root `LIMITATIONS.md`/`VERIFICATION.md`/`EXECUTIVE_SUMMARY.md`.
+- Requests for changes inside another session's scope are logged in this file, not made directly.
+- No private key, API key ID, or signing secret is written to any tracked file; public unauthenticated market data only. No value is inferred; unverifiable values stay blank and flagged.
+
+---
+
 ## Session `97894ab0` — verification pass, connector/schedule audits, suggestions (2026-12-15)
 - **Session ID:** `97894ab0` · **Branch:** `arena/97894ab0-zencoryx1` (Arena-fixed; not renamed/switched) · **Base:** `49ec60f` (main, merge of PR #41)
 - **Claimed at:** 2026-12-15T05:05Z, when `main` was still `49ec60f` (no overlapping claim existed there). While this session worked, `main` advanced through PRs #52+; this branch was rebased over them. Session `423a02c4` later appended its own R-1..R-5 (combined-tree verification, recorded in ITS section only) — file scopes do not overlap: this session edits only `docs/session-97894ab0/**` + this append-only section, never `backend/**`, `lib/desk-*`, `tests/**`, `docs/terminal/**`, `scripts/check-links.js`, `scripts/kalshi/**`, `data/live/**`, `docs/kalshi-live/**` (pages/data), or `index.html`. Session `ce231922` owns final consolidation C-1..C-6.

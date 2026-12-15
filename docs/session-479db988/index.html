@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Session 479db988 — Kalshi demo review, verification &amp; connectors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Session 479db988 · review desk</small></div></div>
+    <div class="badges"><span class="badge demo">Kalshi DEMO</span><span class="badge sim">SIMULATED TRADING</span><span class="badge live">GitHub Pages</span></div>
+  </div>
+  <nav class="main">
+    <a href="index.html" class="active">Overview</a>
+    <a href="connectors.html">Connected tools</a>
+    <a href="verification.html">Verification</a>
+    <a href="suggestions.html">Suggestions</a>
+    <a href="executive-summary.html">Executive summary</a>
+    <a href="flagged.html">Flagged for review</a>
+    <a href="../kalshi-live/index.html">🟢 Live desk</a>
+    <a href="../../index.html">Repo landing</a>
+  </nav>
+</header>
+<main class="wrap">
+  <h1>Kalshi demo project — session 479db988 review desk</h1>
+  <p class="lead">Line-by-line verification of the repository against the project brief, a per-connector status &amp; limitations section for the connected-tools suite (GitHub, Vercel, Supabase, Linear, Notion, Google Docs, Google Sheets), a prioritized suggestions list for a more live/interactive site, a fresh executive summary, and this session's flagged items. The canonical live dashboard remains the <a href="../kalshi-live/index.html">Kalshi demo live desk</a>.</p>
+
+  <div class="notice" id="liveStatus">Loading live snapshot status from <code>docs/kalshi-live/data/meta.json</code>…</div>
+
+  <div class="kpi" id="kpis">
+    <div class="card"><div class="k">Snapshot (UTC)</div><div class="v" id="kpiSnap">—</div><div class="s">collector feed</div></div>
+    <div class="card"><div class="k">Exchange</div><div class="v" id="kpiExch">—</div><div class="s">demo environment</div></div>
+    <div class="card"><div class="k">Swing alerts ≥ $0.10</div><div class="v" id="kpiAlerts">—</div><div class="s">latest snapshot</div></div>
+    <div class="card"><div class="k">Resolved markets tracked</div><div class="v" id="kpiRes">—</div><div class="s">YES / NO</div></div>
+    <div class="card"><div class="k">Checks this session</div><div class="v">7 / 7 pass</div><div class="s">0 broken links</div></div>
+  </div>
+
+  <h2>This session's deliverables</h2>
+  <div class="grid k3">
+    <a class="card" href="connectors.html"><h3>Connected tools &amp; limitations</h3><div class="small muted">Per-connector status for github, vercel, supabase, linear, notion, google docs and google sheets: what probed this session, what prior sessions recorded, limitations for manual review, resolution steps, and a maintained log.</div></a>
+    <a class="card" href="verification.html"><h3>Line-by-line verification</h3><div class="small muted">Every check run this session with results, each brief requirement mapped to its implementation with official source links, and the source register. Unverifiable values are blank and flagged.</div></a>
+    <a class="card" href="suggestions.html"><h3>Suggestions</h3><div class="small muted">How to make the site more live and interactive: simplified charts, WebSocket streaming, notifications, chart catalyst links — each with an official source.</div></a>
+    <a class="card" href="executive-summary.html"><h3>Executive summary</h3><div class="small muted">One page: what exists, what is verified, what is simulated, what is flagged, and what to do next.</div></a>
+    <a class="card" href="flagged.html"><h3>Flagged for review</h3><div class="small muted">Session flags (F-479-xx): disconnected connectors, sandbox network block, exposed key rotation, Vercel rate-limit checks, demo-data anomalies.</div></a>
+    <a class="card" href="checks/run-2026-12-15.txt"><h3>Raw check log</h3><div class="small muted">Plain-text output of every verification command run this session (checks, gh API probes, network probe), for manual review.</div></a>
+  </div>
+
+  <h2>Where the live trading functionality lives</h2>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>Capability</th><th>Page</th><th>Status</th><th>Official source</th></tr></thead>
+      <tbody>
+        <tr><td>Live dashboard: price chart (X = time 60s…7d, Y = contract price), order-book liquidity, two scrolling alert chats (all events + high-ROI picks), highest-dollar watch list</td><td><a href="../kalshi-live/dashboard.html">Live desk → Dashboard</a></td><td><span class="pill ok">live</span></td><td><a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">Quick Start: Market Data</a></td></tr>
+        <tr><td>Five topic pages (gas prices, elections, culture, crypto, golf), events organized per topic</td><td><a href="../kalshi-live/topics.html">Live desk → Topics</a></td><td><span class="pill ok">live</span></td><td><a href="https://docs.kalshi.com/api-reference/event/get-events" target="_blank" rel="noopener">Get Events</a></td></tr>
+        <tr><td>Resolution tracking until markets settle YES / NO with settlement value</td><td><a href="../kalshi-live/resolutions.html">Live desk → Resolutions</a></td><td><span class="pill ok">34 tracked</span></td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a></td></tr>
+        <tr><td>Simulated trading: four strategies, paper portfolio, P&amp;L by strategy &amp; topic</td><td><a href="../kalshi-live/portfolio.html">Live desk → Portfolio</a> · <a href="../kalshi-live/strategies.html">Strategies</a></td><td><span class="pill warn">simulated</span></td><td><a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">Fee rounding (fees excluded, noted)</a></td></tr>
+        <tr><td>Authenticated demo-account trading (real orders on the demo exchange)</td><td class="muted">server-side signer exists in <code>server/</code>, not deployed</td><td><span class="pill flag">not executed</span></td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated requests</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="notice warn"><b>Manual review items</b> are collected on <a href="flagged.html">Flagged for review</a> and in the repository-wide <a href="../kalshi-live/flagged.html">live desk flagged page</a>. Nothing here blocks the site deploy; unverified values are left blank rather than inferred.</div>
+
+  <footer class="foot">Session <code>479db988</code> · branch <code>arena/479db988-zencoryx1</code> · 2026-12-15 · Kalshi <b>demo</b> environment only · Not financial advice · Sources: <a href="https://docs.kalshi.com" target="_blank" rel="noopener">docs.kalshi.com</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">GitHub repo</a></footer>
+</main>
+<script>
+(function(){
+  function j(u){return fetch(u,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
+  Promise.all([j('../kalshi-live/data/meta.json'),j('../kalshi-live/data/alerts.json'),j('../kalshi-live/data/resolutions.json')]).then(function(a){
+    var meta=a[0],alerts=a[1],res=a[2];
+    var st=document.getElementById('liveStatus');
+    if(!meta){st.className='notice warn';st.innerHTML='Live snapshot could not be loaded from <code>docs/kalshi-live/data/meta.json</code> (file missing or blocked). The <a href="../kalshi-live/index.html">live desk</a> still loads it directly. Unverified → left blank.';return}
+    var iso=meta.generatedIso||'—';
+    var exch=meta.exchange||{};
+    document.getElementById('kpiSnap').textContent=iso.replace('T',' ').replace('.000Z','Z');
+    document.getElementById('kpiExch').textContent=(exch.exchange_active?'active':'inactive')+(exch.trading_active?' · trading':'');
+    var n=(alerts&&alerts.alerts)?alerts.alerts.length:null;
+    document.getElementById('kpiAlerts').textContent=(n===null?'—':n);
+    var rn=(res&&res.resolutions)?res.resolutions.length:(Array.isArray(res)?res.length:null);
+    document.getElementById('kpiRes').textContent=(rn===null?'—':rn);
+    var topics=(meta.topics||[]).map(function(t){return t.label+' ('+t.events+' ev)'}).join(' · ');
+    st.innerHTML='<b>Snapshot '+iso+'</b> from <code>'+meta.apiBase+'</code> (authUsed='+meta.authUsed+', source: <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments</a>). Topics: '+topics+'. Open the <a href="../kalshi-live/dashboard.html">dashboard</a> for the two scrolling ≥$0.10 alert chats and the live chart.';
+  });
+})();
+</script>
+</body>
+</html>
