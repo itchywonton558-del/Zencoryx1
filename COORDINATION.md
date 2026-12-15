@@ -1477,3 +1477,17 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 ### 31d11f25 — in progress | delayed entry replay + integration | research/delay/**, own board section; request root link from navigation owner.
 31d11f25 done: research/delay/index.html; npm run check passed, links 175 docs clean. cbbaf83 collector replay 4/9 paired, +21¢ fade vs -99¢ follow. Needs review: https://external-api.demo.kalshi.co/trade-api/v2/markets historical quotes not independently verified; no account access.
 31d11f25: preserved both append blocks on rebase. https://github.com/itchywonton558-del/Zencoryx1/pull/67
+
+---
+
+## Session `aaed1c96` — F-45-01 live Vercel closure, gate/CORS consistency, signer test fix, fee-adjusted strategy audit & desk QA (2026-12-15)
+- **Session ID:** `aaed1c96` · **Branch:** `arena/aaed1c96-zencoryx1` (Arena-fixed; branched from `6707bc9`, rebased onto `7d599c2` after PRs #63/#64/#65/#67)
+- **Claimed at:** 2026-12-15 (in progress; non-overlapping with `research/stress/**`, `research/delay/**`, `docs/session-8bbb7a76/**`, `docs/session-0dd0d82d/**`; preserved PR #64's updated `F-01` row in `flagged.html`)
+- **Connector state verified via `list_connector_tools`:** `vercel` = `enabled` (team `vercx`); `github` = `unsupported` (`git`/`gh` active); `supabase`, `linear`, `notion`, `google_docs`, `google_sheets` = `disconnected`.
+
+| Task | Status | Scope (files) | Notes |
+|---|---|---|---|
+| A-1 Security gate / health / CORS consistency | done (pre-PR) | `server/index.js`, `api/[...route].js`, `supabase/functions/kalshi/index.ts`, `server/kalshi.test.js` | Add `privateRoutesLocked` to `/health` responses; add `Authorization, x-desk-token` to `api/[...route].js` CORS allow-headers; add fail-closed `desk-gate` tests to `server/kalshi.test.js`. |
+| A-2 Fix broken signer test on `main` | done (pre-PR) | `scripts/test-signers.mjs` | Update `api/a9-order.js` test (`403 !== 400` after PR #55 gate) to verify both `403 private_routes_locked` when unset and `400` V2 side validation with `DESK_ACCESS_TOKEN`. |
+| A-3 Kalshi fee helpers + reproducible audit + desk UI bug fixes | done (pre-PR) | `scripts/kalshi/lib.mjs`, `scripts/kalshi/selftest.mjs`, `scripts/kalshi/strategy-audit.mjs`, `docs/kalshi-live/app.js`, `docs/kalshi-live/strategies.html`, `docs/kalshi-live/flagged.html`, `docs/kalshi-live/connections.html` | Official Kalshi taker/maker fee helpers (`ceil(M × rate × C × P × (1-P))`); fix `drawEquityCurve` `max === max` typo; remove duplicate `F-11`; add `F-20`–`F-22`, hypothesis/fee-slippage/concentration critique (linking PR #63 `research/stress/`), and dated 2026-12-15 connector status. |
+| A-4 Production Vercel redeploys + live F-45-01 verification | pending merge | Vercel prod: `zencoryx-kalshi-demo`, `zencoryx-kalshi-api`, `zencoryx1-kalshi-relay` | Redeploy `main` after PR merge to close F-45-01 live (`403 private_routes_locked` on `/api/balance`, honest `/api/health`) and fix `zencoryx-kalshi-api` `ERROR` prod build; record deploy IDs and live probes post-merge. |
