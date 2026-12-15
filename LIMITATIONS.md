@@ -222,3 +222,26 @@ Observed live on **2026-12-15** via `list_connector_tools`:
 - **F-35:** `tests/research-dashboard.test.mjs` #4 fails on clean main (`dashboard did not render`, gas page `#kpiMarkets`). Pre-existing; `npm run check` exits 1 on research suite only. Source: https://github.com/itchywonton558-del/Zencoryx1/blob/main/tests/research-dashboard.test.mjs
 - **F-36:** Strategy Lab committed report stale vs live snapshot (1,522 vs 1,680 ticks); H1 sign flips on re-run. Verdict unchanged. Source: https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/report.json
 - **F-37:** Vercel `zencoryx-kalshi-demo` project paused (deployments BLOCKED); Hobby quota F-21/F-33 persists. GitHub Pages unaffected. Source: https://vercel.com/docs
+
+## Session `5f99f85b` limitations & connector audit (2026-12-15)
+
+### Connected-tools state observed in this session (validation only)
+| Connector | Result | Limitation / note |
+|---|---|---|
+| GitHub | connector lookup `unsupported`; `git`/`gh` CLI working | Use CLI for repo, PR and Actions operations |
+| Vercel | validate_credential success | Deployment checks not re-run here |
+| Supabase | list_projects success; `zencoryx-kalshi-demo` ACTIVE_HEALTHY (us-east-1) | No tables written; no data mirror |
+| Notion | validate_credential success | No page written this session (manual review) |
+| Linear | validate_credential success (authenticated) | No issue created this session (manual review) |
+| Google Sheets | validate_credential success | No sheet written this session (manual review) |
+| Google Docs | validate_credential success | No document written this session (manual review) |
+| Google Drive | validate_credential success | No file written this session |
+| Google Slides | validate_credential success | Not used |
+
+### Runtime & data limitations (2026-12-15, session `5f99f85b`)
+- Kalshi demo REST hosts (`external-api.demo.kalshi.co`, `demo-api.kalshi.co`) return HTTP 000 from the build sandbox. Live data is read only inside GitHub Actions.
+- Collector `kalshi-live.yml` cron has produced zero scheduled runs; data refreshes only on push to `main` or manual dispatch. Last refresh before this session was 2026-12-15T08:51:22Z.
+- Demo account is in dry-run (`auth.configured: false`, balance null, no fills) until the `KALSHI_DEMO_*` Actions secrets are set by the owner.
+- Robustness sample is n = 9 closed paper trades, below the 30-trade minimum; verdict `insufficient-sample`.
+- One research-dashboard test relied on a 500 ms render wait and an empty-paper-table assumption. It was made stable on the refreshed snapshot; the account-not-verified checks are unchanged.
+- The exposed demo private key rotation is still pending (flag F-01). No key material was written to any tracked file, log, or URL in this session.

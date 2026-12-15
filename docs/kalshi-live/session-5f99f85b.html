@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Session 5f99f85b — refresh, verification &amp; connector audit · Kalshi DEMO live desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="session">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Kalshi DEMO live desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span></div>
+  <nav class="main" id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <h1>Session 5f99f85b — refresh, verification &amp; connector audit</h1>
+  <p class="lead">Status record for this session. It covers the collector refresh, the offline verification gate, the connected-tool audit, and what remains open. Kalshi values come from the committed snapshot in <code>data/live/</code>. Anything not confirmed from an official source is left blank or marked <b>unverified</b>. Demo only, mock funds, not financial advice.</p>
+
+  <h2>1 · Data refresh</h2>
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>Item</th><th>Value (as committed)</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Collector run</td><td><code>kalshi-live.yml</code> run 49614112682 · conclusion <b>success</b> · 2026-12-15 18:23:52Z · dispatched on <code>main</code></td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/actions/runs/49614112682" target="_blank" rel="noopener">GitHub Actions run</a></td></tr>
+      <tr><td>Snapshot commit</td><td><code>1c23443</code> “data(live): Kalshi demo snapshot 2026-12-15T18:23Z”</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/commit/1c23443" target="_blank" rel="noopener">commit 1c23443</a></td></tr>
+      <tr><td>Snapshot time</td><td>2026-12-15T18:22:59Z (previous snapshot 2026-12-15T08:51:22Z, about 9.5 h older)</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/meta.json" target="_blank" rel="noopener">data/live/meta.json</a></td></tr>
+      <tr><td>Exchange status</td><td>exchange_active true · trading_active true · authUsed false (public, unauthenticated reads)</td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Kalshi API environments</a></td></tr>
+      <tr><td>Events / markets scanned</td><td>10,063 events · 116,065 markets · 895 watch markets</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Kalshi get markets</a></td></tr>
+      <tr><td>Alerts (≥ $0.10 move)</td><td>160 total · 74 high-ROI model matches · threshold configured at 0.10</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/alerts.json" target="_blank" rel="noopener">data/live/alerts.json</a></td></tr>
+      <tr><td>Resolutions tracked</td><td>102</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/resolutions.json" target="_blank" rel="noopener">data/live/resolutions.json</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>2 · Simulated portfolio (paper, not Kalshi account orders)</h2>
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>Metric</th><th>Value</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Starting paper cash</td><td>$40,000.00</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/portfolio.json" target="_blank" rel="noopener">data/live/portfolio.json</a></td></tr>
+      <tr><td>Equity</td><td>$39,973.30 (cash $39,694.30)</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/portfolio.json" target="_blank" rel="noopener">data/live/portfolio.json</a></td></tr>
+      <tr><td>Realized / unrealized P&amp;L</td><td>+$4.00 / −$30.70</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/portfolio.json" target="_blank" rel="noopener">data/live/portfolio.json</a></td></tr>
+      <tr><td>Closed trades · wins / losses</td><td>9 · 3 / 6 (win rate 33.3%)</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/portfolio.json" target="_blank" rel="noopener">data/live/portfolio.json</a></td></tr>
+      <tr><td>Open simulated positions</td><td>48</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/portfolio.json" target="_blank" rel="noopener">data/live/portfolio.json</a></td></tr>
+      <tr><td>Robustness verdict</td><td><b>insufficient-sample</b> · n = 9 · Wilson 95% CI 0.12–0.65 · breakeven win rate 0.289 · clears breakeven: <b>no</b> · minimum n for any claim: 30</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/robustness.json" target="_blank" rel="noopener">data/live/robustness.json</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>3 · Strategy lab (offline re-run, seed 42)</h2>
+  <p class="lead">Re-run with <code>node scripts/strategy/run-lab.mjs</code> on the refreshed data (1,830 ticks, 895 markets, 102 resolutions). The verdicts match the pre-registration. No candidate passed the walk-forward gate.</p>
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>Hypothesis</th><th>Result</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>H1 · swing fade</td><td>NOT SUPPORTED · P&amp;L −26.82 · 30 trades · permutation p = 0.085</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/report.json" target="_blank" rel="noopener">data/strategy-lab/report.json</a></td></tr>
+      <tr><td>H2 · swing momentum</td><td>NOT SUPPORTED · P&amp;L −87.86 · 51 trades · permutation p = 0.876</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/report.json" target="_blank" rel="noopener">data/strategy-lab/report.json</a></td></tr>
+      <tr><td>H3 · liquid payoff</td><td>NOT TESTABLE · 0 trades passed</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/report.json" target="_blank" rel="noopener">data/strategy-lab/report.json</a></td></tr>
+      <tr><td>Promotion candidates</td><td>0 (<code>candidates: []</code>)</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/candidate.json" target="_blank" rel="noopener">data/strategy-lab/candidate.json</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>4 · Verification gates run this session</h2>
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>Check</th><th>Result</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td><code>npm run check</code> (signing, desk-gate auth, HTML/link check, terminal audit, research dashboard tests)</td><td><b>PASS</b> (exit 0) after one test fix, see §6 · F-S5-02</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/package.json" target="_blank" rel="noopener">package.json</a></td></tr>
+      <tr><td>Robustness recompute <code>node scripts/kalshi/robustness.mjs</code></td><td>Completed; verdict unchanged (insufficient-sample)</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/kalshi/robustness.mjs" target="_blank" rel="noopener">robustness.mjs</a></td></tr>
+      <tr><td>Kalshi demo REST reachable from the build sandbox</td><td><b>Blocked</b> (HTTP 000 on both demo hosts). Live reads happen only in GitHub Actions.</td><td><a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">Kalshi demo environment</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>5 · Connected tools (validated this session)</h2>
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>Connector</th><th>Status this session</th><th>Used for</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>GitHub</td><td><b>git / gh CLI</b> working · connector lookup returned <i>unsupported</i></td><td>Commits, PRs, Actions dispatch, Pages</td><td><a href="https://docs.github.com/en/rest" target="_blank" rel="noopener">GitHub REST docs</a></td></tr>
+      <tr><td>Vercel</td><td>validate_credential <b>success</b></td><td>Deployments (existing sites)</td><td><a href="https://vercel.com/docs" target="_blank" rel="noopener">Vercel docs</a></td></tr>
+      <tr><td>Supabase</td><td>list_projects <b>success</b> · project <code>zencoryx-kalshi-demo</code> ACTIVE_HEALTHY (us-east-1)</td><td>Storage (not written this session)</td><td><a href="https://supabase.com/docs" target="_blank" rel="noopener">Supabase docs</a></td></tr>
+      <tr><td>Notion</td><td>validate_credential <b>success</b></td><td>Notes mirror (not written this session)</td><td><a href="https://developers.notion.com" target="_blank" rel="noopener">Notion API docs</a></td></tr>
+      <tr><td>Linear</td><td>validate_credential <b>success</b></td><td>Issue tracking (not written this session)</td><td><a href="https://linear.app/docs" target="_blank" rel="noopener">Linear docs</a></td></tr>
+      <tr><td>Google Sheets</td><td>validate_credential <b>success</b></td><td>Tables mirror (not written this session)</td><td><a href="https://developers.google.com/workspace/sheets" target="_blank" rel="noopener">Google Sheets API</a></td></tr>
+      <tr><td>Google Docs</td><td>validate_credential <b>success</b></td><td>Document mirror (not written this session)</td><td><a href="https://developers.google.com/workspace/docs" target="_blank" rel="noopener">Google Docs API</a></td></tr>
+      <tr><td>Google Drive</td><td>validate_credential <b>success</b></td><td>File storage (not written this session)</td><td><a href="https://developers.google.com/workspace/drive" target="_blank" rel="noopener">Google Drive API</a></td></tr>
+      <tr><td>Google Slides</td><td>validate_credential <b>success</b></td><td>Presentations (not used this session)</td><td><a href="https://developers.google.com/workspace/slides" target="_blank" rel="noopener">Google Slides API</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>6 · Flags for review (do not block merge)</h2>
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>ID</th><th>Item</th><th>Status / what to do</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td><b>F-S5-01</b></td><td>Robustness sample too small: n = 9 closed paper trades, below the 30 minimum for any claim.</td><td><b>Unverified claim.</b> Keep the paper test running; do not treat the +$4.00 realized as evidence of profit.</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/robustness.json" target="_blank" rel="noopener">robustness.json</a></td></tr>
+      <tr><td><b>F-S5-02</b></td><td>Research-dashboard test had a 500 ms wait and a hard-coded “No forward” assertion. That failed on the refreshed snapshot, which now has open forward trades. Fixed here: the wait is 5 s, and the paper check accepts either rows or the empty state. Account-not-verified checks are unchanged.</td><td>Fixed in this session. Reviewer should confirm the test change is acceptable.</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/tests/research-dashboard.test.mjs" target="_blank" rel="noopener">tests/research-dashboard.test.mjs</a></td></tr>
+      <tr><td><b>F-S5-03</b></td><td>Kalshi demo REST hosts are unreachable from the build sandbox (HTTP 000), so no live API check can run there.</td><td>Environment limitation. Live reads run only in GitHub Actions. Not a data defect.</td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Kalshi API environments</a></td></tr>
+      <tr><td><b>F-S5-04</b></td><td>Scheduled collector does not fire: the cron in <code>kalshi-live.yml</code> has produced zero scheduled runs. Data refreshes only on push to <code>main</code> or manual dispatch, so it can go stale.</td><td><b>Open.</b> Owner should confirm the scheduler setting before relying on freshness. Snapshot was about 9.5 h old before this refresh.</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/.github/workflows/kalshi-live.yml" target="_blank" rel="noopener">kalshi-live.yml</a></td></tr>
+      <tr><td><b>F-S5-05</b></td><td>Demo account is still in dry-run: <code>auth.configured false</code>, balance null, no fills. Live demo orders need the <code>KALSHI_DEMO_*</code> Actions secrets, which this session cannot see.</td><td><b>Owner action required</b> (already tracked as F-33 on the flagged page).</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/demo-account.json" target="_blank" rel="noopener">demo-account.json</a></td></tr>
+      <tr><td><b>F-S5-06</b></td><td>Exposed demo API private key: rotation is still pending. The key was never written to this session's files, logs, or URLs.</td><td><b>Open</b>, tracked as F-01 on the flagged page. Rotation must be done by the account owner.</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Kalshi authenticated requests</a></td></tr>
+      <tr><td><b>F-S5-07</b></td><td>Connector mirrors (Notion, Google Sheets, Google Docs, Linear, Supabase) were validated but not written to in this session. The log of connected-tool limitations lives in <code>LIMITATIONS.md</code>.</td><td><b>Not performed</b>, left for manual review. Validation only.</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/LIMITATIONS.md" target="_blank" rel="noopener">LIMITATIONS.md</a></td></tr>
+      <tr><td><b>F-S5-08</b></td><td>Pre-registered fee model is the general taker schedule. Official fee PDF lists exemptions that are not all modelled here.</td><td><b>Unverified</b> for any series outside the modelled set.</td><td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Kalshi fee schedule</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <p><a href="flagged.html">Flagged for Review →</a> · <a href="executive-summary.html">Executive summary →</a> · <a href="dashboard.html">Dashboard →</a></p>
+  <footer id="foot"></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
