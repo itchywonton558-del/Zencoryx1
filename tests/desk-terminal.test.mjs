@@ -114,7 +114,7 @@ function fixture() {
   };
 }
 
-async function boot(page, fullFixture) {
+async function boot(page, fullFixture, { emptyBackend = false } = {}) {
   const html = fs.readFileSync(path.join(terminalDir, page), 'utf8');
   const errors = [];
   const virtualConsole = new VirtualConsole();
@@ -134,18 +134,31 @@ async function boot(page, fullFixture) {
     const url = String(input);
     requests.push(url);
     if (url === 'data/connections.json') return new Response(fs.readFileSync(path.join(terminalDir, 'data/connections.json'), 'utf8'), { status: 200 });
+    if (url === 'data/live-markets.json') {
+      const series = fullFixture.events.map((event) => ({ ticker: event.series_ticker, topic: event.topic, settlement_sources: event.settlement_sources }));
+      return Response.json({ schema_version: 1, meta: { ...fullFixture.meta, complete_scan: true, generated_at: iso(), data_tier: 'github_actions_verified_snapshot', open_events_scanned: 1000 }, topics: fullFixture.topics, events: fullFixture.events, markets: fullFixture.markets, series });
+    }
+    if (url === 'data/live-contracts.json') {
+      const contracts = Object.fromEntries(fullFixture.events.map((event) => {
+        const child = fullFixture.markets.find((market) => market.event_ticker === event.event_ticker);
+        return [event.event_ticker, [child, { ...child, ticker: `${child.ticker}-SECOND` }]];
+      }));
+      return Response.json({ schema_version: 1, complete_scan: true, generated_at: iso(), contracts });
+    }
     const parsed = new URL(url);
     const route = parsed.pathname.split('/').pop();
     if (route === 'health') return Response.json({ ok: true, version: 6, time: iso() });
     if (route === 'snapshot') {
       const topic = parsed.searchParams.get('topic');
       const copy = structuredClone(fullFixture);
+      if (emptyBackend) { copy.events = []; copy.markets = []; }
       if (topic) {
         for (const key of ['events', 'markets', 'swings', 'model_swings', 'trades', 'resolutions']) copy[key] = copy[key].filter((row) => row.topic === topic);
       }
       return Response.json(copy);
     }
     if (route === 'chart') {
+      if (emptyBackend) return Response.json({ error: { message: 'Market is not in the tracked desk set.' } }, { status: 404 });
       const hours = Number(parsed.searchParams.get('window')) >= 3600;
       return Response.json({
         ticker: parsed.searchParams.get('ticker'), window_seconds: Number(parsed.searchParams.get('window')),
@@ -172,6 +185,7 @@ async function boot(page, fullFixture) {
       });
     }
     if (route === 'event') {
+      if (emptyBackend) return Response.json({ error: { message: 'Event is not in the tracked desk set.' } }, { status: 404 });
       const event = fullFixture.events.find((row) => row.event_ticker === parsed.searchParams.get('ticker')) || fullFixture.events[0];
       const child = fullFixture.markets.find((row) => row.event_ticker === event.event_ticker) || fullFixture.markets[0];
       return Response.json({ event, markets: [child, { ...child, ticker: `${child.ticker}-SECOND`, yes_sub_title: 'Second contract' }], context_links: [{ label: 'AAA', url: 'https://gasprices.aaa.com/' }] });
@@ -245,6 +259,24 @@ test('trader workspace renders sourced groups, safe text, charts, both chats and
 
     const coverage = document.getElementById('coverageBody');
     assert.equal(coverage, null, 'coverage table belongs on verification page');
+  } finally {
+    app.close();
+  }
+});
+
+test('fresh Actions snapshot tier is explicit and preserves live book plus full contract dialog during DB warmup', async () => {
+  const app = await boot('index.html', fixture(), { emptyBackend: true });
+  try {
+    const { window, errors } = app, document = window.document;
+    assert.deepEqual(errors, []);
+    assert.equal(document.getElementById('connectionText').textContent, 'DEMO · ACTIONS SNAPSHOT');
+    assert.equal(document.querySelectorAll('#eventStack .topic-card').length, 5);
+    assert.ok(document.querySelector('.chart-empty').textContent.includes('Price history sync pending'));
+    assert.ok(document.getElementById('bookTableBody').textContent.includes('YES ask*'));
+    assert.ok(document.getElementById('systemBanner').textContent.includes('cursor exhaustion'));
+    document.querySelector('#eventStack .btn.compact.ghost').click();
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    assert.equal(document.querySelectorAll('#dialogBody tbody tr').length, 2);
   } finally {
     app.close();
   }

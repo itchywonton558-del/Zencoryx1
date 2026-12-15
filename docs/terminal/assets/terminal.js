@@ -7,6 +7,8 @@ const TOPIC_LABELS = { gas: 'Gas Prices', elections: 'Elections', culture: 'Cult
 const STRATEGY_LABELS = { swing_momentum: 'Swing momentum', swing_fade: 'Wide-spread fade', liquid_payoff: 'Liquid payoff candidate' };
 const state = {
   snapshot: null,
+  liveStatic: null,
+  staticContracts: null,
   health: null,
   connections: null,
   selectedTicker: params.get('market') || null,
@@ -320,15 +322,23 @@ function renderEvents() {
   }
 }
 
-async function openEventDialog(eventTicker) {
-  const dialog = $('eventDialog');
-  if (!dialog) return;
-  setText('dialogTitle', eventTicker);
-  const body = $('dialogBody'); clear(body); body.append(node('p', { class: 'muted', text: 'Loading official child markets…' }));
-  if (!dialog.open) dialog.showModal();
-  try {
-    const detail = await fetchJson(api(`/event?ticker=${encodeURIComponent(eventTicker)}`));
-    setText('dialogTitle', detail.event.title || eventTicker);
+async function staticEventDetail(eventTicker) {
+  if (!state.liveStatic) return null;
+  if (!state.staticContracts) state.staticContracts = await fetchJson('data/live-contracts.json', 10000);
+  const event = state.liveStatic.events.find((row) => row.event_ticker === eventTicker);
+  if (!event) return null;
+  const series = (state.liveStatic.series || []).find((row) => row.ticker === event.series_ticker) || null;
+  const sources = [...(event.settlement_sources || []), ...(series?.settlement_sources || [])];
+  return {
+    event, series,
+    markets: state.staticContracts.contracts?.[eventTicker] || [],
+    context_links: sources.filter((item) => isHttpUrl(item.url)).map((item) => ({ label: item.name || 'Official settlement source', url: item.url, causality: 'unverified' })),
+  };
+}
+
+function renderEventDetail(detail, eventTicker) {
+  const dialog = $('eventDialog'), body = $('dialogBody');
+  setText('dialogTitle', detail.event.title || eventTicker);
     clear(body);
     const links = sourceLinks([['Official event API', detail.event.source_url], ['Demo event/series page', detail.event.website_url]]);
     body.append(node('p', { class: 'small muted' }, [
@@ -357,6 +367,23 @@ async function openEventDialog(eventTicker) {
     }
     if (!detail.markets.length) tbody.append(node('tr', {}, node('td', { class: 'empty-cell', text: 'No live-dataset child markets returned.', attrs: { colspan: 7 } })));
     table.append(tbody); wrap.append(table); body.append(wrap);
+}
+
+async function openEventDialog(eventTicker) {
+  const dialog = $('eventDialog');
+  if (!dialog) return;
+  setText('dialogTitle', eventTicker);
+  const body = $('dialogBody'); clear(body); body.append(node('p', { class: 'muted', text: 'Loading official child markets…' }));
+  if (!dialog.open) dialog.showModal();
+  try {
+    let detail;
+    try {
+      detail = await fetchJson(api(`/event?ticker=${encodeURIComponent(eventTicker)}`));
+    } catch (apiError) {
+      detail = await staticEventDetail(eventTicker);
+      if (!detail) throw apiError;
+    }
+    renderEventDetail(detail, eventTicker);
   } catch (error) {
     clear(body); body.append(node('div', { class: 'banner error', text: `Could not load event: ${error.message}` }));
   }
@@ -412,13 +439,25 @@ async function loadInspector() {
   const ticker = market.ticker, windowSeconds = state.windowSeconds, side = state.bookSide;
   setText('chartNote', 'Loading verified observations…');
   try {
-    const [chart, book] = await Promise.all([
+    const [chartResult, bookResult] = await Promise.allSettled([
       fetchJson(api(`/chart?ticker=${encodeURIComponent(ticker)}&window=${windowSeconds}`)),
       fetchJson(api(`/orderbook?ticker=${encodeURIComponent(ticker)}&side=${side}&depth=12`)),
     ]);
     if (sequence !== state.inspectorSequence) return;
-    renderChart(chart);
-    renderBook(book);
+    if (chartResult.status === 'fulfilled') renderChart(chartResult.value);
+    else {
+      clear($('chartContainer'));
+      $('chartContainer').append(node('div', { class: 'chart-empty' }, [
+        node('strong', { text: 'Price history sync pending' }),
+        node('span', { text: `${chartResult.reason.message}. Official live liquidity remains below; no synthetic points are drawn.` }),
+      ]));
+      setText('chartNote', `Chart unavailable: ${chartResult.reason.message}`);
+    }
+    if (bookResult.status === 'fulfilled') renderBook(bookResult.value);
+    else {
+      rowsInto('bookTableBody', [], () => null, `Order book unavailable: ${bookResult.reason.message}`, 5);
+      setText('bookNote', 'Official order-book request failed; no liquidity values were inferred.');
+    }
   } catch (error) {
     if (sequence !== state.inspectorSequence) return;
     setText('chartNote', `Inspector request failed: ${error.message}. Last market row remains available; no values were invented.`);
@@ -842,9 +881,10 @@ function renderStatus() {
   const recentSuccess = Date.now() - state.lastSuccessAt < 45000;
   const discoveryFresh = parseTime(discover?.last_success_at) > Date.now() - 20 * 60000;
   const quotesFresh = !quotes?.metadata?.tracked || parseTime(quotes?.last_success_at) > Date.now() - 75000;
-  const mode = !snapshot ? (state.refreshing ? 'connecting' : 'offline') : recentSuccess && discoveryFresh && quotesFresh && !discover?.last_error ? 'live' : 'degraded';
+  const actionsSnapshotFresh = Boolean(state.liveStatic) && parseTime(snapshot?.meta?.generated_at) > Date.now() - 2 * 3600000;
+  const mode = !snapshot ? (state.refreshing ? 'connecting' : 'offline') : !state.liveStatic && recentSuccess && discoveryFresh && quotesFresh && !discover?.last_error ? 'live' : 'degraded';
   pill.className = `connection-pill ${mode}`;
-  setText('connectionText', mode === 'live' ? 'LIVE DEMO' : mode === 'degraded' ? 'DEMO · DEGRADED' : mode === 'connecting' ? 'CONNECTING' : 'DEMO · OFFLINE');
+  setText('connectionText', mode === 'live' ? 'LIVE DEMO' : actionsSnapshotFresh ? 'DEMO · ACTIONS SNAPSHOT' : mode === 'degraded' ? 'DEMO · DEGRADED' : mode === 'connecting' ? 'CONNECTING' : 'DEMO · OFFLINE');
   pill.title = snapshot ? `Snapshot ${dateText(snapshot.meta.generated_at)} · discovery ${ageText(discover?.last_success_at)} · quotes ${ageText(quotes?.last_success_at)}` : 'No verified snapshot';
   setText('releaseTime', snapshot ? `Data ${timeText(snapshot.meta.generated_at)} · ${CFG.RELEASE}` : CFG.RELEASE);
 }
@@ -857,7 +897,9 @@ function showBanner(message, kind = 'info') {
 }
 function evaluateJobBanner() {
   const discover = state.snapshot?.jobs?.find((job) => job.name === 'discover');
-  if (discover?.last_error && !discover?.last_success_at) {
+  if (state.liveStatic) {
+    showBanner(`Official GitHub Actions snapshot from ${ageText(state.liveStatic.meta.generated_at)}: ${quantity(state.liveStatic.meta.open_events_scanned, 0)} open events scanned to cursor exhaustion. ${discover?.last_success_at && !discover?.last_error ? 'Server jobs report recent activity; this view stays labeled Actions snapshot until database leader rows are served.' : '15-second server quote sync is still initializing; order book remains live and sparse chart history is not invented.'}`, 'info');
+  } else if (discover?.last_error && !discover?.last_success_at) {
     showBanner(`Initial complete market discovery has not succeeded yet (${discover.last_error}). Event tables stay empty rather than showing partial rankings. Authenticated account reconciliation runs independently.`, 'error');
   } else if (discover?.last_error) {
     showBanner(`Latest discovery refresh failed (${discover.last_error}). Displaying the last verified snapshot from ${ageText(discover.last_success_at)}; stale data is labeled.`, 'info');
@@ -870,10 +912,44 @@ async function refreshSnapshot({ initial = false } = {}) {
   const button = $('refreshButton'); if (button) { button.disabled = true; button.textContent = 'Refreshing…'; }
   try {
     const query = PRESET_TOPIC === 'all' ? '' : `?topic=${encodeURIComponent(PRESET_TOPIC)}`;
-    const [snapshot, health] = await Promise.all([
+    const [apiSnapshot, health] = await Promise.all([
       fetchJson(api(`/snapshot${query}`)),
       fetchJson(api('/health'), 10000).catch(() => null),
     ]);
+    let snapshot = apiSnapshot;
+    state.liveStatic = null;
+    if (!apiSnapshot.events?.length) {
+      try {
+        const staticData = await fetchJson('data/live-markets.json', 8000);
+        const generatedMs = parseTime(staticData.meta?.generated_at);
+        if (staticData.meta?.complete_scan === true && staticData.events?.length && Number.isFinite(generatedMs) && generatedMs <= Date.now() + 300000 && Date.now() - generatedMs <= 2 * 3600000) {
+          const scopedStatic = PRESET_TOPIC === 'all' ? staticData : {
+            ...staticData,
+            events: staticData.events.filter((row) => row.topic === PRESET_TOPIC),
+            markets: staticData.markets.filter((row) => row.topic === PRESET_TOPIC),
+            series: (staticData.series || []).filter((row) => row.topic === PRESET_TOPIC),
+          };
+          state.liveStatic = scopedStatic;
+          state.staticContracts = null;
+          snapshot = {
+            ...apiSnapshot,
+            ...scopedStatic,
+            swings: apiSnapshot.swings,
+            model_swings: apiSnapshot.model_swings,
+            trades: apiSnapshot.trades,
+            trade_analysis: apiSnapshot.trade_analysis,
+            backtests: apiSnapshot.backtests,
+            backtest_status: apiSnapshot.backtest_status,
+            resolutions: apiSnapshot.resolutions,
+            flags: apiSnapshot.flags,
+            jobs: apiSnapshot.jobs,
+            account: apiSnapshot.account,
+            demo_orders: apiSnapshot.demo_orders,
+            meta: { ...apiSnapshot.meta, ...scopedStatic.meta, sources: { ...apiSnapshot.meta.sources, ...scopedStatic.meta.sources } },
+          };
+        }
+      } catch { /* API empty state and job error remain authoritative */ }
+    }
     state.snapshot = snapshot; state.health = health; state.lastSuccessAt = Date.now();
     if (initial && !state.selectedTicker) {
       try { state.selectedTicker = localStorage.getItem('zencoryx.selectedMarket'); } catch { /* optional */ }

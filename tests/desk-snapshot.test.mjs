@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { buildTerminalSnapshot, eventsCsv } from '../lib/desk-snapshot.mjs';
+import { validateActionsSnapshot } from '../backend/edge/desk-api-entry.mjs';
 
 const series = [
   { ticker: 'KXCR', title: 'Crypto', category: 'Crypto', categories: ['Crypto'] },
@@ -42,7 +44,7 @@ test('Actions adapter ranks true event 24h activity, preserves contracts and exc
     event('KXGOLF-1', 'KXGOLF', 30),
     event('KXNFL-1', 'KXNFL', 999999),
   );
-  const observedAt = '2026-12-15T00:30:00.000Z';
+  const observedAt = new Date().toISOString();
   const { snapshot, contracts, report } = buildTerminalSnapshot({ rawSeries: series, rawEvents, observedAt, sweep: { pages: 2, globalOpenEvents: rawEvents.length } });
   const crypto = snapshot.events.filter((row) => row.topic === 'crypto');
   assert.deepEqual(crypto.map((row) => row.event_ticker), ['KXCR-2', 'KXCR-3', 'KXCR-4', 'KXCR-5', 'KXCR-1']);
@@ -57,4 +59,24 @@ test('Actions adapter ranks true event 24h activity, preserves contracts and exc
   const csv = eventsCsv(snapshot.events);
   assert.equal(csv.trim().split('\r\n').length, 10);
   for (const line of csv.trim().split('\r\n').slice(1)) assert.ok(line.includes('https://external-api.demo.kalshi.co/trade-api/v2/events/'));
+
+  const validated = validateActionsSnapshot(snapshot, contracts);
+  assert.equal(validated.eventMap.size, 9);
+  const alteredTotal = structuredClone({ snapshot, contracts });
+  alteredTotal.snapshot.events[0].dollar_volume_24h += 1;
+  assert.throws(() => validateActionsSnapshot(alteredTotal.snapshot, alteredTotal.contracts), (error) => error.code === 'snapshot_event_total_mismatch');
+  const alteredSource = structuredClone({ snapshot, contracts });
+  alteredSource.snapshot.events[0].source_url = 'https://external-api.kalshi.com/trade-api/v2/events/bad';
+  assert.throws(() => validateActionsSnapshot(alteredSource.snapshot, alteredSource.contracts), (error) => error.code === 'snapshot_source_invalid');
+});
+
+test('committed real Actions artifact validates all fixed-point rows and decimal-strike tickers', () => {
+  const snapshot = JSON.parse(fs.readFileSync('docs/terminal/data/live-markets.json', 'utf8'));
+  const contracts = JSON.parse(fs.readFileSync('docs/terminal/data/live-contracts.json', 'utf8'));
+  const checkedAt = Date.parse(snapshot.meta.generated_at) + 1000;
+  const result = validateActionsSnapshot(snapshot, contracts, checkedAt);
+  assert.equal(result.eventMap.size, 25);
+  assert.ok(result.allRows.length > 500);
+  assert.ok(result.allRows.some((row) => row.ticker.includes('.')));
+  assert.ok(result.quoteTickers.size >= 50);
 });

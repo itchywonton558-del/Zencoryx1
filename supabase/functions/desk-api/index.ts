@@ -784,7 +784,7 @@ async function dbRpc(name, body) {
 
 function assertTicker(value) {
   const ticker = String(value || '').toUpperCase();
-  if (!/^[A-Z0-9][A-Z0-9-]{0,127}$/.test(ticker)) throw new HttpError(400, 'invalid_ticker', 'Invalid market/event ticker.');
+  if (!/^[A-Z0-9][A-Z0-9._-]{0,127}$/.test(ticker) || ticker.includes('..')) throw new HttpError(400, 'invalid_ticker', 'Invalid market/event ticker.');
   return ticker;
 }
 
@@ -870,7 +870,9 @@ function seriesFromRow(row) {
 
 async function loadSeriesUniverse(deadlineMs = null) {
   const cached = await dbAll('z7_series', 'select=*&order=ticker.asc', { maxRows: 20_000 });
-  const catalogedAt = cached.reduce((latest, row) => Math.max(latest, Date.parse(row.cataloged_at) || 0), 0);
+  // Freshness is bounded by the oldest catalog row. Re-ingesting a small leader
+  // subset must not indefinitely postpone the full six-hour catalog refresh.
+  const catalogedAt = cached.reduce((oldest, row) => Math.min(oldest, Date.parse(row.cataloged_at) || 0), Infinity);
   if (cached.length && Date.now() - catalogedAt < 6 * 3_600_000) {
     return {
       map: new Map(cached.map((row) => [row.ticker, seriesFromRow(row)])),
@@ -878,6 +880,7 @@ async function loadSeriesUniverse(deadlineMs = null) {
     };
   }
   try {
+    const refreshStartedAt = new Date().toISOString();
     const result = await kalshi('/series?include_volume=true', { deadlineMs });
     const all = Array.isArray(result.data.series) ? result.data.series : [];
     const map = new Map();
@@ -896,7 +899,10 @@ async function loadSeriesUniverse(deadlineMs = null) {
       rows.push(seriesRow(series, classification));
     }
     await dbUpsert('z7_series', rows, 'ticker');
-    return { map, totalCount: all.length, cacheUsed: false, catalogedAt: new Date().toISOString() };
+    // Remove series no longer in the official in-scope catalog only after every
+    // new chunk has persisted successfully.
+    await dbRequest('z7_series', { method: 'DELETE', query: `cataloged_at=lt.${encodeURIComponent(refreshStartedAt)}`, prefer: 'return=minimal' });
+    return { map, totalCount: all.length, cacheUsed: false, catalogedAt: refreshStartedAt };
   } catch (error) {
     if (cached.length) {
       return {
@@ -1133,7 +1139,174 @@ export async function scanNestedOpenEvents(seriesMap, unresolved, deadline) {
   };
 }
 
+function assertOfficialSnapshotUrl(value, allowedOrigins) {
+  const url = safeHttpUrl(value);
+  if (!url || !allowedOrigins.includes(new URL(url).origin)) throw new HttpError(502, 'snapshot_source_invalid', 'Actions artifact contains a non-official source URL.');
+  return url;
+}
+
+export function validateActionsSnapshot(snapshot, contractPayload, nowMs = Date.now()) {
+  if (snapshot?.schema_version !== 1 || snapshot?.meta?.complete_scan !== true || contractPayload?.complete_scan !== true) {
+    throw new HttpError(502, 'snapshot_incomplete', 'Actions snapshot is missing or incomplete.');
+  }
+  const generatedMs = Date.parse(snapshot.meta.generated_at);
+  if (!Number.isFinite(generatedMs) || generatedMs > nowMs + 300_000 || nowMs - generatedMs > 2 * 3_600_000) {
+    throw new HttpError(502, 'snapshot_stale', 'Actions snapshot timestamp is outside the two-hour verification window.');
+  }
+  if (!Array.isArray(snapshot.events) || !snapshot.events.length || snapshot.events.length > 25 || !Array.isArray(snapshot.series)) {
+    throw new HttpError(502, 'snapshot_shape', 'Actions snapshot leader/series shape is invalid.');
+  }
+  for (const series of snapshot.series) {
+    assertTicker(series.ticker);
+    if (!TOPIC_MAP[series.topic]) throw new HttpError(502, 'snapshot_series_invalid', 'Invalid series topic in Actions artifact.');
+    assertOfficialSnapshotUrl(series.source_url, ['https://external-api.demo.kalshi.co']);
+  }
+  const eventMap = new Map();
+  const ranks = new Set();
+  for (const event of snapshot.events) {
+    assertTicker(event.event_ticker); assertTicker(event.series_ticker);
+    if (!TOPIC_MAP[event.topic] || !Number.isInteger(event.topic_rank) || event.topic_rank < 1 || event.topic_rank > 5) {
+      throw new HttpError(502, 'snapshot_topic_invalid', 'Actions event topic/rank is invalid.');
+    }
+    const rankKey = `${event.topic}:${event.topic_rank}`;
+    if (ranks.has(rankKey) || eventMap.has(event.event_ticker)) throw new HttpError(502, 'snapshot_duplicate', 'Duplicate event/rank in Actions snapshot.');
+    ranks.add(rankKey);
+    assertOfficialSnapshotUrl(event.source_url, ['https://external-api.demo.kalshi.co']);
+    assertOfficialSnapshotUrl(event.website_url, ['https://demo.kalshi.co']);
+    eventMap.set(event.event_ticker, event);
+  }
+  const allRows = [];
+  const quoteTickers = new Set();
+  for (const [eventTicker, rows] of Object.entries(contractPayload.contracts || {})) {
+    const event = eventMap.get(eventTicker);
+    if (!event || !Array.isArray(rows) || !rows.length) throw new HttpError(502, 'snapshot_contracts_invalid', 'Contract group does not match a ranked event.');
+    for (const row of rows) {
+      if (row.ticker !== assertTicker(row.ticker) || row.event_ticker !== eventTicker || row.topic !== event.topic || !validBinaryMarket(row)) {
+        throw new HttpError(502, 'snapshot_market_invalid', 'Invalid child market in Actions artifact.');
+      }
+      assertOfficialSnapshotUrl(row.source_url, ['https://external-api.demo.kalshi.co']);
+      assertOfficialSnapshotUrl(row.website_url, ['https://demo.kalshi.co']);
+      const quote = quoteOf(row), activity = marketActivity(row);
+      if ((quote.mark === null) !== (row.mark_dollars === null) || (quote.mark !== null && Math.abs(quote.mark - Number(row.mark_dollars)) > 0.00001)) {
+        throw new HttpError(502, 'snapshot_quote_mismatch', `Quote mismatch for ${row.ticker}.`);
+      }
+      if (activity.dollar_volume_24h !== null && Math.abs(activity.dollar_volume_24h - Number(row.dollar_volume_24h)) > 0.001) {
+        throw new HttpError(502, 'snapshot_activity_mismatch', `Activity mismatch for ${row.ticker}.`);
+      }
+      if (row.is_quote_tracked) quoteTickers.add(row.ticker);
+      allRows.push(row);
+    }
+    const expected = eventActivity(rows);
+    for (const key of ['dollar_volume_24h', 'lifetime_dollar_volume', 'volume_24h_fp']) {
+      if (expected[key] !== null && Math.abs(expected[key] - Number(event[key])) > 0.01) {
+        throw new HttpError(502, 'snapshot_event_total_mismatch', `Event ${eventTicker} total does not match its child markets.`);
+      }
+    }
+  }
+  const publishedQuoteTickers = new Set((snapshot.markets || []).map((row) => row.ticker));
+  if (quoteTickers.size !== publishedQuoteTickers.size || [...quoteTickers].some((ticker) => !publishedQuoteTickers.has(ticker)) || quoteTickers.size > MAX_QUOTE_TICKERS) {
+    throw new HttpError(502, 'snapshot_quote_set_mismatch', 'Published quote set does not match full contract flags.');
+  }
+  return { eventMap, allRows, quoteTickers };
+}
+
+async function fetchActionsArtifact(filename) {
+  if (!['live-markets.json', 'live-contracts.json'].includes(filename)) throw new HttpError(400, 'invalid_artifact', 'Invalid artifact name.');
+  const ref = env('Z7_STATIC_RELEASE_REF') || 'main';
+  if (!/^(?:main|[0-9a-f]{40})$/.test(ref)) throw new HttpError(500, 'invalid_release_ref', 'Z7_STATIC_RELEASE_REF must be main or a full commit SHA.');
+  const url = `https://raw.githubusercontent.com/itchywonton558-del/Zencoryx1/${ref}/docs/terminal/data/${filename}?cache_bust=${Math.floor(Date.now() / 300000)}`;
+  const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(20_000) });
+  if (!response.ok) throw new HttpError(502, 'actions_artifact_unavailable', `Actions artifact ${filename} returned HTTP ${response.status} for ${ref.slice(0, 10)}.`);
+  const text = await response.text();
+  if (text.length > 12_000_000) throw new HttpError(502, 'actions_artifact_too_large', `${filename} exceeds the slim ingestion limit.`);
+  try { return JSON.parse(text); } catch { throw new HttpError(502, 'actions_artifact_invalid_json', `${filename} is not valid JSON.`); }
+}
+
+async function ingestActionsDiscovery() {
+  const started = Date.now();
+  const deadline = started + 100_000;
+  const leaseOwner = crypto.randomUUID();
+  if (!(await dbRpc('z7_claim_job_v2', { p_owner: leaseOwner, p_name: 'discover', p_ttl_seconds: 180 }))) {
+    return { skipped: true, reason: 'discover lease is active' };
+  }
+  const progress = { complete_scan: false, phase: 'fetching_actions_artifact' };
+  try {
+    const [snapshot, contractPayload, existingEvents, openPositions] = await Promise.all([
+      fetchActionsArtifact('live-markets.json'),
+      fetchActionsArtifact('live-contracts.json'),
+      dbAll('z7_events', 'is_tracked=eq.true&select=*', { maxRows: 1000 }),
+      dbAll('z7_sim_trades', 'status=eq.open&select=ticker', { maxRows: 1000 }),
+    ]);
+    const validated = validateActionsSnapshot(snapshot, contractPayload);
+    Object.assign(progress, {
+      phase: 'resolution_followup', artifact_generated_at: snapshot.meta.generated_at,
+      open_events_scanned: snapshot.meta.open_events_scanned,
+      in_scope_open_events: snapshot.meta.in_scope_open_events,
+      nested_markets_evaluated: snapshot.meta.nested_markets_evaluated,
+    });
+    const existingMap = new Map(existingEvents.map((event) => [event.event_ticker, event]));
+    const unresolvedMissing = existingEvents.filter((event) => !event.all_finalized_at && !validated.eventMap.has(event.event_ticker));
+    const eventRows = [...snapshot.events];
+    const marketRows = [...validated.allRows];
+    if (unresolvedMissing.length) {
+      const universe = await loadSeriesUniverse(deadline);
+      const followup = await evaluateEventUniverse(new Map(), unresolvedMissing, universe.map, deadline);
+      const pinned = new Set(openPositions.map((row) => row.ticker));
+      const observedAt = new Date().toISOString();
+      for (const event of followup.retained.values()) {
+        const existing = existingMap.get(event.event_ticker);
+        eventRows.push(eventRow(event, event._markets, null, true, existing, observedAt));
+        for (const market of event._markets) marketRows.push(marketRow(market, event, event._series, pinned.has(market.ticker), observedAt));
+      }
+      progress.closed_followup_events = followup.retained.size;
+    }
+    await dbUpsert('z7_series', snapshot.series, 'ticker');
+    await dbUpsert('z7_events', eventRows, 'event_ticker');
+    await dbRequest('z7_markets', { method: 'PATCH', query: 'is_quote_tracked=eq.true', body: { is_quote_tracked: false }, prefer: 'return=minimal' });
+    await dbUpsert('z7_markets', marketRows, 'ticker');
+    const retainedIds = new Set(eventRows.filter((row) => row.is_tracked).map((row) => row.event_ticker));
+    for (const event of existingEvents.filter((row) => !retainedIds.has(row.event_ticker))) {
+      await dbRequest('z7_events', {
+        method: 'PATCH', query: `event_ticker=eq.${encodeURIComponent(event.event_ticker)}`,
+        body: { is_tracked: false, topic_rank: null, tracking_stopped_at: new Date().toISOString() }, prefer: 'return=minimal',
+      });
+    }
+    progress.phase = 'replay';
+    const backtests = await refreshBacktests();
+    const summary = {
+      mode: 'discover', complete_scan: true, discovery_method: 'github_actions_slim_ingest',
+      artifact_generated_at: snapshot.meta.generated_at,
+      series_catalog_count: snapshot.meta.series_catalog_count,
+      series_cataloged_at: snapshot.meta.series_cataloged_at,
+      open_events_scanned: snapshot.meta.open_events_scanned,
+      open_event_pages: snapshot.meta.open_event_pages,
+      in_scope_open_events: snapshot.meta.in_scope_open_events,
+      nested_markets_evaluated: snapshot.meta.nested_markets_evaluated,
+      candidate_events_per_topic: snapshot.meta.candidate_events_per_topic,
+      persisted_events: eventRows.length, persisted_markets: marketRows.length,
+      quote_ticker_count: validated.quoteTickers.size,
+      closed_followup_events: progress.closed_followup_events || 0,
+      backtests, duration_ms: Date.now() - started,
+      leaders: snapshot.events.map((event) => ({
+        event_ticker: event.event_ticker, title: event.title, market_count: event.market_count,
+        dollar_volume_24h: event.dollar_volume_24h, lifetime_dollar_volume: event.lifetime_dollar_volume,
+        source_url: event.source_url, website_url: event.website_url,
+      })),
+    };
+    await dbRpc('z7_finish_job_v2', { p_owner: leaseOwner, p_name: 'discover', p_duration_ms: summary.duration_ms, p_error: null, p_metadata: summary });
+    return summary;
+  } catch (error) {
+    await dbRpc('z7_finish_job_v2', { p_owner: leaseOwner, p_name: 'discover', p_duration_ms: Date.now() - started, p_error: String(error.message).slice(0, 800), p_metadata: progress });
+    throw error;
+  }
+}
+
 export async function discoverOpenEvents() {
+  if (env('Z7_DISCOVERY_MODE') === 'edge_scan') return discoverOpenEventsEdgeScan();
+  return ingestActionsDiscovery();
+}
+
+async function discoverOpenEventsEdgeScan() {
   const started = Date.now();
   const leaseOwner = crypto.randomUUID();
   const deadline = started + 100_000;
@@ -1901,7 +2074,8 @@ export async function handleRequest(req) {
       let detectedKeyType = null;
       try { detectedKeyType = await keyType(); } catch { detectedKeyType = 'invalid'; }
       return json(req, detectedKeyType === 'invalid' ? 500 : 200, {
-        ok: detectedKeyType !== 'invalid', service: 'zencoryx-desk-api', version: 9, demo_only: true,
+        ok: detectedKeyType !== 'invalid', service: 'zencoryx-desk-api', version: 10, demo_only: true,
+        discovery_mode: env('Z7_DISCOVERY_MODE') === 'edge_scan' ? 'edge_scan_fallback' : 'github_actions_slim_ingest',
         auth_configured: Boolean(env('KALSHI_KEY_ID') && detectedKeyType && detectedKeyType !== 'invalid'), key_type: detectedKeyType,
         persistence_configured: Boolean(env('SUPABASE_URL') && env('SUPABASE_SERVICE_ROLE_KEY')),
         demo_trading_enabled: env('DESK_DEMO_TRADING_ENABLED') === 'true',

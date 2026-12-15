@@ -71,7 +71,7 @@ export function signedHeaders({ keyId, privateKey, method, path, now = Date.now(
 
 export function assertTicker(value, name = 'ticker') {
   const ticker = String(value || '');
-  if (!/^[A-Z0-9][A-Z0-9-]{0,127}$/i.test(ticker)) {
+  if (!/^[A-Z0-9][A-Z0-9._-]{0,127}$/i.test(ticker) || ticker.includes('..')) {
     throw new ApiError(400, 'invalid_ticker', `Invalid ${name}.`);
   }
   return ticker.toUpperCase();

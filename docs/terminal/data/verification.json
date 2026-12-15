@@ -1,19 +1,19 @@
 {
-  "updated_at": "2026-12-15T00:26:00Z",
-  "release": "arena-7c04567a-v9",
+  "updated_at": "2026-12-15T00:36:00Z",
+  "release": "arena-7c04567a-v10",
   "checks": [
     {
       "id": "V-01",
       "check": "Domain, Ed25519 signing, V2 order payload, risk cap, 429 backoff and causal replay unit tests",
       "status": "passed",
-      "evidence": "25/25 node:test checks passed, including nested-event streaming, per-run lease fencing, V2 signing/risk caps and 14-page DOM execution.",
+      "evidence": "28/28 node:test checks passed, including real 695-contract artifact validation, decimal strikes, scheduler fencing and Actions-tier DOM behavior.",
       "source": "https://github.com/itchywonton558-del/Zencoryx1/tree/0d94c4e0d83ccb90a0cc578bd876882aab099415/tests"
     },
     {
       "id": "V-02",
       "check": "Standalone Supabase Edge bundle syntax, import and health handler",
       "status": "passed",
-      "evidence": "v9 fenced nested-event stream bundle SHA-256 4a4e49e3c4aa21b01e036bdf33e0abd60c5e1ddcf58bea02826a48d7abd55c1a; reproducible pinned esbuild check passed.",
+      "evidence": "v10 slim-ingest bundle SHA-256 66829a56ea9064ddbc1cb8289301d349ef7387ebd3aba77203e81c4d020dd834; reproducible pinned esbuild check passed.",
       "source": "https://github.com/itchywonton558-del/Zencoryx1/blob/0d94c4e0d83ccb90a0cc578bd876882aab099415/supabase/functions/desk-api/bundle.js"
     },
     {
@@ -52,17 +52,24 @@
       "source": "https://supabase.com/docs/guides/cron"
     },
     {
-      "id": "V-07",
-      "check": "Complete live market discovery and top-five event ranking in every topic",
+      "id": "V-11",
+      "check": "Supabase slim artifact ingestion and 15-second tracked quote collection",
       "status": "pending",
-      "evidence": "v9 single-pass nested open-event stream deployed with 100s deadline and per-run lease fencing; awaiting first complete live result.",
-      "source": "https://docs.kalshi.com/api-reference/market/get-markets"
+      "evidence": "Real Actions artifact passes v10 validation locally; awaiting pinned server ingestion and first scheduled quote run.",
+      "source": "https://supabase.com/docs/guides/functions"
+    },
+    {
+      "id": "V-07",
+      "check": "Complete cursor-exhausted live discovery and strict top-five event ranking",
+      "status": "passed",
+      "evidence": "Actions run 49429841110 succeeded; commit 3927da6 scanned 17,225 open events / 87 exhausted pages, evaluated 8,578 in-scope events and 88,045 child binary markets, and published 25 leaders / 69 quote tickers.",
+      "source": "https://github.com/itchywonton558-del/Zencoryx1/actions/runs/49429841110"
     },
     {
       "id": "V-08",
       "check": "Terminal generator, recursive link/CSP/source audit and 14-page DOM smoke test",
       "status": "passed",
-      "evidence": "14/14 HTML pages passed static audit and jsdom execution; chart window, YES/NO depth, dialog, filters, portfolio tables and sourced CSV verified.",
+      "evidence": "14/14 HTML pages passed static audit and jsdom execution; real CSV 25-row source audit, chart window, YES/NO depth, Actions warmup tier, dialogs and exports verified.",
       "source": "https://github.com/itchywonton558-del/Zencoryx1/blob/arena/7c04567a-zencoryx1/tests/desk-terminal.test.mjs"
     },
     {

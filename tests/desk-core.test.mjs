@@ -63,6 +63,8 @@ test('kalshiRequest signs full API path, omits query in signature, and parses JS
 
 test('ticker validation blocks path traversal and unexpected characters', () => {
   assert.equal(assertTicker('kxbtc-26dec14'), 'KXBTC-26DEC14');
+  assert.equal(assertTicker('KXAAAGASM-26DEC31-3.10'), 'KXAAAGASM-26DEC31-3.10');
+  assert.throws(() => assertTicker('A..B'), /Invalid ticker/);
   for (const bad of ['', '../balance', 'ABC/DEF', 'ABC?x=1', 'A B']) {
     assert.throws(() => assertTicker(bad), /Invalid ticker/);
   }

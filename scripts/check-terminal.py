@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Zero-dependency static audit for docs/terminal (safe for GitHub Actions)."""
 from __future__ import annotations
+import csv
 import json
 import re
 import sys
@@ -111,6 +112,21 @@ def main() -> int:
     for row in connections['connections']:
         if not row.get('url', '').startswith('https://') or not row.get('review_url', '').startswith('https://'):
             errors.append(f"Connection row lacks HTTPS review links: {row.get('system')}")
+
+    for required_data in ['live-markets.json', 'live-contracts.json', 'discovery-report.json', 'live-events.csv']:
+        if not (SITE / 'data' / required_data).exists():
+            errors.append(f'missing verified live artifact: {required_data}')
+    if not errors:
+        report = json.loads((SITE / 'data' / 'discovery-report.json').read_text())
+        if report.get('complete_scan') is not True or report.get('cursor_exhausted') is not True or len(report.get('leaders', [])) != 25:
+            errors.append('discovery report is not a complete 25-leader cursor-exhausted artifact')
+        with (SITE / 'data' / 'live-events.csv').open(newline='', encoding='utf-8-sig') as handle:
+            rows = list(csv.reader(handle))
+        if len(rows) != 26:
+            errors.append(f'live-events.csv expected 25 data rows + header, found {len(rows)}')
+        for index, row in enumerate(rows[1:], 2):
+            if len(row) != 11 or not row[9].startswith('https://external-api.demo.kalshi.co/') or not row[10].startswith('https://demo.kalshi.co/'):
+                errors.append(f'live-events.csv row {index} lacks official source links')
 
     for asset in [SITE / 'assets' / 'terminal.js', SITE / 'config.js']:
         text = asset.read_text()
