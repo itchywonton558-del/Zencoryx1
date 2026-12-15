@@ -472,20 +472,20 @@
     {
       "id": "F-641-02",
       "severity": "high",
-      "status": "redeploy pending (session f64126a0)",
-      "title": "Vercel prod still ran pre-PR-#55 commit 49ec60f (F-45-01 live) and zencoryx-kalshi-api prod ERRORed",
-      "detail": "With Vercel connector enabled on 2026-12-15T07:06Z, zencoryx-kalshi-demo (holds sensitive KALSHI_KEY_ID/PRIVATE_KEY/PRIVATE_KEY_PEM, no DESK_ACCESS_TOKEN) and zencoryx1-kalshi-relay both served 49ec60f with hardcoded authConfigured:false, while zencoryx-kalshi-api prod failed because backend/ did not exist at 49ec60f.",
+      "status": "blocked by Vercel 402 24h limit — owner 1-click promote ready (session f64126a0)",
+      "title": "Vercel prod still ran pre-PR-#55 commit 49ec60f (F-45-01 live); new deploy hit 402 api-deployments-young-hobby-team-24h",
+      "detail": "With Vercel connector enabled on 2026-12-15T07:13Z, zencoryx-kalshi-demo (holds sensitive KALSHI_KEY_ID/PRIVATE_KEY/PRIVATE_KEY_PEM, no DESK_ACCESS_TOKEN; 49ec60f api/a9-portfolio.js has zero token check) and zencoryx1-kalshi-relay both still serve 49ec60f (/api/health falsely returns 'No private key stored'), while zencoryx-kalshi-api prod ERRORed on missing backend/. Calling create_deployment returned HTTP 402 (api-deployments-young-hobby-team-24h: >100 deployments in 24h). The connector has no promote_deployment tool; existing secrets were untouched and projects were not paused.",
       "sources": [
         {
-          "label": "Vercel deployments",
-          "url": "https://vercel.com/docs/deployments"
+          "label": "Vercel promoting deployments",
+          "url": "https://vercel.com/docs/deployments/promoting-a-deployment"
         },
         {
-          "label": "Vercel root directory",
-          "url": "https://vercel.com/docs/projects/overview#root-directory"
+          "label": "Vercel rate limits",
+          "url": "https://vercel.com/docs/limits#rate-limits"
         }
       ],
-      "resolution": "Redeploying all three Vercel projects from main immediately after PR merge (keeping DESK_ACCESS_TOKEN unset and KALSHI_ALLOW_DEMO_ORDERS=0) and verifying /api/health + 403 private_routes_locked live."
+      "resolution": "In Vercel UI (0 new builds required): promote dpl_Dhc3E5Pf3j5N3DrkRUxWRD6UxrNE (zencoryx-kalshi-demo, 573ce80, has desk-gate.js), dpl_rLD4moDsych9HD5wHH6tpekvJyyR (zencoryx1-kalshi-relay, 573ce80), and dpl_8xdBUTYmBhK1E8KT1WF1kYF4N7cL (zencoryx-kalshi-api, 4225add, has backend/). Redeploy main after 24h to also activate PR #71's api/sync.js gate and CORS fixes."
     },
     {
       "id": "F-641-03",

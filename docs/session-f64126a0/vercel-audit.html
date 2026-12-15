@@ -123,15 +123,50 @@
       </table>
     </div>
 
-    <h2>3. Post-Merge Production Deployment Status</h2>
-    <div class="notice warn">
-      <strong>Status recorded before PR merge:</strong> Production redeployments of <code>zencoryx-kalshi-demo</code>,
-      <code>zencoryx1-kalshi-relay</code>, and <code>zencoryx-kalshi-api</code> from <code>main</code> will execute immediately
-      after this PR merges, and exact post-deploy HTTP checks (<code>/api/health</code> and <code>/api/balance</code> expecting
-      <code>403 private_routes_locked</code>) will be appended to <code>COORDINATION.md</code> and summarized in the session report.
-      Existing secret env vars are kept untouched; <code>KALSHI_ALLOW_DEMO_ORDERS</code> stays <code>0</code>; <code>DESK_ACCESS_TOKEN</code>
-      stays unset so private routes remain safely locked until the owner rotates the exposed demo key.
+    <h2>3. Post-Merge Production Deployment Status (Verified 2026-12-15T07:13Z)</h2>
+    <div class="notice bad">
+      <strong>Vercel 24h Hobby Quota Hit (<code>402 Payment Required</code>):</strong> After PR #71 merged to <code>main</code>
+      (commit <code>b2a143df</code>; GitHub Pages live), triggering a production deployment on <code>zencoryx-kalshi-demo</code>
+      via the Vercel connector returned <code>402 Payment Required</code> with code
+      <code>api-deployments-young-hobby-team-24h</code> (<em>"Resource is limited - try again in 24 hours (more than 100)"</em>).
+      The Vercel connector exposes no <code>promote_deployment</code> tool, and we intentionally did <strong>not</strong> call
+      <code>pause_project</code> (which would take public routes offline) or touch existing Kalshi secrets.
+      <strong><code>F-45-01</code> remains live on <code>zencoryx-kalshi-demo.vercel.app</code> until promoted or redeployed:</strong>
+      verified at 2026-12-15T07:13Z, live <code>/api/health</code> still returned hardcoded
+      <code>authConfigured:false</code> / <code>"No private key stored."</code> while <code>49ec60f</code>'s
+      <code>api/a9-portfolio.js</code> contains no <code>DESK_ACCESS_TOKEN</code> check.
     </div>
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr><th>Project</th><th>Already-Built <code>READY</code> Deployment to Promote (0 new builds!)</th><th>Built From</th><th>Closes</th><th>Official Source</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>zencoryx-kalshi-demo</strong></td>
+            <td><code>dpl_Dhc3E5Pf3j5N3DrkRUxWRD6UxrNE</code></td>
+            <td><code>573ce80</code> (contains <code>server/desk-gate.js</code>)</td>
+            <td>Immediately closes live <code>F-45-01</code> (fail-closed <code>403</code>); redeploy <code>main</code> after 24h to also activate PR #71's <code>api/sync.js</code> gate &amp; CORS fixes.</td>
+            <td><a href="https://vercel.com/docs/deployments/promoting-a-deployment" target="_blank" rel="noopener">Vercel promote docs</a></td>
+          </tr>
+          <tr>
+            <td><strong>zencoryx1-kalshi-relay</strong></td>
+            <td><code>dpl_rLD4moDsych9HD5wHH6tpekvJyyR</code></td>
+            <td><code>573ce80</code> (post-PR-#55)</td>
+            <td>Replaces stale hardcoded <code>49ec60f</code> <code>/api/health</code>.</td>
+            <td><a href="https://vercel.com/docs/deployments/promoting-a-deployment" target="_blank" rel="noopener">Vercel promote docs</a></td>
+          </tr>
+          <tr>
+            <td><strong>zencoryx-kalshi-api</strong></td>
+            <td><code>dpl_8xdBUTYmBhK1E8KT1WF1kYF4N7cL</code></td>
+            <td><code>4225add</code> (contains <code>backend/</code>)</td>
+            <td>Fixes prod <code>NOW_SANDBOX_WORKER_ROOTDIR_NOT_EXIST</code> <code>ERROR</code>.</td>
+            <td><a href="https://vercel.com/docs/limits#rate-limits" target="_blank" rel="noopener">Vercel rate limits</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="lead">Note: Vercel preview URLs on team <code>vercx</code> are protected by Vercel SSO Authentication, whereas production aliases are public.</p>
 
     <h2>4. Owner Manual Actions Still Required</h2>
     <div class="tblwrap">
