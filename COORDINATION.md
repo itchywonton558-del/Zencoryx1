@@ -1623,3 +1623,27 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 - **GitHub-only limitations:** GitHub connector lookup = `unsupported`; GitHub CLI repository operations succeeded, but `gh secret list` returned HTTP 403, so repository secret presence and remote signed-account setup are unverified. No Vercel, Supabase, Linear, Notion, Google Docs, or Google Sheets API was used. At 2026-12-15 07:11 UTC, recent `main` Pages/validation runs were in progress; this report does not claim their eventual result or a live deployment check.
 - **Security event / irregularity:** the current user request supplied private signing material. It was not copied into Git, used in an API call, or used to place a trade. Treat as exposed and revoke/rotate at Kalshi before any authenticated activity. SEC-77-01…04 are published as non-blocking manual-review items. Authenticated balance/fills/positions, live order submission, and profitability remain unverified.
 - **Integration request:** add `docs/session-77e630e4/security-review.html` to the canonical landing/archive page after the shared integration owner confirms navigation scope.
+
+---
+
+## Arena Session `1ee6eb68` — end-to-end authenticated demo-account execution & live performance tracking (2026-12-15)
+- **Session ID:** `1ee6eb68` · **Branch:** `arena/1ee6eb68-zencoryx1` (Arena-fixed; branched from `6707bc98f6be6ffa8537c67c84f655be06e9a2cf` on `main`, merged `origin/main` through `54058f2`). Platform constraint forbids switching/creating/pushing any other branch — all work, commits, push and the PR use this branch.
+- **Claimed at:** 2026-12-15T07:30Z. Parallel activity observed at claim time: PRs #73 (`c730540f`, stress), #76 (`d197a316`, security audit), #83 (`1e572744`, COORDINATION record) open; session `47f52aa7` in progress on `research/hypothesis-lab/**` + one additive `index.html` link. None of those scopes are touched by this session.
+- **Connected apps (checked 2026-12-15 via `list_connector_tools`):** `vercel` = **enabled** (team `vercx`); `supabase`, `linear`, `notion` = `disconnected`; GitHub = `unsupported` (use `git`/`gh`).
+- **Claimed scope (non-overlapping):**
+  - `COORDINATION.md` (this append-only claim + final PR/merge/Pages/Vercel record)
+  - `server/index.js` (additive routes: sanitized public demo-account summary; cron-authenticated strategy executor)
+  - `vercel.json` (additive `crons` entry if plan allows)
+  - `docs/kalshi-live/account.html` (new) + **one additive** nav link in `docs/kalshi-live/app.js`
+  - Additive rows/addenda only in `docs/kalshi-live/flagged.html`, `docs/kalshi-live/executive-summary.html`, `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`
+  - Vercel connector writes: env vars (`KALSHI_KEY_ID`, `KALSHI_PRIVATE_KEY_PEM`, `DESK_ACCESS_TOKEN`, `KALSHI_ALLOW_DEMO_ORDERS`, `CRON_SECRET` — server-side only, never committed) + deployments to `zencoryx-kalshi-demo`
+  - **Not touched:** `scripts/kalshi/**`, `.github/workflows/**`, `research/**`, `docs/session-*/**`, root `index.html`, `data/live/**` (collector-owned), any other session's files.
+- **Security:** the Ed25519 private key supplied in the brief is treated as exposed (F-01) and is **never** written to any tracked file, log, or URL. It is configured only as an encrypted Vercel server-side env var for the **demo** environment (mock funds), per the repo's own documented pattern (`.env.example`, README). Rotation in the Kalshi demo web UI remains recommended and stays flagged. Order execution is bounded (integer contracts 1–10, price 0.01–0.99, per-run notional cap, demo host pinned).
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| E-1 Claim + repo/connector review | done | 1ee6eb68 | `COORDINATION.md` | Board scanned; no overlapping active claim on my scope. |
+| E-2 Sanitized live demo-account summary endpoint + dashboard panel | in progress | 1ee6eb68 | `server/index.js`, `docs/kalshi-live/account.html`, `docs/kalshi-live/app.js` | Signed server-side GET of balance/positions; public output sanitized (no order ids/fills/route proxying); desk gate stays on for arbitrary signed paths + orders. |
+| E-3 Cron-authenticated strategy executor (automated demo orders) | in progress | 1ee6eb68 | `server/index.js`, `vercel.json` | Bounded Create Order V2 (V2 single-book side, 1–10 contracts, notional cap, dedupe vs open orders); CRON_SECRET-gated; reuses published swing/high-ROI rules. |
+| E-4 Vercel env + deploy + live verification | in progress | 1ee6eb68 | Vercel `zencoryx-kalshi-demo` | Set server-side env via connector; deploy `main`; verify `/api/health`, account summary, one executor run end-to-end (fetch_page). |
+| E-5 Docs addenda + checks + PR → merge → Pages | in progress | 1ee6eb68 | flagged/exec summary/`npm run check` | Record PR link, merge result, Pages status here. |
