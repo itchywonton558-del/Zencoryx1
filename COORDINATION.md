@@ -1044,8 +1044,9 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 
 | # | Task | Status | Owner | Non-overlapping file scope |
 |---|---|---|---|---|
-| T9 | Deployable Kalshi demo API, persistence adapters, official-schema verification tests | in progress | arena-7c04567a | `backend/**`, `lib/desk-*.mjs`, `tests/desk-*.mjs`, `docs/desk/**`, `docs/desk-config.js`, `supabase/migrations/20261214_live_terminal.sql` |
+| T9 | Deployable Kalshi demo API, persistence adapters, official-schema verification tests | in progress | arena-7c04567a | `backend/**`, `lib/desk-*.mjs`, `tests/desk-*.mjs`, `docs/terminal/**`, `scripts/build-terminal.py`, `scripts/check-terminal.py`, `supabase/functions/desk-api/**`, `supabase/migrations/20261214_live_terminal.sql` |
 | T10 | Connected-suite reconciliation and isolated release evidence | in progress | arena-7c04567a | `docs/release-7c04567a.md`, external Linear/Notion/Google/Vercel/Supabase resources (connector writes only) |
-| T11 | Final shared-site integration, PR, merge, Pages + Vercel verification | unclaimed until parallel PR #9 is done/stale | — | Shared `docs/**`, `README.md`, `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `VERIFICATION.md`, `COORDINATION.md` |
+| T11 | Final shared-site integration, PR, merge, Pages + Vercel verification | in progress (stale handoff) | arena-7c04567a | Additive canonical terminal links/navigation and final shared `README.md`, `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `VERIFICATION.md`, `COORDINATION.md`; preserve parallel archives |
 
-- 2026-12-14T23:17Z — Claimed T10. Isolated `backend/` Vercel project avoids editing the concurrently claimed root `vercel.json`; Supabase additions use `desk_*` tables to preserve earlier schemas.
+- 2026-12-14T23:17Z — Claimed T10. Isolated `backend/` Vercel project avoids editing the concurrently claimed root `vercel.json`; Supabase additions use `z7_*` tables to preserve all earlier schemas.
+- 2026-12-15T00:13Z — Scope adjustment without overwrite: parallel PR #32 merged `docs/desk/**`, so this session's canonical UI is `docs/terminal/**`. **Stale-claim handoff:** PR #9 (`arena/c0ad92a2-zencoryx1`) last committed `f205e6d81c5a50d3d150aa6dbccff4b5c80318a2` at 2026-12-14T23:11:59Z (>60 minutes with no commits). Claimed T11 under the stale-takeover rule. PR #9 will not be merged wholesale over newer `main`; parallel prototypes/resources are preserved and only additive canonical-terminal integration is performed.
