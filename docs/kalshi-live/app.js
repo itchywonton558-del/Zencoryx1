@@ -83,6 +83,7 @@
   const NAV = [
     ['index.html', 'Home'], ['dashboard.html', 'Live dashboard'], ['topics.html', 'Topics'],
     ['portfolio.html', 'Portfolio'], ['strategies.html', 'Strategies'], ['strategy-lab.html', 'Strategy lab'],
+    ['portfolio.html', 'Portfolio'], ['strategies.html', 'Strategies'], ['hypothesis.html', 'Hypothesis'],
     ['resolutions.html', 'Resolutions'],
     ['executive-summary.html', 'Executive summary'], ['flagged.html', 'Flagged for review'],
     ['sources.html', 'Sources & verification'], ['connections.html', 'Connections'],
@@ -103,7 +104,7 @@
   }
 
   async function loadAll() {
-    const names = ['meta', 'markets', 'events', 'ticks', 'alerts', 'resolutions', 'portfolio', 'strategies', 'orderbooks', 'runs', 'cors-probe'];
+    const names = ['meta', 'markets', 'events', 'ticks', 'alerts', 'resolutions', 'portfolio', 'strategies', 'orderbooks', 'runs', 'cors-probe', 'robustness'];
     const results = await Promise.all(names.map((nm) => loadJson(nm)));
     names.forEach((nm, i) => { state.data[nm] = results[i]; });
     (state.data.markets || []).forEach((m) => { state.marketIndex[m.ticker] = m; });
@@ -687,6 +688,69 @@
     }
   }
 
+  function renderHypothesis() {
+    const r = state.data.robustness;
+    const kpis = $('#robustKpis');
+    const table = $('#robustTable');
+    const alertsHost = $('#robustAlerts');
+    const feesHost = $('#robustFees');
+    if (!r) {
+      if (table) table.innerHTML = '<tr><td colspan="9" class="muted">robustness.json not found — run <code>node scripts/kalshi/robustness.mjs</code> and commit the output.</td></tr>';
+      return;
+    }
+    const o = r.overall || {};
+    const verdict = r.verdict || 'insufficient-sample';
+    // Keep the critique prose pinned to the snapshot instead of hand-typed numbers.
+    const bySTmp = r.byStrategy || {};
+    const posIds = Object.keys(bySTmp).filter((id) => (bySTmp[id].n || 0) > 0 && bySTmp[id].totalPnl > 0);
+    const topicTxt = Object.keys(r.byTopic || {}).map((t) => `${t} n=${fmtInt(r.byTopic[t].n)}`).join('; ') || 'none';
+    const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    setTxt('c1Head', fmtInt(o.n));
+    setTxt('c1Body', `Overall win rate ${o.winRate == null ? '—' : Math.round(o.winRate * 100) + '%'} (${fmtInt(o.wins)}W/${fmtInt(o.losses)}L); Wilson 95% CI spans ${o.wilson95 && o.wilson95.lo != null ? Math.round(o.wilson95.lo * 100) + '%–' + Math.round(o.wilson95.hi * 100) + '%' : '—'}; breakeven rate ${o.breakevenWinRate == null ? '—' : Math.round(o.breakevenWinRate * 100) + '%'}.`);
+    setTxt('c2Body', `By-topic breakdown: ${topicTxt}.`);
+    setTxt('c3Body', posIds.length
+      ? `${posIds.map((id) => `${id} the only positive strategy (${fmtUsd(bySTmp[id].totalPnl, 2)} on n=${fmtInt(bySTmp[id].n)})`).join('; ')}.`
+      : 'No strategy is positive on closed trades yet.');
+
+    if (kpis) {
+      const k = (label, val, sub) => `<div class="k"><label>${label}</label><b>${val}</b><div class="small muted">${sub || ''}</div></div>`;
+      kpis.innerHTML = [
+        k('Verdict', esc(verdict), `snapshot ${esc(r.generatedIso || 'n/a')} · min n = ${fmtInt(r.minNForClaim)}`),
+        k('Closed paper trades', fmtInt(o.n), `${fmtInt(o.wins)}W / ${fmtInt(o.losses)}L · win rate ${o.winRate == null ? '—' : Math.round(o.winRate * 100) + '%'}`),
+        k('Expectancy / trade', fmtUsd(o.expectancy, 2), `total ${fmtUsd(o.totalPnl, 2)} · ROI on cost ${o.roiOnCost == null ? '—' : (o.roiOnCost * 100).toFixed(1) + '%'}`),
+        k('Equity max drawdown', o && r.equityCurve ? (r.equityCurve.maxDrawdown * 100).toFixed(2) + '%' : '—', `${fmtInt(r.equityCurve && r.equityCurve.points)} curve points (paper)`),
+      ].join('');
+    }
+    if (table) {
+      const byS = r.byStrategy || {};
+      const names = { 'swing-reversion': 'Swing Reversion (fade)', 'model-high-roi': 'High-ROI Model Picks', 'momentum': 'Swing Momentum', 'resolution-hold': 'Favorite Hold' };
+      table.innerHTML = Object.keys(byS).map((id) => {
+        const s = byS[id];
+        const ci = s.wilson95 || {};
+        const ciTxt = (ci.lo == null) ? '—' : `${Math.round(ci.lo * 100)}%–${Math.round(ci.hi * 100)}%`;
+        const wr = s.winRate == null ? '—' : Math.round(s.winRate * 100) + '%';
+        const be = s.breakevenWinRate == null ? '—' : Math.round(s.breakevenWinRate * 100) + '%';
+        const v = (s.n < (r.minNForClaim || 30)) ? 'insufficient-sample' : (s.clearsBreakeven ? 'clears-breakeven-on-paper' : 'does-not-clear');
+        return `<tr><td><b>${esc(names[id] || id)}</b><div class="small mono dim">${esc(id)}</div></td><td class="num">${fmtInt(s.n)} (${fmtInt(s.wins)}/${fmtInt(s.losses)})</td><td class="num">${wr} [${ciTxt}]</td><td class="num">${be}</td><td class="num ${s.expectancy >= 0 ? 'up' : 'down'}">${fmtUsd(s.expectancy, 2)}</td><td class="num ${s.totalPnl >= 0 ? 'up' : 'down'}">${fmtUsd(s.totalPnl, 2)}</td><td class="num">${s.roiOnCost == null ? '—' : (s.roiOnCost * 100).toFixed(1) + '%'}</td><td class="num">${fmtInt(s.open)}</td><td class="small">${esc(v)}</td></tr>`;
+      }).join('');
+    }
+    if (alertsHost) {
+      const a = r.alerts || {};
+      const rows = [
+        ['All swing alerts (≥ $0.10)', a.total, 'collector + candle history'],
+        ['High-ROI heuristic picks', a.highRoi, 'edge ≥ $0.05 and ROI ≥ 25%'],
+      ];
+      Object.keys(a.byTopic || {}).forEach((t) => rows.push([`Topic: ${t}`, a.byTopic[t], 'alerts by topic']));
+      Object.keys(a.byBasis || {}).forEach((b) => rows.push([`Basis: ${b}`, a.byBasis[b], 'alerts by price basis']));
+      alertsHost.innerHTML = rows.map(([g, c, s]) => `<tr><td>${esc(g)}</td><td class="num">${fmtInt(c)}</td><td class="small muted">${esc(s)}</td></tr>`).join('');
+    }
+    if (feesHost) {
+      const f = r.feeSensitivity || {};
+      const row = (label, x) => `<tr><td>${esc(label)}</td><td class="num ${x.totalPnl >= 0 ? 'up' : 'down'}">${fmtUsd(x.totalPnl, 2)}</td><td class="num ${x.expectancy >= 0 ? 'up' : 'down'}">${fmtUsd(x.expectancy, 2)}</td><td class="num">${(x.roiOnCost * 100).toFixed(1)}%</td></tr>`;
+      feesHost.innerHTML = (f.at01 ? row('$0.01 / contract (hypothetical)', f.at01) : '') + (f.at02 ? row('$0.02 / contract (hypothetical)', f.at02) : '');
+    }
+  }
+
   function renderResolutions() {
     const host = $('#resolutions');
     if (!host) return;
@@ -783,6 +847,8 @@
       renderPortfolio(); renderKpis();
     } else if (state.page === 'strategies') {
       renderStrategies();
+    } else if (state.page === 'hypothesis') {
+      renderHypothesis();
     } else if (state.page === 'resolutions') {
       renderResolutions();
       const f = $('#resFilter'); if (f) f.addEventListener('input', renderResolutions);

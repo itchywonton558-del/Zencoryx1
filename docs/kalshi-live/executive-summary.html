@@ -29,6 +29,7 @@
     <li><b>Alert continuity</b> — the engine state (price baselines, tick history, alerts, paper positions, resolutions) is committed as <code>data/live/engine-state.json</code> and read back on every run, so a cache miss or a fresh branch can no longer reset the baselines and silence the alert feed.</li>
     <li><b>Official candle history</b> — hourly candlesticks for the top watch markets (last 7 days, <code>period_interval=60</code>) fill the chart with real history and produce candle-derived ≥ $0.10 swing alerts, each tagged <i>official candle history</i> and linked to the exact API call.</li>
     <li><b>Persistent storage</b> — Supabase tables <code>live_*</code> receive alerts, ticks, trades, resolutions and portfolio snapshots when the workflow's service-role secret is present (server-side only; RLS on, no anon policies).</li>
+    <li><b>Hypothesis &amp; robustness (session 1e572744)</b> — the profitable-strategy hypothesis (fade ≥ $0.10 swings) is stated in falsifiable form with a pre-registered bar (≥ 30 closed trades, Wilson lower bound above breakeven). Current verdict: <b>insufficient sample — no strategy is shown to be profitable</b> (6 closed trades, 1W/5L). See <a href="hypothesis.html">Hypothesis &amp; robustness →</a></li>
   </ul></article>
   <h2>What the live data shows (latest collector snapshot)</h2>
   <div class="tblwrap short"><table>
