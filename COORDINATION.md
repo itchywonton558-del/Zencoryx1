@@ -2028,3 +2028,16 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 - **What is live vs pending:** live now — GitHub Pages desk (built), `flagged.html` F-32/F-33, Demo account page with snapshot fallback, all offline tests in CI. Pending one Vercel deploy (≤24h quota or owner) — the sanitized `/api/account/summary` read path on relay; pending owner Actions secrets — the 30-minute trading loop leaving dry-run (F-33 lists both, plus unpause/redeploy of `zencoryx-kalshi-demo` per F-21).
 - **Delivered files:** `server/index.js` (summary route + env aliases + BASE_URL normalization + bounded `POST /api/orders`), `api/health.js` (env aliases), `tests/desk-account-summary.test.mjs` (6/6), `.github/workflows/demo-account-verify.yml` (tests + probes, no secrets), `docs/kalshi-live/demo-account.html` (live section + path bullet), `docs/kalshi-live/flagged.html` (F-32, F-33), `docs/kalshi-live/executive-summary.html` (built bullet, flag bullet, page card), `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md` addenda, this record.
 - **Rebase/conflict log:** append-only COORDINATION conflicts against parallel records resolved by keeping both sides (three hunks total across two pre-merge merges); EXECUTIVE_SUMMARY.md addendum conflict likewise union-merged. No file owned by another active session was edited; `api/demo-exec.js`, `data/demo-trades/**`, `scripts/**`, existing workflows, `data/live/**` untouched.
+
+## Session efaa3d51 — acceptance audit
+
+| Task | Status | Owner | Files |
+|---|---|---|---|
+| Acceptance evidence and strategy rerun | in progress | efaa3d51 | `docs/acceptance-efaa3d51/**`, append-only `COORDINATION.md` |
+
+Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or other sessions’ scopes.
+
+- Scope extension: `tests/research-dashboard.test.mjs` only, to repair a reproducible acceptance-test failure in the completed Z-4 scope. The test expected an empty paper ledger even after the collector populated it. No production research files changed.
+
+- **Done — acceptance audit:** `docs/acceptance-efaa3d51/index.html` publishes the executive readout and flags, with official Kalshi and vendor references. Reran lab at `bfc03ef` with seed 42 / 1,000 reps: H1 −$28.41 over 19; H2 −$72.79 over 36; H3 no qualifying trades. No shared data regenerated in the commit. All six non-GitHub requested connectors passed credential validation; operational synchronization not verified. Existing saved account was dry-run; no order submitted and no credentials persisted.
+- **Verification:** `npm run check` passed after making the unauthenticated/empty portfolio test deterministic; 236 HTML documents, 3,100 relative links, zero broken. This is not a full re-verification of every historical market row against the exchange.
