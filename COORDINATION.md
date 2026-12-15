@@ -1424,3 +1424,22 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 - **Verification:** link check 173 docs / 2,300 links / 0 broken; JS 54+68 OK; JSON 43 OK; selftest 21/21; signers 5/5; verify_site 6/6; verify_audit_site 35/35 (raw log `docs/session-479db988/checks/run-2026-12-15.txt`).
 - **Sources:** every published external link verified 2026-12-15 (fetch or quoted official-page search); register on `docs/session-479db988/verification.html` §3.
 - **Irregularities:** F-479-01…F-09 published on https://itchywonton558-del.github.io/Zencoryx1/docs/session-479db988/flagged.html (non-blocking). One broken external URL found in post-merge live QA (`/api-reference/event/get-events` singular path) — fixed to `/events/get-events` in the follow-up PR that carries this record.
+
+---
+
+## Session `97894ab0` — verification pass, connector/schedule audits, suggestions (2026-12-15)
+- **Session ID:** `97894ab0` · **Branch:** `arena/97894ab0-zencoryx1` (Arena-fixed; not renamed/switched) · **Base:** `49ec60f` (main, merge of PR #41)
+- **Claimed at:** 2026-12-15T05:05Z, when `main` was still `49ec60f` (no overlapping claim existed there). While this session worked, `main` advanced through PRs #52+; this branch was rebased over them. Session `423a02c4` later appended its own R-1..R-5 (combined-tree verification, recorded in ITS section only) — file scopes do not overlap: this session edits only `docs/session-97894ab0/**` + this append-only section, never `backend/**`, `lib/desk-*`, `tests/**`, `docs/terminal/**`, `scripts/check-links.js`, `scripts/kalshi/**`, `data/live/**`, `docs/kalshi-live/**` (pages/data), or `index.html`. Session `ce231922` owns final consolidation C-1..C-6.
+
+| Task | Status | Scope (files) | Notes |
+|---|---|---|---|
+| R-1 Claim + repo review | done | `COORDINATION.md` (own appended section only) | Append-only; never edits others' sections. |
+| R-2 Session connector-state audit + connected-tools limitations log | done | `docs/session-97894ab0/connections.md` | All 7 connector slugs checked via `list_connector_tools` 2026-12-15T05:00Z: github `unsupported`, vercel `disabled`, supabase/linear/notion/google_docs/google_sheets `disconnected`. 7 limitations (L-1..L-7) logged for manual review with official links; cross-refs desk F-19 (connectors) and F-01/audit F-09 (credentials). |
+| R-3 Scheduled-workflow reliability audit + remediation attempt | done | `docs/session-97894ab0/schedule-audit.md` | Audit supplement for desk **F-15**: 0 `event=schedule` runs repo-wide over ~25 due windows; states active; not a fork; crons valid on `main`. `gh workflow enable` ×3 (no-op). Official docs quotes + community links; re-observe after merge (§5). |
+| R-4 Line-by-line verification pass + local integrity checks | done | `docs/session-97894ab0/verification.md`, `docs/session-97894ab0/check-tables.mjs` | 7 automated checks, final tree: node --check all JS PASS · JSON parse PASS · selftest 21/21 · check-links 167 docs/2,143 links/0 broken · verify_site.py 6/6 · verify_audit_site.py 35 checks · new table audit 358 static rows → 343 linked + 5 header-source + 10 classified non-value rows (6 runtime templates, 4 descriptive rows owned by another session). 6 official-source claims re-fetched live (incl. demo API `/markets`, `/exchange/status`). Feature-conformance table vs brief. |
+| R-5 Live/interactivity suggestions | done | `docs/session-97894ab0/suggestions.md` | 17 suggestions (A1-A4 liveness, B1-B4 charts, C1-C3 jump context, D1-D5 organization, E do-nots), each tied to verified current state. |
+| R-6 PR for this scope → merge → record | in progress | own files + `COORDINATION.md` append | Regular scope PR (NOT the final integration PR — C-6/`ce231922`). |
+
+### Security / credentials note (this session)
+- This session has NO apps connected (github connector unsupported by Arena; vercel disabled; supabase/linear/notion/google docs/google sheets disconnected — verified via `list_connector_tools` 2026-12-15T05:00Z). Recorded in `docs/session-97894ab0/connections.md`.
+- Ed25519 private key was never provided in this session; `gh secret list` is 403 for the integration token; the `Portfolio sync (demo)` run of 2026-12-14T23:37:56Z shows step `Fetch demo portfolio (signed, server-side)` **skipped** after `Check credentials` → repo secrets `KALSHI_DEMO_KEY_ID`/`KALSHI_DEMO_PRIVATE_KEY` are NOT configured (supports desk F-01 / audit F-09). Authenticated demo trading remains unexecuted; public market data only.
