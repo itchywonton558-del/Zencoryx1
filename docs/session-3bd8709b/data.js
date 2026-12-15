@@ -514,45 +514,55 @@
     const tr = s.demoTrades || {};
     if (modeBox) {
       const mode = acc.mode || tr.mode || 'unknown';
-      const gate = acc.gates || tr.gates || {};
       const cls = mode === 'live' ? 'live' : mode === 'read-only' ? 'ro' : 'dry';
-      modeBox.innerHTML = `<span class="badge ${cls}">${esc(String(mode).toUpperCase())}</span> Snapshot <b>${esc(acc.generated_at || tr.generated_at || '—')}</b> · can_place <b>${esc(gate.can_place)}</b> · gate reason <b>${esc(gate.reason || '—')}</b> · position cap <b>${esc(gate.position_cap || (tr.limits && tr.limits.maxOpenDemoPositions))}</b> · kill switch <b>${esc(gate.kill_switch)}</b> · ${srcLink('demo-account.json', gh('data/live/demo-account.json'))} · ${srcLink('demo-trades.json', gh('data/live/demo-trades.json'))}`;
+      const ex = acc.execution || tr.execution || {};
+      const lim = tr.limits || {};
+      modeBox.innerHTML = `<span class="badge ${cls}">${esc(String(mode).toUpperCase())}</span> Snapshot <b>${esc(acc.generated_at || tr.generated_at || '—')}</b> · execution.requested <b>${esc(ex.requested ?? '—')}</b> · accountStateOk <b>${esc(ex.accountStateOk ?? '—')}</b> · room <b>${esc(ex.room ?? '—')}</b> · position cap <b>${esc(lim.maxOpenDemoPositions ?? '—')}</b> · blocked candidates <b>${esc((tr.blocked || acc.blocked || []).length)}</b> · ${srcLink('demo-account.json', gh('data/live/demo-account.json'))} · ${srcLink('demo-trades.json', gh('data/live/demo-trades.json'))}`;
     }
     const gateRows = $('demoGates');
     if (gateRows) {
-      const gate = acc.gates || {};
-      const lim = gate.contract_limits || tr.limits || {};
-      const occ = gate.occupancy || {};
-      const noTrade = acc.no_trade || {};
+      // Schema from main's dc730210 merged runner (evaluateAccountState / limitRoom /
+      // signalFreshness / quoteFreshness / availableSize) — fields are read verbatim,
+      // absent fields render as an em dash rather than a guessed value.
+      const lim = tr.limits || {};
+      const ex = acc.execution || tr.execution || {};
+      const blocked = (tr.blocked || acc.blocked || []);
+      const reasons = {};
+      for (const b of blocked) for (const r of (b.reasons || [])) reasons[r] = (reasons[r] || 0) + 1;
       const rows = [
-        ['place_requested', String(gate.place_requested)],
-        ['kill_switch', String(gate.kill_switch)],
-        ['can_place', `${gate.can_place} (${gate.reason || '—'})`],
-        ['position cap (maxOpenDemoPositions)', String(gate.position_cap ?? lim.maxOpenDemoPositions ?? '—')],
-        ['occupied tickers (positions ∪ resting orders)', (occ.occupied_tickers || []).join(', ') || '—'],
-        ['slots left', String(gate.slots ?? '—')],
-        ['maxOrdersPerRun / contractsPerOrder / maxDailyOrders', `${lim.maxOrdersPerRun ?? '—'} / ${lim.contractsPerOrder ?? '—'} / ${lim.maxDailyOrders ?? '—'}`],
-        ['freshness gates (alert / quote / book minutes)', `${lim.maxAlertAgeMinutes ?? '—'} / ${lim.maxQuoteAgeMinutes ?? '—'} / ${lim.maxBookAgeMinutes ?? '—'}`],
-        ['minBookDepthContracts', String(lim.minBookDepthContracts ?? '—')],
-        ['lane policy', String(tr.lane_policy || lim.lanePolicy || '—')],
-        ['no-trade reasons this run', JSON.stringify(noTrade.rejected_counts || {})],
+        ['execution.requested', String(ex.requested ?? '—')],
+        ['execution.accountStateOk (fail-closed read gate)', String(ex.accountStateOk ?? '—')],
+        ['execution.accountStateErrors', (ex.accountStateErrors || []).join(', ') || '—'],
+        ['execution.openPositions / restingOrders', `${ex.openPositions ?? '—'} / ${ex.restingOrders ?? '—'}`],
+        ['execution.dailyOrdersToday', String(ex.dailyOrdersToday ?? '—')],
+        ['execution.room / positionRoom / dailyRoom', `${ex.room ?? '—'} / ${ex.positionRoom ?? '—'} / ${ex.dailyRoom ?? '—'}`],
+        ['execution.blocked', String(ex.blocked ?? '—')],
+        ['reads {balance, positions, orders}', JSON.stringify(acc.reads || {})],
+        ['limits.maxOpenDemoPositions / maxDailyOrders / maxOrdersPerRun', `${lim.maxOpenDemoPositions ?? '—'} / ${lim.maxDailyOrders ?? '—'} / ${lim.maxOrdersPerRun ?? '—'}`],
+        ['limits.maxSignalAgeSeconds / maxQuoteAgeSeconds', `${lim.maxSignalAgeSeconds ?? '—'} / ${lim.maxQuoteAgeSeconds ?? '—'}`],
+        ['limits.contractsPerOrder / maxSpread / price bounds', `${lim.contractsPerOrder ?? '—'} / ${lim.maxSpread ?? '—'} / ${lim.minYesPrice ?? '—'}–${lim.maxYesPrice ?? '—'}`],
+        ['blocked candidates recorded (this snapshot)', String(blocked.length)],
+        ['no-trade reasons (counts)', JSON.stringify(reasons)],
       ];
-      gateRows.innerHTML = rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="mono">${esc(v)}</td><td class="src">${srcLink('demo-account.json', gh('data/live/demo-account.json'))} · ${srcLink('Create Order V2 doc', 'https://docs.kalshi.com/api-reference/orders/create-order-v2')}</td></tr>`).join('');
+      gateRows.innerHTML = rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="mono">${esc(v)}</td><td class="src">${srcLink('demo-account.json', gh('data/live/demo-account.json'))} · ${srcLink('demo-trades.json', gh('data/live/demo-trades.json'))} · ${srcLink('Create Order V2 doc', 'https://docs.kalshi.com/api-reference/orders/create-order-v2')}</td></tr>`).join('');
     }
     const ledgerBody = $('demoLedger');
     if (ledgerBody) {
       const led = (tr.ledger || []).slice().reverse();
-      ledgerBody.innerHTML = led.map((e) => `<tr>
+      ledgerBody.innerHTML = led.map((e) => {
+        const q = e.quote || {};
+        return `<tr>
         <td class="small">${esc(e.iso ? String(e.iso).slice(0, 16).replace('T', ' ') : '—')}</td>
         <td class="small">${esc(e.strategy)}</td>
         <td class="small"><a href="${esc((e.sources && e.sources.kalshi_event) || '#')}" target="_blank" rel="noopener">${esc(e.ticker)}</a></td>
         <td>${esc(e.economic_side ? String(e.economic_side).toUpperCase() : '—')} <span class="small muted">(${esc(e.book_side)})</span></td>
         <td class="num">${Number.isFinite(Number(e.yes_price)) ? fmt$(e.yes_price) : '—'}</td>
         <td class="num">${esc(e.count)}</td>
-        <td class="num">${esc(e.executable_depth ?? '—')}</td>
+        <td class="num">${esc(q.available ?? '—')}</td>
         <td class="small"><b>${esc(e.status)}</b></td>
-        <td class="small">${esc(e.lane_assignment || '—')}</td>
-        <td class="src">${srcLink('market API', (e.sources && e.sources.market) || gh('data/live/demo-trades.json'))} · ${srcLink('order docs', (e.sources && e.sources.order_docs) || 'https://docs.kalshi.com/api-reference/orders/create-order-v2')}</td></tr>`).join('') || `<tr><td colspan="10" class="empty">Ledger empty.</td></tr>`;
+        <td class="small">${esc(q.source || e.lane_policy || '—')}</td>
+        <td class="src">${srcLink('market API', (e.sources && e.sources.market) || gh('data/live/demo-trades.json'))} · ${srcLink('order docs', (e.sources && e.sources.order_docs) || 'https://docs.kalshi.com/api-reference/orders/create-order-v2')}</td></tr>`;
+      }).join('') || `<tr><td colspan="10" class="empty">Ledger empty.</td></tr>`;
     }
     const attr = $('demoAttribution');
     if (attr) {

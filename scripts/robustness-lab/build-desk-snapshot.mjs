@@ -147,7 +147,7 @@ const snapshot = {
   },
   strategies: { generatedAt: strategies.generatedAt ?? null, strategies: strategies.strategies || [], stats: strategies.stats || null, tradeTypes: strategies.tradeTypes || null },
   demoAccount,
-  demoTrades: { generated_at: demoTrades.generated_at, mode: demoTrades.mode, limits: demoTrades.limits, gates: demoTrades.gates || null, ledger: demoTrades.ledger || [], lane_policy: demoTrades.lane_policy || null },
+  demoTrades: { generated_at: demoTrades.generated_at, mode: demoTrades.mode, limits: demoTrades.limits || null, execution: demoTrades.execution || null, blocked: demoTrades.blocked || [], ledger: demoTrades.ledger || [] },
   robustnessLab: labLite,
   strategyLab: stratLabLite,
 };
