@@ -1,0 +1,61 @@
+{
+  "schema": "zencoryx.session-evidence/1",
+  "session": "b9015610",
+  "captured_at_utc": "2026-12-15T18:55:27.945698Z",
+  "source": "Supabase connector execute_query (read-only) on project feaxzaenefobyfiuyyur; desk-api/health public probe; official Kalshi demo trades API",
+  "project_ref": "feaxzaenefobyfiuyyur",
+  "sources": {
+    "demo_env": "https://docs.kalshi.com/getting_started/demo_env",
+    "trades": "https://docs.kalshi.com/api-reference/market/get-trades",
+    "markets": "https://docs.kalshi.com/api-reference/market/get-markets",
+    "postgrest_bulk": "https://docs.postgrest.org/en/v10/schema_cache.html",
+    "postgrest_error": "https://docs.postgrest.org/en/v12/references/errors.html",
+    "supabase_cron": "https://supabase.com/docs/guides/cron"
+  },
+  "jobs": {
+    "account": {"run_count": 1147, "last_started_at": "2026-12-15T18:55:00.173575+00:00", "last_success_at": "2026-12-15T18:55:01.077484+00:00", "last_error": null, "execution": {"enabled": false}, "balance_dollars": 2567.3326, "portfolio_value_dollars": 2.1, "positions": 3, "orders": 4, "fills": 5},
+    "discover": {"run_count": 232, "last_started_at": "2026-12-15T18:55:01.708896+00:00", "last_success_at": "2026-12-15T18:55:03.218511+00:00", "last_error": null, "persisted_events": 25, "persisted_markets": 653, "quote_ticker_count": 69, "complete_scan": true, "discovery_method": "github_actions_slim_ingest", "artifact_generated_at": "2026-12-15T18:48:24.000Z"},
+    "quotes": {"run_count": 4562, "last_started_at": "2026-12-15T18:55:20.699114+00:00", "last_success_at": "2026-12-15T18:55:22.332947+00:00", "last_error": null, "tracked": 69, "received": 69, "ticks_inserted": 55, "alerts_inserted": 0, "sim_opened": 0, "sim_closed": 0}
+  },
+  "counts": {
+    "z7_ticks": 3269,
+    "tick_tickers": 64,
+    "first_tick_at": "2026-12-15T18:35:04.131+00:00",
+    "last_tick_at": "2026-12-15T18:55:20.709+00:00",
+    "tracked_events": 25,
+    "quote_tickers": 69,
+    "swing_state_rows": 73,
+    "z7_swings": 2,
+    "z7_sim_trades": 0,
+    "z7_demo_orders": 0,
+    "z7_backtests": 9,
+    "z7_account_snapshots": 1142
+  },
+  "swings": [
+    {"id": 1, "ticker": "KXECCOMPACT-30", "topic": "elections", "direction": "up", "from_price": 0.01, "to_price": 0.99, "delta": 0.98, "detection_method": "official_previous_trade", "model_liked": false, "observed_at": "2026-12-15T18:37:15.06502+00:00", "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/trades?ticker=KXECCOMPACT-30&limit=2"},
+    {"id": 2, "ticker": "KXECCOMPACT-30", "topic": "elections", "direction": "down", "from_price": 0.99, "to_price": 0.01, "delta": -0.98, "detection_method": "rolling_last_trade", "model_liked": false, "observed_at": "2026-12-15T18:54:05.657+00:00", "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXECCOMPACT-30"}
+  ],
+  "official_trade_check": {
+    "url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/trades?ticker=KXECCOMPACT-30&limit=2",
+    "fetched_at_utc": "2026-12-15T18:40:25Z",
+    "trades": [
+      {"yes_price_dollars": "0.9900", "no_price_dollars": "0.0100", "count_fp": "1.00", "created_time": "2026-12-15T18:38:25.66138Z", "trade_id": "072b9101-0b49-b834-e46a-79588c518b62"},
+      {"yes_price_dollars": "0.9900", "no_price_dollars": "0.0100", "count_fp": "1.00", "created_time": "2026-12-15T18:37:15.06502Z", "trade_id": "072b9104-ca99-85b6-ce7f-9db90e09846a"}
+    ],
+    "note": "The 18:37:15.065Z trade matches z7_swings.observed_at exactly; the market's yes_bid/yes_ask are 0/1 so no executable entry exists and no paper trade opened (sim_trades 0)."
+  },
+  "pipeline_timeline": [
+    "18:31:37Z migration z7_events_market_count applied by session 81426333 (adds nullable column missing since first deploy)",
+    "18:33:41Z DESK_DEMO_TRADING_ENABLED set false; 18:33-18:36Z desk-api/kalshi gated deploys by session 5bd3d9b0 (v18/v13)",
+    "18:34Z session b9015610 sent NOTIFY pgrst, 'reload schema' (PostgREST stale schema cache) via Supabase connector",
+    "18:35:01Z discover run 228 succeeded for the first time (had failed 227/227 runs); quotes resumed at 18:35:04Z",
+    "18:37:15Z first z7_swings row (KXECCOMPACT-30 +0.98)",
+    "18:39:49Z quotes began failing with PostgREST PGRST102 'All object keys must match' on z7_swing_state (mixed row key sets)",
+    "18:51Z session b9015610 reproduced the PGRST102 offline and fixed collectQuotes to emit one uniform 6-column row shape; regression test added",
+    "18:53:49Z PR #153 merged as 0ef6564",
+    "18:54Z desk-api Edge Function updated to v21 launcher pinned to 0ef6564; bundle SHA-256 29790c07d8ce723321b8813d2ce79ac83a4854ea36507f58c135c71168b02b71",
+    "18:54:36Z quotes first success after fix; 18:55:03Z discover success; 18:55:22Z quotes success (last_error null); backtests table populated (9 rows)"
+  ],
+  "flags": ["F-B901-01", "F-B901-02"],
+  "privacy": "No key material, no account identifiers, no order IDs. Aggregates and ticker-level public data only."
+}
