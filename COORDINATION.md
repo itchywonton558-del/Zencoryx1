@@ -1475,3 +1475,51 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 ### Security / credentials note (this session)
 - This session has NO apps connected (github connector unsupported by Arena; vercel disabled; supabase/linear/notion/google docs/google sheets disconnected — verified via `list_connector_tools` 2026-12-15T05:00Z). Recorded in `docs/session-97894ab0/connections.md`.
 - Ed25519 private key was never provided in this session; `gh secret list` is 403 for the integration token; the `Portfolio sync (demo)` run of 2026-12-14T23:37:56Z shows step `Fetch demo portfolio (signed, server-side)` **skipped** after `Check credentials` → repo secrets `KALSHI_DEMO_KEY_ID`/`KALSHI_DEMO_PRIVATE_KEY` are NOT configured (supports desk F-01 / audit F-09). Authenticated demo trading remains unexecuted; public market data only.
+
+### aaabce45 — in progress | independent event concentration stress test | research/stress/** + this section only; integration link requested from root owner.
+
+---
+
+## Session `08dfe91b` — active security disclosure follow-up (2026-12-15)
+
+| Task | Status | Owner | Scope | Notes |
+|---|---|---|---|---|
+| S-08 Claim + credential disclosure review | done | `08dfe91b` | `COORDINATION.md`, `docs/kalshi-live/flagged.html` | Refreshed F-01; no credential material, key identifier, or API request copied into repository files. All checks passed after installing locked dev dependencies. **PR #64** merged and GitHub Pages build verified below. |
+
+
+### Session `08dfe91b` — completion notes
+
+- Updated live desk F-01 to record that the demo credential was disclosed again in this session, classify it as compromised, clarify the agent cannot revoke it or provision replacement secrets, and require owner-side revoke/replace before any authenticated use. No credential value or identifier is reproduced.
+- Kept external claims narrow: F-01 links Kalshi's official [API Keys](https://docs.kalshi.com/getting_started/api_keys) and [Authenticated Requests](https://docs.kalshi.com/getting_started/quick_start_authenticated_requests) documentation. Those links were already present in-repo; they could not be freshly fetched from this environment's allowed network hosts, so this session does not claim live official-source re-verification.
+- Verification: `npm ci` (0 reported vulnerabilities); `npm run check` PASS (Kalshi signing tests, JS syntax, 173 documents / 2,300 relative links / 0 broken, 14 generated terminal pages current, terminal audit PASS, 28/28 desk tests); `python3 scripts/verify_site.py` PASS (6/6); `python3 scripts/verify_audit_site.py` PASS (35 checks); `node scripts/kalshi/selftest.mjs` PASS (21/21); `git diff --check` PASS. F-01 row source-link and status assertions PASS.
+- Connector handling: honored the request to use GitHub only; no Vercel/Supabase/Linear/Notion/Google connectors or Kalshi authenticated endpoints were used. Pages API was already reporting `status=built` before this change.
+- Coordination note: `main` advanced to `cbbaf83` during work (preserved concurrent `aaabce45` claim); before PR review it advanced again to `5068f13` (PR #65). The coordination append conflicted with the concurrent `8bbb7a76` strategy-review record; both sections were preserved without editing that session's files.
+- Manual follow-up remains open: account owner must revoke the disclosed demo key and create/provision a replacement in secret storage. This is already published as high-severity F-01 and blocks safe authenticated demo-account activity; public-market dashboard and paper simulations remain separate.
+- **PR #64:** https://github.com/itchywonton558-del/Zencoryx1/pull/64 — merged 2026-12-15T07:09:33Z as `7d599c21d53ef7faa03ec4f92a49f41aadc7fdfb`. GitHub `Validate Dashboard` passed on the merged commit (run `49485476929`); Pages build/deployment passed (run `49485474892`). Pages API reported `status=built`, updated 2026-12-15T07:09:53Z. Deployment source remains `main:/`; public URL https://itchywonton558-del.github.io/Zencoryx1/docs/kalshi-live/flagged.html . The three Vercel checks failed with the Hobby build-rate-limit response (external to this GitHub Pages-only docs change); they are not treated as a GitHub Pages build failure. No fresh external-page fetch was possible under this session's network/connector restrictions.
+
+## Session `8bbb7a76` — strategy robustness critique (2026-12-15)
+- **Session ID:** `8bbb7a76` · **Branch:** `arena/8bbb7a76-zencoryx1` (Arena-fixed; remain on this branch) · **Base:** `6707bc9`.
+- **Claimed scope:** `docs/session-8bbb7a76/**` (standalone hypothesis/protocol/manual-review page); append-only record in `COORDINATION.md`. No edits to shared live collector, portfolio, dashboard navigation, or other sessions' files.
+- **Non-overlap:** `research/stress/**` on `main` (aaabce45) is the separate quantitative event-cluster and transaction-friction stress tool. This scope specifies the prospective falsifiable hypothesis, null, evidence interpretation, and minimum research protocol; it does not reimplement or modify that stress calculator.
+- **Tasks:** (1) publish an explicit, falsifiable strategy hypothesis and null; (2) compare it with current live paper-ledger sample while separating closed from open P&L; (3) document what must be established before claiming profitability; (4) verify page links and source basis; request canonical landing integration from the eventual integration owner.
+- **Status:** hypothesis/protocol page and local verification done; request canonical link from integration owner before declaring published.
+- **Verification:** official Kalshi [Get Markets](https://docs.kalshi.com/api-reference/market/get-markets) and [API Keys](https://docs.kalshi.com/getting_started/api_keys) pages fetched in this session. Repo `data/live/portfolio.json` and `docs/kalshi-live/data/portfolio.json` provide the auto-rendered paper sample; latest observation is clearly timestamped by the page and remains prior public-demo collection data, not a newly fetched account result. `npm run check` passed after `npm ci`: 63 JS files, 175 HTML docs / 2,306 relative links / 0 broken, 28/28 terminal tests; `scripts/kalshi/selftest.mjs` 21/21; `scripts/live-desk-harness.mjs` 16 pages / 0 failures; `git diff --check` passed. `fetch_page` could access official docs; direct TLS to both demo API hosts failed from this sandbox, recorded as unverified (not treated as live API validation).
+- **Finding:** current research status remains no profitability claim. The on-page ledger is simulated portfolio data only. A separate recently merged `research/stress/` experiment compares settled strategies by event and hypothetical friction; this page explicitly references it and separates prospective protocol from its calculation.
+- **Integration request:** add `docs/session-8bbb7a76/strategy-lab.html` to the canonical landing/archive navigation at the final integration step. This session avoids modifying shared navigation under the parallel-session ownership rule.
+### 31d11f25 — in progress | delayed entry replay + integration | research/delay/**, own board section; request root link from navigation owner.
+31d11f25 done: research/delay/index.html; npm run check passed, links 175 docs clean. cbbaf83 collector replay 4/9 paired, +21¢ fade vs -99¢ follow. Needs review: https://external-api.demo.kalshi.co/trade-api/v2/markets historical quotes not independently verified; no account access.
+31d11f25: preserved both append blocks on rebase. https://github.com/itchywonton558-del/Zencoryx1/pull/67
+
+---
+
+## Session `aaed1c96` — F-45-01 live Vercel closure, gate/CORS consistency, signer test fix, fee-adjusted strategy audit & desk QA (2026-12-15)
+- **Session ID:** `aaed1c96` · **Branch:** `arena/aaed1c96-zencoryx1` (Arena-fixed; branched from `6707bc9`, rebased onto `7d599c2` after PRs #63/#64/#65/#67)
+- **Claimed at:** 2026-12-15 (in progress; non-overlapping with `research/stress/**`, `research/delay/**`, `docs/session-8bbb7a76/**`, `docs/session-0dd0d82d/**`; preserved PR #64's updated `F-01` row in `flagged.html`)
+- **Connector state verified via `list_connector_tools`:** `vercel` = `enabled` (team `vercx`); `github` = `unsupported` (`git`/`gh` active); `supabase`, `linear`, `notion`, `google_docs`, `google_sheets` = `disconnected`.
+
+| Task | Status | Scope (files) | Notes |
+|---|---|---|---|
+| A-1 Security gate / health / CORS consistency | done (pre-PR) | `server/index.js`, `api/[...route].js`, `supabase/functions/kalshi/index.ts`, `server/kalshi.test.js` | Add `privateRoutesLocked` to `/health` responses; add `Authorization, x-desk-token` to `api/[...route].js` CORS allow-headers; add fail-closed `desk-gate` tests to `server/kalshi.test.js`. |
+| A-2 Fix broken signer test on `main` | done (pre-PR) | `scripts/test-signers.mjs` | Update `api/a9-order.js` test (`403 !== 400` after PR #55 gate) to verify both `403 private_routes_locked` when unset and `400` V2 side validation with `DESK_ACCESS_TOKEN`. |
+| A-3 Kalshi fee helpers + reproducible audit + desk UI bug fixes | done (pre-PR) | `scripts/kalshi/lib.mjs`, `scripts/kalshi/selftest.mjs`, `scripts/kalshi/strategy-audit.mjs`, `docs/kalshi-live/app.js`, `docs/kalshi-live/strategies.html`, `docs/kalshi-live/flagged.html`, `docs/kalshi-live/connections.html` | Official Kalshi taker/maker fee helpers (`ceil(M × rate × C × P × (1-P))`); fix `drawEquityCurve` `max === max` typo; remove duplicate `F-11`; add `F-20`–`F-22`, hypothesis/fee-slippage/concentration critique (linking PR #63 `research/stress/`), and dated 2026-12-15 connector status. |
+| A-4 Production Vercel redeploys + live F-45-01 verification | pending merge | Vercel prod: `zencoryx-kalshi-demo`, `zencoryx-kalshi-api`, `zencoryx1-kalshi-relay` | Redeploy `main` after PR merge to close F-45-01 live (`403 private_routes_locked` on `/api/balance`, honest `/api/health`) and fix `zencoryx-kalshi-api` `ERROR` prod build; record deploy IDs and live probes post-merge. |

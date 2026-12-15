@@ -658,7 +658,7 @@
     if (curve.length < 2) { ctx.font = '13px system-ui, sans-serif'; ctx.fillText('Equity curve appears after two or more collector runs.', padL, padT + 24); return; }
     const vals = curve.map((p) => p.equity);
     const min = Math.min(...vals), max = Math.max(...vals);
-    const lo = min === max ? min - 1 : min - (max - min) * 0.1, hi = max === max ? max + (max - min) * 0.1 : max;
+    const lo = min === max ? min - 1 : min - (max - min) * 0.1, hi = min === max ? max + 1 : max + (max - min) * 0.1;
     const t0 = curve[0].t, t1 = curve[curve.length - 1].t, span = Math.max(1, t1 - t0);
     ctx.strokeStyle = '#1f2a3d';
     for (let i = 0; i <= 3; i++) { const y = padT + H * (i / 3); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + W, y); ctx.stroke(); ctx.fillStyle = '#8b9cb3'; ctx.fillText('$' + (hi - (hi - lo) * (i / 3)).toFixed(0), 4, y + 4); }
