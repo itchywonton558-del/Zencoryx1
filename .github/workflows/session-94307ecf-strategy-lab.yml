@@ -1,0 +1,115 @@
+name: Strategy lab 94307ecf (paper + demo)
+
+on:
+  workflow_dispatch:
+    inputs:
+      execute_demo:
+        description: 'Allow bounded fresh-key demo order attempts (main only)'
+        type: boolean
+        default: true
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_run:
+    workflows: ['Kalshi demo live collector']
+    types: [completed]
+  push:
+    branches: [main, 'arena/**']
+    paths:
+      - 'docs/session-94307ecf/**'
+      - 'scripts/session-94307ecf/**'
+      - 'tests/session-94307ecf-strategy-lab.test.mjs'
+      - '.github/workflows/session-94307ecf-strategy-lab.yml'
+      - 'index.html'
+  pull_request:
+    paths:
+      - 'docs/session-94307ecf/**'
+      - 'scripts/session-94307ecf/**'
+      - 'tests/session-94307ecf-strategy-lab.test.mjs'
+      - '.github/workflows/session-94307ecf-strategy-lab.yml'
+      - 'index.html'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: session-94307ecf-strategy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install pinned test dependencies
+        run: npm ci
+      - name: Test strategy analysis, fixture replay, signing and execution gates (no network)
+        run: |
+          node --check docs/session-94307ecf/analytics.js
+          node --check docs/session-94307ecf/app.js
+          node --test tests/session-94307ecf-strategy-lab.test.mjs
+          node scripts/session-94307ecf/run.mjs --offline
+      - name: Verify strategy lab generated pages, static links and source-linked rows
+        run: |
+          node scripts/session-94307ecf/build-site.mjs --check
+          node scripts/session-94307ecf/check-site.mjs
+      - name: Verify root dashboard build and repository links
+        run: npm run check
+  demo:
+    needs: test
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'))
+    permissions:
+      contents: write
+      actions: read
+      pages: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Account reads and bounded demo execution (fresh GitHub secrets only)
+        env:
+          KALSHI_DEMO_KEY_ID: ${{ secrets.KALSHI_DEMO_KEY_ID }}
+          KALSHI_DEMO_PRIVATE_KEY: ${{ secrets.KALSHI_DEMO_PRIVATE_KEY }}
+          STRATEGY_LAB_DEMO_EXECUTION: ${{ (github.event_name == 'workflow_dispatch' && inputs.execute_demo == false && '0') || vars.STRATEGY_LAB_DEMO_EXECUTION || '1' }}
+        run: node scripts/session-94307ecf/run.mjs --demo
+      - name: Publish sanitized demo status if changed
+        id: publish
+        if: always()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/session-94307ecf/data/demo.json
+          if git diff --cached --quiet; then
+            echo 'No demo-status change.'; exit 0
+          fi
+          git commit -m 'data(strategy-lab): sanitized demo account status [skip ci]'
+          git pull --rebase origin main
+          git push origin main
+          echo 'changed=true' >> "$GITHUB_OUTPUT"
+      - name: Request Pages build after bot commit (GITHUB_TOKEN pushes do not trigger Pages)
+        if: always() && steps.publish.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST repos/${{ github.repository }}/pages/builds
+      - name: Upload sanitized account audit artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: session-94307ecf-demo-${{ github.run_number }}
+          path: docs/session-94307ecf/data/demo.json
+          if-no-files-found: warn
+          retention-days: 14
