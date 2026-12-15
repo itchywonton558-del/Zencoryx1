@@ -15,7 +15,7 @@
  * Official references:
  *  - Candlesticks: https://docs.kalshi.com/api-reference/market/get-market-candlesticks
  *  - Markets:      https://docs.kalshi.com/api-reference/market/get-markets
- *  - Fees:         https://docs.kalshi.com/getting_started/fees
+ *  - Fees:         https://docs.kalshi.com/getting_started/fee_rounding
  *  - Deflated Sharpe / PSR: Bailey & López de Prado (2014)
  *    https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2460551
  *  - Permutation tests: https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.permutation_test.html

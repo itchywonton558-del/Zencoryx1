@@ -90,6 +90,6 @@ otherwise it is recorded as NOT ROBUST (positive but fragile) or NOT SUPPORTED:
 ## What "profitable" means here
 
 Positive realized P&L after the documented taker-fee formula
-(<https://docs.kalshi.com/getting_started/fees>) on the recorded data **and**
+(<https://docs.kalshi.com/getting_started/fee_rounding>) on the recorded data **and**
 passing the six criteria above, with all claims labeled provisional until
 forward demo-account fills confirm them.

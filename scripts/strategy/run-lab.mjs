@@ -212,7 +212,7 @@ for (const hyp of HYPOTHESES) {
       ticks: 'https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/engine-state.json',
       candlesticks: 'https://docs.kalshi.com/api-reference/market/get-market-candlesticks',
       markets: 'https://docs.kalshi.com/api-reference/market/get-markets',
-      fees: 'https://docs.kalshi.com/getting_started/fees',
+      fees: 'https://docs.kalshi.com/getting_started/fee_rounding',
     },
   });
 
@@ -300,7 +300,7 @@ const report = {
   hypotheses: results,
   comparison,
   meta: {
-    fees: 'taker fee formula as implemented in lib/desk-core.mjs (ceil to cent) — https://docs.kalshi.com/getting_started/fees',
+    fees: 'taker fee formula as implemented in lib/desk-core.mjs (ceil to cent) — schedule: https://kalshi.com/docs/kalshi-fee-schedule.pdf · rounding: https://docs.kalshi.com/getting_started/fee_rounding',
     limitations: [
       'Recorded REST observations + official hourly candlesticks only — not an exchange-complete trade tape (no second-level data; F-06).',
       'Sample is short (days, not years) and drawn from the DEMO environment, whose volumes include test artifacts (D-R7).',
