@@ -277,6 +277,7 @@ Observed live on **2026-12-15** via `list_connector_tools`:
 The `gh` workflow inventory showed multiple active collectors, portfolio syncers, paper labs, and strategy runners. YAML inspection confirmed that the 30-minute `Kalshi demo forward-test trader` has an order-capable path, and a separate 15-minute/collector-triggered strategy runner has an order-capable path when its settings/secrets permit it. Another 15-minute lab defaults its manual order/account-read inputs to false, while a six-hour lab defaults to paper mode. This is a **configuration-level overlap risk**, not evidence that duplicate orders were actually sent: the required Actions secrets could not be listed (HTTP 403), and run history alone does not establish fills. Keep promotion/order execution gated until an owner verifies the rotated key, removes duplicate submitters or defines shared idempotency/portfolio locks, and reconciles actual fills against one append-only ledger.
 
 **Scope:** This is a connector/resource audit, not a fresh line-by-line re-verification of every historical market row, every external document, or every deployed endpoint. Unread content and unverified values remain blank/flagged rather than inferred. The key pasted into chat remains an owner rotation action; this session did not use it.
+=======
 ## Cross-app suite verification & limitations (2026-12-15, session `arena/e0812464`)
 
 Supersedes the stale 2026-12-15 "connectors disconnected" rows above for the apps listed as VALID here; earlier session notes preserved as history.
@@ -293,3 +294,19 @@ Supersedes the stale 2026-12-15 "connectors disconnected" rows above for the app
 | Google Slides | `list_presentations` (or equivalent list) credentials VALID. | **No deck created** — no artifact requested; avoids clutter. |
 | GitHub | `list_connector_tools("github")` → `unsupported` | `git`/`gh` CLI only. `gh secret set` → 403 (R-25): 30-min demo-trading loop stays dry-run; Actions secrets not writable. GitHub Pages build type not editable via connector. |
 | Data honesty | `data/live/*.json` regenerated 2026-12-15T08:51:22Z from demo public REST. | No strategy profitable (swing-reversion +2.50, model-high-roi +11.30, momentum −9.80, resolution-hold 0.00; portfolio −0.14%). Model ROI ≠ validated edge. Prices are DEMO, not real markets; not financial advice. |
+=======
+## Addendum — connector-suite limitations after full enablement (2026-12-15, session `e312263b`)
+
+With all eight apps now enabled, the previously "disconnected" limitations are superseded as follows; the table below is the current per-connector limitation register for manual review.
+
+| Connector | Current state | Limitation for manual review | Flag |
+|---|---|---|---|
+| `vercel` | enabled, **read-only this session** | Relay production READY at `1c23443` but git-provider auto-deploy is **disabled** on the project; Hobby deploy quotas (402/429) remain owned by prior sessions (F-21 / `f64126a0`). This session changed no Vercel settings — unpause/redeploy is an owner decision (F-45-01). | F-E312-04 |
+| `supabase` | enabled but **degraded** | `list_projects` → HTTP 502 from api.supabase.com at 18:28Z; `validate_credential` and `list_organizations` succeed, so auth is fine and the outage is provider-side on the projects endpoint. Project/DB inventory left **blank** — not inferred. Exact failing call not repeated (connector instruction). | F-E312-01 |
+| `linear` | enabled, writes verified | Issue X24-30 created in team X24. No limitation observed. | — |
+| `notion` | enabled, writes verified | Audit page created at workspace level; `public_url: null` → openable only inside the connected account's Notion app. Share settings untouched. | F-E312-03 |
+| `google_docs` / `google_sheets` | enabled, writes verified | Doc appended (1 call) and Sheet 3 tabs / 130 cells written. No limitation observed. | — |
+| `google_slides` / `google_drive` | enabled, **listing only** | Full toolsets present but not exercised — no write-coverage claim is made for these two. | F-E312-05 |
+| `github` | unsupported connector | All GitHub work via authenticated `git`/`gh` CLI (Arena does not offer the connector). | F-E312-02 |
+
+Prior sessions' disconnected-connector rows (F-10 Supabase desk-api, F-19, F-30/F-31) are superseded by this table for connector *availability*; their server-side gate behavior is unchanged. Session detail + maintained log: `docs/session-e312263b/connectors.html`.

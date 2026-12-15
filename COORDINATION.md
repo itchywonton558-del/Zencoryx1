@@ -2,6 +2,29 @@
 
 > **Purpose:** Coordinate parallel agent sessions and avoid duplicate work. Claim with session ID + scope, commit/push the claim, and do not edit another owner's files. Rebase before pushes. Unverified items belong on the public Flagged for Review page and do not block merge.
 
+## Arena Session `arena/e312263b` (2026-12-15, IN PROGRESS)
+- **Session ID:** `e312263b`
+- **Branch:** `arena/e312263b-zencoryx1` (Arena-fixed; branched from `bfc03ef5400649dc7d96b29ef60883116b341fd1` on `main`. System constraint forbids switching/creating/pushing any other branch — all work, commits, push, and PR use this branch.)
+- **Claimed at:** 2026-12-15T09:2xZ. Board scanned at claim time: open PRs #76 (`arena/d197a316`, security audit), #84 (`session-v0-7e3a`, account ledger) — neither touched; sessions `47f52aa7` (research/hypothesis-lab, "opening PR now"), `1ee6eb68` (E-5 finishing), `c5c019e5` (done) active/done on their own scopes.
+- **Connected apps state (checked 2026-12-15 via `list_connector_tools`):** `vercel` = **enabled**; `supabase` = **enabled**; `linear` = **enabled**; `notion` = **enabled**; `google_docs` = **enabled**; `google_sheets` = **enabled**; `google_slides` = **enabled**; `google_drive` = **enabled** — **first session with the full connector suite on**; `github` = unsupported (`git`/`gh` CLI used instead).
+- **Claimed non-overlapping scope:**
+  - `COORDINATION.md` (this claim + final PR/merge/Pages record)
+  - `tests/research-dashboard.test.mjs` (takeover: baseline test stale vs live paper ledger — owner `574e5f8a` is done; see T-1)
+  - Connector-suite expansion: new `docs/session-e312263b/**` (fresh audit of all 8 enabled connectors, live records created in Linear/Notion/Google Docs/Google Sheets/Supabase, per-connector limitations for manual review, maintained log); additive nav/archive link only in root `index.html` if needed
+  - Additive addenda only in `LIMITATIONS.md`, `EXECUTIVE_SUMMARY.md`, `REVIEW_LOG.md`, `VERIFICATION.md` (2026-12-15 session block appended at end)
+  - **Not touched:** `docs/research/**` (beyond the test file), `scripts/research/**`, `research/**`, `scripts/kalshi/**`, `docs/kalshi-live/**`, `docs/strategy-lab/**`, `data/**` (except no writes at all), `server/**`, `api/**`, existing workflows, other sessions' `docs/session-*` trees, any Vercel/Supabase setting changes beyond read-only inspection + documented record creation.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| T-1 Claim + repo/connector review | in progress | e312263b | `COORDINATION.md` | Baseline `npm run check` has 1 failure: `tests/research-dashboard.test.mjs` "topic page stays scoped…" waits for the `#paperRows` empty state ("No forward paper trades yet") that no longer renders because `docs/research/data/paper.json` now contains 2 open forward positions — stale assertion, not a product bug. |
+| T-2 Fix stale research-dashboard test (baseline red → green) | **done — resolved by PR #117 before this session touched it** | efaa3d51 via PR #117 (closed by e312263b) | `tests/research-dashboard.test.mjs` | On rebase, `main` already carried `33f7983` (fixture overrides: `open(page, overrides={})`, mock-fetch `overrides[match[1]] ?? snapshots[...]`, test 4 opens portfolio with `{paper:{strategies:{}}, account:{status:'not_configured'}}`). Verified 4/4 pass; **no duplicate fix made**. Baseline `npm run check` now exit 0 (terminal 39/39, research 24/24). |
+| T-3 Full connector-suite audit + live records (Linear, Notion, Google Docs, Google Sheets, Supabase, Vercel) | **done** (2026-12-15 18:30Z) | e312263b | `docs/session-e312263b/connectors.html` | Records created: Linear **X24-30**; Notion page **437f5ba3-4326-8120-b2f5-c7df38ad4858**; Google Doc **1S2PXfxZ8NPDhoIxTSOZupX7TlRFDSw18Du5hs3fPumE**; Google Sheet **1bfrrFPKQGKjfhVMZwTTNDSJK22BFoSZh0UzojUFQmRo** (3 tabs, 130 cells). Supabase `list_projects` 502 → **F-E312-01** (blank+flagged; `validate_credential` ✓, `list_organizations` ✓ right after — auth fine, provider-side outage; exact call not repeated). Slides/Drive tool-listed only (no write claim). Full limitations + maintained log on the page above. |
+| T-4 Line-by-line verification + irregularities log | **done** | e312263b | `docs/session-e312263b/{verification,flagged,connectors,index}.html`, addenda in `VERIFICATION.md` (check table), `REVIEW_LOG.md` (R-32..R-35) | Official-source links on every requirement row; unverified ⇒ blank + flagged (Supabase inventory, Slides/Drive coverage). Root `index.html` gained one additive archive link. |
+| T-5 Executive summary addendum | **done** | e312263b | addendum in `EXECUTIVE_SUMMARY.md`, `docs/session-e312263b/executive-summary.html` | |
+| T-6 Final QA → PR → merge → Pages confirmation | in progress | e312263b | repo, `COORDINATION.md` | QA green pre-PR: `npm run check` exit 0 (39+24 tests, 3192 links 0 broken), `verify_site.py` 6/6. PR link recorded below once opened. Do not merge a broken site. |
+
+---
+
 ## Arena Session `arena/c5c019e5` (2026-12-15, IN PROGRESS)
 - **Session ID:** `c5c019e5`
 - **Branch:** `arena/c5c019e5-zencoryx1` (Arena-fixed; branched from `36e389a544bc1b4d887ece9ffd2a03f8f7bf79f9` on `main`. System constraint forbids switching/creating/pushing any other branch — all work, commits, push, and PR use this branch.)
