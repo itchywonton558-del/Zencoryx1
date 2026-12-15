@@ -34,6 +34,21 @@
     <tbody id="accountRows"><tr><td colspan="3" class="muted">Loading…</td></tr></tbody>
   </table></div>
 
+  <h2>Live authenticated read — Vercel relay endpoint <span class="pill">SANITIZED</span></h2>
+  <p class="small">Fetched live by your browser from the server-side summary route
+    (<code>GET /api/account/summary</code>, tried on <code>zencoryx1-kalshi-relay.vercel.app</code> then
+    <code>zencoryx-kalshi-demo.vercel.app</code>): the server signs
+    <a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance</a> /
+    <a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener">Get Positions</a> /
+    <a href="https://docs.kalshi.com/api-reference/orders/get-orders" target="_blank" rel="noopener">Get Orders</a>
+    with the demo key held only in Vercel env, then projects a fixed schema with account identifiers stripped
+    (design flagged for review as <a href="flagged.html">F-32</a>). If every endpoint fails, the failure is shown
+    verbatim and the committed snapshot table above remains the source of truth — nothing is hidden or invented.</p>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Live field</th><th class="num">Value</th><th>Source</th></tr></thead>
+    <tbody id="liveRows"><tr><td colspan="3" class="muted">Loading live endpoint…</td></tr></tbody>
+  </table></div>
+
   <h2>Performance attribution by strategy &amp; trade type</h2>
   <div class="tblwrap"><table>
     <thead><tr><th>Strategy</th><th>Trade type</th><th class="num">Orders</th><th class="num">Filled</th><th class="num">Unfilled</th><th class="num">Errors</th><th class="num">Contracts filled</th><th>Source</th></tr></thead>
@@ -90,6 +105,12 @@
         <a href="flagged.html">Flagged for review</a>.</li>
       <li><b>Key hygiene (F-01):</b> the demo API key has appeared in chat transcripts. It is a demo-environment key (mock funds), but the account owner should still rotate it after this test cycle per
         <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Kalshi API key guidance</a>.</li>
+      <li><b>Live read path (session 1ee6eb68):</b> because GitHub Actions secrets are unwritable from these sessions (HTTP 403), the authenticated
+        <i>read</i> of the account runs on Vercel instead: <code>server/index.js</code> exposes the sanitized
+        <code>/api/account/summary</code> route served by <code>zencoryx1-kalshi-relay.vercel.app</code> (auto-deploys from <code>main</code>,
+        key in server env only). The browser section above calls it directly; on failure the endpoint's own error text is displayed.
+        Order <i>placement</i> stays behind the desk token (<code>api/demo-exec.js</code>, session 6c13b7ea) and the dry-run
+        workflow above — no unauthenticated order path exists anywhere.</li>
     </ul>
   </article>
 
@@ -214,6 +235,69 @@
     ['Account positions', account ? account.positions.length : '—'],
     ['Account orders', account ? account.orders.length : '—'],
   ].map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${esc(v)}</td></tr>`).join('');
+})();
+</script>
+<script>
+// Live sanitized account read (session 1ee6eb68): tries the public summary
+// route on the relay project first, then the demo project. Failures are shown
+// verbatim — this section never invents values.
+(async () => {
+  const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;' }[c]));
+  const ENDPOINTS = [
+    'https://zencoryx1-kalshi-relay.vercel.app/api/account/summary',
+    'https://zencoryx-kalshi-demo.vercel.app/api/account/summary',
+  ];
+  const rows = document.getElementById('liveRows');
+  if (!rows) return;
+  const ts = (v) => {
+    if (v === null || v === undefined || v === '') return '—';
+    const n = Number(v);
+    if (!Number.isFinite(n)) return String(v);
+    return new Date(n > 1e12 ? n : n * 1000).toISOString().slice(0, 19);
+  };
+  const money = (v, dp = 4) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? '$' + Number(v).toFixed(dp) : '—');
+  let data = null, used = null, lastErr = null;
+  for (const url of ENDPOINTS) {
+    try {
+      const r = await fetch(url, { cache: 'no-store' });
+      if (!r.ok) { lastErr = url + ' → HTTP ' + r.status; continue; }
+      const j = await r.json();
+      if (j && j.ok) { data = j; used = url; break; }
+      lastErr = url + ' → ' + (j && j.error ? j.error : 'unexpected payload');
+    } catch (e) { lastErr = url + ' → ' + (e && e.message ? e.message : 'fetch failed'); }
+  }
+  if (!data) {
+    rows.innerHTML = '<tr><td colspan="3" class="muted"><span class="unverified">unverified</span> — live endpoint unreachable: '
+      + esc(lastErr || 'no endpoint tried')
+      + '. The committed snapshot above remains the source of truth. See <a href="flagged.html">Flagged for review</a>.</td></tr>';
+    return;
+  }
+  const bal = data.balance || {};
+  const counts = data.counts || {};
+  const lines = [
+    ['Live cash balance', money(bal.cashDollars), data.sources && data.sources.balance],
+    ['Live portfolio value', money(bal.portfolioValueDollars), data.sources && data.sources.balance],
+    ['Balance updated (UTC)', ts(bal.updatedTs), data.sources && data.sources.balance],
+    ['Open positions (count)', counts.positions != null ? counts.positions : '—', data.sources && data.sources.positions],
+    ['Orders returned (latest page)', counts.ordersReturned != null ? counts.ordersReturned : '—', data.sources && data.sources.orders],
+  ];
+  (data.positions || []).forEach((p) => {
+    lines.push(['Position ' + p.ticker,
+      p.position + ' YES · exposure ' + money(p.marketExposureDollars, 2) + ' · realized ' + money(p.realizedPnlDollars, 2) + ' · fees ' + money(p.feesPaidDollars, 2),
+      data.sources && data.sources.positions]);
+  });
+  (data.orders || []).slice(0, 10).forEach((o) => {
+    lines.push(['Order ' + o.ticker,
+      String(o.side || '—') + ' · ' + String(o.status || '—') + ' · ' + String(o.fillCount ?? '—') + '/' + String(o.initialCount ?? '—') + ' @ ' + money(o.priceDollars, 2) + ' · ' + String(o.createdTime || '—'),
+      data.sources && data.sources.orders]);
+  });
+  const endpointLabel = used ? used.replace(/^https?:\/\//, '') : '';
+  rows.innerHTML = lines.map(([k, v, u]) => '<tr><td>' + esc(k) + '</td><td class="num">' + esc(v) + '</td><td>'
+    + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">official doc</a> · ' : '')
+    + '<code>' + esc(endpointLabel) + '</code></td></tr>').join('')
+    + '<tr><td colspan="3" class="small muted">Generated ' + esc(data.generatedAt || '—')
+    + (data.cached ? ' (served from the 60s server cache)' : '')
+    + '. Exclusions: ' + esc(data.exclusions || 'none documented') + '</td></tr>';
 })();
 </script>
 </body>

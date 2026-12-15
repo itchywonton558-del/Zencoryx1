@@ -30,6 +30,7 @@
     <li><b>Official candle history</b> — hourly candlesticks for the top watch markets (last 7 days, <code>period_interval=60</code>) fill the chart with real history and produce candle-derived ≥ $0.10 swing alerts, each tagged <i>official candle history</i> and linked to the exact API call.</li>
     <li><b>Persistent storage</b> — Supabase tables <code>live_*</code> receive alerts, ticks, trades, resolutions and portfolio snapshots when the workflow's service-role secret is present (server-side only; RLS on, no anon policies).</li>
     <li><b>Hypothesis &amp; robustness (session 1e572744)</b> — the profitable-strategy hypothesis (fade ≥ $0.10 swings) is stated in falsifiable form with a pre-registered bar (≥ 30 closed trades, Wilson lower bound above breakeven). Current verdict: <b>insufficient sample — no strategy is shown to be profitable</b> (6 closed trades, 1W/5L). See <a href="hypothesis.html">Hypothesis &amp; robustness →</a></li>
+    <li><b>Live demo-account read (session 1ee6eb68)</b> — the server exposes a public, sanitized <code>/api/account/summary</code> projection (balance, positions, order statuses; identifiers stripped, 60s cache) signed server-side with the Vercel-held demo key, and the <a href="demo-account.html">Demo account</a> page fetches it live next to the committed dry-run snapshot and the paper simulation. Order placement stays behind the desk token; Actions secrets are still unwritable (403), so the 30-minute trading loop records intents only. See <a href="flagged.html">F-32 / F-33 →</a></li>
   </ul></article>
   <h2>What the live data shows (latest collector snapshot)</h2>
   <div class="tblwrap short"><table>
@@ -53,12 +54,14 @@
     <li><b>Fees excluded</b> from simulated P&amp;L; entries use quoted ask quotes with no slippage modelling.</li>
     <li><b>News links are candidates</b> — Google News RSS headlines near the alert time; causality is explicitly not established.</li>
     <li><b>Simulated only</b> — no orders are placed on any Kalshi account; live-account order placement is out of scope until the key is rotated and a server-side signer is configured.</li>
+    <li><b>F-32 / F-33 — live account read, by design and by blocker.</b> The public summary route is a deliberate minimal projection for review (F-32); the authenticated trading loop stays dry-run because Actions secrets are unwritable, and the paused <code>zencoryx-kalshi-demo</code> host plus relay route availability were probed with exact HTTP evidence (F-33). <a href="flagged.html">Details →</a></li>
   </ul></article>
   <h2>Open the live pages</h2>
   <div class="grid k3">
     <a class="card" style="display:block;color:inherit" href="dashboard.html"><h3>Live dashboard</h3><div class="small muted">Chart, order book, alerts, live market table.</div></a>
     <a class="card" style="display:block;color:inherit" href="strategy-lab.html"><h3>Strategy Lab</h3><div class="small muted">H0–H6 hypotheses, official Kalshi fees &amp; 7-axis robustness critique.</div></a>
     <a class="card" style="display:block;color:inherit" href="portfolio.html"><h3>Portfolio</h3><div class="small muted">Paper equity and trade performance.</div></a>
+    <a class="card" style="display:block;color:inherit" href="demo-account.html"><h3>Demo account</h3><div class="small muted">Live sanitized account read, forward-test ledger, paper vs actual.</div></a>
     <a class="card" style="display:block;color:inherit" href="flagged.html"><h3>Flagged for review</h3><div class="small muted">Known limits and unverified items.</div></a>
   </div>
   <footer id="foot"></footer>
