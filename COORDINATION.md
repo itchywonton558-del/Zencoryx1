@@ -1446,3 +1446,11 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 - Ed25519 private key was never provided in this session; `gh secret list` is 403 for the integration token; the `Portfolio sync (demo)` run of 2026-12-14T23:37:56Z shows step `Fetch demo portfolio (signed, server-side)` **skipped** after `Check credentials` → repo secrets `KALSHI_DEMO_KEY_ID`/`KALSHI_DEMO_PRIVATE_KEY` are NOT configured (supports desk F-01 / audit F-09). Authenticated demo trading remains unexecuted; public market data only.
 
 ### aaabce45 — in progress | independent event concentration stress test | research/stress/** + this section only; integration link requested from root owner.
+
+---
+
+## Session `8bbb7a76` — strategy robustness critique (2026-12-15)
+- **Session ID:** `8bbb7a76` · **Branch:** `arena/8bbb7a76-zencoryx1` (Arena-fixed; remain on this branch) · **Base:** `6707bc9`.
+- **Claimed scope:** `docs/session-8bbb7a76/**` (standalone strategy robustness/manual-review page); append-only record in `COORDINATION.md`. No edits to shared live collector, portfolio, dashboard navigation, or other sessions' files.
+- **Tasks:** (1) publish an explicit, falsifiable strategy hypothesis and null; (2) compare it with current live paper-ledger sample while separating closed from open P&L; (3) document robustness tests and limitations before making any profitability claims; (4) verify the page's local data links and the sourced basis.
+- **Status:** in progress.
