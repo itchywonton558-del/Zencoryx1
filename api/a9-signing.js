@@ -1,0 +1,49 @@
+// Shared server-side signing helper. Never import this into browser code.
+// Official docs: https://docs.kalshi.com/getting_started/quick_start_authenticated_requests
+const crypto = require('crypto');
+
+function signingConfig() {
+  const keyId = process.env.KALSHI_KEY_ID;
+  let privateKeyPem = process.env.KALSHI_PRIVATE_KEY_PEM || process.env.KALSHI_PRIVATE_KEY || '';
+  if (privateKeyPem.includes('\\n')) privateKeyPem = privateKeyPem.replace(/\\n/g, '\n');
+  const base = process.env.KALSHI_BASE_URL || 'https://external-api.demo.kalshi.co/trade-api/v2';
+  return { keyId, privateKeyPem, base, configured: Boolean(keyId && privateKeyPem) };
+}
+
+function signedHeaders(method, path) {
+  const cfg = signingConfig();
+  if (!cfg.configured) throw new Error('Kalshi signing credentials are not configured');
+  const key = crypto.createPrivateKey(cfg.privateKeyPem);
+  const timestamp = String(Date.now());
+  const signPath = path.split('?')[0];
+  const message = Buffer.from(timestamp + method.toUpperCase() + signPath, 'utf8');
+  let signature;
+  if (key.asymmetricKeyType === 'ed25519') {
+    signature = crypto.sign(null, message, key).toString('base64');
+  } else {
+    signature = crypto.sign('sha256', message, {
+      key,
+      padding: crypto.constants.RSA_PKCS1_PSS_PADDING,
+      saltLength: crypto.constants.RSA_PSS_SALTLEN_DIGEST
+    }).toString('base64');
+  }
+  return {
+    'KALSHI-ACCESS-KEY': cfg.keyId,
+    'KALSHI-ACCESS-TIMESTAMP': timestamp,
+    'KALSHI-ACCESS-SIGNATURE': signature,
+    'Content-Type': 'application/json'
+  };
+}
+
+async function signedFetch(method, path, body) {
+  const cfg = signingConfig();
+  if (!cfg.configured) return null;
+  const r = await fetch(cfg.base + path, {
+    method,
+    headers: signedHeaders(method, path),
+    body: body == null ? undefined : JSON.stringify(body)
+  });
+  return { status: r.status, body: await r.text() };
+}
+
+module.exports = { signingConfig, signedHeaders, signedFetch };
