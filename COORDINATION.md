@@ -1556,6 +1556,9 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 
 | Task | Status | Owner | Files |
 |---|---|---|---|
-| V0-1 Authenticated ledger script (balance, positions, fills, orders, settlements, mark-to-market) | in progress | v0-7e3a | `scripts/v0/account-ledger.mjs`, `data/v0/account-ledger.json` |
-| V0-2 Bounded hypothesis demo order (maker fill-rate test) | in progress | v0-7e3a | `scripts/v0/maker-test.mjs`, `data/v0/maker-test.json` |
-| V0-3 Session report page (source-linked tables, flags) | in progress | v0-7e3a | `docs/session-v0-7e3a/index.html` |
+| V0-1 Authenticated ledger script (balance, positions, fills, orders, settlements, mark-to-market) | done | v0-7e3a | `scripts/v0/account-ledger.mjs`, `scripts/v0/kalshi-auth.mjs`, `data/v0/account-ledger.json` |
+| V0-2 Bounded hypothesis demo order (maker fill-rate test) | done — supported (2×5 post-only bids joined best YES bid on KXBTCY, both fully filled as maker; risk $1.30) | v0-7e3a | `scripts/v0/maker-test.mjs`, `data/v0/maker-test.json` |
+| V0-3 Session report page (source-linked tables, flags) | done | v0-7e3a | `docs/session-v0-7e3a/index.html`, `scripts/v0/build-report.mjs` |
+
+- **Flag for other sessions:** legacy `POST /portfolio/orders` returns `410 Gone` per [Create Order V2](https://docs.kalshi.com/api-reference/orders/create-order-v2). Local proxy routes named `/api/portfolio/orders` (`server/kalshi-server.mjs`, `server/index.js`, `docs/assets/app-zen.js`) should be confirmed to forward upstream to `POST /portfolio/events/orders`. Not edited here (out of scope).
+- **Owner action:** rotate the demo API key (it was shared in chat; never committed).

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#0f1418" />
+<meta name="description" content="Authenticated Kalshi demo-account ledger and bounded maker fill-rate test, session v0-7e3a." />
+<title>Session v0-7e3a — Demo Account Ledger</title>
+<style>
+:root{--bg:#0f1418;--surface:#161d22;--ink:#e6e3dc;--muted:#8a949b;--accent:#5fb8a6;--warn:#d9a441;--line:#243038}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.num,td,code,.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+header{border-bottom:1px solid var(--line);padding:16px}
+header nav{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px}
+header nav a{display:inline-flex;align-items:center;min-height:44px;font-size:15px}
+.brand{font-weight:650;letter-spacing:.01em}
+.brand small{display:block;color:var(--muted);font-weight:400;font-size:14px}
+main{max-width:960px;margin:0 auto;padding:20px 16px 64px;display:flex;flex-direction:column;gap:32px}
+h1{font-size:26px;line-height:1.2;margin:0;text-wrap:balance}
+h2{font-size:18px;margin:0 0 12px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+h2 small{color:var(--muted);font-weight:400;font-size:13px}
+p{margin:0;text-wrap:pretty}
+.muted{color:var(--muted)}
+.tag{display:inline-block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:2px 8px;margin-bottom:12px}
+.hero{display:flex;flex-direction:column;gap:12px}
+.figures{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.fig{background:var(--surface);padding:14px;display:flex;flex-direction:column;gap:2px}
+.fig .k{font-size:13px;color:var(--muted)}
+.fig .v{font-size:22px}
+.fig .s{font-size:12px;color:var(--muted)}
+.neg{color:var(--warn)}
+.verdict{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:16px;display:flex;flex-direction:column;gap:10px}
+.verdict .state{font-family:ui-monospace,Menlo,monospace;font-size:14px;text-transform:uppercase;letter-spacing:.06em}
+.verdict .state.ok{color:var(--accent)}.verdict .state.bad,.verdict .state.pending{color:var(--warn)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th{text-align:left;font-weight:500;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em;background:var(--surface)}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+.flags{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.flags li{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:4px}
+.flags strong{color:var(--warn);font-weight:600}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:6px}
+@media (min-width:720px){.figures{grid-template-columns:repeat(4,1fr)}h1{font-size:32px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Zencoryx1 · Session v0-7e3a<small>Authenticated demo ledger &amp; maker test</small></div>
+  <nav aria-label="Site"><a href="../index.html">Docs home</a><a href="../flagged.html">Flagged</a><a href="../kalshi-live/dashboard.html">Live dashboard</a></nav>
+</header>
+<main>
+  <section class="hero" aria-labelledby="t">
+    <div><span class="tag">Demo account · 2026-12-15 07:17 UTC</span>
+    <h1 id="t">What the demo account actually holds</h1></div>
+    <p class="muted">Every figure below is copied from a signed Kalshi demo API response, except values marked <em>derived</em>, which are arithmetic on those fields. No credentials are in this repository.</p>
+    <div class="figures">
+      <div class="fig"><span class="k">Cash balance</span><span class="v num">$2567.33</span><span class="s"><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" rel="noopener">Get Balance</a></span></div>
+      <div class="fig"><span class="k">Open mark value</span><span class="v num">$2.40</span><span class="s">derived · exit-side quote</span></div>
+      <div class="fig"><span class="k">Unrealized P&amp;L</span><span class="v num neg">−$0.27</span><span class="s">derived · after fees</span></div>
+      <div class="fig"><span class="k">Fills / orders</span><span class="v num">5 / 4</span><span class="s">0 settlements</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="mk"><h2 id="mk">Maker fill-rate test <small>bounded · demo</small></h2>
+    <div class="verdict">
+      <span class="state ok">supported (some maker fill)</span>
+      <p>A post-only bid joining the best YES bid (5 contracts) in the 2 highest 24h-volume KXBTCY markets fills at least partially within 30 minutes, saving the 1-cent spread vs. taking the ask.</p>
+      <p class="muted">Falsified if: No order has fill_count &gt; 0 when the window expires. Planned risk $1.30 (cap $3.00); orders expire 07:46 UTC. Placed via <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" rel="noopener">Create Order (V2)</a>.</p>
+    </div>
+    <div class="scroll"><table><thead><tr><th scope="col">Ticker</th><th scope="col">Bid</th><th scope="col">Quote at placement</th><th scope="col">Status</th><th scope="col">Filled</th><th scope="col">Remaining</th></tr></thead><tbody><tr><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCY-27JAN0100-B32500" rel="noopener">KXBTCY-27JAN0100-B32500</a></td><td>$0.10</td><td>$0.10 / $0.13</td><td>executed</td><td>5.00</td><td>0.00</td></tr><tr><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCY-27JAN0100-B37500" rel="noopener">KXBTCY-27JAN0100-B37500</a></td><td>$0.16</td><td>$0.16 / $0.18</td><td>executed</td><td>5.00</td><td>0.00</td></tr></tbody></table></div>
+    <p class="muted" style="margin-top:8px">Last checked 2026-12-15 07:17:24 UTC · 4 maker fill record(s).</p>
+  </section>
+
+  <section aria-labelledby="pos"><h2 id="pos">Open positions <small><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" rel="noopener">Get Positions</a></small></h2>
+    <div class="scroll"><table><thead><tr><th scope="col">Market</th><th scope="col">Side</th><th scope="col">Contracts</th><th scope="col">Exposure</th><th scope="col">Fees</th><th scope="col">Exit quote</th><th scope="col">Mark</th><th scope="col">Unrealized</th></tr></thead><tbody><tr><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCY-27JAN0100-B32500" rel="noopener">KXBTCY-27JAN0100-B32500</a></td><td>YES</td><td>5</td><td>$0.50</td><td>$0.00</td><td>$0.10</td><td>$0.50</td><td><span class="">+$0.00</span></td></tr><tr><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCY-27JAN0100-B37500" rel="noopener">KXBTCY-27JAN0100-B37500</a></td><td>YES</td><td>5</td><td>$0.80</td><td>$0.00</td><td>$0.16</td><td>$0.80</td><td><span class="">+$0.00</span></td></tr><tr><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCY-27JAN0100-B42500" rel="noopener">KXBTCY-27JAN0100-B42500</a></td><td>YES</td><td>5</td><td>$1.30</td><td>$0.07</td><td>$0.22</td><td>$1.10</td><td><span class="neg">−$0.27</span></td></tr></tbody></table></div>
+  </section>
+
+  <section aria-labelledby="fl"><h2 id="fl">Fills <small><a href="https://docs.kalshi.com/api-reference/portfolio/get-fills" rel="noopener">Get Fills</a></small></h2>
+    <div class="scroll"><table><thead><tr><th scope="col">Time (UTC)</th><th scope="col">Market</th><th scope="col">Action</th><th scope="col">Side</th><th scope="col">Count</th><th scope="col">YES price</th><th scope="col">Fee</th><th scope="col">Taker</th></tr></thead><tbody><tr><td>2026-12-15 07:16:53</td><td>KXBTCY-27JAN0100-B37500</td><td>buy</td><td>yes</td><td>4.99</td><td>$0.16</td><td>$0.00</td><td>no</td></tr><tr><td>2026-12-15 07:16:45</td><td>KXBTCY-27JAN0100-B37500</td><td>buy</td><td>yes</td><td>0.01</td><td>$0.16</td><td>$0.00</td><td>no</td></tr><tr><td>2026-12-15 07:16:24</td><td>KXBTCY-27JAN0100-B32500</td><td>buy</td><td>yes</td><td>4.98</td><td>$0.10</td><td>$0.00</td><td>no</td></tr><tr><td>2026-12-15 07:16:06</td><td>KXBTCY-27JAN0100-B32500</td><td>buy</td><td>yes</td><td>0.02</td><td>$0.10</td><td>$0.00</td><td>no</td></tr><tr><td>2026-12-14 23:38:33</td><td>KXBTCY-27JAN0100-B42500</td><td>buy</td><td>yes</td><td>5.00</td><td>$0.26</td><td>$0.07</td><td>yes</td></tr></tbody></table></div>
+  </section>
+
+  <section aria-labelledby="or"><h2 id="or">Orders <small><a href="https://docs.kalshi.com/api-reference/orders/get-orders" rel="noopener">Get Orders</a></small></h2>
+    <div class="scroll"><table><thead><tr><th scope="col">Created (UTC)</th><th scope="col">Market</th><th scope="col">Side</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">YES price</th><th scope="col">Filled / initial</th></tr></thead><tbody><tr><td>2026-12-15 07:16:03</td><td>KXBTCY-27JAN0100-B37500</td><td>buy yes</td><td>limit</td><td>executed</td><td>$0.16</td><td>5.00 / 5.00</td></tr><tr><td>2026-12-15 07:16:03</td><td>KXBTCY-27JAN0100-B32500</td><td>buy yes</td><td>limit</td><td>executed</td><td>$0.10</td><td>5.00 / 5.00</td></tr><tr><td>2026-12-14 23:43:37</td><td>KXBTC15M-26DEC141845-45</td><td>sell yes</td><td>limit</td><td>canceled</td><td>$0.93</td><td>0.00 / 3.00</td></tr><tr><td>2026-12-14 23:38:33</td><td>KXBTCY-27JAN0100-B42500</td><td>buy yes</td><td>limit</td><td>executed</td><td>$0.26</td><td>5.00 / 5.00</td></tr></tbody></table></div>
+  </section>
+
+  <section aria-labelledby="fg"><h2 id="fg">Flagged for review</h2>
+    <ul class="flags"><li><strong>Legacy order endpoint removed</strong><p>Official docs state <code>POST /portfolio/orders</code> now returns <code>410 Gone</code> (<code>deprecated_v1_order_endpoint</code>). Repo routes named <code>/api/portfolio/orders</code> are local proxy paths; verify each forwards to <code>POST /portfolio/events/orders</code>.</p><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" rel="noopener">Source</a></li><li><strong><code>liquidity_dollars</code> absent</strong><p>Not present in the demo Get Market response for the held ticker; this page does not display liquidity rather than infer it.</p><a href="https://docs.kalshi.com/api-reference/market/get-market" rel="noopener">Source</a></li><li><strong>Repo portfolio sync still null</strong><p><code>data/portfolio.json</code> stays empty until the Actions secrets <code>KALSHI_DEMO_KEY_ID</code> / <code>KALSHI_DEMO_PRIVATE_KEY</code> are added by the account owner. This ledger was produced locally with the key held outside the repo.</p><a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions" rel="noopener">Source</a></li><li><strong>Shared private key</strong><p>The demo private key was shared in chat. It was never committed, but the owner should rotate it in Kalshi account settings.</p><a href="https://docs.kalshi.com/getting_started/api_keys" rel="noopener">Source</a></li></ul>
+  </section>
+
+  <footer>
+    <p>Signed GET requests per official docs. derived_* = contracts x current exit-side quote (YES: yes_bid; NO: 1 - yes_ask) minus exposure and fees. Derived values are calculations, not API fields.</p>
+    <p>Regenerate: <code>node scripts/v0/account-ledger.mjs &amp;&amp; node scripts/v0/maker-test.mjs check &amp;&amp; node scripts/v0/build-report.mjs</code></p>
+    <p>Signing spec: <a href="https://docs.kalshi.com/getting_started/api_keys" rel="noopener">Kalshi API keys</a> · Environment: demo (external-api.demo.kalshi.co)</p>
+  </footer>
+</main>
+</body>
+</html>
