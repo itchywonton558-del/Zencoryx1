@@ -1,0 +1,100 @@
+{
+  "sessionId": "38bb2996",
+  "generatedOn": "2026-12-15",
+  "method": "list_connector_tools + validate_credential + read-only list/get connector calls in this session",
+  "policy": "Connector enablement and credential validation are tool observations, not values inferred from public vendor docs. Public vendor docs are linked for manual review; the official-source value column remains blank when a public page cannot confirm account state.",
+  "connectors": [
+    {
+      "system": "github",
+      "state": "unsupported",
+      "credentialValidation": "not applicable",
+      "toolObservation": "list_connector_tools returned unsupported; git and gh CLI worked for repository status, branches, pull requests, and Pages checks.",
+      "publiclyConfirmedValue": "",
+      "flag": "unverified-public-source",
+      "officialSource": "https://docs.github.com/en/rest/pages/pages?apiVersion=2026-03-10",
+      "limitation": "No Arena GitHub connector tool is available in this session; use git/gh CLI."
+    },
+    {
+      "system": "vercel",
+      "state": "enabled",
+      "credentialValidation": "success",
+      "toolObservation": "validate_credential succeeded; list_projects returned zencoryx1-kalshi-relay, zencoryx-kalshi-demo, and other linked projects on team vercx.",
+      "publiclyConfirmedValue": "",
+      "flag": "unverified-public-source",
+      "officialSource": "https://vercel.com/docs/deployments",
+      "limitation": "Hobby plan documents 100 deployments/day and 1 concurrent deployment; prior sessions recorded 402 deployment-quota errors. This session made no Vercel writes."
+    },
+    {
+      "system": "supabase",
+      "state": "enabled",
+      "credentialValidation": "success",
+      "toolObservation": "validate_credential succeeded; list_projects returned zencoryx-kalshi-demo (feaxzaenefobyfiuyyur) ACTIVE_HEALTHY; list_organizations returned koqgajiriljkkvbqjgmc.",
+      "publiclyConfirmedValue": "",
+      "flag": "unverified-public-source",
+      "officialSource": "https://supabase.com/docs/guides/database/postgres/row-level-security",
+      "limitation": "RLS and grants must both be configured; service_role bypasses RLS and must remain server-side. This session made no Supabase writes."
+    },
+    {
+      "system": "linear",
+      "state": "enabled",
+      "credentialValidation": "success",
+      "toolObservation": "validate_credential returned 'Authenticated as Colby M.'; get_teams returned X24 (5d26d68c-5df6-40f8-98f9-c9831176fc76); get_projects returned two Zencoryx projects.",
+      "publiclyConfirmedValue": "",
+      "flag": "unverified-public-source",
+      "officialSource": "https://linear.app/docs/projects",
+      "limitation": "Linear is a tracking surface, not a market-data or order-execution source. Duplicate project/issue records exist from parallel sessions."
+    },
+    {
+      "system": "notion",
+      "state": "enabled",
+      "credentialValidation": "success",
+      "toolObservation": "validate_credential succeeded; search returned two Zencoryx Kalshi Demo pages including the executive summary.",
+      "publiclyConfirmedValue": "",
+      "flag": "unverified-public-source",
+      "officialSource": "https://developers.notion.com/reference/intro",
+      "limitation": "Notion pages are documentation mirrors; they do not validate live prices, fills, or strategy profitability."
+    },
+    {
+      "system": "google_docs",
+      "state": "enabled",
+      "credentialValidation": "success",
+      "toolObservation": "validate_credential returned 'Google Docs credentials validated successfully.'",
+      "publiclyConfirmedValue": "",
+      "flag": "unverified-public-source",
+      "officialSource": "https://developers.google.com/workspace/docs/api/how-tos/overview",
+      "limitation": "Google Docs is a report mirror, not an official Kalshi data source."
+    },
+    {
+      "system": "google_drive",
+      "state": "enabled",
+      "credentialValidation": "success",
+      "toolObservation": "validate_credential succeeded; search_files found 9 non-trashed files whose names contain Kalshi.",
+      "publiclyConfirmedValue": "",
+      "flag": "unverified-public-source",
+      "officialSource": "https://developers.google.com/workspace/drive/api/guides/about-sdk",
+      "limitation": "Drive artifacts are private workspace files; they are not independently publicly verifiable from an official vendor page."
+    },
+    {
+      "system": "google_sheets",
+      "state": "enabled",
+      "credentialValidation": "success",
+      "toolObservation": "validate_credential succeeded; list_spreadsheets returned 5 Zencoryx-related spreadsheets.",
+      "publiclyConfirmedValue": "",
+      "flag": "unverified-public-source",
+      "officialSource": "https://developers.google.com/workspace/sheets/api/guides/concepts",
+      "limitation": "Spreadsheet tabs are mirrors of committed repo data and can lag the latest collector run."
+    },
+    {
+      "system": "google_slides",
+      "state": "enabled",
+      "credentialValidation": "success",
+      "toolObservation": "validate_credential returned 'Google Slides credentials validated successfully.'",
+      "publiclyConfirmedValue": "",
+      "flag": "unverified-public-source",
+      "officialSource": "https://developers.google.com/workspace/slides/api/guides/overview",
+      "limitation": "Slides are presentation summaries; they do not prove strategy profitability or live market state."
+    }
+  ],
+  "externalWritesByThisSession": [],
+  "reasonForNoExternalWrites": "Parallel sessions e0812464, 5a3413a9, and 90276244 already claimed cross-app external mirrors and canonical integration. Duplicate records would violate the non-overlapping-scope rule."
+}
