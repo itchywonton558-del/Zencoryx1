@@ -213,3 +213,32 @@ Every table row on `docs/kalshi-live/strategy-testing.html` and `docs/kalshi-liv
 | V-12 | Demo-account balance | — (blank) | unverified (F-34) | https://docs.kalshi.com/api-reference/portfolio/get-balance |
 | V-14 | Link integrity | 241 docs; 3,147 links; 0 broken | verified | https://docs.github.com/en/pages |
 | V-16 | Research tests | 23/24 PASS; 1 pre-existing failure | flagged (F-35) | https://github.com/itchywonton558-del/Zencoryx1/blob/main/tests/research-dashboard.test.mjs |
+## Addendum — session `e312263b` (2026-12-15 UTC)
+
+| Check | Result | Evidence |
+|---|---|---|
+| `npm run check` (full baseline) | **PASS, exit 0** — terminal 39/39, research 24/24 | run after rebase onto `main` `b8c2cd3` (contains PR #117) |
+| `node --test tests/research-dashboard.test.mjs` | **4/4 pass** | stale empty-state wait already fixed on `main` by `33f7983` (session `efaa3d51`) — takeover closed, no duplicate fix |
+| `python3 scripts/verify_site.py` | **6/6 PASS** — JS syntax ×12 files, credential hygiene (no key ID / private key in tracked files), source register 25 rows, public proxy, overall build | repo script |
+| Link integrity (`scripts/check-links.js` inside `npm run check`) | **0 broken** | repo script |
+| Vercel `zencoryx1-kalshi-relay` | production **READY** at commit `1c23443`; `gitProviderOptions.createDeployments: false`; Hobby plan | connector `list_projects`, 18:28Z |
+| Supabase | `list_projects` → **HTTP 502** (F-E312-01); `validate_credential` ✓; `list_organizations` ✓ (`koqgajiriljkkvbqjgmc`) | connector, 18:28–18:29Z — inventory **blank + flagged**, not inferred |
+| Linear / Notion / Google Docs / Google Sheets writes | issue **X24-30** created; Notion page `437f5ba3-4326-8120-b2f5-c7df38ad4858`; Doc `1S2PXfxZ8NPDhoIxTSOZupX7TlRFDSw18Du5hs3fPumE` appended; Sheet `1bfrrFPKQGKjfhVMZwTTNDSJK22BFoSZh0UzojUFQmRo` 130 cells | connector responses, 18:29–18:30Z |
+| Google Slides / Google Drive | tool listing only — **no write-coverage claim** (F-E312-05) | `list_connector_tools` |
+
+Session verification desk (source-linked requirement matrix): `docs/session-e312263b/verification.html`.
+
+## Session 81426333 verification (2026-12-15)
+
+| ID | Claim | Value | Status | Source |
+|---|---|---|---|---|
+| V-814-01 | Root cause of dead z7 pipeline | `z7_jobs.discover.last_error` = PGRST204 missing `z7_events.market_count`; 226 failed runs, `last_success_at` null (18:32Z) | verified | Supabase connector `execute_query` on `z7_jobs` |
+| V-814-02 | `z7_events` had no `market_count` column | 24 columns listed, none named `market_count` (18:28Z) | verified | Supabase connector `information_schema.columns` |
+| V-814-03 | Migration applied | version `20261215183137`, name `z7_events_market_count` | verified | Supabase connector `list_migrations` 18:37Z |
+| V-814-04 | Discovery works again | `persisted_events` 25, `persisted_markets` 653, `quote_ticker_count` 69, `complete_scan` true, `last_success_at` 18:35:01Z | verified | Supabase connector `z7_jobs` 18:36Z |
+| V-814-05 | Rows flowing | `z7_events` 25, `z7_markets` 653, `z7_swing_state` 69, `z7_ticks` 397→713 (18:37→18:39Z) | verified | Supabase connector counts |
+| V-814-06 | First live alert | `z7_swings` id 1 `KXECCOMPACT-30` 0.01→0.99 (+0.98), 18:37:15Z, `official_previous_trade` | verified | Supabase connector `z7_swings` · https://external-api.demo.kalshi.co/trade-api/v2/markets/trades?ticker=KXECCOMPACT-30&limit=2 |
+| V-814-07 | Public snapshot repopulated | 25 events, 69 quote-tracked markets, `private_routes_locked: true` (18:36:32Z) | verified | https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/snapshot |
+| V-814-08 | F-30/F-31 redeploy (other session) | `/desk-api/health` `private_routes_locked: true`; `/kalshi/health` `privateRoutesLocked: true`; `desk-api` v18, `kalshi` v13 | verified | function URLs · Supabase `list_edge_functions` 18:37Z |
+| V-814-09 | Paper/demo orders on live swings | — (blank) | unverified | `z7_sim_trades` 0, `z7_demo_orders` 0 at 18:39Z |
+| V-814-10 | Regression test | 3/3 pass | verified | tests/session-81426333-market-count.test.mjs |
