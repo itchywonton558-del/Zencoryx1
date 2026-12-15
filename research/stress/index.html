@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Event stress • Zencoryx</title>
+<style>body{margin:5vh auto;padding:20px;max-width:980px;background:#0b1622;color:#eaf4ff;font:16px/1.6 system-ui}a,output{color:#65e6c1}section{background:#142538;border-radius:14px;padding:22px;overflow:auto}table{width:100%;text-align:left;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:12px;border-bottom:1px solid #354759;white-space:nowrap}p{max-width:75ch;color:#b8cce0}input{accent-color:#65e6c1}</style>
+<a href="../../index.html">← Market desk</a> · <a href="#flags">Flagged for Review</a>
+<h1>Can the edge survive one missing event?</h1>
+<p>Executive summary · Test whether fading a 10¢ swing beats following it after costs. Compare settled simulations only. A positive total that disappears without the best event is fragile. Even a pass needs independent forward samples across dates and topics.</p>
+<section><label>Extra cost per contract <input id="cost" type="range" min="0" max="10" value="2"> <output></output></label><p id="stamp"></p>
+<table><thead><tr><th>Strategy</th><th>Events</th><th>Gross</th><th>After cost</th><th>Without best</th><th>Demo sources</th></tr></thead><tbody></tbody></table></section>
+<p>USD · Each event groups all its strikes. Remove the largest after-cost group once. Blank means insufficient events. Links identify underlying markets, not confirmed fills. <a href="../../data/live/portfolio.json">Simulation ledger</a></p>
+<h2 id="flags">Flagged for Review</h2><p>Unverified against live API. Quotes may not fill; cost slider is hypothetical, not a fee schedule. Related Bitcoin events may share risk. Next: show quote age and suppress stale signals. GitHub only; external integrations not tested. Exposed signing material must be replaced before account use. <a href="../../flagged.html">Review log</a></p>
+<script type="module">
+import {stress} from './stress.mjs'
+const $=s=>document.querySelector(s), input=$('input')
+async function refresh(){
+ try{
+ const {closedTrades,generatedAt}=await (await fetch('../../data/live/portfolio.json',{cache:'no-store'})).json()
+ function render(){
+ $('output').textContent=input.value+'¢'
+ const body=$('tbody'); body.replaceChildren()
+ for(const strategy of new Set(closedTrades.map(t=>t.strategy))){
+ const rows=closedTrades.filter(t=>t.strategy===strategy)
+ const {gross,net,count,worst}=stress(rows,+input.value)
+ const tr=body.insertRow()
+ for(const value of [strategy,count,...[gross,net,worst].map(n=>n?.toFixed(2)??'')]) tr.insertCell().textContent=value
+ const cell=tr.insertCell()
+ rows.forEach((t,i)=>{const a=document.createElement('a');a.href='https://external-api.demo.kalshi.co/trade-api/v2/markets/'+encodeURIComponent(t.ticker);a.textContent=`${i+1} `;a.title=t.ticker;cell.append(a)})
+ }
+ $('#stamp').textContent='Paper snapshot · '+new Date(generatedAt*1000).toISOString()
+ }
+ render();input.oninput=render
+ }catch{input.oninput=null;$('tbody').replaceChildren();$('#stamp').textContent='Unverified — ledger unavailable or inconsistent.'}
+}
+refresh();setInterval(refresh,60000)
+</script></html>
