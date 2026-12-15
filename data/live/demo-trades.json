@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-15T08:02:39.720Z",
-  "generated_at_unix": 1797321759,
+  "generated_at": "2026-12-15T18:38:28.417Z",
+  "generated_at_unix": 1797359908,
   "mode": "dry-run",
   "limits": {
     "maxOrdersPerRun": 2,
@@ -10,12 +10,42 @@
     "minYesPrice": 0.05,
     "maxYesPrice": 0.95,
     "maxSpread": 0.08,
-    "cooldownHoursPerTickerStrategy": 24
+    "cooldownHoursPerTickerStrategy": 24,
+    "maxAlertAgeMinutes": 60,
+    "maxQuoteAgeMinutes": 60,
+    "maxBookAgeMinutes": 60,
+    "minBookDepthContracts": 2,
+    "lanePolicy": "hash-1-per-ticker"
+  },
+  "lane_policy": "hash-1-per-ticker",
+  "gates": {
+    "place_requested": false,
+    "kill_switch": false,
+    "can_place": false,
+    "reason": "no_credentials",
+    "position_cap": 6,
+    "max_orders_this_run": 2,
+    "contract_limits": {
+      "maxOrdersPerRun": 2,
+      "contractsPerOrder": 2,
+      "maxOpenDemoPositions": 6,
+      "maxDailyOrders": 8,
+      "minYesPrice": 0.05,
+      "maxYesPrice": 0.95,
+      "maxSpread": 0.08,
+      "cooldownHoursPerTickerStrategy": 24,
+      "maxAlertAgeMinutes": 60,
+      "maxQuoteAgeMinutes": 60,
+      "maxBookAgeMinutes": 60,
+      "minBookDepthContracts": 2,
+      "lanePolicy": "hash-1-per-ticker"
+    }
   },
   "note": "Forward-test ledger for the Kalshi DEMO account (mock funds). Paper simulation lives in data/live/portfolio.json; this file records actual demo-order activity and intents.",
   "sources": {
     "create_order_v2": "https://docs.kalshi.com/api-reference/orders/create-order-v2",
     "get_orders": "https://docs.kalshi.com/api-reference/orders/get-orders",
+    "orderbook": "https://docs.kalshi.com/api-reference/market/get-market-orderbook",
     "hypothesis": "https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/HYPOTHESIS.md"
   },
   "ledger": [
@@ -249,6 +279,74 @@
         "market": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-MAR",
         "order_docs": "https://docs.kalshi.com/api-reference/orders/create-order-v2",
         "kalshi_event": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
+      }
+    },
+    {
+      "id": "KXWTI-26DEC1614-T77.49|demo-swing-momentum|2026-12-15T18:38:28.417Z",
+      "ts": 1797359908417,
+      "iso": "2026-12-15T18:38:28.417Z",
+      "strategy": "demo-swing-momentum",
+      "trade_type": "trend_continuation",
+      "economic_side": "no",
+      "book_side": "ask",
+      "yes_price": 0.05,
+      "count": 2,
+      "ticker": "KXWTI-26DEC1614-T77.49",
+      "event_ticker": "KXWTI-26DEC1614",
+      "topic": "gas",
+      "alert_id": "KXWTI-26DEC1614-T77.49|quote_mid|1797358979",
+      "alert_delta": -0.41,
+      "lane_policy": "hash-1-per-ticker",
+      "lane_assignment": "demo-swing-momentum",
+      "executable_depth": 5,
+      "book_fetched_at": 1797358979,
+      "client_order_id": "zcx1-16a1069fdc10",
+      "order_id": null,
+      "fill_count": null,
+      "remaining_count": null,
+      "status": "dry-run",
+      "response": {
+        "note": "dry-run: no credentials configured; order not submitted",
+        "gate": "no_credentials"
+      },
+      "sources": {
+        "market": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1614-T77.49",
+        "order_docs": "https://docs.kalshi.com/api-reference/orders/create-order-v2",
+        "kalshi_event": "https://kalshi.com/events/KXWTI-26DEC1614"
+      }
+    },
+    {
+      "id": "KXAAAGASW-26DEC21-3.3000|demo-swing-momentum|2026-12-15T18:38:28.417Z",
+      "ts": 1797359908417,
+      "iso": "2026-12-15T18:38:28.417Z",
+      "strategy": "demo-swing-momentum",
+      "trade_type": "trend_continuation",
+      "economic_side": "no",
+      "book_side": "ask",
+      "yes_price": 0.59,
+      "count": 2,
+      "ticker": "KXAAAGASW-26DEC21-3.3000",
+      "event_ticker": "KXAAAGASW-26DEC21",
+      "topic": "gas",
+      "alert_id": "KXAAAGASW-26DEC21-3.3000|quote_mid|1797358979",
+      "alert_delta": -0.23,
+      "lane_policy": "hash-1-per-ticker",
+      "lane_assignment": "demo-swing-momentum",
+      "executable_depth": 1191.4,
+      "book_fetched_at": 1797358979,
+      "client_order_id": "zcx1-4ff4e314e07e",
+      "order_id": null,
+      "fill_count": null,
+      "remaining_count": null,
+      "status": "dry-run",
+      "response": {
+        "note": "dry-run: no credentials configured; order not submitted",
+        "gate": "no_credentials"
+      },
+      "sources": {
+        "market": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26DEC21-3.3000",
+        "order_docs": "https://docs.kalshi.com/api-reference/orders/create-order-v2",
+        "kalshi_event": "https://kalshi.com/events/KXAAAGASW-26DEC21"
       }
     }
   ]

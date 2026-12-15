@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-15T08:02:39.720Z",
-  "generated_at_unix": 1797321759,
+  "generated_at": "2026-12-15T18:38:28.417Z",
+  "generated_at_unix": 1797359908,
   "mode": "dry-run",
   "environment": "Kalshi DEMO (mock funds) — https://docs.kalshi.com/getting_started/demo_env",
   "auth": {
@@ -15,9 +15,33 @@
     "positions": "https://docs.kalshi.com/api-reference/portfolio/get-positions",
     "orders": "https://docs.kalshi.com/api-reference/orders/get-orders",
     "create_order_v2": "https://docs.kalshi.com/api-reference/orders/create-order-v2",
+    "orderbook": "https://docs.kalshi.com/api-reference/market/get-market-orderbook",
     "signing": "https://docs.kalshi.com/getting_started/quick_start_authenticated_requests"
   },
   "errors": [],
+  "gates": {
+    "place_requested": false,
+    "kill_switch": false,
+    "can_place": false,
+    "reason": "no_credentials",
+    "position_cap": 6,
+    "max_orders_this_run": 2,
+    "contract_limits": {
+      "maxOrdersPerRun": 2,
+      "contractsPerOrder": 2,
+      "maxOpenDemoPositions": 6,
+      "maxDailyOrders": 8,
+      "minYesPrice": 0.05,
+      "maxYesPrice": 0.95,
+      "maxSpread": 0.08,
+      "cooldownHoursPerTickerStrategy": 24,
+      "maxAlertAgeMinutes": 60,
+      "maxQuoteAgeMinutes": 60,
+      "maxBookAgeMinutes": 60,
+      "minBookDepthContracts": 2,
+      "lanePolicy": "hash-1-per-ticker"
+    }
+  },
   "attribution": {
     "by_strategy": {
       "demo-swing-fade": {
@@ -28,12 +52,194 @@
         "contracts": 0
       },
       "demo-swing-momentum": {
-        "orders": 4,
+        "orders": 6,
         "filled": 0,
-        "unfilled": 4,
+        "unfilled": 6,
         "errors": 0,
         "contracts": 0
       }
     }
+  },
+  "no_trade": {
+    "selected": 2,
+    "rejected_counts": {
+      "lane_ineligible": 9,
+      "market_missing": 1,
+      "book_stale": 5,
+      "book_missing": 6,
+      "insufficient_depth": 2
+    },
+    "rejected_sample": [
+      {
+        "ticker": "KXWRAPPEDGLOBAL-27ART2-BRUN",
+        "alert_id": "KXWRAPPEDGLOBAL-27ART2-BRUN|last_price|1797359424",
+        "alert_iso": "2026-12-15T18:30:24.000Z",
+        "reason": "lane_ineligible",
+        "lane": "demo-swing-fade"
+      },
+      {
+        "ticker": "KXBTC15M-26DEC151330-30",
+        "alert_id": "KXBTC15M-26DEC151330-30|quote_mid|1797359352",
+        "alert_iso": "2026-12-15T18:29:12.000Z",
+        "reason": "market_missing"
+      },
+      {
+        "ticker": "KXDIESELD-26DEC16-T5.185",
+        "alert_id": "KXDIESELD-26DEC16-T5.185|last_price|1797359352",
+        "alert_iso": "2026-12-15T18:29:12.000Z",
+        "reason": "lane_ineligible",
+        "lane": "demo-swing-momentum"
+      },
+      {
+        "ticker": "KXROLEINPRODUCTIONDOOMSDAY-BRI",
+        "alert_id": "KXROLEINPRODUCTIONDOOMSDAY-BRI|last_price|1797359142",
+        "alert_iso": "2026-12-15T18:25:42.000Z",
+        "reason": "lane_ineligible",
+        "lane": "demo-swing-fade"
+      },
+      {
+        "ticker": "KXROLEINPRODUCTIONDOOMSDAY-TOM",
+        "alert_id": "KXROLEINPRODUCTIONDOOMSDAY-TOM|quote_mid|1797358979",
+        "alert_iso": "2026-12-15T18:22:59.000Z",
+        "reason": "book_stale",
+        "lane": "demo-swing-momentum",
+        "detail": "600m old"
+      },
+      {
+        "ticker": "KXBTCMINY-27JAN01-40000.00",
+        "alert_id": "KXBTCMINY-27JAN01-40000.00|quote_mid|1797358979",
+        "alert_iso": "2026-12-15T18:22:59.000Z",
+        "reason": "book_missing",
+        "lane": "demo-swing-fade"
+      },
+      {
+        "ticker": "KXBTCY-27JAN0100-B47500",
+        "alert_id": "KXBTCY-27JAN0100-B47500|quote_mid|1797358979",
+        "alert_iso": "2026-12-15T18:22:59.000Z",
+        "reason": "book_missing",
+        "lane": "demo-swing-fade"
+      },
+      {
+        "ticker": "KXBTCY-27JAN0100-B97500",
+        "alert_id": "KXBTCY-27JAN0100-B97500|last_price|1797358979",
+        "alert_iso": "2026-12-15T18:22:59.000Z",
+        "reason": "lane_ineligible",
+        "lane": "demo-swing-momentum"
+      },
+      {
+        "ticker": "KXWEEKSNUM1-26DEC26-GTA6-3",
+        "alert_id": "KXWEEKSNUM1-26DEC26-GTA6-3|last_price|1797358979",
+        "alert_iso": "2026-12-15T18:22:59.000Z",
+        "reason": "book_missing",
+        "lane": "demo-swing-fade"
+      },
+      {
+        "ticker": "KXROLEINPRODUCTIONDOOMSDAY-TEY",
+        "alert_id": "KXROLEINPRODUCTIONDOOMSDAY-TEY|quote_mid|1797358979",
+        "alert_iso": "2026-12-15T18:22:59.000Z",
+        "reason": "book_missing",
+        "lane": "demo-swing-fade"
+      },
+      {
+        "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+        "alert_id": "KXROLEINPRODUCTIONDOOMSDAY-MAR|quote_mid|1797358979",
+        "alert_iso": "2026-12-15T18:22:59.000Z",
+        "reason": "lane_ineligible",
+        "lane": "demo-swing-momentum"
+      },
+      {
+        "ticker": "KXROLEINPRODUCTIONDOOMSDAY-BENE",
+        "alert_id": "KXROLEINPRODUCTIONDOOMSDAY-BENE|quote_mid|1797358979",
+        "alert_iso": "2026-12-15T18:22:59.000Z",
+        "reason": "book_stale",
+        "lane": "demo-swing-fade",
+        "detail": "678m old"
+      },
+      {
+        "ticker": "KXRT-AVE-70",
+        "alert_id": "KXRT-AVE-70|quote_mid|1797358979",
+        "alert_iso": "2026-12-15T18:22:59.000Z",
+        "reason": "book_stale",
+        "lane": "demo-swing-fade",
+        "detail": "691m old"
+      },
+      {
+        "ticker": "KXRT-AVE-65",
+        "alert_id": "KXRT-AVE-65|quote_mid|1797358979",
+        "alert_iso": "2026-12-15T18:22:59.000Z",
+        "reason": "book_stale",
+        "lane": "demo-swing-fade",
+        "detail": "691m old"
+      },
+      {
+        "ticker": "KXRT-AVE-60",
+        "alert_id": "KXRT-AVE-60|quote_mid|1797358979",
+        "alert_iso": "2026-12-15T18:22:59.000Z",
+        "reason": "book_stale",
+        "lane": "demo-swing-fade",
+        "detail": "691m old"
+      },
+      {
+        "ticker": "KXRT-AVE-55",
+        "alert_id": "KXRT-AVE-55|quote_mid|1797358979",
+        "alert_iso": "2026-12-15T18:22:59.000Z",
+        "reason": "book_missing",
+        "lane": "demo-swing-momentum"
+      },
+      {
+        "ticker": "KXRT-AVE-50",
+        "alert_id": "KXRT-AVE-50|quote_mid|1797358979",
+        "alert_iso": "2026-12-15T18:22:59.000Z",
+        "reason": "book_missing",
+        "lane": "demo-swing-fade"
+      },
+      {
+        "ticker": "KXDIESELW-26DEC21-T5.04",
+        "alert_id": "KXDIESELW-26DEC21-T5.04|last_price|1797358979",
+        "alert_iso": "2026-12-15T18:22:59.000Z",
+        "reason": "lane_ineligible",
+        "lane": "demo-swing-momentum"
+      },
+      {
+        "ticker": "KXBRENTW-26DEC1817-T81.99",
+        "alert_id": "KXBRENTW-26DEC1817-T81.99|last_price|1797358979",
+        "alert_iso": "2026-12-15T18:22:59.000Z",
+        "reason": "lane_ineligible",
+        "lane": "demo-swing-fade"
+      },
+      {
+        "ticker": "KXWTI-26DEC1614-T75.99",
+        "alert_id": "KXWTI-26DEC1614-T75.99|last_price|1797358979",
+        "alert_iso": "2026-12-15T18:22:59.000Z",
+        "reason": "lane_ineligible",
+        "lane": "demo-swing-fade"
+      },
+      {
+        "ticker": "KXAAAGASW-26DEC21-3.3600",
+        "alert_id": "KXAAAGASW-26DEC21-3.3600|quote_mid|1797358979",
+        "alert_iso": "2026-12-15T18:22:59.000Z",
+        "reason": "lane_ineligible",
+        "lane": "demo-swing-fade"
+      },
+      {
+        "ticker": "KXAAAGASW-26DEC21-3.3400",
+        "alert_id": "KXAAAGASW-26DEC21-3.3400|quote_mid|1797358979",
+        "alert_iso": "2026-12-15T18:22:59.000Z",
+        "reason": "insufficient_depth",
+        "lane": "demo-swing-momentum",
+        "detail": "depth=0 need=2"
+      },
+      {
+        "ticker": "KXAAAGASW-26DEC21-3.3200",
+        "alert_id": "KXAAAGASW-26DEC21-3.3200|quote_mid|1797358979",
+        "alert_iso": "2026-12-15T18:22:59.000Z",
+        "reason": "insufficient_depth",
+        "lane": "demo-swing-fade",
+        "detail": "depth=0 need=2"
+      }
+    ],
+    "blocked_by_gate": 0,
+    "blocked_occupied_ticker": 0,
+    "blocked_position_cap": 0
   }
 }
