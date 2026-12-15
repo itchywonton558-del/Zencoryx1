@@ -42,6 +42,27 @@
       <li>Each alert stores: from, to, delta, direction, basis, topic, market link, API source link, heuristic model score, and candidate headlines if the collector found any (causality <b>not</b> established).</li>
     </ul>
   </article>
+  <h2>Hypothesis, fee impact &amp; robustness critique (run 18, 2026-12-15T05:50Z)</h2>
+  <article class="card">
+    <p class="small" style="margin-top:0"><b>Hypothesis under test:</b> Does fading ≥ $0.10 swings (<code>swing-reversion</code> / <code>model-high-roi</code>) outperform trend-following (<code>momentum</code>) or holding closing favourites (<code>resolution-hold</code>) <i>after</i> Kalshi taker fees and executable ask spreads?</p>
+    <p class="small muted">Reproducible via <code>node scripts/kalshi/strategy-audit.mjs</code>. Standard <code>M=1</code> taker fee assumption: <code>ceil(0.07 × C × P × (1 − P))</code> rounded up to $0.01 (source: <a href="https://kalshi.com/fee-schedule" target="_blank" rel="noopener noreferrer">Kalshi fee schedule</a> · <a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener noreferrer">Fee rounding docs</a>; per-series <code>fee_multiplier</code> not yet fetched from API). Event-removal stress view: <a href="../../research/stress/index.html">Independent event stress dashboard →</a>.</p>
+    <div class="tblwrap short"><table>
+      <thead><tr><th>Strategy</th><th class="num">Closed</th><th class="num">Wins</th><th class="num">Cost</th><th class="num">Gross P&amp;L</th><th class="num">Est. taker fees (M=1)</th><th class="num">Net P&amp;L</th><th>Source <a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener noreferrer">official source</a></th></tr></thead>
+      <tbody>
+        <tr><td><code>swing-reversion</code></td><td class="num">2</td><td class="num">1</td><td class="num">$7.50</td><td class="num">+$2.50</td><td class="num">$0.29</td><td class="num">+$2.21</td><td><a href="https://kalshi.com/fee-schedule" target="_blank" rel="noopener noreferrer">Fee schedule</a> · <a href="../../data/live/portfolio.json">ledger</a></td></tr>
+        <tr><td><code>model-high-roi</code></td><td class="num">2</td><td class="num">0</td><td class="num">$3.60</td><td class="num">−$3.60</td><td class="num">$0.21</td><td class="num">−$3.81</td><td><a href="https://kalshi.com/fee-schedule" target="_blank" rel="noopener noreferrer">Fee schedule</a> · <a href="../../data/live/portfolio.json">ledger</a></td></tr>
+        <tr><td><code>momentum</code></td><td class="num">2</td><td class="num">0</td><td class="num">$9.80</td><td class="num">−$9.80</td><td class="num">$0.36</td><td class="num">−$10.16</td><td><a href="https://kalshi.com/fee-schedule" target="_blank" rel="noopener noreferrer">Fee schedule</a> · <a href="../../data/live/portfolio.json">ledger</a></td></tr>
+        <tr><td><code>resolution-hold</code></td><td class="num">0</td><td class="num">0</td><td class="num">$0.00</td><td class="num">$0.00</td><td class="num">$0.00</td><td class="num">$0.00</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener noreferrer">Get Markets</a> · <a href="../../data/live/portfolio.json">ledger</a></td></tr>
+        <tr><td><b>Total (2 unique markets)</b></td><td class="num"><b>6</b></td><td class="num"><b>1</b></td><td class="num"><b>$20.90</b></td><td class="num"><b>−$10.90</b></td><td class="num"><b>$0.86 (4.11%)</b></td><td class="num"><b>−$11.76</b></td><td><a href="https://kalshi.com/fee-schedule" target="_blank" rel="noopener noreferrer">Fee schedule</a> · <a href="flagged.html">F-20</a></td></tr>
+      </tbody>
+    </table></div>
+    <ul class="small" style="line-height:1.85;margin-bottom:0">
+      <li><b>Insufficient statistical power:</b> 1/6 wins (16.7%) across only <b>2 unique crypto markets</b> yields a Wilson 95% confidence interval of <b>[3.0%, 56.4%]</b> — no strategy can be judged profitable or unprofitable yet.</li>
+      <li><b>Ask-price slippage bug:</b> On <code>KXBTC15M-26DEC150015-15</code> (last price $0.37 → $0.95), <code>modelScore</code> priced NO at $0.05 (claiming <b>+406% ROI</b>), while the executable <code>no_ask</code> was <b>$0.17</b> (+$0.12 slippage; ask-adjusted pre-fee ROI +48.8%, and −100% after resolving YES).</li>
+      <li><b>Parameter sensitivity:</b> Across <code>retrace ∈ {0.15, 0.25, 0.35, 0.50}</code>, the same pre-expiry BTC spike still flags <code>highRoi: true</code> when scored off <code>last_price</code> — confirming the flaw is missing expiry-regime and ask-price gating, not just the 0.35 constant.</li>
+      <li><b>Correlation concentration:</b> 23 open positions sit in only <b>5 unique events</b>; <code>resolution-hold</code> fills 12/12 slots across 3 events with 10/12 (83%) on correlated BTC threshold strikes (<code>KXBTCD-26DEC1517</code>, <code>KXBTCD-26DEC1817</code>). 0 trades in <code>golf</code>.</li>
+    </ul>
+  </article>
   <footer id="foot"></footer>
 </main>
 <script src="app.js"></script>
