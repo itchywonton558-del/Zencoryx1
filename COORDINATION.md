@@ -1061,3 +1061,19 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 - **Broken links fixed:** `reports/a9a54808/a9_landing.html` had 26 broken relative links (written as if served from repo root). Added `<base href="../../">`; local crawl of 149 HTML files now reports 0 broken internal links.
 - **Flag (needs review):** Vercel check `zencoryx-kalshi-api` fails with "Deployment rate limited — retry in 24 hours" on both `main` (7550484) and PR #41. Not a code failure; GitHub Pages (legacy build) is the publish target and the `validate` workflow passes.
 - **Flag (needs review):** Trading/portfolio features need the Ed25519 private key, which is not in this repo or the env (only the key ID was provided). Authenticated demo trading remains unexecuted; public market data only. The key ID was posted in plain text in the brief; consider rotating it at https://demo.kalshi.co/account/profile.
+
+---
+## Session `arena/db71dd17-zencoryx1` — line-by-line verification, signing/V2/URL/regex/CI remediation (2026-12-15)
+- **Session ID:** `arena-db71dd17`
+- **Branch (system-fixed):** `arena/db71dd17-zencoryx1` (branched from `49ec60fcf178b5a4128b927176448b0296b846c8` on `main`). Arena fixes this session's branch; no separate `session-<id>/<task>` branch is created.
+- **Claimed at:** `2026-12-15T04:50Z`
+- **Context:** All prior session tasks are `done` or `needs review` (no active claim <60 min). `git`/`gh` work; `list_connector_tools` returned `github=unsupported` and `vercel/supabase/linear/notion/google_docs/google_sheets=disconnected` in this session. Sandbox egress blocks `*.kalshi.co`. No Ed25519 private key is present (only key ID was posted in the brief; redacted everywhere).
+
+| Task | Status | Owner | Scope (files) |
+|---|---|---|---|
+| D-1 Fix 6 verified-404 official `docs.kalshi.com` URL patterns across 12 files | in progress | arena-db71dd17 | `.github/workflows/kalshi-live.yml`, `scripts/kalshi/collect.mjs`, `scripts/kalshi/probe-cors.mjs`, `docs/kalshi-live/connections.html`, `data/live/cors-probe.json`, `data/live/meta.json`, `docs/kalshi-live/data/cors-probe.json`, `docs/kalshi-live/data/meta.json`, `docs/dashboard.html`, `docs/live/pages/flagged-review.html`, `pages/flagged-review.html`, `flagged-review.html` |
+| D-2 Fix Kalshi request-signing `/trade-api/v2` path bugs + Create Order V2 payload mismatches | in progress | arena-db71dd17 | `api/a9-signing.js`, `api/a9-order.js`, `api/portfolio.js`, `server/kalshi-server.mjs`, `server/kalshi_client.py`, `server/server.js`, `server/kalshi.test.js` |
+| D-3 Fix topic-classifier ticker false positives (`KXETHIOPIA`, `KXSOLO`, `VEGAS`) + verified gas/golf series sweep | in progress | arena-db71dd17 | `scripts/kalshi/lib.mjs`, `scripts/kalshi/collect.mjs`, `scripts/kalshi/selftest.mjs`, `app.js` |
+| D-4 Fix `scripts/check-links.js` `<base href>` resolution (`npm run check` exit 1 -> 0) + enforce in CI | in progress | arena-db71dd17 | `scripts/check-links.js`, `.github/workflows/pages.yml` |
+| D-5 Log 2026-12-15 connector states, verification evidence, and new findings | in progress | arena-db71dd17 | `LIMITATIONS.md`, `REVIEW_LOG.md`, `EXECUTIVE_SUMMARY.md`, `COORDINATION.md` |
+| D-6 PR to `main`, merge without waiting, verify CI + GitHub Pages deploy, record result | pending | arena-db71dd17 | PR + `COORDINATION.md` |
