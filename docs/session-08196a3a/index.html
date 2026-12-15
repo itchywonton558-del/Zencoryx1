@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Session 08196a3a — Post-maker-fill demo ledger reconciliation, KXBTCY fee-model audit &amp; F-45-01 live re-check</title>
+<style>
+  :root {
+    --bg: #f6f8fb; --panel: #fff; --ink: #101828; --muted: #475467;
+    --line: #d0d5dd; --line-soft: #eaecf0;
+    --brand: #0b6b4f; --brand-soft: #e6f4ef;
+    --warn: #b54708; --warn-soft: #fffaeb;
+    --bad: #b42318; --bad-soft: #fef3f2;
+    --info: #175cd3; --info-soft: #eff8ff;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; }
+  header { background:#0f1f33; color:#eaf2fb; padding:22px 24px; }
+  header .inner { max-width:1180px; margin:0 auto; }
+  header h1 { margin:0 0 6px; font-size:22px; line-height:1.3; }
+  header p { margin:0; color:#a9c0da; font-size:13px; }
+  main { max-width:1180px; margin:0 auto; padding:22px 20px 48px; }
+  section { background:var(--panel); border:1px solid var(--line-soft); border-radius:12px; padding:18px 20px; margin-bottom:18px; box-shadow:0 1px 2px rgba(16,24,40,.04); }
+  h2 { margin:0 0 10px; font-size:18px; }
+  h3 { margin:16px 0 6px; font-size:15px; }
+  p { margin:8px 0; }
+  table { width:100%; border-collapse:collapse; font-size:12.8px; }
+  th, td { padding:7px 9px; border-bottom:1px solid var(--line-soft); text-align:left; vertical-align:top; }
+  th { background:#f2f4f7; font-weight:600; white-space:nowrap; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:0.88em; background:#f2f4f7; padding:1px 5px; border-radius:4px; word-break:break-all; }
+  a { color:var(--brand); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  .pill { display:inline-block; font-size:11px; font-weight:700; padding:2px 9px; border-radius:999px; margin:0 4px 2px 0; white-space:nowrap; }
+  .pill.ok { background:var(--brand-soft); color:var(--brand); }
+  .pill.bad { background:var(--bad-soft); color:var(--bad); }
+  .pill.warn { background:var(--warn-soft); color:var(--warn); }
+  .pill.info { background:var(--info-soft); color:var(--info); }
+  .notice { border-radius:10px; padding:12px 14px; margin:10px 0; font-size:13.5px; }
+  .notice.ok { background:#e9f8f0; border:1px solid #b6e3cc; }
+  .notice.bad { background:var(--bad-soft); border:1px solid #f5c2bd; }
+  .notice.warn { background:var(--warn-soft); border:1px solid #f1d39b; }
+  .notice.info { background:var(--info-soft); border:1px solid #c7d9f7; }
+  .small { font-size:12.5px; color:var(--muted); }
+  .scroll { overflow-x:auto; }
+  .kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:14px 0 4px; }
+  .kpi { border:1px solid var(--line-soft); border-radius:10px; padding:12px 14px; background:#fbfcfe; }
+  .kpi .v { font-size:22px; font-weight:700; letter-spacing:-0.01em; }
+  .kpi .l { font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-top:2px; }
+  .kpi .s { font-size:11.5px; color:var(--muted); margin-top:4px; }
+  svg { display:block; max-width:100%; height:auto; }
+  .chart { border:1px solid var(--line-soft); border-radius:10px; padding:10px; margin:12px 0; background:#fff; }
+  ul { margin:6px 0 0 20px; padding:0; }
+  li { margin-bottom:4px; }
+  footer { max-width:1180px; margin:0 auto; padding:0 20px 40px; color:var(--muted); font-size:12.5px; }
+  @media (max-width: 860px) { .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <h1>Session 08196a3a — Post-maker-fill demo ledger reconciliation, KXBTCY fee-model audit &amp; F-45-01 live re-check</h1>
+    <p>Kalshi <strong>DEMO</strong> only · read-only, unauthenticated probes · no key, signature or order used or stored · “today” = 2026-12-15 UTC · branch <code>arena/08196a3a-zencoryx1</code></p>
+  </div>
+</header>
+<main>
+
+<section>
+  <h2>1. Executive summary</h2>
+  <p>
+    This session takes a fresh, <strong>sanitized</strong> snapshot of the demo account <em>after</em> the two maker orders placed
+    at 07:16Z by session <code>v0-7e3a</code> (open PR #84) filled, then reconciles every dollar and every contract against the
+    paper-desk ledger, the repo’s two fee implementations, and the hypothesis-lab backtest.
+    Snapshot captured <strong>2026-12-15T07:36:05.957Z</strong>: <strong>3 market positions · 5 fills · 4 orders</strong>,
+    balance <strong>$2,567.3326</strong>, reported portfolio value <strong>$2.50</strong>.
+  </p>
+  <div class="kpis">
+    <div class="kpi"><div class="v">$2,567.3326</div><div class="l">Captured balance</div><div class="s">from $2,570.00 derived opening (7 decimals checked)</div></div>
+    <div class="kpi"><div class="v">$0.0674</div><div class="l">Fees actually charged</div><div class="s">= default taker M=1, centicent rounding — not the listed 0/0</div></div>
+    <div class="kpi"><div class="v">$0.00</div><div class="l">Backtest P&amp;L impact</div><div class="s">7 strategies × 5 fill models, verdicts unchanged (all FAIL)</div></div>
+    <div class="kpi"><div class="v">19 / 42</div><div class="l">High-ROI alerts on one ticker</div><div class="s">45.2% on KXBTCY-27JAN0100-B97500 (95k–99,999.99)</div></div>
+  </div>
+  <div class="notice bad">
+    <strong>Fee contradiction confirmed and quantified — still open for the owner.</strong>
+    Every public Kalshi source says KXBTCY is fee-free (taker M=0 / maker M=0). The demo exchange charged
+    <strong>$0.067400</strong> on the one taker fill (5 @ $0.26), which is exactly <code>ceil_centicent(0.07 × 5 × 0.26 × 0.74)</code>
+    = default taker <strong>M=1</strong>; the demo API reports <em>no</em> scheduled fee change for KXBTCY
+    (<code>series_fee_changes</code> → empty). Both repo fee tables say $0 for the same fill. Which of “demo schedule” or
+    “published schedule” is authoritative cannot be decided from public docs — so the repo should not treat the KXBTCY “no fees”
+    entry as verified for demo fills. Already logged as <strong>F-7A-05</strong> by session <code>7a26779a</code>; this page adds the
+    full 5-fill classification, the cash-ledger proof, and the (zero) impact on the hypothesis lab.
+  </div>
+  <div class="notice warn">
+    <strong>F-45-01 (signed demo data served unauthenticated) is still open at 07:41Z.</strong>
+    Supabase Edge Function <code>kalshi</code> still answers <code>/portfolio</code> with fresh signed data and its
+    <code>/health</code> still omits <code>privateRoutesLocked</code>; <code>desk-api/selftest</code> still returns
+    <code>balance_dollars</code> with no caller token. This session’s snapshot was taken through that open route. No redeploy is
+    possible from here (Supabase connector disconnected; Vercel connector has no promote/redeploy tool and the demo project is paused).
+  </div>
+  <div class="notice ok">
+    <strong>No overlap with PR #92 / #97 / #98:</strong> the earlier merged snapshot (<code>data/demo-account/**</code>, 07:14:47Z,
+    1 position / 1 fill / 2 orders) is left untouched and used only as the “before” balance anchor
+    ($2,568.6326). New artifact files live under <code>data/session-08196a3a/</code>, <code>scripts/session-08196a3a/</code>,
+    <code>docs/session-08196a3a/</code> and <code>tests/session-08196a3a-reconcile.test.mjs</code>.
+  </div>
+</section>
+
+<section>
+  <h2>2. Demo account state at 2026-12-15T07:36:05.957Z (sanitized)</h2>
+  <p class="small">
+    Source: <a href="../../data/session-08196a3a/snapshot.json"><code>data/session-08196a3a/snapshot.json</code></a> — unauthenticated GET of the
+    open Supabase Edge Function route (<code>/functions/v1/kalshi/portfolio</code>); the edge function stamped
+    <code>fetchedAt 2026-12-15T07:36:05.957Z</code> on its own upstream responses. <code>user_id</code> and
+    <code>subaccount_number</code> were removed before writing; no key id, signature or header is stored.
+    Official shapes: <a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener noreferrer">Get Balance</a>,
+    <a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener noreferrer">Get Positions</a>,
+    <a href="https://docs.kalshi.com/api-reference/portfolio/get-fills" target="_blank" rel="noopener noreferrer">Get Fills</a>,
+    <a href="https://docs.kalshi.com/api-reference/orders/get-orders" target="_blank" rel="noopener noreferrer">Get Orders</a>.
+  </p>
+  <div class="scroll"><table>
+    <thead><tr><th>Ticker</th><th class="num">Qty</th><th class="num">Cost basis</th><th class="num">Fees paid</th><th class="num">Last (public, 07:38Z)</th><th class="num">Marked value</th><th>Last update</th><th>Official doc</th></tr></thead>
+    <tbody>
+<tr><td><code>KXBTCY-27JAN0100-B32500</code></td><td class="num">5</td><td class="num">$0.50</td><td class="num">$0.0000</td><td class="num">$0.12</td><td class="num">$0.60</td><td><code>2026-12-15T07:16:24.732279Z</code></td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener noreferrer">Get Positions</a></td></tr>
+<tr><td><code>KXBTCY-27JAN0100-B37500</code></td><td class="num">5</td><td class="num">$0.80</td><td class="num">$0.0000</td><td class="num">$0.16</td><td class="num">$0.80</td><td><code>2026-12-15T07:16:53.486321Z</code></td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener noreferrer">Get Positions</a></td></tr>
+<tr><td><code>KXBTCY-27JAN0100-B42500</code></td><td class="num">5</td><td class="num">$1.30</td><td class="num">$0.0674</td><td class="num">$0.22</td><td class="num">$1.10</td><td><code>2026-12-14T23:38:33.482531Z</code></td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener noreferrer">Get Positions</a></td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">
+    Event position <code>KXBTCY-27JAN0100</code>: total cost $2.60, 15 shares, fees paid $0.0674, realized PnL $0.
+    Balance breakdown: exchange_index 0 = $2,557.3326, exchange_index 2 = $10.0000, all others $0.
+    Quantity per ticker equals the sum of that ticker’s fills (5 = 0.02 + 4.98 on B32500; 5 = 0.01 + 4.99 on B37500; 5 = 5.00 on B42500).
+  </p>
+
+  <h3>2.1 The five fills and their fee classification</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Created (UTC)</th><th>Ticker</th><th>Side</th><th class="num">Contracts</th><th class="num">Price</th><th>Role</th><th class="num">Observed fee</th><th class="num">0.07·C·P·(1−P) raw</th><th class="num">Default taker M=1 (centicent)</th><th class="num">Repo scheduled (M=0)</th><th>Classification</th></tr></thead>
+    <tbody>
+<tr><td><code>2026-12-14T23:38:33.482496Z</code></td><td><code>KXBTCY-27JAN0100-B42500</code></td><td>buy yes</td><td class="num">5</td><td class="num">$0.26</td><td>taker</td><td class="num">$0.0674</td><td class="num">$0.06734</td><td class="num">$0.0674</td><td class="num">$0.0000</td><td><span class="pill bad">default_taker_M1_centicent</span></td></tr>
+<tr><td><code>2026-12-15T07:16:06.989337Z</code></td><td><code>KXBTCY-27JAN0100-B32500</code></td><td>buy yes</td><td class="num">0.02</td><td class="num">$0.10</td><td>maker</td><td class="num">$0.0000</td><td class="num">$0.00013</td><td class="num">$0.0002</td><td class="num">$0.0000</td><td><span class="pill ok">zero_fee_maker</span></td></tr>
+<tr><td><code>2026-12-15T07:16:24.732233Z</code></td><td><code>KXBTCY-27JAN0100-B32500</code></td><td>buy yes</td><td class="num">4.98</td><td class="num">$0.10</td><td>maker</td><td class="num">$0.0000</td><td class="num">$0.03137</td><td class="num">$0.0314</td><td class="num">$0.0000</td><td><span class="pill ok">zero_fee_maker</span></td></tr>
+<tr><td><code>2026-12-15T07:16:45.885803Z</code></td><td><code>KXBTCY-27JAN0100-B37500</code></td><td>buy yes</td><td class="num">0.01</td><td class="num">$0.16</td><td>maker</td><td class="num">$0.0000</td><td class="num">$0.00009</td><td class="num">$0.0001</td><td class="num">$0.0000</td><td><span class="pill ok">zero_fee_maker</span></td></tr>
+<tr><td><code>2026-12-15T07:16:53.48628Z</code></td><td><code>KXBTCY-27JAN0100-B37500</code></td><td>buy yes</td><td class="num">4.99</td><td class="num">$0.16</td><td>maker</td><td class="num">$0.0000</td><td class="num">$0.04695</td><td class="num">$0.0470</td><td class="num">$0.0000</td><td><span class="pill ok">zero_fee_maker</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">
+    Maker fills: <code>fee_cost 0</code>, matching the published maker rule (M=0 default) and the price improvement captured in the orders
+    (maker fill cost $0.80 on B37500 = 4.99+0.01 @ $0.16; $0.50 on B32500 = 4.98+0.02 @ $0.10). So the demo exchange is internally
+    consistent for makers (fee-free on this series) while charging the default taker fee on the same series. The repo’s two
+    implementations (<code>scripts/kalshi/lib.mjs</code> <code>kalshiFee</code> and <code>research/hypothesis-lab/fees.mjs</code>
+    <code>calcKalshiFee</code>) both return $0 for all five fills because both encode KXBTCY = 0/0.
+  </p>
+
+  <h3>2.2 Orders and their provenance</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>client_order_id</th><th>Ticker</th><th>Action</th><th>Status</th><th>STP type</th><th class="num">Fill / init</th><th class="num">Maker / taker fees</th><th>Created (UTC)</th><th>Origin</th></tr></thead>
+    <tbody>
+<tr><td><code>v0-7e3a-maker-1797318963252-1</code></td><td><code>KXBTCY-27JAN0100-B37500</code></td><td>buy</td><td><span class="pill ok">executed</span></td><td>maker</td><td class="num">5/5</td><td class="num">$0.0000 / $0.0000</td><td><code>2026-12-15T07:16:03.340809Z</code></td><td><span class="pill info">PR #84 code (`scripts/v0/maker-test.mjs:41`)</span></td></tr>
+<tr><td><code>v0-7e3a-maker-1797318963252-0</code></td><td><code>KXBTCY-27JAN0100-B32500</code></td><td>buy</td><td><span class="pill ok">executed</span></td><td>maker</td><td class="num">5/5</td><td class="num">$0.0000 / $0.0000</td><td><code>2026-12-15T07:16:03.27273Z</code></td><td><span class="pill info">PR #84 code (`scripts/v0/maker-test.mjs:41`)</span></td></tr>
+<tr><td><code>zc-man-mxnx55nj</code></td><td><code>KXBTC15M-26DEC141845-45</code></td><td>sell</td><td><span class="pill warn">canceled</span></td><td>taker_at_cross</td><td class="num">0/3</td><td class="num">$0.0000 / $0.0000</td><td><code>2026-12-14T23:43:37.318118Z</code></td><td><span class="pill warn">not in repo `main` — see 7a26779a F-7A-03</span></td></tr>
+<tr><td><code>zc-man-mxnwynah</code></td><td><code>KXBTCY-27JAN0100-B42500</code></td><td>buy</td><td><span class="pill ok">executed</span></td><td>taker_at_cross</td><td class="num">5/5</td><td class="num">$0.0000 / $0.0674</td><td><code>2026-12-14T23:38:33.482496Z</code></td><td><span class="pill warn">not in repo `main` — see 7a26779a F-7A-03</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">
+    <code>v0-7e3a-maker-*</code> matches the format <code>v0-7e3a-maker-${now}-${i}</code> at
+    <code>scripts/v0/maker-test.mjs:41</code> on the head branch of open PR #84 (<code>session-v0-7e3a/account-ledger</code>);
+    it is not on <code>main</code> yet. <code>zc-man-*</code> appears nowhere in repo code; it was first surfaced publicly through the
+    open routes and is tracked by session <code>7a26779a</code> as F-7A-03. Neither prefix implies any key was used by <em>this</em> session.
+  </p>
+
+  <h3>2.3 Cash ledger — derived opening balance replayed to the captured balance</h3>
+  <div class="chart"><svg viewBox="0 0 780 250" width="100%" role="img" aria-label="Cash ledger waterfall: derived opening balance $2,570.00 then five buys ending at the captured balance $2,567.3326">
+<line x1="44" y1="199.0" x2="760" y2="199.0" stroke="#eaecf0"/>
+<text x="37" y="202.5" text-anchor="end" font-size="10.5" fill="#667085" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">$2,567</text>
+<line x1="44" y1="149.3" x2="760" y2="149.3" stroke="#eaecf0"/>
+<text x="37" y="152.8" text-anchor="end" font-size="10.5" fill="#667085" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">$2,568</text>
+<line x1="44" y1="99.6" x2="760" y2="99.6" stroke="#eaecf0"/>
+<text x="37" y="103.1" text-anchor="end" font-size="10.5" fill="#667085" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">$2,569</text>
+<line x1="44" y1="49.9" x2="760" y2="49.9" stroke="#eaecf0"/>
+<text x="37" y="53.4" text-anchor="end" font-size="10.5" fill="#667085" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">$2,570</text>
+<rect x="65.5" y="49.9" width="76.4" height="154.1" rx="3" fill="#0b6b4f" opacity="0.88"/>
+<text x="103.7" y="42.9" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0b6b4f" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">$2,570.00</text>
+<text x="103.7" y="226" text-anchor="middle" font-size="11" fill="#344054" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">opening</text>
+<text x="103.7" y="240" text-anchor="middle" font-size="9.5" fill="#667085" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">derived ($2,560 + $10 shard 2)</text>
+<rect x="184.8" y="49.9" width="76.4" height="68.0" rx="2" fill="#b42318" opacity="0.85"/>
+<text x="223.0" y="87.9" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">−$1.3674</text>
+<text x="223.0" y="226" text-anchor="middle" font-size="10.5" fill="#344054" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">taker</text>
+<text x="223.0" y="240" text-anchor="middle" font-size="9.5" fill="#667085" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">B42500</text>
+<rect x="304.1" y="117.9" width="76.4" height="2.4" rx="2" fill="#b54708" opacity="0.85"/>
+<text x="360.3" y="111.9" text-anchor="start" font-size="10.5" font-weight="600" fill="#b54708" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">−$0.0020</text>
+<text x="342.3" y="226" text-anchor="middle" font-size="10.5" fill="#344054" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">maker</text>
+<text x="342.3" y="240" text-anchor="middle" font-size="9.5" fill="#667085" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">B32500</text>
+<rect x="423.5" y="118.0" width="76.4" height="24.8" rx="2" fill="#b54708" opacity="0.85"/>
+<text x="479.7" y="112.0" text-anchor="start" font-size="10.5" font-weight="600" fill="#b54708" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">−$0.4980</text>
+<text x="461.7" y="226" text-anchor="middle" font-size="10.5" fill="#344054" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">maker</text>
+<text x="461.7" y="240" text-anchor="middle" font-size="9.5" fill="#667085" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">B32500</text>
+<rect x="542.8" y="142.7" width="76.4" height="2.4" rx="2" fill="#b54708" opacity="0.85"/>
+<text x="599.0" y="136.7" text-anchor="start" font-size="10.5" font-weight="600" fill="#b54708" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">−$0.0016</text>
+<text x="581.0" y="226" text-anchor="middle" font-size="10.5" fill="#344054" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">maker</text>
+<text x="581.0" y="240" text-anchor="middle" font-size="9.5" fill="#667085" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">B37500</text>
+<rect x="662.1" y="142.8" width="76.4" height="39.7" rx="2" fill="#b42318" opacity="0.85"/>
+<text x="700.3" y="166.6" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">−$0.7984</text>
+<text x="700.3" y="226" text-anchor="middle" font-size="10.5" fill="#344054" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">maker</text>
+<text x="700.3" y="240" text-anchor="middle" font-size="9.5" fill="#667085" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">B37500</text>
+<line x1="44" y1="182.5" x2="760" y2="182.5" stroke="#0b6b4f" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="760" y="198.5" text-anchor="end" font-size="11" font-weight="700" fill="#0b6b4f" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">captured balance $2,567.3326</text>
+<text x="44" y="17" font-size="10.5" fill="#667085" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">Balance after each fill · linear $2,566.90–$2,570.40 · derived opening + 5 buys = captured balance exactly</text>
+</svg></div>
+  <div class="scroll"><table>
+    <thead><tr><th>#</th><th>Time (UTC)</th><th>Event</th><th class="num">Amount</th><th class="num">Balance after</th></tr></thead>
+    <tbody>
+<tr><td>0</td><td><code>—</code></td><td>derived opening balance (no deposits/withdrawals observed; all 5 fills are buys)</td><td class="num">−$2570.0000</td><td class="num">$2570.0000</td></tr>
+<tr><td>1</td><td><code>2026-12-14T23:38:33.482496Z</code></td><td>taker buy 5.00 @ 0.26 on KXBTCY-27JAN0100-B42500</td><td class="num">−$1.3674</td><td class="num">$2568.6326</td></tr>
+<tr><td>2</td><td><code>2026-12-15T07:16:06.989337Z</code></td><td>maker buy 0.02 @ 0.1 on KXBTCY-27JAN0100-B32500</td><td class="num">−$0.0020</td><td class="num">$2568.6306</td></tr>
+<tr><td>3</td><td><code>2026-12-15T07:16:24.732233Z</code></td><td>maker buy 4.98 @ 0.1 on KXBTCY-27JAN0100-B32500</td><td class="num">−$0.4980</td><td class="num">$2568.1326</td></tr>
+<tr><td>4</td><td><code>2026-12-15T07:16:45.885803Z</code></td><td>maker buy 0.01 @ 0.16 on KXBTCY-27JAN0100-B37500</td><td class="num">−$0.0016</td><td class="num">$2568.1310</td></tr>
+<tr><td>5</td><td><code>2026-12-15T07:16:53.48628Z</code></td><td>maker buy 4.99 @ 0.16 on KXBTCY-27JAN0100-B37500</td><td class="num">−$0.7984</td><td class="num">$2567.3326</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">
+    No deposits or withdrawals are visible in the payload and all five fills are buys, so the opening balance is fully determined:
+    <strong>$2,570.00</strong> total = <strong>$2,560.00</strong> on exchange_index 0 + <strong>$10.0000</strong> on exchange_index 2
+    (the canceled <code>KXBTC15M-26DEC141845-45</code> sell order on exchange_index 2 with no fill explains the untouched $10 shard).
+    Between the 07:14:47Z snapshot and this capture the balance fell by exactly <strong>$1.30</strong> = $0.50 + $0.80, the maker-fill
+    cost outlay with <strong>zero fees</strong>.
+  </p>
+
+  <h3>2.4 Mark cross-check against the public demo market read (07:38Z)</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Ticker</th><th class="num">Last</th><th class="num">Prev</th><th class="num">Yes bid / ask</th><th class="num">Open interest</th><th class="num">Volume</th></tr></thead>
+    <tbody>
+      <tr><td><code>KXBTCY-27JAN0100-B42500</code></td><td class="num">$0.22</td><td class="num">$0.19</td><td class="num">0.22 / 0.23</td><td class="num">25,314,746.17</td><td class="num">93,863,911.37</td></tr>
+      <tr><td><code>KXBTCY-27JAN0100-B37500</code></td><td class="num">$0.16</td><td class="num">$0.07</td><td class="num">0.16 / 0.17</td><td class="num">7,182,109.24</td><td class="num">57,274,454.93</td></tr>
+      <tr><td><code>KXBTCY-27JAN0100-B32500</code></td><td class="num">$0.12</td><td class="num">$0.02</td><td class="num">0.10 / 0.12</td><td class="num">6,389,165.52</td><td class="num">40,462,754.23</td></tr>
+      <tr><td><code>KXBTCY-27JAN0100-B97500</code></td><td class="num">$0.01</td><td class="num">$0.01</td><td class="num">0.00 / 0.01</td><td class="num">8,609,402.18</td><td class="num">75,253,648.24</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">
+    5×$0.22 + 5×$0.16 + 5×$0.12 = <strong>$2.50</strong> = reported <code>portfolio_value_dollars</code> → the account’s reported value is
+    quantity × last price on the demo market. Marked-to-last unrealized = $2.50 − $2.60 cost − $0.0674 fees = <strong>−$0.1674</strong>
+    (derived here, not an account field). Source:
+    <a href="https://external-api.demo.kalshi.co/trade-api/v2/markets?tickers=KXBTCY-27JAN0100-B42500,KXBTCY-27JAN0100-B37500,KXBTCY-27JAN0100-B32500,KXBTCY-27JAN0100-B97500" target="_blank" rel="noopener noreferrer">demo Get Markets</a>
+    · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener noreferrer">doc</a>.
+    Market rules: “simple average of the sixty seconds of CF Benchmarks’ BRTI before 12 AM EST” between the strike bounds at
+    12 AM EST on Jan 1, 2027; event closes 2027-01-01T05:00Z, expected expiration 05:05Z, <code>strike_type: between</code>, <code>linear_cent</code> $0.01 steps.
+  </p>
+</section>
+
+<section>
+  <h2>3. Observed vs scheduled fee — the contradiction, quantified</h2>
+  <div class="chart"><svg viewBox="0 0 720 214" width="100%" role="img" aria-label="Fee comparison: observed demo fee equals the default taker multiplier 1 centicent formula, not the published 0/0 schedule">
+<text x="315" y="15" font-size="10.5" fill="#667085" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">Fee on the one taker fill (5 contracts @ $0.26)</text>
+<text x="0" y="39" font-size="12" fill="#101828" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">Observed demo exchange fee — taker 5 @ $0.26</text>
+<text x="0" y="53" font-size="10" fill="#667085" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">B42500 · fill 072bad59… · is_taker=true</text>
+<rect x="315" y="28" width="287.6" height="16" rx="3" fill="#b42318" opacity="0.88"/>
+<text x="610.6" y="41" font-size="11.5" font-weight="700" fill="#b42318" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">$0.0674</text>
+<text x="0" y="83" font-size="12" fill="#101828" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">Published KXBTCY schedule (taker M=0, maker M=0)</text>
+<text x="0" y="97" font-size="10" fill="#667085" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">PDF p.4 + kalshi.com/fee-schedule · both repo tables</text>
+<rect x="315" y="72" width="2" height="16" fill="#0b6b4f"/>
+<text x="323" y="85" font-size="11.5" font-weight="700" fill="#0b6b4f" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">$0.0000</text>
+<text x="0" y="127" font-size="12" fill="#101828" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">Default taker M=1, centicent rounding</text>
+<text x="0" y="141" font-size="10" fill="#667085" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">ceil(0.07×5×0.26×0.74 = 0.06734 → $0.0001)</text>
+<rect x="315" y="116" width="287.6" height="16" rx="3" fill="#175cd3" opacity="0.88"/>
+<text x="610.6" y="129" font-size="11.5" font-weight="700" fill="#175cd3" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">$0.0674</text>
+<text x="0" y="171" font-size="12" fill="#101828" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">Default taker M=1, cent rounding</text>
+<text x="0" y="185" font-size="10" fill="#667085" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">ceil(0.06734 → $0.01)</text>
+<rect x="315" y="160" width="298.7" height="16" rx="3" fill="#175cd3" opacity="0.88"/>
+<text x="621.7" y="173" font-size="11.5" font-weight="700" fill="#175cd3" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">$0.0700</text>
+<line x1="315" y1="204" x2="635" y2="204" stroke="#d0d5dd"/>
+<text x="315" y="214" font-size="10" fill="#667085" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">$0</text><text x="635" y="214" text-anchor="end" font-size="10" fill="#667085" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">$0.075</text>
+</svg></div>
+  <p>
+    <strong>Published schedule (both environments’ docs):</strong>
+    <a href="https://kalshi.com/fee-schedule" target="_blank" rel="noopener noreferrer">kalshi.com/fee-schedule</a> lists KXBTCY under
+    “no fees”; the <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener noreferrer">July 7, 2026 fee schedule PDF</a>
+    (non-standard fees table) lists KXBTCY taker 0 / maker 0. Standard formula: taker <code>round_up(M × 0.07 × C × P × (1−P))</code>,
+    maker <code>round_up(M × 0.0175 × C × P × (1−P))</code> with default maker M=0; rounding per
+    <a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener noreferrer">docs fee_rounding</a>
+    rounds fee + cost up to the next centicent ($0.0001).
+  </p>
+  <p>
+    <strong>What the demo exchange charged:</strong> on fill <code>072bad59-ab39-a33d-cef8-eab620fd57cf</code>
+    (2026-12-14T23:38:33Z, order <code>zc-man-mxnwynah</code>, 5 @ $0.26, <code>is_taker: true</code>) the fee was
+    <code>$0.067400</code>. Raw formula at M=1: 0.07 × 5 × 0.26 × 0.74 = <strong>0.06734</strong> → ceil to centicent = <strong>0.0674</strong>.
+    Cent rounding would have been $0.07, so the demo is using centicent rounding <em>and</em> M=1 on a series listed as M=0.
+    The four maker fills on the same series were charged $0, which matches maker M=0 either way.
+  </p>
+  <p>
+    <strong>Could a scheduled change explain it?</strong> No: the official
+    <a href="https://docs.kalshi.com/api-reference/exchange/get-series-fee-changes" target="_blank" rel="noopener noreferrer">Get Series Fee Changes</a>
+    endpoint returns <code>{"series_fee_change_arr":[]}</code> for
+    <code>series_ticker=KXBTCY&amp;show_historical=true</code> on the demo API, and the demo-wide and production-wide lists show no KXBTCY entry
+    in the returned prefix. Both probes are logged in <a href="../../data/session-08196a3a/live-probes.json"><code>live-probes.json</code></a>
+    (P-07, P-11). Note the production response is long and was truncated by the browser fetch tool, so “absent from prod” is not treated as proof.
+  </p>
+  <div class="notice warn">
+    <strong>What this session can and cannot conclude.</strong>
+    <ul>
+      <li>Can: the demo ledger’s arithmetic is exact under default taker M=1 + centicent rounding; both repo fee tables reproduce $0, i.e. they are <em>not</em> what the demo charged.</li>
+      <li>Cannot: decide whether the published KXBTCY “no fees” listing is stale or the demo environment simply applies the standard taker fee to every series. Kalshi publishes no demo-specific fee schedule page.</li>
+      <li>Therefore: the hypothesis-lab and strategy-lab treat KXBTCY as fee-free and remain labelled as such; the flag is to treat that specific override as <strong>unverified for demo fills</strong> until Kalshi confirms. No repo constants were changed by this session.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>4. Demo vs paper ledger — no shared ticker, one shared event</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Dimension</th><th>Demo account (07:36:05Z)</th><th>Paper desk (<code>data/live/portfolio.json</code>, 07:34:27Z)</th></tr></thead>
+    <tbody>
+      <tr><td>Positions</td><td>3 market positions, 15 contracts total, cost $2.60</td><td>45 open positions (12 swing-reversion, 12 momentum, 12 resolution-hold, 9 model-high-roi)</td></tr>
+      <tr><td>KXBTCY tickers</td><td><code>B32500</code>, <code>B37500</code>, <code>B42500</code> (30k–45k band)</td><td><code>B97500</code> only (95k–99,999.99), YES ×10 @ $0.02, opened 07:27:06Z, strategy model-high-roi</td></tr>
+      <tr><td>Ticker overlap</td><td colspan="2"><strong>0</strong> — the only shared event is <code>KXBTCY-27JAN0100</code></td></tr>
+      <tr><td>Fees</td><td>$0.0674 actually paid (taker); $0 on makers</td><td>Fees excluded from the paper ledger by design; trade-level fee estimates live in the backtest only</td></tr>
+      <tr><td>Balance / equity</td><td>$2,567.3326 cash + $2.50 marked value</td><td>Equity $39,952.10 (start $40,000), realized −$10.90, unrealized −$37.00</td></tr>
+    </tbody>
+  </table></div>
+  <p>
+    <strong>Hypothetical fee on the paper position:</strong> the paper desk’s single KXBTCY entry (10 contracts @ $0.02) would cost
+    <strong>$0.0138</strong> at the demo-observed M=1 centicent rule ($0.02 at cent rounding) — about 6.9% of its $0.20 notional.
+    The paper ledger carries no fee at all (it is a simulated ledger, so the fee is only relevant if a strategy is later evaluated against
+    demo fills). For reference, the standard fee on a 10-lot taker fill at $0.02 is <code>ceil_centicent(0.07×10×0.02×0.98)=0.0138</code>.
+  </p>
+</section>
+
+<section>
+  <h2>5. Alert-feed concentration on the fee-flagged series</h2>
+  <div class="chart"><svg viewBox="0 0 720 142" width="100%" role="img" aria-label="Alert concentration: 19 of 79 alerts and 19 of 42 high-ROI alerts are on one KXBTCY ticker">
+<text x="0" y="20" font-size="12" fill="#101828" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">All alerts (data/live/alerts.json, 07:34:27Z)</text>
+<text x="0" y="34" font-size="10" fill="#667085" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">threshold |Δ last| ≥ $0.10 · 24.1% on one KXBTCY ticker</text>
+<rect x="240" y="6" width="89.0" height="20" fill="#b42318" opacity="0.88"/>
+<rect x="329.0" y="6" width="281.0" height="20" fill="#98a2b3" opacity="0.55"/>
+<text x="246" y="20" font-size="10.5" font-weight="700" fill="#fff" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">KXBTCY 19</text>
+<text x="335.0" y="20" font-size="10.5" fill="#344054" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">other 60</text>
+<text x="0" y="72" font-size="12" fill="#101828" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">High-ROI alerts (model.highRoi = true)</text>
+<text x="0" y="86" font-size="10" fill="#667085" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">45.2% of high-ROI alerts on the same ticker</text>
+<rect x="240" y="58" width="167.4" height="20" fill="#b42318" opacity="0.88"/>
+<rect x="407.4" y="58" width="202.6" height="20" fill="#98a2b3" opacity="0.55"/>
+<text x="246" y="72" font-size="10.5" font-weight="700" fill="#fff" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">KXBTCY 19</text>
+<text x="413.4" y="72" font-size="10.5" fill="#344054" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">other 23</text>
+<text x="240" y="112" font-size="10.5" fill="#667085" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">All 19 KXBTCY alerts are on KXBTCY-27JAN0100-B97500: 18 hourly-candlestick 0.97 → 0.01/0.02 prints + 1 last_price move at 07:27:06Z.</text>
+<text x="240" y="128" font-size="10.5" fill="#667085" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">The paper desk opened its only KXBTCY position (YES ×10 @ $0.02) from that 07:27:06Z alert.</text>
+</svg></div>
+  <p class="small">
+    From <code>data/live/alerts.json</code> at <code>meta.generatedIso 2026-12-15T07:34:27Z</code>: 79 alerts total, 42 flagged
+    <code>model.highRoi = true</code>. All 19 KXBTCY alerts are on <code>KXBTCY-27JAN0100-B97500</code> and all 19 are high-ROI; the latest is
+    the <code>last_price</code> move at 07:27:06Z (0.97 → 0.02, model side yes, edge 0.3325, ROI 16.625) whose orderbook snapshot had
+    <code>yesBids []</code>, best YES bid null, implied YES ask $0.01 — a one-sided book.
+  </p>
+  <p class="small">
+    Counts in this section: 79 alerts / 42 high-ROI are the figures recorded in <code>data/live/alerts.json</code> and
+    <code>data/live/meta.json</code> at <code>2026-12-15T07:34:27Z</code> (runs 40, open positions 45, closed trades 6);
+    the KXBTCY alert window runs 2026-12-09T14:00:00Z (first hourly candlestick alert) to 2026-12-15T07:27:06Z (last price alert).
+  </p>
+  <div class="scroll"><table>
+    <thead><tr><th>Basis</th><th class="num">Count</th><th>Ticker / detail</th></tr></thead>
+    <tbody>
+<tr><td>last_price</td><td class="num">1</td><td><code>KXBTCY-27JAN0100-B97500</code></td></tr>
+<tr><td>hourly candlestick close</td><td class="num">18</td><td><code>KXBTCY-27JAN0100-B97500</code></td></tr>
+<tr><td><code>last_price</code> (latest, 07:27:06Z)</td><td class="num">1</td><td>from $0.97 → $0.02 (Δ −$0.95); model side yes, edge $0.3325, ROI 16.625, highRoi=true</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">
+    A hypothetical $0.10 move alert on these entries at 10 contracts would have cost $0.2808 in fees at the standard taker rule
+    (sum of <code>ceil_centicent(0.07×10×P×(1−P))</code> over the 19 alert prices <code>to</code>). Source:
+    <a href="../../data/session-08196a3a/reconciliation.json"><code>reconciliation.json</code></a>.
+  </p>
+</section>
+
+<section>
+  <h2>6. Hypothesis-lab backtest: fee-model sensitivity is exactly zero</h2>
+  <p>
+    <code>scripts/session-08196a3a/reconcile.mjs</code> runs <code>runFullAnalysis()</code> twice on the committed datasets: baseline uses the
+    repo table (KXBTCY <code>takerM 0</code>); the scenario temporarily sets <code>NON_STANDARD_SERIES_FEES.KXBTCY = {makerM: 0, takerM: 1}</code>
+    and restores it afterwards (asserted by the test). All 7 strategies × 5 fill models = 35 matrix cells show Δ net P&L of
+    <strong>$0.00</strong>; all verdicts stay FAIL.
+  </p>
+  <div class="scroll"><table>
+    <thead><tr><th>Strategy</th><th class="num">next_bar_ask trades</th><th class="num">Fees</th><th class="num">Net P&amp;L</th><th class="num">naive_signal_close trades</th><th class="num">max |Δ| net P&amp;L across models</th><th>Verdict (unchanged)</th></tr></thead>
+    <tbody>
+<tr><td><code>H0-random-matched</code></td><td class="num">28</td><td class="num">$7.55</td><td class="num">$-23.35</td><td class="num">47</td><td class="num">$0.00</td><td>baseline</td></tr>
+<tr><td><code>H1-fade-raw</code></td><td class="num">28</td><td class="num">$7.51</td><td class="num">$-17.71</td><td class="num">47</td><td class="num">$0.00</td><td><span class="pill bad">FAIL (1/6 checks)</span></td></tr>
+<tr><td><code>H2-momentum-raw</code></td><td class="num">28</td><td class="num">$7.54</td><td class="num">$-23.94</td><td class="num">47</td><td class="num">$0.00</td><td><span class="pill bad">FAIL (1/6 checks)</span></td></tr>
+<tr><td><code>H3-model-high-roi</code></td><td class="num">7</td><td class="num">$1.82</td><td class="num">$-3.62</td><td class="num">23</td><td class="num">$0.00</td><td><span class="pill bad">FAIL (1/6 checks)</span></td></tr>
+<tr><td><code>H4-fade-tight-spread</code></td><td class="num">19</td><td class="num">$5.20</td><td class="num">$-8.20</td><td class="num">21</td><td class="num">$0.00</td><td><span class="pill bad">FAIL (1/6 checks)</span></td></tr>
+<tr><td><code>H5-fade-extreme-tail</code></td><td class="num">6</td><td class="num">$1.47</td><td class="num">$-3.67</td><td class="num">7</td><td class="num">$0.00</td><td><span class="pill bad">FAIL (1/6 checks)</span></td></tr>
+<tr><td><code>H6-favorite-carry</code></td><td class="num">33</td><td class="num">$4.68</td><td class="num">$-17.88</td><td class="num">33</td><td class="num">$0.00</td><td><span class="pill bad">FAIL (1/6 checks)</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>
+    <strong>Why zero:</strong> the only fill model with any KXBTCY trades is <code>naive_signal_close</code> (14 per strategy in H0–H3, 56 total),
+    and that model has <code>fees:false</code> by definition. Every fee-charging model (<code>next_bar_mid</code>, <code>next_bar_ask</code>, +2¢, +5¢)
+    requires a two-sided entry and exit bar. There are 14 KXBTCY swing candidates in <code>docs/kalshi-live/data/ticks.json</code>, all on
+    <code>KXBTCY-27JAN0100-B97500</code> (0.97 ↔ 0.01/0.02 prints), and all 90 of that ticker’s bars are one-sided (bid 0 / ask = last), so every
+    fee-charging model skips all 14 candidates with <code>missing_two_sided_entry</code> → <strong>0 fee-charging KXBTCY trades</strong>.
+    The other seven KXBTCY tickers are two-sided on most bars (168/168, 168/168, 24/25, 19/19, 16/16, 2/2, 0/1) but have zero ≥ $0.10 swings,
+    and no bar has last ≥ $0.70 two-sided within a $0.08 spread, so H4–H6 emit no KXBTCY signals either. The three tickers the demo account holds
+    have 0 swings over 168 / 25 / 16 bars.
+  </p>
+  <p class="small">
+    Fee-tier footprint of the swap (from <code>runFullAnalysis().dataset.feeTierCounts</code>): baseline
+    <code>zeroFee 14 / makerAndTakerM1 11 / defaultTakerOnly 87</code> → scenario
+    <code>zeroFee 6 / makerAndTakerM1 11 / defaultTakerOnly 95</code>. The 8 reclassified tickers are the KXBTCY markets, whose
+    “zero fee” label is exactly what the demo fill contradicts. Dataset at run time: 112 tick markets, 54 ≥$0.10 swings.
+  </p>
+  <div class="notice info">
+    <strong>Data freshness note (report-only staleness, unrelated to fees):</strong> <code>research/hypothesis-lab/results.json</code> was
+    generated 07:12:30Z on the 07:07:33Z snapshot (111 tick markets, 50 swings, <code>next_bar_ask</code> trade counts 9/9/9/3/6/2/30,
+    <code>feeTierCounts zeroFee 13 / defaultTakerOnly 87</code>). A fresh <code>runFullAnalysis()</code> on today’s committed
+    <code>ticks.json</code> (112 tickers, generatedAt 1797320067 = 07:34:27Z) yields 28/28/28/7/19/6/33 with the same FAIL verdicts. The delta is purely new tick history, not the fee swap, and was not written back to
+    <code>results.json</code> (owned by session <code>arena-47f52aa7</code>).
+  </div>
+</section>
+
+<section>
+  <h2>7. F-45-01 live re-verification — probes at 07:14–07:41Z</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Observed (UTC)</th><th>ID</th><th>Endpoint</th><th>HTTP</th><th>Observed</th><th>Used for</th></tr></thead>
+    <tbody>
+<tr><td><code>2026-12-15T07:14:47Z</code></td><td>P-01</td><td><code>https://&lt;project&gt;.supabase.co/functions/v1/kalshi/portfolio</code></td><td>200</td><td>Pre-maker-fill demo ledger state: 1 market position (KXBTCY-27JAN0100-B42500, 5 contracts, total_traded $0.50, fees_paid $0.0674), 2 fills, 1 order, balance_dollars 2568.6326. Also first revealed an orphan fill pattern later tracked as session 7a26779a F-7A-03.</td><td>baseline for the cash-delta reconciliation (2568.6326 -&gt; 2567.3326 across the two maker fills)</td></tr>
+<tr><td><code>2026-12-15T07:25:12Z</code></td><td>P-02</td><td><code>https://&lt;project&gt;.supabase.co/functions/v1/kalshi/portfolio</code></td><td>200</td><td>Post-maker-fill: 3 market positions (B42500 $0.50, B37500 $0.80, B32500 $1.30), balance_dollars 2567.3326, 5 fills, 4 orders. Same position/fill state as the final 07:36:05.957Z snapshot.</td><td>confirmed maker fills landed before the final snapshot; identical numbers to snapshot.json</td></tr>
+<tr><td><code>2026-12-15T07:26:00Z</code></td><td>P-03</td><td><code>https://external-api.demo.kalshi.co/trade-api/v2/markets?tickers=KXBTCY-27JAN0100-B42500,KXBTCY-27JAN0100-B37500,KXBTCY-27JAN0100-B32500</code></td><td>200</td><td>Public demo market read (session capture): yes bid/ask, last_price and open interest for the three strikes held by the demo account.</td><td>market-reference section on the report page</td></tr>
+<tr><td><code>2026-12-15T07:27:06Z</code></td><td>P-04</td><td><code>local: data/live/portfolio.json openPositions[].openedIso</code></td><td>—</td><td>Paper desk opened KXBTCY-27JAN0100-B97500 YES x10 @ $0.02 (strategy model-high-roi, basis last_price, source page price move 0.97 -&gt; 0.02, delta -0.95, modelEdge 0.3325, modelRoi 16.625, markSide 0.01, unrealized -$0.10).</td><td>demo-vs-paper contrast: the paper desk went long the far OTM strike at 2c, not any of the three strikes the demo account owns</td></tr>
+<tr><td><code>2026-12-15T07:29:49Z</code></td><td>P-05</td><td><code>https://&lt;project&gt;.supabase.co/functions/v1/kalshi/health</code></td><td>200</td><td>Health response omits privateRoutesLocked, i.e. the deployed edge function predates the desk-gate hardening (F-45-01 still open; see also P-10).</td><td>security posture note on the report page</td></tr>
+<tr><td><code>2026-12-15T07:34:28Z</code></td><td>P-06</td><td><code>https://external-api.demo.kalshi.co/trade-api/v2/markets?tickers=KXBTCY-27JAN0100-B42500,KXBTCY-27JAN0100-B37500,KXBTCY-27JAN0100-B32500</code></td><td>200</td><td>B42500 last 0.22 (prev 0.19) 0.22/0.23; B37500 last 0.16 (prev 0.07) 0.16/0.17; B32500 last 0.12 (prev 0.02) 0.10/0.12.</td><td>first of two market reads confirming quotes were unchanged across the capture window</td></tr>
+<tr><td><code>2026-12-15T07:38–07:39Z</code></td><td>P-07</td><td><code>https://external-api.demo.kalshi.co/trade-api/v2/series/fee_changes?series_ticker=KXBTCY&amp;show_historical=true</code></td><td>200</td><td>{&quot;series_fee_change_arr&quot;:[]} — the demo API reports no scheduled or historical fee change for KXBTCY, i.e. no listing change that would explain the observed M=1 taker fee.</td><td>fee contradiction evidence (rules out a scheduled multiplier change as the explanation)</td></tr>
+<tr><td><code>2026-12-15T07:38:24Z</code></td><td>P-08</td><td><code>https://external-api.demo.kalshi.co/trade-api/v2/markets?tickers=KXBTCY-27JAN0100-B42500,KXBTCY-27JAN0100-B37500,KXBTCY-27JAN0100-B32500,KXBTCY-27JAN0100-B97500</code></td><td>200</td><td>B42500 last .22 (prev .19) .22/.23, OI 25,314,746.17, vol 93,863,911.37; B37500 last .16 (prev .07) .16/.17, OI 7,182,109.24; B32500 last .12 (prev .02) .10/.12, OI 6,389,165.52; B97500 last .01 (prev .01) 0.00/.01, OI 8,609,402.18. Event closes 2027-01-01T05:00Z, expected expiration 05:05Z; strike_type between, linear_cent step $0.01; rules = 60s average of CF Benchmarks BRTI before 12 AM EST.</td><td>mark cross-check: 5 each at .22/.16/.12 = $2.50 = portfolio_value_dollars</td></tr>
+<tr><td><code>2026-12-15T07:38:02Z</code></td><td>P-09</td><td><code>https://&lt;project&gt;.supabase.co/functions/v1/desk-api/selftest</code></td><td>200</td><td>{&quot;ok&quot;:true,&quot;environment&quot;:&quot;demo&quot;,&quot;key_type&quot;:&quot;ed25519&quot;,&quot;signed_exchange_status&quot;:200,&quot;signed_balance&quot;:200,&quot;balance_dollars&quot;:2567.3326} — unauthenticated signed-route self-test still succeeds, so the private_routes_locked gate is not deployed.</td><td>security posture note (F-45-01 remains open)</td></tr>
+<tr><td><code>2026-12-15T07:40:00Z</code></td><td>P-10</td><td><code>https://external-api.demo.kalshi.co/trade-api/v2/markets?tickers=KXBTCY-27JAN0100-B42500,KXBTCY-27JAN0100-B37500,KXBTCY-27JAN0100-B32500,KXBTCY-27JAN0100-B97500</code></td><td>200</td><td>Repeat of P-08: quotes unchanged (B42500 .22/.23 last .22; B37500 .16/.17 last .16; B32500 .10/.12 last .12; B97500 0.00/.01 last .01).</td><td>confirms the mark cross-check is stable over the snapshot window</td></tr>
+<tr><td><code>2026-12-15T07:40–07:41Z</code></td><td>P-11</td><td><code>https://external-api.demo.kalshi.co/trade-api/v2/series/fee_changes?show_historical=true</code></td><td>200</td><td>Demo-wide fee-change history contains test series (KXHARRISONFEE3211, KXARJUNTEST, KXMLB*), KXGRAMMYNOMROTY, KXDOED, KXCODINGMODEL — no KXBTCY entry. Also fetched the production equivalent (external-api.kalshi.com) which returned many series, no KXBTCY in the fetched prefix.</td><td>fee contradiction evidence — no exchange-side scheduled change found in either environment&#x27;s returned list</td></tr>
+    </tbody>
+  </table></div>
+  <div class="notice bad">
+    <strong>Verdict at 07:41Z: open.</strong> The gated code in repo <code>main</code> (Edge Function <code>kalshi</code> with
+    <code>privateRoutesLocked</code> + <code>DESK_TOKEN</code> timing-safe check, <code>desk-api</code> <code>DESK_ACCESS_TOKEN</code> gate from PR #95,
+    Vercel <code>api/*</code> gate from PR #88/f71b6e8b) is <strong>not deployed</strong>. Live <code>kalshi/health</code> (07:29:49Z) lacks
+    <code>privateRoutesLocked</code>; live <code>kalshi/portfolio</code> (07:36:05Z) returns fresh signed data; live <code>desk-api/selftest</code>
+    (07:38:02Z) returns <code>balance_dollars 2567.3326</code>. The Vercel project <code>zencoryx-kalshi-demo</code> remains
+    <code>paused: true</code> since 07:18:43Z (session <code>364b271b</code>), so the Vercel surfaces are mitigated by pause rather than by deploy.
+  </div>
+</section>
+
+<section>
+  <h2>8. Reproduce, tests, scope</h2>
+  <ul>
+    <li><code>node scripts/session-08196a3a/reconcile.mjs</code> — offline; reads committed JSON only; rewrites
+      <a href="../../data/session-08196a3a/reconciliation.json"><code>data/session-08196a3a/reconciliation.json</code></a>
+      (schema <code>zencoryx-session-08196a3a-reconciliation-v1</code>). No network, no key material, no <code>fetch</code>.</li>
+    <li><code>node --test tests/session-08196a3a-reconcile.test.mjs</code> — 7 tests: rounding helpers, fee formulas (observed $0.0674; maker M=1
+      $0.0118 and $0.0079), fill classification, ledger/mark/paper/alert/backtest assertions, sanitization, offline source check, and
+      “committed JSON equals a fresh run”.</li>
+    <li>Workflow <code>.github/workflows/session-08196a3a-check.yml</code> — runs the test, the script and a strict JSON schema/reconcile diff on
+      pull_request and workflow_dispatch only (no schedule; no secrets).</li>
+    <li><strong>Artifacts:</strong> <a href="../../data/session-08196a3a/snapshot.json"><code>snapshot.json</code></a> (sanitized ledger),
+      <a href="../../data/session-08196a3a/live-probes.json"><code>live-probes.json</code></a> (11 timestamped probes),
+      <a href="../../data/session-08196a3a/reconciliation.json"><code>reconciliation.json</code></a> (full computed reconciliation),
+      <a href="../../data/session-08196a3a/inputs/manifest.json"><code>inputs/manifest.json</code></a> (sha256 manifest).</li>
+    <li><strong>Frozen inputs:</strong> <code>data/session-08196a3a/inputs/</code> holds byte-exact copies of the 2026-12-15T07:34:27Z collector
+      snapshot (<code>alerts</code>, <code>markets</code>, <code>orderbooks</code>, <code>resolutions</code>, <code>portfolio</code>, <code>meta</code>,
+      <code>ticks</code>; extracted from commit <code>35b21ef</code>). <code>main</code> keeps committing newer live snapshots every few minutes —
+      they are ignored on purpose so this page’s numbers stay reproducible; the test asserts each file’s sha256 against the manifest.</li>
+    <li><strong>Not touched:</strong> <code>data/demo-account/**</code> (7a26779a), <code>data/live/**</code>, <code>docs/kalshi-live/**</code>,
+      <code>research/**</code>, <code>scripts/v0/**</code> (PR #84), other sessions’ docs, Vercel/Supabase configuration. Root
+      <code>index.html</code> receives exactly one additive archive-grid link.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>9. Official sources</h2>
+  <ul class="small">
+    <li><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener noreferrer">API environments</a> — demo REST root <code>https://external-api.demo.kalshi.co/trade-api/v2</code></li>
+    <li><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener noreferrer">Get Balance</a> · <a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener noreferrer">Get Positions</a> · <a href="https://docs.kalshi.com/api-reference/portfolio/get-fills" target="_blank" rel="noopener noreferrer">Get Fills</a> · <a href="https://docs.kalshi.com/api-reference/orders/get-orders" target="_blank" rel="noopener noreferrer">Get Orders</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener noreferrer">Get Markets</a></li>
+    <li><a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener noreferrer">Fee rounding</a> · <a href="https://docs.kalshi.com/api-reference/exchange/get-series-fee-changes" target="_blank" rel="noopener noreferrer">Get Series Fee Changes</a></li>
+    <li><a href="https://kalshi.com/fee-schedule" target="_blank" rel="noopener noreferrer">Fee schedule (web)</a> · <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener noreferrer">Fee schedule PDF (effective July 7, 2026)</a></li>
+    <li>Earlier session pages on the same findings: <a href="../session-7a26779a/index.html">7a26779a (F-7A-01..07)</a> · <a href="../session-f71b6e8b/index.html">f71b6e8b (desk-api gate)</a> · <a href="../session-364b271b/index.html">364b271b (Vercel pause)</a> · <a href="../../research/hypothesis-lab/index.html">hypothesis lab</a> · <a href="../../index.html">root desk</a></li>
+  </ul>
+</section>
+
+</main>
+<footer>
+  Generated by session <code>08196a3a</code> from committed artifacts only; numbers recomputed by
+  <code>scripts/session-08196a3a/reconcile.mjs</code> (tests assert this page’s source JSON matches a fresh run). Research and demo use only —
+  not financial advice. No Kalshi credential was used, no order was placed, no signed request was made by this session.
+</footer>
+</body>
+</html>
