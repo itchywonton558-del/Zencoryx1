@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zencoryx · Kalshi demo strategy lab — session eed557b7</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="index">
+<header class="site"><div class="bar">
+  <div class="brand">Zencoryx · Kalshi demo strategy lab <small>session eed557b7 — hypothesis → strategy → robustness</small></div>
+  <nav class="top">
+    <a href="index.html" class="active">Landing</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="gas.html">Gas</a>
+    <a href="elections.html">Elections</a>
+    <a href="culture.html">Culture</a>
+    <a href="crypto.html">Crypto</a>
+    <a href="golf.html">Golf</a>
+    <a href="strategy.html">Strategy lab</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="verification.html">Verification</a>
+    <a href="limitations.html">Limitations</a>
+    <a href="flagged.html">Flagged</a>
+  </nav>
+</div></header>
+<div class="wrap">
+  <h1>From an untested idea to a falsifiable strategy</h1>
+  <p class="lead">This sub-site is session <code>eed557b7</code>'s end-to-end run: a <b>pre-registered</b> hypothesis, a
+  testable rule, a scored robustness battery, an automated forward paper loop against the Kalshi
+  <b>demo</b> exchange, and a portfolio that tracks every trade with categorization — all with
+  source links on every row and blanks (never guesses) where a value cannot be verified.</p>
+
+  <div class="disclaimer">⚠️ Research on Kalshi <b>demo</b> data (mock funds) per
+  <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">official demo environment docs ↗</a>.
+  Nothing here is financial advice or a profitability claim. The current lab verdicts below are
+  deliberately unimpressive: that is what rigorous falsification looks like.</div>
+
+  <div class="grid kpis">
+    <div class="card kpi"><small>H-EED-1 · consensus fade (primary)</small><strong id="kpiH1" class="verdict">—</strong></div>
+    <div class="card kpi"><small>H-EED-2 · liquidity-filtered fade (secondary)</small><strong id="kpiH2" class="verdict">—</strong></div>
+    <div class="card kpi"><small>Lab generated</small><strong id="kpiGen">—</strong></div>
+    <div class="card kpi"><small>Forward paper loop</small><strong><a href="portfolio.html">open ledger →</a></strong></div>
+  </div>
+
+  <h2>Executive summary</h2>
+  <ul class="tight">
+    <li><b>Hypotheses are frozen before execution.</b> <span class="path">scripts/session-eed557b7/HYPOTHESIS.md</span>
+      fixes the rules, seeds, gates and verdict mapping; the runner cannot change them at run time.
+      Input files are hashed (SHA-256) into every result.</li>
+    <li><b>H-EED-1 (primary)</b> — fade the ≥$0.10 swing when the desk model side agrees, hold to
+      resolution, official taker fees. Current verdict: see card above. The run also surfaced a
+      <b>structural finding</b>: the model side is <i>defined</i> as the fade side, so the
+      “agreement” filter is vacuous on this data — recorded, not hidden.</li>
+    <li><b>H-EED-2 (secondary)</b> — first ≥$0.10 candlestick swing with volume in the topic's top
+      tercile, fade at the next bar's ask (spread ≤ $0.06), hold to resolution. Scored on 378
+      settled markets / 9,433 official candlestick bars with the full battery (bootstrap CI,
+      permutation, walk-forward halves, leave-one-topic-out, ±1¢/±2¢ cost stress, fold-derived
+      filter robustness).</li>
+    <li><b>Forward paper loop</b> runs on a schedule: it detects new ≥$0.10 swings from the demo
+      REST API (clearly labelled when it falls back to the committed snapshot), opens 1-contract
+      paper positions on the pre-registered entry, and settles <i>only</i> from recorded Kalshi
+      results — never inferred. <a href="portfolio.html">Portfolio &amp; categorization →</a></li>
+    <li><b>Honesty rules:</b> every table row links to its official source; unverifiable values are
+      blank and listed on the <a href="flagged.html">Flagged for Review</a> page; known irregularities
+      (including the exposed-key rotation advisory F-01) are published, not buried.</li>
+  </ul>
+
+  <h2>Browse the site</h2>
+  <div class="grid cards">
+    <div class="card"><b><a href="dashboard.html">Live alert dashboard</a></b><br>
+      <span class="badge-source">Two scrolling chats (all ≥$0.10 swings + model high-ROI), price chart with
+      seconds/minutes/hours x-axis, liquidity ladder, resolution tracking — five topics only.</span></div>
+    <div class="card"><b><a href="strategy.html">Strategy lab</a></b><br>
+      <span class="badge-source">Pre-registration, hashed inputs, gates, robustness battery, controls,
+      every scored trade source-linked.</span></div>
+    <div class="card"><b><a href="portfolio.html">Portfolio</a></b><br>
+      <span class="badge-source">Forward paper ledger with categorization by strategy, topic, side and
+      status; signed demo account snapshot (blank when unverified).</span></div>
+    <div class="card"><b><a href="verification.html">Verification</a></b><br>
+      <span class="badge-source">Line-by-line: every claim and field with its official source link,
+      or blank + flagged.</span></div>
+    <div class="card"><b><a href="limitations.html">Connected tools &amp; limitations</a></b><br>
+      <span class="badge-source">What each connected tool was used for, what it cannot do here, and
+      the manual-review log.</span></div>
+    <div class="card"><b><a href="flagged.html">Flagged for Review</a></b><br>
+      <span class="badge-source">Non-blocking irregularities with source links — published so
+      reviewers see what we saw.</span></div>
+  </div>
+
+  <h2>Official sources (everything traces back here)</h2>
+  <div class="table-scroll"><table class="data">
+    <thead><tr><th>What</th><th>Official source</th></tr></thead>
+    <tbody>
+      <tr><td>Demo environment &amp; API hosts</td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">docs.kalshi.com · API environments ↗</a> · <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">demo environment ↗</a></td></tr>
+      <tr><td>Authenticated requests &amp; signing</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">quick start: authenticated requests ↗</a></td></tr>
+      <tr><td>Markets / order book / candlesticks</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">get-markets ↗</a> · <a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">get-market-orderbook ↗</a> · <a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">get-market-candlesticks ↗</a></td></tr>
+      <tr><td>Create Order (V2)</td><td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">create-order-v2 ↗</a></td></tr>
+      <tr><td>Fees</td><td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Kalshi fee schedule (PDF) ↗</a></td></tr>
+      <tr><td>Repository (code, pre-registration, COORDINATION log)</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">github.com/itchywonton558-del/Zencoryx1 ↗</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <footer class="site">
+    Session <code>eed557b7</code> · branch <span class="path">arena/eed557b7-zencoryx1</span> ·
+    data: committed Kalshi demo snapshots + scheduled collector runs ·
+    coordination: <span class="path">COORDINATION.md</span> · last page load <span id="loadStamp"></span>
+    <script>document.getElementById('loadStamp').textContent = new Date().toISOString();</script>
+  </footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

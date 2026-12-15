@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flagged for Review — session eed557b7</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="flagged">
+<header class="site"><div class="bar">
+  <div class="brand">Flagged for Review <small>irregularities are published here — they never block the merge</small></div>
+  <nav class="top">
+    <a href="index.html">Landing</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="gas.html">Gas</a>
+    <a href="elections.html">Elections</a>
+    <a href="culture.html">Culture</a>
+    <a href="crypto.html">Crypto</a>
+    <a href="golf.html">Golf</a>
+    <a href="strategy.html">Strategy lab</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="verification.html">Verification</a>
+    <a href="limitations.html">Limitations</a>
+    <a href="flagged.html" class="active">Flagged</a>
+  </nav>
+</div></header>
+<div class="wrap">
+  <h1>Flagged for Review</h1>
+  <p class="lead">Everything below was found by this session's verification and pre-registration
+  process. Per the repo protocol these are <b>non-blocking</b>: they are published with source links
+  so a human reviewer sees exactly what we saw.</p>
+
+  <div class="table-scroll"><table class="data">
+    <thead><tr><th>ID</th><th>What was flagged</th><th>Evidence / source</th><th>Impact</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="mono">F-01</td>
+        <td><b>Demo API key pair treated as exposed.</b> The session brief supplied a key ID + Ed25519 private key; both are handled as compromised material. Nothing was written to any tracked file, log, or URL; no authenticated call was made from this sandbox.</td>
+        <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener">COORDINATION.md (security notes) ↗</a> · <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">official key docs ↗</a></td>
+        <td>Key rotation recommended before any real use</td>
+        <td><span class="chip flag">open — rotation advisory</span></td>
+      </tr>
+      <tr>
+        <td class="mono">EED-01</td>
+        <td><b>Structural finding: the H-EED-1 “agreement filter” is vacuous.</b> <span class="path">modelScore()</span> in <span class="path">scripts/kalshi/lib.mjs</span> defines <span class="path">side = d &gt; 0 ? 'no' : 'yes'</span> — i.e. the model side <i>is</i> the fade side — so “model agrees with the swing” holds by construction. The lab reports it as a structural note instead of claiming a two-signal win.</td>
+        <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/kalshi/lib.mjs" target="_blank" rel="noopener">lib.mjs L196–215 ↗</a> · <a href="strategy.html">strategy lab output</a></td>
+        <td>H-EED-1 effectively tests fade-hold-to-resolution; a non-vacuous consensus test needs an independent side signal this repo does not produce</td>
+        <td><span class="chip flag">open — design limitation published</span></td>
+      </tr>
+      <tr>
+        <td class="mono">EED-02</td>
+        <td><b>H-EED-1 is under-powered.</b> Only 5 of 33 deduped alerted tickers had a recorded resolution at run time (28 pending). Verdict capped at <code>LOW_N</code> by the frozen sample gate (N ≥ 30) — positive P&amp;L at n=5 proves nothing.</td>
+        <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-eed557b7/results.json" target="_blank" rel="noopener">results.json ↗</a></td>
+        <td>No profitability claim; the forward paper loop exists specifically to grow N</td>
+        <td><span class="chip warn">monitoring — prospective loop running</span></td>
+      </tr>
+      <tr>
+        <td class="mono">EED-03</td>
+        <td><b>H-EED-2 verdict: REJECTED.</b> n=37, net +$0.218 but permutation p=0.415, bootstrap CI [−$0.17, +$0.18], and the net fails the +$0.01 slippage stress. Under the frozen rules that is a rejection — reported as-is, not spun.</td>
+        <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-eed557b7/report.md" target="_blank" rel="noopener">report.md ↗</a></td>
+        <td>Rule not promoted; kept only as a recorded falsification</td>
+        <td><span class="chip bad">closed — rejected honestly</span></td>
+      </tr>
+      <tr>
+        <td class="mono">EED-04</td>
+        <td><b>No golf markets in the settled candlestick dataset</b> (<span class="path">docs/strategy-lab/data/history-dataset.json</span>: 0 golf vs gas 107 / culture 97 / elections 94 / crypto 80). H-EED-2's topic gate therefore runs on the four present topics (documented pre-run erratum §2).</td>
+        <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-eed557b7/HYPOTHESIS.md" target="_blank" rel="noopener">HYPOTHESIS.md erratum ↗</a></td>
+        <td>Secondary hypothesis cannot speak to golf at all</td>
+        <td><span class="chip flag">open — data limitation</span></td>
+      </tr>
+      <tr>
+        <td class="mono">EED-05</td>
+        <td><b>Series fee overrides not applied by the frozen fee formula.</b> The standard taker formula is used for every trade (pre-registered). Verified fee-free series (e.g. <span class="path">KXBTCY</span>) would make actual fees lower — the reported costs are conservative. No fee-free-series ticker appeared in either universe at run time (<span class="path">feeFreeSeriesNoted: []</span>).</td>
+        <td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">fee schedule PDF ↗</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/kalshi/lib.mjs" target="_blank" rel="noopener">SERIES_FEE_OVERRIDES ↗</a></td>
+        <td>Conservative direction only</td>
+        <td><span class="chip ok">documented — no action</span></td>
+      </tr>
+      <tr>
+        <td class="mono">EED-06</td>
+        <td><b>Baseline repo check was red on arrival:</b> <span class="path">tests/research-dashboard.test.mjs</span> asserted a stale “No forward” placeholder after another session's workflow committed real forward paper rows. Taken over per the 60-minute handover rule (owner done, PR #113 merged) and fixed in one test file only; scope amendment logged in COORDINATION.md.</td>
+        <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/tests/research-dashboard.test.mjs" target="_blank" rel="noopener">test ↗</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener">COORDINATION.md ↗</a></td>
+        <td><span class="path">npm run check</span> now exits 0</td>
+        <td><span class="chip ok">resolved</span></td>
+      </tr>
+      <tr>
+        <td class="mono">EED-07</td>
+        <td><b>GitHub Actions schedule events have been unreliable in this repo</b> (prior sessions recorded missed crons). The session workflow therefore also triggers on push to its input paths and on manual dispatch.</td>
+        <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/.github/workflows/session-eed557b7.yml" target="_blank" rel="noopener">workflow ↗</a></td>
+        <td>Loop freshness depends on pushes as well as cron</td>
+        <td><span class="chip warn">known — mitigated</span></td>
+      </tr>
+      <tr>
+        <td class="mono">EED-08</td>
+        <td><b>Authenticated Actions secrets cannot be provisioned from this integration</b> (repository secrets API returns HTTP 403 for the connected token), so the loop's optional demo-order placement cannot be enabled from here; it stays double-gated OFF and read-only.</td>
+        <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/.github/workflows/session-eed557b7.yml" target="_blank" rel="noopener">workflow (no placement step) ↗</a> · <a href="limitations.html">limitations log</a></td>
+        <td>Paper trading only until an admin adds secrets</td>
+        <td><span class="chip flag">open — needs repo admin</span></td>
+      </tr>
+      <tr>
+        <td class="mono">EED-09</td>
+        <td><b>Demo-exchange price noise and environment differences.</b> Demo books are thin and noisy (known F-17 in COORDINATION.md); results do not imply production behaviour.</td>
+        <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener">COORDINATION.md F-17 ↗</a> · <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">demo env docs ↗</a></td>
+        <td>All lab verdicts are demo-only evidence</td>
+        <td><span class="chip warn">inherent — labelled everywhere</span></td>
+      </tr>
+      <tr>
+        <td class="mono">EED-10</td>
+        <td><b>Blank cells are intentional.</b> Unverifiable values (e.g. demo balance when no signed read exists) render blank with the word “flagged” — never a guessed number.</td>
+        <td><a href="verification.html">verification table row 12 ↗</a></td>
+        <td>Cosmetic gaps by design</td>
+        <td><span class="chip ok">by design</span></td>
+      </tr>
+      <tr>
+        <td class="mono">F-45-01</td>
+        <td><b>Vercel deploy checks fail repo-wide on Hobby build-rate-limit</b> (recorded by an earlier session). Non-blocking for GitHub Pages, which is this site's host.</td>
+        <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener">COORDINATION.md ↗</a></td>
+        <td>Vercel preview noise only</td>
+        <td><span class="chip warn">known — non-blocking</span></td>
+      </tr>
+    </tbody>
+  </table></div>
+
+  <footer class="site">
+    Flagged items never block a merge; a green site with published flags is the intended end state.
+    To dispute or clear a flag, add a row in <span class="path">COORDINATION.md</span> with sources.
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connected tools &amp; limitations — session eed557b7</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="limitations">
+<header class="site"><div class="bar">
+  <div class="brand">Connected tools &amp; limitations <small>what each tool did here — and what it cannot do — for manual review</small></div>
+  <nav class="top">
+    <a href="index.html">Landing</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="gas.html">Gas</a>
+    <a href="elections.html">Elections</a>
+    <a href="culture.html">Culture</a>
+    <a href="crypto.html">Crypto</a>
+    <a href="golf.html">Golf</a>
+    <a href="strategy.html">Strategy lab</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="verification.html">Verification</a>
+    <a href="limitations.html" class="active">Limitations</a>
+    <a href="flagged.html">Flagged</a>
+  </nav>
+</div></header>
+<div class="wrap">
+  <h1>Connected tools &amp; limitations</h1>
+  <p class="lead">Audit performed 2026-12-15 by session <code>eed557b7</code>. Every row says what the
+  tool was actually used for in this session, what it cannot do here, and what a human should review
+  manually. Evidence links are included; nothing below is inferred.</p>
+
+  <h2>Suite status</h2>
+  <div class="table-scroll"><table class="data">
+    <thead><tr><th>Tool</th><th>Status</th><th>Used in this session for</th><th>Limitation for manual review</th><th>Evidence</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>GitHub</b></td>
+        <td><span class="chip warn">no connector — used via git + gh CLI</span></td>
+        <td>Branch <span class="path">arena/eed557b7-zencoryx1</span>, commits, push, PR to <span class="path">main</span>, Pages deploy confirmation.</td>
+        <td>Connector unsupported in this environment (per Arena); CLI auth is sandbox-provided. Manual review: verify PR checks + Pages build on GitHub.</td>
+        <td><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">repo ↗</a></td>
+      </tr>
+      <tr>
+        <td><b>Linear</b></td>
+        <td><span class="chip ok">connected</span></td>
+        <td>Team X24 issue <b>X24-36</b> created with deliverables, verdicts and evidence paths.</td>
+        <td>Issue sits in Backlog, unassigned; priority set to 2 (medium). Manual review: move to Done when the PR merges.</td>
+        <td><a href="https://linear.app/x2412/issue/X24-36/session-eed557b7-pre-registered-kalshi-demo-strategy-lab-paper-loop" target="_blank" rel="noopener">X24-36 ↗</a></td>
+      </tr>
+      <tr>
+        <td><b>Notion</b></td>
+        <td><span class="chip ok">connected</span></td>
+        <td>Appended a dated session section (heading + summary + 2 bullets) to the shared page <b>“Zencoryx Kalshi Demo — Executive Summary”</b> — append-only, no existing content edited.</td>
+        <td>Blocks land at page bottom; no DB relation/rollup exists for session tracking (pages are free-form). Manual review: confirm the section reads correctly.</td>
+        <td><a href="https://app.notion.com/p/Zencoryx-Kalshi-Demo-Executive-Summary-436f5ba34326814aa064c6627d66767d" target="_blank" rel="noopener">Notion page ↗</a></td>
+      </tr>
+      <tr>
+        <td><b>Google Docs</b></td>
+        <td><span class="chip ok">connected</span></td>
+        <td>Appended a full session section to the shared <b>“Zencoryx — Kalshi Demo Executive Summary”</b> document (append_text; revision write-control returned).</td>
+        <td>Appends only — cannot restructure headings or fix older sections. Manual review: scroll to the “Session eed557b7” section.</td>
+        <td><a href="https://docs.google.com/document/d/1PxJQVc5HxjmCRTS1ZQlCEIeQQVHXYhHaHTUl9GcqzXI/edit" target="_blank" rel="noopener">Doc ↗</a></td>
+      </tr>
+      <tr>
+        <td><b>Google Sheets</b></td>
+        <td><span class="chip ok">connected</span></td>
+        <td>Appended 2 strategy rows (H-EED-1, H-EED-2 with frozen params + verdicts) to the <b>Strategies</b> tab of “Zencoryx Kalshi Demo — Trades &amp; Strategies Log”.</td>
+        <td>Row append only; no schema enforcement on the shared sheet (columns are convention). Manual review: rows 6–7 of the Strategies tab.</td>
+        <td><a href="https://docs.google.com/spreadsheets/d/1H3TVotpu3ciXXw7vUGMbwI3FNK_SPKVknZRLbv0TDCI/edit" target="_blank" rel="noopener">Sheet ↗</a></td>
+      </tr>
+      <tr>
+        <td><b>Google Drive</b></td>
+        <td><span class="chip ok">connected</span></td>
+        <td>Uploaded a mirror of <span class="path">data/session-eed557b7/report.md</span> into the shared dated folder “Zencoryx Kalshi Demo — 2026-12-15”.</td>
+        <td>File copy can drift from the repo version (repo is source of truth). Manual review: diff against the repo file if in doubt.</td>
+        <td><a href="https://drive.google.com/drive/folders/1eP-joIUeW5jGndBnzfkRQGANHJOgG14h" target="_blank" rel="noopener">Folder ↗</a></td>
+      </tr>
+      <tr>
+        <td><b>Supabase</b></td>
+        <td><span class="chip ok">connected</span></td>
+        <td>Project <span class="path">zencoryx-kalshi-demo</span> (ref <span class="path">feaxza…</span>): created table <span class="path">session_eed557b7</span> and inserted one verified row (verdicts n/net), then SELECTed it back.</td>
+        <td>DDL in a shared project — schema is per-session, not normalized into a master registry (duplicate-resource risk I-03 pattern). Manual review: keep or drop the table after the session.</td>
+        <td class="badge-source">row verified via SELECT in-session</td>
+      </tr>
+      <tr>
+        <td><b>Vercel</b></td>
+        <td><span class="chip ok">connected (read-only use)</span></td>
+        <td>Listed projects &amp; deployments for the audit: <span class="path">server</span> (Hobby, latest production deploy <b>ERROR</b>), <span class="path">zencoryx-kalshi-demo</span> (production READY, preview BLOCKED/STAGED), <span class="path">zencoryx1-kalshi-relay</span> (Hobby, demo env vars present). <b>No deploys created</b> — GitHub Pages is this site's host.</td>
+        <td>Hobby plan build-rate-limit noise (F-45-01) makes Vercel checks unreliable repo-wide; <span class="path">server</span> project has GitHub deployment events disabled. Manual review: treat Vercel status as informational only.</td>
+        <td class="badge-source">list_projects result 2026-12-15</td>
+      </tr>
+    </tbody>
+  </table></div>
+
+  <h2>Environment-level limitations (apply to everything above)</h2>
+  <ul class="tight">
+    <li><b>Key material:</b> the demo key pair supplied to this session is treated as exposed (F-01). No connector, file, log or URL received it; authenticated Kalshi calls were not made from this sandbox (egress to <span class="path">*.kalshi.co</span> is blocked anyway). Rotation recommended before reuse.</li>
+    <li><b>Actions secrets:</b> <span class="path">gh secret set</span> / repository-secrets API returns HTTP 403 for this integration token, so the loop's optional demo-order placement cannot be provisioned from here (flag EED-08) — it stays double-gated OFF.</li>
+    <li><b>Schedule reliability:</b> Actions cron events have been flaky in this repo (flag EED-07); the session workflow also runs on push and manual dispatch.</li>
+    <li><b>Live browser fetches:</b> the dashboard attempts the demo REST API from the reader's browser; CORS or network failure degrades it to the committed snapshot with an explicit “Published snapshot” label — never a fake “live” chip.</li>
+    <li><b>Connector quirks encountered:</b> Linear <span class="path">priority</span> is an integer enum (0–3), Notion tools need the <span class="path">input</span> wrapper and <span class="path">append_block_children</span> requires explicit <span class="path">position</span>, Sheets search rejects stray properties, Drive search needs full predicate syntax. Logged here so future sessions don't rediscover them.</li>
+  </ul>
+
+  <h2>Maintained log</h2>
+  <div class="table-scroll"><table class="data">
+    <thead><tr><th>Date (UTC)</th><th>Event</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">2026-12-15</td><td>Connector audit executed by session eed557b7: github = CLI-only; linear/notion/google_docs/google_sheets/google_slides/supabase/vercel = enabled (slides listed, unused — no slide deliverable in this session's scope).</td></tr>
+      <tr><td class="mono">2026-12-15</td><td>Linear X24-36 created; Notion Executive Summary section appended; Google Doc section appended; Sheets Strategies +2 rows; Drive report upload; Supabase table+row created and verified; Vercel read-only listing (no deploys).</td></tr>
+      <tr><td class="mono">2026-12-15</td><td>Flag EED-08 recorded: Actions secrets API 403 — demo-order placement needs a repo admin.</td></tr>
+      <tr><td class="mono">2026-12-15</td><td>Baseline red test takeover (EED-06) fixed; <span class="path">npm run check</span> green afterwards.</td></tr>
+    </tbody>
+  </table></div>
+
+  <footer class="site">
+    To extend this log, append a row in <span class="path">COORDINATION.md</span> and mirror it here —
+    both are append-only by convention. Related: <a href="flagged.html">Flagged for Review</a>.
+  </footer>
+</div>
+</body>
+</html>
