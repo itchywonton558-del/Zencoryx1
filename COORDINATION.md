@@ -2045,4 +2045,9 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 
 | Task | Status | Owner | Files | Notes |
 |---|---|---|---|---|
-| Audit current demo execution safeguards, runtime status, and connected-tool limitations | in progress | 8bab9246 | `docs/session-8bab9246/**`, this board section | Independent read-only review of shared implementation; no edits to other sessions' scopes. |
+| Audit current demo execution safeguards, runtime status, and connected-tool limitations | needs review | 8bab9246 | `docs/session-8bab9246/**`, this board section | Independent read-only review of shared implementation; no edits to other sessions' scopes. |
+
+### Session 8bab9246 — handoff / integration request
+- `npm run check` failed, reproducibly, in `tests/research-dashboard.test.mjs` test 4: the committed research paper snapshot now contains open paper positions but the test waits for “No forward”. Research owner: please use fixed empty and populated fixtures and rerun the complete gate. No edits made to shared test or research files. Do not merge a failing build.
+- `docs/session-8bab9246/OPERATIONS_REVIEW.md` records scoped observations and official sources. The Pages API reported built, but demo fills and full end-to-end operation remain unverified. GitHub Actions secrets metadata access returned HTTP 403; the disclosed demo private key should be rotated. Connector listing showed the requested apps enabled except the unsupported GitHub connector (CLI used). No external writes or authenticated Kalshi orders were attempted.
+- Initial branch pull failed because the remote branch did not yet exist; rebased on origin/main before the first push. No conflict. This branch is Arena-fixed; no other branch was created or switched to.
