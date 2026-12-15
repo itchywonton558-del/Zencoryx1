@@ -302,3 +302,17 @@ test('CLI: place mode with unreadable account fails closed (no POST, blocked-by-
     assert.ok(!fs.readFileSync(path.join(dir, f), 'utf8').includes('BEGIN PRIVATE KEY'));
   }
 });
+
+test('workflow: execution is opt-in (no schedule trigger, place_orders defaults false, vars-gated)', () => {
+  const wf = fs.readFileSync(path.resolve(HERE, '../.github/workflows/kalshi-demo-trading.yml'), 'utf8');
+  // No schedule trigger may exist in the `on:` block.
+  const onBlock = wf.slice(wf.indexOf('\non:'), wf.indexOf('\npermissions:'));
+  assert.ok(!/^\s*schedule:/m.test(onBlock), 'schedule trigger removed');
+  assert.ok(/workflow_dispatch:/.test(onBlock), 'manual dispatch only');
+  assert.ok(/place_orders:[\s\S]*?default:\s*'false'/.test(onBlock), 'orders default off');
+  assert.ok(/vars\.KALSHI_DEMO_EXECUTION == '1'/.test(wf), 'repo variable gate for execution');
+  assert.ok(/vars\.KALSHI_DEMO_KEY_ROTATED == '1'/.test(wf), 'rotated-key gate for credentials');
+  assert.ok(/github\.event\.inputs\.place_orders == 'true'/.test(wf), 'explicit true required');
+  assert.ok(/tests\/demo-runner-safety\.test\.mjs/.test(wf), 'new safety tests run in CI');
+  assert.ok(!/secrets\.KALSHI_DEMO_KEY_ID \}\}\s*$/.test(wf.split('\n').filter((l) => l.includes('KALSHI_DEMO_KEY_ID:')).join('\n')), 'secrets are vars-gated');
+});
