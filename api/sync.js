@@ -4,15 +4,19 @@
 //   SUPABASE_SERVICE_ROLE_KEY=<secret>
 // Until set, returns 503 honestly; the dashboard keeps data in localStorage + CSV.
 // Allowlist tables match the provisioned schema (project zencoryx-kalshi-demo).
+import gate from '../server/desk-gate.js';
 const TABLES = new Set(['kalshi_markets','kalshi_price_ticks','kalshi_alerts','kalshi_simulated_trades','kalshi_resolutions','kalshi_portfolio_snapshots']);
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-desk-token');
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return res.status(503).json({ error: 'sync not configured: set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in server env (never in browser)' });
+  // F-641-01: fail-closed gate prevents unauthenticated Supabase writes when service key is configured.
+  const decided = gate.privateRouteDecision(req);
+  if (decided.status) return res.status(decided.status).json(decided.body);
   const body = req.body && typeof req.body === 'object' ? req.body : {};
   const table = String(body.table || '');
   const row = body.row;

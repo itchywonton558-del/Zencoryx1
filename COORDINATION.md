@@ -40,6 +40,26 @@
 
 ---
 
+## Arena Session `arena-47f52aa7` (2026-12-15, IN PROGRESS)
+- **Session ID:** `arena-47f52aa7`
+- **Branch:** `arena/47f52aa7-zencoryx1` (Arena-fixed; branched from `5068f134092ebafe6d58695cea1c0c4d3d5c8dda` of `main`, rebased onto `497b130`. System constraint forbids switching/creating/pushing any other branch — all work, commits, push, and PR use this branch.)
+- **Connected apps state (checked 2026-12-15 via `list_connector_tools`):** `vercel` = **`enabled`** (team `vercx` / `team_1PO690pd8KUEuhobrcjm5wTG`; 3 projects inspected: `zencoryx-kalshi-demo`, `zencoryx-kalshi-api`, `zencoryx1-kalshi-relay`); `github` = `unsupported` (`git`/`gh` CLI used instead); `supabase`, `linear`, `notion`, `google_docs`, `google_sheets` = `disconnected`.
+- **Security notice:** This prompt included a Kalshi demo API key ID (`<redacted-key-id>`) and Ed25519 private key. **Neither is committed or written to any repo file.** Repository is public (`isPrivate: false`); key must be rotated/revoked immediately at Kalshi.
+- **Claimed non-overlapping scope:**
+  - `research/hypothesis-lab/**` (new reproducible quantitative strategy hypothesis & robustness backtest engine using the official July 7, 2026 Kalshi fee schedule, matched-cohort no-look-ahead comparison, walk-forward chronological split, event-cluster bootstrap CIs, Holm-Bonferroni correction, leave-one-event-out concentration, orderbook depth/capacity audit, `alerts.json` multi-basis deduplication audit, live paper-ledger fee reconciliation, offline Ed25519 Create Order V2 dry-run harness, interactive HTML dashboard, JSON results, and unit tests)
+  - `COORDINATION.md` (this claim + final PR/merge/Pages/Vercel record)
+  - `index.html` (one additive link to `research/hypothesis-lab/index.html`)
+  - Zero edits to `research/stress/**`, `research/delay/**`, `docs/session-0dd0d82d/**`, `docs/session-8bbb7a76/**`, `docs/kalshi-live/**`, `scripts/kalshi/**`, `api/**`, `server/**`, or `backend/**`.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| Claim, connector audit & Vercel production drift check | done | arena-47f52aa7 | `COORDINATION.md` | Found `zencoryx-kalshi-demo` prod stuck at `49ec60f` (pre-F-45-01 `desk-gate.js` + hardcoded `authConfigured:false`); `zencoryx-kalshi-api` prod stuck at `49ec60f` (`ERROR`: `backend/` missing then). `create_deployment` returned `429 api-deployments-flood`. |
+| Build & run reproducible Strategy Hypothesis & Robustness Backtest Lab + V2 dry-run harness + tests | done | arena-47f52aa7 | `research/hypothesis-lab/**` | Official July 7, 2026 fee schedule PDF verified; real repo datasets (111 markets / 1,650 ticks / 67 alerts / 42 orderbooks / 99 resolutions / 6 closed + 44 open sim trades). 0/6 strategies pass 6-gate bar; matched-cohort H1 drops `+$6.40 → -$1.19 (mid) → -$6.91 (taker)`. `lab.test.mjs` 10/10 PASS. |
+| Check Vercel cooldown & redeploy status | blocked | arena-47f52aa7 | external Vercel deploy | Confirmed `gitProviderOptions.createDeployments: "disabled"` on `zencoryx-kalshi-demo` (why prod stayed at `49ec60f`). Manual `create_deployment` (`main` → `production`) returned `429 api-deployments-flood` (>60 requests). Did not retry in a loop. |
+| Publish interactive HTML report, link from `index.html`, PR, merge, confirm Pages | in progress | arena-47f52aa7 | `research/hypothesis-lab/**`, `index.html`, `COORDINATION.md` | Rebased on `497b130`; `lab.test.mjs` 10/10, `kalshi.test.js` 5/5, `check-js.js` 65/65, `check-links.js` 182/2,372/0, `verify_audit_site.py` PASS, runtime DOM smoke test PASS. Opening PR now. |
+
+---
+
 ## Arena Session `arena-b16a898d` (2026-12-15, DONE)
 - **Session ID:** `arena-b16a898d`
 - **Branch:** `arena/b16a898d-zencoryx1` (Arena-fixed; branched from `49ec60fcf178b5a4128b927176448b0296b846c8` on `main`. System constraint forbids switching/creating/pushing any other branch — all work, commits, push, and PR use this branch.)
@@ -1530,3 +1550,32 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 | A-2 Fix broken signer test on `main` | done (pre-PR) | `scripts/test-signers.mjs` | Update `api/a9-order.js` test (`403 !== 400` after PR #55 gate) to verify both `403 private_routes_locked` when unset and `400` V2 side validation with `DESK_ACCESS_TOKEN`. |
 | A-3 Kalshi fee helpers + reproducible audit + desk UI bug fixes | done (pre-PR) | `scripts/kalshi/lib.mjs`, `scripts/kalshi/selftest.mjs`, `scripts/kalshi/strategy-audit.mjs`, `docs/kalshi-live/app.js`, `docs/kalshi-live/strategies.html`, `docs/kalshi-live/flagged.html`, `docs/kalshi-live/connections.html` | Official Kalshi taker/maker fee helpers (`ceil(M × rate × C × P × (1-P))`); fix `drawEquityCurve` `max === max` typo; remove duplicate `F-11`; add `F-20`–`F-22`, hypothesis/fee-slippage/concentration critique (linking PR #63 `research/stress/`), and dated 2026-12-15 connector status. |
 | A-4 Production Vercel redeploys + live F-45-01 verification | pending merge | Vercel prod: `zencoryx-kalshi-demo`, `zencoryx-kalshi-api`, `zencoryx1-kalshi-relay` | Redeploy `main` after PR merge to close F-45-01 live (`403 private_routes_locked` on `/api/balance`, honest `/api/health`) and fix `zencoryx-kalshi-api` `ERROR` prod build; record deploy IDs and live probes post-merge. |
+
+## Session `06284c21` — supplemental tracked-key check (2026-12-15 UTC)
+- **Branch:** `arena/06284c21-zencoryx1` (Arena-fixed; remain on this branch).
+- **Scope:** `research/security-review-06284c21/**` plus this append-only note. No edits to the completed `08dfe91b` flagged-review work, live API/collector, strategies, or shared navigation.
+- **Deliverables:** standalone credential-boundary review and a narrow local PEM scan that suppresses all matched content. The page requests canonical landing integration rather than editing shared navigation.
+- **Security posture:** never copy or use any private key shared outside authorized secret storage. The account owner must revoke/replace compromised signing credentials; this session makes no account request and cannot perform key rotation or inspect deployment secrets.
+- **Verification:** after staging, the checker covered 428 tracked paths, found 5 PEM-looking blocks and 0 parseable private-key blocks. Its limitation is explicit: it does not cover deployment settings, untracked paths, alternate formats, or prior history. `npm ci` succeeded with 0 reported vulnerabilities; `npm run check` passed (signing tests, 64 JS files, 177 documents / 2,316 relative links / 0 broken, 14 terminal pages, 28/28 tests); `git diff --check` passed.
+- **Sources:** page links to official Kalshi API key docs and official GitHub Pages/Actions secrets docs for manual review. They were not freshly fetched during this GitHub-only repository task; live credential configuration remains unverified.
+
+---
+
+## Session `f64126a0` — Vercel live F-45-01 remediation, API gate/CORS audit & strategy robustness lab (2026-12-15)
+- **Session ID:** `f64126a0` · **Branch:** `arena/f64126a0-zencoryx1` (Arena-fixed; system constraint forbids switching/creating/pushing any other branch) · **Base:** `cbbaf83` (`main`, after PR #63)
+- **Claimed at:** 2026-12-15T07:08Z (UTC)
+- **Connected apps state (checked 2026-12-15 via `list_connector_tools`):** **`vercel` = `enabled`** (exclusive to this session among 2026-12-15 audits!); `github` = `unsupported` (`git`/`gh` CLI used); `supabase`, `linear`, `notion`, `google_docs`, `google_sheets` = `disconnected`.
+- **Parallel sessions respected:** Does NOT touch `docs/session-0dd0d82d/**` (`0dd0d82d`), `research/stress/**` (`aaabce45`), `docs/kalshi-live/**`, `scripts/kalshi/**`, or `data/live/**`.
+- **Security / credentials:** Ed25519 private key supplied in prompt is **never** written to any tracked file, script, log, or client bundle, and existing Vercel env secrets are preserved untouched (`KALSHI_ALLOW_DEMO_ORDERS=0`). `DESK_ACCESS_TOKEN` stays unset on Vercel so private routes fail closed (`403 private_routes_locked`) until rotated credentials and caller token are configured by the owner.
+
+| Task | Status | Owner | Files / Target | Notes |
+|---|---|---|---|---|
+| V-1 Claim + Vercel live baseline audit | done | f64126a0 | `COORDINATION.md` | Confirmed `zencoryx-kalshi-demo` and `zencoryx1-kalshi-relay` still serve stale `49ec60f` (`authConfigured:false` hardcoded pre-PR-#55); `zencoryx-kalshi-api` prod in `ERROR` (missing `backend/` at `49ec60f`). |
+| V-2 Fix API gate/CORS/health gaps + offline gate tests | done | f64126a0 | `api/[...route].js`, `api/a9-portfolio.js`, `api/sync.js`, `server/index.js`, `scripts/test-desk-gate.mjs`, `package.json`, `.github/workflows/pages.yml` | Added `Authorization, x-desk-token` CORS headers, gated `POST /api/sync` fail-closed, exposed env-derived `privateRoutesLocked` in `/health`; 7/7 handlers pass `scripts/test-desk-gate.mjs`. |
+| V-3 Strategy hypothesis, causal fee/MtM/concentration/power lab | done | f64126a0 | `docs/session-f64126a0/**` | Audited pinned baseline snapshot `2026-12-15T05:50:08Z` with official July 7, 2026 Kalshi fee formula, stale-`last` MtM vs liquidation-bid (`+$10.40` bias; `KXVPRESNOMD-28-PB`), crossed book (`KXHORMUZNORM-26MAR17-B260801`), HHI/`N_eff`, Wilson 95% CIs & power, H1–H4 protocol. |
+| V-4 Flagged items + root additive link | done | f64126a0 | `data/flagged.json`, `index.html` | Added additive archive link in `index.html` + `F-641-01`…`F-641-07` in `data/flagged.json`. Preserved concurrent PR #64/#65/#67 (`08dfe91b`, `8bbb7a76`, `31d11f25`) entries on rebase onto `7d599c2`. |
+| V-5 PR → merge → redeploy all 3 Vercel projects → verify live endpoints + Pages | needs review | f64126a0 | GitHub PR #71 + Vercel prod | **PR #71 MERGED** (`b2a143df5b96acf00359b0e3dd9f3351c147b431`, 2026-12-15T07:12:56Z; https://github.com/itchywonton558-del/Zencoryx1/pull/71); `Validate Dashboard` SUCCESS (21s), `Desk live verification` SUCCESS (9s), Pages live (`docs/session-f64126a0/index.html` fetched OK, `status: built`). **Vercel prod redeploy blocked 24h:** `create_deployment` on `zencoryx-kalshi-demo` returned `402 Payment Required` (`api-deployments-young-hobby-team-24h`: >100 deployments in 24h); connector has no `promote_deployment` tool. Owner 1-click UI promote (0 new builds): `dpl_Dhc3E5Pf3j5N3DrkRUxWRD6UxrNE` (`zencoryx-kalshi-demo`, `573ce80`, contains `server/desk-gate.js`), `dpl_rLD4moDsych9HD5wHH6tpekvJyyR` (`zencoryx1-kalshi-relay`, `573ce80`), `dpl_8xdBUTYmBhK1E8KT1WF1kYF4N7cL` (`zencoryx-kalshi-api`, `4225add`, contains `backend/`). Live `zencoryx-kalshi-demo.vercel.app/api/health` still serves `49ec60f` (`authConfigured:false`) until promoted/redeployed. |
+
+### Session `06284c21` — PR #74 final record (preserved on rebase)
+- **PR #74:** https://github.com/itchywonton558-del/Zencoryx1/pull/74 — merged 2026-12-15T07:12:23Z, merge commit `44f6db294d37d94abf6e0a428a6d37934d4471dd`. `Validate Dashboard` passed (run 49485805562 on PR head and 49485897046 on main). Vercel deployment checks failed only on known build-rate-limit checks; GitHub Pages is the configured publishing target.
+- **Pages:** workflow run 49485895202 on the merge commit completed successfully, including deploy job. At the latest API check (07:13Z), GitHub Pages API still reported `building` on a later main commit; final `built` status is pending re-check, not claimed here.
