@@ -1087,3 +1087,20 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 - **Broken links fixed:** `reports/a9a54808/a9_landing.html` had 26 broken relative links (written as if served from repo root). Added `<base href="../../">`; local crawl of 149 HTML files now reports 0 broken internal links.
 - **Flag (needs review):** Vercel check `zencoryx-kalshi-api` fails with "Deployment rate limited — retry in 24 hours" on both `main` (7550484) and PR #41. Not a code failure; GitHub Pages (legacy build) is the publish target and the `validate` workflow passes.
 - **Flag (needs review):** Trading/portfolio features need the Ed25519 private key, which is not in this repo or the env (only the key ID was provided). Authenticated demo trading remains unexecuted; public market data only. The key ID was posted in plain text in the brief; consider rotating it at https://demo.kalshi.co/account/profile.
+
+---
+## Session `2f3c8485` — line-by-line signer/V2/URL/link audit & fixes (2026-12-15)
+- **Session ID:** `2f3c8485` · **Branch:** `arena/2f3c8485-zencoryx1` (Arena-fixed; do not switch/create branches per session constraint) · **Base:** `49ec60fcf178b5a4128b927176448b0296b846c8` (`main`)
+- **Claimed at:** 2026-12-15T04:50Z
+- **Connector states (`list_connector_tools`, 2026-12-15):** `github` = `unsupported` (`git`/`gh` CLI used); `vercel`, `supabase`, `linear`, `notion`, `google_docs`, `google_sheets` = `disconnected` in this session (prior-session external resources documented in repo are preserved, not re-verified here).
+- **Security:** User provided Kalshi demo API key ID (redacted; never written to tracked files) and key type `Ed25519`, without the private key. No authenticated Kalshi calls or orders executed; key rotation still recommended.
+
+| Task | Status | Owner | Scope (files) | Notes |
+|---|---|---|---|---|
+| R-1 Fix broken Ed25519 signing paths (missing `/trade-api/v2` + query strip) and V2 order payload mismatches | in progress | 2f3c8485 | `server/kalshi-server.mjs`, `api/portfolio.js`, `api/a9-signing.js`, `api/a9-order.js`, `tools/sync_portfolio.mjs`, `server/kalshi_client.py`, `scripts/test-signers.mjs` | Official signing & Create Order V2 docs fetched 2026-12-15 |
+| R-2 Fix 15 broken official `docs.kalshi.com` URLs verified failing via `fetch_page` | in progress | 2f3c8485 | `.github/workflows/kalshi-live.yml`, `scripts/kalshi/collect.mjs`, `scripts/kalshi/probe-cors.mjs`, `docs/kalshi-live/connections.html`, `data/live/meta.json`, `data/live/cors-probe.json`, `docs/kalshi-live/data/meta.json`, `docs/kalshi-live/data/cors-probe.json`, `pages/flagged-review.html`, `docs/live/pages/flagged-review.html`, `flagged-review.html`, `docs/dashboard.html` | Replace `get_started/`, `api-reference/markets/`, `api-reference/series/`, `create-order` |
+| R-3 Update stale V1-order removal docs & widen gas/culture collector rules | in progress | 2f3c8485 | `docs/api-verification.html`, `site/limitations.html`, `docs/session-e14d2f5e6cc7/limitations.html`, `scripts/kalshi/lib.mjs`, `scripts/kalshi/collect.mjs`, `scripts/kalshi/selftest.mjs` | Official V2 doc states legacy `/portfolio/orders` returns `410 Gone`; add verified demo gas/diesel series |
+| R-4 Fix `<base href>` handling in `scripts/check-links.js` | in progress | 2f3c8485 | `scripts/check-links.js` | Resolves 26 false-positive broken links on `reports/a9a54808/a9_landing.html` while checking real targets |
+| R-5 Record 2026-12-15 audit findings, connector states & verification links | in progress | 2f3c8485 | `LIMITATIONS.md`, `VERIFICATION.md`, `EXECUTIVE_SUMMARY.md`, `REVIEW_LOG.md`, `data/flagged.json`, `pages/flagged.html`, `docs/kalshi-live/flagged.html` | All rows linked to official sources |
+| R-6 Verify, PR to `main`, merge without waiting, verify Pages deploy | pending | 2f3c8485 | `COORDINATION.md` | Stay on `arena/2f3c8485-zencoryx1` |
+

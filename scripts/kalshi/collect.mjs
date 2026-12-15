@@ -58,11 +58,11 @@ const MAX_ORDERBOOKS = 12;
 const MAX_NEWS = 6;
 const NO_NEWS = Boolean(flag('no-news', false));
 const UA = 'zencoryx1-kalshi-demo-collector/1.0 (public demo REST reads; github.com/itchywonton558-del/Zencoryx1)';
-/** Series swept explicitly so sparse topics (golf/crypto) are not missed by the open-events page cap. */
+/** Series swept explicitly so sparse topics (golf/crypto/gas) are not missed by the open-events page cap. */
 const SERIES_SWEEP = {
   golf: ['KXPGATOUR', 'KXPGAPLAYOFF', 'KXPGAFUTURE', 'KXGOLFMAJOR'],
   crypto: ['KXBTCD', 'KXETHD', 'KXBTC', 'KXETH', 'KXSOL', 'KXXRP'],
-  gas: ['KXGASPRICES', 'KXGASPRICE', 'KXGASOLINE', 'KXAAA'],
+  gas: ['KXGASPRICES', 'KXGASPRICE', 'KXGASOLINE', 'KXAAAGASM', 'KXAAAGASD', 'KXAAAGASW', 'KXAAAGASMINTX', 'KXDIESELMINY', 'KXDIESELMAXY', 'KXDIESELYE', 'KXWHENWTIHIT'],
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

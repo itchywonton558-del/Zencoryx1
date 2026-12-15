@@ -38,16 +38,16 @@ const KEYWORD_RULES = [
 const TICKER_RULES = [
   ['golf', /^KX(PGATOUR|PGAPLAYOFF|PGAFUTURE|GOLF|MASTERS|LPGA|RYDER|USOPEN|OPENCHAMP)/i],
   ['crypto', /^KX(BTC|ETH|SOL|XRP|DOGE|CRYPTO|BITCOIN|ETHEREUM)/i],
-  ['gas', /^KX(GAS|GASOLINE|GASPRICE|GASPRICES|AAA|PETROL|DIESEL)/i],
+  ['gas', /^KX(GAS|GASOLINE|GASPRICE|GASPRICES|AAAGAS|PETROL|DIESEL)/i],
 ];
 
 /** Official Kalshi event `category` strings mapped to our five topics (checked first). */
 const CATEGORY_RULES = [
-  ['golf', /golf/i],
-  ['crypto', /crypto|digital asset/i],
-  ['gas', /gas|energy|oil/i],
+  ['golf', /\bgolf\b/i],
+  ['crypto', /\bcrypto\b|digital asset/i],
+  ['gas', /\b(gas|energy|oil)\b/i],
   ['elections', /election|politic/i],
-  ['culture', /culture|entertain|media|movies|music|television/i],
+  ['culture', /culture|entertain|\bsocial\b|media|movies|music|television/i],
 ];
 
 export function normTopic(t) {
