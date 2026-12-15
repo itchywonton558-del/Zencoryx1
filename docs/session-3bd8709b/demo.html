@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo account — Session 3bd8709b</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="demo">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Session 3bd8709b desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span><span class="badge live">LIVE DATA</span></div>
+  <nav class="main" id="nav">
+    <a href="index.html">Desk</a>
+    <a href="topics.html">Topics</a>
+    <a href="charts.html">Charts &amp; liquidity</a>
+    <a href="resolutions.html">Resolutions</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="strategies.html">Strategies &amp; robustness</a>
+    <a href="demo.html" class="active">Demo account</a>
+    <a href="connections.html">Connections</a>
+    <a href="flagged.html">Flagged</a>
+  </nav>
+</div></header>
+<main class="wrap">
+
+<h1>Demo account — Kalshi DEMO (mock funds), gated forward test</h1>
+<p class="lead">The automated forward-test trader (<code>scripts/kalshi/demo-trade.mjs</code>, workflow <code>.github/workflows/kalshi-demo-trading.yml</code>) records account state on the Kalshi <b>DEMO</b> exchange and only ever submits orders behind explicit gates. This page shows the committed snapshot and, when reachable, a live sanitized account summary from the Vercel relay.</p>
+<div class="notice"><span id="demoMode"></span></div>
+<div id="liveAccount"></div>
+<h2>Safety gates enforced by the trader (audit F-B3-1…F-B3-4)</h2>
+<div class="tblwrap"><table><thead><tr><th>Safety gate</th><th>Value</th><th>Source</th></tr></thead><tbody id="demoGates"></tbody></table></div>
+<div class="notice small"><ul class="tight">
+  <li><b>F-B3-1 — position cap + fail-closed reads</b> (main <code>dc730210</code>): <code>evaluateAccountState</code> fails closed when any of balance/positions/orders did not read completely (cursor-paginated, <code>readAll</code>); <code>limitRoom</code> enforces <code>maxOpenDemoPositions</code> counting open positions + resting orders and the daily order cap; only orders that reached the exchange count toward the daily cap.</li>
+  <li><b>F-B3-2 — freshness + executable depth</b>: <code>signalFreshness</code> (alert age ≤ 900 s), <code>marketTradable</code> (status active/open), <code>quoteFreshness</code> (order-book age ≤ 120 s, two-sided book), <code>availableSize</code> (contracts resting at the best executable level ≥ order count), entry re-priced at the order-book-implied ask. Every rejected candidate is recorded in <code>blocked[]</code> with reasons.</li>
+  <li><b>F-B3-3 — opt-in orders</b>: no <code>schedule</code> trigger; a <code>push</code> run is read-only; orders require manual <code>workflow_dispatch</code> with <code>place_orders=true</code> AND repo variables <code>KALSHI_DEMO_EXECUTION=1</code> and <code>KALSHI_DEMO_KEY_ROTATED=1</code>; credentials are injected only under the rotated-key gate.</li>
+  <li><b>F-B3-4 — one lane per ticker</b>: the first allowed lane for a ticker is kept; the opposite lane is recorded as <code>opposing-lane-skipped</code> and never submitted against the same ticker in the same run.</li>
+</ul>
+The committed snapshot below is <b>dry-run</b> (no credentials in Actions): execution.requested = read-only, accountStateOk = false, 172 blocked candidates with reasons, zero orders ever submitted. Enabling live demo orders requires the owner to rotate the key exposed in the brief (F-01), set the two repo variables and add the Actions secrets, then dispatch manually. Official docs: <a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">authenticated requests</a> · <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order V2</a> · <a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener">Get Positions</a> · <a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance</a> · <a href="https://docs.kalshi.com/api-reference/orders/get-orders" target="_blank" rel="noopener">Get Orders</a> · <a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">Get Market Orderbook</a>. Audit: <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/arena/b3b23663-zencoryx1/audit/b3b23663/index.html" target="_blank" rel="noopener">F-B3-1…5 review</a>.</div>
+<h2>Attribution by strategy (ledger)</h2>
+<div class="tblwrap"><table><thead><tr><th>Strategy</th><th class="num">Orders</th><th class="num">Filled</th><th class="num">Unfilled</th><th class="num">Errors</th><th class="num">Contracts</th><th>Source</th></tr></thead><tbody id="demoAttribution"></tbody></table></div>
+<h2>Forward-test ledger (all intents, newest first)</h2>
+<div class="tblwrap"><table><thead><tr><th>Time (UTC)</th><th>Strategy</th><th>Ticker</th><th>Side</th><th class="num">YES px</th><th class="num">Count</th><th class="num">Executable depth</th><th>Status</th><th>Lane</th><th>Source</th></tr></thead><tbody id="demoLedger"></tbody></table></div>
+<div class="notice warn small" style="margin-top:12px">The committed snapshot is <b>dry-run</b>: no credentials are present in GitHub Actions (the token cannot write Actions secrets — HTTP 403, records F-33/R-25), so intents are recorded with <code>status: dry-run</code> and zero orders have ever been submitted. Enabling live demo orders requires a manual <code>workflow_dispatch</code> with <code>place_orders=true</code> after adding the rotated key as repository secrets (rotate the key exposed in the brief first — F-01). The demo private key is never placed in any tracked file, log or URL by this session.</div>
+
+<div class="foot">Session <code>3bd8709b</code> isolated desk (branch <code>arena/3bd8709b-zencoryx1</code>). Kalshi <b>DEMO</b> exchange data (mock funds) — not financial advice. Values come only from the committed snapshots linked in each row; anything that could not be confirmed from a source is left blank and marked <span class="unverified">unverified</span>. Official docs: <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">demo environment</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a> · <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order V2</a>.</div>
+</main>
+<script src="data.js"></script>
+</body>
+</html>

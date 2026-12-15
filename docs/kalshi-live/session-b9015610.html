@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Session b9015610 — Supabase z7 scheduler revival & swing-state fix · Kalshi DEMO live desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="session-b9015610">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Kalshi DEMO live desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span></div>
+  <nav class="main" id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <h1>Session b9015610 — Supabase z7 scheduler revival &amp; swing-state fix (2026-12-15)</h1>
+  <p class="lead">This session verified the live Supabase-backed desk pipeline (<code>desk-api</code> Edge Function on project <code>feaxzaenefobyfiuyyur</code>) and repaired two production defects that had stopped it: a stale PostgREST schema cache after the <code>z7_events.market_count</code> migration, and a PostgREST <code>PGRST102</code> batch-shape error in the 15-second <code>quotes</code> collector. All values below come from read-only SQL through the Supabase connector and public endpoint probes; no order was placed and no key material is stored here.</p>
+
+  <div class="notice info">Outcome: <b>pipeline live</b> — <code>discover</code> 18:55:03Z, <code>quotes</code> 18:55:22Z (<code>last_error</code> null), <code>z7_ticks</code> 3,269 across 64 tickers, <code>z7_swings</code> 2, <code>z7_backtests</code> 9. Paper trades <code>z7_sim_trades</code> = 0 and demo orders <code>z7_demo_orders</code> = 0: the only detected swing hit a 0/1 quote book with no executable entry. Evidence file: <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-b9015610/evidence.json" target="_blank" rel="noopener noreferrer">data/session-b9015610/evidence.json</a>.</div>
+
+  <h2>1 · What was broken and what fixed it</h2>
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>#</th><th>Defect</th><th>Evidence (measured)</th><th>Fix</th><th>Official source</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">B-1</td><td><b>z7 pipeline dead ~19 h.</b> Every <code>discover</code> run failed on PostgREST schema-cache miss for <code>z7_events.market_count</code> (column existed in the table from the 18:31:37Z migration but PostgREST had not reloaded).</td><td><code>z7_jobs.discover</code> 227/227 failed, <code>last_success_at</code> null; <code>z7_events</code>/<code>z7_markets</code>/<code>z7_ticks</code> 0 rows at 18:34Z.</td><td><b>18:34Z</b> <code>NOTIFY pgrst, 'reload schema'</code> (recorded in COORDINATION.md). Next run: <code>discover</code> #228 succeeded <b>18:35:01Z</b> (25 events, 653 markets, 69 quote tickers).</td><td><a href="https://docs.postgrest.org/en/v10/schema_cache.html" target="_blank" rel="noopener noreferrer">PostgREST schema cache</a></td></tr>
+      <tr><td class="mono">B-1b</td><td>Root-cause note: the column itself was added by session <code>81426333</code> (migration <code>20261215183137</code>, PR #136). My reload only made PostgREST see it.</td><td>Migration history via connector: <code>z7_events_market_count</code> 20261215183137.</td><td>No duplicate migration created; attribution recorded in COORDINATION.md.</td><td><a href="https://supabase.com/docs/guides/deployment/database-migrations" target="_blank" rel="noopener noreferrer">Supabase migrations</a></td></tr>
+      <tr><td class="mono">B-2</td><td><b>New regression, 18:39:49Z:</b> <code>quotes</code> failed every 15 s with PostgREST <code>PGRST102</code> — <code>Supabase POST z7_swing_state failed: All object keys must match</code>. In <code>collectQuotes</code>, the no-swing update branch spread the PostgREST-read row (6 keys incl. <code>updated_at</code>) while the insert/swing branches emitted 5 keys; one bulk POST with two shapes is rejected.</td><td><code>z7_jobs.quotes.last_error</code> quoted above, 18:43–18:54Z; reproduced offline with a stubbed-fetch harness (2 rows → 2 distinct keysets → identical error).</td><td>All three branches now emit exactly <code>{ticker, anchor_price_ticks, anchor_at, last_seen_trade_ticks, last_alert_at, updated_at}</code>. PR <a href="https://github.com/itchywonton558-del/Zencoryx1/pull/153" target="_blank" rel="noopener noreferrer">#153</a> merged <code>0ef6564</code> 18:53:49Z; Edge Function updated to v21 launcher at 18:54Z (bundle SHA-256 <code>29790c07…b02b71</code>). First success <b>18:54:36Z</b>.</td><td><a href="https://docs.postgrest.org/en/v12/references/errors.html" target="_blank" rel="noopener noreferrer">PostgREST errors (PGRST102)</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>2 · Live pipeline state after the fix (18:55:27Z, read-only SQL)</h2>
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>Job / table</th><th>Value</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td><code>z7_jobs.discover</code></td><td>run 232 · last_success 18:55:03Z · error null · 25 events / 653 markets persisted · 69 quote tickers · complete_scan true</td><td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/snapshot" target="_blank" rel="noopener noreferrer">desk-api /snapshot</a></td></tr>
+      <tr><td><code>z7_jobs.quotes</code></td><td>run 4,562 · last_success 18:55:22Z · 1,634 ms · tracked 69 / received 69 · 55 ticks inserted · error null</td><td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/health" target="_blank" rel="noopener noreferrer">desk-api /health</a></td></tr>
+      <tr><td><code>z7_jobs.account</code></td><td>run 1,147 · last_success 18:55:01Z · balance $2,567.3326 · portfolio value $2.10 · 3 positions · 4 orders · 5 fills · <code>execution.enabled = false</code></td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener noreferrer">Get Balance</a> · <a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener noreferrer">Get Positions</a></td></tr>
+      <tr><td><code>z7_ticks</code></td><td>3,269 rows · 64 tickers · first 18:35:04Z · last 18:55:20Z (was 0 rows at 18:34Z)</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener noreferrer">Get Markets</a></td></tr>
+      <tr><td><code>z7_swings</code></td><td>2 rows (both <code>KXECCOMPACT-30</code>, see §3)</td><td><a href="https://docs.kalshi.com/api-reference/market/get-trades" target="_blank" rel="noopener noreferrer">Get Trades</a></td></tr>
+      <tr><td><code>z7_swing_state</code></td><td>73 rows (69 initial + 4 updated during the fixed runs)</td><td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/chart?ticker=KXECCOMPACT-30&amp;window=3600" target="_blank" rel="noopener noreferrer">desk-api /chart</a></td></tr>
+      <tr><td><code>z7_backtests</code></td><td>9 rows (3 strategies × 3 replays; all trade_count 0 on 3,155 ticks)</td><td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/snapshot" target="_blank" rel="noopener noreferrer">desk-api /snapshot</a></td></tr>
+      <tr><td><code>z7_sim_trades</code> / <code>z7_demo_orders</code></td><td><b>0 / 0</b> — no paper trade opened; demo execution disabled (<code>DESK_DEMO_TRADING_ENABLED=false</code>, <code>execution.enabled=false</code>)</td><td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener noreferrer">Create Order V2</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>3 · First detected swings — checked against the official trades API</h2>
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>ID</th><th>Ticker / topic</th><th class="num">From → to</th><th class="num">Δ</th><th>Detection</th><th>Official check</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td><code>KXECCOMPACT-30</code> · elections</td><td class="num">$0.01 → $0.99</td><td class="num">+$0.98</td><td>official_previous_trade (18:37:15Z)</td><td>Trade at <code>2026-12-15T18:37:15.06502Z</code>, yes $0.99, count 1 — exact timestamp match</td><td><code>GET /markets/trades?ticker=KXECCOMPACT-30&amp;limit=2</code></td></tr>
+      <tr><td class="num">2</td><td><code>KXECCOMPACT-30</code> · elections</td><td class="num">$0.99 → $0.01</td><td class="num">−$0.98</td><td>rolling_last_trade (18:54:05Z)</td><td>Trades API returned only $0.99 prints at 18:40Z; later print not re-fetched — treated as unverified</td><td><code>GET /markets/KXECCOMPACT-30</code></td></tr>
+    </tbody>
+  </table></div>
+  <p class="small muted">Why no paper trade: the book for <code>KXECCOMPACT-30</code> is <code>yes_bid $0.00 / yes_ask $1.00</code> (no bid, no offer), so <code>executableEntry()</code> returns null and <code>strategyOrdersForSwing()</code> opens nothing — the strategy layer correctly refuses to fill at a fantasy price. Both swings have <code>model_liked=false</code>.</p>
+
+  <h2>4 · Edge Function posture (public probes after the v21 update)</h2>
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>Probe</th><th>Result</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td><code>desk-api/health</code></td><td>ok true · demo_only true · auth_configured true · key_type ed25519 · <code>private_routes_locked: true</code> · <code>public_order_endpoint: false</code> · <code>demo_trading_enabled: false</code></td><td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/health" target="_blank" rel="noopener noreferrer">desk-api /health</a></td></tr>
+      <tr><td><code>desk-api/snapshot</code></td><td>25 ranked in-scope events · 69 quote-ticketed markets · <code>account_gated:false</code>, <code>account.locked:true</code> (signed data withheld)</td><td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/snapshot" target="_blank" rel="noopener noreferrer">desk-api /snapshot</a></td></tr>
+      <tr><td><code>kalshi/health</code></td><td><code>privateRoutesLocked: true</code>, <code>demoOrdersEnabled: false</code></td><td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/health" target="_blank" rel="noopener noreferrer">kalshi /health</a></td></tr>
+      <tr><td>Deployed launcher</td><td><code>desk-api</code> v21 → bundle pinned to <code>0ef6564</code> (PR #153); SHA-256 verified equal to the commit’s <code>bundle.js</code></td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/0ef65644ef389040ec868215c2987771f6113b60/supabase/functions/desk-api/bundle.js" target="_blank" rel="noopener noreferrer">bundle.js @ 0ef6564</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>5 · Repo changes in this session</h2>
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>File</th><th>Change</th><th>Check</th></tr></thead>
+    <tbody>
+      <tr><td><code>backend/edge/desk-api-entry.mjs</code></td><td>Uniform 6-column <code>z7_swing_state</code> row shape in all three branches of <code>collectQuotes</code>; no <code>{ ...state }</code> spread.</td><td rowspan="3"><code>npm run check</code> exit 0: 39 terminal + 24 research + 7 desk-edge tests; link check 269 docs / 3,513 links / 0 broken. New regression test passes on fix, fails on base.</td></tr>
+      <tr><td><code>supabase/functions/desk-api/{index.ts,bundle.js}</code></td><td>Regenerated by <code>scripts/build-desk-release.mjs</code> (bundle SHA-256 <code>29790c07…</code>).</td></tr>
+      <tr><td><code>tests/session-b9015610-swing-state.test.mjs</code> (new)</td><td>Stubbed-fetch regression: mixed update+insert batch must share one key set.</td></tr>
+      <tr><td><code>EXECUTIVE_SUMMARY.md</code></td><td>Resolved a leftover merge-conflict marker (<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD … &gt;&gt;&gt;&gt;&gt;&gt;&gt; 72b93c4</code>) merged into <code>main</code> by PR #138 — both addenda preserved verbatim. Flag <b>F-B901-02</b>.</td><td>Grep for conflict markers: 0 remaining.</td></tr>
+      <tr><td><code>data/session-b9015610/evidence.json</code> (new)</td><td>Machine-readable evidence snapshot, no secrets or account IDs.</td><td>JSON parse OK.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>6 · Flags (also on <a href="flagged.html">Flagged for review</a>)</h2>
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>ID</th><th>Finding</th><th>Status</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td><b>F-B901-01</b></td><td>PostgREST schema cache stayed stale for ~19 h after the <code>z7_events.market_count</code> migration, so every <code>discover</code> run failed silently (no alerting on <code>z7_jobs.last_error</code>). A manual <code>NOTIFY pgrst, 'reload schema'</code> fixed it; Supabase’s DDL event triggers exist (<code>pgrst_ddl_watch</code>, <code>extensions</code> schema) but did not reload here.</td><td>Mitigated manually; recommend a failed-job alert and a post-migration reload check.</td><td><a href="https://docs.postgrest.org/en/v10/schema_cache.html" target="_blank" rel="noopener noreferrer">PostgREST schema cache</a> · <a href="https://supabase.com/docs/guides/cron" target="_blank" rel="noopener noreferrer">Supabase Cron</a></td></tr>
+      <tr><td><b>F-B901-02</b></td><td><code>EXECUTIVE_SUMMARY.md</code> on <code>main</code> contained literal conflict markers from PR #138 (both sides intact). Fixed in this branch; other shared docs were checked and are clean.</td><td>Fixed here.</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/EXECUTIVE_SUMMARY.md" target="_blank" rel="noopener noreferrer">EXECUTIVE_SUMMARY.md</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Sources</h2>
+  <ul class="small" style="line-height:1.9">
+    <li><a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener noreferrer">Kalshi demo environment</a> ·
+        <a href="https://docs.kalshi.com/api-reference/market/get-trades" target="_blank" rel="noopener noreferrer">Get Trades</a> ·
+        <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener noreferrer">Get Markets</a> ·
+        <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener noreferrer">Create Order (V2)</a></li>
+    <li><a href="https://docs.postgrest.org/en/v10/schema_cache.html" target="_blank" rel="noopener noreferrer">PostgREST schema cache</a> ·
+        <a href="https://docs.postgrest.org/en/v12/references/errors.html" target="_blank" rel="noopener noreferrer">PostgREST error codes</a> ·
+        <a href="https://supabase.com/docs/guides/functions/secrets" target="_blank" rel="noopener noreferrer">Supabase Edge Function secrets</a></li>
+    <li>Raw evidence: <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-b9015610/evidence.json" target="_blank" rel="noopener noreferrer">data/session-b9015610/evidence.json</a> ·
+        <a href="https://github.com/itchywonton558-del/Zencoryx1/pull/153" target="_blank" rel="noopener noreferrer">PR #153</a> ·
+        <a href="https://github.com/itchywonton558-del/Zencoryx1/commit/0ef65644ef389040ec868215c2987771f6113b60" target="_blank" rel="noopener noreferrer">merge commit 0ef6564</a></li>
+  </ul>
+  <p><a href="flagged.html">Flagged for Review →</a> · <a href="executive-summary.html">Executive summary →</a> · <a href="index.html">Home →</a></p>
+  <footer id="foot"></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

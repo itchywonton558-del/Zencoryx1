@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Session 1d5c25be — Cross-app suite verification &amp; live pipeline evidence</title>
+<link rel="stylesheet" href="../kalshi-live/style.css">
+</head>
+<body data-page="session-1d5c25be">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Session 1d5c25be report</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span><span class="badge live">VERIFIED 2026-12-15</span></div>
+  <nav class="main" id="nav">
+    <a href="index.html" class="active">Home</a>
+    <a href="#evidence">Evidence</a>
+    <a href="#records">Cross-app records</a>
+    <a href="#limitations">Limitations</a>
+    <a href="#strategy">Strategy</a>
+    <a href="../kalshi-live/index.html">Live desk ↗</a>
+    <a href="../kalshi-live/flagged.html">Flagged ↗</a>
+  </nav>
+</div></header>
+<main class="wrap">
+  <h1>Session 1d5c25be — cross-app suite verification &amp; live pipeline evidence</h1>
+  <p class="lead">Integration session (2026-12-15). First session in this repository where <b>all six connected app services were enabled simultaneously</b> — GitHub (<code>git</code>/<code>gh</code> CLI), Vercel, Supabase, Linear, Notion, Google Docs, Google Sheets. This page records what was probed live, what records were written to each connected system, the limitations of those tools for manual review, and the current strategy-testing status. Demo environment only — mock funds, no real money. <b>No key material appears anywhere on this page or in the repository.</b></p>
+  <div class="notice info">All probes below were executed on <b>2026-12-15 between 18:33Z and 18:40Z</b> from this session. Every value is copied verbatim from the response of the URL in its Source column. Where a value could not be confirmed from an official source it is left blank and flagged.</div>
+
+  <div class="kpi">
+    <div class="k"><label>Connectors enabled</label><b>6 / 6</b><div class="small muted">first session with the full suite on</div></div>
+    <div class="k"><label>Relay endpoints live</label><b>3 / 3</b><div class="small muted">health · account summary · demo-exec</div></div>
+    <div class="k"><label>Evidence rows written</label><b>11</b><div class="small muted">Supabase <code>session_1d5c25be_evidence</code></div></div>
+    <div class="k"><label>External records created</label><b>6</b><div class="small muted">Sheet · Doc · Notion page · 2 Linear comments · Supabase table</div></div>
+    <div class="k"><label>Orders placed by this session</label><b>0</b><div class="small muted">by design — attribution stays with the CI loop</div></div>
+    <div class="k"><label>Strategy verdict</label><b>NO_STRATEGY_PROVEN</b><div class="small muted">H1/H2 NOT SUPPORTED · H3 NOT TESTABLE</div></div>
+  </div>
+
+  <h2>Executive summary</h2>
+  <p>The end-to-end Kalshi demo pipeline is <b>live and verified</b> this session: the Vercel relay serves the authenticated account read path (<code>/api/account/summary</code> returns the real demo balance, positions and order history), and the bounded executor route (<code>/api/demo-exec</code>) reports <code>tradesAllowed:true</code> under per-call risk caps. The demo exchange itself reports <code>trading_active:true</code>. Three executed demo orders already exist on the account (placed by earlier sessions' executors; this session placed none, to keep performance attribution clean).</p>
+  <p>What remains blocked is <b>only</b> the GitHub Actions secrets path: <code>gh secret list</code> still returns HTTP 403 from this sandbox, so the scheduled forward-test loop stays in dry-run until the owner sets two repository secrets (flags R-25 / F-33, tracked as Linear <a href="https://linear.app/x2412/issue/X24-28" target="_blank" rel="noopener noreferrer">X24-28</a>). The exposed demo key rotation (F-01, Linear <a href="https://linear.app/x2412/issue/X24-27" target="_blank" rel="noopener noreferrer">X24-27</a>) is likewise an owner action.</p>
+  <p>On strategy: three independent pre-registered labs converge on <b>no strategy yet shown profitable</b> on recorded demo data (verdicts in the <a href="#strategy">Strategy section</a>). The 30-minute CI forward-test loop is the out-of-sample instrument awaiting the secrets step.</p>
+
+  <h2 id="evidence">Live verification — every row carries its source</h2>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Check</th><th>Status</th><th>Detail (verbatim from response)</th><th>Source (official / live URL)</th><th>Checked (UTC)</th></tr></thead>
+    <tbody>
+      <tr><td>Relay <code>GET /api/health</code></td><td>✅ ok</td><td><code>service=zencoryx1-readonly-kalshi-relay environment=demo authConfigured=true privateRoutesLocked=false</code></td><td><a href="https://zencoryx1-kalshi-relay.vercel.app/api/health" target="_blank" rel="noopener noreferrer">relay /api/health</a></td><td>2026-12-15 18:37Z</td></tr>
+      <tr><td>Relay <code>GET /api/account/summary</code></td><td>✅ ok — authenticated read path LIVE</td><td><code>generatedAt 2026-12-15T18:24:32.575Z</code>; cash <b>2,567.3326 USD</b>; portfolioValue 2 USD; 3 positions (KXBTCY-27JAN0100 series); 4 orders → 3 executed, 1 canceled; identifiers excluded per F-32</td><td><a href="https://zencoryx1-kalshi-relay.vercel.app/api/account/summary" target="_blank" rel="noopener noreferrer">relay /api/account/summary</a> · schema: <a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener noreferrer">Get Balance docs</a></td><td>2026-12-15 18:37Z</td></tr>
+      <tr><td>Relay <code>GET /api/demo-exec</code></td><td>✅ ok — executor configured</td><td><code>authConfigured=true tradesAllowed=true</code>; caps: maxOrdersPerCall 20, maxCountPerOrder 10, maxNotionalPerOrder 5 USD, price 0.01–0.99</td><td><a href="https://zencoryx1-kalshi-relay.vercel.app/api/demo-exec" target="_blank" rel="noopener noreferrer">relay /api/demo-exec</a> · <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener noreferrer">Create Order V2 docs</a></td><td>2026-12-15 18:37Z</td></tr>
+      <tr><td>Kalshi demo <code>GET /trade-api/v2/exchange/status</code></td><td>✅ ok</td><td><code>exchange_active=true trading_active=true</code> across 5 demo shards (default, demo 1, demo 2, blank, FCC collateral)</td><td><a href="https://demo-api.kalshi.co/trade-api/v2/exchange/status" target="_blank" rel="noopener noreferrer">demo API exchange/status</a> · <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener noreferrer">API Environments docs</a></td><td>2026-12-15 18:37Z</td></tr>
+      <tr><td>Sandbox egress to <code>*.kalshi.co</code> / <code>*.vercel.app</code></td><td>⛔ blocked</td><td><code>curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL</code> for demo-api.kalshi.co, external-api.demo.kalshi.co, relay vercel.app and github.io alike — sandbox egress allowlist; only platform-side GET fetches work</td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener noreferrer">API Environments docs</a> · limitation logged in <a href="#limitations">Limitations</a></td><td>2026-12-15 18:35Z</td></tr>
+      <tr><td>GitHub Actions secrets API (<code>gh secret list</code>)</td><td>⛔ 403</td><td><code>HTTP 403: Resource not accessible by integration</code> — R-25/F-33 unchanged; scheduled trading loop stays dry-run</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/actions/secrets" target="_blank" rel="noopener noreferrer">repo Actions secrets</a> · <a href="https://docs.github.com/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions" target="_blank" rel="noopener noreferrer">GitHub secrets docs</a></td><td>2026-12-15 18:33Z</td></tr>
+      <tr><td>Supabase project <code>feaxzaenefobyfiuyyur</code></td><td>✅ ok</td><td><code>status ACTIVE_HEALTHY</code>, Postgres <code>17.12.0.002</code>, region us-east-1; <b>51</b> public tables incl. the <code>live_*</code> collector mirror; this session wrote <code>session_1d5c25be_evidence</code> (11 rows, RLS on)</td><td><a href="https://supabase.com/docs/guides/database/postgres/row-level-security" target="_blank" rel="noopener noreferrer">Supabase RLS docs</a></td><td>2026-12-15 18:38Z</td></tr>
+      <tr><td>Vercel relay production deployment</td><td>✅ ok</td><td><code>zencoryx1-kalshi-relay</code> production <code>READY</code> at main commit <code>1c23443</code> (<code>dpl_2RMLaVArp7TGPDHYEccZowVkjmby</code>), Hobby plan, team <code>vercx</code></td><td><a href="https://vercel.com/docs/deployments" target="_blank" rel="noopener noreferrer">Vercel deployments docs</a></td><td>2026-12-15 18:34Z</td></tr>
+      <tr><td>Demo account orders (read path)</td><td>✅ observed</td><td>3 executed BUY YES orders on KXBTCY-27JAN0100 strikes (created 2026-12-14 23:38Z, 2026-12-15 07:16Z ×2) + 1 canceled; placed by earlier sessions' executors — <b>not</b> by this session</td><td><a href="https://zencoryx1-kalshi-relay.vercel.app/api/account/summary" target="_blank" rel="noopener noreferrer">relay /api/account/summary</a> · <a href="https://docs.kalshi.com/api-reference/orders/get-orders" target="_blank" rel="noopener noreferrer">Get Orders docs</a></td><td>2026-12-15 18:37Z</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="records">Cross-app records created by this session</h2>
+  <p class="small muted">Every write below is session-scoped and additive — nothing owned by another session was edited or overwritten. Parallel sessions created their own records (e.g. Linear X24-30, Notion connector-audit page, Sheets export tabs); those are listed in <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener noreferrer">COORDINATION.md</a>.</p>
+  <div class="tblwrap"><table>
+    <thead><tr><th>System</th><th>Record created (2026-12-15)</th><th>Resource ID / URL</th><th>Verification</th><th>Official link</th></tr></thead>
+    <tbody>
+      <tr><td><b>Google Sheets</b></td><td>Evidence register — 13 rows × 5 cols, every row source-linked</td><td><a href="https://docs.google.com/spreadsheets/d/1hRK4aFiBpriWtupKYgnBmaInfhBZzm9cdWgl0tX9sVQ/edit" target="_blank" rel="noopener noreferrer"><code>1hRK4aFi…X9sVQ</code></a></td><td>Read back <code>A1:C4</code> after write — values match</td><td><a href="https://developers.google.com/sheets/api" target="_blank" rel="noopener noreferrer">Sheets API docs</a></td></tr>
+      <tr><td><b>Google Docs</b></td><td>Connected-suite verification &amp; limitations report (executive summary, live verification, limitations, strategy status, official sources)</td><td><code>1RhxHregwfjB6BzE27-nKzHzeGWnqoq_KspG0eJdXBp0</code></td><td>Read back full text after append — content matches</td><td><a href="https://developers.google.com/docs/api" target="_blank" rel="noopener noreferrer">Docs API docs</a></td></tr>
+      <tr><td><b>Notion</b></td><td>Child page “Session 1d5c25be — cross-app verification &amp; limitations (2026-12-15)” under the project hub “Zencoryx — Kalshi Demo”</td><td><a href="https://app.notion.com/p/Session-1d5c25be-cross-app-verification-limitations-2026-12-15-437f5ba3432681ccaf73cb20c2bc6eb4" target="_blank" rel="noopener noreferrer"><code>437f5ba3…6eb4</code></a></td><td>Create response returned parent <code>436f5ba3…e044</code> (hub page)</td><td><a href="https://developers.notion.com/reference/intro" target="_blank" rel="noopener noreferrer">Notion API docs</a></td></tr>
+      <tr><td><b>Linear</b></td><td>2 comments: evidence on <a href="https://linear.app/x2412/issue/X24-28" target="_blank" rel="noopener noreferrer">X24-28</a> (F-33 secrets re-confirmation + live relay probes) and cross-app register on <a href="https://linear.app/x2412/issue/X24-30" target="_blank" rel="noopener noreferrer">X24-30</a> (connector audit)</td><td><a href="https://linear.app/x2412/issue/X24-28/kalshi-demo-f-33-owner-action-set-actions-secrets-to-enable-automated#comment-f54a9d54" target="_blank" rel="noopener noreferrer">comment <code>f54a9d54</code></a> · <a href="https://linear.app/x2412/issue/X24-30/zencoryx-kalshi-demo-connector-suite-audit-open-flags-session-e312263b#comment-00689b89" target="_blank" rel="noopener noreferrer">comment <code>00689b89</code></a></td><td>Both create calls returned issue identifiers X24-28 / X24-30</td><td><a href="https://developers.linear.app/docs" target="_blank" rel="noopener noreferrer">Linear API docs</a></td></tr>
+      <tr><td><b>Supabase</b></td><td>Table <code>session_1d5c25be_evidence</code> + 11 evidence rows (RLS enabled, no anon policies)</td><td>project <code>feaxzaenefobyfiuyyur</code></td><td>Insert returned ids 1–11; schema query confirmed 51 public tables</td><td><a href="https://supabase.com/docs/guides/database/postgres/row-level-security" target="_blank" rel="noopener noreferrer">Supabase RLS docs</a></td></tr>
+      <tr><td><b>Vercel</b></td><td>Read-only inventory (projects, relay production deployment) — <b>zero</b> setting changes, zero deploys (Hobby quota owned by other sessions)</td><td>team <code>vercx</code> · <code>zencoryx1-kalshi-relay</code></td><td><code>list_projects</code> + live endpoint probes</td><td><a href="https://vercel.com/docs/rest-api" target="_blank" rel="noopener noreferrer">Vercel REST docs</a></td></tr>
+      <tr><td><b>GitHub</b></td><td><code>git</code>/<code>gh</code> CLI only (connector unsupported): claim + this page + PR to <code>main</code></td><td><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener noreferrer">itchywonton558-del/Zencoryx1</a></td><td>Claim commit pushed before any other work</td><td><a href="https://docs.github.com/en/rest" target="_blank" rel="noopener noreferrer">GitHub REST docs</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="limitations">Limitations of the connected tools — for manual review</h2>
+  <p class="small muted">The brief requires a section on tool limitations for manual review. Each row states what this session actually measured; unmeasurable items are marked <b>unverified</b> and left blank rather than inferred.</p>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Tool</th><th>Limitation (measured this session)</th><th>Impact on the project</th><th>Source / flag</th></tr></thead>
+    <tbody>
+      <tr><td><b>Sandbox network</b></td><td>Outbound egress allowlisted: <code>curl</code> to <code>*.kalshi.co</code>, <code>*.vercel.app</code>, <code>*.github.io</code> fails with <code>SSL_ERROR_SYSCALL</code> (000). Only platform-side GET fetch works.</td><td>No signed Kalshi request can be made from inside the sandbox — authenticated calls must run in GitHub Actions or on Vercel. Blocking for in-sandbox trading.</td><td>Measured 18:35Z · <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener noreferrer">API Environments</a></td></tr>
+      <tr><td><b>GitHub Actions secrets</b></td><td><code>gh secret list</code> → HTTP 403 <code>Resource not accessible by integration</code>; secret writes likewise refused.</td><td><code>kalshi-demo-trading.yml</code> stays <b>dry-run</b> until the owner sets <code>KALSHI_DEMO_KEY_ID</code> + <code>KALSHI_DEMO_PRIVATE_KEY</code> in the GitHub UI. Out-of-sample forward testing cannot leave dry-run from any session.</td><td>R-25 / F-33 · Linear <a href="https://linear.app/x2412/issue/X24-28" target="_blank" rel="noopener noreferrer">X24-28</a></td></tr>
+      <tr><td><b>Kalshi demo key</b></td><td>The Ed25519 demo key in the brief is treated as exposed (appeared in chat transcripts). Rotation status: <b>unverified</b> — no session can confirm it without owner action.</td><td>All signing stays server-side only; credential-hygiene gate must keep passing. Rotate at the demo web UI, then re-provision secrets.</td><td>F-01 · Linear <a href="https://linear.app/x2412/issue/X24-27" target="_blank" rel="noopener noreferrer">X24-27</a> · <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener noreferrer">API keys docs</a></td></tr>
+      <tr><td><b>Vercel (Hobby)</b></td><td>Prior sessions hit <code>402 api-deployments-young-hobby-team-24h</code> / <code>429</code> deploy floods; <code>zencoryx-kalshi-demo</code> stays paused (F-45-01). This session made zero setting changes.</td><td>Relay redeploy cadence is throttled; unpause/quota decisions belong to the owner. Relay production itself is READY and serving.</td><td>Linear <a href="https://linear.app/x2412/issue/X24-29" target="_blank" rel="noopener noreferrer">X24-29</a> · <a href="https://vercel.com/docs/rest-api" target="_blank" rel="noopener noreferrer">Vercel REST docs</a></td></tr>
+      <tr><td><b>Linear / Notion / Google</b></td><td>Writes are per-session additive only; no cross-session transaction support — parallel sessions may create sibling records (observed: X24-30, connector-audit Notion page, export-sheet tabs created within the same minutes).</td><td>Manual review must read records per session ID to avoid double counting. This page lists only this session's resources.</td><td>Observed 18:27–18:40Z · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener noreferrer">COORDINATION.md</a></td></tr>
+      <tr><td><b>Order attribution</b></td><td>This session placed <b>0</b> orders by design: multiple concurrent executor loops on one demo account corrupt performance attribution (lesson recorded by session 1ee6eb68).</td><td>Trade execution stays owned by <code>api/demo-exec.js</code> + the CI forward-test loop; all other sessions should not open competing loops.</td><td>Session 1ee6eb68 record · <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener noreferrer">Create Order V2</a></td></tr>
+      <tr><td><b>News causality</b></td><td>Collector headlines are candidates only — causality of a ≥$0.10 swing is <b>never</b> established by the pipeline; labelled so in the data.</td><td>Charts may show candidate links but must not claim causation. Unverified by design.</td><td><a href="../kalshi-live/flagged.html" rel="noopener">Flagged page</a> · <a href="https://news.google.com/rss" target="_blank" rel="noopener noreferrer">Google News RSS</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="strategy">Strategy hypothesis &amp; testing status</h2>
+  <p>The brief asks for a profitable-strategy hypothesis, a way to test it, and a rigorous robustness critique. The repository already runs that program across three independent labs; this session re-verifies the recorded verdicts rather than starting a competing lab (the active research session owns <code>research/hypothesis-lab/**</code>).</p>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Hypothesis</th><th>Verdict on recorded demo data</th><th>Robustness critique</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>H1 (lab <code>c5c019e5</code>)</td><td>NOT SUPPORTED — −$7.37 over 14 trades, permutation p ≈ 0.37</td><td>Walk-forward gate: no cell promoted; sample far below significance</td><td><a href="../kalshi-live/strategy-testing.html" rel="noopener">strategy-testing.html</a></td></tr>
+      <tr><td>H2 (lab <code>c5c019e5</code>)</td><td>NOT SUPPORTED — −$44.13 over 22 trades, permutation p ≈ 0.995</td><td>Same gate; losses deepen with stricter folds</td><td><a href="../kalshi-live/strategy-testing.html" rel="noopener">strategy-testing.html</a></td></tr>
+      <tr><td>H3 (lab <code>c5c019e5</code>)</td><td>NOT TESTABLE — 0 trades (sparse book-size fields in snapshot)</td><td>Blocked on data density, not on the idea</td><td><a href="../kalshi-live/strategy-testing.html" rel="noopener">strategy-testing.html</a></td></tr>
+      <tr><td>Independent labs <code>86e6862d</code> / <code>47f52aa7</code> / <code>5a3413a9</code></td><td>Convergent: 0 robust cells; 0/6 walk-forward passes; re-run on 08:51Z snapshot still negative</td><td>Cross-lab convergence is itself the robustness result: no edge survives scrutiny yet</td><td><a href="../session-5a3413a9/hypothesis.html" rel="noopener">5a3413a9 hypothesis</a> · <a href="../kalshi-live/strategy-lab.html" rel="noopener">strategy-lab.html</a></td></tr>
+      <tr><td>Forward test (out-of-sample)</td><td>CI loop runs every 30 min in <b>dry-run</b> (R-25) — intents recorded, 0 live orders</td><td>Starts producing out-of-sample evidence the moment the 2 owner secrets exist</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/.github/workflows/kalshi-demo-trading.yml" target="_blank" rel="noopener noreferrer">kalshi-demo-trading.yml</a></td></tr>
+    </tbody>
+  </table></div>
+  <div class="notice warn"><b>Honest bottom line:</b> no strategy is claimed profitable. Any future “profitable” cell must survive the walk-forward promotion gate, the permutation test, and cross-lab replication before it is published — and even then it stays labelled demo-data until the forward test confirms it out of sample.</div>
+
+  <h2>Repo review notes (line by line)</h2>
+  <ul class="small">
+    <li>Shallow clone detected at claim time (<code>.git/shallow</code> had two roots) — unshallowed, then merged <code>origin/main</code> through <code>8d53143</code> (PR #121) <b>before</b> any work, so this session's base is current.</li>
+    <li>Coordination board scanned for collisions before claiming: open PRs #119/#120/#123/#124/#125/#127 were enumerated with their exact file lists; scope adjusted to drop <code>LIMITATIONS.md</code>, <code>docs/CONNECTOR_LIMITATIONS.md</code> and <code>EXECUTIVE_SUMMARY.md</code> (handed to session <code>e0812464</code>, PR #127) — logged in COORDINATION.md.</li>
+    <li>Stale claim takeover: the 2026-12-14 “Cross-app records” claim of session <code>5c6fe56f</code> (&gt;60 min, no commits, apps disconnected then) taken over now that connectors are enabled — logged per protocol.</li>
+    <li>Credential hygiene: no key ID, no PEM, no token appears in any file this session wrote (credential-hygiene gate re-run at final QA).</li>
+    <li>Final <code>npm run check</code> result is recorded with this session's PR record in <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener noreferrer">COORDINATION.md</a>.</li>
+  </ul>
+
+  <h2>Flagged items carried forward (non-blocking)</h2>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Flag</th><th>Item</th><th>Status</th><th>Owner path</th></tr></thead>
+    <tbody>
+      <tr><td>F-01</td><td>Rotate exposed Ed25519 demo key</td><td>Open — owner action</td><td><a href="https://linear.app/x2412/issue/X24-27" target="_blank" rel="noopener noreferrer">X24-27</a> · <a href="../kalshi-live/flagged.html" rel="noopener">Flagged page</a></td></tr>
+      <tr><td>R-25 / F-33</td><td>Set 2 Actions secrets to un-dry-run the trading loop</td><td>Open — 403 re-confirmed this session</td><td><a href="https://linear.app/x2412/issue/X24-28" target="_blank" rel="noopener noreferrer">X24-28</a> · <a href="../kalshi-live/flagged.html" rel="noopener">Flagged page</a></td></tr>
+      <tr><td>F-21 / quota</td><td>Vercel Hobby 24h deploy quota + paused demo project</td><td>Open — owned elsewhere</td><td><a href="https://linear.app/x2412/issue/X24-29" target="_blank" rel="noopener noreferrer">X24-29</a></td></tr>
+      <tr><td>F-32</td><td>Account summary strips identifiers (order_id etc.)</td><td>Working as designed — verified in probe</td><td><a href="https://zencoryx1-kalshi-relay.vercel.app/api/account/summary" target="_blank" rel="noopener noreferrer">probe</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <footer id="foot" class="small muted" style="margin-top:24px">
+    Session <code>1d5c25be</code> · branch <code>arena/1d5c25be-zencoryx1</code> · 2026-12-15 ·
+    <a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener noreferrer">repository</a> ·
+    <a href="../kalshi-live/index.html">live desk</a> ·
+    <a href="../kalshi-live/connections.html">connections</a> ·
+    <a href="https://itchywonton558-del.github.io/Zencoryx1/" target="_blank" rel="noopener noreferrer">published site</a>
+    — demo environment, simulated trading, no real money.
+  </footer>
+</main>
+</body>
+</html>

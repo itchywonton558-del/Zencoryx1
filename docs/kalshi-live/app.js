@@ -91,7 +91,10 @@
     ['resolutions.html', 'Resolutions'],
     ['executive-summary.html', 'Executive summary'], ['flagged.html', 'Flagged for review'],
     ['sources.html', 'Sources & verification'], ['connections.html', 'Connections'],
-    ['suggestions.html', 'Make it more live'],
+    ['suggestions.html', 'Make it more live'], ['session-597ed386.html', 'Snapshot audit'],
+    ['session-b9015610.html', 'z7 revival b9015610'],
+    ['integrations.html', 'Integrations'], ['review-log.html', 'Review log'],
+
   ];
   function renderChrome() {
     const host = $('#nav');
@@ -141,7 +144,7 @@
       renderLiveStatus();
       if (state.page === 'dashboard' || state.page === 'topic') {
         renderChats(); renderMarketTable(); renderLiveTape();
-        if (state.page === 'dashboard') { renderChart(); renderOrderbook(); renderKpis(); }
+        if (state.page === 'dashboard') { renderChart(); renderOrderbook(); renderKpis(); renderEventLeaders(); }
       }
     } catch (e) {
       state.live.ok = false; state.live.err = String(e.message || e);
@@ -321,6 +324,45 @@
         <th>Status</th><th>Source</th></tr></thead><tbody>${tbody}</tbody></table>`;
     const cnt = $('#marketCount');
     if (cnt) cnt.textContent = `${rows.length} watched market${rows.length === 1 ? '' : 's'}${rows.length > limit ? ` (showing top ${limit})` : ''}`;
+  }
+
+  // ---------- event-level dollar leaders ----------
+  function eventResult(ev) {
+    for (const m of (ev && ev.markets) || []) {
+      if (m.result === 'yes' || m.result === 'no') return m.result;
+    }
+    return '';
+  }
+
+  function renderEventLeaders() {
+    const host = $('#eventLeaders');
+    if (!host) return;
+    const topics = ((state.data.events || {}).topics || {});
+    const rows = [];
+    for (const t of Object.keys(topics)) {
+      for (const ev of (topics[t].events || [])) {
+        if (!ev || !isFinite(n(ev.est_traded_dollars))) continue;
+        rows.push({ topic: ev.topic || topics[t].topic || t, ev });
+      }
+    }
+    rows.sort((a, b) => (n(b.ev.est_traded_dollars) || 0) - (n(a.ev.est_traded_dollars) || 0));
+    const top = rows.slice(0, 12);
+    if (!top.length) {
+      host.innerHTML = '<div class="muted small" style="padding:10px">No event-level dollar estimates in the latest snapshot. The collector publishes <code>est_traded_dollars</code> per event; this table fills in as soon as a sweep completes.</div>';
+      return;
+    }
+    host.innerHTML = `<table><thead><tr>
+        <th>#</th><th>Topic</th><th>Event</th><th class="num">Est. traded $ (vol × last)</th><th class="num">Volume (contracts)</th><th class="num">Open interest $</th><th>Resolution</th><th>Source</th>
+      </tr></thead><tbody>${top.map((r, i) => {
+        const ev = r.ev;
+        const res = eventResult(ev);
+        const status = res ? `<span class="tag ${res === 'yes' ? 'up' : 'down'}">resolved ${res.toUpperCase()}</span>` : '<span class="muted">open</span>';
+        return `<tr><td class="num">${i + 1}</td><td>${topicTag(r.topic)}</td>
+          <td><b>${esc(ev.title || ev.event_ticker)}</b><div class="small muted mono">${esc(ev.event_ticker || '')}</div></td>
+          <td class="num">${fmtUsd(ev.est_traded_dollars, 0)}</td><td class="num">${fmtNum(ev.volume, 0)}</td><td class="num">${fmtUsd(ev.oi_notional, 0)}</td>
+          <td>${status}</td>
+          <td class="small"><a href="${esc(safeUrl(ev.kalshi_url))}" target="_blank" rel="noopener noreferrer">Kalshi ↗</a> · <a href="${esc(safeUrl(ev.api_url) || apiMarketUrl(ev.event_ticker))}" target="_blank" rel="noopener noreferrer">API ↗</a></td></tr>`;
+      }).join('')}</tbody></table>`;
   }
 
   function renderLiveTape() {
@@ -597,10 +639,42 @@
   }
 
   // ---------- portfolio / strategies / resolutions ----------
+  function renderTradeTypes(pf) {
+    const host = $('#tradesByType');
+    if (!host) return;
+    const trades = (pf && pf.closedTrades) || [];
+    const dims = [
+      ['Side', 'side'],
+      ['Signal basis', 'basis'],
+      ['Exit reason', 'exitReason'],
+      ['Trade type', 'base'],
+    ];
+    const rows = [];
+    for (const [label, key] of dims) {
+      const groups = new Map();
+      for (const t of trades) {
+        const v = String(t[key] == null || t[key] === '' ? 'unknown' : t[key]);
+        const g = groups.get(v) || { trades: 0, wins: 0, losses: 0, cost: 0, pnl: 0 };
+        g.trades++;
+        if (n(t.pnl) > 0) g.wins++; else if (n(t.pnl) < 0) g.losses++;
+        g.cost += n(t.cost) || 0;
+        g.pnl += n(t.pnl) || 0;
+        groups.set(v, g);
+      }
+      for (const [v, g] of Array.from(groups.entries()).sort((a, b) => b[1].trades - a[1].trades)) {
+        rows.push({ label, type: v, trades: g.trades, wins: g.wins, losses: g.losses, cost: g.cost, pnl: g.pnl, roi: g.cost > 0 ? g.pnl / g.cost : null });
+      }
+    }
+    host.innerHTML = rows.length
+      ? rows.map((r) => `<tr><td>${esc(r.label)}</td><td class="mono">${esc(r.type)}</td><td class="num">${fmtInt(r.trades)}</td><td class="num">${fmtInt(r.wins)}/${fmtInt(r.losses)}</td><td class="num">${fmtUsd(r.cost, 2)}</td><td class="num ${r.pnl >= 0 ? 'up' : 'down'}">${fmtUsd(r.pnl, 2)}</td><td class="num">${r.roi == null ? '—' : (r.roi * 100).toFixed(1) + '%'}</td></tr>`).join('')
+      : '<tr><td colspan="7" class="muted">No closed trades to categorize yet.</td></tr>';
+  }
+
   function renderPortfolio() {
     const pf = state.data.portfolio;
     const host = $('#portfolioKpis');
     if (!host || !pf) return;
+    renderTradeTypes(pf);
     const s = pf.summary || {};
     const k = (label, val, sub) => `<div class="k"><label>${label}</label><b>${val}</b><div class="small muted">${sub || ''}</div></div>`;
     host.innerHTML = [
@@ -839,7 +913,7 @@
     await loadAll();
     renderLiveStatus();
     if (state.page === 'dashboard') {
-      renderKpis(); renderChartControls(); renderOrderbook(); renderChart(); renderChats(); renderMarketTable(); renderLiveTape();
+      renderKpis(); renderChartControls(); renderOrderbook(); renderChart(); renderChats(); renderMarketTable(); renderLiveTape(); renderEventLeaders();
       const rt = $('#runInfo');
       if (rt) {
         const m = state.data.meta || {};

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Session 6820540e — F-45-01 Supabase edge closure &amp; live demo-account verification</title>
+<style>
+  :root{--bg:#0b1020;--panel:#121a31;--line:#22304f;--text:#e8eefc;--muted:#93a4c8;--ok:#5eead4;--warn:#f4b860;--bad:#f87171;--accent:#8da2fb}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  header{background:linear-gradient(180deg,#0f1830,#0b1020);border-bottom:1px solid var(--line);padding:18px 22px}
+  header h1{margin:0 0 4px;font-size:22px}
+  header p{margin:0;color:var(--muted);font-size:13px}
+  main{max-width:1100px;margin:0 auto;padding:22px}
+  h2{font-size:18px;margin:30px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+  h3{font-size:15px;margin:18px 0 8px}
+  table{width:100%;border-collapse:collapse;margin:10px 0 18px;font-size:13px}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:#0f1830;color:var(--muted);font-weight:600}
+  code{background:#0f1830;padding:1px 5px;border-radius:4px;font-size:12px}
+  a{color:var(--accent)}
+  .badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700}
+  .ok{background:rgba(94,234,212,.15);color:var(--ok);border:1px solid rgba(94,234,212,.4)}
+  .warn{background:rgba(244,184,96,.15);color:var(--warn);border:1px solid rgba(244,184,96,.4)}
+  .bad{background:rgba(248,113,113,.15);color:var(--bad);border:1px solid rgba(248,113,113,.4)}
+  .note{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:13px}
+  .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
+  .k{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .k b{display:block;font-size:20px}
+  .k label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .muted{color:var(--muted)}
+  footer{border-top:1px solid var(--line);margin-top:30px;padding:14px 22px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Session 6820540e — F-45-01 Supabase edge closure &amp; live demo-account verification</h1>
+  <p>2026-12-15 · Arena branch <code>arena/6820540e-zencoryx1</code> · DEMO environment only — no real money, no order placed by this session</p>
+</header>
+<main>
+
+<div class="kpi">
+  <div class="k"><label>Exposed routes closed</label><b>3 functions</b><span class="muted">kalshi · desk-api · engine</span></div>
+  <div class="k"><label>Closure probes passed</label><b>12 / 12</b><span class="muted">unauth. GET · 18:42:10Z</span></div>
+  <div class="k"><label>Demo account positions</label><b>3</b><span class="muted">KXBTCY-27JAN0100 · 5 contracts each</span></div>
+  <div class="k"><label>Orders on demo account</label><b>4</b><span class="muted">3 executed · 1 canceled</span></div>
+</div>
+
+<div class="note"><b>What happened.</b> Board items F-30/F-31/F-45-01 recorded that three deployed Supabase Edge Functions still served signed demo-account data to <em>unauthenticated</em> callers, and that the already-written fail-closed gate existed only in the repo, not in the deployment. No other active session had claimed a Supabase write and the Supabase connector was enabled in this session, so this session deployed the gate and verified it live with an unauthenticated probe instead of re-flagging it. No secret was written, no Kalshi credential was used, no order was submitted, no table or row was deleted.</div>
+
+<h2>1. Before → after (official endpoints, unauthenticated GET)</h2>
+<table>
+<thead><tr><th>Surface</th><th>Before (evidence)</th><th>After (18:42:10Z probe)</th><th>Source links</th></tr></thead>
+<tbody>
+<tr><td><code>kalshi/portfolio</code></td><td><span class="badge bad">200</span> raw signed demo account (incl. <code>user_id</code>, <code>order_id</code>, balance breakdown) — 18:24:45Z</td><td><span class="badge ok">403</span> <code>private_routes_locked</code></td>
+<td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/portfolio">live endpoint</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/supabase/functions/kalshi/index.ts">source</a> · <a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests">Kalshi signing docs</a></td></tr>
+<tr><td><code>kalshi/health</code></td><td><span class="badge bad">no gate field</span> pre-gate deployment; <code>keyConfigured:true</code></td><td><span class="badge ok">200</span> <code>privateRoutesLocked:true</code>, <code>signingKeyImported:true</code></td>
+<td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/health">live endpoint</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/supabase/functions/kalshi/bundle.js">deployed bundle</a></td></tr>
+<tr><td><code>desk-api/selftest</code></td><td><span class="badge bad">200</span> <code>balance_dollars: 2567.3326</code> unauthenticated — 18:32:56Z</td><td><span class="badge ok">403</span> <code>private_routes_locked</code></td>
+<td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/selftest">live endpoint</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/supabase/functions/desk-api/index.ts">source</a></td></tr>
+<tr><td><code>desk-api/snapshot</code></td><td><span class="badge bad">200</span> full <code>account</code> object + job metadata unauthenticated</td><td><span class="badge ok">200</span> public market data only; <code>account:{connected:false,locked:true}</code>; no signed-account keys in body</td>
+<td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/snapshot">live endpoint</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/supabase/functions/desk-api/index.ts">source</a></td></tr>
+<tr><td><code>engine/account</code></td><td><span class="badge bad">200</span> full raw signed account (balance, positions, fills, orders, settlements, <code>user_id</code>, <code>order_id</code>, <code>client_order_id</code>) — 18:33:09Z</td><td><span class="badge ok">410</span> <code>engine_function_retired</code></td>
+<td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/engine/account">live endpoint</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md">COORDINATION.md</a></td></tr>
+<tr><td><code>engine</code> root &amp; <code>?route=account</code></td><td><span class="badge bad">200</span> prototype status / same account route</td><td><span class="badge ok">410</span> retired stub on every route</td>
+<td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/engine">live endpoint</a></td></tr>
+<tr><td><code>kalshi/markets</code> (public)</td><td><span class="badge ok">200</span></td><td><span class="badge ok">200</span> unchanged — public market data needs no auth</td>
+<td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/markets?status=open&amp;limit=3">live endpoint</a> · <a href="https://docs.kalshi.com/getting_started/quick_start_market_data">Kalshi market-data docs</a></td></tr>
+<tr><td><code>kalshi-public-proxy</code></td><td><span class="badge ok">200</span> public markets only</td><td><span class="badge ok">200</span> for <code>/markets</code>; <span class="badge ok">400</span> <code>path not allowed</code> for <code>/portfolio/balance</code></td>
+<td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi-public-proxy?path=%2Fmarkets%3Fstatus%3Dopen%26limit%3D2">live endpoint</a></td></tr>
+</tbody>
+</table>
+<p class="muted" style="font-size:12px">Full probe output (status, matched check, response keys, sensitive-key scan): <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-6820540e/edge-closure.json">data/session-6820540e/edge-closure.json</a> · produced by <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-6820540e/edge-closure-probe.mjs">scripts/session-6820540e/edge-closure-probe.mjs</a> in workflow <code>.github/workflows/session-6820540e-edge-closure.yml</code> (run <a href="https://github.com/itchywonton558-del/Zencoryx1/actions/workflows/session-6820540e-edge-closure.yml">Actions</a>).</p>
+
+<h2>2. What was deployed (Supabase connector writes)</h2>
+<table>
+<thead><tr><th>Function</th><th>Version</th><th>Body</th><th>Why this shape</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td><code>kalshi</code></td><td>v14</td><td>launcher pinned to <code>supabase/functions/kalshi/bundle.js</code> @ <code>a1a2919</code> (compiled from the gated <code>index.ts</code>)</td><td>Deno function; bundle compiled deterministically by <code>scripts/build-kalshi-edge.mjs</code> (same pattern as <code>desk-api</code>) so the deployed code is not hand-retyped</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/build-kalshi-edge.mjs">build script</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/supabase/functions/kalshi/index.ts">index.ts</a></td></tr>
+<tr><td><code>desk-api</code></td><td>20</td><td>launcher re-pinned from <code>540d3a37</code> (v10 bundle, pre-gate) to <code>main</code> <code>cf3dff0</code> bundle (gated, SHA-256 <code>7586e517…</code>, includes the <code>z7_events.market_count</code> write fix from session 81426333)</td><td>the pinned commit was not on <code>main</code> and its bundle predates the gate fields</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/supabase/functions/desk-api/bundle.js">bundle</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/supabase/functions/desk-api/index.ts">index.ts</a></td></tr>
+<tr><td><code>engine</code></td><td>21</td><td>410 retirement stub (JSON, no upstream call)</td><td>orphan prototype: pinned commit <code>2c640f7f</code> is not on <code>main</code> (440 ahead/11 behind → diverged), nothing in the repo references <code>/functions/v1/engine</code>, last activity 2026-12-14T23:43Z</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/commit/2c640f7f7edca86e6f7a29cc1900d20d69e7ba60">unmerged commit</a></td></tr>
+</tbody>
+</table>
+<div class="note"><b>Fail-closed, not broken-open.</b> The Supabase function secrets (names read via connector; values are hashes) contain <code>KALSHI_KEY_ID</code>, <code>KALSHI_PRIVATE_KEY_PEM</code>, <code>KALSHI_BASE_URL</code>, <code>KALSHI_ALLOW_DEMO_ORDERS</code>, <code>ENGINE_SECRET</code>, <code>DESK_DEMO_TRADING_ENABLED</code>, <code>DESK_STATIC_RELEASE_REF</code>, <code>SUPABASE_*</code> — and <b>no <code>DESK_ACCESS_TOKEN</code></b>. So after deploying, every signed route answers <code>403 private_routes_locked</code> until an operator sets that secret and a caller presents it as <code>x-desk-token</code> or <code>Authorization: Bearer</code>. That is the repo HEAD's documented behavior (<code>supabase/functions/kalshi/index.ts</code> lines 17–35). Public market-data routes stay 200.</div>
+<div class="note warn"><b>Concurrent change observed (not made by this session):</b> the <code>DESK_DEMO_TRADING_ENABLED</code> secret was updated at <code>2026-12-15T18:33:41.656Z</code> from <code>true</code> to <code>false</code> (value hash equals sha256("true") before, sha256("false") after), so <code>desk-api/health</code> now reports <code>demo_trading_enabled:false</code>. That disables the automated demo execution inside the Supabase collector path; it is recorded here and not reverted.</div>
+
+<h2>3. Live demo-account ground truth (official demo API, read via the gated paths before closure)</h2>
+<table>
+<thead><tr><th>Field</th><th>Value</th><th>Fetched</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Balance (cash)</td><td>$2,567.3326</td><td>2026-12-15T18:24:45Z (kalshi/portfolio) and 18:33:09Z (engine/account)</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance">Get Balance</a> · <a href="https://external-api.demo.kalshi.co/trade-api/v2/portfolio/balance">demo API path</a></td></tr>
+<tr><td>Portfolio value</td><td>$2.0000 (18:24:45Z) → $2.0500 (18:33:09Z)</td><td>as above</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance">Get Balance</a></td></tr>
+<tr><td>Positions</td><td>3 open, 5 YES contracts each — KXBTCY-27JAN0100-B32500 (@0.10, 07:16:24Z), -B37500 (@0.16, 07:16:53Z, maker fees $0), -B42500 (@0.26, 2026-12-14T23:38:33Z, taker fee $0.0674)</td><td>18:24:45Z</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions">Get Positions</a> · <a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCY-27JAN0100-B42500">demo market</a></td></tr>
+<tr><td>Orders</td><td>4 total: 3 executed buys above + 1 canceled sell YES KXBTC15M-26DEC141845-45 @0.925 (0/3 filled)</td><td>18:24:45Z</td><td><a href="https://docs.kalshi.com/api-reference/orders/get-orders">Get Orders</a></td></tr>
+<tr><td>Fills</td><td>5 fills (2 partial on B37500: 4.99+0.01; 2 on B32500: 4.98+0.02; 1 on B42500: 5.00)</td><td>18:33:09Z</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-fills">Get Fills</a></td></tr>
+<tr><td>Relay summary (sanitized)</td><td>200 OK — matches above: cash 2567.3326, portfolioValueDollars 2, 3 positions, 4 orders (3 executed, 1 canceled)</td><td>18:24:32Z</td><td><a href="https://zencoryx1-kalshi-relay.vercel.app/api/account/summary">relay /api/account/summary</a></td></tr>
+<tr><td>Mark-to-mid P&amp;L (inference, flagged)</td><td>≈ −$0.275 (B32500: mid 0.045 vs 0.10) · −$0.275 (B37500: mid 0.105 vs 0.16) · −$0.05 (B42500: mid 0.25 vs 0.26); 5×(0.045+0.105+0.25) = $2.00 equals the reported portfolio value — consistent with mid-marking but not confirmed by Kalshi docs</td><td>18:24Z</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCY-27JAN0100-B32500">B32500</a> · <a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCY-27JAN0100-B37500">B37500</a> · <a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCY-27JAN0100-B42500">B42500</a></td></tr>
+</tbody>
+</table>
+<p class="muted" style="font-size:12px">Raw identifiers present in the unauthenticated responses (<code>user_id</code>, <code>order_id</code>, <code>fill_id</code>, <code>client_order_id</code>) were deliberately <b>not</b> copied into this page or any tracked file. The committed demo-account snapshots (e.g. <code>data/demo-account/summary.json</code>) were captured at 07:31Z with 1 position and exclude identifiers.</p>
+
+<h2>4. Supabase database state observed (read-only SQL via connector)</h2>
+<table>
+<thead><tr><th>Check</th><th>Observed</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Scheduled jobs (<code>cron.job</code>)</td><td>4 active: <code>z7-quotes-15s</code> (15s), <code>z7-account-60s</code> (every minute), <code>z7-discover-5m</code> (every 5 min), <code>z7-maintenance-daily</code> (04:17 UTC)</td><td><a href="https://supabase.com/docs/guides/cron">Supabase Cron docs</a></td></tr>
+<tr><td><code>z7_jobs</code> at 18:35Z</td><td><code>discover</code> now succeeding (228 runs; 18:35:01Z; <code>persisted_events:25</code>, <code>persisted_markets:653</code>, <code>quote_ticker_count:69</code>) — was failing 18:30–18:33Z on missing column <code>market_count</code> until migration <code>z7_events_market_count</code> was applied by a concurrent session; <code>account</code> 1,127 runs ok; <code>quotes</code> 4,481 runs ok</td><td><a href="https://supabase.com/docs/guides/database/tables">Supabase tables</a></td></tr>
+<tr><td>Row counts (18:34Z)</td><td><code>z7_account_snapshots</code> 1,117 (latest 18:31:01Z) · <code>z7_series</code> 6,096 · <code>z7_flags</code> 14 · <code>z7_jobs</code> 3 · <code>z7_demo_orders</code> 0 · <code>z7_sim_trades</code> 0 · <code>portfolio_snapshots</code> 0 · <code>trades</code> 0 · <code>demo_order</code> 3 · <code>live_trades</code> 3 · <code>live_ticks</code> 83 · <code>price_tick</code> 570 · <code>tracked_event</code> 6,252 · <code>tracked_market</code> 824</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/supabase/migrations/20261214_live_terminal.sql">z7 schema migration</a></td></tr>
+<tr><td>RLS</td><td>all 47 public tables have RLS enabled; policies exist only on <code>a9_source_register</code>, <code>alerts</code>, <code>markets</code>, <code>portfolio_snapshots</code>, <code>price_ticks</code>, <code>strategies</code>, <code>topics</code>, <code>trades</code> (all <code>SELECT</code>, roles <code>public</code>/<code>anon</code>); <code>trades</code> has 0 rows and 0 rows with order identifiers</td><td><a href="https://supabase.com/docs/guides/database/postgres/row-level-security">Supabase RLS docs</a></td></tr>
+<tr><td>Schema drift (irregularity)</td><td>migrations <code>z7_events_market_count</code> (20261215183137) and <code>arena_c7588391_connections_log</code> (20261215183247) are applied in the live DB but their SQL files are <b>not</b> in <code>supabase/migrations/</code> on main at <code>5854ac8</code> — a fresh deploy from the repo would not reproduce the live schema</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/tree/main/supabase/migrations">repo migrations</a></td></tr>
+</tbody>
+</table>
+
+<h2>5. Irregularities / manual review items</h2>
+<table>
+<thead><tr><th>ID</th><th>Finding</th><th>Status</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>682-01</td><td>Three Supabase Edge Functions served signed demo-account data unauthenticated (F-45-01). Gated code existed in repo but was never deployed; no <code>DESK_ACCESS_TOKEN</code> secret exists.</td><td><span class="badge ok">closed live</span> deployed + 12/12 probes</td><td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/health">kalshi/health</a> · <a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/health">desk-api/health</a></td></tr>
+<tr><td>682-02</td><td>Orphan <code>engine</code> function pinned an unmerged commit (<code>2c640f7f</code>, diverged from main) and exposed <code>/account</code> with no <code>authorized()</code> check in the bundle.</td><td><span class="badge ok">retired</span> 410 stub</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/commit/2c640f7f7edca86e6f7a29cc1900d20d69e7ba60">unmerged commit</a></td></tr>
+<tr><td>682-03</td><td>Live DB schema has two migrations with no file in <code>supabase/migrations/</code> (drift).</td><td><span class="badge warn">open (owner)</span></td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/tree/main/supabase/migrations">repo migrations</a></td></tr>
+<tr><td>682-04</td><td><code>DESK_DEMO_TRADING_ENABLED</code> secret flipped true→false at 18:33:41Z by another session; automated Supabase demo execution is now disabled (<code>desk-api/health</code> shows <code>demo_trading_enabled:false</code>).</td><td><span class="badge warn">recorded, not reverted</span></td><td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/health">desk-api/health</a></td></tr>
+<tr><td>682-05</td><td>Chat-exposed demo Ed25519 key must be rotated by the account owner (F-01). No key material is in this repo or was used by this session.</td><td><span class="badge warn">owner action</span></td><td><a href="https://docs.kalshi.com/getting_started/api_keys">Kalshi API keys docs</a></td></tr>
+<tr><td>682-06</td><td>GitHub Actions secrets still cannot be set by the integration token (<code>gh secret list</code> → HTTP 403, repo is public). The GitHub-driven demo loop stays dry-run (R-25).</td><td><span class="badge warn">owner action</span></td><td><a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions">GitHub secrets docs</a></td></tr>
+<tr><td>682-07</td><td>Mark-to-mid P&amp;L on the 3 demo positions is an inference (sum equals reported portfolio value); Kalshi does not document a marking method in the fetched references.</td><td><span class="badge warn">flagged</span></td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance">Get Balance docs</a></td></tr>
+</tbody>
+</table>
+
+<h2>6. Limits of what was verified here</h2>
+<table>
+<thead><tr><th>Limit</th><th>Detail</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>No browser-side test of gated routes with a token</td><td>No <code>DESK_ACCESS_TOKEN</code> exists, so the 200-path with a valid token (portfolio summary, account snapshot, order submit) could not be exercised. Only the fail-closed path was tested.</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md">COORDINATION.md</a></td></tr>
+<tr><td>No order was submitted</td><td>This session placed no demo order; the 3 executed orders on the account predate it (23:38Z Dec 14 and 07:16Z Dec 15).</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/portfolio/orders">demo orders path</a></td></tr>
+<tr><td>Function secrets names only</td><td>The connector returns secret values as hashes; presence/names are observed, values are not readable and were not modified.</td><td><a href="https://supabase.com/docs/guides/functions/secrets">Supabase secrets docs</a></td></tr>
+<tr><td>Sandbox has no Kalshi egress</td><td>Live Kalshi reads were done via the Supabase functions themselves (server-side) and via the relay; the build sandbox cannot reach <code>*.kalshi.co</code> directly (curl exit 000).</td><td><a href="https://docs.kalshi.com/getting_started/api_environments">Kalshi environments</a></td></tr>
+</tbody>
+</table>
+
+<p class="muted"><a href="../kalshi-live/index.html">← Back to the live desk</a> · <a href="../kalshi-live/flagged.html">Flagged for review</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md">Session record in COORDINATION.md</a></p>
+</main>
+<footer>Session 6820540e · Zencoryx1 Kalshi DEMO · Demo environment only, no real money. Every value above links to the official endpoint or documentation it came from; unverifiable values are blank or labelled flagged.</footer>
+</body>
+</html>

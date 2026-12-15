@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desk — Session 3bd8709b</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="desk">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Session 3bd8709b desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span><span class="badge live">LIVE DATA</span></div>
+  <nav class="main" id="nav">
+    <a href="index.html" class="active">Desk</a>
+    <a href="topics.html">Topics</a>
+    <a href="charts.html">Charts &amp; liquidity</a>
+    <a href="resolutions.html">Resolutions</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="strategies.html">Strategies &amp; robustness</a>
+    <a href="demo.html">Demo account</a>
+    <a href="connections.html">Connections</a>
+    <a href="flagged.html">Flagged</a>
+  </nav>
+</div></header>
+<main class="wrap">
+
+<h1>Kalshi DEMO desk — live alerts, charts, liquidity, resolutions, portfolio, strategy robustness</h1>
+<p class="lead">A self-contained view of the committed collector snapshot for the five brief topics (<b>gas prices · elections · culture · crypto · golf</b>): two scrolling alert chats driven by ≥&nbsp;$0.10 contract price swings in either direction, interactive price graphs with event annotations, order-book liquidity, resolution tracking (YES/NO), paper-portfolio performance with trade categorization, and the pre-registered strategy-robustness lab. Every value links to its committed source and to the official Kalshi doc.</p>
+<div class="notice info"><b>Data provenance:</b> the snapshot is built verbatim from <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/meta.json" target="_blank" rel="noopener">data/live/meta.json</a>, <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/alerts.json" target="_blank" rel="noopener">alerts.json</a>, <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/markets.json" target="_blank" rel="noopener">markets.json</a>, <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/orderbooks.json" target="_blank" rel="noopener">orderbooks.json</a>, <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/resolutions.json" target="_blank" rel="noopener">resolutions.json</a>, <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/engine-state.json" target="_blank" rel="noopener">engine-state.json</a>, <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/portfolio.json" target="_blank" rel="noopener">portfolio.json</a>, <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/strategies.json" target="_blank" rel="noopener">strategies.json</a> and <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3bd8709b/robustness-lab.json" target="_blank" rel="noopener">data/session-3bd8709b/robustness-lab.json</a> by <code>scripts/robustness-lab/build-desk-snapshot.mjs</code> (no values inferred). Official demo API docs: <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">API environments</a>.</div>
+<div class="kpi" id="kpis"></div>
+
+<h2>Alert chats — every alert ≥ $0.10 swap (either direction)</h2>
+<p class="small muted">Two independently scrolling feeds, newest first. Each message shows the ticker (linked to the Kalshi event), topic, the contract price before → after the ≥&nbsp;$0.10 move, the measurement basis the collector recorded (<code>last_price</code> or <code>quote_mid</code>), the model heuristic side/edge/ROI, and any linked catalyst from the collector. <b>High-ROI chat</b> filters to the model's high-ROI flag (heuristic — see the flagged page).</p>
+<div class="grid chats">
+  <section class="chatbox" data-chat="all" data-topic="all">
+    <div class="head"><h3>All events — every ≥ $0.10 swing</h3><span class="small muted"><span class="count"></span></span></div>
+    <div class="feed" id="chatAll"></div>
+    <button class="more" type="button">Show more</button>
+  </section>
+  <section class="chatbox" data-chat="roi" data-topic="all">
+    <div class="head"><h3>High-ROI model picks</h3><span class="small muted"><span class="count"></span></span></div>
+    <div class="feed" id="chatRoi"></div>
+    <button class="more" type="button">Show more</button>
+  </section>
+</div>
+<p class="small muted" style="margin-top:6px">Per-topic chats: <a href="topics.html">Topics</a> · gas / elections / culture / crypto / golf. Source: <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/alerts.json" target="_blank" rel="noopener">alerts.json</a> (threshold from the collector's <code>threshold</code> field).</p>
+
+<h2>Markets table — watched markets (five topics only)</h2>
+<div class="controls">
+  <label class="small muted">Topic <select id="mTopic"><option value="all">all</option><option value="gas">gas</option><option value="elections">elections</option><option value="culture">culture</option><option value="crypto">crypto</option><option value="golf">golf</option></select></label>
+  <label class="small muted">Status <select id="mStatus"><option value="all">all</option><option value="active">active</option><option value="closed">closed</option><option value="finalized">finalized</option></select></label>
+  <label class="small muted">Sort <select id="mSort"><option value="volume24h">24h volume</option><option value="volume">volume</option><option value="open_interest">open interest</option><option value="close_time">close time</option></select></label>
+  <input id="mSearch" type="search" placeholder="filter ticker / title…">
+  <span class="small muted" id="mCount"></span>
+</div>
+<div class="tblwrap"><table>
+  <thead><tr><th>Market</th><th>Topic</th><th>Status</th><th class="num">YES bid / ask</th><th class="num">Last</th><th class="num">24h volume</th><th class="num">Open interest</th><th>Close (UTC)</th><th>Result</th><th>Source</th></tr></thead>
+  <tbody id="marketRows"></tbody>
+</table></div>
+
+<h2>Price chart &amp; liquidity</h2>
+<p class="small muted">Interactive price graph for markets with recorded observations in the committed snapshot (x = time, y = contract price; last price line, YES bid/ask lines, dashed markers at every ≥&nbsp;$0.10 alert). Liquidity below is the order-book snapshot: contracts resting at each price. Open the <a href="charts.html">Charts &amp; liquidity</a> page for the full-size view.</p>
+<div class="card">
+  <div class="controls">
+    <label class="small muted">Market <select id="cTicker"></select></label>
+    <label class="small muted">Time axis <select id="cUnit"><option value="s">seconds</option><option value="m">minutes</option><option value="h">hours</option></select></label>
+    <button id="cRefresh" type="button">Refresh live book via relay</button>
+    <span class="small muted" id="cMeta"></span>
+  </div>
+  <canvas id="priceChart" width="1180" height="340"></canvas>
+  <div class="small muted" id="cLatest" style="margin-top:6px"></div>
+  <div class="small muted" id="ladderMeta" style="margin-top:10px"></div>
+  <div id="ladder"></div>
+  <div id="cRefreshOut" style="margin-top:8px"></div>
+</div>
+
+<h2>Resolutions — live events tracked until YES/NO</h2>
+<div class="controls">
+  <label class="small muted">Result <select id="resFilter"><option value="all">all</option><option value="yes">yes</option><option value="no">no</option></select></label>
+  <input id="resSearch" type="search" placeholder="filter ticker / title / topic…">
+  <span class="small muted" id="resCount"></span>
+</div>
+<div class="tblwrap"><table>
+  <thead><tr><th>Market</th><th>Topic</th><th>Result</th><th class="num">Settlement value</th><th>Settlement ts</th><th>Resolved at</th><th>First tracked</th><th>Source</th></tr></thead>
+  <tbody id="resRows"></tbody>
+</table></div>
+
+<h2>Portfolio performance (paper / SIMULATED) and strategy analysis</h2>
+<p class="small muted">The committed collector snapshot runs four paper strategies on a simulated bankroll. <b>Simulated — not real funds.</b> Source: <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/portfolio.json" target="_blank" rel="noopener">portfolio.json</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/strategies.json" target="_blank" rel="noopener">strategies.json</a>. Trade categorization keys come from <code>lib/desk-core.mjs</code>.</p>
+<div class="split">
+  <div class="tblwrap"><table><thead><tr><th>Summary</th><th class="num">Value</th><th>Source</th></tr></thead><tbody id="pfSummary"></tbody></table></div>
+  <div class="tblwrap"><table><thead><tr><th>By strategy</th><th class="num">Open</th><th class="num">Closed</th><th class="num">Realized</th><th class="num">Unrealized</th><th class="num">Equity</th><th class="num">Win rate</th><th>Source</th></tr></thead><tbody id="pfStrategies"></tbody></table></div>
+</div>
+<div class="tblwrap" style="margin-top:10px"><table><thead><tr><th>Breakdown kind</th><th>Key</th><th class="num">Trades</th><th class="num">W–L</th><th class="num">P&amp;L</th><th class="num">Win rate</th><th class="num">ROI</th><th>Source</th></tr></thead><tbody id="pfBreakdown"></tbody></table></div>
+<div class="grid k2" style="margin-top:10px">
+  <div><h3>Open paper positions</h3><div class="tblwrap"><table><thead><tr><th>Market</th><th>Topic</th><th>Strategy</th><th>Side</th><th class="num">Size × entry</th><th class="num">Cost</th><th>Opened (UTC)</th><th>Source</th></tr></thead><tbody id="pfOpen"></tbody></table></div></div>
+  <div><h3>Closed paper trades</h3><div class="tblwrap"><table><thead><tr><th>Market</th><th>Topic</th><th>Strategy</th><th>Side</th><th class="num">Size × entry</th><th class="num">Exit</th><th class="num">P&amp;L</th><th>Closed</th><th>Source</th></tr></thead><tbody id="pfClosed"></tbody></table></div></div>
+</div>
+
+<h2>Strategy robustness (pre-registered, independent of the tick replay)</h2>
+<div class="notice"><span id="labMeta" class="small"></span></div>
+<h3>Verdicts and gates (R1 favorite hold · R2 hourly fade · R3 hourly momentum)</h3>
+<div class="tblwrap"><table class="matrix"><thead><tr><th>Hypothesis</th><th>Power (n ≥ 30 &amp; events ≥ 20)</th><th>Permutation p &lt; 0.05</th><th>Event-cluster bootstrap CI &gt; 0</th><th>Walk-forward ≥ 2/4 folds</th><th>Cost stress +$0.02</th><th>Fee stress 1.5×</th><th>Source</th></tr></thead><tbody id="labGates"></tbody></table></div>
+<div class="tblwrap" style="margin-top:10px"><table><thead><tr><th>Hypothesis</th><th>Verdict</th><th class="num">Total P&amp;L</th><th class="num">Mean/trade</th><th class="num">n</th><th class="num">Events</th><th class="num">Win rate</th><th class="num">Perm p</th><th class="num">Bootstrap 95% CI (mean)</th><th class="num">Folds +</th><th class="num">Slip +$0.02</th><th class="num">Fee 1.5×</th><th>Source</th></tr></thead><tbody id="labVerdicts"></tbody></table></div>
+
+<h3>Strategy Lab verdicts (tick replay, <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/report.json" target="_blank" rel="noopener">report.json</a>, <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/HYPOTHESIS.md" target="_blank" rel="noopener">HYPOTHESIS.md</a>)</h3>
+<div class="tblwrap"><table><thead><tr><th>ID</th><th>Hypothesis</th><th>Verdict</th><th class="num">Realized P&amp;L</th><th class="num">Trades</th><th class="num">Perm p</th><th>Source</th></tr></thead><tbody id="stratLabRows"></tbody></table></div>
+
+<h3>Paper strategies and their rules</h3>
+<div class="tblwrap"><table><thead><tr><th>Strategy</th><th>Trigger</th><th>Entry</th><th>Exit</th><th>Sizing</th><th class="num">Realized</th><th class="num">Open</th><th>Source</th></tr></thead><tbody id="strategyRows"></tbody></table></div>
+
+<h2>Demo account (Kalshi DEMO, mock funds) — gated forward test</h2>
+<div class="notice" id="demoMode"></div>
+<div id="liveAccount"></div>
+<div class="split" style="margin-top:10px">
+  <div class="tblwrap"><table><thead><tr><th>Execution gate (main dc730210: evaluateAccountState / limitRoom / signalFreshness / quoteFreshness)</th><th>Value</th><th>Source</th></tr></thead><tbody id="demoGates"></tbody></table></div>
+  <div class="tblwrap"><table><thead><tr><th>Strategy</th><th class="num">Orders</th><th class="num">Filled</th><th class="num">Unfilled</th><th class="num">Errors</th><th class="num">Contracts</th><th>Source</th></tr></thead><tbody id="demoAttribution"></tbody></table></div>
+</div>
+<div class="tblwrap" style="margin-top:10px"><table><thead><tr><th>Time (UTC)</th><th>Strategy</th><th>Ticker</th><th>Side</th><th class="num">YES px</th><th class="num">Count</th><th class="num">Executable depth</th><th>Status</th><th>Lane</th><th>Source</th></tr></thead><tbody id="demoLedger"></tbody></table></div>
+
+<div class="foot">Session <code>3bd8709b</code> isolated desk (branch <code>arena/3bd8709b-zencoryx1</code>). Kalshi <b>DEMO</b> exchange data (mock funds) — not financial advice. Values come only from the committed snapshots linked in each row; anything that could not be confirmed from a source is left blank and marked <span class="unverified">unverified</span>. Official docs: <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">demo environment</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a> · <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order V2</a>.</div>
+</main>
+<script src="data.js"></script>
+</body>
+</html>

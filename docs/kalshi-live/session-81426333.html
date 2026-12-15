@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Session 81426333 — z7 live pipeline repair (z7_events.market_count) · Kalshi DEMO live desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="session">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Kalshi DEMO live desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span></div>
+  <nav class="main" id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <h1>Session 81426333 — z7 live pipeline repair (2026-12-15)</h1>
+  <p class="lead">This session found that the deployed Supabase-backed live desk (the <code>desk-api</code> Edge Function, project <code>feaxzaenefobyfiuyyur</code>) was <b>dead in production</b>: every scheduled discovery run failed with a PostgREST schema error, so the live terminal had no events, no quote-tracked markets, no alerts, no paper trades and no demo orders even though pg_cron jobs were active and the signing key worked. Root cause and fix below; every value is a direct read from the Supabase connector or an official endpoint (<code>fetch_page</code>) with the timestamp shown.</p>
+  <div class="notice info">Verdict: <b>fixed live and verified end-to-end</b> — discovery, quotes, ticks and the first live ≥ $0.10 alert are flowing again. No strategy profitability claim is made or implied.</div>
+
+  <h2>1 · What was broken (measured 2026-12-15T18:24–18:34Z)</h2>
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>Observation</th><th>Value</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td><code>z7_events</code> rows</td><td>0</td><td>Supabase connector <code>execute_query</code> 18:25Z (table <code>z7_events</code>)</td></tr>
+      <tr><td><code>z7_markets</code> / <code>z7_ticks</code> / <code>z7_swings</code> / <code>z7_sim_trades</code> rows</td><td>0 / 0 / 0 / 0</td><td>Supabase connector <code>execute_query</code> 18:25Z</td></tr>
+      <tr><td><code>z7_series</code> rows</td><td>6,096 (catalog present)</td><td>Supabase connector 18:26Z</td></tr>
+      <tr><td><code>z7_jobs.discover</code></td><td><code>run_count</code> 226, <code>last_success_at</code> null, <code>last_error</code> = “Supabase POST z7_events failed: Could not find the 'market_count' column of 'z7_events' in the schema cache”, phase <code>resolution_followup</code>, <code>artifact_generated_at</code> 18:22:59Z</td><td>Supabase connector 18:32Z</td></tr>
+      <tr><td><code>z7_jobs.quotes</code></td><td><code>tracked: 0</code>, <code>need_discovery: true</code></td><td>Supabase connector 18:32Z</td></tr>
+      <tr><td><code>z7_jobs.account</code></td><td>healthy (<code>balance_dollars</code> 2567.3326; 3 positions; 4 orders; 5 fills)</td><td>Supabase connector 18:32Z</td></tr>
+      <tr><td>pg_cron jobs</td><td><code>z7-quotes-15s</code> (15 s), <code>z7-discover-5m</code> (*/5), <code>z7-account-60s</code> (* * * * *), <code>z7-maintenance-daily</code> — all active</td><td>Supabase connector <code>cron.job</code> 18:28Z</td></tr>
+      <tr><td><code>z7_events</code> columns</td><td>24 columns; no <code>market_count</code></td><td>Supabase connector <code>information_schema.columns</code> 18:28Z</td></tr>
+      <tr><td>Published Actions artifact carries <code>market_count</code></td><td>Every event row in <code>live-markets.json</code> includes <code>market_count</code>; <code>validateActionsSnapshot</code> accepts it, and the ingest persisted the rows verbatim</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/terminal/data/live-markets.json" target="_blank" rel="noopener">docs/terminal/data/live-markets.json</a></td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Mechanism:</b> <code>desk-api</code> discovery ingests the Actions <code>live-markets.json</code> leader rows and POSTs them to <code>z7_events</code>. The rows include <code>market_count</code> (emitted by the collector), but the table created in <code>supabase/migrations/20261214_live_terminal.sql</code> never defined that column. PostgREST therefore rejected <b>every</b> insert batch with PGRST204, the discover job threw before writing events or markets, <code>quotes</code> found nothing to track, and the public snapshot stayed empty.</p>
+
+  <h2>2 · Fix applied</h2>
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>Change</th><th>Detail</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Additive migration (applied live)</td><td><code>alter table public.z7_events add column if not exists market_count integer;</code> — recorded by Supabase as migration <code>20261215183137</code> (<code>z7_events_market_count</code>). Nullable, so older rows/writers stay valid.</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/supabase/migrations/20261215_z7_events_market_count.sql" target="_blank" rel="noopener">migration file</a> · Supabase connector <code>list_migrations</code> 18:37Z</td></tr>
+      <tr><td>Edge source made explicit</td><td><code>backend/edge/desk-api-entry.mjs</code>: <code>eventRow()</code> now emits <code>market_count: Array.isArray(markets) ? markets.length : null</code> (the ingest path that calls <code>eventRow</code> for closed-follow-up events previously omitted the field entirely).</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/backend/edge/desk-api-entry.mjs" target="_blank" rel="noopener">backend/edge/desk-api-entry.mjs</a></td></tr>
+      <tr><td>Regenerated bundles</td><td><code>supabase/functions/desk-api/index.ts</code> + <code>bundle.js</code> rebuilt with <code>npm run build:desk</code>; <code>scripts/build-desk-edge.mjs --check</code> and <code>scripts/build-desk-release.mjs --check</code> pass.</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/build-desk-edge.mjs" target="_blank" rel="noopener">build-desk-edge.mjs</a></td></tr>
+      <tr><td>Regression test</td><td><code>tests/session-81426333-market-count.test.mjs</code> — 3/3 pass: <code>eventRow</code> emits <code>market_count</code> equal to child-market count; empty array gives 0 (never <code>undefined</code>); a leader event carrying <code>market_count</code> still passes <code>validateActionsSnapshot</code>.</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/tests/session-81426333-market-count.test.mjs" target="_blank" rel="noopener">test file</a></td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Kalshi official references used for payload/schema semantics: <a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener noreferrer">Get Events</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener noreferrer">Get Markets</a> · <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener noreferrer">API environments</a>.</p>
+
+  <h2>3 · Live verification after the fix (18:35–18:39Z)</h2>
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>Check</th><th>Observed</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Discover job</td><td><code>last_success_at</code> 2026-12-15T18:35:01Z, <code>last_error</code> null; metadata: <code>persisted_events</code> 25, <code>persisted_markets</code> 653, <code>quote_ticker_count</code> 69, <code>complete_scan</code> true, <code>open_events_scanned</code> 17,851, <code>in_scope_open_events</code> 8,542, <code>series_cataloged_at</code> 18:25:42Z, candidate events per topic gas 78 / elections 7,099 / culture 711 / crypto 633 / golf 21</td><td>Supabase connector <code>z7_jobs</code> 18:36–18:37Z</td></tr>
+      <tr><td>Table counts</td><td><code>z7_events</code> 25 · <code>z7_markets</code> 653 · <code>z7_swing_state</code> 69 · <code>z7_ticks</code> 397 → 554 → 638 → 713 → 963 (18:37→18:40:34Z)</td><td>Supabase connector 18:37–18:52Z</td></tr>
+      <tr><td>Quotes job</td><td><code>tracked: 69</code> (was <code>tracked: 0, need_discovery: true</code>); ticks every ~15 s</td><td>Supabase connector <code>z7_jobs</code> 18:36Z</td></tr>
+      <tr><td>First live alert</td><td><code>z7_swings</code> id 1: <code>KXECCOMPACT-30</code> (elections), <code>official_previous_trade</code>, from 0.0100 → to 0.9900, Δ +0.9800, 49.57 s window, observed 18:37:15Z, <code>model_score</code> 37, <code>model_liked</code> false, <code>candidate_side</code> yes</td><td>Supabase connector <code>z7_swings</code> 18:38Z · <a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/trades?ticker=KXECCOMPACT-30&amp;limit=2" target="_blank" rel="noopener noreferrer">Kalshi demo trades endpoint</a></td></tr>
+      <tr><td>Ranked events per topic (top ranks)</td><td>crypto: KXBTCD-26DEC1517 ($20.79M/24h, 80 markets) …; culture: KXRT-AVE ($4.57M, 11); elections: KXPRESNOMD-28 ($19.43M, 87); gas: KXAAAGASM-26DEC31 ($3,823, 5); golf: KXPGATOUR-MAST27 ($55, 52)</td><td>Supabase connector <code>z7_events</code> 18:37Z · <a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/snapshot" target="_blank" rel="noopener noreferrer">/desk-api/snapshot</a></td></tr>
+      <tr><td>Public snapshot</td><td>HTTP 200; 25 events, 69 quote-tracked markets, <code>private_routes_locked: true</code>, <code>account_gated: false</code></td><td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/snapshot" target="_blank" rel="noopener noreferrer">desk-api/snapshot</a> fetched 18:36:32Z</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>4 · Overlap handled (not this session's claim)</h2>
+  <p>Session <code>5bd3d9b0</code> claimed Supabase F-30/F-31 remediation at <b>18:29:46Z</b> — before this session's claim at 18:35Z — and deployed gated <code>desk-api</code> (v17/v18) and <code>kalshi</code> (v13) with a <code>DESK_ACCESS_TOKEN</code> secret, and set <code>DESK_DEMO_TRADING_ENABLED=false</code> (18:33:41Z). This session therefore <b>dropped</b> its planned redeploy/secret step and only records the resulting probe state, leaving F-30/F-31 closure evidence to <code>5bd3d9b0</code>:</p>
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>Probe (unauthenticated, 18:36Z)</th><th>Observed after 5bd3d9b0's deploy</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td><code>/desk-api/health</code></td><td><code>version</code> 10, <code>private_routes_locked: true</code>, <code>demo_trading_enabled: false</code>, <code>key_type</code> ed25519</td><td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/health" target="_blank" rel="noopener noreferrer">desk-api/health</a></td></tr>
+      <tr><td><code>/kalshi/health</code></td><td><code>privateRoutesLocked: true</code>, <code>demoOrdersEnabled: false</code></td><td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/health" target="_blank" rel="noopener noreferrer">kalshi/health</a></td></tr>
+      <tr><td><code>/desk-api/selftest</code></td><td>Locked (HTTP error on unauthenticated fetch — fail-closed; prior 18:34Z probe before deploy returned 200 with signed balance)</td><td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/selftest" target="_blank" rel="noopener noreferrer">desk-api/selftest</a></td></tr>
+      <tr><td>Function versions</td><td><code>desk-api</code> v18, <code>kalshi</code> v13, <code>kalshi-public-proxy</code> v8, <code>engine</code> v19 — all ACTIVE</td><td>Supabase connector <code>list_edge_functions</code> 18:37Z</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>5 · What remains open / unverified</h2>
+  <ul>
+    <li><b>F-01</b> — the chat-disclosed demo Ed25519 key still needs rotation by the account owner (no key material was used, copied or written by this session).</li>
+    <li><b>Paper trades &amp; demo orders</b>: <code>z7_sim_trades</code> and <code>z7_demo_orders</code> were 0 at 18:39Z. Paper trades open only when a swing passes <code>strategyOrdersForSwing</code> (model-liked / wide-spread fade rules); demo orders require <code>DESK_DEMO_TRADING_ENABLED=true</code> (currently false). Whether they fill is not yet observed — left blank rather than assumed.</li>
+    <li><b>Backtests — now verified populated (18:52Z):</b> <code>z7_backtests</code> 6 rows (two runs × three strategies <code>swing_momentum</code>, <code>swing_fade</code>, <code>liquid_payoff</code>), latest run 2,369 ticks spanning 18:35:04Z → 18:49:50Z with <code>trade_count</code> 0 / <code>realized_pnl</code> 0 for all three strategies. <code>z7_ticks</code> had grown to 2,692 rows and <code>z7_events</code> 25 at 18:52Z. No strategy trade has been opened yet (<code>z7_sim_trades</code> 0); the single observed swing did not pass the paper-entry rules (<code>model_liked</code> false). No profitability claim.</li>
+    <li><b>Deployment of the new edge bundle</b> (the <code>market_count</code> emit in <code>eventRow</code>) is not required for the live fix: the ingest path posts the Actions artifact rows verbatim, and those rows already carry <code>market_count</code>; the migration was sufficient. The rebuilt <code>index.ts</code>/<code>bundle.js</code> are staged in the repo for the next deploy by the function owner.</li>
+  </ul>
+
+  <footer id="foot"></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

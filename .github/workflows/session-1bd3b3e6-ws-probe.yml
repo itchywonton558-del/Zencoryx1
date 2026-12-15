@@ -1,0 +1,42 @@
+name: Session 1bd3b3e6 demo WebSocket probe check
+
+# Offline check for the session 1bd3b3e6 deliverables: runs the evidence test and
+# fails if the committed evidence/report pick up credential material or account
+# identifiers. No secrets, no network calls, no schedule trigger (manual/PR only).
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/session-1bd3b3e6-ws-probe.yml'
+      - 'supabase/functions/ws-probe/**'
+      - 'tests/session-1bd3b3e6-ws-probe.test.mjs'
+      - 'data/session-1bd3b3e6/**'
+      - 'docs/session-1bd3b3e6/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: session-1bd3b3e6-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ws-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run session 1bd3b3e6 tests (offline)
+        run: node --test tests/session-1bd3b3e6-ws-probe.test.mjs
+      - name: Sanitization check on committed evidence and report
+        run: |
+          if grep -n 'PRIVATE KEY\|KALSHI-ACCESS-SIGNATURE"\|"user_id"\|"order_id"\|"client_order_id"' \
+            data/session-1bd3b3e6/ws-probe.json docs/session-1bd3b3e6/index.html; then
+            echo "sanitization check failed"; exit 1
+          fi
+          echo "sanitization check passed"
+      - name: Check report page links
+        run: node scripts/check-links.js
