@@ -1560,7 +1560,7 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
   - `docs/kalshi-live/app.js` (additive: nav entry for Hypothesis page only)
   - `docs/kalshi-live/strategies.html` (additive link to Hypothesis page only)
   - `docs/kalshi-live/portfolio.html` (additive demo-account reconciliation explainer only)
-  - `docs/kalshi-live/flagged.html` (append F-20/F-21 rows for this session only)
+  - `docs/kalshi-live/flagged.html` (append F-27/F-28/F-29 rows for this session only)
   - `docs/kalshi-live/executive-summary.html` (append one bullet linking Hypothesis page only)
   - `docs/kalshi-live/connections.html` (append Vercel-enabled row note for this session only)
   - `scripts/kalshi/robustness.mjs` (NEW — deterministic robustness stats from committed snapshot)
