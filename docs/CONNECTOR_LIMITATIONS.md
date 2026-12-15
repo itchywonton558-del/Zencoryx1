@@ -32,3 +32,18 @@ This log records what was attempted across the requested systems (GitHub, Vercel
 ## Security note
 - The Kalshi demo private key provided in the prompt was **not** written to disk, logs, commits, or connector artifacts.
 - No API keys are embedded in the static site.
+
+---
+
+## 2026-12-15 Re-check — session `arena-b16a898d`
+
+`list_connector_tools` results observed on **2026-12-15**:
+- `github`: `unsupported` (`git`/`gh` CLI used instead).
+- `vercel`: `disconnected`.
+- `supabase`: `disconnected`.
+- `linear`: `disconnected`.
+- `notion`: `disconnected`.
+- `google-docs` (`google_docs`): `disconnected`.
+- `google-sheets` (`google_sheets`): `disconnected`.
+
+Earlier 2026-12-14 connector results above are preserved as historical logs; none of those external systems were re-verified or written to in session `arena-b16a898d`. See [`../review-2026-12-15.html`](../review-2026-12-15.html) and [`../LIMITATIONS.md`](../LIMITATIONS.md).
