@@ -176,6 +176,7 @@ Deno.serve(async (req: Request) => {
       demoBase: DEMO_BASE_ENV, productionBase: PROD_BASE,
       keyConfigured: Boolean(KEY_ID && pemBody()),
       signingKeyImported: Boolean(await signingKey()),
+      privateRoutesLocked: !DESK_TOKEN,
       demoOrdersEnabled: ORDERS_ENABLED,
       defaultMarketEnv: "prod (public read-only)",
       privateRoutes: "demo only",

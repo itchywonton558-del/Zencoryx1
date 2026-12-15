@@ -221,10 +221,32 @@ export function askPriceFor(side, market) {
   return round(p, 4);
 }
 
-/** Paper-trade math (fees excluded — flagged limitation). */
+/** Paper-trade math (fees excluded in ledger — see estimateTakerFee / estimateMakerFee). */
 export function openTrade({ contracts, price }) {
   const cost = round(contracts * price, 4);
   return { contracts, price: round(price, 4), cost };
+}
+
+/**
+ * Estimated Kalshi quadratic trading fee, rounded UP to the cent (conservative non-direct grid).
+ * Standard taker formula: ceil(M × 0.07 × C × P × (1 - P)).
+ * Standard maker formula: ceil(M × 0.0175 × C × P × (1 - P)) (M = 0 on standard markets).
+ * Per-series `fee_multiplier` can differ (e.g. 0 on KXBTCY, maker fees on KXAAAGASM);
+ * callers should pass the series multiplier from GET /series/{series_ticker} when known.
+ * Sources: https://kalshi.com/fee-schedule and https://docs.kalshi.com/getting_started/fee_rounding
+ */
+export function estimateTakerFee(contracts, price, multiplier = 1) {
+  const c = num(contracts), p = num(price), m = num(multiplier);
+  if (!(c > 0) || !(p > 0 && p < 1) || !(m > 0)) return 0;
+  const raw = m * 0.07 * c * p * (1 - p);
+  return Math.max(0, Math.ceil(raw * 100 - 1e-12) / 100);
+}
+
+export function estimateMakerFee(contracts, price, multiplier = 0) {
+  const c = num(contracts), p = num(price), m = num(multiplier);
+  if (!(c > 0) || !(p > 0 && p < 1) || !(m > 0)) return 0;
+  const raw = m * 0.0175 * c * p * (1 - p);
+  return Math.max(0, Math.ceil(raw * 100 - 1e-12) / 100);
 }
 
 /** Payout + P&L when a binary market settles. settlementValue is 1 or 0 (YES payout). */
