@@ -41,6 +41,12 @@ def main():
     new_meta = load("docs/kalshi-live/data/meta.json")
     old_z7 = show("docs/terminal/data/live-markets.json") or {}
     new_z7 = load("docs/terminal/data/live-markets.json")
+    # Durable engine state: commit it when git has no copy yet, or at least every 3 runs,
+    # so alert baselines survive an Actions-cache miss without committing every 15 minutes.
+    old_state = show("data/live/engine-state.json")
+    new_state = load("data/live/engine-state.json")
+    old_runs = (old_state or {}).get("runCount")
+    new_runs = (new_state or {}).get("runCount")
 
     why = []
     if len(new_alerts.get("alerts", [])) != len(old_alerts.get("alerts", [])):
@@ -59,6 +65,10 @@ def main():
         why.append("z7-first-run")
     elif new_leaders != old_leaders:
         why.append("z7-leaders")
+    if old_state is None and new_runs:
+        why.append("state-first-commit")
+    elif isinstance(old_runs, int) and isinstance(new_runs, int) and new_runs - old_runs >= 3:
+        why.append("state-checkpoint")
 
     try:
         old_t = datetime.datetime.fromisoformat(old_meta.get("generatedIso", "").replace("Z", "+00:00"))

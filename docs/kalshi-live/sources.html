@@ -31,7 +31,8 @@
       <tr><td>Rate limits</td><td>Token buckets (Read/Write), default cost 10 tokens/request, <code>429 too_many_requests</code> with <code>X-RateLimit-*</code> headers; unauthenticated public requests have separate limits</td><td><a href="https://docs.kalshi.com/getting_started/rate_limits" target="_blank" rel="noopener noreferrer">Rate Limits and Tiers</a></td></tr>
     </tbody>
   </table></div>
-  <h2>Live browser-CORS measurement (evidence, not assumption)</h2>
+  <div class="notice info"><b>Re-verified 2026-12-15</b> against the official pages linked in the table above: demo REST/WS bases, the three authentication headers and the signed string (timestamp + METHOD + path without query string), the 30-second timestamp tolerance, the order-book shape (bids only, <code>orderbook_fp.yes_dollars</code>/<code>no_dollars</code>, best bid last), the events page limit (max 200), the candlestick endpoint (<code>period_interval</code> 1/60/1440 minutes, at most 5,000 periods per request, <code>start_ts</code>/<code>end_ts</code> in seconds) and the token-bucket rate limits (default cost 10 tokens, Read/Write buckets, <code>429 too_many_requests</code>, <code>X-RateLimit-*</code> headers). No claim on this page is taken from memory.</div>
+<h2>Live browser-CORS measurement (evidence, not assumption)</h2>
   <article class="card" id="corsProbe"><div class="muted small">Loading probe…</div></article>
   <h2>Collector run log (last runs)</h2>
   <div class="tblwrap short"><table>
