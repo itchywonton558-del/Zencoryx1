@@ -213,3 +213,17 @@ Every table row on `docs/kalshi-live/strategy-testing.html` and `docs/kalshi-liv
 | V-12 | Demo-account balance | — (blank) | unverified (F-34) | https://docs.kalshi.com/api-reference/portfolio/get-balance |
 | V-14 | Link integrity | 241 docs; 3,147 links; 0 broken | verified | https://docs.github.com/en/pages |
 | V-16 | Research tests | 23/24 PASS; 1 pre-existing failure | flagged (F-35) | https://github.com/itchywonton558-del/Zencoryx1/blob/main/tests/research-dashboard.test.mjs |
+## Addendum — session `e312263b` (2026-12-15 UTC)
+
+| Check | Result | Evidence |
+|---|---|---|
+| `npm run check` (full baseline) | **PASS, exit 0** — terminal 39/39, research 24/24 | run after rebase onto `main` `b8c2cd3` (contains PR #117) |
+| `node --test tests/research-dashboard.test.mjs` | **4/4 pass** | stale empty-state wait already fixed on `main` by `33f7983` (session `efaa3d51`) — takeover closed, no duplicate fix |
+| `python3 scripts/verify_site.py` | **6/6 PASS** — JS syntax ×12 files, credential hygiene (no key ID / private key in tracked files), source register 25 rows, public proxy, overall build | repo script |
+| Link integrity (`scripts/check-links.js` inside `npm run check`) | **0 broken** | repo script |
+| Vercel `zencoryx1-kalshi-relay` | production **READY** at commit `1c23443`; `gitProviderOptions.createDeployments: false`; Hobby plan | connector `list_projects`, 18:28Z |
+| Supabase | `list_projects` → **HTTP 502** (F-E312-01); `validate_credential` ✓; `list_organizations` ✓ (`koqgajiriljkkvbqjgmc`) | connector, 18:28–18:29Z — inventory **blank + flagged**, not inferred |
+| Linear / Notion / Google Docs / Google Sheets writes | issue **X24-30** created; Notion page `437f5ba3-4326-8120-b2f5-c7df38ad4858`; Doc `1S2PXfxZ8NPDhoIxTSOZupX7TlRFDSw18Du5hs3fPumE` appended; Sheet `1bfrrFPKQGKjfhVMZwTTNDSJK22BFoSZh0UzojUFQmRo` 130 cells | connector responses, 18:29–18:30Z |
+| Google Slides / Google Drive | tool listing only — **no write-coverage claim** (F-E312-05) | `list_connector_tools` |
+
+Session verification desk (source-linked requirement matrix): `docs/session-e312263b/verification.html`.
