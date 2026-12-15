@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "generatedIso": "2026-12-15T07:27:49.098Z",
+  "generatedIso": "2026-12-15T07:31:37.606Z",
   "environment": "demo",
   "contractsPerTrade": 10,
   "dataset": {
     "mode": "kalshi_demo_historical_api",
-    "collectedAt": "2026-12-15T07:27:48.386Z",
+    "collectedAt": "2026-12-15T07:31:36.415Z",
     "apiBase": "https://external-api.demo.kalshi.co/trade-api/v2",
     "marketsCount": 378,
     "strictMarketsCount": 358,
@@ -120,12 +120,12 @@
     "overridesCount": 18
   },
   "liveSnapshotMeta": {
-    "generatedIso": "2026-12-15T07:22:31.000Z",
-    "runs": 31,
-    "alerts": 74,
-    "highRoiAlerts": 41,
+    "generatedIso": "2026-12-15T07:27:06.000Z",
+    "runs": 34,
+    "alerts": 76,
+    "highRoiAlerts": 42,
     "resolutions": 99,
-    "openPositions": 44,
+    "openPositions": 45,
     "closedTrades": 6
   },
   "strategies": [
@@ -9626,7 +9626,7 @@
   },
   "liveAudit": {
     "available": true,
-    "generatedIso": "2026-12-15T07:22:31.000Z",
+    "generatedIso": "2026-12-15T07:27:06.000Z",
     "summary": {
       "closedTrades": 6,
       "uniqueClosedTickers": 2,
@@ -9636,15 +9636,15 @@
       "netClosedPnlAfterFees": -11.76,
       "allMathReconciled": true,
       "askVsModelGapCount": 1,
-      "openPositions": 44,
-      "matchedBidCount": 44,
+      "openPositions": 45,
+      "matchedBidCount": 45,
       "unmatchedBidCount": 0,
-      "sumUnrealizedLast": -37.6,
-      "sumUnrealizedLastMatched": -37.6,
-      "sumUnrealizedBid": -62.1,
-      "markToLastInflation": 24.5,
-      "zeroBidOpenCount": 0,
-      "alertsTotal": 74
+      "sumUnrealizedLast": -38.2,
+      "sumUnrealizedLastMatched": -38.2,
+      "sumUnrealizedBid": -63.7,
+      "markToLastInflation": 25.5,
+      "zeroBidOpenCount": 1,
+      "alertsTotal": 76
     },
     "feeScheduleUrl": "https://kalshi.com/docs/kalshi-fee-schedule.pdf",
     "closedRepriced": [
@@ -9813,37 +9813,17 @@
         "unrealizedBid": -0.1,
         "distortion": -8.8,
         "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXVPRESNOMD-28-PB"
-      },
-      {
-        "id": "swing-reversion|KXROLEINPRODUCTIONDOOMSDAY-MAR|1797318453",
-        "strategy": "swing-reversion",
-        "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
-        "side": "no",
-        "entryPrice": 0.18,
-        "markLast": 0.24,
-        "currentBid": 0.13,
-        "spread": 0.11,
-        "unrealizedLast": 0.6,
-        "unrealizedBid": -0.5,
-        "distortion": 1.1,
-        "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-MAR"
-      },
-      {
-        "id": "model-high-roi|KXROLEINPRODUCTIONDOOMSDAY-MAR|1797318453",
-        "strategy": "model-high-roi",
-        "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
-        "side": "no",
-        "entryPrice": 0.18,
-        "markLast": 0.24,
-        "currentBid": 0.13,
-        "spread": 0.11,
-        "unrealizedLast": 0.6,
-        "unrealizedBid": -0.5,
-        "distortion": 1.1,
-        "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-MAR"
       }
     ],
     "concentrationRows": [
+      {
+        "strategy": "model-high-roi",
+        "openPositions": 9,
+        "uniqueEvents": 7,
+        "topEvent": "KXRT-AVE",
+        "topEventCount": 3,
+        "topEventShare": 0.3333
+      },
       {
         "strategy": "swing-reversion",
         "openPositions": 12,
@@ -9851,14 +9831,6 @@
         "topEvent": "KXRT-AVE",
         "topEventCount": 6,
         "topEventShare": 0.5
-      },
-      {
-        "strategy": "model-high-roi",
-        "openPositions": 8,
-        "uniqueEvents": 6,
-        "topEvent": "KXRT-AVE",
-        "topEventCount": 3,
-        "topEventShare": 0.375
       },
       {
         "strategy": "momentum",
