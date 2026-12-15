@@ -1652,6 +1652,7 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 
 
 
+
 ### Session `1e572744` — final Pages + follow-up record
 
 - **PR [#85](https://github.com/itchywonton558-del/Zencoryx1/pull/85)** (desk-UI currency-sign fix in `docs/kalshi-live/app.js`) — MERGED 2026-12-15T07:22:21Z, merge commit `3d57250a297545ed3f8305635a1b687b5c388187`, `validate` PASS.
@@ -1712,6 +1713,7 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
   - **Conflicts resolved:** merged `origin/main` (`026e226`) cleanly; only `COORDINATION.md` had an append-only tail conflict, resolved by preserving 100% of both blocks (zero other-session work discarded). Updated `F-SYNC-01` to note PR #71 already fixed `api/sync.js` on `main`.
   - **Official sources used:** [Kalshi Fee Schedule PDF (2026-07-07)](https://kalshi.com/docs/kalshi-fee-schedule.pdf), [Fee Schedule](https://kalshi.com/fee-schedule), [API Environments](https://docs.kalshi.com/getting_started/api_environments), [Get Markets](https://docs.kalshi.com/api-reference/market/get-markets), [Get Market Candlesticks](https://docs.kalshi.com/api-reference/market/get-market-candlesticks), [Create Order V2](https://docs.kalshi.com/api-reference/orders/create-order-v2), [Authenticated Requests](https://docs.kalshi.com/getting_started/quick_start_authenticated_requests).
   - **Integration request:** navigation owner may add a link to `docs/strategy-lab/index.html` from root `index.html` and `docs/kalshi-live/index.html` (left untouched here to respect non-overlapping parallel-session scope).
+
 
 ---
 
