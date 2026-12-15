@@ -547,29 +547,80 @@ function contextLinks(event, series) {
   return links;
 }
 
-async function enrichEvents(ids, eventMap, seriesMap, deadline) {
-  const enriched = new Map();
-  for (const group of chunks([...new Set(ids)], 20)) {
-    if (Date.now() > deadline) throw new HttpError(504, 'discovery_deadline', 'Event enrichment exceeded its time budget.');
+export async function evaluateEventUniverse(eventMap, unresolved, seriesMap, deadline) {
+  const baseMap = new Map(eventMap);
+  for (const existing of unresolved) {
+    if (baseMap.has(existing.event_ticker)) continue;
+    const seriesEntry = seriesMap.get(existing.series_ticker) || {
+      classification: { topic: existing.topic, method: 'prior_verified_series', evidence: 'Previously persisted in-scope event' },
+      series: { ticker: existing.series_ticker },
+    };
+    baseMap.set(existing.event_ticker, { ...existing, _topic: existing.topic, _series: seriesEntry.series, _seriesEntry: seriesEntry });
+  }
+  const unresolvedIds = new Set(unresolved.map((event) => event.event_ticker));
+  const leaders = Object.fromEntries(TOPICS.map((topic) => [topic.slug, []]));
+  const counts = Object.fromEntries(TOPICS.map((topic) => [topic.slug, 0]));
+  const watchlist = new Map();
+  const processed = new Set();
+  let nestedMarkets = 0;
+  let activeMarkets = 0;
+
+  function consider(event) {
+    if (processed.has(event.event_ticker) || !baseMap.has(event.event_ticker)) return;
+    const base = baseMap.get(event.event_ticker);
+    const seriesEntry = seriesMap.get(event.series_ticker) || base._seriesEntry;
+    if (!seriesEntry) throw new HttpError(502, 'series_mapping_missing', `No verified series mapping for ${event.event_ticker}.`);
+    processed.add(event.event_ticker);
+    event._topic = seriesEntry.classification.topic;
+    event._series = seriesEntry.series;
+    event._seriesEntry = seriesEntry;
+    event._markets = (event.markets || []).filter(validBinaryMarket);
+    nestedMarkets += event._markets.length;
+    if (unresolvedIds.has(event.event_ticker)) watchlist.set(event.event_ticker, event);
+    const activeCount = event._markets.reduce((count, market) => count + (market.status === 'active' ? 1 : 0), 0);
+    if (!activeCount) return;
+    activeMarkets += activeCount;
+    counts[event._topic] += 1;
+    const entry = { event, activity: eventActivity(event._markets) };
+    const leaderboard = leaders[event._topic];
+    leaderboard.push(entry);
+    leaderboard.sort((a, b) => compareEventActivity(
+      { event_ticker: a.event.event_ticker, ...a.activity },
+      { event_ticker: b.event.event_ticker, ...b.activity },
+    ));
+    // Only five leaders per topic and prior unresolved leaders are retained;
+    // every other raw nested event is released immediately.
+    if (leaderboard.length > EVENTS_PER_TOPIC) leaderboard.pop();
+  }
+
+  const ids = [...baseMap.keys()];
+  const groups = chunks(ids, 20);
+  await mapLimit(groups, 3, async (group) => {
+    if (Date.now() > deadline) throw new HttpError(504, 'discovery_deadline', 'Scoped event enrichment exceeded its time budget; partial rankings were discarded.');
+    const requested = new Set(group);
     const query = new URLSearchParams({ tickers: group.join(','), with_nested_markets: 'true' });
     let cursor = '';
+    let pages = 0;
     do {
+      if (++pages > 5 || Date.now() > deadline) throw new HttpError(504, 'discovery_deadline', 'Event batch pagination exceeded its budget.');
       if (cursor) query.set('cursor', cursor);
       const result = await kalshi(`/events?${query}`);
-      for (const event of result.data.events || []) {
-        const base = eventMap.get(event.event_ticker);
-        const seriesEntry = seriesMap.get(event.series_ticker) || base?._seriesEntry;
-        if (!seriesEntry) continue;
-        event._topic = seriesEntry.classification.topic;
-        event._series = seriesEntry.series;
-        event._seriesEntry = seriesEntry;
-        event._markets = (event.markets || []).filter(validBinaryMarket);
-        enriched.set(event.event_ticker, event);
-      }
+      if (!Array.isArray(result.data.events)) throw new HttpError(502, 'upstream_schema', 'Scoped event response omitted events.');
+      for (const event of result.data.events) if (requested.has(event.event_ticker)) consider(event);
       cursor = result.data.cursor || '';
     } while (cursor);
+  });
+  const missingOpen = [...eventMap.keys()].filter((id) => !processed.has(id));
+  if (missingOpen.length) {
+    throw new HttpError(502, 'discovery_incomplete', `${missingOpen.length} in-scope open events were not returned by scoped enrichment; partial rankings were discarded.`);
   }
-  return enriched;
+  const retained = new Map(watchlist);
+  for (const rows of Object.values(leaders)) for (const { event } of rows) retained.set(event.event_ticker, event);
+  return {
+    ranked: leaders, retained, perTopicCandidates: counts,
+    enrichedCount: processed.size, batchCount: groups.length,
+    nestedMarkets, activeMarkets,
+  };
 }
 
 export async function discoverOpenEvents() {
@@ -606,67 +657,14 @@ export async function discoverOpenEvents() {
         }
       },
     });
-    const activityKeys = ['volume_24h_fp', 'dollar_volume_24h', 'lifetime_dollar_volume', 'open_interest_dollars', 'estimated_turnover_24h'];
-    const activeStats = new Map();
-    let inScopeActiveMarkets = 0;
-    const marketPages = await scanAllPages('/markets', { limit: '1000', status: 'open', mve_filter: 'exclude' }, 'markets', {
-      maxPages: 120, deadline,
-      onPage: async (markets) => {
-        for (const market of markets) {
-          const event = eventMap.get(market.event_ticker);
-          if (!event || !validBinaryMarket(market)) continue;
-          inScopeActiveMarkets += 1;
-          if (!activeStats.has(event.event_ticker)) {
-            activeStats.set(event.event_ticker, Object.fromEntries(activityKeys.map((key) => [key, null])));
-          }
-          const aggregate = activeStats.get(event.event_ticker);
-          const activity = marketActivity(market);
-          for (const key of activityKeys) {
-            if (activity[key] !== null) aggregate[key] = (aggregate[key] || 0) + activity[key];
-          }
-        }
-      },
-    });
-
-    const candidateIds = new Set(unresolved.map((event) => event.event_ticker));
-    const perTopicCandidates = {};
-    for (const topic of TOPICS) {
-      const candidates = [...activeStats.entries()]
-        .filter(([id]) => eventMap.get(id)?._topic === topic.slug)
-        .map(([event_ticker, activity]) => ({ event_ticker, ...activity }));
-      const activeLeaders = [...candidates].sort(compareEventActivity).slice(0, 15);
-      const lifetimeLeaders = [...candidates].sort((a, b) => (b.lifetime_dollar_volume || 0) - (a.lifetime_dollar_volume || 0)).slice(0, 5);
-      for (const item of [...activeLeaders, ...lifetimeLeaders]) candidateIds.add(item.event_ticker);
-      perTopicCandidates[topic.slug] = candidates.length;
-    }
-    const enriched = await enrichEvents(candidateIds, eventMap, seriesMap, deadline);
-    // Closed unresolved events may no longer appear in the open-event map; their
-    // existing metadata supplies series/topic while the event endpoint refreshes children.
-    const missingUnresolved = unresolved.filter((event) => !enriched.has(event.event_ticker));
-    for (const group of chunks(missingUnresolved, 10)) {
-      const fallbackMap = new Map(group.map((event) => [event.event_ticker, {
-        ...event,
-        _topic: event.topic,
-        _seriesEntry: { classification: { topic: event.topic }, series: { ticker: event.series_ticker } },
-      }]));
-      const fallbackSeries = new Map(group.map((event) => [event.series_ticker, {
-        classification: { topic: event.topic }, series: { ticker: event.series_ticker },
-      }]));
-      const more = await enrichEvents(group.map((event) => event.event_ticker), fallbackMap, fallbackSeries, deadline);
-      for (const [id, event] of more) enriched.set(id, event);
-    }
-
-    const ranked = {};
-    const selectedIds = new Set();
-    for (const topic of TOPICS) {
-      const rows = [...enriched.values()]
-        .filter((event) => event._topic === topic.slug && event._markets.some((market) => market.status === 'active'))
-        .map((event) => ({ event, activity: eventActivity(event._markets) }))
-        .sort((a, b) => compareEventActivity({ event_ticker: a.event.event_ticker, ...a.activity }, { event_ticker: b.event.event_ticker, ...b.activity }));
-      ranked[topic.slug] = rows.slice(0, EVENTS_PER_TOPIC);
-      rows.slice(0, EVENTS_PER_TOPIC).forEach(({ event }) => selectedIds.add(event.event_ticker));
-    }
-    for (const event of unresolved) selectedIds.add(event.event_ticker);
+    // Evaluate every in-scope open event through /events?tickers=...&with_nested_markets=true
+    // instead of downloading >120,000 mostly irrelevant open markets. Only the
+    // current five leaders/topic and prior unresolved leaders remain in memory.
+    const evaluation = await evaluateEventUniverse(eventMap, unresolved, seriesMap, deadline);
+    const ranked = evaluation.ranked;
+    const enriched = evaluation.retained;
+    const perTopicCandidates = evaluation.perTopicCandidates;
+    const selectedIds = new Set(enriched.keys());
 
     const rankById = new Map();
     for (const [topic, rows] of Object.entries(ranked)) {
@@ -714,10 +712,11 @@ export async function discoverOpenEvents() {
       series_catalog_count: universe.totalCount, series_cataloged_at: universe.catalogedAt,
       series_cache_used: universe.cacheUsed, series_refresh_warning: universe.staleAfterRefreshError || null,
       in_scope_series: topicSeriesCounts,
+      discovery_method: 'series_scoped_event_batches',
       open_events_scanned: eventPages.count, open_event_pages: eventPages.pages,
-      open_markets_scanned: marketPages.count, open_market_pages: marketPages.pages,
-      in_scope_open_events: eventMap.size, in_scope_active_markets: inScopeActiveMarkets,
-      candidate_events_per_topic: perTopicCandidates, enriched_events: enriched.size,
+      scoped_event_batches: evaluation.batchCount, nested_markets_evaluated: evaluation.nestedMarkets,
+      in_scope_open_events: eventMap.size, in_scope_active_markets: evaluation.activeMarkets,
+      candidate_events_per_topic: perTopicCandidates, enriched_events: evaluation.enrichedCount,
       quote_ticker_count: quoteTickerCount, backtests,
       leaders: Object.fromEntries(Object.entries(ranked).map(([topic, rows]) => [topic, rows.map(({ event, activity }) => ({
         event_ticker: event.event_ticker, title: event.title, market_count: event._markets.length,
@@ -1393,7 +1392,7 @@ export async function handleRequest(req) {
       let detectedKeyType = null;
       try { detectedKeyType = await keyType(); } catch { detectedKeyType = 'invalid'; }
       return json(req, detectedKeyType === 'invalid' ? 500 : 200, {
-        ok: detectedKeyType !== 'invalid', service: 'zencoryx-desk-api', version: 6, demo_only: true,
+        ok: detectedKeyType !== 'invalid', service: 'zencoryx-desk-api', version: 7, demo_only: true,
         auth_configured: Boolean(env('KALSHI_KEY_ID') && detectedKeyType && detectedKeyType !== 'invalid'), key_type: detectedKeyType,
         persistence_configured: Boolean(env('SUPABASE_URL') && env('SUPABASE_SERVICE_ROLE_KEY')),
         demo_trading_enabled: env('DESK_DEMO_TRADING_ENABLED') === 'true',

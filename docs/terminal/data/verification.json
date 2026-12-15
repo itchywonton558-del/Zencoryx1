@@ -1,0 +1,69 @@
+{
+  "updated_at": "2026-12-15T00:16:00Z",
+  "release": "arena-7c04567a-v7",
+  "checks": [
+    {
+      "id": "V-01",
+      "check": "Domain, Ed25519 signing, V2 order payload, risk cap, 429 backoff and causal replay unit tests",
+      "status": "passed",
+      "evidence": "23/23 node:test checks passed, including scoped batch leader selection, fail-closed omissions and 14-page DOM execution.",
+      "source": "https://github.com/itchywonton558-del/Zencoryx1/tree/0d94c4e0d83ccb90a0cc578bd876882aab099415/tests"
+    },
+    {
+      "id": "V-02",
+      "check": "Standalone Supabase Edge bundle syntax, import and health handler",
+      "status": "passed",
+      "evidence": "v7 streaming/scoped-discovery bundle SHA-256 761530b6393ba3740ab7e1852ecc7cc35fe3ef9b5b22632109a8fb4338f561a9; node syntax check passed.",
+      "source": "https://github.com/itchywonton558-del/Zencoryx1/blob/0d94c4e0d83ccb90a0cc578bd876882aab099415/supabase/functions/desk-api/bundle.js"
+    },
+    {
+      "id": "V-03",
+      "check": "Isolated Postgres schema, RLS and four scheduler definitions",
+      "status": "passed",
+      "evidence": "Migration arena_7c04567a_live_terminal applied; z7-quotes-15s, z7-discover-5m, z7-account-60s and z7-maintenance-daily are active.",
+      "source": "https://supabase.com/dashboard/project/feaxzaenefobyfiuyyur/database/migrations"
+    },
+    {
+      "id": "V-04",
+      "check": "Deployed Deno WebCrypto Ed25519 signed Kalshi demo requests",
+      "status": "passed",
+      "evidence": "GET /exchange/status and GET /portfolio/balance both returned HTTP 200 at 2026-12-14T23:51:18Z.",
+      "source": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/selftest"
+    },
+    {
+      "id": "V-05",
+      "check": "Account-wide balance/positions/orders/fills/settlements reconciliation",
+      "status": "passed",
+      "evidence": "Account job succeeded in 1360ms at 2026-12-14T23:54:03Z with one position, two orders and one fill from account-wide activity.",
+      "source": "https://docs.kalshi.com/api-reference/portfolio/get-positions"
+    },
+    {
+      "id": "V-06",
+      "check": "Legacy public order-gateway security probe and mitigation",
+      "status": "mitigated",
+      "evidence": "pg_net request 83 with empty JSON returned 400 ticker_required without caller auth; KALSHI_ALLOW_DEMO_ORDERS set to 0. desk-api exposes no public order route.",
+      "source": "https://docs.kalshi.com/api-reference/orders/create-order-v2"
+    },
+    {
+      "id": "V-07",
+      "check": "Complete live market discovery and top-five event ranking in every topic",
+      "status": "pending",
+      "evidence": "v7 scoped event-batch discovery is running. Earlier global scans proved >120,000 mostly out-of-scope markets and wrote no partial rankings.",
+      "source": "https://docs.kalshi.com/api-reference/market/get-markets"
+    },
+    {
+      "id": "V-08",
+      "check": "Terminal generator, recursive link/CSP/source audit and 14-page DOM smoke test",
+      "status": "passed",
+      "evidence": "14/14 HTML pages passed static audit and jsdom execution; chart window, YES/NO depth, dialog, filters, portfolio tables and sourced CSV verified.",
+      "source": "https://github.com/itchywonton558-del/Zencoryx1/blob/arena/7c04567a-zencoryx1/tests/desk-terminal.test.mjs"
+    },
+    {
+      "id": "V-09",
+      "check": "Pull request, merge to main, GitHub Actions and public Pages/Vercel delivery",
+      "status": "pending",
+      "evidence": "Pending final integration; updated only after measured deployment and public-content fetches.",
+      "source": "https://github.com/itchywonton558-del/Zencoryx1/actions"
+    }
+  ]
+}
