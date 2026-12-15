@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vercel Production Security Audit &amp; Remediation — Session f64126a0</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand">
+        <span class="mark">Z</span>
+        <div>Zencoryx1 · Session f64126a0<small>Vercel live security &amp; deployment audit</small></div>
+      </div>
+      <nav class="links" aria-label="Session navigation">
+        <a href="index.html">Summary &amp; Strategy Lab</a>
+        <a class="active" href="vercel-audit.html">Vercel Security Audit</a>
+        <a href="flagged.html">Flagged for Review</a>
+        <a href="../../index.html">Repo Home</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <span class="pill warn">VERCEL CONNECTOR ENABLED · 2026-12-15</span>
+    <h1>Vercel Production Security Audit &amp; <code>F-45-01</code> Remediation</h1>
+    <p class="lead">
+      Every earlier 2026-12-15 audit session saw Vercel as <code>disconnected</code>. With the Vercel connector enabled in this
+      session, we inspected all three linked Vercel projects, caught why <code>F-45-01</code> stayed live in production, repaired
+      the remaining gate/CORS/health gaps across <code>api/</code> and <code>server/</code>, and added an offline regression test
+      covering all 7 handlers.
+    </p>
+
+    <h2>1. Live Vercel Project Baseline (Observed 2026-12-15T07:06Z, Before Redeploy)</h2>
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr><th>Project Name</th><th>Project ID</th><th>Root / Output</th><th>Prod Commit &amp; State (before)</th><th>Configured Env Keys (values hidden)</th><th>Finding</th><th>Official Source</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>zencoryx-kalshi-demo</strong></td>
+            <td><code>prj_93Yj4VUtFFaewUarf72GsCJvTVgC</code></td>
+            <td>root <code>/</code> · out <code>docs</code></td>
+            <td><code>49ec60f</code> · <span class="pill bad">READY (STALE, pre-PR-#55)</span></td>
+            <td><code>KALSHI_KEY_ID</code>, <code>KALSHI_PRIVATE_KEY</code>, <code>KALSHI_PRIVATE_KEY_PEM</code> (sensitive), <code>KALSHI_BASE_URL</code>, <code>KALSHI_ALLOW_DEMO_ORDERS=0</code>, <code>ALLOWED_ORIGIN</code>. <strong>No <code>DESK_ACCESS_TOKEN</code>.</strong></td>
+            <td>Live <code>/api/health</code> returned hardcoded <code>authConfigured:false</code> while pre-PR-#55 routes lacked the fail-closed gate (<code>F-45-01</code>).</td>
+            <td><a href="https://vercel.com/docs/environment-variables" target="_blank" rel="noopener">Vercel env vars</a></td>
+          </tr>
+          <tr>
+            <td><strong>zencoryx1-kalshi-relay</strong></td>
+            <td><code>prj_ut1316S7aFYpMF6b2HD1olMnaEVS</code></td>
+            <td>root <code>/</code> · out <code>—</code></td>
+            <td><code>49ec60f</code> · <span class="pill warn">READY (STALE, pre-PR-#55)</span></td>
+            <td><code>KALSHI_BASE_URL</code> (plain) only. No signing keys, no <code>DESK_ACCESS_TOKEN</code>.</td>
+            <td>Live <code>/api/health</code> still served hardcoded pre-PR-#55 JSON.</td>
+            <td><a href="https://vercel.com/docs/deployments" target="_blank" rel="noopener">Vercel deployments</a></td>
+          </tr>
+          <tr>
+            <td><strong>zencoryx-kalshi-api</strong></td>
+            <td><code>prj_AjIfiW8neVxWwgKSBxqpcm34EXyR</code></td>
+            <td>root <code>backend</code></td>
+            <td><code>49ec60f</code> · <span class="pill bad">ERROR</span></td>
+            <td>None (0 env vars).</td>
+            <td>Build log: <code>The specified Root Directory "backend" does not exist</code> at <code>49ec60f</code>; preview builds from newer commits (containing <code>backend/</code>) succeeded (<code>READY</code>).</td>
+            <td><a href="https://vercel.com/docs/projects/overview#root-directory" target="_blank" rel="noopener">Vercel root directory</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>2. Code Defects Fixed in This PR (<code>scripts/test-desk-gate.mjs</code>)</h2>
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr><th>File</th><th>Defect Found</th><th>Fix Applied</th><th>Verified Behavior (offline test)</th><th>Official Source</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>api/[...route].js</code></td>
+            <td>CORS <code>Access-Control-Allow-Headers</code> omitted <code>Authorization, x-desk-token</code>; <code>/health</code> omitted <code>privateRoutesLocked</code>.</td>
+            <td>Added <code>Authorization, x-desk-token</code> in both <code>OPTIONS</code> and <code>send()</code>; exposed <code>privateRoutesLocked: !tokenConfigured()</code>.</td>
+            <td><code>403 private_routes_locked</code> unset; <code>401 invalid_desk_token</code> wrong; CORS allows token header.</td>
+            <td><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" target="_blank" rel="noopener">MDN CORS guide</a></td>
+          </tr>
+          <tr>
+            <td><code>api/a9-portfolio.js</code></td>
+            <td>Missing <code>Access-Control-Allow-Headers</code> altogether (browser preflight would fail on token headers).</td>
+            <td>Added <code>Access-Control-Allow-Headers: content-type, authorization, x-desk-token</code>.</td>
+            <td><code>403 private_routes_locked</code> unset; CORS header present.</td>
+            <td><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" target="_blank" rel="noopener">MDN CORS guide</a></td>
+          </tr>
+          <tr>
+            <td><code>api/sync.js</code></td>
+            <td><code>POST /api/sync</code> had no caller auth check — if <code>SUPABASE_SERVICE_ROLE_KEY</code> were set, any browser could write to allowlisted tables.</td>
+            <td>Added fail-closed <code>gate.privateRouteDecision(req)</code> + <code>Authorization, x-desk-token</code> CORS header.</td>
+            <td><code>403 private_routes_locked</code> unset; <code>401 invalid_desk_token</code> wrong.</td>
+            <td><a href="https://supabase.com/docs/guides/api/securing-your-api" target="_blank" rel="noopener">Supabase API security</a></td>
+          </tr>
+          <tr>
+            <td><code>server/index.js</code></td>
+            <td><code>/api/health</code> reported <code>authConfigured</code> and <code>ordersEnabled</code> but not <code>privateRoutesLocked</code>.</td>
+            <td>Exposed <code>privateRoutesLocked: !tokenConfigured()</code> from <code>server/desk-gate.js</code>.</td>
+            <td>All 6 signed routes return <code>403 private_routes_locked</code> when unset.</td>
+            <td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Kalshi API keys</a></td>
+          </tr>
+          <tr>
+            <td><code>api/health.js</code></td>
+            <td>Production still ran pre-PR-#55 hardcoded version.</td>
+            <td>Redeploying <code>main</code> activates env-derived <code>authConfigured</code> &amp; <code>privateRoutesLocked</code>.</td>
+            <td><code>authConfigured: true</code> when env set; <code>privateRoutesLocked: true</code> when token unset.</td>
+            <td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Kalshi environments</a></td>
+          </tr>
+          <tr>
+            <td><code>api/portfolio.js</code> &amp; <code>api/a9-order.js</code></td>
+            <td>Regression coverage missing in CI.</td>
+            <td>Covered by new <code>scripts/test-desk-gate.mjs</code> wired into <code>package.json</code> &amp; <code>pages.yml</code>.</td>
+            <td>7/7 handlers verified fail-closed offline.</td>
+            <td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order V2</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>3. Post-Merge Production Deployment Status (Verified 2026-12-15T07:13Z)</h2>
+    <div class="notice bad">
+      <strong>Vercel 24h Hobby Quota Hit (<code>402 Payment Required</code>):</strong> After PR #71 merged to <code>main</code>
+      (commit <code>b2a143df</code>; GitHub Pages live), triggering a production deployment on <code>zencoryx-kalshi-demo</code>
+      via the Vercel connector returned <code>402 Payment Required</code> with code
+      <code>api-deployments-young-hobby-team-24h</code> (<em>"Resource is limited - try again in 24 hours (more than 100)"</em>).
+      The Vercel connector exposes no <code>promote_deployment</code> tool, and we intentionally did <strong>not</strong> call
+      <code>pause_project</code> (which would take public routes offline) or touch existing Kalshi secrets.
+      <strong><code>F-45-01</code> remains live on <code>zencoryx-kalshi-demo.vercel.app</code> until promoted or redeployed:</strong>
+      verified at 2026-12-15T07:13Z, live <code>/api/health</code> still returned hardcoded
+      <code>authConfigured:false</code> / <code>"No private key stored."</code> while <code>49ec60f</code>'s
+      <code>api/a9-portfolio.js</code> contains no <code>DESK_ACCESS_TOKEN</code> check.
+    </div>
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr><th>Project</th><th>Already-Built <code>READY</code> Deployment to Promote (0 new builds!)</th><th>Built From</th><th>Closes</th><th>Official Source</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>zencoryx-kalshi-demo</strong></td>
+            <td><code>dpl_Dhc3E5Pf3j5N3DrkRUxWRD6UxrNE</code></td>
+            <td><code>573ce80</code> (contains <code>server/desk-gate.js</code>)</td>
+            <td>Immediately closes live <code>F-45-01</code> (fail-closed <code>403</code>); redeploy <code>main</code> after 24h to also activate PR #71's <code>api/sync.js</code> gate &amp; CORS fixes.</td>
+            <td><a href="https://vercel.com/docs/deployments/promoting-a-deployment" target="_blank" rel="noopener">Vercel promote docs</a></td>
+          </tr>
+          <tr>
+            <td><strong>zencoryx1-kalshi-relay</strong></td>
+            <td><code>dpl_rLD4moDsych9HD5wHH6tpekvJyyR</code></td>
+            <td><code>573ce80</code> (post-PR-#55)</td>
+            <td>Replaces stale hardcoded <code>49ec60f</code> <code>/api/health</code>.</td>
+            <td><a href="https://vercel.com/docs/deployments/promoting-a-deployment" target="_blank" rel="noopener">Vercel promote docs</a></td>
+          </tr>
+          <tr>
+            <td><strong>zencoryx-kalshi-api</strong></td>
+            <td><code>dpl_8xdBUTYmBhK1E8KT1WF1kYF4N7cL</code></td>
+            <td><code>4225add</code> (contains <code>backend/</code>)</td>
+            <td>Fixes prod <code>NOW_SANDBOX_WORKER_ROOTDIR_NOT_EXIST</code> <code>ERROR</code>.</td>
+            <td><a href="https://vercel.com/docs/limits#rate-limits" target="_blank" rel="noopener">Vercel rate limits</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="lead">Note: Vercel preview URLs on team <code>vercx</code> are protected by Vercel SSO Authentication, whereas production aliases are public.</p>
+
+    <h2>4. Owner Manual Actions Still Required</h2>
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr><th>Action</th><th>Why</th><th>Official Reference</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Rotate the exposed demo Ed25519 key</strong></td>
+            <td>Private key was pasted in chat transcripts; replace <code>KALSHI_KEY_ID</code>, <code>KALSHI_PRIVATE_KEY</code>, and <code>KALSHI_PRIVATE_KEY_PEM</code> in Vercel &amp; Supabase settings.</td>
+            <td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Kalshi API keys</a></td>
+          </tr>
+          <tr>
+            <td><strong>Set <code>DESK_ACCESS_TOKEN</code> when ready for signed reads</strong></td>
+            <td>While unset, all signed routes return <code>403 private_routes_locked</code> (safe default). Set a random 32+ byte secret in Vercel env vars to unlock authenticated access for callers sending <code>x-desk-token</code>.</td>
+            <td><a href="https://vercel.com/docs/environment-variables/sensitive-environment-variables" target="_blank" rel="noopener">Vercel sensitive env vars</a></td>
+          </tr>
+          <tr>
+            <td><strong>Confirm Supabase Edge Function redeploy</strong></td>
+            <td>Supabase connector was disconnected here; <code>feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi</code> also requires redeployment from <code>main</code> to close the Supabase side of <code>F-45-01</code>.</td>
+            <td><a href="https://supabase.com/docs/guides/functions/deploy" target="_blank" rel="noopener">Supabase Edge Functions deploy</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer>
+      Zero secrets or key IDs are stored in this page or repository. Automated regression check: <code>node scripts/test-desk-gate.mjs</code>.
+    </footer>
+  </main>
+</body>
+</html>

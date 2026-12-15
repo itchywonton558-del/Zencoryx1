@@ -454,6 +454,174 @@
         }
       ],
       "resolution": "api/health.js now derives authConfigured and privateRoutesLocked from env (this branch). Manual review should treat health as configuration-only. See tools/connected-tools.html."
+    },
+    {
+      "id": "F-641-01",
+      "severity": "high",
+      "status": "fixed in code (session f64126a0)",
+      "title": "POST /api/sync lacked caller authentication gate",
+      "detail": "api/sync.js forwarded POST bodies to allowlisted Supabase tables using SUPABASE_SERVICE_ROLE_KEY without verifying DESK_ACCESS_TOKEN.",
+      "sources": [
+        {
+          "label": "Supabase API security",
+          "url": "https://supabase.com/docs/guides/api/securing-your-api"
+        }
+      ],
+      "resolution": "Added fail-closed gate.privateRouteDecision(req) and Authorization, x-desk-token CORS headers; verified in scripts/test-desk-gate.mjs."
+    },
+    {
+      "id": "F-641-02",
+      "severity": "high",
+      "status": "blocked by Vercel 402 24h limit — owner 1-click promote ready (session f64126a0)",
+      "title": "Vercel prod still ran pre-PR-#55 commit 49ec60f (F-45-01 live); new deploy hit 402 api-deployments-young-hobby-team-24h",
+      "detail": "With Vercel connector enabled on 2026-12-15T07:13Z, zencoryx-kalshi-demo (holds sensitive KALSHI_KEY_ID/PRIVATE_KEY/PRIVATE_KEY_PEM, no DESK_ACCESS_TOKEN; 49ec60f api/a9-portfolio.js has zero token check) and zencoryx1-kalshi-relay both still serve 49ec60f (/api/health falsely returns 'No private key stored'), while zencoryx-kalshi-api prod ERRORed on missing backend/. Calling create_deployment returned HTTP 402 (api-deployments-young-hobby-team-24h: >100 deployments in 24h). The connector has no promote_deployment tool; existing secrets were untouched and projects were not paused.",
+      "sources": [
+        {
+          "label": "Vercel promoting deployments",
+          "url": "https://vercel.com/docs/deployments/promoting-a-deployment"
+        },
+        {
+          "label": "Vercel rate limits",
+          "url": "https://vercel.com/docs/limits#rate-limits"
+        }
+      ],
+      "resolution": "In Vercel UI (0 new builds required): promote dpl_Dhc3E5Pf3j5N3DrkRUxWRD6UxrNE (zencoryx-kalshi-demo, 573ce80, has desk-gate.js), dpl_rLD4moDsych9HD5wHH6tpekvJyyR (zencoryx1-kalshi-relay, 573ce80), and dpl_8xdBUTYmBhK1E8KT1WF1kYF4N7cL (zencoryx-kalshi-api, 4225add, has backend/). Redeploy main after 24h to also activate PR #71's api/sync.js gate and CORS fixes."
+    },
+    {
+      "id": "F-641-03",
+      "severity": "medium",
+      "status": "fixed in code (session f64126a0)",
+      "title": "CORS preflight and /health lock-state gaps in API handlers",
+      "detail": "api/[...route].js and api/a9-portfolio.js omitted Authorization, x-desk-token from Access-Control-Allow-Headers; api/[...route].js and server/index.js omitted privateRoutesLocked from /health.",
+      "sources": [
+        {
+          "label": "MDN CORS guide",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS"
+        }
+      ],
+      "resolution": "Updated CORS headers and /health payloads; all 7 handlers covered by scripts/test-desk-gate.mjs (wired into npm run check and pages.yml)."
+    },
+    {
+      "id": "F-641-04",
+      "severity": "medium",
+      "status": "open (analysis published, session f64126a0)",
+      "title": "Stale-last mark-to-market inflation (+$10.40 phantom bias on 23 open positions)",
+      "detail": "scripts/kalshi/engine.mjs marks positions to last_price_dollars even when volume24h = 0. On KXVPRESNOMD-28-PB (last $0.96 vs live $0.07/$0.08 book), open unrealized P&L flips from -$6.90 executable liquidation bid to +$3.50 reported (+$10.40 phantom inflation).",
+      "sources": [
+        {
+          "label": "Official demo record: KXVPRESNOMD-28-PB",
+          "url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXVPRESNOMD-28-PB"
+        }
+      ],
+      "resolution": "Documented in docs/session-f64126a0/index.html and analysis.json; recommend switching collector markPosition() to executable bid with stale/crossed quote filtering."
+    },
+    {
+      "id": "F-641-05",
+      "severity": "medium",
+      "status": "open (demo data anomaly, session f64126a0)",
+      "title": "Crossed and stale demo orderbooks (5/898 markets > $0.10 outside bid/ask)",
+      "detail": "KXHORMUZNORM-26MAR17-B260801 shows a crossed demo book (yes_bid $0.43 > yes_ask $0.38) and only 12/33 snapshotted orderbooks are two-sided.",
+      "sources": [
+        {
+          "label": "Official demo record: KXHORMUZNORM-26MAR17-B260801",
+          "url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXHORMUZNORM-26MAR17-B260801"
+        }
+      ],
+      "resolution": "Trading strategies must drop crossed, zero-volume, and wide-spread quotes before entry or mark-to-market."
+    },
+    {
+      "id": "F-641-06",
+      "severity": "medium",
+      "status": "open (strategy risk, session f64126a0)",
+      "title": "Correlated exposure, zero-fee simulator, and underpowered sample (n=6, 2 events)",
+      "detail": "resolution-hold concentrates 67.4% of cost in KXBTCD-26DEC1517 (N_eff=1.97); swing-reversion concentrates 97.2% in KXRT-AVE (N_eff=1.06). Closed trades omit $0.8346 official taker fees (July 7, 2026 PDF) and show -$11.7346 net P&L (binomial p=0.4278).",
+      "sources": [
+        {
+          "label": "Kalshi Fee Schedule PDF (July 7, 2026)",
+          "url": "https://kalshi.com/docs/kalshi-fee-schedule.pdf"
+        }
+      ],
+      "resolution": "H1-H4 falsification criteria and power targets (183-783 independent events) published in docs/session-f64126a0/index.html."
+    },
+    {
+      "id": "F-641-07",
+      "severity": "info",
+      "status": "manual action required (session f64126a0)",
+      "title": "Disconnected connectors, Supabase Edge Function redeploy & key rotation",
+      "detail": "supabase, linear, notion, google_docs, and google_sheets were disconnected in session f64126a0; github connector unsupported (CLI used). Prompt contains conflicting text ('Use only github' vs 'full suite of connections'). Demo Ed25519 key was pasted in chat.",
+      "sources": [
+        {
+          "label": "Kalshi API keys",
+          "url": "https://docs.kalshi.com/getting_started/api_keys"
+        },
+        {
+          "label": "Supabase Edge Functions deploy",
+          "url": "https://supabase.com/docs/guides/functions/deploy"
+        }
+      ],
+      "resolution": "Rotate the demo Ed25519 key, confirm Supabase Edge Function redeploy from main, and optionally set DESK_ACCESS_TOKEN for authenticated reads."
+    },
+    {
+      "id": "F-5F-01",
+      "severity": "high",
+      "status": "observed live — owner action required (session 5f837eba)",
+      "title": "Existing Supabase kalshi Edge Function still serves signed demo-account data without auth; Vercel demo prod project is now paused",
+      "detail": "Unchanged from F-45-01: GET https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/portfolio returned HTTP 200 with the signed demo account (balance_dollars 2568.6326, two orders, one position KXBTCY-27JAN0100-B42500, account user_id) with no token at 07:14:47Z on 2026-12-15, and /kalshi/health (07:16:28Z) still lacks privateRoutesLocked, so the deployed function predates the merged fail-closed gate (main commits ed943d8, 40dce21). New this session: the Vercel project zencoryx-kalshi-demo (production pinned to dpl_DLk2SwQKWRuwkpkhcSeFebtUWJNi, commit 49ec60f) is paused (paused:true, project updated_at 2026-12-15T07:21:38Z; Vercel activity log shows the REST-API pause/unpause sequence 07:16:57Z-07:21:38Z, performed by parallel session 364b271b via the team's Vercel connector to mitigate F-45-01 after its production redeploy hit the Hobby quota — see COORDINATION.md 'Session 364b271b'; this session only observed it); its /api/health stopped responding to fetch_page. The relay host still returns the old authConfigured:false payload. No order was placed; no project setting was changed by this session.",
+      "sources": [
+        {
+          "label": "Kalshi API environments (demo vs prod)",
+          "url": "https://docs.kalshi.com/getting_started/api_environments"
+        },
+        {
+          "label": "Kalshi authenticated requests (signing)",
+          "url": "https://docs.kalshi.com/getting_started/quick_start_authenticated_requests"
+        },
+        {
+          "label": "Vercel: pausing a project",
+          "url": "https://vercel.com/docs/projects/managing-projects#pausing-a-project"
+        }
+      ],
+      "resolution": "Owner: (1) redeploy the kalshi Edge Function from main (or set DESK_ACCESS_TOKEN on it) so signed demo routes return 403 private_routes_locked; (2) rotate the demo key (F-45-03); (3) decide whether the paused zencoryx-kalshi-demo project should stay paused, be unpaused, or receive a fresh deploy after the 24h build quota resets."
+    },
+    {
+      "id": "F-5F-02",
+      "severity": "medium",
+      "status": "fixed in session 5f837eba's PR",
+      "title": "Demo smoke-tool V2 order body used response-style field names count_fp/price_dollars instead of count/price",
+      "detail": "tools/demo_smoke_trade.mjs buildV2OrderPayload() emitted count_fp and price_dollars and omitted the required self_trade_prevention_type. Official Create Order (V2) (POST /portfolio/events/orders) request body is { ticker, client_order_id, side: bid|ask, count: \"10.00\", price: \"0.5600\", time_in_force, self_trade_prevention_type, ... }; the _fp/_dollars suffixes occur in responses (fill_count_fp, yes_price_dollars) only. Bug found 2026-12-15 by line-by-line comparison with docs.kalshi.com; api/a9-order.js, api/[...route].js, server/index.js, server/server.js and research/hypothesis-lab/v2-dryrun.mjs were already correct. Fixed here with count/price/self_trade_prevention_type and a new offline test (tests/demo-smoke-order.test.mjs, 4 cases) wired into .github/workflows/pages.yml. Never executed against the live demo account.",
+      "sources": [
+        {
+          "label": "Kalshi Create Order (V2)",
+          "url": "https://docs.kalshi.com/api-reference/orders/create-order-v2"
+        },
+        {
+          "label": "Fixed file (line diff in session report)",
+          "url": "https://github.com/itchywonton558-del/Zencoryx1/blob/main/tools/demo_smoke_trade.mjs"
+        }
+      ],
+      "resolution": "Merged in session 5f837eba's PR; the tool still defaults to dry-run and requires ALLOW_DEMO_TRADES=true --execute plus a rotated key before it can send an order."
+    },
+    {
+      "id": "F-5F-03",
+      "severity": "info",
+      "status": "flagged conflict (session 5f837eba)",
+      "title": "Parallel session 6c13b7ea's board claim names a different new Vercel project than the one actually created; new 'server' project deployment ERROR",
+      "detail": "The COORDINATION.md claim for arena/6c13b7ea-zencoryx1 (commit a7a5917, 07:20:55Z) states it will provision env vars on a NEW project named zencoryx-demo-exec. Vercel's activity log for team vercx shows instead: project 'server' (prj_I34zETmHbDjFZz7pPJP6UBtis1rq) created 07:16:36Z, rootDirectory 'server', framework python, env [], deployed 07:21:00Z from a7a5917 on branch arena/6c13b7ea-zencoryx1 at target production, aliased server-vercx.vercel.app, readyState ERROR (dpl_4zcvSb2dGkrD2a3CdH61vECG8rSH); and project zencoryx-kalshi-demo paused/unpaused three times between 07:16:57Z and 07:21:38Z (final paused). The 'server' project name matches the repository's server/ directory (Express + python client), not the api/ demo-exec route the claim describes. The pause/unpause changes to zencoryx-kalshi-demo were claimed by session 364b271b (COORDINATION.md); the 'server' project creation/deploy is not mentioned in any board claim read this session and its origin cannot be verified here; no credential value was read from the 'server' project (env is empty).",
+      "sources": [
+        {
+          "label": "Vercel: managing projects (pause via dashboard/REST API)",
+          "url": "https://vercel.com/docs/projects/managing-projects"
+        },
+        {
+          "label": "Vercel REST API: pause a project",
+          "url": "https://vercel.com/docs/rest-api/projects/pause-a-project"
+        },
+        {
+          "label": "Repository coordination board (session 6c13b7ea claim)",
+          "url": "https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md"
+        }
+      ],
+      "resolution": "Manual review: confirm the intended Vercel topology with session 6c13b7ea (project zencoryx-demo-exec vs server), delete the ERROR deployment if unintended, and keep the three original projects (demo/relay/api) as the documented deploy targets. Session 5f837eba made no Vercel changes."
     }
   ]
 }

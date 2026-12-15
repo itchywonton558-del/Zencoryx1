@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo Automation &amp; Connected Tools — Zencoryx1 Strategy Lab</title>
+<link rel="stylesheet" href="../kalshi-live/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="automation">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Strategy Lab · Kalshi DEMO</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO ONLY</span><span class="badge sim">V2 AUTOMATION</span></div>
+  <nav class="main" id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <h1>Automated Paper &amp; Kalshi Demo V2 Trading Runner</h1>
+  <p class="lead">
+    <code>scripts/strategy-lab/demo-trader.mjs</code> implements end-to-end signal scanning, read-only Kalshi demo portfolio reconciliation (<code>balance</code>, <code>positions</code>, <code>orders</code>, <code>fills</code>), and gated <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order V2</a> (<code>POST /portfolio/events/orders</code>) execution.
+    It enforces a strict <b>demo-host-only allowlist</b>, hard per-order/per-run/per-event risk caps, deterministic idempotent <code>client_order_id</code>, and defaults to <b>paper mode</b> (zero order writes).
+  </p>
+
+  <div class="banner-warn">
+    <b>Security notice:</b> Rotate/revoke the Ed25519 demo keypair pasted in the original chat (key ID prefix <code>6a77cab2…</code>). Never commit keys into Git. Store a freshly generated demo keypair in GitHub Actions secrets — this repository's integration token cannot list or create secrets (HTTP 403).
+  </div>
+
+  <div class="kpi" id="autoKpis"></div>
+
+  <h2>Latest bounded paper proposals (from <code>data/trader-last.json</code>)</h2>
+  <div class="tblwrap"><table>
+    <thead><tr>
+      <th>Ticker</th><th>Topic</th><th>Intent</th><th class="num">Limit</th>
+      <th class="num">Spread</th><th class="num">Est. fee</th><th>V2 single-book</th>
+      <th>Source (<a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">V2 docs</a>)</th>
+    </tr></thead>
+    <tbody id="proposalsBody">
+      <tr><td colspan="7" class="muted">Loading proposals…</td><td class="src"><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">V2 docs</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="grid k2" style="margin-top:14px">
+    <article class="card">
+      <h3>Sample Kalshi Create Order V2 payload</h3>
+      <p class="small muted">Single-book convention: <code>bid</code> = buy YES, <code>ask</code> = sell YES (= buy NO at <code>1 − noPrice</code>). Fixed-point strings for <code>count</code> and <code>price</code>.</p>
+      <pre class="code-box" id="samplePayload">No proposal payload recorded yet.</pre>
+    </article>
+    <article class="card">
+      <h3>Hard risk caps &amp; enablement checklist</h3>
+      <ul class="small" style="margin:0;padding-left:18px;line-height:1.75">
+        <li><b>Demo host only:</b> refuses <code>external-api.kalshi.com</code> and <code>api.elections.kalshi.com</code>.</li>
+        <li><b>Size caps:</b> default 1 contract/order (hard max 10), $5 notional/run (hard max $25), max 3 orders/run (hard max 5), max 1 order/event, max spread $0.06, min cash reserve $100.</li>
+        <li><b>Step 1 (read-only reconcile):</b> In GitHub → <i>Settings → Secrets and variables → Actions</i>, add <code>KALSHI_DEMO_KEY_ID</code> and <code>KALSHI_DEMO_PRIVATE_KEY</code> (rotated demo PKCS#8 PEM).</li>
+        <li><b>Step 2 (optional gated V2 demo orders):</b> Run <i>Actions → Strategy Lab → Run workflow</i> with <code>mode=live-demo</code> and <code>confirm_demo_orders=DEMO-ONLY</code>.</li>
+        <li><b>Verified offline:</b> <code>scripts/strategy-lab/test.mjs</code> signs &amp; submits against a loopback mock Kalshi V2 server using an ephemeral Ed25519 keypair.</li>
+      </ul>
+    </article>
+  </div>
+
+  <h2>Connected Tools Matrix &amp; Limitations Log (verified 2026-12-15)</h2>
+  <p class="small muted">The prompt contained both <i>"Use only github for these sessions"</i> and an instruction to build across the 7-tool suite. We honored the <b>GitHub-only</b> write constraint (zero mutations made to Vercel or any other external service) and audited connector states read-only.</p>
+  <div class="tblwrap"><table>
+    <thead><tr>
+      <th>Tool</th><th>Connector / CLI state</th><th>Actions taken</th><th>Limitation / resolution</th>
+      <th>Source (<a href="https://docs.github.com/en/pages" target="_blank" rel="noopener">docs</a>)</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td><b>GitHub</b></td>
+        <td>CLI <code>git</code>/<code>gh</code> active (connector slug <code>unsupported</code>)</td>
+        <td>Branch work, Actions workflow, PR, merge, GitHub Pages deploy</td>
+        <td><code>gh secret list</code> returns HTTP 403 (integration token cannot view/set Actions secrets); 0 <code>schedule</code> runs have fired repo-wide. Use GitHub UI to add rotated secrets and verify schedules are enabled.</td>
+        <td class="src"><a href="https://github.com/itchywonton558-del/Zencoryx1/actions" target="_blank" rel="noopener">Actions</a> · <a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions" target="_blank" rel="noopener">Secrets docs</a></td>
+      </tr>
+      <tr>
+        <td><b>Vercel</b></td>
+        <td>Connector <code>enabled</code> (team <code>vercx</code>, Hobby)</td>
+        <td>Read-only inspection only (no mutations per "Use only github")</td>
+        <td>Production <code>zencoryx-kalshi-demo</code> is stuck on commit <code>49ec60f</code> without <code>DESK_ACCESS_TOKEN</code>; <code>/api/balance</code> still leaks unauthenticated demo balance (see <a href="flagged.html">Flagged</a>). Operator should set <code>DESK_ACCESS_TOKEN</code> and promote latest main.</td>
+        <td class="src"><a href="https://vercel.com/docs/projects/environment-variables" target="_blank" rel="noopener">Vercel env docs</a> · <a href="https://zencoryx-kalshi-demo.vercel.app/api/health" target="_blank" rel="noopener">/api/health</a></td>
+      </tr>
+      <tr>
+        <td><b>Supabase</b></td>
+        <td><code>disconnected</code></td>
+        <td>None (cannot authenticate)</td>
+        <td>Connect the Supabase app in Arena if you want hosted Postgres tick/order history or authenticated edge-function storage beyond GitHub JSON snapshots.</td>
+        <td class="src"><a href="https://supabase.com/docs" target="_blank" rel="noopener">Supabase docs</a></td>
+      </tr>
+      <tr>
+        <td><b>Linear</b></td>
+        <td><code>disconnected</code></td>
+        <td>None (tracked in <code>COORDINATION.md</code>)</td>
+        <td>Connect Linear to sync flagged-for-review issues (F-45-01, key rotation, scheduler) into tracked tickets.</td>
+        <td class="src"><a href="https://linear.app/docs" target="_blank" rel="noopener">Linear docs</a></td>
+      </tr>
+      <tr>
+        <td><b>Notion</b></td>
+        <td><code>disconnected</code></td>
+        <td>None</td>
+        <td>Connect Notion to mirror the executive summary and strategy research journal.</td>
+        <td class="src"><a href="https://developers.notion.com/" target="_blank" rel="noopener">Notion docs</a></td>
+      </tr>
+      <tr>
+        <td><b>Google Docs</b></td>
+        <td><code>disconnected</code></td>
+        <td>None</td>
+        <td>Connect Google Docs for editable narrative export; GitHub Pages + Markdown currently serves as canonical source.</td>
+        <td class="src"><a href="https://developers.google.com/docs/api" target="_blank" rel="noopener">Google Docs API</a></td>
+      </tr>
+      <tr>
+        <td><b>Google Sheets</b></td>
+        <td><code>disconnected</code></td>
+        <td>None (CSV provided)</td>
+        <td>Import <a href="data/trades.csv"><code>data/trades.csv</code></a> directly into Sheets, or connect the Google Sheets app for automated sync.</td>
+        <td class="src"><a href="https://developers.google.com/sheets/api" target="_blank" rel="noopener">Google Sheets API</a></td>
+      </tr>
+    </tbody>
+  </table></div>
+
+  <h2>Suggestions to make the site more live &amp; interactive</h2>
+  <div class="grid k2">
+    <article class="card">
+      <h3>Real-time streaming &amp; sub-second charts</h3>
+      <ul class="small" style="margin:0;padding-left:18px;line-height:1.75">
+        <li><b>WebSocket relay:</b> GitHub Pages is static and Kalshi signed WebSockets (<code>wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2</code>) cannot embed keys in browser JS. A tiny always-on Node worker (Fly.io / Railway / Render) fanning out public <code>ticker</code> and <code>orderbook_delta</code> channels over SSE/WebSocket replaces 15-second polling and 15-minute Actions commits.</li>
+        <li><b>Append-only tick store:</b> Storing 1-second ticks in Supabase/TimescaleDB (instead of Git commits) keeps the repository small and enables true 1s/1m/1h selectable chart depth without hitting GitHub's 100 MB file cap.</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3>Trader workflow &amp; catalyst attribution</h3>
+      <ul class="small" style="margin:0;padding-left:18px;line-height:1.75">
+        <li><b>Automated jump-cause tagging:</b> When a contract moves ≥ $0.10, persist a snapshot of the official news/RSS headline or market resolution source (e.g. AAA gas report, EIA weekly petroleum status, official PGA leaderboard) directly beside the chart marker instead of relying solely on external search links.</li>
+        <li><b>Protected one-click demo tickets:</b> Once <code>DESK_ACCESS_TOKEN</code> is configured and Vercel production is redeployed, the browser desk can send bounded 1-contract V2 demo orders through <code>server/index.js</code> with post-only toggle and live fill toast.</li>
+      </ul>
+    </article>
+  </div>
+
+  <footer id="foot"></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

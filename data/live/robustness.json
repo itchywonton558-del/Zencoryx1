@@ -1,0 +1,183 @@
+{
+  "generatedAt": 1797321028,
+  "generatedIso": "2026-12-15T07:50:28.000Z",
+  "source": "data/live/engine-state.json (SIMULATED paper trades only; no Kalshi account orders)",
+  "minNForClaim": 30,
+  "verdict": "insufficient-sample",
+  "overall": {
+    "n": 6,
+    "wins": 1,
+    "losses": 5,
+    "winRate": 0.1667,
+    "wilson95": {
+      "lo": 0.0301,
+      "hi": 0.5635
+    },
+    "totalPnl": -10.9,
+    "totalCost": 20.9,
+    "expectancy": -1.8167,
+    "roiOnCost": -0.5215,
+    "meanEntry": 0.3483,
+    "breakevenWinRate": 0.3483,
+    "clearsBreakeven": false,
+    "avgHoldHours": 0.8,
+    "maxLoss": -5.3
+  },
+  "byStrategy": {
+    "swing-reversion": {
+      "n": 2,
+      "wins": 1,
+      "losses": 1,
+      "winRate": 0.5,
+      "wilson95": {
+        "lo": 0.0945,
+        "hi": 0.9055
+      },
+      "totalPnl": 2.5,
+      "totalCost": 7.5,
+      "expectancy": 1.25,
+      "roiOnCost": 0.3333,
+      "meanEntry": 0.375,
+      "breakevenWinRate": 0.375,
+      "clearsBreakeven": false,
+      "avgHoldHours": 0.84,
+      "maxLoss": -1.9,
+      "open": 12,
+      "cash": 9946.2,
+      "equity": 10000.9,
+      "unrealized": -1.6
+    },
+    "model-high-roi": {
+      "n": 2,
+      "wins": 0,
+      "losses": 2,
+      "winRate": 0,
+      "wilson95": {
+        "lo": 0,
+        "hi": 0.6576
+      },
+      "totalPnl": -3.6,
+      "totalCost": 3.6,
+      "expectancy": -1.8,
+      "roiOnCost": -1,
+      "meanEntry": 0.18,
+      "breakevenWinRate": 0.18,
+      "clearsBreakeven": false,
+      "avgHoldHours": 0.78,
+      "maxLoss": -1.9,
+      "open": 12,
+      "cash": 9955.4,
+      "equity": 9984.2,
+      "unrealized": -12.2
+    },
+    "momentum": {
+      "n": 2,
+      "wins": 0,
+      "losses": 2,
+      "winRate": 0,
+      "wilson95": {
+        "lo": 0,
+        "hi": 0.6576
+      },
+      "totalPnl": -9.8,
+      "totalCost": 9.8,
+      "expectancy": -4.9,
+      "roiOnCost": -1,
+      "meanEntry": 0.49,
+      "breakevenWinRate": 0.49,
+      "clearsBreakeven": false,
+      "avgHoldHours": 0.79,
+      "maxLoss": -5.3,
+      "open": 12,
+      "cash": 9910.5,
+      "equity": 9975.8,
+      "unrealized": -14.4
+    },
+    "resolution-hold": {
+      "n": 0,
+      "wins": 0,
+      "losses": 0,
+      "winRate": null,
+      "wilson95": {
+        "lo": null,
+        "hi": null
+      },
+      "totalPnl": 0,
+      "totalCost": 0,
+      "expectancy": 0,
+      "roiOnCost": 0,
+      "meanEntry": null,
+      "breakevenWinRate": null,
+      "clearsBreakeven": false,
+      "avgHoldHours": null,
+      "maxLoss": null,
+      "open": 12,
+      "cash": 9888.2,
+      "equity": 9995.5,
+      "unrealized": -4.5
+    }
+  },
+  "byTopic": {
+    "crypto": {
+      "n": 6,
+      "wins": 1,
+      "losses": 5,
+      "winRate": 0.1667,
+      "wilson95": {
+        "lo": 0.0301,
+        "hi": 0.5635
+      },
+      "totalPnl": -10.9,
+      "totalCost": 20.9,
+      "expectancy": -1.8167,
+      "roiOnCost": -0.5215,
+      "meanEntry": 0.3483,
+      "breakevenWinRate": 0.3483,
+      "clearsBreakeven": false,
+      "avgHoldHours": 0.8,
+      "maxLoss": -5.3
+    }
+  },
+  "alerts": {
+    "total": 98,
+    "highRoi": 48,
+    "byTopic": {
+      "crypto": 48,
+      "culture": 38,
+      "gas": 6,
+      "golf": 2,
+      "elections": 4
+    },
+    "byBasis": {
+      "hourly candlestick close": 30,
+      "last_price": 43,
+      "quote_mid": 25
+    }
+  },
+  "equityCurve": {
+    "points": 46,
+    "maxDrawdown": 0.0017
+  },
+  "feeSensitivity": {
+    "note": "Hypothetical per-contract cost subtracted from P&L. NOT a Kalshi fee schedule (F-27).",
+    "at01": {
+      "perContract": 0.01,
+      "totalPnl": -11.5,
+      "expectancy": -1.9167,
+      "roiOnCost": -0.5502
+    },
+    "at02": {
+      "perContract": 0.02,
+      "totalPnl": -12.1,
+      "expectancy": -2.0167,
+      "roiOnCost": -0.5789
+    }
+  },
+  "critique": [
+    "n is far below the 30-trade minimum for any profitability claim.",
+    "All closed trades so far are crypto (2 distinct markets) — topic concentration, not diversification.",
+    "Four strategies were compared on the same tiny sample — multiple-comparison risk; the best of four on n=6 proves nothing.",
+    "Fees excluded from paper P&L; entries at quoted ask with no slippage model.",
+    "Demo-exchange prices are noisy (F-17) and do not imply production-market behaviour."
+  ]
+}

@@ -103,11 +103,13 @@ jobs:
       - name: Validate live desk (docs/kalshi-live + scripts/kalshi)
         run: |
           set -e
-          for f in scripts/kalshi/lib.mjs scripts/kalshi/engine.mjs scripts/kalshi/collect.mjs scripts/kalshi/probe-cors.mjs scripts/kalshi/selftest.mjs docs/kalshi-live/app.js; do
+          for f in scripts/kalshi/lib.mjs scripts/kalshi/engine.mjs scripts/kalshi/collect.mjs scripts/kalshi/probe-cors.mjs scripts/kalshi/selftest.mjs scripts/kalshi/strategy-lab.mjs scripts/kalshi/strategy-lab.test.mjs tools/demo_smoke_trade.mjs docs/kalshi-live/app.js docs/kalshi-live/strategy-lab.js; do
             [ -f "$f" ] || continue
             node --check "$f" && echo "OK $f"
           done
           node scripts/kalshi/selftest.mjs
+          node scripts/kalshi/strategy-lab.test.mjs
+          node --test tests/demo-smoke-order.test.mjs
           for f in docs/kalshi-live/data/*.json data/live/*.json; do
             [ -f "$f" ] || continue
             node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))"
@@ -152,6 +154,7 @@ jobs:
         run: |
           set -e
           node server/kalshi.test.js
+          node scripts/test-desk-gate.mjs
           node scripts/check-links.js
           python3 -m py_compile server/kalshi_client.py
           if git grep -n -E "docs\.kalshi\.com/(get_started/|api-reference/markets/|api-reference/series/|api-reference/orders/create-order([^A-Za-z0-9_-]|$))" -- ':!.github/workflows/pages.yml'; then

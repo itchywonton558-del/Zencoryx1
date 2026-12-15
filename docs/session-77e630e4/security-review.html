@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="2026-12-15 manual review of Kalshi demo credentials, API access, paper trading, automated workflows, and verification limits for Zencoryx.">
+<title>Security & implementation review · Zencoryx</title>
+<link rel="stylesheet" href="../../docs/kalshi-live/style.css">
+<style>
+:root{color-scheme:dark}body{margin:0;background:#0b1220;color:#e6edf7;font:16px/1.55 system-ui,sans-serif}.wrap{max-width:1120px;margin:auto;padding:26px 20px 56px}h1,h2{line-height:1.2}h1{font-size:clamp(2rem,5vw,3rem)}h2{margin-top:0}a{color:#87c9ff}p,li{max-width:88ch}.panel{border:1px solid #2a3b54;background:#111c2e;border-radius:14px;padding:18px;margin:18px 0}.alert{border-color:#9d4b4b;background:#28191f}.tag{display:inline-block;border:1px solid #8293ad;border-radius:99px;padding:2px 10px;font-size:.82rem}.tag.red{color:#ffb2ad;border-color:#b75e59}.tag.green{color:#a6efb1;border-color:#438051}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:800px}th,td{border-bottom:1px solid #324156;padding:10px;text-align:left;vertical-align:top}th{color:#bbcee6}code{overflow-wrap:anywhere;color:#b9d9ff}.muted{color:#aebdd0}.small{font-size:.92rem}.actions li{margin:.55rem 0}
+</style>
+</head>
+<body><main class="wrap">
+<p><a href="../../index.html">← Zencoryx main dashboard</a> · <a href="../kalshi-live/index.html">Kalshi demo desk</a> · <span class="tag">MANUAL REVIEW · 2026-12-15 UTC</span></p>
+<h1>Security & implementation review</h1>
+<p class="muted">Repository review of the Kalshi demo dashboard and its paper-trading, account-access, and deployment claims. This is a source/code audit, not a live account audit. No secret value is included here.</p>
+
+<section class="panel alert">
+<h2><span class="tag red">ACTION REQUIRED</span> Treat the demo signing key as exposed</h2>
+<p>The current request included a Kalshi private signing key. It was not copied into the repository, sent to Kalshi, used to sign a request, or used to place an order during this review. Because the key was transmitted in chat, assume it is compromised: revoke it in Kalshi account settings, then issue a replacement only after access is controlled. Do not paste the replacement into chat, a commit, an issue, or a public page.</p>
+<p>Kalshi's API-key documentation says the private key is secret material used to sign authenticated requests and is not recoverable after the key-generation page closes. Use a newly generated key after revocation; do not rely on deleting text from a conversation as remediation. <a href="https://docs.kalshi.com/getting_started/api_keys">Official Kalshi API Keys guidance</a>.</p>
+<p>GitHub Actions secrets are the intended repository-side storage mechanism in this codebase, but this session's authorized GitHub CLI could not enumerate repository secrets: GitHub returned HTTP 403 (“Resource not accessible by integration”). Therefore this review cannot verify that any replacement secret has been stored or that signed sync is configured. GitHub's official guidance documents repository Actions secrets and required access: <a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions">Using secrets in GitHub Actions</a>.</p>
+</section>
+
+<section class="panel">
+<h2>Executive summary</h2>
+<ul>
+<li><b>Public dashboard and paper engine:</b> present and passing automated checks. The repo contains a public-demo-data collector, alert feed, five topic sections, charts/order-book views, resolution tracking, and a causal simulated-trade engine.</li>
+<li><b>Profitability:</b> not established. The selective feed is a heuristic ranking, not a calibrated probability or expected-return estimate. Existing research pages explicitly separate realized, unrealized, and demo-account performance and call out small samples, fees, slippage, event clustering, and holdout needs.</li>
+<li><b>Actual demo account:</b> not confirmed. The collector workflow is public-data plus simulation. A separate signed portfolio-sync workflow is conditional on GitHub secrets; access to the secret inventory was denied, so this review cannot verify its configuration or retrieve account balances, fills, or orders.</li>
+<li><b>Live orders:</b> source code has a demo-only, gated order path. No request was made and no order was placed. Deployment variables and remote route behavior were not inspected in this GitHub-only review.</li>
+<li><b>Critical credential action:</b> revoke/rotate the key supplied in the current request before any authenticated use. Do not enable account sync or order placement with that exposed key.</li>
+</ul>
+</section>
+
+<section class="panel">
+<h2>Implementation findings</h2>
+<div class="table-wrap"><table><thead><tr><th>Area</th><th>What the repository shows</th><th>Verification status / limitation</th><th>Official source</th></tr></thead><tbody>
+<tr><td>Credential handling</td><td>Workflow code references repository secrets by name; signing code reads environment variables. The tracked-text hygiene checks pass and found no private-key material in the repository.</td><td>Verified in source and automated checks. Repository secret values are not visible to this session; `gh secret list` returned HTTP 403. A key was supplied in the current request and must be treated as exposed.</td><td><a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions">GitHub Actions secrets</a></td></tr>
+<tr><td>Public market data</td><td>The live collector uses unauthenticated demo market/event endpoints, stores snapshots, and feeds alerts and a paper engine.</td><td>Workflow and code inspected; live account auth is not involved. Current snapshot freshness is time-dependent and must be read from the published snapshot metadata.</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets">Kalshi Get Markets</a></td></tr>
+<tr><td>Alert threshold</td><td>Self-tests cover swings at exactly $0.10, declines at or above the threshold, sub-threshold moves, and quote/trade basis handling.</td><td>Local automated behavior verified; this is software-test evidence, not a claim of uninterrupted live alert delivery.</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets">Kalshi Get Markets schema</a></td></tr>
+<tr><td>Paper trading</td><td>The collector runs deterministic simulated strategies and tracks outcomes separately from account state.</td><td>Self-test and terminal tests pass. Paper fills, hypothetical ROI, and paper equity are not demo account trades or returns.</td><td><a href="https://docs.kalshi.com/getting_started/market_lifecycle">Kalshi Market Lifecycle</a></td></tr>
+<tr><td>Signed account reconciliation</td><td>`Portfolio sync (demo)` only runs the signed fetch step when both expected secrets exist. The collector can also mirror optional data if its secrets are configured.</td><td>Workflow logic inspected; secret inventory and live account API were not accessible. Account balance, fills, positions, and order history are therefore unverified here.</td><td><a href="https://docs.kalshi.com/getting_started/api_keys">Kalshi API Keys</a></td></tr>
+<tr><td>Order placement</td><td>Server source applies caller-token checks and a separate demo-order enable flag; the route targets Kalshi Create Order V2. A test asserts an order-cost guard before upstream submission.</td><td>Local tests pass. No authenticated request was made; deployed environment flags and live route behavior are unknown. Do not enable with the exposed key.</td><td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2">Kalshi Create Order V2</a></td></tr>
+<tr><td>API liveness and quote freshness</td><td>Official market-list documentation notes that responses are briefly cached and prices/size/status can lag by several seconds; the dashboard includes timestamped snapshots and observed ticks.</td><td>Local implementation inspected. Seconds-level chart coverage is only what the collector actually observed; it is not an exchange-complete tape.</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets">Kalshi Get Markets caching and paging notes</a></td></tr>
+<tr><td>Deploy status</td><td>GitHub Actions lists validation, collector, and Pages workflows. At review time, recent `main` validation and Pages runs were in progress; one recently completed branch validation succeeded.</td><td>Workflow status can change after this timestamp. No deployment URL was fetched in this isolated report review, and no Vercel/Supabase connector was used.</td><td><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">GitHub Pages</a></td></tr>
+</tbody></table></div>
+</section>
+
+<section class="panel">
+<h2>Checks run against this checkout</h2>
+<ul>
+<li><code>npm ci</code>: completed; npm reported 0 vulnerabilities.</li>
+<li><code>npm run check</code>: passed; 64 JavaScript files parsed, 178 HTML documents and 2,334 relative links checked with zero broken local links; terminal release artifacts current; 28/28 desk tests passed.</li>
+<li><code>node scripts/kalshi/selftest.mjs</code>: 22/22 checks passed.</li>
+<li><code>node scripts/live-desk-harness.mjs</code>: 16 pages, zero runtime/harness failures; both alert chats rendered from committed snapshots.</li>
+<li><code>python3 scripts/verify_site.py</code>: 6/6 checks passed, including credential hygiene.</li>
+<li><code>python3 scripts/verify_audit_site.py</code>: 35 checks passed; 29 audit HTML documents; every checked static table row had an official HTTPS source link.</li>
+<li>GitHub CLI: authenticated for repository operations; repository Actions secret listing returned HTTP 403. No Kalshi API calls, secret writes, or trade requests were made.</li>
+</ul>
+<p class="muted">These checks verify the source tree and local test fixtures, not remote service configuration or trading performance.</p>
+<h3>Post-merge publication check · 2026-12-15 07:21 UTC</h3>
+<ul>
+<li><a href="https://github.com/itchywonton558-del/Zencoryx1/pull/80">PR #80</a> merged at 07:16:25 UTC as <code>f899bdd1e917eb8ff253f8c13202b4e9022fd690</code>. The PR's GitHub <code>validate</code> check passed; three automated Vercel status checks failed with the provider's build-rate-limit status. This GitHub-only session did not attempt Vercel operations.</li>
+<li>GitHub Pages workflow <a href="https://github.com/itchywonton558-del/Zencoryx1/actions/runs/49487000132">run 49487000132</a> succeeded (build and deploy jobs both passed) against a later <code>main</code> commit that includes PR #80. GitHub Pages API reported <code>status=built</code>, source <code>main:/</code>.</li>
+<li>The published report URL <a href="https://itchywonton558-del.github.io/Zencoryx1/docs/session-77e630e4/security-review.html">loaded successfully</a>. This confirms publication of the report only; it does not confirm authenticated account sync, live trading, or profitability.</li>
+</ul>
+</section>
+
+<section class="panel alert">
+<h2>Flagged for manual review</h2>
+<div class="table-wrap"><table><thead><tr><th>Flag</th><th>Review action</th><th>Reason / evidence</th><th>Official source</th></tr></thead><tbody>
+<tr><td><b>SEC-77-01 · Critical</b></td><td>Revoke the exposed demo API key and create a fresh key. Do not reuse the provided key.</td><td>Private signing material appeared in the current request. No repo copy or authenticated use was made in this session.</td><td><a href="https://docs.kalshi.com/getting_started/api_keys">Kalshi API Keys and key generation</a></td></tr>
+<tr><td><b>SEC-77-02 · High</b></td><td>After rotation, have an authorized repository owner configure only the replacement key in narrowly scoped Actions secrets and verify the sync workflow without printing secret values.</td><td>Secret listing could not be accessed from this session (403), so setup and access policy remain unverified.</td><td><a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions">GitHub Actions secrets and access requirements</a></td></tr>
+<tr><td><b>SEC-77-03 · High</b></td><td>Keep signed account routes locked until both token protection and demo-only order safeguards are confirmed in deployed environments.</td><td>Source implements guards; remote deployment variables and routes were not checked in this GitHub-only pass.</td><td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2">Kalshi Create Order V2</a></td></tr>
+<tr><td><b>SEC-77-04 · Medium</b></td><td>Do not describe any model as profitable until the strategy lab's preregistered, out-of-sample and execution-cost criteria are met.</td><td>Automated strategy tests establish behavior only; they do not establish alpha, calibration, profitability, or account P&amp;L.</td><td><a href="https://docs.kalshi.com/getting_started/market_lifecycle">Kalshi Market Lifecycle</a></td></tr>
+</tbody></table></div>
+<p>Related project review pages: <a href="../session-8bbb7a76/strategy-lab.html">strategy robustness lab</a> · <a href="../kalshi-live/flagged.html">project flagged findings</a> · <a href="../kalshi-live/sources.html">source register</a>.</p>
+</section>
+
+<section class="panel">
+<h2>Connected-tool scope note</h2>
+<p>This review used only GitHub CLI/git for repository and workflow checks, plus public official GitHub and Kalshi documentation for source verification. Arena's GitHub connector lookup returned <code>unsupported</code>; authenticated repository operations remained available via GitHub CLI. The user explicitly requested GitHub-only sessions, so no Vercel, Supabase, Linear, Notion, Google Docs, or Google Sheets APIs were inspected or modified. This means cloud deployment settings and cross-app artifacts remain outside this report's verification scope.</p>
+<p class="small muted">Integration request: add this report to the canonical dashboard/archive navigation during the next shared integration pass. This isolated review intentionally did not edit shared navigation or project data.</p>
+</section>
+
+<footer class="muted small">Prepared 2026-12-15 UTC. No private key or key identifier reproduced. No external account mutation was attempted.</footer>
+</main></body></html>

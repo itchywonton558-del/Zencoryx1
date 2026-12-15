@@ -215,7 +215,7 @@ function renderKpis() {
   setText('kpiAlerts', String(snapshot.swings?.length || 0));
   setText('kpiAlertsSub', `${snapshot.model_swings?.length || 0} selective · retained feed rows`);
   setText('kpiBalance', account.connected ? money(account.balance_dollars, 4) : '—');
-  setText('kpiBalanceSub', account.connected ? `Demo cash · ${ageText(account.captured_at)}` : 'Demo account not connected');
+  setText('kpiBalanceSub', account.connected ? `Demo cash · ${ageText(account.captured_at)}` : account.locked ? 'Demo account locked (server token required)' : 'Demo account not connected');
   setText('kpiPaper', money(paper.equity, 2));
   setText('kpiPaperSub', `${money(paper.realized, 2)} realized · ${money(paper.unrealized, 2)} open after est. fees`);
 
@@ -640,7 +640,7 @@ function playBeep(frequency) {
 function renderAccount() {
   const account = state.snapshot?.account;
   if (!account) return;
-  setText('accountCaptured', account.connected ? `Account-wide demo snapshot · ${dateText(account.captured_at)} (${ageText(account.captured_at)})` : 'Demo account not connected');
+  setText('accountCaptured', account.connected ? `Account-wide demo snapshot · ${dateText(account.captured_at)} (${ageText(account.captured_at)})` : account.locked ? 'Demo account locked: signed account data requires the server-side desk token (F-45-01 gate)' : 'Demo account not connected');
   const sources = $('accountSources'); if (sources) {
     clear(sources);
     for (const url of account.source_urls || []) sources.append(externalLink(new URL(url).pathname.replace('/trade-api/v2/', ''), url));

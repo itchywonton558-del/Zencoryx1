@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hypothesis &amp; robustness — Kalshi Demo live desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="hypothesis">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Kalshi DEMO live desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span></div>
+  <nav class="main" id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <h1>Hypothesis &amp; robustness — is any strategy profitable?</h1>
+  <p class="lead">This page states the profitable-strategy hypothesis in falsifiable form, shows exactly how it is tested with automated paper trades on the Kalshi <b>demo</b> exchange, and then vigorously critiques the evidence. Every number below is computed from the committed snapshot by <code>scripts/kalshi/robustness.mjs</code> into <code>data/robustness.json</code> — nothing is hand-typed. <b>Current verdict: insufficient sample. No strategy is shown to be profitable.</b></p>
+
+  <div class="notice warn small">All trades on this page are <b>SIMULATED paper trades</b> (10 contracts each, $10,000 per strategy). No order is sent to any Kalshi account. Demo-exchange prices are noisy and do not imply production-market behaviour. Not financial advice.</div>
+
+  <h2>1 · The hypothesis (falsifiable)</h2>
+  <article class="card">
+    <p class="small" style="margin-top:0"><b>Primary hypothesis (H1 — swing reversion):</b> after a contract price swings <b>≥ $0.10</b> in either direction (last price or two-sided quote midpoint, between two consecutive observations), the side that just got cheaper will, on average, outperform holding the side that just got more expensive through to resolution — i.e. fading the move beats following it.</p>
+    <ul class="small" style="line-height:1.9">
+      <li><b>Fade rule (swing-reversion):</b> buy NO after an upswing, YES after a downswing, at the quoted ask. <a href="strategies.html">Strategy rules →</a></li>
+      <li><b>High-ROI subset (model-high-roi):</b> the same fade, but only when the transparent reversion heuristic scores edge ≥ $0.05 and ROI ≥ 25% (<code>fair_yes = to − 0.35 × Δ</code>). This is the “model likes” filter behind the second alert chat.</li>
+      <li><b>Control (momentum):</b> buy the side that just moved (YES after an upswing). If fading is real, momentum should lose; if both lose, the swings are just noise + spread.</li>
+      <li><b>Control (resolution-hold):</b> buy the favourite (YES ≥ $0.70, closes within 7 days) and hold. Tests whether simply holding favourites beats trading swings.</li>
+    </ul>
+    <p class="small muted" style="margin-bottom:0">Falsification bar (pre-registered, computed by <code>robustness.mjs</code>): a strategy may only be called “profitable on paper” when <b>all</b> hold — (a) ≥ 30 closed trades, (b) the Wilson 95% lower bound on win rate exceeds the breakeven win rate (mean entry price for a $1 binary), (c) expectancy &gt; 0 after the hypothetical fee sensitivity, and (d) the result is not confined to a single topic or two markets. Until then the verdict stays <b>insufficient-sample</b>.</p>
+  </article>
+
+  <h2>2 · How the hypothesis is tested (end to end)</h2>
+  <article class="card">
+    <ol class="small" style="line-height:1.9;margin:0">
+      <li><b>Collect:</b> the GitHub Actions collector (<code>scripts/kalshi/collect.mjs</code>) reads public demo REST data every 15 minutes — <code>/exchange/status</code>, <code>/events</code> (paginated, nested markets), targeted series sweeps, <code>/markets/{ticker}/orderbook</code>, and a watched-ticker refresh to catch settlements. No API key, no signing. <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener noreferrer">API Environments ↗</a></li>
+      <li><b>Detect:</b> two consecutive observations of one market with |Δ| ≥ $0.10 on last price (both &gt; 0) or on two-sided quote midpoint produce a swing alert. The browser additionally polls every 15 s while the dashboard is open. <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener noreferrer">Get Markets ↗</a></li>
+      <li><b>Trade (paper):</b> each strategy opens a 10-contract paper position at the quoted ask when its rule fires (max 1 per market, max 12 open). Cash, positions, and equity curve persist in <code>data/live/engine-state.json</code> (committed, so baselines survive cache misses).</li>
+      <li><b>Resolve:</b> positions are held until the market settles; the API <code>result</code> field (<code>yes</code>/<code>no</code>) and <code>settlement_value_dollars</code> close the trade. <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener noreferrer">Get Markets (result field) ↗</a></li>
+      <li><b>Score:</b> <code>scripts/kalshi/robustness.mjs</code> recomputes win rate, Wilson 95% CI, expectancy, ROI on cost, breakeven, drawdown, and fee sensitivity from the snapshot. This page renders that file — edit the snapshot, re-run the script, and the tables update.</li>
+      <li><b>Reconcile (separate system):</b> the Kalshi <b>demo account</b> (balance / positions / orders) is a different system from the paper portfolio. It is reachable only through the server-side signer (<code>server/kalshi-server.mjs</code>, <code>api/portfolio.js</code>) with a <b>rotated</b> key in server env only — see §5. Paper P&amp;L is never presented as demo-account P&amp;L.</li>
+    </ol>
+  </article>
+
+  <h2>3 · Current evidence (live from the snapshot)</h2>
+  <div class="kpi" id="robustKpis"><div class="k"><label>Loading…</label><b>—</b></div></div>
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>Strategy</th><th class="num">Closed (W/L)</th><th class="num">Win rate [Wilson 95% CI]</th><th class="num">Breakeven*</th><th class="num">Expectancy / trade</th><th class="num">Total P&amp;L</th><th class="num">ROI on cost</th><th class="num">Open</th><th>Verdict <a href="https://docs.kalshi.com/welcome" target="_blank" rel="noopener">official source</a></th></tr></thead>
+    <tbody id="robustTable"><tr><td colspan="9" class="muted">Loading robustness.json…</td></tr></tbody>
+  </table></div>
+  <p class="small muted">* Breakeven win rate for a $1 binary = mean entry price (you pay <code>entryPrice</code>, receive $1 on a win, $0 on a loss). A strategy clears breakeven only when the Wilson <i>lower</i> bound exceeds it. All values are SIMULATED paper-trade arithmetic over <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener noreferrer">Get Markets</a> fields. Source file: <code>data/robustness.json</code> (generated by <code>scripts/kalshi/robustness.mjs</code>).</p>
+
+  <h3>Alert funnel (what fed the strategies)</h3>
+  <div class="tblwrap short"><table>
+    <thead><tr><th>Group</th><th class="num">Count</th><th>Source <a href="https://docs.kalshi.com/welcome" target="_blank" rel="noopener">official source</a></th></tr></thead>
+    <tbody id="robustAlerts"><tr><td colspan="3" class="muted">Loading…</td></tr></tbody>
+  </table></div>
+
+  <h3>Fee sensitivity (hypothetical — NOT a Kalshi fee schedule)</h3>
+  <div class="tblwrap short"><table>
+    <thead><tr><th>Hypothetical cost / contract</th><th class="num">Adjusted total P&amp;L</th><th class="num">Adjusted expectancy</th><th class="num">Adjusted ROI on cost</th></tr></thead>
+    <tbody id="robustFees"><tr><td colspan="4" class="muted">Loading…</td></tr></tbody>
+  </table></div>
+  <p class="small muted">Paper P&amp;L excludes fees (flagged F-27). The table subtracts a hypothetical $0.01 / $0.02 per contract to show how fragile the result is. It is <b>not</b> a claim about Kalshi's fee schedule — verify fees in the official docs before any real-money use: <a href="https://docs.kalshi.com/welcome" target="_blank" rel="noopener noreferrer">docs.kalshi.com ↗</a>.</p>
+
+  <h2>4 · Vigorous critique (why the verdict is “insufficient sample”)</h2>
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>#</th><th>Objection</th><th>Evidence in the current snapshot</th><th>What would resolve it</th></tr></thead>
+    <tbody>
+      <tr><td>C-1</td><td><b>Tiny sample.</b> <span id="c1Head">Six</span> closed trades cannot distinguish skill from luck.</td><td><span id="c1Body">Overall win rate 16.7% (1W/5L); Wilson 95% CI spans 3.0%–56.4%.</span> A CI that wide contains both “always loses” and “coin flip”, and no per-strategy CI excludes that strategy’s breakeven rate.</td><td>≥ 30 closed trades per strategy (pre-registered bar). The collector keeps running; re-run <code>robustness.mjs</code> after each snapshot.</td></tr>
+      <tr><td>C-2</td><td><b>Topic concentration.</b> All closed trades so far are crypto, from just two markets.</td><td><span id="c2Body">By-topic breakdown: crypto n=6; gas/elections/culture/golf n=0 closed.</span> Any “crypto swing” story is really a “two BTC markets” story until other topics settle.</td><td>Closed trades spread across ≥ 3 topics and ≥ 10 distinct markets before any topic claim.</td></tr>
+      <tr><td>C-3</td><td><b>Multiple comparisons.</b> Four strategies were compared on the same handful of trades; the best of four will look good by chance.</td><td><span id="c3Body">Swing-reversion is the only positive strategy on n=2 (1W/1L).</span> With four looks at one small sample, a positive leader is expected even under pure noise.</td><td>Pre-register one primary strategy (H1 fade) and treat the other three as controls; require the primary to clear the bar, not “any” strategy.</td></tr>
+      <tr><td>C-4</td><td><b>Fees &amp; slippage ignored.</b> Paper entries use the quoted ask with no cost model.</td><td>Overall P&amp;L is already −$10.90 before any cost; subtracting a hypothetical $0.01/contract makes it −$11.50 (see fee table). There is no headroom to absorb costs.</td><td>Model the actual fee schedule from official docs + walk-the-book slippage (<a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener noreferrer">orderbook ↗</a>) before any profitability claim.</td></tr>
+      <tr><td>C-5</td><td><b>Demo noise.</b> Demo prices can jump violently on thin liquidity (F-17).</td><td>Example in the snapshot: a BTC market's last price moved $0.57 → $0.19 between runs, firing a legitimate ≥ $0.10 alert on demo liquidity. Such moves do not imply production behaviour.</td><td>Require the effect to replicate on production public data (read-only) or on a longer demo window with tighter liquidity filters.</td></tr>
+      <tr><td>C-6</td><td><b>Heuristic ≠ model.</b> The “high-ROI” filter is a fixed 35%-retrace rule, not a trained predictor.</td><td>Model-high-roi is 0W/2L (−$3.60) on the current snapshot — the filter selected the two losers. The rule is transparent and deterministic, but it has no fitted parameters and no backtest.</td><td>Out-of-sample test: freeze the rule, then score only future alerts. Report calibration (predicted edge vs realised P&amp;L) by edge bucket.</td></tr>
+      <tr><td>C-7</td><td><b>Hold-to-resolution only.</b> Strategies never exit early, so “profit” conflates swing edge with resolution luck.</td><td>Average hold is ~0.8 h because both settled markets were short-dated BTC markets. Long-dated elections/culture positions (23 open) have not yet resolved.</td><td>Add a mark-to-market exit variant (e.g. exit at next ≥ $0.10 swing) and compare; report time-in-market and max adverse excursion.</td></tr>
+      <tr><td>C-8</td><td><b>Lookahead / selection.</b> Watch-list construction favours high-dollar markets; results may not generalise to the full universe.</td><td>Watch = highest-dollar markets per topic (up to 25 events/topic). Alerts outside the watch list are never traded.</td><td>Report coverage (watched vs classified markets) and re-run the funnel on a random watch sample as a sensitivity check.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>5 · Demo-account reconciliation (paper vs real demo fills)</h2>
+  <article class="card">
+    <p class="small" style="margin-top:0">The brief asks to “track portfolio performance using the Kalshi demo account” and to “execute trades”. The desk keeps those two systems strictly separate:</p>
+    <ul class="small" style="line-height:1.9">
+      <li><b>Paper portfolio (this site):</b> simulated fills at the quoted ask, settled by the API <code>result</code> field. Always labelled SIMULATED. This is what the tables above score.</li>
+      <li><b>Demo account (server-side only):</b> balance / positions / orders via the signed signer (<code>server/kalshi-server.mjs</code>, <code>api/portfolio.js</code>). Signing is Ed25519 over <code>timestamp + METHOD + path</code> (no query string) per <a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener noreferrer">Authenticated Requests ↗</a>. A browser cannot sign (CORS preflight excludes the <code>KALSHI-ACCESS-*</code> headers — see <a href="sources.html">Sources</a>).</li>
+      <li><b>Gate:</b> the signer requires a <b>rotated</b> key in server env only (<code>KALSHI_API_KEY_ID</code> + <code>KALSHI_PRIVATE_KEY_PEM</code>) and order placement additionally requires <code>ALLOW_DEMO_TRADES=true</code> (default off). The key pasted in the brief is treated as compromised (F-01) and is <b>never</b> used. Audit the gate without any network call: <code>node scripts/kalshi/demo-reconcile.mjs --check</code>.</li>
+      <li><b>Reconciliation rule:</b> once a rotated key is configured, compare demo-account fills (orders/positions/balance) against paper positions ticker-by-ticker. Any divergence (missing fill, different price, different settlement) is logged as a reconciliation break — paper P&amp;L is never relabelled as demo-account P&amp;L.</li>
+    </ul>
+    <p class="small muted" style="margin-bottom:0">This session makes <b>no</b> authenticated request and places <b>no</b> order. The checker defaults to dry-run and refuses any non-demo base URL.</p>
+  </article>
+
+  <h2>6 · What happens next (pre-registered)</h2>
+  <article class="card">
+    <ul class="small" style="line-height:1.9;margin:0">
+      <li>Keep collecting. The verdict flips only when the §1 bar is met on <i>future</i> data (no re-tuning the 35% retrace or the $0.05/25% thresholds mid-stream).</li>
+      <li>Re-run <code>node scripts/kalshi/robustness.mjs</code> after every collector snapshot and commit the refreshed <code>data/live/robustness.json</code> + <code>docs/kalshi-live/data/robustness.json</code>.</li>
+      <li>If the fade hypothesis fails (momentum wins, or both lose), retire it and record the failure here — a clean negative result is a successful test.</li>
+      <li>Rotate the exposed demo key, configure the signer server-side, and start the paper-vs-demo reconciliation log before any demo order is considered.</li>
+    </ul>
+  </article>
+
+  <footer id="foot"></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

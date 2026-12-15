@@ -40,7 +40,9 @@ jobs:
           node-version: '22'
 
       - name: Offline engine self-test (no network)
-        run: node scripts/kalshi/selftest.mjs
+        run: |
+          node scripts/kalshi/selftest.mjs
+          node scripts/kalshi/strategy-lab.test.mjs
 
       # Engine state (price baselines, open positions, alerts, resolutions) persists two ways:
       #   1. data/live/state.json        — Actions cache (fast path, not committed)
@@ -64,8 +66,19 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node scripts/kalshi/collect.mjs --pages 500 --max-watch 25
 
+      - name: Recompute strategy robustness report (offline, deterministic)
+        # Wilson CIs, breakeven, expectancy, fee sensitivity over the SIMULATED paper
+        # trades in data/live/engine-state.json. Shapes the Hypothesis page only —
+        # no strategy is called profitable below the pre-registered n >= 30 bar.
+        run: |
+          node scripts/kalshi/robustness.mjs
+          cp data/live/robustness.json docs/kalshi-live/data/robustness.json
+
       - name: Browser-CORS probe of the public demo API (evidence, not assumption)
         run: node scripts/kalshi/probe-cors.mjs
+
+      - name: Strategy Hypothesis Lab & 7-axis robustness critique
+        run: node scripts/kalshi/strategy-lab.mjs
 
       - name: Record collector output in job summary
         if: always()
@@ -98,7 +111,7 @@ jobs:
         run: |
           node -e '
             const fs=require("fs");
-            for (const f of ["meta","markets","events","ticks","alerts","resolutions","portfolio","strategies","orderbooks","runs","state-meta"]) {
+            for (const f of ["meta","markets","events","ticks","alerts","resolutions","portfolio","strategies","strategy-lab","orderbooks","runs","state-meta","robustness"]) {
               JSON.parse(fs.readFileSync(`docs/kalshi-live/data/${f}.json`,"utf8"));
               JSON.parse(fs.readFileSync(`data/live/${f}.json`,"utf8"));
             }

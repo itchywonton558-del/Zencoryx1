@@ -28,7 +28,7 @@
  */
 'use strict';
 const crypto = require('crypto');
-const { privateRouteDecision } = require('../server/desk-gate.js');
+const { privateRouteDecision, tokenConfigured } = require('../server/desk-gate.js');
 
 const DEFAULT_BASE = 'https://external-api.demo.kalshi.co/trade-api/v2';
 const BASE = (process.env.KALSHI_BASE_URL || DEFAULT_BASE).replace(/\/+$/, '');
@@ -126,7 +126,7 @@ function send(res, status, obj) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store, max-age=0');
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-desk-token');
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
   res.end(JSON.stringify(obj));
 }
@@ -154,7 +154,7 @@ async function persistHealth(row) {
 }
 
 module.exports = async (req, res) => {
-  if (req.method === 'OPTIONS') { res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Access-Control-Allow-Headers', 'Content-Type'); res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS'); res.statusCode = 204; return res.end(); }
+  if (req.method === 'OPTIONS') { res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-desk-token'); res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS'); res.statusCode = 204; return res.end(); }
 
   const u = new URL(req.url, 'http://localhost');
   // Catch-all route: /api/<anything> lands here. Strip the /api prefix and tolerate
@@ -176,6 +176,7 @@ module.exports = async (req, res) => {
         keyConfigured: Boolean(KEY_ID && pem()),
         keyType,
         signedRequests: Boolean(KEY_ID && pem()),
+        privateRoutesLocked: !tokenConfigured(),
         demoOrdersEnabled: ORDERS_ENABLED,
         supabasePersistence: Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_KEY),
         time: new Date().toISOString(),

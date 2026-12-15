@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import {
   classifyTopic, parseMarket, eventDollars, detectSwings, modelScore,
   settleTrade, markPosition, parseRssItems, newsSearchUrl, STRATEGY_IDS, round,
+  estimateTakerFee, estimateMakerFee,
 } from './lib.mjs';
 import { newState, applySnapshot, portfolioSummary, tradeBreakdown, CONFIG } from './engine.mjs';
 
@@ -251,6 +252,27 @@ test('all four strategies are declared and initialised', () => {
   const s = newState(0);
   assert.equal(Object.keys(s.sim.strategies).length, 4);
   assert.equal(s.sim.strategies['swing-reversion'].cash, CONFIG.startCash);
+});
+
+// ---------- fee estimates (Kalshi fee schedule, standard M=1 taker / M=0 maker) ----------
+test('estimateTakerFee and estimateMakerFee match published quadratic fee curve', () => {
+  // 100 contracts, standard M=1 taker: 5c=$0.34, 10c=$0.63, 25c=$1.32, 50c=$1.75, 90c=$0.63, 95c=$0.34
+  assert.equal(estimateTakerFee(100, 0.05), 0.34);
+  assert.equal(estimateTakerFee(100, 0.10), 0.63);
+  assert.equal(estimateTakerFee(100, 0.25), 1.32);
+  assert.equal(estimateTakerFee(100, 0.50), 1.75);
+  assert.equal(estimateTakerFee(100, 0.75), 1.32);
+  assert.equal(estimateTakerFee(100, 0.90), 0.63);
+  assert.equal(estimateTakerFee(100, 0.95), 0.34);
+  // 10 contracts at 17c -> 0.07*10*0.17*0.83 = 0.09877 -> $0.10
+  assert.equal(estimateTakerFee(10, 0.17), 0.10);
+  // Standard maker defaults to M=0 ($0); non-standard maker M=1 at 50c/100 = $0.44
+  assert.equal(estimateMakerFee(100, 0.50), 0);
+  assert.equal(estimateMakerFee(100, 0.50, 1), 0.44);
+  // Boundary / zero inputs
+  assert.equal(estimateTakerFee(10, 0), 0);
+  assert.equal(estimateTakerFee(10, 1), 0);
+  assert.equal(estimateTakerFee(10, 0.5, 0), 0);
 });
 
 console.log(`\nselftest: ${passed} checks passed`);
