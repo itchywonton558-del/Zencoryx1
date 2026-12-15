@@ -1,0 +1,82 @@
+# Session 6820540e — live F-45-01 closure probe for the Supabase Edge Functions.
+# Runs on a GitHub runner (internet egress). Unauthenticated GETs only: no token,
+# no key, no order. Fails the job if any previously-exposed route still serves
+# signed demo-account data, then commits the evidence JSON for the report page.
+name: Session 6820540e — edge closure probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'arena/6820540e-zencoryx1']
+    paths:
+      - 'scripts/session-6820540e/**'
+      - 'tests/session-6820540e-edge-closure.test.mjs'
+      - '.github/workflows/session-6820540e-edge-closure.yml'
+      - 'data/session-6820540e/edge-closure.json'
+  pull_request:
+    paths:
+      - 'scripts/session-6820540e/**'
+      - '.github/workflows/session-6820540e-edge-closure.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: session-6820540e-edge-closure-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies (esbuild for the bundle currency check)
+        run: npm ci --silent
+
+      - name: Syntax check and offline artifact tests
+        run: |
+          node --check scripts/session-6820540e/edge-closure-probe.mjs
+          node --test tests/session-6820540e-edge-closure.test.mjs
+
+      - name: Probe Supabase Edge Functions (unauthenticated GET only)
+        id: probe
+        continue-on-error: true
+        run: node scripts/session-6820540e/edge-closure-probe.mjs --write data/session-6820540e/edge-closure.json
+
+      - name: Record in job summary
+        if: always()
+        run: |
+          {
+            echo "### Edge closure probe (session 6820540e)"
+            echo '```json'
+            node -e 'const r=require("./data/session-6820540e/edge-closure.json"); console.log(JSON.stringify({checkedAt:r.checkedAt,summary:r.summary,results:r.results.map(x=>({id:x.id,status:x.status,expected:x.expected,pass:x.pass,error:x.error||null}))},null,2))'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit evidence if changed
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/session-6820540e/edge-closure.json
+          if git diff --cached --quiet; then
+            echo "No evidence change."
+            exit 0
+          fi
+          git commit -m "data(session-6820540e): edge closure probe $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
+          git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Fail if any probe failed
+        if: steps.probe.outcome != 'success'
+        run: |
+          echo "One or more edge-closure probes failed — see data/session-6820540e/edge-closure.json and the job summary."
+          exit 1

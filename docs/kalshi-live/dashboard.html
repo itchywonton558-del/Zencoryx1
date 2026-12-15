@@ -17,6 +17,9 @@
   <p class="lead">Demo-exchange prices for the five topics only (gas prices, elections, culture, crypto, golf). Swing alerts fire at <b>≥ $0.10</b> in either direction. X axis = time (pick a window below), Y axis = YES contract price in cents ($0–$1).</p>
   <div id="liveStatus" class="notice" style="margin:8px 0">… loading</div>
   <div class="kpi" id="kpis"></div>
+  <h2>Highest-dollar live events (all five topics)</h2>
+  <p class="lead">Ranked by <b>estimated traded dollars</b> = <code>volume_fp × last_price_dollars</code>, the closest official-field proxy for “dollar amount” on the demo exchange. Each row links to the Kalshi event page and the exact market endpoint; the resolution column shows the market <code>result</code> (YES/NO) once the event settles.</p>
+  <div class="tblwrap" id="eventLeaders"><div class="muted small" style="padding:10px">Loading…</div></div>
   <div class="grid k2">
     <article class="card" id="chartCard" style="grid-column:1 / -1">
       <div class="row" style="justify-content:space-between">

@@ -78,6 +78,10 @@ for (const page of pages) {
     check(roi > 0, `High-ROI chat renders ${roi} pick(s)`);
     const marks = window.document.querySelectorAll('#chatAll .tag').length;
     check(marks > 0, 'alert tags (basis / candle history / high ROI) rendered');
+    const evRows = window.document.querySelectorAll('#eventLeaders tbody tr').length;
+    check(evRows > 0, `event leaderboard renders ${evRows} row(s)`);
+    const evText = window.document.querySelector('#eventLeaders') ? window.document.querySelector('#eventLeaders').textContent : '';
+    check(/resolved (YES|NO)|open/.test(evText), 'event leaderboard shows a resolution state');
   }
   if (page === 'index.html') {
     const rows = window.document.querySelectorAll('#topicSummary tr').length;
@@ -85,6 +89,10 @@ for (const page of pages) {
   }
   if (page === 'portfolio.html' || page === 'resolutions.html' || page === 'strategies.html') {
     check(/40000|40,000|\$40/.test(text) || /no /i.test(text), 'portfolio/resolution content rendered');
+  }
+  if (page === 'portfolio.html') {
+    const tt = window.document.querySelectorAll('#tradesByType tr').length;
+    check(tt > 0, `trade-type breakdown renders ${tt} row(s)`);
   }
   window.close();
 }
