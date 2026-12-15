@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hypotheses &amp; Trade Taxonomy — Zencoryx1 Strategy Lab</title>
+<link rel="stylesheet" href="../kalshi-live/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="hypotheses">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Strategy Lab · Kalshi DEMO</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO ONLY</span><span class="badge sim">HYPOTHESES</span></div>
+  <nav class="main" id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <h1>Hypotheses, Trade Taxonomy &amp; Fee Model</h1>
+  <p class="lead">
+    Every hypothesis below is stated with an explicit <b>economic mechanism</b> and a falsifiable <b>null hypothesis (H₀)</b>.
+    During backtesting, each strategy receives a frozen, causal market view that hides <code>result</code>, <code>settlement_ts</code>, and <code>settlement_value</code>.
+    All fees use the official <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Kalshi Fee Schedule (effective July 7, 2026)</a> — verified against all 21 printed table rows in <code>scripts/strategy-lab/test.mjs</code>.
+  </p>
+
+  <h2>Performance rolled up by trade type</h2>
+  <div class="tblwrap"><table>
+    <thead><tr>
+      <th>Trade type</th><th>Strategies</th><th class="num">Total trades</th><th class="num">Total fees</th>
+      <th class="num">Net P&amp;L</th><th class="num">Pass / Exp</th>
+      <th>Source (<a href="https://kalshi.com/fee-schedule" target="_blank" rel="noopener">Kalshi fees</a>)</th>
+    </tr></thead>
+    <tbody id="tradeTypeBody">
+      <tr><td colspan="6" class="muted">Loading trade-type summary…</td><td class="src"><a href="https://kalshi.com/fee-schedule" target="_blank" rel="noopener">Kalshi fees</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Interactive Kalshi Fee &amp; Breakeven Calculator (July 7, 2026 schedule)</h2>
+  <p class="small muted">
+    Taker: <code>round_up(M × 0.07 × C × P × (1 − P))</code> · Maker (resting): <code>round_up(M × 0.0175 × C × P × (1 − P))</code> (default <code>M=0</code>). No settlement or cancel fee.
+  </p>
+  <div class="controls">
+    <label>Contract price P (<span id="feePriceVal">$0.50</span>)
+      <input id="feePrice" type="range" min="0.01" max="0.99" step="0.01" value="0.50">
+    </label>
+    <label>Contracts C
+      <input id="feeContracts" type="number" min="1" max="10000" value="10">
+    </label>
+    <label>Series multiplier
+      <select id="feeSeries">
+        <option value="DEFAULT">Default (taker M=1, maker M=0)</option>
+        <option value="KXBTCD">KXBTCD (taker M=1, maker M=0)</option>
+        <option value="KXAAAGASM">KXAAAGASM — AAA Gas (taker M=1, maker M=1)</option>
+        <option value="KXBTCMAX150">KXBTCMAX150 (taker M=1, maker M=1)</option>
+        <option value="KXBTCY">KXBTCY — Zero-fee override (M=0/0)</option>
+        <option value="KXETHY">KXETHY — Zero-fee override (M=0/0)</option>
+        <option value="KXELECTIRAN">KXELECTIRAN — Zero-fee override (M=0/0)</option>
+        <option value="KXPRESNOMD">KXPRESNOMD (taker M=1, maker M=0)</option>
+        <option value="KXPGATOUR">KXPGATOUR (taker M=1, maker M=0)</option>
+      </select>
+    </label>
+  </div>
+  <div class="kpi" id="feeOut"></div>
+
+  <h2>All 11 strategy specifications (7 hypotheses + 4 baselines)</h2>
+  <div class="grid k2" id="hypCards">
+    <div class="card small muted">Loading strategy cards…</div>
+  </div>
+
+  <footer id="foot"></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

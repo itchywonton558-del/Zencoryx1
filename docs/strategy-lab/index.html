@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zencoryx1 — Strategy Lab (Kalshi Demo)</title>
+<link rel="stylesheet" href="../kalshi-live/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="index">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Strategy Lab · Kalshi DEMO</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO ONLY</span><span class="badge sim">CAUSAL BACKTEST</span></div>
+  <nav class="main" id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <h1>Executive Summary — Strategy Hypotheses, Backtesting &amp; Vigorous Critique</h1>
+  <p class="lead">
+    This autonomous research lab tests <b>7 falsifiable, causal trading hypotheses</b> against <b>4 naive baselines</b> mirroring the existing paper engine, restricted strictly to the <b>5 allowed topics</b> (<b>Gas prices, Elections, Culture, Crypto, Golf</b>) on the <b>Kalshi demo exchange</b>.
+    Every strategy is scored after exact <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">July 7, 2026 Kalshi fees</a>, chronological 60/40 out-of-sample holdout, event-clustered bootstrap (2,000 draws), sign-flip permutation, Benjamini–Hochberg FDR correction, leave-one-event-out concentration, 10 cost/delay stress scenarios, and a 5×5 parameter plateau test.
+  </p>
+
+  <div id="verdictBanner" class="banner-warn">Loading <code>data/report.json</code>…</div>
+  <div class="kpi" id="overviewKpis"></div>
+
+  <h2>Dataset coverage by topic (five allowed topics kept strictly separate)</h2>
+  <p class="small muted">Single-market settled contracts fetched unauthenticated via <code>GET /markets?status=settled&amp;mve_filter=exclude</code> (excluding zero-volume multivariate combos) plus historical OHLC + bid/ask candlesticks.</p>
+  <div class="tblwrap"><table>
+    <thead><tr>
+      <th>Topic</th><th class="num">Settled markets</th><th class="num">Strict topic</th><th class="num">Unique events</th>
+      <th class="num">Resolved YES</th><th class="num">Resolved NO</th><th class="num">Candle bars</th>
+      <th>Source (<a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Kalshi API</a>)</th>
+    </tr></thead>
+    <tbody id="datasetTopicsBody">
+      <tr><td colspan="7" class="muted">Loading topic breakdown…</td><td class="src"><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">get-markets</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Strategy Verdict Matrix (7 hypotheses vs 4 existing-desk baselines)</h2>
+  <p class="small muted">Click any strategy ID to inspect its 10-gate scorecard, 10-scenario slippage/delay stress matrix, 5×5 parameter plateau, and per-topic breakdown. Default verdict requires <b>10/10 gates</b> (including ≥ 200 independent events).</p>
+  <div class="tblwrap"><table>
+    <thead><tr>
+      <th>Strategy</th><th class="num">Trades</th><th class="num">Events</th><th class="num">Win rate</th>
+      <th class="num">Gross P&amp;L</th><th class="num">Fees</th><th class="num">Net P&amp;L</th>
+      <th class="num">OOS (40%)</th><th class="num">FDR q</th><th class="num">LOEO net</th>
+      <th class="num">Gates</th><th>Verdict</th>
+      <th>Source (<a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">fees PDF</a>)</th>
+    </tr></thead>
+    <tbody id="verdictMatrixBody">
+      <tr><td colspan="12" class="muted">Loading verdict matrix…</td><td class="src"><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">fee schedule</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Cumulative equity curve &amp; fee drag</h2>
+  <div class="controls">
+    <label>Strategy<select id="eqSelect"></select></label>
+    <a class="btn-link" href="robustness.html">Open full critique →</a>
+    <a class="btn-link" href="trades.html">Browse all trades →</a>
+    <a class="btn-link" href="data/trades.csv" download>Download trades.csv</a>
+  </div>
+  <div class="chart-box" id="eqChart"></div>
+
+  <h2>Explore the lab</h2>
+  <div class="grid k3">
+    <a class="card" style="display:block;color:inherit" href="hypotheses.html">
+      <h3>1. Hypotheses &amp; Fee Calculator</h3>
+      <p class="small muted">Economic mechanism, null hypothesis H₀, exact causal rules by trade type, plus an interactive July 7, 2026 Kalshi fee &amp; breakeven calculator.</p>
+    </a>
+    <a class="card" style="display:block;color:inherit" href="robustness.html">
+      <h3>2. Robustness &amp; Live-Ledger Audit</h3>
+      <p class="small muted">10-gate critique, 10-scenario slippage/delay stress matrix, 5×5 parameter heatmap, calibration curve, and forensic audit of the existing paper engine.</p>
+    </a>
+    <a class="card" style="display:block;color:inherit" href="automation.html">
+      <h3>3. Demo Automation &amp; Connected Tools</h3>
+      <p class="small muted">Gated Kalshi V2 <code>POST /portfolio/events/orders</code> runner, hard risk caps, secret setup checklist, connected-tools matrix, and live-interactivity roadmap.</p>
+    </a>
+  </div>
+
+  <footer id="foot"></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

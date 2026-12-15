@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robustness &amp; Live-Ledger Audit — Zencoryx1 Strategy Lab</title>
+<link rel="stylesheet" href="../kalshi-live/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="robustness">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Strategy Lab · Kalshi DEMO</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO ONLY</span><span class="badge sim">ROBUSTNESS CRITIQUE</span></div>
+  <nav class="main" id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <h1>Vigorous Robustness Critique &amp; Live-Ledger Audit</h1>
+  <p class="lead">
+    A backtest that looks profitable before fees, slippage, delay, event clustering, and multiple-testing correction is usually noise.
+    Select any strategy below to try to <b>break</b> it — then inspect the market calibration curve and the forensic audit of the repository's existing live simulated ledger (<code>data/live/portfolio.json</code>).
+  </p>
+
+  <div class="controls">
+    <label>Inspect strategy<select id="robSelect"></select></label>
+  </div>
+  <div id="robHeader"></div>
+
+  <h2>10-Gate Falsification Scorecard</h2>
+  <div class="tblwrap"><table>
+    <thead><tr>
+      <th>Gate</th><th>Requirement</th><th>Threshold</th><th>Measured</th><th>Status</th>
+      <th>Source (<a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">fees PDF</a>)</th>
+    </tr></thead>
+    <tbody id="gatesBody">
+      <tr><td colspan="5" class="muted">Loading gates…</td><td class="src"><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">fee schedule</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="grid k2" style="margin-top:14px">
+    <div>
+      <h2>Statistical &amp; Concentration Checks</h2>
+      <div class="tblwrap"><table>
+        <thead><tr>
+          <th>Diagnostic</th><th class="num">Events</th><th>Value</th>
+          <th>Source (<a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">API</a>)</th>
+        </tr></thead>
+        <tbody id="statsBody">
+          <tr><td colspan="3" class="muted">Loading diagnostics…</td><td class="src"><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">API</a></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h2>Per-Topic Breakdown (5 topics separate)</h2>
+      <div class="tblwrap"><table>
+        <thead><tr>
+          <th>Topic</th><th class="num">Trades</th><th class="num">Events</th><th class="num">Win rate</th><th class="num">Net P&amp;L</th><th class="num">ROI</th>
+          <th>Source (<a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">API</a>)</th>
+        </tr></thead>
+        <tbody id="stratTopicBody">
+          <tr><td colspan="6" class="muted">Loading topics…</td><td class="src"><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">API</a></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <h2>10-Scenario Execution, Fee, Slippage &amp; Delay Stress Matrix</h2>
+  <div class="tblwrap"><table>
+    <thead><tr>
+      <th>Scenario</th><th class="num">Trades</th><th class="num">Events</th><th class="num">Fill rate</th>
+      <th class="num">ROI on cost</th><th class="num">Max DD</th><th class="num">Net P&amp;L</th>
+      <th>Source (<a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">fees PDF</a>)</th>
+    </tr></thead>
+    <tbody id="stressBody">
+      <tr><td colspan="7" class="muted">Loading stress matrix…</td><td class="src"><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">fee schedule</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>5×5 Parameter Sensitivity Plateau</h2>
+  <div class="scroll-x" id="paramGrid"><div class="small muted">Loading parameter grid…</div></div>
+
+  <div class="hr"></div>
+  <h2>Market Calibration &amp; Favorite–Longshot Reliability (Mid-life two-sided quote)</h2>
+  <p class="small muted" id="calMeta">Loading calibration…</p>
+  <div class="grid k2">
+    <div class="chart-box" id="calChart"></div>
+    <div class="tblwrap"><table>
+      <thead><tr>
+        <th>Bin</th><th class="num">Markets</th><th class="num">Events</th><th class="num">Avg implied</th>
+        <th class="num">Realized YES</th><th class="num">Gap</th>
+        <th>Source (<a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">API</a>)</th>
+      </tr></thead>
+      <tbody id="calBody">
+        <tr><td colspan="6" class="muted">Loading calibration bins…</td><td class="src"><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">API</a></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="hr"></div>
+  <h2>Forensic Audit of Existing Live Paper Engine (<code>data/live/portfolio.json</code>)</h2>
+  <p class="small muted">Re-evaluates the 4-strategy engine in <code>scripts/kalshi/engine.mjs</code> against live bid/ask quotes in <code>data/live/markets.json</code> and official July 7, 2026 Kalshi taker fees (read-only audit; <code>engine.mjs</code> is left untouched to preserve PR #63 ledger-reconciliation compatibility).</p>
+  <div class="kpi" id="auditKpis"></div>
+
+  <h3>Closed simulated trades re-priced with official taker fees</h3>
+  <div class="tblwrap"><table>
+    <thead><tr>
+      <th>Strategy</th><th>Ticker</th><th>Side → Res</th><th class="num">Fill ask</th><th class="num">Model price</th>
+      <th class="num">Ask gap</th><th class="num">Gross</th><th class="num">Est. fee</th><th class="num">Net</th>
+      <th>Source (<a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">fees</a>)</th>
+    </tr></thead>
+    <tbody id="auditClosedBody">
+      <tr><td colspan="9" class="muted">Loading closed trades…</td><td class="src"><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">fees</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Open-position phantom mark-to-last distortion (|last − bid| ≥ $1.00)</h3>
+  <div class="tblwrap"><table>
+    <thead><tr>
+      <th>Strategy</th><th>Ticker</th><th>Side</th><th class="num">Entry</th><th class="num">Mark (last)</th>
+      <th class="num">Current bid</th><th class="num">Spread</th><th class="num">Unrl. (last)</th>
+      <th class="num">Unrl. (bid)</th><th class="num">Distortion</th>
+      <th>Source (<a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">API</a>)</th>
+    </tr></thead>
+    <tbody id="auditPhantomBody">
+      <tr><td colspan="10" class="muted">Loading open-position marks…</td><td class="src"><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">API</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Open-position event concentration (no per-event cap in <code>engine.mjs</code>)</h3>
+  <div class="tblwrap"><table>
+    <thead><tr>
+      <th>Strategy</th><th class="num">Open pos</th><th class="num">Unique events</th><th>Largest event</th>
+      <th class="num">Pos in top event</th><th class="num">Share</th>
+      <th>Source (<a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/kalshi/engine.mjs" target="_blank" rel="noopener">engine.mjs</a>)</th>
+    </tr></thead>
+    <tbody id="auditConcBody">
+      <tr><td colspan="6" class="muted">Loading concentration…</td><td class="src"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/kalshi/engine.mjs" target="_blank" rel="noopener">engine.mjs</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <footer id="foot"></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
