@@ -35,6 +35,7 @@
 - **Repo page:** `docs/session-1d5c25be/index.html` — executive summary, live-verification table (every row source-linked), cross-app records table, **limitations-of-connected-tools table for manual review**, strategy verdicts (H1/H2 NOT SUPPORTED, H3 NOT TESTABLE, convergent across labs `c5c019e5`/`86e6862d`/`47f52aa7`/`5a3413a9`), flagged carry-forward. Credential-hygiene: no key ID, PEM, or token in any file written.
 - **Conflict log:** pre-PR merge of `origin/main` (`8154490`, PRs #135/#137/#139/#140) conflicted in `COORDINATION.md` — resolved as a union (this section + session `e312263b`'s claim both kept; no other session's text discarded).
 ## Arena Session `arena/e312263b` (2026-12-15, IN PROGRESS)
+
 ## Arena Session `arena/e312263b` (2026-12-15, ✅ COMPLETED — PR #135 merged, Pages confirmed)
 - **Session ID:** `e312263b`
 - **Branch:** `arena/e312263b-zencoryx1` (Arena-fixed; branched from `bfc03ef5400649dc7d96b29ef60883116b341fd1` on `main`. System constraint forbids switching/creating/pushing any other branch — all work, commits, push, and PR use this branch.)
@@ -67,6 +68,32 @@
 - **T-2 note:** the stale research-dashboard test was resolved on `main` by PR #117 (session `efaa3d51`) before this session touched it — closed without a duplicate fix.
 
 ---
+
+## Arena Session `b100b613` (2026-12-15, IN PROGRESS)
+- **Session ID:** `b100b613`
+- **Branch:** `arena/b100b613-zencoryx1` (Arena-fixed; branched from `1c234434be2630cb7becccbe3ecf6401b447a949` on `main`. System constraint forbids switching/creating/pushing any other branch — all work, commits, push, and PR use this branch.)
+- **Connected-apps note for this message:** `google_docs`, `google_drive`, `google_sheets`, `google_slides`, `linear`, `notion`, `supabase`, `vercel` are listed as turned on; `github` has no Arena connector (`git`/`gh` used). This session did not write to or modify any external app resource; the repository is the source of truth.
+- **Credentials:** the prompt supplied the demo API key ID and an Ed25519 private key. Neither is written to any tracked file or used in any request; the key is treated as compromised (F-01). No authenticated Kalshi call or order was made.
+- **Claimed scope (audit + two additive dashboard/portfolio features + verification/summary addenda + coordination):**
+  - `docs/kalshi-live/dashboard.html`, `docs/kalshi-live/app.js` (additive event-level leaderboard; existing behavior preserved)
+  - `docs/kalshi-live/portfolio.html`, `docs/kalshi-live/app.js` (additive trade-type breakdown)
+  - `docs/kalshi-live/executive-summary.html`, `docs/kalshi-live/connections.html` (additive snapshot/connector notes)
+  - `EXECUTIVE_SUMMARY.md`, `VERIFICATION.md` (append-only addenda)
+  - `scripts/live-desk-harness.mjs` (additive assertions)
+  - `tests/research-dashboard.test.mjs` (rebase only — kept `main`'s deterministic payload-override fix for the same stale assertion; no test logic was rewritten in this session)
+  - `COORDINATION.md` (this claim + final PR/merge/Pages record)
+- **Not touched:** `scripts/kalshi/**`, `data/live/**`, `docs/kalshi-live/flagged.html`; no existing dashboard/portfolio behavior was removed.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| B-1 Claim + baseline review | done | b100b613 | `COORDINATION.md` | `npm ci`; baseline `npm run check` was 23/24 (stale research-dashboard assertion); link check 235 docs / 3,089 links / 0 broken; live-desk harness 20 pages / 0 failures |
+| B-2 Event-level dollar leaderboard | done | b100b613 | `docs/kalshi-live/dashboard.html`, `docs/kalshi-live/app.js` | Top 12 events by `est_traded_dollars`; resolution state from market `result`; harness assertion added |
+| B-3 Trade-type breakdown | done | b100b613 | `docs/kalshi-live/portfolio.html`, `docs/kalshi-live/app.js` | Groups closed trades by side, signal basis, exit reason and trade-type label |
+| B-4 Verification & summary addenda | done | b100b613 | `VERIFICATION.md`, `EXECUTIVE_SUMMARY.md`, `docs/kalshi-live/executive-summary.html`, `docs/kalshi-live/connections.html` | Official pages fetched; counts recomputed from JSON; no key material |
+
+| B-5 Research-dashboard test | done (superseded) | b100b613 | `tests/research-dashboard.test.mjs` | Baseline failure was the same stale “No forward” wait; on rebase `main` had already adopted the deterministic payload-override fix (`open('portfolio', {paper:{strategies:{}}, account:{status:'not_configured'}})`), so the branch kept that variant — both accept a rendered ledger and the paper-vs-account assertions are unchanged |
+| B-6 PR → merge → Pages confirmation | done | b100b613 | repo | PR #138; see merge/Pages record below |
+
 
 ## Arena Session `arena/c5c019e5` (2026-12-15, IN PROGRESS)
 - **Session ID:** `c5c019e5`
@@ -2463,3 +2490,18 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 
 - **PR:** [#150](https://github.com/itchywonton558-del/Zencoryx1/pull/150) — robustness lab + isolated desk + connected-suite evidence. Vercel statuses on the PR are the Hobby build rate-limit (F-21/F-30), not a site failure; the required `validate` check (Validate Dashboard, `npm run check` + Pages build gate) runs on the branch head.
 - **Merge resolution:** `COORDINATION.md` conflicted again against main `e80f46c` (append-only); resolved as union, all entries preserved; no other file conflicted (`git diff --name-only --diff-filter=U` = COORDINATION.md only).
+
+### Session 81426333 — PR / merge / Pages record (2026-12-15T18:50Z)
+- **PR:** [#136](https://github.com/itchywonton558-del/Zencoryx1/pull/136) `arena/81426333-zencoryx1` → `main` — "fix(81426333): repair dead Supabase z7 live-desk pipeline (missing z7_events.market_count)". Checks on final head: `test` pass, `validate` pass, `evaluate` pass; `demo` skipped; Vercel status checks fail only on the team Hobby build-rate-limit URL (same as every prior merged PR today — not a GitHub Pages failure).
+- **Merged:** 2026-12-15T18:47:26Z as merge commit `8e60bb0b300bfa5019c9bf9876ae9dee52ee9f0b` (PR #136, self-merged via `gh pr merge --merge` after `npm run check` exit 0 on the final head).
+- **GitHub Pages:** `pages-build-deployment` run `49619418569` on `140e62e` = **success**; Pages API `status: built`. The evidence page was fetched live from https://itchywonton558-del.github.io/Zencoryx1/docs/kalshi-live/session-81426333.html (title + sections 1–5 rendered); `flagged.html` F-814-01 row, `docs/kalshi-live/index.html` card, and the root `index.html` archive link are all present on `origin/main` (verified via `git show origin/main:<file>` at 18:49Z).
+- **Delivered files on main:** `supabase/migrations/20261215_z7_events_market_count.sql`, `backend/edge/desk-api-entry.mjs` (`eventRow` exports + `market_count`), regenerated `supabase/functions/desk-api/index.ts` + `bundle.js`, `tests/session-81426333-market-count.test.mjs`, `docs/kalshi-live/session-81426333.html`, `docs/kalshi-live/flagged.html` (F-814-01 Resolved), `docs/kalshi-live/index.html` card, root `index.html` archive link, addenda in `EXECUTIVE_SUMMARY.md` / `LIMITATIONS.md` / `VERIFICATION.md` / `REVIEW_LOG.md`, and this `COORDINATION.md` section.
+- **Status: done.** Outstanding owner actions unchanged: F-01 demo key rotation; no alerting on z7 job failure (flagged in LIMITATIONS); `z7_sim_trades`/`z7_demo_orders`/`z7_backtests` still 0 rows at 18:40Z (unverified behavior on live swings, left blank).
+### Session `1bd3b3e6` — completion record (2026-12-15T18:5xZ, DONE)
+- **PR:** [#143](https://github.com/itchywonton558-del/Zencoryx1/pull/143) — **MERGED** 2026-12-15T18:49:19Z as merge commit `8fdb6b31a893e2d9b3e5f9d80ba65a658351f76e`. GitHub checks: `test` pass, `validate` pass, `evaluate` pass, **`ws-probe` pass** (new offline workflow); the four `Vercel – *` checks fail with the pre-existing Hobby build-rate-limit link (same as every prior session).
+- **What merged:** `supabase/functions/ws-probe/index.ts`, `data/session-1bd3b3e6/ws-probe.json`, `docs/session-1bd3b3e6/index.html`, `tests/session-1bd3b3e6-ws-probe.test.mjs` (8/8), `.github/workflows/session-1bd3b3e6-ws-probe.yml`, `COORDINATION.md` claim + result.
+- **Live deployment (Supabase project `feaxzaenefobyfiuyyur`):** Edge Function `ws-probe` v4 ACTIVE (`verify_jwt=false`); `/health` → `ok:true, keyConfigured:true, signingKeyImported:true, client:"npm:ws@^8"`. Read-only; `/probe` bounded (seconds 1–20, ≤20 tickers, 400-message cap) and returns sanitized public ticker data only.
+- **GitHub Pages:** `python`/`pages-build-deployment` runs for merge `8fdb6b31` completed **success** (e.g. run 49619698187); live fetch of https://itchywonton558-del.github.io/Zencoryx1/docs/session-1bd3b3e6/index.html renders the report (capture table, protocol table, verbatim ticker excerpt, limitations). Evidence JSON reachable at `/Zencoryx1/data/session-1bd3b3e6/ws-probe.json`.
+- **Local checks:** `node --test tests/session-1bd3b3e6-ws-probe.test.mjs` 8/8; `npm run check` exit 0 (research 24/24, terminal suite pass); `node scripts/check-links.js` 252 docs / 3,304 links / 0 broken at push time; `node scripts/check-js.js` 71 files / 0 failures.
+- **Rebase log:** four `COORDINATION.md` append-only conflicts against a fast-advancing `main` (collector commits + PRs #135/#140/#141/#145/#150); resolved by union (kept both sides) each time; no other file conflicted; no file owned by another active session edited.
+- **Still open / not claimed:** private WS channels (`fill`, `market_positions`, `user_orders`, `orderbook_delta`) not exercised; browser-direct WS unchanged (F-07); streams are 5–12 s single-location windows, not latency/throughput measurements; F-01 key-rotation advisory unchanged.
