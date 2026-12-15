@@ -2366,3 +2366,8 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 - **PR:** opened from `arena/81426333-zencoryx1` → `main` (see PR link recorded below after creation).
 - **Still open / unverified:** `z7_sim_trades`, `z7_demo_orders`, `z7_backtests` were 0 at 18:40Z (paper-trade/demo-order behavior on live swings unobserved; demo orders disabled); F-01 key rotation still owner action; no alerting exists for failed z7 jobs (silent failure ~19 h before this session) — flagged in LIMITATIONS.
 - **Scope extension (logged):** added `tests/session-81426333-market-count.test.mjs` (new) and exported `eventRow` from `backend/edge/desk-api-entry.mjs` for that test; no other files outside the claim.
+### c7588391 completion log (2026-12-15T18:46Z)
+- **X-10 done:** PR #141 merged (`702f94f`) → `pages-build-deployment` run 49618890044 on `702f94f0` **success** (18:45:57Z). `npm run check` green on final base (250 docs / 3,290 links / 0 broken; desk-gate 24/24, terminal 39/39, connections 7/7).
+- **Shipped:** `docs/connections.html` (2026-12-15 live matrix + Limitations-for-manual-review section), `data/connections/snapshot.json`, `tests/connections-snapshot.test.mjs` (wired as `check:connections`), `LIMITATIONS.md` addendum.
+- **External writes (only these):** Supabase `public.arena_c7588391_connections` (9 rows, fail-closed RLS, read back OK) + Linear comment on X24-24 (F-35 fixed by PR #117). Zero duplicate Notion/Docs/Sheets/Linear artifacts by design — existing artifacts verified and cross-linked instead (see snapshot).
+- **Flagged, non-blocking:** Google Slides enabled but untested; Vercel `server` project prod ERROR; Vercel checks on PR failed with Hobby rate-limits (pre-existing, X24-29); F-01/F-33 owner actions unchanged.
