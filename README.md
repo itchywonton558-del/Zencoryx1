@@ -16,6 +16,9 @@ Static GitHub Pages dashboard for tracking **Kalshi demo** markets across five t
 | Topics | [`docs/kalshi-live/topics.html`](docs/kalshi-live/topics.html) | One page per topic: gas prices, elections, culture, crypto, golf |
 | Portfolio | [`docs/kalshi-live/portfolio.html`](docs/kalshi-live/portfolio.html) | Simulated equity, open/closed paper trades, P&L by strategy and topic |
 | Resolutions | [`docs/kalshi-live/resolutions.html`](docs/kalshi-live/resolutions.html) | Events followed until they settle YES / NO |
+| Strategy lab | [`docs/kalshi-live/strategy-lab.html`](docs/kalshi-live/strategy-lab.html) | H0–H6 verdict matrix + 7-axis robustness critique (fee-aware challengers vs legacy baselines) |
+| Strategy testing | [`docs/kalshi-live/strategy-testing.html`](docs/kalshi-live/strategy-testing.html) | Pre-registered H1–H3 hypotheses with pass/fail falsification gates, walk-forward, bootstrap, permutation, DSR |
+| Demo account | [`docs/kalshi-live/demo-account.html`](docs/kalshi-live/demo-account.html) | Actual demo-account sync + forward-test order ledger, paper-vs-actual comparison |
 | Sources & verification | [`docs/kalshi-live/sources.html`](docs/kalshi-live/sources.html) | The official page behind every field used |
 | Flagged for review | [`docs/kalshi-live/flagged.html`](docs/kalshi-live/flagged.html) | Every unverified value, limitation and irregularity, with source links |
 | Strategy lab & account audit (94307ecf) | [`docs/session-94307ecf/index.html`](docs/session-94307ecf/index.html) | Source-linked paper evidence, strategy robustness, separate demo-account tracking and flagged review |
@@ -26,6 +29,12 @@ Static GitHub Pages dashboard for tracking **Kalshi demo** markets across five t
 - Engine state (price baselines, tick history, alerts, paper positions, resolutions) is committed as `data/live/engine-state.json`, so a cache miss or a new branch cannot reset the swing baselines and silence the alert feed.
 - Hourly **official candlesticks** (7 days) for the top watch markets give the chart real history and produce candle-derived ≥ $0.10 alerts, tagged `official candle history`.
 - Refresh on demand: `gh workflow run kalshi-live.yml` · Render check: `node scripts/live-desk-harness.mjs` · Link check: `node scripts/check-links.js`.
+
+## Strategy testing & demo forward-test
+- `data/strategy-lab/HYPOTHESIS.md` pre-registers the hypotheses and their falsification criteria; `node scripts/strategy/run-lab.mjs` replays the recorded dataset (causal, cross-checked against `lib/desk-backtest.mjs`) and writes `data/strategy-lab/*` — bootstrap CIs, permutation nulls, walk-forward folds, cost/fee stress, Deflated Sharpe.
+- Current verdicts are **negative / not testable** — no strategy is shown to be profitable on recorded demo data, and nothing is promoted to live trading on in-sample strength (walk-forward gate only).
+- `scripts/kalshi/demo-trade.mjs` + `.github/workflows/kalshi-demo-trading.yml` run the automated forward test on the Kalshi **demo** account (mock funds) via Create Order (V2) with strict risk caps and a redacted append-only ledger (`data/live/demo-trades.json`, `data/live/demo-account.json`). It runs dry-run until the two `KALSHI_DEMO_*` Actions secrets are configured (see `LIMITATIONS.md`).
+- Tests: `node --test tests/lab-strategy.test.mjs tests/lab-demo-trade.test.mjs`.
 
 ### Separate strategy lab and optional demo-account workflow
 - Offline paper reconciliation and artificial fixtures: `node scripts/session-94307ecf/run.mjs --offline`. The fixture is synthetic, not market evidence.

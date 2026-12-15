@@ -1,0 +1,22 @@
+{
+  "rule": "Promote only when WFO out-of-sample P&L > 0 across >= 2 folds (see data/strategy-lab/HYPOTHESIS.md).",
+  "candidates": [
+    {
+      "strategy": "swing_fade",
+      "hypothesis_id": "H1",
+      "params": {
+        "thresholdTicks": 1300,
+        "spreadMax": 0.04,
+        "maxMinutes": 15,
+        "maxEntry": 0.9
+      },
+      "oos_total_pnl": 20.310000000000006,
+      "oos_positive_folds": 2,
+      "oos_folds": 3,
+      "promoted": true,
+      "caveat": "Walk-forward selection on a days-long DEMO sample. Provisional: forward demo fills must confirm before any claim."
+    }
+  ],
+  "note": "Candidate lane(s) below trade in the demo forward-test at reduced size, labelled candidate.",
+  "generated_at": "2026-12-15T08:00:00.433Z"
+}

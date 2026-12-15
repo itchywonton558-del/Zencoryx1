@@ -86,7 +86,8 @@
   const NAV = [
     ['index.html', 'Home'], ['dashboard.html', 'Live dashboard'], ['topics.html', 'Topics'],
     ['portfolio.html', 'Portfolio'], ['strategies.html', 'Strategies'], ['strategy-lab.html', 'Strategy lab'],
-    ['portfolio.html', 'Portfolio'], ['strategies.html', 'Strategies'], ['hypothesis.html', 'Hypothesis'],
+    ['strategy-testing.html', 'Strategy testing'],
+    ['demo-account.html', 'Demo account'], ['hypothesis.html', 'Hypothesis'],
     ['resolutions.html', 'Resolutions'],
     ['executive-summary.html', 'Executive summary'], ['flagged.html', 'Flagged for review'],
     ['sources.html', 'Sources & verification'], ['connections.html', 'Connections'],

@@ -1,0 +1,94 @@
+name: Kalshi demo forward-test trader
+
+# Authenticated DEMO-account loop (mock funds): places tiny forward-test orders
+# for the pre-registered Strategy Lab rules and records actual account state so
+# the site can compare paper simulation vs real demo fills.
+#
+# Secrets (Actions secrets only — never committed, never logged):
+#   KALSHI_DEMO_KEY_ID      — demo API key id
+#   KALSHI_DEMO_PRIVATE_KEY — demo Ed25519 private key (PEM)
+# Without secrets the job degrades to a local dry-run (intents only, zero HTTP).
+# The trading script hard-codes the DEMO base URL — production is unreachable.
+#
+# Official docs:
+#   https://docs.kalshi.com/getting_started/demo_env
+#   https://docs.kalshi.com/getting_started/quick_start_authenticated_requests
+#   https://docs.kalshi.com/api-reference/orders/create-order-v2
+#
+# Like kalshi-live.yml: do not rely on cron alone (schedule events have been
+# unreliable on this repo); every push to main touching the strategy code and
+# every manual dispatch also refreshes the loop.
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      place_orders:
+        description: 'Submit real DEMO orders (true) or read-only sync (false)'
+        required: false
+        default: 'true'
+      max_orders:
+        description: 'Max new orders this run (1-4)'
+        required: false
+        default: '2'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/kalshi/demo-trade.mjs'
+      - 'scripts/strategy/**'
+      - 'data/strategy-lab/**'
+      - '.github/workflows/kalshi-demo-trading.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kalshi-demo-trader
+  cancel-in-progress: false
+
+jobs:
+  demo-trade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Self-tests (offline, no credentials)
+        run: node --test tests/lab-demo-trade.test.mjs tests/lab-strategy.test.mjs
+
+      - name: Refresh Strategy Lab report from current engine state
+        run: node scripts/strategy/run-lab.mjs --quiet
+
+      - name: Demo forward-test run (authenticated when secrets exist)
+        env:
+          KALSHI_DEMO_KEY_ID: ${{ secrets.KALSHI_DEMO_KEY_ID }}
+          KALSHI_DEMO_PRIVATE_KEY: ${{ secrets.KALSHI_DEMO_PRIVATE_KEY }}
+          KALSHI_ALLOW_DEMO_ORDERS: ${{ (github.event.inputs.place_orders == 'false') && '0' || '1' }}
+        run: node scripts/kalshi/demo-trade.mjs --max-orders "${{ github.event.inputs.max_orders || '2' }}"
+
+      - name: Credential hygiene gate (fail if any key material is staged)
+        run: |
+          if git diff --cached --name-only | grep -qiE 'key|pem|secret'; then
+            echo "Refusing to commit credential-like file"; exit 1; fi
+          if grep -RIlE 'BEGIN [A-Z ]*PRIVATE KEY' data/live/demo-*.json data/strategy-lab 2>/dev/null; then
+            echo "PEM material found in outputs"; exit 1; fi
+          echo "hygiene ok"
+
+      - name: Commit snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/live/demo-trades.json data/live/demo-account.json data/strategy-lab || true
+          if git diff --cached --quiet; then
+            echo "No demo-account changes to commit."; exit 0
+          fi
+          git commit -m "data(demo): forward-test snapshot $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
+          git pull --rebase=merges origin main
+          git push

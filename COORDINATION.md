@@ -2,6 +2,38 @@
 
 > **Purpose:** Coordinate parallel agent sessions and avoid duplicate work. Claim with session ID + scope, commit/push the claim, and do not edit another owner's files. Rebase before pushes. Unverified items belong on the public Flagged for Review page and do not block merge.
 
+## Arena Session `arena/c5c019e5` (2026-12-15, IN PROGRESS)
+- **Session ID:** `c5c019e5`
+- **Branch:** `arena/c5c019e5-zencoryx1` (Arena-fixed; branched from `36e389a544bc1b4d887ece9ffd2a03f8f7bf79f9` on `main`. System constraint forbids switching/creating/pushing any other branch — all work, commits, push, and PR use this branch.)
+- **Connected apps state (checked 2026-12-15 via `list_connector_tools`):** `github` = `unsupported` (`git`/`gh` CLI used instead); `vercel` = **`enabled`** (full toolset — first session with Vercel connected); `supabase` = `disconnected`; `linear` = `disconnected`; `notion` = `disconnected`; `google_docs` = `disconnected`; `google_sheets` = `disconnected`.
+- **Credentials:** This prompt supplied the demo API key ID **and** an Ed25519 private key (PEM). Key material is used only via GitHub Actions secrets / local env for the **Kalshi demo** environment (mock funds). Nothing key-shaped is committed (commit-gate + verify scripts must pass). F-01 rotation advisory stands: the key has appeared in chat transcripts and should be rotated by the account owner after this test cycle.
+- **Claimed scope (strategy hypothesis + rigorous testing + authenticated demo trading + lab pages):**
+  - `COORDINATION.md` (this claim + final PR/merge/Pages log)
+  - `scripts/strategy/**` (new: hypothesis backtest lab + robustness suite + runner)
+  - `tests/strategy-lab.test.mjs`, `tests/demo-trade.test.mjs` (new)
+  - `scripts/kalshi/demo-trade.mjs` (new: authenticated demo-account order/execution tracker, key from env only)
+  - `.github/workflows/kalshi-demo-trading.yml` (new: scheduled + dispatched demo trading loop, secrets only)
+  - `data/strategy-lab/**` (new generated outputs), `data/live/demo-account.json`, `data/live/demo-trades.json` (new generated outputs)
+  - `docs/kalshi-live/strategy-lab.html`, `docs/kalshi-live/demo-account.html` (new pages)
+  - Additive nav entries only in `docs/kalshi-live/app.js`; additive links only in `docs/kalshi-live/index.html`, `docs/kalshi-live/strategies.html`, `docs/kalshi-live/portfolio.html`
+  - Concise 2026-12-15 addenda in `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `VERIFICATION.md`, `REVIEW_LOG.md`, `README.md`
+  - No edits to `scripts/kalshi/collect.mjs`, `scripts/kalshi/engine.mjs`, `scripts/kalshi/lib.mjs`, `docs/terminal/**`, `site/**`, other sessions' `docs/` trees, or live snapshot data produced by `kalshi-live.yml` (except appending new generated files listed above).
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| C1 Claim & repo review | done | c5c019e5 | `COORDINATION.md` | Baseline `npm run check` green after `npm install`; prior sessions' work preserved |
+| C2 Strategy hypothesis + robustness lab | done | c5c019e5 | `scripts/strategy/**`, `data/strategy-lab/**`, `docs/kalshi-live/strategy-testing.html` | Pre-registered H1–H3 (`HYPOTHESIS.md` committed before first run). Verdicts on recorded data: H1 NOT SUPPORTED (−$7.37/14 trades, perm p≈0.37), H2 NOT SUPPORTED (−$44.13/22, p≈0.995), H3 NOT TESTABLE (0 trades — sparse book-size fields). No cell passed the WFO promotion gate. |
+| C3 Authenticated demo trading loop | done | c5c019e5 | `scripts/kalshi/demo-trade.mjs`, `.github/workflows/kalshi-demo-trading.yml`, `data/live/demo-*.json` | V2 Create Order + balance/positions/orders sync verified against official docs; risk caps + PEM hygiene gate; **dry-run until Actions secrets exist** (R-25: `gh secret set` → 403 for this token). Job steps verified locally + CI-ready. |
+| C4 Demo-account performance page | done | c5c019e5 | `docs/kalshi-live/demo-account.html` | Actual demo sync + append-only ledger + paper-vs-actual; rows source-linked |
+| C5 Docs addenda + Vercel audit | done | c5c019e5 | `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `VERIFICATION.md`, `REVIEW_LOG.md`, `README.md` | Vercel `enabled`; project/status recorded only (Hobby `429 api-deployments-flood`, parallel sessions own deploy drift — R-30) |
+| C6 Final QA, PR, merge, Pages confirmation | in progress → done at merge | c5c019e5 | repo | PR from `arena/c5c019e5-zencoryx1` to `main`; merge + Pages run recorded below |
+
+### Sources, verification & handoff — session c5c019e5
+- **Official sources fetched 2026-12-15 via `fetch_page`:** Create Order V2 (<https://docs.kalshi.com/api-reference/orders/create-order-v2> — `POST /trade-api/v2/portfolio/events/orders`, `side: bid|ask` YES-leg semantics, fixed-point strings, 201 ≠ resting), Authenticated Requests (<https://docs.kalshi.com/getting_started/quick_start_authenticated_requests> — signing string + header set), Get Orders (<https://docs.kalshi.com/api-reference/orders/get-orders>), Fee Rounding (<https://docs.kalshi.com/getting_started/fee_rounding>). Dead URL found and purged pre-merge: `getting_started/fees` (404) → replaced by `fee_rounding` + <https://kalshi.com/docs/kalshi-fee-schedule.pdf> (R-27 addendum: recorded in REVIEW_LOG R-25–R-30).
+- **Tests:** `tests/lab-strategy.test.mjs` 12/12 (incl. cross-check vs `lib/desk-backtest.mjs` at default params to 1e-9, causality test, seeded determinism); `tests/lab-demo-trade.test.mjs` 10/10 (V2 payload shape, offline Ed25519 verify, redaction, risk caps). Merged tree: `npm run check` 33/33, `scripts/live-desk-harness.mjs` 20/20 pages, `scripts/kalshi/selftest.mjs` 22/22, `node scripts/strategy/run-lab.mjs` reproducible (seed 42).
+- **Scope collision (R-26):** `docs/kalshi-live/strategy-lab.html` was simultaneously claimed by `arena-86e6862d` (merged first, PR #77). Resolved by renaming this session's page to `docs/kalshi-live/strategy-testing.html`, cross-linking both labs, and union-merging `COORDINATION.md` / `app.js` (NAV dedupe of the duplicated Portfolio/Strategies entries) / `portfolio.html` (both notices kept; only the merge-duplicated warn notice dropped). Nothing from any other session was discarded.
+- **Security:** the demo Ed25519 key from this prompt is used only via env/Actions-secrets for the **demo** exchange at the account owner's explicit instruction; never committed/logged (hygiene gate + tests). F-01 rotation advisory stands. No authenticated call or order was executed from this sandbox (egress blocked; see LIMITATIONS addendum).
+- **Convergence:** independent labs from `arena-86e6862d` (0 robust; H4 promising-low-N) and `arena-47f52aa7` (0/6 pass) reach the same honest conclusion as this session: **no strategy is yet shown profitable on recorded demo data**; the forward-test loop is the out-of-sample instrument, awaiting the 2-secret manual step.
 ## Arena Session `arena-86e6862d` (2026-12-15, DONE)
 - **Session ID:** `arena-86e6862d`
 - **Branch:** `arena/86e6862d-zencoryx1` (Arena-fixed; branched from `6707bc98f6be6ffa8537c67c84f655be06e9a2cf` on `main`. Platform constraint forbids switching/creating/pushing any other branch — all work, commits, push, and PR stay on this branch.)

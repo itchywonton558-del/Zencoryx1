@@ -1,0 +1,495 @@
+{
+  "lab_version": "strategy-lab-v1",
+  "generated_at": "2026-12-15T08:00:00.434Z",
+  "rows": [
+    {
+      "hypothesis_id": "H1",
+      "strategy": "swing_fade",
+      "bootstrap": {
+        "n": 20,
+        "mean": 0.14750000000000027,
+        "ci95": [
+          -1.6180000000000003,
+          2.513000000000001
+        ],
+        "pMeanLe0": 0.4585,
+        "reps": 2000,
+        "seed": 42
+      },
+      "permutation": {
+        "actual_pnl": 2.9500000000000055,
+        "null_mean": -19.130150000000004,
+        "null_p95": 6.759999999999994,
+        "p_value": 0.08955223880597014,
+        "reps": 200,
+        "seed": 43
+      },
+      "walk_forward_folds": [
+        {
+          "fold": 1,
+          "from": "2026-12-08T09:00:00.000Z",
+          "to": "2026-12-11T07:00:00.000Z",
+          "ticks": 46,
+          "trades": 1,
+          "closed": 0,
+          "realized_pnl": 0,
+          "ending_equity": 9999.75,
+          "max_drawdown": 0.25
+        },
+        {
+          "fold": 2,
+          "from": "2026-12-11T08:00:00.000Z",
+          "to": "2026-12-14T03:00:00.000Z",
+          "ticks": 78,
+          "trades": 0,
+          "closed": 0,
+          "realized_pnl": 0,
+          "ending_equity": 10000,
+          "max_drawdown": 0
+        },
+        {
+          "fold": 3,
+          "from": "2026-12-14T04:00:00.000Z",
+          "to": "2026-12-15T05:05:41.000Z",
+          "ticks": 394,
+          "trades": 0,
+          "closed": 0,
+          "realized_pnl": 0,
+          "ending_equity": 10000,
+          "max_drawdown": 0
+        },
+        {
+          "fold": 4,
+          "from": "2026-12-15T05:06:40.000Z",
+          "to": "2026-12-15T07:50:28.000Z",
+          "ticks": 930,
+          "trades": 18,
+          "closed": 17,
+          "realized_pnl": 6.200000000000002,
+          "ending_equity": 10006.310000000001,
+          "max_drawdown": 33.92999999999847
+        }
+      ],
+      "walk_forward_positive_folds": 1,
+      "slip_stress": [
+        {
+          "slip_dollars": 0.01,
+          "realized_pnl": -23.239999999999995,
+          "trades": 17,
+          "ending_equity": 9976.259999999997
+        },
+        {
+          "slip_dollars": 0.02,
+          "realized_pnl": -8.379999999999995,
+          "trades": 10,
+          "ending_equity": 9990.88
+        },
+        {
+          "slip_dollars": 0.03,
+          "realized_pnl": 0,
+          "trades": 0,
+          "ending_equity": 10000
+        }
+      ],
+      "fee_stress": [
+        {
+          "fee_multiplier": 1.5,
+          "realized_pnl": -4.4599999999999955
+        },
+        {
+          "fee_multiplier": 2,
+          "realized_pnl": -11.869999999999996
+        }
+      ],
+      "walk_forward_optimization": {
+        "oos": [
+          {
+            "fold": 2,
+            "chosen_params": {
+              "thresholdTicks": 800,
+              "spreadMax": 0.04,
+              "maxMinutes": 15,
+              "maxEntry": 0.9
+            },
+            "train_pnl": 0,
+            "test_pnl": 0,
+            "test_trades": 0,
+            "test_equity": 10000
+          },
+          {
+            "fold": 3,
+            "chosen_params": {
+              "thresholdTicks": 800,
+              "spreadMax": 0.04,
+              "maxMinutes": 15,
+              "maxEntry": 0.9
+            },
+            "train_pnl": 0,
+            "test_pnl": 0.019999999999998908,
+            "test_trades": 1,
+            "test_equity": 10000.02
+          },
+          {
+            "fold": 4,
+            "chosen_params": {
+              "thresholdTicks": 1300,
+              "spreadMax": 0.04,
+              "maxMinutes": 15,
+              "maxEntry": 0.9
+            },
+            "train_pnl": -0.3799999999999992,
+            "test_pnl": 20.290000000000006,
+            "test_trades": 9,
+            "test_equity": 10020.290000000003
+          }
+        ],
+        "oos_total_pnl": 20.310000000000006,
+        "hindsight_best": {
+          "cell": {
+            "thresholdTicks": 800,
+            "spreadMax": 0.04,
+            "maxMinutes": 30,
+            "maxEntry": 0.9
+          },
+          "realized_pnl": 43.28,
+          "trades": 20
+        }
+      },
+      "deflated_sharpe": {
+        "valid": true,
+        "T": 20,
+        "mean_trade_return": 0.011552225305676168,
+        "sharpe_per_trade": 0.025281989708840335,
+        "skew": 1.8674210934127005,
+        "kurtosis": 5.772281013988701,
+        "psr_vs_zero": 0.7569244942285172,
+        "trials": 54,
+        "expected_max_sharpe": 0.4137645834624443,
+        "deflated_sharpe": 0.04590719468825636,
+        "source": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2460551"
+      }
+    },
+    {
+      "hypothesis_id": "H2",
+      "strategy": "swing_momentum",
+      "bootstrap": {
+        "n": 31,
+        "mean": -2.311612903225807,
+        "ci95": [
+          -2.957741935483872,
+          -1.6677419354838714
+        ],
+        "pMeanLe0": 1,
+        "reps": 2000,
+        "seed": 42
+      },
+      "permutation": {
+        "actual_pnl": -71.66000000000001,
+        "null_mean": -41.230000000000025,
+        "null_p95": -15.709999999999987,
+        "p_value": 0.9850746268656716,
+        "reps": 200,
+        "seed": 43
+      },
+      "walk_forward_folds": [
+        {
+          "fold": 1,
+          "from": "2026-12-08T09:00:00.000Z",
+          "to": "2026-12-11T07:00:00.000Z",
+          "ticks": 46,
+          "trades": 1,
+          "closed": 0,
+          "realized_pnl": 0,
+          "ending_equity": 9998.91,
+          "max_drawdown": 1.0900000000001455
+        },
+        {
+          "fold": 2,
+          "from": "2026-12-11T08:00:00.000Z",
+          "to": "2026-12-14T03:00:00.000Z",
+          "ticks": 78,
+          "trades": 0,
+          "closed": 0,
+          "realized_pnl": 0,
+          "ending_equity": 10000,
+          "max_drawdown": 0
+        },
+        {
+          "fold": 3,
+          "from": "2026-12-14T04:00:00.000Z",
+          "to": "2026-12-15T05:05:41.000Z",
+          "ticks": 394,
+          "trades": 1,
+          "closed": 0,
+          "realized_pnl": 0,
+          "ending_equity": 9999.970000000001,
+          "max_drawdown": 9.6299999999992
+        },
+        {
+          "fold": 4,
+          "from": "2026-12-15T05:06:40.000Z",
+          "to": "2026-12-15T07:50:28.000Z",
+          "ticks": 930,
+          "trades": 32,
+          "closed": 30,
+          "realized_pnl": -71.16000000000001,
+          "ending_equity": 9926.739999999998,
+          "max_drawdown": 73.26000000000204
+        }
+      ],
+      "walk_forward_positive_folds": 0,
+      "slip_stress": [
+        {
+          "slip_dollars": 0.01,
+          "realized_pnl": -87.86,
+          "trades": 37,
+          "ending_equity": 9882.639999999992
+        },
+        {
+          "slip_dollars": 0.02,
+          "realized_pnl": -96.84,
+          "trades": 36,
+          "ending_equity": 9892.179999999998
+        },
+        {
+          "slip_dollars": 0.03,
+          "realized_pnl": -98.29,
+          "trades": 35,
+          "ending_equity": 9896.86
+        }
+      ],
+      "fee_stress": [
+        {
+          "fee_multiplier": 1.5,
+          "realized_pnl": -80.44500000000002
+        },
+        {
+          "fee_multiplier": 2,
+          "realized_pnl": -89.23000000000003
+        }
+      ],
+      "walk_forward_optimization": {
+        "oos": [
+          {
+            "fold": 2,
+            "chosen_params": {
+              "thresholdTicks": 800,
+              "target": 0.1,
+              "maxMinutes": 30,
+              "maxEntry": 0.9
+            },
+            "train_pnl": 0,
+            "test_pnl": 0,
+            "test_trades": 0,
+            "test_equity": 10000
+          },
+          {
+            "fold": 3,
+            "chosen_params": {
+              "thresholdTicks": 800,
+              "target": 0.1,
+              "maxMinutes": 30,
+              "maxEntry": 0.9
+            },
+            "train_pnl": 0,
+            "test_pnl": -1.0300000000000002,
+            "test_trades": 1,
+            "test_equity": 9998.97
+          },
+          {
+            "fold": 4,
+            "chosen_params": {
+              "thresholdTicks": 1300,
+              "target": 0.1,
+              "maxMinutes": 30,
+              "maxEntry": 0.9
+            },
+            "train_pnl": -1.6300000000000012,
+            "test_pnl": -52.410000000000004,
+            "test_trades": 20,
+            "test_equity": 9944.519999999999
+          }
+        ],
+        "oos_total_pnl": -53.440000000000005,
+        "hindsight_best": {
+          "cell": {
+            "thresholdTicks": 1300,
+            "target": 0.1,
+            "maxMinutes": 60,
+            "maxEntry": 0.9
+          },
+          "realized_pnl": -39.52,
+          "trades": 18
+        }
+      },
+      "deflated_sharpe": {
+        "valid": true,
+        "T": 31,
+        "mean_trade_return": -0.22805907349471682,
+        "sharpe_per_trade": -1.2422176450433606,
+        "skew": -0.2043603781843479,
+        "kurtosis": 4.429477958568681,
+        "psr_vs_zero": 0.0000021412423287767336,
+        "trials": 36,
+        "expected_max_sharpe": 0.3150961454624791,
+        "deflated_sharpe": 3.277794576050342e-9,
+        "source": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2460551"
+      }
+    },
+    {
+      "hypothesis_id": "H3",
+      "strategy": "liquid_payoff",
+      "bootstrap": {
+        "n": 0,
+        "mean": null,
+        "ci95": [
+          null,
+          null
+        ],
+        "pMeanLe0": null,
+        "reps": 2000,
+        "seed": 42
+      },
+      "permutation": {
+        "actual_pnl": 0,
+        "null_mean": 0,
+        "null_p95": 0,
+        "p_value": 1,
+        "reps": 200,
+        "seed": 43
+      },
+      "walk_forward_folds": [
+        {
+          "fold": 1,
+          "from": "2026-12-08T09:00:00.000Z",
+          "to": "2026-12-11T07:00:00.000Z",
+          "ticks": 46,
+          "trades": 0,
+          "closed": 0,
+          "realized_pnl": 0,
+          "ending_equity": 10000,
+          "max_drawdown": 0
+        },
+        {
+          "fold": 2,
+          "from": "2026-12-11T08:00:00.000Z",
+          "to": "2026-12-14T03:00:00.000Z",
+          "ticks": 78,
+          "trades": 0,
+          "closed": 0,
+          "realized_pnl": 0,
+          "ending_equity": 10000,
+          "max_drawdown": 0
+        },
+        {
+          "fold": 3,
+          "from": "2026-12-14T04:00:00.000Z",
+          "to": "2026-12-15T05:05:41.000Z",
+          "ticks": 394,
+          "trades": 0,
+          "closed": 0,
+          "realized_pnl": 0,
+          "ending_equity": 10000,
+          "max_drawdown": 0
+        },
+        {
+          "fold": 4,
+          "from": "2026-12-15T05:06:40.000Z",
+          "to": "2026-12-15T07:50:28.000Z",
+          "ticks": 930,
+          "trades": 0,
+          "closed": 0,
+          "realized_pnl": 0,
+          "ending_equity": 10000,
+          "max_drawdown": 0
+        }
+      ],
+      "walk_forward_positive_folds": 0,
+      "slip_stress": [
+        {
+          "slip_dollars": 0.01,
+          "realized_pnl": 0,
+          "trades": 0,
+          "ending_equity": 10000
+        },
+        {
+          "slip_dollars": 0.02,
+          "realized_pnl": 0,
+          "trades": 0,
+          "ending_equity": 10000
+        },
+        {
+          "slip_dollars": 0.03,
+          "realized_pnl": 0,
+          "trades": 0,
+          "ending_equity": 10000
+        }
+      ],
+      "fee_stress": [
+        {
+          "fee_multiplier": 1.5,
+          "realized_pnl": 0
+        },
+        {
+          "fee_multiplier": 2,
+          "realized_pnl": 0
+        }
+      ],
+      "walk_forward_optimization": {
+        "oos": [
+          {
+            "fold": 2,
+            "chosen_params": {
+              "thresholdTicks": 800,
+              "target": 0.12,
+              "maxMinutes": 120
+            },
+            "train_pnl": 0,
+            "test_pnl": 0,
+            "test_trades": 0,
+            "test_equity": 10000
+          },
+          {
+            "fold": 3,
+            "chosen_params": {
+              "thresholdTicks": 800,
+              "target": 0.12,
+              "maxMinutes": 120
+            },
+            "train_pnl": 0,
+            "test_pnl": 0,
+            "test_trades": 0,
+            "test_equity": 10000
+          },
+          {
+            "fold": 4,
+            "chosen_params": {
+              "thresholdTicks": 800,
+              "target": 0.12,
+              "maxMinutes": 120
+            },
+            "train_pnl": 0,
+            "test_pnl": 0,
+            "test_trades": 0,
+            "test_equity": 10000
+          }
+        ],
+        "oos_total_pnl": 0,
+        "hindsight_best": {
+          "cell": {
+            "thresholdTicks": 800,
+            "target": 0.12,
+            "maxMinutes": 120
+          },
+          "realized_pnl": 0,
+          "trades": 0
+        }
+      },
+      "deflated_sharpe": {
+        "valid": false,
+        "reason": "needs >= 3 trade returns",
+        "T": 0
+      }
+    }
+  ]
+}
