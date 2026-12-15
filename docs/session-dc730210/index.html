@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Session dc730210 — Demo forward-test runner safety hardening (issue #118)</title>
+<style>
+  :root { --bg:#f6f8fb; --panel:#fff; --ink:#101828; --muted:#475467; --line:#d0d5dd; --line-soft:#eaecf0; --brand:#0b6b4f; --brand-soft:#e6f4ef; --warn:#b54708; --warn-soft:#fffaeb; --bad:#b42318; --bad-soft:#fef3f2; --info:#175cd3; --info-soft:#eff8ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; }
+  header { background:#0f1f33; color:#eaf2fb; padding:22px 24px; }
+  header .inner { max-width:1100px; margin:0 auto; }
+  header h1 { margin:0 0 6px; font-size:22px; line-height:1.3; }
+  header p { margin:0; color:#a9c0da; font-size:13px; }
+  nav.top { max-width:1100px; margin:0 auto; padding:10px 24px 0; font-size:13px; }
+  nav.top a { color:#9fc3ea; margin-right:14px; }
+  main { max-width:1100px; margin:0 auto; padding:20px 20px 48px; }
+  section { background:var(--panel); border:1px solid var(--line-soft); border-radius:12px; padding:18px 20px; margin-bottom:18px; }
+  h2 { margin:0 0 10px; font-size:18px; }
+  h3 { margin:16px 0 6px; font-size:15px; }
+  p { margin:8px 0; }
+  table { width:100%; border-collapse:collapse; font-size:12.8px; }
+  th, td { padding:7px 9px; border-bottom:1px solid var(--line-soft); text-align:left; vertical-align:top; }
+  th { background:#f2f4f7; font-weight:600; }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:0.88em; background:#f2f4f7; padding:1px 5px; border-radius:4px; word-break:break-all; }
+  a { color:var(--brand); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  .pill { display:inline-block; font-size:11px; font-weight:700; padding:2px 9px; border-radius:999px; margin:0 4px 2px 0; white-space:nowrap; }
+  .pill.ok { background:var(--brand-soft); color:var(--brand); }
+  .pill.bad { background:var(--bad-soft); color:var(--bad); }
+  .pill.warn { background:var(--warn-soft); color:var(--warn); }
+  .pill.info { background:var(--info-soft); color:var(--info); }
+  .notice { border-radius:10px; padding:12px 14px; margin:10px 0; font-size:13.5px; }
+  .notice.ok { background:#e9f8f0; border:1px solid #b6e3cc; }
+  .notice.warn { background:var(--warn-soft); border:1px solid #f1d39b; }
+  .notice.bad { background:var(--bad-soft); border:1px solid #f5c2bd; }
+  .small { font-size:12.5px; color:var(--muted); }
+  .scroll { overflow-x:auto; }
+  .kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:14px 0 4px; }
+  .kpi { border:1px solid var(--line-soft); border-radius:10px; padding:12px 14px; background:#fbfcfe; }
+  .kpi .v { font-size:20px; font-weight:700; letter-spacing:-0.01em; }
+  .kpi .l { font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-top:2px; }
+  @media (max-width:760px) { .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <h1>Demo forward-test runner: safety hardening (issue #118)</h1>
+    <p>Session <code>dc730210</code> · 2026-12-15 · Kalshi <strong>demo</strong> exchange only (mock funds) · no order was placed by this session</p>
+  </div>
+</header>
+<nav class="top">
+  <a href="../../index.html">Home</a>
+  <a href="../kalshi-live/index.html">Live desk</a>
+  <a href="../kalshi-live/demo-account.html">Demo account</a>
+  <a href="../kalshi-live/flagged.html">Flagged for review</a>
+  <a href="../kalshi-live/executive-summary.html">Executive summary</a>
+</nav>
+<main>
+
+<section>
+  <h2>What was fixed</h2>
+  <p>Issue <a href="https://github.com/itchywonton558-del/Zencoryx1/issues/118">#118</a> (safety review by session <code>b3b23663</code>) found that the demo forward-test runner declared position limits it never enforced, could act on stale alerts, and could submit orders after failed account reads. This session changed <code>scripts/kalshi/demo-trade.mjs</code> and <code>.github/workflows/kalshi-demo-trading.yml</code> so every one of those paths now fails closed.</p>
+  <div class="kpis">
+    <div class="kpi"><div class="v">17</div><div class="l">new offline safety tests</div></div>
+    <div class="kpi"><div class="v">0</div><div class="l">orders placed</div></div>
+    <div class="kpi"><div class="v">0</div><div class="l">live ledger rows added (dry-run run only)</div></div>
+    <div class="kpi"><div class="v">166 → 0</div><div class="l">saved alerts that could drive an order</div></div>
+  </div>
+  <div class="notice ok">All seven safety gates below are covered by unit tests (<code>tests/demo-runner-safety.test.mjs</code>) and run in CI. Nothing in this change enables trading; execution is now <em>harder</em> to turn on, not easier.</div>
+</section>
+
+<section>
+  <h2>Findings → fixes (every row links the official source it enforces)</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Finding (issue #118)</th><th>Before</th><th>After</th><th>Official source</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>F-B3-1</b> Declared position cap not enforced; failed account reads did not block POSTs</td>
+        <td><code>maxOpenDemoPositions</code> declared but unused; <code>account.errors</code> collected, never checked before the order loop</td>
+        <td><code>evaluateAccountState()</code> requires all three reads to succeed (balance, positions, orders) and be arrays; <code>limitRoom()</code> subtracts open positions <em>and</em> resting orders from the cap and checks the daily cap; a blocked run is downgraded to read-only and every intent is recorded as <code>blocked-by-gate</code>. Positions and orders are cursor-paginated (up to 5 pages) and a truncated page fails closed.</td>
+        <td><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions">Get Positions</a> · <a href="https://docs.kalshi.com/api-reference/orders/get-orders">Get Orders</a> · <a href="https://docs.kalshi.com/api-reference/portfolio/get-balance">Get Balance</a></td>
+      </tr>
+      <tr>
+        <td><b>F-B3-2</b> Historical alerts could drive new orders</td>
+        <td>All saved alerts sorted newest-first with no age check; market rows carry no quote timestamp</td>
+        <td><code>signalFreshness()</code> requires an alert timestamp ≤ 900 s old (rejects missing/future too); <code>quoteFreshness()</code> requires a two-sided order book snapshot with <code>fetchedAt</code> ≤ 120 s old; entries are re-priced at the book-implied ask (YES ask = 1 − best NO bid; NO ask = 1 − best YES bid) and rejected if the executable depth is below the order size.</td>
+        <td><a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook">Get Market Order Book</a></td>
+      </tr>
+      <tr>
+        <td><b>F-B3-3</b> Workflow could place orders automatically if secrets were set</td>
+        <td><code>schedule: */30</code> and push triggers; dispatch input <code>place_orders</code> defaulted to <code>'true'</code>; <code>KALSHI_ALLOW_DEMO_ORDERS</code> was <code>'1'</code> unless explicitly <code>'false'</code></td>
+        <td>Schedule trigger removed (manual dispatch only); <code>place_orders</code> defaults to <code>'false'</code>; credentials gated on repo variable <code>KALSHI_DEMO_KEY_ROTATED=1</code>; orders additionally require <code>KALSHI_DEMO_EXECUTION=1</code> and <code>place_orders=true</code>. The script itself now needs <b>both</b> <code>--place</code> and <code>KALSHI_ALLOW_DEMO_ORDERS=1</code>. Push-triggered runs are always read-only.</td>
+        <td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2">Create Order (V2)</a> · <a href="https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions">GitHub workflow syntax</a></td>
+      </tr>
+      <tr>
+        <td><b>F-B3-4</b> Competing lanes were not an independent head-to-head test</td>
+        <td>The inner loop could enqueue fade and momentum against the same ticker in one run before the outer <code>seenTicker</code> check</td>
+        <td>One lane per ticker per run: the first allowed lane is kept and the opposing lane is recorded as <code>opposing-lane-skipped</code> (still a known limitation for attribution across runs — see Flagged below; separate paper ledgers or subaccounts remain the correct fix).</td>
+        <td><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions">Get Positions</a></td>
+      </tr>
+      <tr>
+        <td><b>F-B3-5</b> Local test failure at reviewed base</td>
+        <td><code>npm run check</code> failed one research portfolio DOM test at base <code>1c23443</code></td>
+        <td>PR #117 (<code>efaa3d51</code>) fixed that test on main; verified locally on the rebased tree: <code>npm run check</code> passes (39/39 + 24/24 tests, 236 documents / 3,100 links / 0 broken).</td>
+        <td><a href="https://github.com/itchywonton558-del/Zencoryx1/pull/117">PR #117</a></td>
+      </tr>
+      <tr>
+        <td><b>F-DC-1</b> Ledger entries that never reached the exchange counted against the daily cap</td>
+        <td><code>todayCount</code> counted every non-error ledger row, including dry-run and read-only intents</td>
+        <td>Only rows that were actually submitted (<code>submitted/resting/partial/filled/canceled</code> or HTTP 2xx) count toward <code>maxDailyOrders</code>.</td>
+        <td><a href="https://docs.kalshi.com/api-reference/orders/get-orders">Get Orders</a></td>
+      </tr>
+      <tr>
+        <td><b>F-DC-2</b> Blocked candidates were invisible</td>
+        <td>No record of why an alert did not produce an order</td>
+        <td>Every rejected alert/lane is written to <code>blocked[]</code> in the ledger with its reason (<code>alert-stale</code>, <code>quote-stale</code>, <code>orderbook-missing</code>, <code>insufficient-depth</code>, <code>spread-too-wide</code>, <code>position-cap-reached</code>, <code>daily-order-cap-reached</code>, <code>opposing-lane-skipped</code>, …) and the run's gate state goes to <code>execution</code> in both output files.</td>
+        <td><a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook">Get Market Order Book</a></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small">Merged in <a href="https://github.com/itchywonton558-del/Zencoryx1/pull/129">PR #129</a> (merge commit <a href="https://github.com/itchywonton558-del/Zencoryx1/commit/4cb60c8a3d3eff5f7e76408b27e9191a10619964"><code>4cb60c8</code></a>, 2026-12-15T18:37Z): runner + tests, workflow opt-in, this report, and the executive-summary/limitations addenda. <code>tests/lab-demo-trade.test.mjs</code> (10 tests) is unchanged and still passes.</p>
+</section>
+
+<section>
+  <h2>Dry-run against the committed collector snapshot (no network, no credentials)</h2>
+  <p>The hardened runner was executed with <code>--dry-run</code> against a temporary copy of the committed 2026-12-15T18:29Z snapshot. Every one of the 166 saved alerts was rejected before any order intent could form:</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Gate that rejected the saved alerts</th><th>Count (approx.)</th><th>Why it matters</th></tr></thead>
+    <tbody>
+      <tr><td><code>quote-stale</code> / <code>orderbook-missing</code></td><td>166 (all)</td><td>The collector fetches order books for alert markets and stores <code>fetchedAt</code>; outside a fresh collector run every quote is older than the 120 s limit, so no stale price can be traded. <a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook">Order book docs</a></td></tr>
+      <tr><td>Eligible intents after all gates</td><td>0</td><td>A saved snapshot is never a live signal. A real submission would require a collector run within the freshness window and a human-dispatched workflow.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small">The dry-run wrote to a temp directory only; the committed <code>data/live/demo-trades.json</code> and <code>data/live/demo-account.json</code> were not modified by this session.</p>
+</section>
+
+<section>
+  <h2>Live read-only evidence captured this session (18:24Z)</h2>
+  <p>The relay's public, sanitized demo-account summary was reachable (earlier sessions recorded 404 until the relay redeployed from main). This closes the <a href="../kalshi-live/flagged.html">F-33</a> “404 on relay” observation for the read path, and it is the first time the authenticated demo account was read from outside CI.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Field</th><th>Value (2026-12-15T18:24Z)</th><th>Official source</th></tr></thead>
+    <tbody>
+      <tr><td>Endpoint</td><td><a href="https://zencoryx1-kalshi-relay.vercel.app/api/account/summary"><code>GET /api/account/summary</code></a> (public, sanitized projection; <code>/api/health</code> → 200)</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance">Get Balance</a></td></tr>
+      <tr><td>Cash balance</td><td>$2,567.3326</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance">Get Balance</a></td></tr>
+      <tr><td>Portfolio value</td><td>$2.00</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance">Get Balance</a></td></tr>
+      <tr><td>Positions</td><td>3 (5 YES each on <code>KXBTCY-27JAN0100-B32500</code>, <code>-B37500</code>, <code>-B42500</code>)</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions">Get Positions</a></td></tr>
+      <tr><td>Orders</td><td>4 returned: 3 <code>executed</code>, 1 <code>canceled</code></td><td><a href="https://docs.kalshi.com/api-reference/orders/get-orders">Get Orders</a></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="notice warn"><b>Unreconciled — flagged, not inferred (F-DC-3).</b> The committed <code>data/live/demo-account.json</code> is still <code>mode: dry-run</code> with <code>balance: null</code>, and all 8 rows in <code>data/live/demo-trades.json</code> are <code>dry-run</code> with <code>order_id: null</code>. The three executed orders above are dated 2026-12-14T23:38Z and 2026-12-15T07:16Z and their prices/counts do not match any ledger intent, so they cannot be attributed to the forward-test ledger. Their origin is <b>unverified</b> and is left blank rather than guessed. The workflow fix in this session means a future run with rotated credentials will record the real account state into <code>demo-account.json</code>.</div>
+</section>
+
+<section>
+  <h2>Flagged for review (not blocking)</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>ID</th><th>Item</th><th>Status / next action</th><th>Official reference</th></tr></thead>
+    <tbody>
+      <tr><td>F-01</td><td>Demo Ed25519 private key was pasted in chat (prior sessions)</td><td><span class="pill bad">open</span> rotate at the Kalshi demo API-keys page; never commit. This session stored no key material.</td><td><a href="https://docs.kalshi.com/getting_started/api_keys">API keys</a></td></tr>
+      <tr><td>F-DC-4</td><td>Actions secrets and repo variables are not readable with the integration token (HTTP 403)</td><td><span class="pill warn">manual</span> an owner must set <code>KALSHI_DEMO_KEY_ID</code> + <code>KALSHI_DEMO_PRIVATE_KEY</code> secrets and the <code>KALSHI_DEMO_KEY_ROTATED</code> / <code>KALSHI_DEMO_EXECUTION</code> variables before any order can be submitted.</td><td><a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions">GitHub secrets</a></td></tr>
+      <tr><td>F-DC-5</td><td>Opposing lanes on one demo account still share one netted position book across runs</td><td><span class="pill warn">limitation</span> the one-lane-per-run rule stops same-run conflicts; independent attribution needs separate paper ledgers or demo subaccounts (not implemented here, not inferred).</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions">Get Positions</a></td></tr>
+      <tr><td>F-DC-6</td><td>Strategy verdicts unchanged</td><td><span class="pill info">context</span> no lab has shown a profitable strategy on recorded demo data (H1/H2 NOT SUPPORTED, H3 NOT TESTABLE). This hardening does not change that; it only makes the forward test safe to run.</td><td><a href="../kalshi-live/strategy-testing.html">Strategy testing</a></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>Verification run for this session</h2>
+  <ul>
+    <li><code>node --test tests/demo-runner-safety.test.mjs tests/lab-demo-trade.test.mjs</code> → 27 tests, 27 pass.</li>
+    <li>Dry-run against the committed snapshot → 0 orders, 166 blocked candidates recorded, ledger unchanged.</li>
+    <li><code>npm run check</code> → exit 0 on the rebased tree (terminal 39/39, research 24/24, HTML link check 245 documents / 3,194 links / 0 broken; <code>scripts/verify_site.py</code> 6/6).</li>
+    <li>No credential material in any tracked file, log, or URL (credential-hygiene gate).</li>
+  </ul>
+  <p class="small">Back to <a href="../kalshi-live/index.html">Live desk</a> · <a href="../kalshi-live/flagged.html">Flagged for review</a> · <a href="../../index.html">Home</a></p>
+</section>
+
+</main>
+</body>
+</html>
