@@ -28,8 +28,13 @@ const PORT = parseInt(process.env.PORT || '8787', 10);
 
 function sign(method, path) {
   const ts = String(Date.now());
+  const rel = String(path || '').startsWith('/') ? path : '/' + path;
+  const signPath = rel.startsWith('/trade-api/') ? rel.split('?')[0] : new URL(BASE + rel).pathname;
   const key = crypto.createPrivateKey(PEM);
-  const sig = crypto.sign(null, Buffer.from(ts + method + path), key).toString('base64');
+  const msg = Buffer.from(ts + method.toUpperCase() + signPath, 'utf8');
+  const sig = key.asymmetricKeyType === 'ed25519'
+    ? crypto.sign(null, msg, key).toString('base64')
+    : crypto.sign('sha256', msg, { key, padding: crypto.constants.RSA_PKCS1_PSS_PADDING, saltLength: crypto.constants.RSA_PSS_SALTLEN_DIGEST }).toString('base64');
   return { 'KALSHI-ACCESS-KEY': KEY_ID, 'KALSHI-ACCESS-SIGNATURE': sig, 'KALSHI-ACCESS-TIMESTAMP': ts };
 }
 async function kalshi(method, path, jsonBody) {
@@ -65,7 +70,9 @@ const server = http.createServer(async (req, res) => {
     const del = u.pathname.match(/^\/api\/portfolio\/orders\/(.+)$/);
     if (req.method === 'DELETE' && del) {
       if (!ALLOW_TRADES) return send(res, 403, { error: 'disabled: set ALLOW_DEMO_TRADES=true to enable demo order placement' });
-      const out = await kalshi('DELETE', '/portfolio/events/orders/' + encodeURIComponent(del[1]));
+      const mt = u.searchParams.get('market_ticker');
+      const qs = mt ? `?market_ticker=${encodeURIComponent(mt)}` : '';
+      const out = await kalshi('DELETE', '/portfolio/events/orders/' + encodeURIComponent(del[1]) + qs);
       return send(res, out.status, { upstream_status: out.status, data: out.json || out.text });
     }
     return send(res, 404, { error: 'route not found', path: u.pathname });

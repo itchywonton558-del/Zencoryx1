@@ -3,19 +3,26 @@
 const crypto = require('crypto');
 
 function signingConfig() {
-  const keyId = process.env.KALSHI_KEY_ID;
+  const keyId = process.env.KALSHI_KEY_ID || process.env.KALSHI_API_KEY_ID;
   let privateKeyPem = process.env.KALSHI_PRIVATE_KEY_PEM || process.env.KALSHI_PRIVATE_KEY || '';
   if (privateKeyPem.includes('\\n')) privateKeyPem = privateKeyPem.replace(/\\n/g, '\n');
-  const base = process.env.KALSHI_BASE_URL || 'https://external-api.demo.kalshi.co/trade-api/v2';
+  const base = (process.env.KALSHI_BASE_URL || 'https://external-api.demo.kalshi.co/trade-api/v2').replace(/\/+$/, '');
   return { keyId, privateKeyPem, base, configured: Boolean(keyId && privateKeyPem) };
 }
 
-function signedHeaders(method, path) {
-  const cfg = signingConfig();
+function signedPathFor(base, path) {
+  const raw = String(path || '');
+  if (raw.startsWith('/trade-api/')) return raw.split('?')[0];
+  const rel = raw.startsWith('/') ? raw : '/' + raw;
+  return new URL(base.replace(/\/+$/, '') + rel).pathname;
+}
+
+function signedHeaders(method, path, overrides) {
+  const cfg = overrides || signingConfig();
   if (!cfg.configured) throw new Error('Kalshi signing credentials are not configured');
   const key = crypto.createPrivateKey(cfg.privateKeyPem);
   const timestamp = String(Date.now());
-  const signPath = path.split('?')[0];
+  const signPath = signedPathFor(cfg.base, path);
   const message = Buffer.from(timestamp + method.toUpperCase() + signPath, 'utf8');
   let signature;
   if (key.asymmetricKeyType === 'ed25519') {
@@ -46,4 +53,4 @@ async function signedFetch(method, path, body) {
   return { status: r.status, body: await r.text() };
 }
 
-module.exports = { signingConfig, signedHeaders, signedFetch };
+module.exports = { signingConfig, signedPathFor, signedHeaders, signedFetch };

@@ -1,8 +1,8 @@
 """Kalshi DEMO signed client. Keys ONLY from env, never commit keys.
 Signing per official docs: sign f"{ts_ms}{METHOD}{path_without_query}" — Ed25519 directly, RSA via RSA-PSS/SHA-256. https://docs.kalshi.com/getting_started/api_keys
-Usage: KALSHI_DRY_RUN=1 python3 kalshi_client.py balance|markets|order TICKER yes 10 0.50
-Order placement is blocked unless KALSHI_DRY_RUN=0 explicitly."""
-import os, sys, time, base64, json, urllib.request
+Usage: KALSHI_DRY_RUN=1 python3 kalshi_client.py balance|markets|order TICKER bid|ask|yes|no QTY PRICE
+Order placement uses Create Order (V2) POST /portfolio/events/orders and is blocked unless KALSHI_DRY_RUN=0 explicitly."""
+import os, sys, time, base64, json, uuid, urllib.request
 
 BASE = os.getenv("KALSHI_BASE", "https://external-api.demo.kalshi.co/trade-api/v2")
 KEY_ID = os.getenv("KALSHI_KEY_ID", "")
@@ -30,8 +30,26 @@ if __name__ == "__main__":
     if cmd == "markets": print(json.dumps(call("GET", "/markets?status=open&limit=5"), indent=1)[:2000])
     elif cmd == "balance": print(call("GET", "/portfolio/balance", auth=True))
     elif cmd == "order":
-        _, _, ticker, side, qty, price = sys.argv
-        body = {"ticker": ticker, "action": "buy", "side": side, "count": int(qty), "type": "limit", "yes_price" if side == "yes" else "no_price": int(float(price) * 100)}
-        if os.getenv("KALSHI_DRY_RUN", "1") != "0": print("DRY_RUN: would POST /portfolio/orders", body)
-        else: print(call("POST", "/portfolio/orders", body, auth=True))  # legacy path; see docs for /portfolio/events/orders V2 migration
+        _, _, ticker, raw_side, qty, price = sys.argv
+        s = raw_side.lower()
+        p = float(price)
+        if s in ("bid", "ask"):
+            side, yes_price = s, p
+        elif s == "yes":
+            side, yes_price = "bid", p
+        elif s == "no":
+            side, yes_price = "ask", 1.0 - p
+        else:
+            raise SystemExit("side must be bid, ask, yes, or no")
+        body = {
+            "ticker": ticker,
+            "client_order_id": str(uuid.uuid4()),
+            "side": side,
+            "count": f"{float(qty):.2f}",
+            "price": f"{yes_price:.4f}",
+            "time_in_force": "good_till_canceled",
+            "self_trade_prevention_type": "taker_at_cross",
+        }
+        if os.getenv("KALSHI_DRY_RUN", "1") != "0": print("DRY_RUN: would POST /portfolio/events/orders", body)
+        else: print(call("POST", "/portfolio/events/orders", body, auth=True))
     else: raise SystemExit(__doc__)
