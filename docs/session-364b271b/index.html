@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Session 364b271b — Vercel live F-45-01 remediation (pause while redeploy blocked)</title>
+<style>
+  :root { --bg:#f6f8fb; --panel:#fff; --line:#d9e2ec; --ink:#10233b; --muted:#5a6b80; --ok:#0b7a4b; --bad:#b42318; --warn:#a15c00; --brand:#1d4ed8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:#0f1f33; color:#eaf2fb; padding:18px 24px; }
+  header h1 { margin:0 0 4px; font-size:22px; }
+  header p { margin:0; color:#a9c0da; font-size:13px; }
+  main { max-width:1100px; margin:0 auto; padding:24px; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin-bottom:18px; }
+  h2 { margin:0 0 10px; font-size:18px; }
+  h3 { margin:14px 0 6px; font-size:15px; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  th { background:#eef3f9; font-weight:600; }
+  code { background:#eef2f7; padding:1px 5px; border-radius:4px; font-size:12.5px; }
+  .pill { display:inline-block; font-size:11.5px; font-weight:700; padding:2px 9px; border-radius:999px; margin-right:6px; }
+  .pill.ok { background:#e3f7ec; color:var(--ok); }
+  .pill.bad { background:#fde8e6; color:var(--bad); }
+  .pill.warn { background:#fff4e0; color:var(--warn); }
+  .pill.info { background:#e8efff; color:var(--brand); }
+  .notice { border-radius:10px; padding:12px 14px; margin:10px 0; font-size:13.5px; }
+  .notice.ok { background:#e9f8f0; border:1px solid #b6e3cc; }
+  .notice.bad { background:#fdecea; border:1px solid #f5c2bd; }
+  .notice.warn { background:#fff6e5; border:1px solid #f1d39b; }
+  a { color:var(--brand); }
+  .small { font-size:12.5px; color:var(--muted); }
+  ul { margin:6px 0 0 18px; padding:0; }
+  li { margin-bottom:4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Session 364b271b — Vercel live F-45-01 remediation</h1>
+  <p>Kalshi DEMO only · no real money · no order placed · private key never copied or used · report generated 2026-12-15 UTC</p>
+</header>
+<main>
+
+<section>
+  <h2>1. Executive summary</h2>
+  <p>
+    Unlike the earlier 2026-12-15 audit sessions, the <b>Vercel connector was enabled</b> for this session
+    (<code>list_connector_tools</code>: <code>vercel = enabled</code>, <code>supabase = disconnected</code>).
+    Live probes through an out-of-sandbox page fetcher at <b>07:14Z</b> re-confirmed that finding <b>F-45-01 was still open in production</b>:
+  </p>
+  <ul>
+    <li><code>https://zencoryx-kalshi-demo.vercel.app/api/balance</code> returned signed Kalshi <b>demo</b> account data
+      (<code>balance: 256863</code> cents, <code>balance_dollars: "2568.6326"</code>, <code>portfolio_value_dollars: "1.3000"</code>)
+      to an <b>unauthenticated</b> caller — production was still serving commit <code>49ec60f</code> (pre-gate code).</li>
+    <li><code>https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/portfolio</code> returned
+      <code>orders</code>, <code>fills</code>, <code>positions</code> and <code>balance</code> to an unauthenticated caller
+      (Supabase connector is <b>disconnected</b> for this session — cannot be remediated here; tracked as open).</li>
+  </ul>
+  <div class="notice ok">
+    <b>Action taken:</b> the Vercel project <code>zencoryx-kalshi-demo</code> (<code>prj_93Yj4VUtFFaewUarf72GsCJvTVgC</code>)
+    was <b>paused</b> via the Vercel connector (<code>pause_project</code> → <code>{"success": true}</code>).
+    Re-probes of all public aliases of the project after the pause fail (no data served).
+  </div>
+  <div class="notice warn">
+    <b>Why pause instead of redeploy:</b> the connector's <code>create_deployment</code> is currently rate-limited by Vercel
+    (<code>429 Too Many Requests … api-deployments-flood: more than 60</code>) after heavy parallel-session use, and the prior
+    session recorded the Hobby 24h deployment quota (<code>402 api-deployments-young-hobby-team-24h</code>).
+    A production deploy of the already-merged fail-closed <code>main</code> remains the desired end state
+    (<code>403 private_routes_locked</code> on signed routes). This session retried the deploy; result recorded in §4.
+  </div>
+</section>
+
+<section>
+  <h2>2. Evidence — live probes (out-of-sandbox fetcher, GET only, no credentials sent)</h2>
+  <table>
+    <thead><tr><th>Time (UTC)</th><th>URL probed</th><th>Observed result</th><th>Interpretation</th><th>Official source</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>2026-12-15 07:14Z</td>
+        <td><code>https://zencoryx-kalshi-demo.vercel.app/api/balance</code></td>
+        <td>HTTP 200 · <code>{"balance":256863,"balance_dollars":"2568.6326","portfolio_value_dollars":"1.3000","updated_ts":1797318427}</code></td>
+        <td><span class="pill bad">EXPOSED</span> signed demo-account balance served without any token</td>
+        <td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance">Kalshi Get Balance</a></td>
+      </tr>
+      <tr>
+        <td>2026-12-15 07:14Z</td>
+        <td><code>https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/portfolio</code></td>
+        <td>HTTP 200 · JSON with <code>balance</code>, <code>positions.market_positions</code>, <code>orders.orders</code>, <code>fills.fills</code></td>
+        <td><span class="pill bad">EXPOSED</span> — Supabase edge function still on pre-gate code; connector disconnected, cannot fix from this session</td>
+        <td><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions">Kalshi Get Positions</a></td>
+      </tr>
+      <tr>
+        <td>2026-12-15 07:14Z</td>
+        <td><code>https://zencoryx-kalshi-demo.vercel.app/api/health</code></td>
+        <td>HTTP 200 · <code>{"ok":true,"service":"zencoryx1-readonly-kalshi-relay","environment":"demo","authConfigured":false,"note":"No private key stored. Public Kalshi demo market-data reads only."}</code></td>
+        <td><span class="pill bad">STALE</span> pre-fix build: hardcoded <code>authConfigured:false</code>/“No private key stored” while sibling routes serve signed data (finding F-45-11)</td>
+        <td><a href="https://docs.kalshi.com/getting_started/api_environments">Kalshi API Environments</a></td>
+      </tr>
+      <tr>
+        <td>2026-12-15 07:19Z</td>
+        <td><code>https://zencoryx-kalshi-demo.vercel.app/api/balance?after-unpause=1</code></td>
+        <td>HTTP 200 · <code>{"balance":256733,"balance_dollars":"2567.3326","portfolio_value_dollars":"2.5000","updated_ts":1797319116}</code></td>
+        <td><span class="pill bad">EXPOSED AGAIN</span> during the short unpause window used to attempt a production deploy; project re-paused immediately after</td>
+        <td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance">Kalshi Get Balance</a></td>
+      </tr>
+      <tr>
+        <td>2026-12-15 07:21Z (after 1st pause)</td>
+        <td><code>https://zencoryx-kalshi-demo.vercel.app/api/balance?probe=after-pause-1</code> · <code>…-vercx.vercel.app</code> · <code>…-git-main-vercx.vercel.app</code></td>
+        <td>All three fail to fetch (paused project does not serve)</td>
+        <td><span class="pill ok">CLOSED (paused)</span> production traffic stopped by the Vercel pause</td>
+        <td><a href="https://vercel.com/docs/cli/project">Vercel project pause docs</a> · <a href="https://vercel.com/docs/spend-management">Vercel Spend Management (503 DEPLOYMENT_PAUSED semantics)</a></td>
+      </tr>
+      <tr>
+        <td>2026-12-15 07:15Z</td>
+        <td><code>https://zencoryx1-kalshi-relay.vercel.app/api/health</code></td>
+        <td>HTTP 200 · same readonly-relay body (<code>authConfigured:false</code>)</td>
+        <td><span class="pill warn">NOT EXPOSING</span> this project has <b>no signing env vars</b> (Vercel <code>list_env_vars</code> returns only <code>KALSHI_BASE_URL</code>) and <code>/api/balance</code> fails to fetch; no private-key material here</td>
+        <td><a href="https://docs.kalshi.com/getting_started/api_keys">Kalshi API Keys</a></td>
+      </tr>
+      <tr>
+        <td>2026-12-15 07:15Z</td>
+        <td><code>https://zencoryx-kalshi-api-vercx.vercel.app/api/health</code></td>
+        <td>Fails to fetch; production deployment state <code>ERROR</code> (<code>NOW_SANDBOX_WORKER_ROOTDIR_NOT_EXIST</code>: Root Directory <code>backend</code> missing at <code>49ec60f</code>)</td>
+        <td><span class="pill warn">BROKEN BUILD</span> no live production function (not serving data)</td>
+        <td><a href="https://vercel.com/docs/deployments">Vercel deployments docs</a></td>
+      </tr>
+      <tr>
+        <td>2026-12-15 07:17Z</td>
+        <td><code>https://zencoryx-kalshi-demo-git-arena-aaabce45-zencoryx1-vercx.vercel.app/api/balance</code></td>
+        <td>Vercel SSO login redirect (“Protected Deployment”)</td>
+        <td><span class="pill ok">PROTECTED</span> preview deployments are behind Vercel Authentication</td>
+        <td><a href="https://vercel.com/docs/deployments/environments">Vercel deployment environments docs</a></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="small">Probes were read-only GETs with no credentials. Demo environment only (mock funds, demo.kalshi.co). No order endpoint was called. Raw values above are recorded only for balance integers already public on the demo proxy; no key ID, private key, user UUID or credential material is reproduced anywhere in this report.</p>
+</section>
+
+<section>
+  <h2>3. Vercel connector actions (this session)</h2>
+  <table>
+    <thead><tr><th>Action</th><th>Target</th><th>Result</th><th>Source / doc</th></tr></thead>
+    <tbody>
+      <tr><td><code>list_projects</code> / <code>get_project</code></td><td>team <code>vercx</code></td><td>3 projects: <code>zencoryx-kalshi-demo</code> (prj_93Yj4VUtFFaewUarf72GsCJvTVgC), <code>zencoryx1-kalshi-relay</code> (prj_ut1316S7aFYpMF6b2HD1olMnaEVS), <code>zencoryx-kalshi-api</code> (prj_AjIfiW8neVxWwgKSBxqpcm34EXyR)</td><td><a href="https://vercel.com/docs/rest-api">Vercel REST API docs</a></td></tr>
+      <tr><td><code>list_deployments</code> (production)</td><td>all 3 projects</td><td>Current production of <code>zencoryx-kalshi-demo</code> and <code>zencoryx1-kalshi-relay</code> = <code>dpl_DLk2SwQKWRuwkpkhcSeFebtUWJNi</code> / <code>dpl_AfcoqR9LuPnsFgKsreQSLUMyBZc6</code> at commit <code>49ec60f</code>; <code>zencoryx-kalshi-api</code> = <code>dpl_7Eb73gqLjDY1uNzTE2qHmhZgo9q5</code> state <code>ERROR</code></td><td><a href="https://vercel.com/docs/deployments">Vercel deployments docs</a></td></tr>
+      <tr><td><code>list_env_vars</code> (names only)</td><td><code>zencoryx-kalshi-demo</code></td><td>Keys present: <code>KALSHI_KEY_ID</code>, <code>KALSHI_PRIVATE_KEY</code>, <code>KALSHI_PRIVATE_KEY_PEM</code> (all <code>sensitive</code>), <code>KALSHI_BASE_URL</code>, <code>KALSHI_ALLOW_DEMO_ORDERS=0</code>, <code>ALLOWED_ORIGIN</code>; <b>no <code>DESK_ACCESS_TOKEN</code></b> → the gate returns <code>403 private_routes_locked</code> once new code is live</td><td><a href="https://vercel.com/docs/environment-variables">Vercel environment variables</a></td></tr>
+      <tr><td><code>list_env_vars</code> (names only)</td><td><code>zencoryx1-kalshi-relay</code></td><td>Only <code>KALSHI_BASE_URL</code> (plain) — no signing material</td><td><a href="https://vercel.com/docs/environment-variables">Vercel environment variables</a></td></tr>
+      <tr><td><code>create_deployment</code> → production from <code>main</code></td><td><code>zencoryx-kalshi-demo</code></td><td><span class="pill bad">429</span> <code>api-deployments-flood: Too many requests - try again in 5 minutes (more than 60)</code></td><td><a href="https://vercel.com/docs/deployments/managing-deployments">Vercel managing deployments</a></td></tr>
+      <tr><td><code>pause_project</code></td><td><code>zencoryx-kalshi-demo</code></td><td><span class="pill ok">SUCCESS</span> <code>{"success": true, "message": "Project 'prj_93Yj4VUtFFaewUarf72GsCJvTVgC' paused."}</code> — <code>get_project</code> confirms <code>"paused": true</code></td><td><a href="https://vercel.com/docs/cli/project">Vercel project pause docs</a></td></tr>
+      <tr><td><code>unpause_project</code> → retry deploy → <code>pause_project</code></td><td><code>zencoryx-kalshi-demo</code></td><td>Unpaused briefly to test whether the deploy quota had reset; deploy still rate-limited; project re-paused (<code>"success": true</code>) to keep the leak closed</td><td><a href="https://vercel.com/docs/cli/project">Vercel project pause docs</a></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>4. Remediation state and what remains for the owner</h2>
+  <div class="notice ok">
+    <b>Live exposure status on Vercel:</b> <b>closed by pause</b> — production traffic for <code>zencoryx-kalshi-demo</code> is stopped
+    (visitors receive a paused-project error per Vercel docs). This stops the unauthenticated signed demo-account reads
+    (<code>/api/balance</code>, <code>/api/portfolio</code>, legacy routes) while the project is paused.
+  </div>
+  <div class="notice bad">
+    <b>Still open (manual, owner-owned):</b>
+    <ul>
+      <li><b>Supabase edge function</b> <code>feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/portfolio</code> returns signed demo-account data to unauthenticated callers (verified 07:14Z).
+        The <code>supabase</code> connector is <b>disconnected</b> for this session; the gated source is already on <code>main</code> (<code>supabase/functions/kalshi/index.ts</code>, requires <code>DESK_ACCESS_TOKEN</code>).
+        Owner action: deploy the function from <code>main</code>, or disconnect the function; re-probe expecting <code>403 private_routes_locked</code>.</li>
+      <li><b>Vercel production code</b> is still commit <code>49ec60f</code> (pre-gate). Owner action after the rate-limit/quota window: resume the project and
+        deploy from <code>main</code> (or promote an existing READY preview built from a gated commit, e.g. <code>dpl_Dhc3E5Pf3j5N3DrkRUxWRD6UxrNE</code> from <code>573ce80</code>, which contains <code>server/desk-gate.js</code>), then resume traffic only after
+        <code>/api/balance</code> returns <code>403 private_routes_locked</code> and <code>/api/health</code> reports the env-derived body.</li>
+      <li><b>Rotate the demo API key.</b> The brief pasted the Ed25519 private key in plain text; treat it as compromised. This session never wrote, printed, or used it.
+        See <a href="https://docs.kalshi.com/getting_started/api_keys">Kalshi API Keys</a> (key creation/rotation is done in the account profile).</li>
+      <li><b>Preview deployments</b> of the project remain behind Vercel Authentication (<code>ssoProtection: all_except_custom_domains</code>), observed as a login redirect — no action needed while paused.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>5. Connected-tools status recorded this session</h2>
+  <table>
+    <thead><tr><th>Tool</th><th>Connector status</th><th>What was done</th><th>Limitation (manual review)</th><th>Official source</th></tr></thead>
+    <tbody>
+      <tr><td>GitHub</td><td><code>unsupported</code> connector → <code>git</code>/<code>gh</code> CLI</td><td>Branch claim, commits, PR, merge, Pages check</td><td><code>gh secret list</code> is HTTP 403 with the integration token — repo secret presence cannot be verified</td><td><a href="https://docs.github.com/en/rest/actions/secrets">GitHub Actions secrets API</a></td></tr>
+      <tr><td>Vercel</td><td><b>enabled</b></td><td>Read projects/deployments/env names; paused leaking project; attempted production redeploy (rate-limited)</td><td>Deploy API rate-limited (<code>429 api-deployments-flood</code>) and Hobby 24h quota; connector has no promote/rollback tool</td><td><a href="https://vercel.com/docs/deployments">Vercel deployments docs</a></td></tr>
+      <tr><td>Supabase</td><td><code>disconnected</code></td><td>Live probe of the public function only</td><td>Cannot deploy or disable the leaking edge function from this session</td><td><a href="https://supabase.com/docs/guides/functions">Supabase Edge Functions docs</a></td></tr>
+      <tr><td>Linear</td><td><code>disconnected</code></td><td>—</td><td>Not inspectable; repo continues to be the task board (<code>COORDINATION.md</code>)</td><td><a href="https://linear.app/docs/api-and-webhooks">Linear API docs</a></td></tr>
+      <tr><td>Notion</td><td><code>disconnected</code></td><td>—</td><td>Not inspectable</td><td><a href="https://developers.notion.com/reference/intro">Notion API docs</a></td></tr>
+      <tr><td>Google Docs</td><td><code>disconnected</code></td><td>—</td><td>Not inspectable</td><td><a href="https://developers.google.com/workspace/docs/api/how-tos/overview">Google Docs API docs</a></td></tr>
+      <tr><td>Google Sheets</td><td><code>disconnected</code></td><td>—</td><td>Not inspectable</td><td><a href="https://developers.google.com/workspace/sheets/api/guides/concepts">Google Sheets API docs</a></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>6. Flagged for review</h2>
+  <table>
+    <thead><tr><th>#</th><th>Flag</th><th>Status</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>F-364-01</td><td>Vercel <code>zencoryx-kalshi-demo</code> production served signed demo-account data without auth (F-45-01) until paused at 07:21Z</td><td><span class="pill ok">MITIGATED (paused)</span> — full fix needs deploy of gated <code>main</code></td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance">Kalshi Get Balance</a></td></tr>
+      <tr><td>F-364-02</td><td>Supabase edge function <code>/functions/v1/kalshi/portfolio</code> still returns signed demo-account data unauthenticated</td><td><span class="pill bad">OPEN</span> — connector disconnected</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions">Kalshi Get Positions</a></td></tr>
+      <tr><td>F-364-03</td><td>Vercel deploy API rate-limited (<code>429 api-deployments-flood</code>) + Hobby 24h deployment quota; <code>zencoryx-kalshi-api</code> production in <code>ERROR</code></td><td><span class="pill warn">OPEN</span> — owner re-deploy / promote existing READY build</td><td><a href="https://vercel.com/docs/deployments/managing-deployments">Vercel managing deployments docs</a></td></tr>
+      <tr><td>F-364-04</td><td>Demo API key pasted in plain text in the brief; must be rotated before any authenticated use</td><td><span class="pill warn">OPEN</span> — never used or stored by this session</td><td><a href="https://docs.kalshi.com/getting_started/api_keys">Kalshi API Keys</a></td></tr>
+      <tr><td>F-364-05</td><td>Preview deployments are behind Vercel SSO — good, confirmed by login redirect; no action</td><td><span class="pill info">VERIFIED</span></td><td><a href="https://vercel.com/docs/deployments/deployment-protection">Vercel Deployment Protection docs</a></td></tr>
+    </tbody>
+  </table>
+  <p class="small">Every row links to an official source. Unconfirmable values are left blank rather than inferred. Demo environment only — no real money involved.</p>
+</section>
+
+<p class="small"><a href="../../index.html">← Repo landing</a> · <a href="../kalshi-live/dashboard.html">Live dashboard</a> · <a href="../kalshi-live/flagged.html">Flagged for review (live desk)</a></p>
+</main>
+</body>
+</html>
