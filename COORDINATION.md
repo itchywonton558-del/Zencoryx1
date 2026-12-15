@@ -1081,3 +1081,12 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 - No private key, API key ID, or signing secret is written to any tracked file; public, unauthenticated market data only. The key ID from the brief is not stored anywhere in the repo.
 - No value is inferred. If a value cannot be confirmed from an official source it is left blank and listed on the Flagged for Review page.
 - Other sessions' files are preserved; edits are additive and limited to the scope above.
+
+### Session `45ae56dd` — scope amendment + security finding (2026-12-15, ~04:58 UTC)
+- **Amended scope (additive to S-1..S-5):** `api/**`, `server/**`, `supabase/functions/kalshi/index.ts`, `docs/assets/app-zen.js` (message only) — security gate for signed/private routes. Does not touch `ce231922` scope (`scripts/kalshi/**`, `data/live/**`, `docs/kalshi-live/**`, `index.html`, `scripts/check-links.js`).
+- **Verification method:** bash sandbox cannot reach `*.kalshi.co` or Vercel/Supabase hosts (curl exit 000), so official endpoints were verified through the out-of-sandbox page fetcher; raw responses recorded in `tools/connected-tools.json` and dated in that file.
+- **SECURITY FINDING F-45-01 (verified live, 2026-12-15T04:52Z):** two deployed proxies return **signed Kalshi DEMO account data to unauthenticated callers**:
+  - `https://zencoryx-kalshi-demo.vercel.app/api/balance` → 200 with demo balance/portfolio value; `/api/positions` → 200 with positions; `/api/orders` → 200 with order history (includes Kalshi demo `user_id`). Source: `server/index.js` signed routes are reachable through the `api/index.js` re-export because the Vercel project has `KALSHI_KEY_ID`/`KALSHI_PRIVATE_KEY` set (per earlier session log) and no caller authentication.
+  - `https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/portfolio` → 200 with demo balance, positions, fills, orders.
+  - Demo environment only (mock funds), no order placement was attempted or enabled (`demoOrdersEnabled:false` on Supabase; POST routes untouched).
+- **Remediation in this PR (code, fail-closed):** all signed/private routes require a caller token `DESK_ACCESS_TOKEN` (header `x-desk-token` or `Authorization: Bearer`) and return 403 `private_routes_locked` when no token is configured; `KALSHI_ALLOW_DEMO_ORDERS` gate kept for POST orders. Takes effect only after the proxies are redeployed/updated; the definitive fix is rotating the exposed key (F-01). Logged on `tools/connected-tools.html` (Flagged for Review).
