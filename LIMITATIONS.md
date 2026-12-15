@@ -247,3 +247,12 @@ Observed live on **2026-12-15** via `list_connector_tools`:
 - Robustness sample is n = 9 closed paper trades, below the 30-trade minimum; verdict `insufficient-sample`.
 - One research-dashboard test relied on an empty-paper-table assumption and failed on the refreshed snapshot. `main` (efaa3d51) fixed it deterministically; this session made no test change.
 - The exposed demo private key rotation is still pending (flag F-01). No key material was written to any tracked file, log, or URL in this session.
+
+### Safety limitations recorded for the demo forward-test runner (2026-12-15, session `dc730210`)
+
+- Execution is opt-in and blocked by default: `kalshi-demo-trading.yml` runs only on manual dispatch, `place_orders` defaults to `false`, and both the workflow (repo variables `KALSHI_DEMO_KEY_ROTATED`, `KALSHI_DEMO_EXECUTION`) and the script (`--place` **and** `KALSHI_ALLOW_DEMO_ORDERS=1`) must opt in. No order was placed by this session.
+- The hardened runner rejects saved alerts and stale quotes by design: against the committed collector snapshot, all 166 alerts were blocked (`quote-stale` / `orderbook-missing`) because order books older than 120 s cannot be traded. A live submission therefore requires a collector run inside the freshness window plus a human-dispatched workflow.
+- Account-state reads are fail-closed: if Get Balance, Get Positions or Get Orders fails or pagination is incomplete, no order is sent and the run is downgraded to read-only. Official references: https://docs.kalshi.com/api-reference/portfolio/get-positions · https://docs.kalshi.com/api-reference/orders/get-orders
+- The committed `data/live/demo-account.json` is still `mode: dry-run` (`balance: null`); the live relay summary read at 18:24Z (cash $2,567.3326; 3 positions; 3 executed + 1 canceled orders) is not yet recorded into that file and those executed orders are **not attributable** to the forward-test ledger (flagged F-DC-3).
+- Actions secrets and repository variables cannot be listed with the integration token (HTTP 403); whether `KALSHI_DEMO_EXECUTION`/`KALSHI_DEMO_KEY_ROTATED` are set is a manual owner check.
+- Opposing lanes within one run are prevented (one lane per ticker); across runs the netted demo account still mixes strategies, so attribution needs separate paper ledgers or subaccounts (not implemented).

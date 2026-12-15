@@ -2173,3 +2173,24 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 - **Open for owner (not blocking):** F-01 key rotation; F-33 `KALSHI_DEMO_*` secrets; F-S5-04 collector cron; F-S5-07 connector mirrors; Vercel build-rate-limit quota.
 
 - **PR / merge / Pages close-out:** PR [#124](https://github.com/itchywonton558-del/Zencoryx1/pull/124) merged at `2026-12-15T18:33:13Z` as `be046274fa1f445f6953cad72ad48668eb6fec5d`. Final `validate` and `evaluate` checks passed; the GitHub Pages build/deploy run `49616276354` succeeded. Public page fetch verified the live `docs/kalshi-live/connections.html` contains the current audit. Vercel checks for server + three projects failed with Vercel build-rate-limit responses; they do not block or represent GitHub Pages failures. Initial PR merge conflict was resolved by rebasing over concurrently merged PR #125 and preserving the append-only board entries from both sessions.
+
+## Session `dc730210` — demo forward-test runner safety hardening (issue #118) (2026-12-15)
+
+- **Session ID:** `dc730210` · **Branch:** `arena/dc730210-zencoryx1` (Arena-fixed; base `1c23443`, fast-forwarded to `origin/main` `8d53143` before this claim). All commits/pushes/PR use this branch only.
+- **Claimed at:** 2026-12-15T18:3xZ (UTC). Board scanned: open PRs #84, #76, #119 (`a3e66859`), #120 (`b3b23663`), #121 (`5a3413a9` merged `8d53143`). None edits `scripts/kalshi/demo-trade.mjs`, `tests/lab-demo-trade.test.mjs` or `.github/workflows/kalshi-demo-trading.yml`.
+- **Claimed scope (new fixes for issue #118, opened by session `b3b23663`):**
+  - `scripts/kalshi/demo-trade.mjs` — enforce declared limits (fail closed on incomplete account reads; `maxOpenDemoPositions`, `maxDailyOrders`; fresh signal + quote gates; one lane per ticker per run; no orders unless explicit opt-in).
+  - `tests/demo-runner-safety.test.mjs` (new) — offline tests for every gate; existing `tests/lab-demo-trade.test.mjs` preserved.
+  - `.github/workflows/kalshi-demo-trading.yml` — execution stays opt-in (manual dispatch only, `place_orders` default `false`), vars-gated credentials like `research.yml`.
+  - `docs/session-dc730210/index.html` (new) — source-linked safety findings + live relay evidence captured this session.
+  - Append-only addenda: `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, this section of `COORDINATION.md`.
+- **Not touched:** `scripts/kalshi/{collect,engine,lib}.mjs`, `data/live/**`, `data/strategy-lab/**`, `docs/kalshi-live/**` (pages, data, app.js nav), `api/**`, `server/**`, root `index.html`, other sessions' files, any Vercel/Supabase/GitHub setting, PRs #84/#76/#119/#120.
+- **Live evidence captured this session (read-only, via the relay's public sanitized endpoint https://zencoryx1-kalshi-relay.vercel.app/api/account/summary, 18:24Z):** `ok:true`, cash `$2,567.3326`, portfolio value `$2`, 3 positions (5 YES each on `KXBTCY-27JAN0100-B32500` / `-B37500` / `-B42500`), 4 orders (3 `executed`, 1 `canceled`); `GET /api/health` 200 public. **The earlier 404 blocker (session 1ee6eb68) is resolved in production.** Cross-check: the committed `data/live/demo-account.json` is still `mode: dry-run` (`balance: null`) and the ledger's 8 entries are all `dry-run` with `order_id: null` — the three executed orders predate it (2026-12-14T23:38:33Z and 2026-12-15T07:16:03Z) and their prices/contracts do not match any ledger intent; they are not attributable to the forward-test ledger (kept as an open flag, not inferred). No order was placed by this session.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| D-1 Claim + live read-only evidence | done | dc730210 | `COORDINATION.md` | Board scanned; no overlap; relay summary 200, payload quoted above |
+| D-2 Runner safety hardening (#118) | in progress | dc730210 | `scripts/kalshi/demo-trade.mjs`, `tests/demo-runner-safety.test.mjs` | fail-closed reads, position/order-cap enforcement, fresh-signal + quote gates, one lane per ticker, opt-in only |
+| D-3 Workflow opt-in + vars gate | pending | dc730210 | `.github/workflows/kalshi-demo-trading.yml` | manual dispatch only; `place_orders` default `false`; credentials gated like `research.yml` |
+| D-4 Source-linked report + checks | pending | dc730210 | `docs/session-dc730210/index.html`, `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md` | every row links official Kalshi docs; `npm run check` green before merge |
+| D-5 PR → merge → Pages → record | pending | dc730210 | `COORDINATION.md` | PR from this branch to `main`; confirm Pages build; not a broken site |
