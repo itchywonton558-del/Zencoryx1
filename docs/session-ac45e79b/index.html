@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Session ac45e79b: live re-verification of F-45-01/F-641-02 across Vercel, Supabase and the public demo API, plus an independent audit of PR #84 (maker test) and fee-rounding evidence." />
+<title>Session ac45e79b — live re-verification &amp; PR #84 audit</title>
+<style>
+  :root { --bg:#f6f8fb; --panel:#fff; --line:#d9e2ec; --ink:#10233b; --muted:#5a6b80; --ok:#0b7a4b; --bad:#b42318; --warn:#a15c00; --info:#1d4ed8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:#0f1f33; color:#eaf2fb; padding:18px 24px; }
+  header h1 { margin:0 0 4px; font-size:22px; }
+  header p { margin:0; color:#a9c0da; font-size:13px; }
+  header nav { margin-top:10px; display:flex; flex-wrap:wrap; gap:6px 16px; font-size:13.5px; }
+  header nav a { color:#9ec5ff; }
+  main { max-width:1180px; margin:0 auto; padding:24px; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin-bottom:18px; }
+  h2 { margin:0 0 10px; font-size:18px; }
+  h3 { margin:16px 0 6px; font-size:15px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { padding:7px 9px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  th { background:#eef3f9; font-weight:600; }
+  code { background:#eef2f7; padding:1px 5px; border-radius:4px; font-size:12px; word-break:break-all; }
+  .pill { display:inline-block; font-size:11.5px; font-weight:700; padding:2px 9px; border-radius:999px; margin-right:6px; }
+  .pill.ok { background:#e3f7ec; color:var(--ok); }
+  .pill.bad { background:#fde8e6; color:var(--bad); }
+  .pill.warn { background:#fff4e0; color:var(--warn); }
+  .pill.info { background:#e8efff; color:var(--info); }
+  .notice { border-radius:10px; padding:12px 14px; margin:10px 0; font-size:13.5px; }
+  .notice.ok { background:#e9f8f0; border:1px solid #b6e3cc; }
+  .notice.bad { background:#fdecea; border:1px solid #f5c2bd; }
+  .notice.warn { background:#fff6e5; border:1px solid #f1d39b; }
+  .small { font-size:12.5px; color:var(--muted); }
+  .scroll { overflow-x:auto; }
+  ul { margin:6px 0 0 18px; padding:0; }
+  li { margin-bottom:4px; }
+  a { color:var(--info); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Session ac45e79b — live re-verification of F-45-01 / F-641-02 &amp; independent audit of PR #84</h1>
+  <p>Kalshi DEMO only · no real money · no order placed · no credential copied or used · generated 2026-12-15 07:40 UTC · branch <code>arena/ac45e79b-zencoryx1</code> · base <code>026e226</code></p>
+  <nav aria-label="Site">
+    <a href="../../index.html">Repo home</a>
+    <a href="../kalshi-live/dashboard.html">Live dashboard</a>
+    <a href="../kalshi-live/flagged.html">Flagged for review</a>
+    <a href="../kalshi-live/connections.html">Connected tools</a>
+    <a href="../../flagged.html">Flag register</a>
+  </nav>
+</header>
+<main>
+
+<section>
+  <h2>1. Executive summary</h2>
+  <p>
+    This session re-checked the two open high-severity items (<b>F-45-01</b> unauthenticated signed demo-account data;
+    <b>F-641-02</b> stale Vercel production) and independently audited the demo-account activity claimed by
+    <a href="https://github.com/itchywonton558-del/Zencoryx1/pull/84">PR #84</a> (<code>session-v0-7e3a</code>).
+    All probes were read-only GET requests without any credential; no order was placed and no Vercel/Supabase setting was changed.
+  </p>
+  <div class="notice bad">
+    <strong>Still open at 07:39Z (owner action required):</strong> the two Supabase Edge Functions still serve signed demo-account data
+    to unauthenticated callers — <code>kalshi /portfolio</code> (re-probed 07:29:59Z) and <code>desk-api /selftest</code> +
+    <code>/snapshot</code> (re-probed 07:33:59Z / 07:35Z). Both live health payloads omit the lock flag that repo <code>main</code> now emits,
+    so both deployments predate the merged gates. The Supabase connector is <code>disconnected</code> for this session.
+  </div>
+  <div class="notice warn">
+    <strong>Mitigated by pause, not fixed:</strong> the Vercel project <code>zencoryx-kalshi-demo</code> is <code>paused:true</code> (since 07:21:38Z)
+    and its production alias still points at the pre-gate build <code>49ec60f</code>. Post-pause probes of its <code>/api/health</code>, <code>/api/balance</code>
+    and <code>/</code> all fail to fetch. The Vercel connector exposes the pause state but no promote action; this session made no Vercel changes.
+  </div>
+  <div class="notice ok">
+    <strong>Recovered:</strong> <code>zencoryx-kalshi-api</code> now has a <code>READY</code> promoted production deployment
+    <code>dpl_6f879sU1CVNBDvvoxSsrLfmauYQG</code> (main <code>2b4de02</code>, ready 07:35:34Z). Live <code>/api/health</code> (07:37:05Z) reports
+    <code>auth_configured:false</code>, <code>orders_enabled:false</code>, <code>persistence_configured:false</code>, and only public market-data
+    routes are mounted, so it exposes no signed account data. <code>/api/markets?limit=1</code> returned live demo data.
+  </div>
+  <div class="notice ok">
+    <strong>PR #84 claims verified against independent reads:</strong> two post-only bids (5 contracts each on
+    <code>KXBTCY-27JAN0100-B32500</code> @ $0.10 and <code>-B37500</code> @ $0.16) were fully filled as maker (fill 5.00 / remaining 0.00 each,
+    <code>is_taker:false</code>, zero fees per the official KXBTCY zero-fee schedule); cash fell exactly $1.30
+    ($2568.6326 → $2567.3326). Two wording irregularities are flagged: the hypothesis says “1-cent spread” while its own captured quotes show
+    $0.03 and $0.02 spreads, and the “saving the spread” part is not measured (F-AC-01).
+  </div>
+</section>
+
+<section>
+  <h2>2. Live verification table — 2026-12-15 (UTC)</h2>
+  <p class="small">Every row links to the official endpoint probed or the official documentation that defines the expected behaviour. “Unauth” = no credential of any kind was sent.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Time (UTC)</th><th>Endpoint / surface</th><th>Observed</th><th>Verdict</th><th>Source / evidence</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>07:14:47Z</td>
+        <td>Supabase <code>kalshi/portfolio</code> (unauth)</td>
+        <td>HTTP 200; <code>fetchedAt 07:14:47.071Z</code>; balance_dollars 2568.6326, portfolio_value_dollars 1.1000; 1 market position (KXBTCY-27JAN0100-B42500, 5.00, exposure 1.300000); 1 fill (taker, fee 0.067400); 2 orders</td>
+        <td><span class="pill bad">open</span> signed account data</td>
+        <td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/portfolio">endpoint</a> · <a href="https://docs.kalshi.com/api-reference/portfolio/get-balance">Get Balance</a></td>
+      </tr>
+      <tr>
+        <td>07:24:09.509Z</td>
+        <td>Supabase <code>kalshi/portfolio</code> (unauth, cache-buster)</td>
+        <td>HTTP 200 fresh; balance 2567.3326, portfolio_value 2.5500; 3 market positions (B32500, B37500, B42500); 4 orders (both v0-7e3a maker orders executed); 5 fills</td>
+        <td><span class="pill bad">open</span></td>
+        <td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/portfolio?cb=0725a">endpoint (cb=0725a)</a> · <a href="https://docs.kalshi.com/api-reference/portfolio/get-positions">Get Positions</a></td>
+      </tr>
+      <tr>
+        <td>07:25:53.094Z / 07:29:59.334Z</td>
+        <td>Supabase <code>kalshi/portfolio</code> (unauth)</td>
+        <td>HTTP 200 both times; balance 2567.3326 unchanged; portfolio_value_dollars 2.4500 → 2.4000; 5 fills, 4 orders, 3 positions</td>
+        <td><span class="pill bad">open</span> still live</td>
+        <td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/portfolio?cb=0731">endpoint (cb=0731)</a> · <a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests">Authenticated Requests</a></td>
+      </tr>
+      <tr>
+        <td>07:32:17.084Z</td>
+        <td>Supabase <code>kalshi/health</code> (unauth)</td>
+        <td>HTTP 200; <code>keyConfigured:true</code>, <code>signingKeyImported:true</code>, <code>demoOrdersEnabled:false</code>; <b>no</b> <code>privateRoutesLocked</code> field (repo main emits one)</td>
+        <td><span class="pill warn">stale deployment</span></td>
+        <td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/health">endpoint</a> · <a href="https://docs.kalshi.com/getting_started/api_keys">API Keys</a></td>
+      </tr>
+      <tr>
+        <td>07:33:14Z / 07:33:58Z</td>
+        <td>Supabase <code>desk-api/health</code> (unauth)</td>
+        <td>HTTP 200; <code>version:10</code>, <code>demo_only:true</code>, <code>auth_configured:true</code>, <code>key_type:ed25519</code>, <code>demo_trading_enabled:true</code>, <code>public_order_endpoint:false</code>; <b>no</b> <code>private_routes_locked</code> field</td>
+        <td><span class="pill warn">stale deployment</span></td>
+        <td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/health?cb=0734">endpoint (cb=0734)</a> · <a href="https://supabase.com/docs/guides/functions/secrets">Supabase secrets</a></td>
+      </tr>
+      <tr>
+        <td>07:33:59.547Z</td>
+        <td>Supabase <code>desk-api/selftest</code> (unauth)</td>
+        <td>HTTP 200; <code>signed_balance</code> 2567.3326, upstream status 200 for signed demo balance + exchange status; <code>order_write_tested_separately:true</code></td>
+        <td><span class="pill bad">open</span> signed account data</td>
+        <td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/selftest?cb=0734">endpoint (cb=0734)</a> · <a href="https://docs.kalshi.com/api-reference/portfolio/get-balance">Get Balance</a></td>
+      </tr>
+      <tr>
+        <td>07:35Z</td>
+        <td>Supabase <code>desk-api/snapshot</code> (unauth)</td>
+        <td>HTTP 200; <code>account.connected:true</code>, balance_dollars 2567.3326, 3 positions, 4 orders, 5 fills, <code>source_urls</code> listing the five signed portfolio routes; <code>meta.generated_at 07:23:35.779Z</code> while <code>account.captured_at 07:34:02.274Z</code></td>
+        <td><span class="pill bad">open</span> signed account data</td>
+        <td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/snapshot?cb=0735">endpoint (cb=0735)</a> · <a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests">Authenticated Requests</a></td>
+      </tr>
+      <tr>
+        <td>07:23Z–07:39Z (repeated)</td>
+        <td>Vercel <code>zencoryx-kalshi-demo</code> <code>/api/health</code>, <code>/api/balance</code>, <code>/</code></td>
+        <td>All fail to fetch (paused project). Last successful signed response before the pause: 07:19:40Z (see earlier session rows in <a href="../kalshi-live/flagged.html">flagged</a>)</td>
+        <td><span class="pill warn">paused — mitigated, not fixed</span></td>
+        <td><a href="https://zencoryx-kalshi-demo.vercel.app/api/health">endpoint</a> · <a href="https://vercel.com/docs/projects/managing-projects">Vercel: managing projects</a></td>
+      </tr>
+      <tr>
+        <td>07:24Z</td>
+        <td>Vercel preview alias <code>…-git-arena-0dd0d82d-…</code> <code>/api/balance</code>, <code>/api/health</code></td>
+        <td>Redirected to Vercel SSO login (“Protected Deployment”) — previews are not publicly reachable</td>
+        <td><span class="pill ok">protected</span></td>
+        <td><a href="https://vercel.com/docs/projects/managing-projects">Vercel project docs</a></td>
+      </tr>
+      <tr>
+        <td>07:37Z</td>
+        <td>Vercel <code>zencoryx-kalshi-api</code> <code>/api/health</code> and <code>/api/markets?limit=1</code></td>
+        <td>Health: <code>ok:true</code>, <code>auth_configured:false</code>, <code>persistence_configured:false</code>, <code>orders_enabled:false</code>, <code>server_time 07:37:05.003Z</code>. Markets: HTTP 200 demo market JSON with <code>meta.demo:true</code>, <code>fetched_at 07:37:31.258Z</code></td>
+        <td><span class="pill ok">recovered, public only</span></td>
+        <td><a href="https://zencoryx-kalshi-api.vercel.app/api/health">health</a> · <a href="https://zencoryx-kalshi-api.vercel.app/api/markets?limit=1">markets</a> · <a href="https://docs.kalshi.com/getting_started/api_environments">API environments</a></td>
+      </tr>
+      <tr>
+        <td>07:23Z / 07:25Z</td>
+        <td>Vercel relay <code>zencoryx1-kalshi-relay</code> <code>/api/health</code></td>
+        <td>HTTP 200; old payload <code>authConfigured:false</code>, “No private key stored…” — project env has only <code>KALSHI_BASE_URL</code>, so no signed route exists; production still built from <code>49ec60f</code></td>
+        <td><span class="pill info">stale build, no signing key</span></td>
+        <td><a href="https://zencoryx1-kalshi-relay.vercel.app/api/health">endpoint</a> · <a href="https://docs.kalshi.com/getting_started/api_environments">API environments</a></td>
+      </tr>
+      <tr>
+        <td>07:24Z / 07:27Z / 07:31Z</td>
+        <td>Official demo API <code>GET /markets/KXBTCY-27JAN0100-B32500</code> and <code>-B37500</code></td>
+        <td>B32500: yes_bid 0.10, yes_ask 0.12, last 0.12, previous_price 0.03. B37500: yes_bid 0.16, yes_ask 0.17, last 0.16, volume_24h_fp 509,601.36. Both <code>active</code>, <code>price_level_structure:linear_cent</code></td>
+        <td><span class="pill ok">verified public data</span></td>
+        <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCY-27JAN0100-B32500">B32500</a> · <a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCY-27JAN0100-B37500">B37500</a> · <a href="https://docs.kalshi.com/api-reference/market/get-market">Get Market</a></td>
+      </tr>
+      <tr>
+        <td>07:35Z / 07:37Z</td>
+        <td>GitHub Pages root (<code>itchywonton558-del.github.io/Zencoryx1/</code>)</td>
+        <td>HTTP 200; Pages API status <code>built</code> (07:35:06Z); page reports snapshot generated <code>07:30:28Z</code>: 9,929 open events, 898 watched markets, 77 swing alerts, 99 resolutions</td>
+        <td><span class="pill ok">live</span></td>
+        <td><a href="https://itchywonton558-del.github.io/Zencoryx1/">site</a> · <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site">GitHub Pages docs</a></td>
+      </tr>
+    </tbody>
+  </table></div>
+  <p class="small">
+    Edge-cache observation (recorded, not inferred): the first fetch of <code>desk-api/health</code> (request ~07:33Z) returned <code>time 07:23:14.754Z</code>
+    and the first <code>desk-api/selftest</code> returned <code>time 07:23:35.742Z</code>, while the same paths with a query-string cache-buster returned
+    <code>07:33:58.956Z</code> and <code>07:33:59.547Z</code>. Treat un-busted responses as potentially ~10-minute cached (F-AC-08).
+  </p>
+</section>
+
+<section>
+  <h2>3. Vercel connector audit (read-only; nothing changed)</h2>
+  <p class="small">Read with the Vercel connector (<code>list_projects</code>, <code>get_project</code>, <code>list_deployments</code>) at 07:21–07:39Z.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Project (id)</th><th>State</th><th>Production deployment</th><th>Latest staged preview</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>zencoryx-kalshi-demo</code><br><code>prj_93Yj4VUtFFaewUarf72GsCJvTVgC</code></td>
+        <td><code>paused:true</code>, <code>live:false</code>, <code>createDeployments:disabled</code>; updated 07:21:38Z; env: 3 empty sensitive KALSHI_* keys, <code>KALSHI_ALLOW_DEMO_ORDERS=0</code>, no <code>DESK_ACCESS_TOKEN</code></td>
+        <td><code>dpl_DLk2SwQKWRuwkpkhcSeFebtUWJNi</code> — <code>49ec60f</code> (pre-gate), PROMOTED 04:45:44Z</td>
+        <td><code>dpl_Dhc3E5Pf3j5N3DrkRUxWRD6UxrNE</code> — <code>573ce80</code> (arena/0dd0d82d), STAGED 07:06:44Z. Tree at <code>573ce80</code> contains <code>server/desk-gate.js</code> and calls <code>privateRouteDecision</code> in <code>server/index.js</code> (verified via <code>git show</code>)</td>
+        <td><a href="https://vercel.com/docs/projects/managing-projects">Vercel docs</a> · <a href="https://docs.kalshi.com/getting_started/api_environments">API environments</a></td>
+      </tr>
+      <tr>
+        <td><code>zencoryx1-kalshi-relay</code><br><code>prj_ut1316S7aFYpMF6b2HD1olMnaEVS</code></td>
+        <td>Not paused; env: only <code>KALSHI_BASE_URL</code>; no signing key</td>
+        <td><code>dpl_AfcoqR9LuPnsFgKsreQSLUMyBZc6</code> — <code>49ec60f</code>, PROMOTED 04:45:44Z</td>
+        <td><code>dpl_rLD4moDsych9HD5wHH6tpekvJyyR</code> — <code>573ce80</code>, STAGED 07:06:53Z</td>
+        <td><a href="https://vercel.com/docs/projects/managing-projects">Vercel docs</a></td>
+      </tr>
+      <tr>
+        <td><code>zencoryx-kalshi-api</code><br><code>prj_AjIfiW8neVxWwgKSBxqpcm34EXyR</code></td>
+        <td>Root directory <code>backend</code>; not paused; edge function health at 07:37Z shows no signing key configured</td>
+        <td><code>dpl_6f879sU1CVNBDvvoxSsrLfmauYQG</code> — main <code>2b4de02</code>, <code>READY</code>, PROMOTED, ready 07:35:34Z</td>
+        <td><code>dpl_8xdBUTYmBhK1E8KT1WF1kYF4N7cL</code> — <code>4225add</code> (arena/aaabce45), STAGED 07:06:20Z</td>
+        <td><a href="https://zencoryx-kalshi-api.vercel.app/api/health">live health</a> · <a href="https://docs.kalshi.com/getting_started/api_environments">API environments</a></td>
+      </tr>
+    </tbody>
+  </table></div>
+  <p class="small">
+    The connector exposes the pause state (session <code>364b271b</code> used <code>pause_project</code> at 07:21:38Z) but no promote action was available;
+    this session made no change to any project, deployment, environment variable or pause state. To close the Vercel surface the owner can promote the gated
+    preview <code>dpl_Dhc3E5Pf3j5N3DrkRUxWRD6UxrNE</code> (or deploy <code>main</code> after the Hobby quota resets) and set <code>DESK_ACCESS_TOKEN</code> before unpausing.
+  </p>
+</section>
+
+<section>
+  <h2>4. Independent audit of PR #84 (<code>session-v0-7e3a</code>) — maker fill-rate test</h2>
+  <p>
+    PR #84 (<a href="https://github.com/itchywonton558-del/Zencoryx1/pull/84">pull/84</a>, branch <code>session-v0-7e3a/account-ledger</code>, head <code>56f8203</code>) reports:
+    two post-only bids joining the best YES bid on two <code>KXBTCY</code> markets both filled as maker, risk $1.30. This session re-read the demo account
+    directly from the official API (through two independent proxies that were already unauthenticated) and cross-checked every number.
+  </p>
+  <h3>Orders (source: demo API <code>GET /portfolio/orders</code>, read 07:24Z and 07:33Z)</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Order id / client id</th><th>Ticker</th><th>Side</th><th>YES price</th><th>Status</th><th>Fill / initial</th><th>Maker fill cost</th><th>Fees (maker/taker)</th><th>Created → filled (UTC)</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>01a2788e-ef38-73d0-b88e-2b7e39f19950</code><br><code>v0-7e3a-maker-…-0</code></td>
+        <td>KXBTCY-27JAN0100-B32500</td>
+        <td>buy yes (bid, post-only)</td>
+        <td>$0.1000</td>
+        <td>executed</td>
+        <td>5.00 / 5.00</td>
+        <td>$0.500000</td>
+        <td>0.000000 / 0.000000</td>
+        <td>07:16:03.272 → 07:16:24.732</td>
+        <td><a href="https://docs.kalshi.com/api-reference/orders/get-orders">Get Orders</a> · <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2">Create Order V2</a></td>
+      </tr>
+      <tr>
+        <td><code>01a2788e-ef38-7122-8c46-a06f70b1fa2f</code><br><code>v0-7e3a-maker-…-1</code></td>
+        <td>KXBTCY-27JAN0100-B37500</td>
+        <td>buy yes (bid, post-only)</td>
+        <td>$0.1600</td>
+        <td>executed</td>
+        <td>5.00 / 5.00</td>
+        <td>$0.800000</td>
+        <td>0.000000 / 0.000000</td>
+        <td>07:16:03.340 → 07:16:53.486</td>
+        <td><a href="https://docs.kalshi.com/api-reference/orders/get-orders">Get Orders</a></td>
+      </tr>
+    </tbody>
+  </table></div>
+
+  <h3>Fills (4 maker fills, total 10.00 contracts)</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Fill id</th><th>Ticker</th><th>Count</th><th>YES price</th><th>Fee</th><th>is_taker</th><th>Time (UTC)</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td><code>072b9ab5-04f9-8562-18c6-c182b3865cc4</code></td><td>…-B32500</td><td>0.02</td><td>$0.10</td><td>0.000000</td><td>false</td><td>07:16:06.989</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-fills">Get Fills</a></td></tr>
+      <tr><td><code>072b9ab3-ea39-9602-742d-c5b41900e6a8</code></td><td>…-B32500</td><td>4.98</td><td>$0.10</td><td>0.000000</td><td>false</td><td>07:16:24.732</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-fills">Get Fills</a></td></tr>
+      <tr><td><code>072b9ab0-a219-90d8-fdff-fc66e00530ab</code></td><td>…-B37500</td><td>0.01</td><td>$0.16</td><td>0.000000</td><td>false</td><td>07:16:45.885</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-fills">Get Fills</a></td></tr>
+      <tr><td><code>072b9ab0-2519-84c4-ada3-b45b5176b9af</code></td><td>…-B37500</td><td>4.99</td><td>$0.16</td><td>0.000000</td><td>false</td><td>07:16:53.486</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-fills">Get Fills</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Balance, positions and selection check</h3>
+  <ul>
+    <li><b>Cash:</b> 2568.6326 before (07:14:47Z) → 2567.3326 after (07:17:23Z, 07:24Z, 07:29Z). Difference $1.30 = $0.50 + $0.80 maker fill cost. <span class="pill ok">consistent</span></li>
+    <li><b>Positions (07:24Z):</b> B32500 5.00 (exposure $0.50), B37500 5.00 (exposure $0.80), B42500 5.00 (exposure $1.30, fees $0.0674). Event <code>KXBTCY-27JAN0100</code>: total_cost $2.60, 15.00 shares. <span class="pill ok">consistent with PR</span></li>
+    <li><b>Selection rule:</b> the script keeps markets with yes_bid ≥ $0.10, ask ≤ $0.90, ask &gt; bid, <code>linear_cent</code>, close &gt; 2h ahead, then takes the top-2 by 24h volume. Re-applied to the committed 07:22:31Z collector snapshot (<code>data/live/markets.json</code>), the eligible leaders are B32500 (vol24 542,680.26) and B37500 (508,593.35); higher-volume B27500 has bid $0.04 and is correctly excluded. <span class="pill ok">rule reproduced</span></li>
+    <li><b>Fees:</b> <code>KXBTCY</code> is listed with Maker 0 / Taker 0 in the official July 7, 2026 fee schedule (PDF page 4 and fee-schedule web page), so $0.00 maker fees are expected. <span class="pill ok">consistent</span></li>
+  </ul>
+
+  <div class="notice warn">
+    <b>F-AC-01 — hypothesis wording vs captured quotes.</b> The committed <code>maker-test.json</code> hypothesis says the test saves
+    “the 1-cent spread vs. taking the ask”, but the same record's <code>quote_at_placement</code> shows spreads of <b>$0.03</b>
+    (B32500: bid 0.1000 / ask 0.1300) and <b>$0.02</b> (B37500: bid 0.1600 / ask 0.1800). An independent public read at 07:24Z showed the B32500 ask at 0.12.
+    The fill-rate result (“supported: both filled fully as maker”) is verified; the “1-cent spread saved” claim is not supported by the session's own data and
+    no post-fill ask was recorded to measure any saving. Recommend correcting the wording and logging the ask at fill time.
+  </div>
+</section>
+
+<section>
+  <h2>5. Fee-rounding verification against the official schedule</h2>
+  <p>
+    Official sources fetched this session: the <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf">July 7, 2026 fee schedule PDF</a>
+    (taker <code>round_up(M × 0.07 × C × P × (1−P))</code>, maker <code>round_up(M × 0.0175 × C × P × (1−P))</code>, “round up = rounds up such that the fee + positionCost is
+    rounded to a centicent”), the <a href="https://kalshi.com/fee-schedule">fee-schedule web page</a> (KXBTCY: “no fees”) and
+    <a href="https://docs.kalshi.com/getting_started/fee_rounding">Fee Rounding</a> (direct members: balances aligned to $0.0001; trade fee = <code>ceil_6dp(model_fee)</code>;
+    non-direct members: $0.01).
+  </p>
+  <div class="scroll"><table>
+    <thead><tr><th>Fill (official API)</th><th>Contracts</th><th>Price</th><th>Model fee 0.07·C·P·(1−P)</th><th>Ceil at $0.0001</th><th>Ceil at $0.01</th><th>Observed <code>fee_cost</code></th><th>Source</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Taker buy B42500, 2026-12-14T23:38:33Z</td>
+        <td>5</td><td>$0.26</td>
+        <td>0.06734</td>
+        <td><b>0.0674</b></td>
+        <td>0.07</td>
+        <td><b>0.067400</b></td>
+        <td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf">Fee schedule PDF</a> · <a href="https://docs.kalshi.com/getting_started/fee_rounding">Fee Rounding</a></td>
+      </tr>
+    </tbody>
+  </table></div>
+  <p class="small">
+    The one observed taker fee matches <b>$0.0001 (centicent) rounding</b> exactly, not cent rounding. This is consistent with a direct-member account per the
+    official Fee Rounding page, and it means the repo's fee calculators that default to conservative <code>cent</code> rounding
+    (<code>research/hypothesis-lab/fees.mjs</code>, <code>scripts/strategy-lab/fees.mjs</code>) overstate a 5-contract taker fee by $0.00266 in this case
+    (0.07 vs 0.0674). This is evidence from a single fill on one account; the cent-vs-centicent table/prose discrepancy inside the PDF itself is separately flagged as HL-03 in
+    <a href="../../research/hypothesis-lab/index.html">the hypothesis lab</a>.
+  </p>
+</section>
+
+<section>
+  <h2>6. Proposed flags for the canonical register (cross-scope; not edited by this session)</h2>
+  <p class="small">This session's scope is <code>docs/session-ac45e79b/**</code> + its COORDINATION.md section, so <code>data/flagged.json</code> and <code>index.html</code> were not edited. The integration session is requested to append these items and an archive link.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Proposed id</th><th>Severity</th><th>Finding</th><th>Evidence (official source / endpoint)</th><th>Recommended action</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>F-AC-01</b></td><td>medium</td>
+        <td>PR #84 hypothesis says “1-cent spread” but its own captured quotes show $0.02–$0.03 spreads; “saving the spread” unmeasured; no ask recorded at fill time</td>
+        <td><a href="https://github.com/itchywonton558-del/Zencoryx1/pull/84">PR #84</a> · <a href="https://docs.kalshi.com/api-reference/market/get-market">Get Market</a></td>
+        <td>Correct wording; record ask at fill time and compare fill price vs ask</td>
+      </tr>
+      <tr>
+        <td><b>F-AC-02</b></td><td>high</td>
+        <td>Supabase <code>kalshi/portfolio</code> still returns signed demo-account data unauthenticated at 07:29:59Z; deployed health lacks <code>privateRoutesLocked</code> (predates merged gate)</td>
+        <td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/portfolio?cb=0731">endpoint</a> · <a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/health">health</a> · <a href="https://docs.kalshi.com/getting_started/api_keys">API Keys</a></td>
+        <td>Owner: redeploy <code>kalshi</code> from main and set <code>DESK_ACCESS_TOKEN</code> (Supabase connector disconnected here)</td>
+      </tr>
+      <tr>
+        <td><b>F-AC-03</b></td><td>high</td>
+        <td>Supabase <code>desk-api</code> (live <code>version:10</code>) still answers <code>/selftest</code> 200 with signed balance and <code>/snapshot</code> 200 with the full <code>account</code> object (07:33:59Z / 07:35Z); health omits <code>private_routes_locked</code> (predates PR #95 gate)</td>
+        <td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/selftest?cb=0734">selftest</a> · <a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/snapshot?cb=0735">snapshot</a> · <a href="https://supabase.com/docs/guides/functions/secrets">Supabase secrets</a></td>
+        <td>Owner: redeploy <code>desk-api</code> from main and set <code>DESK_ACCESS_TOKEN</code></td>
+      </tr>
+      <tr>
+        <td><b>F-AC-04</b></td><td>medium</td>
+        <td>Observed demo taker fee 0.067400 equals $0.0001-rounded model fee 0.06734 (direct-member precision), while repo fee calculators default to cent rounding</td>
+        <td><a href="https://docs.kalshi.com/getting_started/fee_rounding">Fee Rounding</a> · <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf">Fee schedule PDF</a></td>
+        <td>Use centicent for direct-member realism and keep cent as a sensitivity band</td>
+      </tr>
+      <tr>
+        <td><b>F-AC-05</b></td><td>low</td>
+        <td>PR #84 has no GitHub Actions “Validate Dashboard” run (only 4 Vercel checks, all FAIL on the Hobby build-rate limit) and is unmergeable (<code>mergeable_state:dirty</code>); not merged by this session</td>
+        <td><a href="https://github.com/itchywonton558-del/Zencoryx1/pull/84">PR #84</a> · <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site">Pages/Actions docs</a></td>
+        <td>Author session: rebase on main, then let Validate Dashboard run before merge</td>
+      </tr>
+      <tr>
+        <td><b>F-AC-06</b></td><td>info</td>
+        <td>Vercel demo prod still pinned to pre-gate <code>49ec60f</code> and paused; relay prod still <code>49ec60f</code> (no signing env; stale health text). No Vercel change made here</td>
+        <td><a href="https://vercel.com/docs/projects/managing-projects">Vercel docs</a> · <a href="https://zencoryx1-kalshi-relay.vercel.app/api/health">relay health</a></td>
+        <td>Owner: promote gated preview <code>dpl_Dhc3E5…</code> (or deploy main) and set <code>DESK_ACCESS_TOKEN</code> before unpausing</td>
+      </tr>
+      <tr>
+        <td><b>F-AC-07</b></td><td>info</td>
+        <td><code>zencoryx-kalshi-api</code> production recovered: <code>dpl_6f879sU1…</code> READY 07:35:34Z from main <code>2b4de02</code>; public-only routes, no signing key configured (closure note for F-641-02's api-project portion)</td>
+        <td><a href="https://zencoryx-kalshi-api.vercel.app/api/health">health</a> · <a href="https://docs.kalshi.com/getting_started/api_environments">API environments</a></td>
+        <td>None — recorded as verified</td>
+      </tr>
+      <tr>
+        <td><b>F-AC-08</b></td><td>low</td>
+        <td>Supabase Edge responses without a cache-buster returned <code>time</code> values ~10 minutes old (07:23Z) while cache-busted calls returned current times; snapshot mixed <code>meta.generated_at 07:23:35Z</code> with <code>account.captured_at 07:34:02Z</code></td>
+        <td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/health?cb=0734">health (cb=0734)</a> · <a href="https://supabase.com/docs/guides/functions">Supabase Edge Functions docs</a></td>
+        <td>Send <code>Cache-Control: no-store</code> from the function and use a cache-buster when probing</td>
+      </tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>7. Connected tools and limits (this session)</h2>
+  <ul>
+    <li><b>vercel</b> — <span class="pill ok">enabled</span>; used read-only (<code>list_projects</code>, <code>get_project</code>, <code>list_deployments</code>); no project, env, deployment or pause change made.</li>
+    <li><b>github</b> — connector <code>unsupported</code>; <code>git</code> and <code>gh</code> CLI used for branch, PR and Pages checks.</li>
+    <li><b>supabase, linear, notion, google_docs, google_sheets</b> — <span class="pill warn">disconnected</span> (checked 07:33Z via <code>list_connector_tools</code>). Supabase was only observed through its public function URLs; it could not be redeployed here.</li>
+    <li><b>Sandbox network limit:</b> direct TLS from the sandbox to external hosts fails (egress restricted); live probes used the out-of-sandbox page fetcher on official endpoints only.</li>
+    <li><b>Credential handling:</b> no API key id, private key or account <code>user_id</code> is copied into this page. The demo Ed25519 key from the brief must still be rotated by the account owner (F-01 / F-45-03).</li>
+    <li><b>Not verified here:</b> historical quote values at 07:16:03Z (demo Get Market only returns current state), any Vercel UI-only setting, and Supabase secret names/values.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>8. Sources</h2>
+  <ul class="small">
+    <li><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance">Kalshi API — Get Balance</a></li>
+    <li><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions">Kalshi API — Get Positions</a></li>
+    <li><a href="https://docs.kalshi.com/api-reference/portfolio/get-fills">Kalshi API — Get Fills</a></li>
+    <li><a href="https://docs.kalshi.com/api-reference/orders/get-orders">Kalshi API — Get Orders</a></li>
+    <li><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2">Kalshi API — Create Order (V2)</a></li>
+    <li><a href="https://docs.kalshi.com/api-reference/orders/cancel-order-v2">Kalshi API — Cancel Order (V2)</a></li>
+    <li><a href="https://docs.kalshi.com/getting_started/order_errors">Kalshi API — Order Errors</a></li>
+    <li><a href="https://docs.kalshi.com/api-reference/market/get-market">Kalshi API — Get Market</a></li>
+    <li><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests">Kalshi — Authenticated Requests</a></li>
+    <li><a href="https://docs.kalshi.com/getting_started/api_keys">Kalshi — API Keys</a></li>
+    <li><a href="https://docs.kalshi.com/getting_started/api_environments">Kalshi — API Environments</a></li>
+    <li><a href="https://docs.kalshi.com/getting_started/fee_rounding">Kalshi — Fee Rounding</a></li>
+    <li><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf">Kalshi — Fee Schedule PDF, effective July 7, 2026</a></li>
+    <li><a href="https://kalshi.com/fee-schedule">Kalshi — Fee Schedule (web)</a></li>
+    <li><a href="https://vercel.com/docs/projects/managing-projects">Vercel — Managing projects</a></li>
+    <li><a href="https://supabase.com/docs/guides/functions/secrets">Supabase — Edge Function secrets</a></li>
+    <li><a href="https://supabase.com/docs/guides/functions">Supabase — Edge Functions</a></li>
+    <li><a href="https://itchywonton558-del.github.io/Zencoryx1/">Live site (GitHub Pages root)</a></li>
+  </ul>
+</section>
+
+<footer class="small" style="max-width:1180px;margin:0 auto;padding:0 24px 28px;">
+  Generated by session <code>ac45e79b</code> from read-only GET probes and the Vercel connector. Verification:
+  <code>npm run check</code> (link check includes this file). Related pages:
+  <a href="../kalshi-live/dashboard.html">live dashboard</a> ·
+  <a href="../kalshi-live/flagged.html">flagged for review</a> ·
+  <a href="../kalshi-live/connections.html">connected tools</a> ·
+  <a href="../session-7a26779a/index.html">session 7a26779a</a> ·
+  <a href="../session-f71b6e8b/index.html">session f71b6e8b</a>.
+</footer>
+</main>
+</body>
+</html>
