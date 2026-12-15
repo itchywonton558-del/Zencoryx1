@@ -452,7 +452,12 @@
       pull_request and workflow_dispatch only (no schedule; no secrets).</li>
     <li><strong>Artifacts:</strong> <a href="../../data/session-08196a3a/snapshot.json"><code>snapshot.json</code></a> (sanitized ledger),
       <a href="../../data/session-08196a3a/live-probes.json"><code>live-probes.json</code></a> (11 timestamped probes),
-      <a href="../../data/session-08196a3a/reconciliation.json"><code>reconciliation.json</code></a> (full computed reconciliation).</li>
+      <a href="../../data/session-08196a3a/reconciliation.json"><code>reconciliation.json</code></a> (full computed reconciliation),
+      <a href="../../data/session-08196a3a/inputs/manifest.json"><code>inputs/manifest.json</code></a> (sha256 manifest).</li>
+    <li><strong>Frozen inputs:</strong> <code>data/session-08196a3a/inputs/</code> holds byte-exact copies of the 2026-12-15T07:34:27Z collector
+      snapshot (<code>alerts</code>, <code>markets</code>, <code>orderbooks</code>, <code>resolutions</code>, <code>portfolio</code>, <code>meta</code>,
+      <code>ticks</code>; extracted from commit <code>35b21ef</code>). <code>main</code> keeps committing newer live snapshots every few minutes —
+      they are ignored on purpose so this page’s numbers stay reproducible; the test asserts each file’s sha256 against the manifest.</li>
     <li><strong>Not touched:</strong> <code>data/demo-account/**</code> (7a26779a), <code>data/live/**</code>, <code>docs/kalshi-live/**</code>,
       <code>research/**</code>, <code>scripts/v0/**</code> (PR #84), other sessions’ docs, Vercel/Supabase configuration. Root
       <code>index.html</code> receives exactly one additive archive-grid link.</li>

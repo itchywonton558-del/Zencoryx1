@@ -9,11 +9,11 @@
  *   data/session-08196a3a/snapshot.json     — sanitized demo-account payload captured 2026-12-15T07:36:05.957Z
  *                                             (post-maker-fill state: 3 positions / 5 fills / 4 orders)
  *   data/session-08196a3a/live-probes.json  — timestamped read-only probe log (evidence, not recomputed)
- *   data/live/portfolio.json                — paper ledger (simulated strategies)
- *   data/live/alerts.json                   — >= $0.10 alert feed
- *   data/live/meta.json                     — collector snapshot metadata
- *   data/live/markets.json / orderbooks.json / resolutions.json
- *   docs/kalshi-live/data/ticks.json        — tick history used by the hypothesis lab
+ *   data/session-08196a3a/inputs/{portfolio,alerts,meta,markets,orderbooks,resolutions,ticks}.json
+ *                                           — FROZEN copies of the 2026-12-15T07:34:27Z collector snapshot
+ *                                             (extracted from commit 35b21ef; sha256 recorded in inputs/manifest.json).
+ *                                             The live files on `main` keep advancing every few minutes, so the
+ *                                             reconciliation must read these frozen inputs to stay reproducible.
  *
  * Output: data/session-08196a3a/reconciliation.json
  *
@@ -116,7 +116,7 @@ export function classifyFill(fill) {
   };
 }
 
-export function reconcile({ snapshotDoc, ledger0714, paper, alertsDoc, meta, ticksDoc, probes }) {
+export function reconcile({ snapshotDoc, ledger0714, paper, alertsDoc, meta, ticksDoc, frozen, probes }) {
   const p = snapshotDoc.payload;
   const fills = p.fills.fills;
   const orders = p.orders.orders;
@@ -288,10 +288,10 @@ export function reconcile({ snapshotDoc, ledger0714, paper, alertsDoc, meta, tic
   // --- hypothesis-lab backtest sensitivity to the fee contradiction -----------
   const datasets = {
     ticksObj: ticksDoc,
-    marketsArr: readJson('data/live/markets.json'),
+    marketsArr: frozen.markets,
     alertsObj: alertsDoc,
-    orderbooksObj: readJson('data/live/orderbooks.json'),
-    resolutionsObj: readJson('data/live/resolutions.json'),
+    orderbooksObj: frozen.orderbooks,
+    resolutionsObj: frozen.resolutions,
     portfolioObj: paper,
   };
   const base = runFullAnalysis(datasets);
@@ -421,6 +421,14 @@ export function reconcile({ snapshotDoc, ledger0714, paper, alertsDoc, meta, tic
       paperGeneratedAt: paper.generatedAt,
       metaGeneratedIso: meta.generatedIso,
       alertsLatestIso: latestAlertIso,
+      frozenCollectorSnapshot: {
+        generatedAt: meta.generatedAt,
+        generatedIso: meta.generatedIso,
+        sourceCommit: '35b21ef (data(live): Kalshi demo snapshot 2026-12-15T07:35Z)',
+        dir: 'data/session-08196a3a/inputs/',
+        manifest: 'data/session-08196a3a/inputs/manifest.json',
+        note: 'Frozen copies of the 07:34:27Z collector snapshot so the reconciliation does not drift as main receives newer live data.',
+      },
     },
     feeModel: {
       scheduleVersion: FEE_SCHEDULE_VERSION,
@@ -594,13 +602,19 @@ export function reconcile({ snapshotDoc, ledger0714, paper, alertsDoc, meta, tic
 }
 
 export function loadInputs() {
+  const base = 'data/session-08196a3a/inputs';
   return {
     snapshotDoc: readJson('data/session-08196a3a/snapshot.json'),
     ledger0714: readJson('data/demo-account/snapshot.json'),
-    paper: readJson('data/live/portfolio.json'),
-    alertsDoc: readJson('data/live/alerts.json'),
-    meta: readJson('data/live/meta.json'),
-    ticksDoc: readJson('docs/kalshi-live/data/ticks.json'),
+    paper: readJson(`${base}/portfolio.json`),
+    alertsDoc: readJson(`${base}/alerts.json`),
+    meta: readJson(`${base}/meta.json`),
+    ticksDoc: readJson(`${base}/ticks.json`),
+    frozen: {
+      markets: readJson(`${base}/markets.json`),
+      orderbooks: readJson(`${base}/orderbooks.json`),
+      resolutions: readJson(`${base}/resolutions.json`),
+    },
     probes: readJson('data/session-08196a3a/live-probes.json'),
   };
 }
@@ -625,6 +639,7 @@ if (isMain) {
   );
   console.log(`Qty matches fills: ${out.balance.positionQtyMatchesFills}`);
   console.log(`Demo vs paper: ticker matches ${out.reconciliation.tickerMatches.length}; event overlap ${out.reconciliation.eventOverlap.map((e) => e.event).join(',') || 'none'}`);
+  console.log(`Frozen inputs: ${out.inputs.frozenCollectorSnapshot.sourceCommit} (${out.inputs.metaGeneratedIso})`);
   console.log(`Alerts: ${out.alerts.kbticyTotal}/${out.alerts.total} on KXBTCY; high-ROI share ${(out.alerts.shareOfHighRoi * 100).toFixed(1)}%`);
   console.log(`Backtest scenario: verdictsUnchanged=${out.backtestScenario.verdictsUnchanged} maxAbsDelta=$${out.backtestScenario.maxAbsDeltaNetPnl}`);
   console.log(

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import {
   ceilCent,
   ceilCenticent,
@@ -174,6 +175,25 @@ test('snapshot is sanitized: no user_id / subaccount_number keys, no key materia
   assert.equal(doc.payload.orders.orders.length, 4);
   assert.equal(doc.payload.positions.market_positions.length, 3);
   assert.equal(doc.payload.balance.balance_dollars, '2567.3326');
+});
+
+test('frozen collector inputs match manifest sha256 and the 07:34:27Z snapshot counts', async () => {
+  const manifest = JSON.parse(
+    await readFile(new URL('../data/session-08196a3a/inputs/manifest.json', import.meta.url), 'utf8'),
+  );
+  assert.equal(manifest.schema, 'zencoryx-session-08196a3a-inputs-v1');
+  for (const [name, meta] of Object.entries(manifest.files)) {
+    const raw = await readFile(new URL(`../data/session-08196a3a/inputs/${name}`, import.meta.url));
+    assert.equal(raw.length, meta.bytes, `${name} byte length drifted`);
+    assert.equal(createHash('sha256').update(raw).digest('hex'), meta.sha256, `${name} sha256 drifted`);
+  }
+  const meta = JSON.parse(await readFile(new URL('../data/session-08196a3a/inputs/meta.json', import.meta.url), 'utf8'));
+  assert.equal(meta.generatedIso, '2026-12-15T07:34:27.000Z');
+  assert.equal(meta.counts.alerts, 79);
+  assert.equal(meta.counts.highRoiAlerts, 42);
+  assert.equal(meta.counts.openPositions, 45);
+  const ticks = JSON.parse(await readFile(new URL('../data/session-08196a3a/inputs/ticks.json', import.meta.url), 'utf8'));
+  assert.equal(Object.keys(ticks.ticks).length, 112);
 });
 
 test('reconcile script stays offline: no fetch/http import in its source', async () => {
