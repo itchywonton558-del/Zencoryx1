@@ -1,0 +1,102 @@
+name: Strategy lab 82e871ee (demo paper)
+
+on:
+  push:
+    branches: [main, arena/82e871ee-zencoryx1]
+    paths:
+      - 'research/strategy-lab-82e871ee/**'
+      - 'docs/session-82e871ee/**'
+      - 'tests/strategy-lab-82e871ee.test.mjs'
+      - '.github/workflows/strategy-lab-82e871ee.yml'
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      account_reads:
+        description: 'Read signed demo account data (requires fresh key and rotation confirmation)'
+        type: boolean
+        default: false
+      execute_demo:
+        description: 'Allow one bounded IOC demo order if all environment gates are set'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: strategy-lab-82e871ee-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install pinned dependencies for repository checks
+        run: npm ci
+      - name: Deterministic strategy tests and full repository checks
+        run: |
+          node --test tests/strategy-lab-82e871ee.test.mjs
+          npm run check
+      - name: Generate synthetic fixture (offline)
+        run: node research/strategy-lab-82e871ee/collect.mjs --fixture --out "$RUNNER_TEMP/strategy-lab-fixture"
+      - name: Collect public demo data and run paper strategies
+        id: public
+        continue-on-error: true
+        env:
+          KALSHI_DEMO_KEY_ID: ${{ secrets.KALSHI_DEMO_KEY_ID }}
+          KALSHI_DEMO_PRIVATE_KEY: ${{ secrets.KALSHI_DEMO_PRIVATE_KEY }}
+          KALSHI_LAB_KEY_ROTATED: ${{ vars.KALSHI_LAB_KEY_ROTATED }}
+          KALSHI_LAB_ALLOW_DEMO_ORDERS: ${{ vars.KALSHI_LAB_ALLOW_DEMO_ORDERS }}
+        run: |
+          set -e
+          args=()
+          if [ "${{ github.event.inputs.account_reads }}" = 'true' ]; then args+=(--account-reads); fi
+          if [ "${{ github.event.inputs.execute_demo }}" = 'true' ]; then args+=(--execute-demo); fi
+          node research/strategy-lab-82e871ee/collect.mjs --live --pages 3 --refresh-limit 60 "${args[@]}"
+      - name: Validate generated data and summarize
+        if: always()
+        run: |
+          node -e 'const fs=require("fs"); for (const f of ["report.json","state.json"]) { const p="docs/session-82e871ee/data/"+f; if (fs.existsSync(p)) JSON.parse(fs.readFileSync(p,"utf8")); }'
+          if [ -f docs/session-82e871ee/data/report.json ]; then node -e 'const r=require("./docs/session-82e871ee/data/report.json"); console.log(JSON.stringify({status:r.status,generatedIso:r.generatedIso,observations:r.discovery?.refreshed,alerts:r.alerts?.length,closed:r.closed?.length,account:r.account?.status,errors:r.errors?.length},null,2))'; fi
+      - name: Commit only this lab's public artifacts on main
+        id: publish
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && steps.public.outcome == 'success'
+        run: |
+          set -e
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/session-82e871ee/data/report.json docs/session-82e871ee/data/state.json
+          if git diff --cached --quiet; then echo 'changed=false' >> "$GITHUB_OUTPUT"; echo 'No lab data change.'; exit 0; fi
+          git commit -m 'data(strategy-lab): public demo paper snapshot [skip ci]'
+          git pull --rebase origin main
+          git push origin HEAD:main
+          echo 'changed=true' >> "$GITHUB_OUTPUT"
+      - name: Request GitHub Pages build after a bot data commit
+        if: github.ref == 'refs/heads/main' && steps.publish.outputs.changed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/${{ github.repository }}/pages/builds"
+      - name: Upload lab artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy-lab-82e871ee-${{ github.run_number }}
+          path: |
+            docs/session-82e871ee/data/report.json
+            docs/session-82e871ee/data/state.json
+            ${{ runner.temp }}/strategy-lab-fixture/fixture-report.json
+          if-no-files-found: warn
+          retention-days: 14
