@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strategy Lab &amp; Robustness Critique — Kalshi Demo live desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="strategy-lab">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Kalshi DEMO live desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span><span class="badge flag">7-AXIS CRITIQUE</span></div>
+  <nav class="main" id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <h1>Strategy Hypothesis Lab &amp; 7-Axis Robustness Critique</h1>
+  <p class="lead">Causal, zero-look-ahead backtest and adversarial stress suite comparing 4 legacy paper baselines (<b>H0–H3</b>) against 3 falsifiable, fee-aware, liquidity-filtered challenger hypotheses (<b>H4–H6</b>) on real Kalshi <b>demo</b> observations. Official fee formula verified from Kalshi's July 7, 2026 Fee Schedule PDF; zero fabricated prices or unverified claims.</p>
+
+  <div class="notice warn" id="labVerdictBanner">Loading Strategy Lab report…</div>
+  <div class="kpi" id="labKpis"></div>
+
+  <h2>1. Hypotheses H0–H6 — Honest Verdict Matrix</h2>
+  <p class="small muted">Every strategy is graded strictly conservatively. <code>ROBUST</code> requires N ≥ 30 closed trades, net OOS profit &gt; 0, profit at 1.5× taker fees, bootstrap 95% lower bound &gt; 0, and random-direction placebo p &lt; 0.05.</p>
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr>
+      <th>ID &amp; Hypothesis</th><th>Group / Type</th><th>Verdict</th>
+      <th class="num">N closed / open</th><th class="num">Win rate (95% Wilson)</th>
+      <th class="num">Gross P&amp;L</th><th class="num">Closed fees</th><th class="num">Realized Net</th>
+      <th class="num">Max DD</th><th class="num">HHI / N<sub>eff</sub></th><th class="num">80% power N</th>
+      <th>Official Source</th>
+    </tr></thead>
+    <tbody id="hypMatrix"><tr><td colspan="12" class="muted">Loading hypotheses…</td></tr></tbody>
+  </table></div>
+
+  <h2>2. Interactive Strategy Inspector (7-Axis Critique)</h2>
+  <div class="controls" style="margin-bottom:10px">
+    <label class="small muted" for="hypSelect">Select hypothesis:</label>
+    <select id="hypSelect"></select>
+    <span id="hypVerdictPill" class="pill"></span>
+  </div>
+  <article class="card" id="hypDetailCard">
+    <div class="small muted" id="hypThesis"></div>
+    <ul class="small" id="hypFlags" style="margin:8px 0 0;padding-left:18px"></ul>
+  </article>
+
+  <div class="grid k2" style="margin-top:12px">
+    <article class="card">
+      <h3>Realized Equity Curve (Gross vs Net of Fees)</h3>
+      <div class="chartbox"><canvas id="labEquityChart"></canvas></div>
+      <div class="small muted" id="labEquityNote"></div>
+    </article>
+    <article class="card">
+      <h3>Bootstrap Mean-Trade P&amp;L Distribution (1,000 resamples)</h3>
+      <div class="chartbox"><canvas id="labBootChart"></canvas></div>
+      <div class="small muted" id="labBootNote"></div>
+    </article>
+  </div>
+
+  <div class="grid k2" style="margin-top:12px">
+    <article class="card">
+      <h3>Axis 1 &amp; 2 — Fee Stress &amp; Slippage Stress</h3>
+      <div class="tblwrap short"><table>
+        <thead><tr><th>Stress scenario</th><th class="num">Closed</th><th class="num">Closed fees</th><th class="num">Realized Net</th><th class="num">Total Net (incl. unrl)</th></tr></thead>
+        <tbody id="stressTable"></tbody>
+      </table></div>
+      <div class="src" style="margin-top:6px">Fee formula: <code>round_up(M × 0.07 × C × P × (1−P))</code> taker · <code>round_up(M × 0.0175 × C × P × (1−P))</code> maker · <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener noreferrer">July 7, 2026 Fee Schedule PDF ↗</a> · <a href="https://kalshi.com/fee-schedule" target="_blank" rel="noopener noreferrer">Per-series fees ↗</a></div>
+    </article>
+    <article class="card">
+      <h3>Axis 6 — Parameter Sensitivity Grid (Net of Fees)</h3>
+      <div id="sensGrid" class="small"></div>
+      <div class="small muted" id="sensSummary" style="margin-top:6px"></div>
+    </article>
+  </div>
+
+  <div class="grid k3" style="margin-top:12px">
+    <article class="card">
+      <h3>Axis 3 — Flicker / Spread Ablation</h3>
+      <div id="flickerAbl" class="small"></div>
+    </article>
+    <article class="card">
+      <h3>Axis 4 — Latency Stress (t<sub>0</sub> vs t+1)</h3>
+      <div id="latencyBox" class="small"></div>
+    </article>
+    <article class="card">
+      <h3>Axis 7 — OOS Split &amp; Random Placebo</h3>
+      <div id="oosPlaceboBox" class="small"></div>
+    </article>
+  </div>
+
+  <h3>Closed Trades for Selected Hypothesis</h3>
+  <div class="tblwrap short"><table>
+    <thead><tr><th>Market</th><th>Side</th><th class="num">Entry</th><th class="num">Exit</th><th class="num">Gross</th><th class="num">Fees</th><th class="num">Net P&amp;L</th><th>Exit reason</th><th class="num">Hold (h)</th><th>Official Source</th></tr></thead>
+    <tbody id="hypTrades"></tbody>
+  </table></div>
+
+  <h2>3. Live Collector Portfolio Audit (Fees, Liquidity Mirages &amp; Concentration)</h2>
+  <p class="small muted">Retroactive audit of the existing collector paper book (<code>data/live/portfolio.json</code>) applying verified Kalshi taker fees, orderbook-liquidity flags, and event-cluster HHI. Nothing is altered in the legacy book so continuity is preserved.</p>
+  <div class="kpi" id="auditKpis"></div>
+  <div class="grid k2">
+    <article class="card">
+      <h3>Open-Position Event Concentration (Live Paper Book)</h3>
+      <div class="tblwrap short"><table>
+        <thead><tr><th>Legacy strategy</th><th class="num">Open</th><th class="num">Unique events</th><th class="num">HHI</th><th class="num">Effective N</th><th class="num">Top event (share)</th><th class="num">Crypto %</th></tr></thead>
+        <tbody id="concTable"></tbody>
+      </table></div>
+    </article>
+    <article class="card">
+      <h3>Market Microstructure — Spreads Across Watched Demo Markets</h3>
+      <div class="tblwrap short"><table>
+        <thead><tr><th>Topic</th><th class="num">Total</th><th class="num">Two-sided</th><th class="num">Tight (≤5¢)</th><th class="num">Wide (≥20¢)</th><th class="num">1-sided / zero</th></tr></thead>
+        <tbody id="microTable"></tbody>
+      </table></div>
+      <div class="small muted" id="microSummary" style="margin-top:6px"></div>
+    </article>
+  </div>
+
+  <h3>Dead-Book Flicker &amp; Wide-Spread Alert Audit</h3>
+  <div class="tblwrap short"><table>
+    <thead><tr><th>Ticker / Origin</th><th>Topic</th><th class="num">Move</th><th class="num">Spread</th><th>Quality Flag</th><th>High-ROI?</th><th>Reason</th><th>Official Source</th></tr></thead>
+    <tbody id="flickerTable"></tbody>
+  </table></div>
+
+  <h2>4. Resolution Base Rates (99 Settled Demo Markets)</h2>
+  <div class="tblwrap short"><table>
+    <thead><tr><th>Topic</th><th class="num">Settled</th><th class="num">YES</th><th class="num">NO</th><th class="num">YES %</th><th class="num">95% Wilson CI</th><th>Note / Source</th></tr></thead>
+    <tbody id="calTable"></tbody>
+  </table></div>
+  <p class="small muted" id="calNote"></p>
+
+  <h2>5. Authenticated Demo Execution Readiness &amp; Next-Step Improvements</h2>
+  <div class="grid k2">
+    <article class="card">
+      <h3>Live Demo Account Execution Path</h3>
+      <ul class="small" style="line-height:1.85;margin:0;padding-left:18px">
+        <li><b>CLI Smoke Tool:</b> <code>node tools/demo_smoke_trade.mjs</code> (dry-run by default; reads <code>KALSHI_DEMO_KEY_ID</code> &amp; <code>KALSHI_DEMO_PRIVATE_KEY</code> from env only; requires <code>ALLOW_DEMO_TRADES=true --execute</code> for a capped ≤$5 Create Order V2 submission).</li>
+        <li><b>V2 Order Contract:</b> <code>POST /trade-api/v2/portfolio/events/orders</code> (single-book <code>bid</code>/<code>ask</code>, fixed-point dollar strings). Legacy V1 writes return <code>410 Gone</code>. <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener noreferrer">Official docs ↗</a></li>
+        <li><b>F-01 Key Rotation Required:</b> Pasted Ed25519 key in chat is never stored or executed. Rotate in Kalshi demo UI before enabling <code>sync.yml</code> or Vercel demo execution.</li>
+        <li><b>Server Auth Gate:</b> <code>api/portfolio.js</code> &amp; <code>api/health.js</code> fail closed without <code>DESK_ACCESS_TOKEN</code> (PR #45 / F-45-01). Verify live Vercel prod deployment matches <code>main</code>.</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3>Suggestions to Make Strategy Testing More Live &amp; Robust</h3>
+      <ul class="small" style="line-height:1.85;margin:0;padding-left:18px">
+        <li><b>1-min candle &amp; quote archiving:</b> Collect <code>period_interval=1</code> candles + top-3 orderbook depth for liquid markets only (cuts noise &amp; captures pre-settlement quotes for true Brier calibration!).</li>
+        <li><b>Maker-limit vs taker execution:</b> Shift challenger fills to resting limit bids/asks to test the 4× fee reduction (<code>0.0175</code> vs <code>0.07</code> coefficient) plus fill-probability modeling.</li>
+        <li><b>Persistent WebSocket relay:</b> GitHub Actions has emitted 0 <code>schedule</code> events (F-15); running a tiny authenticated WS consumer on a persistent host would stream real-time ticks without REST lag.</li>
+        <li><b>Prospective power gate:</b> Keep H4/H5 strictly paper/demo until ≥30 independent closed trades (across ≥10 distinct events) accumulate with positive net-of-fee OOS P&amp;L.</li>
+      </ul>
+    </article>
+  </div>
+
+  <footer id="foot"></footer>
+</main>
+<script src="app.js"></script>
+<script src="strategy-lab.js"></script>
+</body>
+</html>

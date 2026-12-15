@@ -82,7 +82,8 @@
   // ---------- shared chrome ----------
   const NAV = [
     ['index.html', 'Home'], ['dashboard.html', 'Live dashboard'], ['topics.html', 'Topics'],
-    ['portfolio.html', 'Portfolio'], ['strategies.html', 'Strategies'], ['resolutions.html', 'Resolutions'],
+    ['portfolio.html', 'Portfolio'], ['strategies.html', 'Strategies'], ['strategy-lab.html', 'Strategy lab'],
+    ['resolutions.html', 'Resolutions'],
     ['executive-summary.html', 'Executive summary'], ['flagged.html', 'Flagged for review'],
     ['sources.html', 'Sources & verification'], ['connections.html', 'Connections'],
     ['suggestions.html', 'Make it more live'],
@@ -232,11 +233,23 @@
       `<a href="${esc(safeUrl(a.source_url) || apiMarketUrl(a.ticker))}" target="_blank" rel="noopener noreferrer">API source ↗</a>`,
       state.page === 'dashboard' ? `<a href="#" data-chart-ticker="${esc(a.ticker)}">chart</a>` : '',
     ].filter(Boolean).join(' · ');
+    const absD = Math.abs(n(a.delta) || 0);
+    const extremePin = n(a.from) <= 0.02 || n(a.from) >= 0.98 || n(a.to) <= 0.02 || n(a.to) >= 0.98;
+    const isFlicker = absD >= 0.60 || (absD >= 0.40 && extremePin);
+    const ob = a.orderbook || ((state.data.orderbooks || {}).orderbooks || {})[a.ticker];
+    const obTwoSided = ob && ob.bestYesBid != null && ob.impliedYesAsk != null && n(ob.impliedYesAsk) >= n(ob.bestYesBid);
+    const obSpread = obTwoSided ? n(ob.impliedYesAsk) - n(ob.bestYesBid) : null;
+    const qualityBadge = isFlicker
+      ? '<span class="tag down" title="Extreme jump / pin bounce — likely dead-book print flicker">flicker?</span>'
+      : (obTwoSided && obSpread <= 0.08 + 1e-9
+        ? `<span class="tag up" title="Two-sided spread ≤ $0.08">spread $${obSpread.toFixed(2)}</span>`
+        : (ob && !obTwoSided ? '<span class="tag" title="Orderbook missing one side">1-sided book</span>' : ''));
     return `<div class="msg" data-ticker="${esc(a.ticker)}">
       <div class="top">${topicTag(a.topic)}<b class="${cls}">${fmtD(a.delta)}</b>
         <span class="mono">${fmtC(a.from)} → ${fmtC(a.to)}</span>
         <span class="tag">${esc(a.basis || '')}</span>
         ${a.origin === 'candlestick' ? '<span class="tag">official candle history</span>' : ''}
+        ${qualityBadge}
         ${model.highRoi ? '<span class="tag hi">HIGH ROI (heuristic)</span>' : ''}
         <span class="when">${esc(when)}</span></div>
       <div><b>${esc(a.title || a.ticker)}</b> <span class="mono dim">${esc(a.ticker)}</span></div>

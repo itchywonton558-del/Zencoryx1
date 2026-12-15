@@ -2,6 +2,37 @@
 
 > **Purpose:** Coordinate parallel agent sessions and avoid duplicate work. Claim with session ID + scope, commit/push the claim, and do not edit another owner's files. Rebase before pushes. Unverified items belong on the public Flagged for Review page and do not block merge.
 
+## Arena Session `arena-86e6862d` (2026-12-15, IN PROGRESS)
+- **Session ID:** `arena-86e6862d`
+- **Branch:** `arena/86e6862d-zencoryx1` (Arena-fixed; branched from `6707bc98f6be6ffa8537c67c84f655be06e9a2cf` on `main`. Platform constraint forbids switching/creating/pushing any other branch — all work, commits, push, and PR stay on this branch.)
+- **Connected apps state (checked 2026-12-15 via `list_connector_tools`):** `vercel` = `enabled` (team `vercx`, 3 linked projects: `zencoryx1-kalshi-relay`, `zencoryx-kalshi-demo`, `zencoryx-kalshi-api`); `github` = `unsupported` (`git`/`gh` CLI used); `supabase`, `linear`, `notion`, `google_docs`, `google_sheets` = `disconnected`.
+- **Security:** Pasted demo Ed25519 private key in the prompt is **NOT** copied, committed, logged, or echoed anywhere. It is treated as exposed (F-01 — rotate in Kalshi demo UI). Authenticated demo execution reads env vars only.
+- **Claimed scope (Strategy Hypothesis Lab + 7-Axis Robustness Critique + Live Demo Engine Upgrades + Vercel Production Redeploy Check):**
+  - `COORDINATION.md` (claim + final PR/merge/deploy record)
+  - `scripts/kalshi/strategy-lab.mjs` (new causal hypothesis tester, fee-aware + bid/ask + liquidity-filtered challenger strategies H4–H6 vs legacy baselines H0–H3, 7-axis robustness critique battery)
+  - `scripts/kalshi/strategy-lab.test.mjs` (new offline unit tests for fee math, flicker detection, causal replay, bootstrap/placebo stats, concentration HHI)
+  - `scripts/kalshi/lib.mjs` (additive official Kalshi fee helpers `kalshiFee`, `SERIES_FEE_OVERRIDES`, and `classifyAlertQuality` flicker/spread detector — zero breaking changes)
+  - `scripts/kalshi/commit-gate.py` (include `docs/kalshi-live/data/strategy-lab.json` change check)
+  - `.github/workflows/kalshi-live.yml` (run `node scripts/kalshi/strategy-lab.mjs` automatically on every collector run + validate output)
+  - `.github/workflows/pages.yml` (run `node scripts/kalshi/strategy-lab.test.mjs` + validate `strategy-lab.html` & `strategy-lab.json`)
+  - `data/live/strategy-lab.json` & `docs/kalshi-live/data/strategy-lab.json` (generated real-data backtest + robustness critique artifact)
+  - `tools/demo_smoke_trade.mjs` (new opt-in dry-run-by-default Ed25519 demo balance/positions + 1-contract V2 order smoke script; reads env vars only)
+  - `docs/kalshi-live/strategy-lab.html` & `docs/kalshi-live/strategy-lab.js` (new interactive Strategy Lab & Robustness Critique page with pure Canvas charts, liquidity-mirage audit, bootstrap histogram, fee/slippage stress grid, demo execution readiness panel, and improvement roadmap)
+  - `docs/kalshi-live/app.js` (add `Strategy lab` nav link + flicker badge on alert chats — zero breaking changes)
+  - `docs/kalshi-live/flagged.html` (remove duplicate `F-11` row; add `F-20`–`F-24` empirical findings)
+  - `docs/kalshi-live/connections.html`, `docs/kalshi-live/strategies.html`, `docs/kalshi-live/portfolio.html`, `docs/kalshi-live/executive-summary.html` (additive cross-links & 2026-12-15 live Vercel/connector audit)
+  - `index.html` (additive link to `docs/kalshi-live/strategy-lab.html`)
+  - `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `VERIFICATION.md` (concise 2026-12-15 addenda)
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| S-1 Claim & baseline inspection | done | arena-86e6862d | `COORDINATION.md` | Baseline `npm ci && npm run check` (28/28 terminal tests, 173 HTML / 2,300 links / 0 broken) + `selftest.mjs` (21/21) pass. Found real microstructure bugs in `data/live/`: `p90 spread = $0.96`, `KXBTCY-27JAN0100-B97500` 18/44 alerts flickering `0.01↔0.97`, `KXVPRESNOMD-28-PB` quote_mid mirage, `resolution-hold` 9/12 BTC strike cluster, duplicate `F-11` row, stale Vercel `zencoryx-kalshi-demo` deploy on `49ec60f`. |
+| S-2 Fee/liquidity helpers + Strategy Lab & 7-axis robustness engine + tests | in progress | arena-86e6862d | `scripts/kalshi/lib.mjs`, `scripts/kalshi/strategy-lab.mjs`, `scripts/kalshi/strategy-lab.test.mjs`, `tools/demo_smoke_trade.mjs` | Official July 2026 Kalshi fee formula verified (`round_up(M * 0.07 * C * P * (1-P))` taker, `0.0175` maker). |
+| S-3 Interactive Strategy Lab UI, flagged fixes, CI wiring | unclaimed | arena-86e6862d | `docs/kalshi-live/*`, `index.html`, `.github/workflows/*`, `scripts/kalshi/commit-gate.py` | Pure vanilla Canvas/SVG, zero CDN deps, every row linked to official Kalshi API/docs. |
+| S-4 Vercel redeploy check + PR, merge, Pages & live verification | unclaimed | arena-86e6862d | `COORDINATION.md`, `*.md` | Check Vercel `zencoryx-kalshi-demo` (still on `49ec60f`) & `zencoryx-kalshi-api` after merge. |
+
+---
+
 ## Arena Session `arena-b16a898d` (2026-12-15, DONE)
 - **Session ID:** `arena-b16a898d`
 - **Branch:** `arena/b16a898d-zencoryx1` (Arena-fixed; branched from `49ec60fcf178b5a4128b927176448b0296b846c8` on `main`. System constraint forbids switching/creating/pushing any other branch — all work, commits, push, and PR use this branch.)

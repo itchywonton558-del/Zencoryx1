@@ -365,3 +365,109 @@ export const STRATEGIES = [
 ];
 
 export const STRATEGY_IDS = STRATEGIES.map((s) => s.id);
+
+/**
+ * Verified series fee overrides from Kalshi's official Fee Schedule (July 7, 2026):
+ *   https://kalshi.com/fee-schedule
+ *   https://kalshi.com/docs/kalshi-fee-schedule.pdf
+ * Only explicitly verified examples from page 1 of the schedule are listed here;
+ * unlisted series default to standard taker M=1.0, maker M=0.0 (unverified override).
+ */
+export const SERIES_FEE_OVERRIDES = Object.freeze({
+  KXBTCY: { takerMult: 0, makerMult: 0, verified: true, note: 'Fee-free series on kalshi.com/fee-schedule (2026-12-15 fetch).' },
+  KXCITRINI: { takerMult: 0, makerMult: 0, verified: true, note: 'Fee-free series on kalshi.com/fee-schedule (2026-12-15 fetch).' },
+  KXAAAGASM: { takerMult: 1, makerMult: 1, verified: true, note: 'Listed with maker fee ($0.02–$0.44/100) + taker ($0.07–$1.75/100).' },
+  KXBTCMAX125: { takerMult: 1, makerMult: 1, verified: true, note: 'Listed with maker fee ($0.02–$0.44/100) + taker ($0.07–$1.75/100).' },
+  KXBTCMAX150: { takerMult: 1, makerMult: 1, verified: true, note: 'Listed with maker fee ($0.02–$0.44/100) + taker ($0.07–$1.75/100).' },
+});
+
+/** Extract series prefix from a market ticker or event ticker (e.g. KXBTCY-27JAN0100-B97500 -> KXBTCY). */
+export function seriesFromTicker(ticker) {
+  const s = String(ticker || '').toUpperCase().trim();
+  if (!s) return '';
+  return s.split('-')[0] || '';
+}
+
+/**
+ * Official Kalshi fee formula (July 7, 2026 fee schedule PDF):
+ *   taker fee = round_up(M * 0.07   * C * P * (1 - P))
+ *   maker fee = round_up(M * 0.0175 * C * P * (1 - P))
+ * Official rounding rounds (fee + position_cost) up to the next centicent ($0.0001).
+ * `roundTo: 'cent'` rounds up to $0.01 (conservative upper bound matching lib/desk-core.mjs).
+ * `overrideMode`: 'verified' (applies SERIES_FEE_OVERRIDES), 'standard' (forces M=1 taker / 0.25x maker).
+ */
+export function kalshiFee(price, contracts, {
+  mode = 'taker',
+  multiplier = null,
+  seriesTicker = '',
+  feeScale = 1,
+  roundTo = 'centicent',
+  overrideMode = 'verified',
+} = {}) {
+  const p = num(price);
+  const c = num(contracts);
+  const scale = num(feeScale, 1);
+  if (!(p > 0 && p < 1) || !(c > 0) || !(scale > 0)) return 0;
+  const series = seriesFromTicker(seriesTicker);
+  const ov = overrideMode === 'verified' ? SERIES_FEE_OVERRIDES[series] : null;
+  let m;
+  if (multiplier != null) {
+    m = num(multiplier);
+  } else if (ov) {
+    m = mode === 'maker' ? ov.makerMult : ov.takerMult;
+  } else {
+    m = mode === 'maker' ? 0 : 1;
+  }
+  if (!(m > 0)) return 0;
+  const baseRate = mode === 'maker' ? 0.0175 : 0.07;
+  const raw = m * scale * baseRate * c * p * (1 - p);
+  const quantum = roundTo === 'cent' ? 100 : 10000;
+  return Math.ceil((raw - 1e-12) * quantum) / quantum;
+}
+
+/**
+ * Classify whether a ≥ $0.10 alert occurred on a liquid two-sided market or looks like
+ * an illiquid dead-book flicker / wide-spread mirage. Purely descriptive — never hides alerts.
+ */
+export function classifyAlertQuality(alert, market = null, orderbook = null, { maxSpread = 0.08, flickerJump = 0.60 } = {}) {
+  const from = num(alert && alert.from);
+  const to = num(alert && alert.to);
+  const absDelta = Math.abs(num(alert && alert.delta, to - from));
+  const mBid = market ? num(market.yes_bid) : 0;
+  const mAsk = market ? num(market.yes_ask) : 0;
+  const obBid = orderbook && orderbook.bestYesBid != null ? num(orderbook.bestYesBid) : 0;
+  const obAsk = orderbook && orderbook.impliedYesAsk != null ? num(orderbook.impliedYesAsk) : 0;
+  const bid = mBid > 0 ? mBid : obBid;
+  const ask = mAsk > 0 && mAsk < 1 ? mAsk : (obAsk > 0 && obAsk < 1 ? obAsk : 0);
+  const twoSided = bid > 0 && ask > 0 && ask >= bid;
+  const spread = twoSided ? round(ask - bid, 4) : null;
+  const topBidSize = orderbook && Array.isArray(orderbook.yesBids) && orderbook.yesBids[0] ? num(orderbook.yesBids[0].count) : null;
+  const topAskSize = orderbook && Array.isArray(orderbook.noBids) && orderbook.noBids[0] ? num(orderbook.noBids[0].count) : null;
+  const extremePin = (from <= 0.02 || from >= 0.98) || (to <= 0.02 || to >= 0.98);
+  const isFlicker = absDelta >= flickerJump - 1e-9 || (absDelta >= 0.40 - 1e-9 && extremePin && (!twoSided || (spread != null && spread > maxSpread)));
+  let liquidityFlag = 'no_book';
+  let reason = 'No two-sided live order book quote available in snapshot';
+  if (isFlicker) {
+    liquidityFlag = 'illiquid_flicker';
+    reason = `Extreme jump ($${absDelta.toFixed(2)})${extremePin ? ' touching 1–2¢/98–99¢ pin' : ''} — likely dead-book print bounce`;
+  } else if (twoSided && spread <= maxSpread + 1e-9) {
+    liquidityFlag = 'liquid';
+    reason = `Two-sided spread $${spread.toFixed(3)} ≤ $${maxSpread.toFixed(2)}`;
+  } else if (twoSided) {
+    liquidityFlag = 'wide_spread';
+    reason = `Two-sided spread $${spread.toFixed(3)} > $${maxSpread.toFixed(2)}`;
+  } else if (bid > 0 || ask > 0) {
+    liquidityFlag = 'one_sided';
+    reason = 'Only one side of the book is quoted';
+  }
+  return {
+    spread,
+    twoSided,
+    topBidSize: topBidSize == null ? null : round(topBidSize, 2),
+    topAskSize: topAskSize == null ? null : round(topAskSize, 2),
+    extremePin,
+    isFlicker,
+    liquidityFlag,
+    reason,
+  };
+}

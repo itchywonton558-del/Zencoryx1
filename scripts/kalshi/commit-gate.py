@@ -39,6 +39,8 @@ def main():
     new_ob = load("docs/kalshi-live/data/orderbooks.json")
     old_meta = show("docs/kalshi-live/data/meta.json") or {}
     new_meta = load("docs/kalshi-live/data/meta.json")
+    old_lab = show("docs/kalshi-live/data/strategy-lab.json") or {}
+    new_lab = load("docs/kalshi-live/data/strategy-lab.json")
     old_z7 = show("docs/terminal/data/live-markets.json") or {}
     new_z7 = load("docs/terminal/data/live-markets.json")
     # Durable engine state: commit it when git has no copy yet, or at least every 3 runs,
@@ -59,6 +61,10 @@ def main():
         why.append("closed-trades")
     if set((new_ob.get("orderbooks") or {}).keys()) != set((old_ob.get("orderbooks") or {}).keys()):
         why.append("orderbooks")
+    if (new_lab.get("verdictCounts") != old_lab.get("verdictCounts")) or (
+        (new_lab.get("dataSummary") or {}).get("observations") != (old_lab.get("dataSummary") or {}).get("observations")
+    ):
+        why.append("strategy-lab")
     old_leaders = [(row.get("topic"), row.get("topic_rank"), row.get("event_ticker")) for row in old_z7.get("events", [])]
     new_leaders = [(row.get("topic"), row.get("topic_rank"), row.get("event_ticker")) for row in new_z7.get("events", [])]
     if new_leaders and not old_leaders:
