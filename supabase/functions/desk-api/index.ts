@@ -1617,12 +1617,13 @@ export async function collectQuotes() {
       if (quote.swing_ticks) {
         let state = stateMap.get(market.ticker);
         if (!state) {
-          state = { ticker: market.ticker, anchor_price_ticks: quote.swing_ticks, anchor_at: observedAt, last_seen_trade_ticks: quote.swing_ticks, last_alert_at: null };
+          state = { ticker: market.ticker, anchor_price_ticks: quote.swing_ticks, anchor_at: observedAt, last_seen_trade_ticks: quote.swing_ticks, last_alert_at: null, updated_at: observedAt };
           stateRows.push(state);
           stateMap.set(market.ticker, state);
         } else if (Number(state.last_seen_trade_ticks) !== quote.swing_ticks) {
           let anchorTicks = Number(state.anchor_price_ticks);
           let anchorAt = state.anchor_at;
+          let lastAlertAt = state.last_alert_at ?? null;
           if (nowMs - Date.parse(anchorAt) > SWING_WINDOW_MS) {
             anchorTicks = Number(state.last_seen_trade_ticks);
             anchorAt = observedAt;
@@ -1635,9 +1636,13 @@ export async function collectQuotes() {
                 window_seconds: Math.max(0, (nowMs - Date.parse(anchorAt)) / 1000),
               }, 'rolling_last_trade', observedAt));
             }
-            state = { ticker: market.ticker, anchor_price_ticks: quote.swing_ticks, anchor_at: observedAt, last_seen_trade_ticks: quote.swing_ticks, last_alert_at: observedAt };
+            state = { ticker: market.ticker, anchor_price_ticks: quote.swing_ticks, anchor_at: observedAt, last_seen_trade_ticks: quote.swing_ticks, last_alert_at: observedAt, updated_at: observedAt };
           } else {
-            state = { ...state, anchor_price_ticks: anchorTicks, anchor_at: anchorAt, last_seen_trade_ticks: quote.swing_ticks };
+            // PGRST102: every row in one bulk POST must carry the same key set. The row read
+            // from PostgREST had `updated_at` while the other branches did not, so a batch
+            // containing both an update and an insert was rejected. All three branches now
+            // emit exactly these six columns.
+            state = { ticker: market.ticker, anchor_price_ticks: anchorTicks, anchor_at: anchorAt, last_seen_trade_ticks: quote.swing_ticks, last_alert_at: lastAlertAt, updated_at: observedAt };
           }
           stateRows.push(state);
           stateMap.set(market.ticker, state);
