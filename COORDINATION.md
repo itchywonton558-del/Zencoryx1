@@ -2,6 +2,26 @@
 
 > **Purpose:** Coordinate parallel agent sessions and avoid duplicate work. Claim with session ID + scope, commit/push the claim, and do not edit another owner's files. Rebase before pushes. Unverified items belong on the public Flagged for Review page and do not block merge.
 
+## Arena Session `arena/1d5c25be` (2026-12-15, IN PROGRESS)
+- **Session ID:** `1d5c25be`
+- **Branch:** `arena/1d5c25be-zencoryx1` (Arena-fixed; branched from `1c234434be2630cb7becccbe3ecf6401b447a949` on `main`. Repo was shallow at claim time; unshallowed and merged `origin/main` through `8d53143` (PR #121) before any work. System constraint forbids switching/creating/pushing any other branch — all work, commits, push, and the PR use this branch.)
+- **Connected apps state (checked 2026-12-15 via `list_connector_tools`):** `github` = `unsupported` (`git`/`gh` CLI used instead); **`vercel` = enabled**, **`supabase` = enabled**, **`linear` = enabled**, **`notion` = enabled**, **`google_docs` = enabled**, **`google_sheets` = enabled**. First session in this repo where all six are enabled simultaneously — every prior session recorded Supabase/Linear/Notion/Google as disconnected, which is why the cross-app record task (below) stayed open.
+- **Claimed scope (cross-app suite records + connected-suite verification + final integration):**
+  - `COORDINATION.md` (append-only claim + final PR/merge/Pages log)
+  - **External app records only** (no repo files): Linear issues, Notion page, Google Doc, Google Sheet, Supabase read-verification, Vercel read-only status — links + IDs recorded in this board
+  - `docs/kalshi-live/connections.html` (exactly one additive dated notice; appended only after rebasing past PRs #123/#124 which also edit that file)
+  - `docs/CONNECTOR_LIMITATIONS.md` (additive addendum)
+  - Concise additive addenda at the end of `LIMITATIONS.md`, `EXECUTIVE_SUMMARY.md`
+  - **Not touched:** `scripts/**`, `.github/workflows/**`, `api/**`, `server/**`, `data/live/**`, root `index.html`/`app.js`, `docs/terminal/**`, `site/**`, other sessions' `docs/session-*` trees, and every `docs/kalshi-live/` page except the one additive notice in `connections.html`.
+- **Takeover note:** the "Cross-app records: Linear issues, Notion summary, Google Doc/Sheet updates, Vercel deployment attempt" claim by `arena/5c6fe56f` (2026-12-14, status `in progress`) is far older than 60 minutes with no commits and was blocked by disconnected apps; this session takes it over now that the connectors are enabled. Checked at claim time: open PRs #119/#120/#123/#124/#125 touch repo docs/audit files (`COORDINATION.md`, `docs/kalshi-live/connections.html`, `LIMITATIONS.md`, `EXECUTIVE_SUMMARY.md`, new audit pages) — none of them creates external-app records, so no overlapping claim exists on the external resources.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| X1 Claim + repo/connector review | in progress | 1d5c25be | `COORDINATION.md` | Claim pushed before any other work; baseline `npm run check` to follow |
+| X2 Cross-app records (Linear, Notion, Google Docs, Google Sheets, Supabase, Vercel) | in progress | 1d5c25be | external apps only | Every created resource ID/URL recorded here with its source |
+| X3 Connected-suite page + docs addenda | in progress | 1d5c25be | `docs/kalshi-live/connections.html`, `docs/CONNECTOR_LIMITATIONS.md`, `LIMITATIONS.md`, `EXECUTIVE_SUMMARY.md` | Additive only; appended after rebase past PRs #123/#124 |
+| X4 QA + PR → merge → Pages + final record | in progress | 1d5c25be | repo, PR metadata | Rebase before push; do not merge a broken site; union-merge COORDINATION conflicts |
+
 ## Arena Session `arena/c5c019e5` (2026-12-15, IN PROGRESS)
 - **Session ID:** `c5c019e5`
 - **Branch:** `arena/c5c019e5-zencoryx1` (Arena-fixed; branched from `36e389a544bc1b4d887ece9ffd2a03f8f7bf79f9` on `main`. System constraint forbids switching/creating/pushing any other branch — all work, commits, push, and PR use this branch.)
