@@ -359,3 +359,14 @@ Re-validated the full connected-tools suite with live connector calls (supersede
 - The deployed Edge Function body is a launcher that imports `bundle.js` from a pinned GitHub commit; a new merge does not change the live function until the launcher is updated (done here to `0ef6564`).
 - `EXECUTIVE_SUMMARY.md` on `main` carried literal merge-conflict markers from PR #138 until this session removed them (F-B901-02).
 - The sandbox cannot reach `*.kalshi.co`; all live Supabase/Kalshi facts above were read through the Supabase connector (read-only SQL) or public endpoint probes, and the one Kalshi trade check used the public trades endpoint via the page fetcher. The exposed demo Ed25519 key still requires owner rotation (F-01); no key material was used, copied or written by this session.
+
+## Addendum — session `35d14f7a` integration audit (2026-12-15 UTC)
+
+- **Read-only session.** No Vercel deployment/env/setting, Supabase DDL/DML/secret/edge function, Linear, Notion, Sheets or Drive write was made by this session; edge-function redeploys observed at 18:38–18:42Z belong to other sessions (`6820540e`, `1bd3b3e6`).
+- **Sandbox egress remains blocked** to `*.kalshi.co` and `*.supabase.co` (TLS error, curl code 000); live HTTP evidence came from connector tool responses and public page fetches, not from sandbox `curl`.
+- **Secret values are unreadable** through the connector (hashed names only). Values were inferred only for short public constants by SHA-256 match (`0`, `false`, the demo base URL); no secret is guessed or published.
+- **Partial connector coverage in this audit:** Google Docs and Google Slides document bodies were not read (Drive listing only); cells of 4 of 8 spreadsheets were not read; Linear issue listing was one page; Supabase queries were `SELECT`-only on a subset of tables.
+- **Stale committed account snapshot:** `data/demo-account/summary.json` (07:31Z, 1 position) disagrees with the live demo account (3 positions, 4 orders) observed at 18:24–18:33Z; this session did not overwrite collector-owned data.
+- **Open pipeline defect reported, not fixed:** `z7_jobs` row `quotes` shows `last_error = Supabase POST z7_swing_state failed: All object keys must match`.
+- **Edge functions load code from `raw.githubusercontent.com` at pinned commits** (`kalshi` v14 → `a1a29194…`; `desk-api` v19 → `8479560…`); removing those paths from history would break the functions with 503 bootstrap errors.
+

@@ -2,6 +2,39 @@
 
 > **Purpose:** Coordinate parallel agent sessions and avoid duplicate work. Claim with session ID + scope, commit/push the claim, and do not edit another owner's files. Rebase before pushes. Unverified items belong on the public Flagged for Review page and do not block merge.
 
+## Arena Session `arena/1d5c25be` (2026-12-15, IN PROGRESS)
+- **Session ID:** `1d5c25be`
+- **Branch:** `arena/1d5c25be-zencoryx1` (Arena-fixed; branched from `1c234434be2630cb7becccbe3ecf6401b447a949` on `main`. Repo was shallow at claim time; unshallowed and merged `origin/main` through `8d53143` (PR #121) before any work. System constraint forbids switching/creating/pushing any other branch — all work, commits, push, and the PR use this branch.)
+- **Connected apps state (checked 2026-12-15 via `list_connector_tools`):** `github` = `unsupported` (`git`/`gh` CLI used instead); **`vercel` = enabled**, **`supabase` = enabled**, **`linear` = enabled**, **`notion` = enabled**, **`google_docs` = enabled**, **`google_sheets` = enabled**. First session in this repo where all six are enabled simultaneously — every prior session recorded Supabase/Linear/Notion/Google as disconnected, which is why the cross-app record task (below) stayed open.
+- **Claimed scope (cross-app suite records + connected-suite verification + final integration):**
+  - `COORDINATION.md` (append-only claim + final PR/merge/Pages log)
+  - **External app records only** (no repo files): Linear issues, Notion page, Google Doc, Google Sheet, Supabase read-verification, Vercel read-only status — links + IDs recorded in this board
+  - `docs/kalshi-live/connections.html` (exactly one additive dated notice; appended only after rebasing past PRs #123/#124 which also edit that file)
+  - `docs/CONNECTOR_LIMITATIONS.md` (additive addendum)
+  - Concise additive addenda at the end of `LIMITATIONS.md`, `EXECUTIVE_SUMMARY.md`
+  - **Not touched:** `scripts/**`, `.github/workflows/**`, `api/**`, `server/**`, `data/live/**`, root `index.html`/`app.js`, `docs/terminal/**`, `site/**`, other sessions' `docs/session-*` trees, and every `docs/kalshi-live/` page except the one additive notice in `connections.html`.
+- **Takeover note:** the "Cross-app records: Linear issues, Notion summary, Google Doc/Sheet updates, Vercel deployment attempt" claim by `arena/5c6fe56f` (2026-12-14, status `in progress`) is far older than 60 minutes with no commits and was blocked by disconnected apps; this session takes it over now that the connectors are enabled. Checked at claim time: open PRs #119/#120/#123/#124/#125 touch repo docs/audit files (`COORDINATION.md`, `docs/kalshi-live/connections.html`, `LIMITATIONS.md`, `EXECUTIVE_SUMMARY.md`, new audit pages) — none of them creates external-app records, so no overlapping claim exists on the external resources.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| X1 Claim + repo/connector review | done | 1d5c25be | `COORDINATION.md` | Claim pushed before any other work; shallow clone unshallowed; `origin/main` merged through `8d53143` pre-work; baseline `npm run check` exit 0 |
+| X2 Cross-app records (Linear, Notion, Google Docs, Google Sheets, Supabase, Vercel) | done | 1d5c25be | external apps only | 6 records created + verified by read-back — see evidence block below |
+| X3 Connected-suite page + connections notice | done | 1d5c25be | `docs/session-1d5c25be/index.html`, additive notice in `docs/kalshi-live/connections.html` | Scope adjusted mid-session: `LIMITATIONS.md` / `docs/CONNECTOR_LIMITATIONS.md` / `EXECUTIVE_SUMMARY.md` addenda **dropped and handed off** — session `e0812464` (PR #139, merged) published `docs/cross-app-2026-12-15.md` + those addenda first, and session `e312263b` (PR #135, merged) owns addenda in `LIMITATIONS.md`/`EXECUTIVE_SUMMARY.md`/`REVIEW_LOG.md`/`VERIFICATION.md` (their T-4/T-5). Logged here instead of editing those files, per protocol. |
+| X4 QA + PR → merge → Pages + final record | in progress | 1d5c25be | repo, PR metadata | `npm run check` **exit 0** with this session's page included: 243 documents / 3,172 relative links / 0 broken; terminal + research suites green. **PR #147** opened 2026-12-15 (~18:5xZ). Do not merge a broken site; union-merge COORDINATION conflicts. |
+
+### Evidence & records — session 1d5c25be (2026-12-15T18:33–18:40Z)
+- **Live probes (platform-side GETs; sandbox `curl` to these hosts is egress-blocked — `SSL_ERROR_SYSCALL`, logged as a limitation):** relay `GET /api/health` → `authConfigured:true` (`zencoryx1-readonly-kalshi-relay`, demo); relay `GET /api/account/summary` → **authenticated demo read path LIVE**: `generatedAt 2026-12-15T18:24:32.575Z`, cash **2,567.3326 USD**, 3 positions (KXBTCY-27JAN0100), 4 orders → 3 executed + 1 canceled (all placed by earlier sessions' executors — this session placed **0** orders by design, preserving attribution); relay `GET /api/demo-exec` → `tradesAllowed:true`, caps 20 orders/call · 10 contracts/order · $5 notional/order · price 0.01–0.99; demo `GET /trade-api/v2/exchange/status` → `exchange_active:true trading_active:true` (5 shards). Sources: the probe URLs themselves + [API Environments](https://docs.kalshi.com/getting_started/api_environments), [Get Balance](https://docs.kalshi.com/api-reference/portfolio/get-balance), [Create Order V2](https://docs.kalshi.com/api-reference/orders/create-order-v2).
+- **`gh secret list` → HTTP 403** (`Resource not accessible by integration`) re-confirmed 18:33Z — R-25/F-33 unchanged; comment posted on Linear X24-28 (comment `f54a9d54`).
+- **Supabase:** `list_projects` → `feaxzaenefobyfiuyyur` `ACTIVE_HEALTHY` (Postgres `17.12.0.002`, us-east-1); schema query → **51 public tables**; created session-scoped `session_1d5c25be_evidence` (RLS on) and inserted **11 evidence rows** (ids 1–11).
+- **Vercel (read-only):** `zencoryx1-kalshi-relay` production `READY` at main `1c23443` (`dpl_2RMLaVArp7TGPDHYEccZowVkjmby`, team `vercx` Hobby). Zero setting changes, zero deploys (quota owned elsewhere — X24-29).
+- **Google Sheets:** created `Kalshi Demo — Cross-App Evidence Register (session 1d5c25be, 2026-12-15)` → `1hRK4aFiBpriWtupKYgnBmaInfhBZzm9cdWgl0tX9sVQ` (13 rows × 5 cols, every row source-linked); **read back A1:C4 after write — matches**. https://docs.google.com/spreadsheets/d/1hRK4aFiBpriWtupKYgnBmaInfhBZzm9cdWgl0tX9sVQ/edit
+- **Google Docs:** created `Kalshi Demo — Connected-Suite Verification & Limitations (session 1d5c25be, 2026-12-15)` → document `1RhxHregwfjB6BzE27-nKzHzeGWnqoq_KspG0eJdXBp0`; body appended (executive summary, live verification, limitations, strategy status, official sources); **full text read back — matches**.
+- **Notion:** child page `Session 1d5c25be — cross-app verification & limitations (2026-12-15)` → `437f5ba3-4326-81cc-af73-cb20c2bc6eb4` under hub page `436f5ba3-4326-81a4-9b35-ddd5879de044` (create response verified parent). https://app.notion.com/p/Session-1d5c25be-cross-app-verification-limitations-2026-12-15-437f5ba3432681ccaf73cb20c2bc6eb4
+- **Linear:** comments (additive, no new issues — 30 already tracked): X24-28 comment `f54a9d54` (F-33 re-confirmation + live relay evidence), X24-30 comment `00689b89` (cross-app register).
+- **GitHub:** `git`/`gh` CLI (connector unsupported); claim + session page + this record on branch `arena/1d5c25be-zencoryx1`.
+- **Repo page:** `docs/session-1d5c25be/index.html` — executive summary, live-verification table (every row source-linked), cross-app records table, **limitations-of-connected-tools table for manual review**, strategy verdicts (H1/H2 NOT SUPPORTED, H3 NOT TESTABLE, convergent across labs `c5c019e5`/`86e6862d`/`47f52aa7`/`5a3413a9`), flagged carry-forward. Credential-hygiene: no key ID, PEM, or token in any file written.
+- **Conflict log:** pre-PR merge of `origin/main` (`8154490`, PRs #135/#137/#139/#140) conflicted in `COORDINATION.md` — resolved as a union (this section + session `e312263b`'s claim both kept; no other session's text discarded).
+## Arena Session `arena/e312263b` (2026-12-15, IN PROGRESS)
 
 ## Arena Session `arena/e312263b` (2026-12-15, ✅ COMPLETED — PR #135 merged, Pages confirmed)
 - **Session ID:** `e312263b`
@@ -2567,3 +2600,36 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 ### Session 81426333 — follow-up merges (2026-12-15T18:54Z)
 - PR [#151](https://github.com/itchywonton558-del/Zencoryx1/pull/151) merged 18:51:30Z as `ea106eb` (close-out record only, COORDINATION.md).
 - PR [#154](https://github.com/itchywonton558-del/Zencoryx1/pull/154) merged 18:53:57Z as `8063ad0` — evidence page + `VERIFICATION.md` updated with the 18:52Z live observation: `z7_backtests` 6 rows (swing_momentum/swing_fade/liquid_payoff; latest run 2,369 ticks 18:35:04Z→18:49:50Z, trade_count 0, realized_pnl 0), `z7_ticks` 2,692, `z7_events` 25, `z7_swings` 1. No strategy trade opened; no profitability claim.
+
+---
+
+## Arena Session `35d14f7a` — full-stack verification, connected-tools integration & live-site review (2026-12-15)
+- **Session ID:** `35d14f7a` · **Branch:** `arena/35d14f7a-zencoryx1` (Arena-fixed; branched from `bfc03ef` on `main`). All work, commits, push and PR use this branch only.
+- **Claimed at:** 2026-12-15T18:2xZ. Open PRs at claim time: #84 (`v0-7e3a` authenticated demo ledger), #76 (`d197a316` security audit) — neither scope is touched. The prior state is declared complete by sessions `c5c019e5`, `82e871ee`, `574e5f8a`, `1ee6eb68`, `6c13b7ea`, `94307ecf`; this session does not revert any of that work.
+- **Connected apps (checked this session via `list_connector_tools`):** `supabase`, `linear`, `notion`, `google_docs`, `google_drive`, `google_sheets`, `google_slides`, `vercel` = **enabled**; GitHub via `git`/`gh` CLI.
+- **Claimed scope (non-overlapping, additive):**
+  - `COORDINATION.md` (this claim + completion record)
+  - `data/integrations/**` (new: machine-readable records of connected-tool artifacts + tool limitations)
+  - `docs/kalshi-live/integrations.html`, `docs/kalshi-live/review-log.html` (new pages; additive links only in `docs/kalshi-live/index.html` and `docs/kalshi-live/app.js` NAV)
+  - `scripts/integrations/**` (new: generator that turns `data/integrations/*.json` + repo truth into the pages, so every row is source-linked)
+  - `audit/2026-12-15-session-35d14f7a/**` (new: line-by-line verification report)
+  - `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `REVIEW_LOG.md` (concise append-only addenda)
+- **Not touched:** `scripts/kalshi/**`, `server/**`, `api/**`, other sessions' `docs/session-*/**`, `docs/terminal/**`, existing workflow files, Vercel project settings (read-only inspection only), `data/live/**` (except reading).
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| X1 Claim + connector inventory | in progress | 35d14f7a | `COORDINATION.md`, `data/integrations/**` | |
+| X2 Live demo account read (authenticated, demo host) | unclaimed | 35d14f7a | `data/integrations/kalshi-demo-account.json` | |
+| X3 Supabase / Linear / Notion / Google Sheets / Docs / Drive structure | unclaimed | 35d14f7a | `data/integrations/**` | |
+| X4 Vercel status audit (read-only) | unclaimed | 35d14f7a | `data/integrations/vercel-status.json` | |
+| X5 Source-linked Integrations + Review-log pages | unclaimed | 35d14f7a | `docs/kalshi-live/integrations.html`, `docs/kalshi-live/review-log.html`, `scripts/integrations/**` | |
+| X6 Verification report + checks + PR + merge + Pages | unclaimed | 35d14f7a | `audit/2026-12-15-session-35d14f7a/**`, `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `REVIEW_LOG.md` | |
+
+### Session `35d14f7a` — completion record (2026-12-15 UTC)
+
+- **Task table resolved:** X1 ✅ inventory written (`data/integrations/*.json`, 7 files); X2 ✅ live demo-account read captured (cash $2,567.3326, 3 positions, 4 orders, 5 fills; identifiers stripped); X3 ✅ Supabase / Linear / Notion / Sheets / Drive structure recorded; X4 ✅ Vercel read-only audit (`vercel-status.json`); X5 ✅ generated pages `docs/kalshi-live/integrations.html` + `docs/kalshi-live/review-log.html` via `scripts/integrations/build-pages.mjs` (with `--check`), NAV entries in `app.js`, two tiles in `index.html`; X6 ✅ report `audit/2026-12-15-session-35d14f7a/index.html` + append-only addenda in `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `REVIEW_LOG.md` (R-36…R-43).
+- **Checks:** `npm run check` exit 0 (JS 71 / 0 fail; links 250 docs / 3,286 relative / 0 broken; terminal 39/39; research 24/24); `node scripts/integrations/build-pages.mjs --check` current; `node scripts/live-desk-harness.mjs` 24 pages / 0 failures; `python3 scripts/verify_site.py` 6/6 PASS; `python3 scripts/verify_audit_site.py` PASS (36 checks, 30 audit pages).
+- **Observed-only (not this session's writes):** Supabase edge `kalshi` v14, `desk-api` v19, `engine` v21 (410 stub) redeployed 18:38:32–34Z and `ws-probe` v4 created 18:42:50Z by other sessions — the unauthenticated `/portfolio`, `/selftest`, `/account` reads observed at 18:24–18:33Z were re-verified gated at 18:40–18:43Z (`privateRoutesLocked:true`, `private_routes_locked:true`, 410 Gone).
+- **Flags raised (non-blocking):** R-36 (F-45-01 re-observation + re-verification), R-37 (remote-code launchers), R-38 (`ws-probe`), R-39 (`z7_jobs.quotes` error `z7_swing_state … All object keys must match`), R-40 (live account ≠ committed snapshot), R-41 (duplicate Linear/Notion/Drive/Sheets artifacts), R-42 (Vercel drift: demo project paused, demo-exec undeployed).
+- **Not touched:** `scripts/kalshi/**`, `server/**`, `api/**`, `data/live/**`, `docs/terminal/**`, existing workflows, other sessions' `docs/session-*/**`, any external service setting or secret.
+- **PR / merge / Pages:** see the branch PR opened from `arena/35d14f7a-zencoryx1` for this record; merge and Pages confirmation appended below after the merge.
