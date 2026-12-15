@@ -136,3 +136,21 @@ Also see `docs/limitations.html` + `docs/flagged.html` (F-01..F-10) from this se
 - **Supabase:** remote migrations and `live_*` tables from parallel sessions are not fully represented in repo SQL; RLS/write credentials still need a decision. https://supabase.com/docs/guides/cli/managing-environments
 - **Model/data:** ROI scores are unvalidated heuristics; simulated fills omit fees/slippage/queue; news-search links are not causal proof; WebSocket streaming is not exercised. https://docs.kalshi.com/websockets/websocket-connection · https://docs.kalshi.com/api-reference/events/get-events
 - **Parallel sessions:** duplicate dashboard variants and external mirrors are preserved. Use [`findings.html`](findings.html) and [`COORDINATION.md`](COORDINATION.md) as the current source of truth.
+
+## 2026-12-15 Addendum — session `arena-b16a898d` (`arena/b16a898d-zencoryx1`)
+
+Observed live on **2026-12-15** via `list_connector_tools`:
+
+| System | Status (2026-12-15) | Limitation / Action |
+|---|---|---|
+| GitHub connector | `unsupported` | Used pre-authenticated `git`/`gh` CLI instead. |
+| Vercel | `disconnected` | External project/env vars from 2026-12-14 could not be re-verified or updated today; reconnect in Arena if needed. |
+| Supabase | `disconnected` | Database/tables from 2026-12-14 could not be queried or updated today; reconnect in Arena if needed. |
+| Linear | `disconnected` | Earlier issues (`X24-2`…`X24-15`) could not be read/updated today; reconnect in Arena if needed. |
+| Notion | `disconnected` | Earlier pages could not be read/updated today; repo markdown is canonical. |
+| Google Docs | `disconnected` | Earlier docs could not be read/updated today; repo markdown is canonical. |
+| Google Sheets | `disconnected` | Earlier sheets could not be read/updated today; CSVs in `data/` are canonical. |
+| Kalshi Demo Auth | No private key supplied | Only API key ID (`<redacted-key-id>`) and key type (`Ed25519`) were provided; no signed calls or demo orders were executed. Rotate any previously pasted key. |
+| `COORDINATION.md` history | Merge duplication | Lines 545+ duplicate lines 1–544 from an earlier merge; preserved intact without deleting prior logs. |
+| Collector vs snapshot sweep depth | Partial pagination | `data/live/meta.json` (45 pages / 9,000 events) classified 2 gas events, while `verified/data.json` (60 pages / 12,000 events, `complete: false`) classified 229 gas markets. |
+| `data/flagged.json` F-02 contradiction | Resolved | Prior draft claimed `KALSHI_DEMO_PRIVATE_KEY` was stored via `gh secret set`, contradicting F-10 (HTTP 403). Aligned F-02 with F-10 and added F-11 for disconnected connectors. |

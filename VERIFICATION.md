@@ -148,3 +148,20 @@ No value on the desk is typed in by hand: every number is a field from a Kalshi 
 | GitHub Pages deploy | `pages build and deployment` run 49425059850 SUCCESS; Pages API `status=built`, `source=main:/` | https://github.com/itchywonton558-del/Zencoryx1/actions/runs/49425059850 · https://docs.github.com/en/pages |
 | Live content fetch | Root landing, `findings.html`, and `/docs/index.html` served final content with cache-busting queries | https://itchywonton558-del.github.io/Zencoryx1/ · https://itchywonton558-del.github.io/Zencoryx1/findings.html |
 | Non-blocking external checks | Three Vercel preview statuses failed with the same Hobby build-rate-limit URL, not a site build error; documented on PR #35 before merge | https://vercel.com/docs |
+
+---
+
+## 2026-12-15 Line-by-line audit & live re-checks — session `arena-b16a898d`
+
+| Check | Result | Official source |
+|---|---|---|
+| Demo exchange status | `exchange_active: true`, `trading_active: true`, 5 shards | https://external-api.demo.kalshi.co/trade-api/v2/exchange/status |
+| Broken 404 docs URLs fixed | Fixed `/get_started/api_environments` (8 files), `/api-reference/markets/*` (2 files), `/api-reference/series/get-series-list` (1 file), `/api-reference/orders/create-order` (1 file); replacements verified HTTP 200 via `fetch_page` | https://docs.kalshi.com/getting_started/api_environments · https://docs.kalshi.com/api-reference/market/get-markets · https://docs.kalshi.com/api-reference/market/get-series-list · https://docs.kalshi.com/api-reference/orders/create-order-v2 |
+| `scripts/check-links.js` `<base href>` fix | Resolved 26 false-positive broken links on `reports/a9a54808/a9_landing.html`; `npm run check` now exits 0 | https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/base |
+| `flagged.html` & `data/flagged.json` fixes | Fixed unclosed `<code>gh</code CLI` tag; resolved F-02 vs F-10 contradiction; added F-11 (2026-12-15 disconnected connectors) | https://docs.github.com/en/rest/actions/secrets |
+| `KXPGATOUR-MAST27-RMCI` recovered (F-010) | `volume_fp: 4456.31`, `volume_24h_fp: 0.00`, `open_interest_fp: 4124.41`, `yes_bid: 0.0860`, `yes_ask: 0.0890` | https://external-api.demo.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-RMCI |
+| `KXBTC15M-26DEC141830-30` finalized | `status: finalized`, `result: yes`, `settlement_ts: 2026-12-14T23:54:55.403603Z`, `volume_fp: 7484.49`; fixed `eventTicker` typo (`KXBTC15M-26DEC141830`) | https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC141830-30 |
+| `KXDEMOFUTHOURLY-26DEC15H00-UP` finalized | `status: finalized`, `result: yes`, `settlement_ts: 2026-12-15T00:01:38.095679Z`; appended row to `data/verified_snapshot.csv` (unfetched order-book cols left blank) | https://demo-api.kalshi.co/trade-api/v2/markets/KXDEMOFUTHOURLY-26DEC15H00-UP |
+| `KXAAAGASM-26DEC31-3.30` swing verified | `last: 0.2700`, `prev: 0.4000` (`-$0.13`), `volume_24h_fp: 121028.76`, `volume_fp: 597564.94`; raw `**gas prices**` markdown comes verbatim from Kalshi API | https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASM-26DEC31-3.30 |
+| Remaining 5 re-checked markets | `KXAAAGASMINTX-26DEC31-2.10` (`vol 181.36`), `KXNEWPOPE-70-PPAR` (`last 0.5400`), `KXNEXTNATOSECGEN-99-ULEY` (`last 0.0100`), `KXCRITICSSCORE-27-ODY` (`vol 0.00`), `KXPGATOUR-MAST27-SSCH` (`last 0.1800`, `vol 49124.72`) | https://docs.kalshi.com/api-reference/market/get-market |
+| Connected tools (2026-12-15) | `github: unsupported` (`git`/`gh` CLI used); `vercel`, `supabase`, `linear`, `notion`, `google_docs`, `google_sheets`: `disconnected` | https://github.com/itchywonton558-del/Zencoryx1/blob/main/review-2026-12-15.html |

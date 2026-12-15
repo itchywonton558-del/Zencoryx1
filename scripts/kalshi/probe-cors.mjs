@@ -78,7 +78,7 @@ const out = {
   },
   readProbes,
   preflights,
-  docs: 'https://docs.kalshi.com/get_started/api_environments',
+  docs: 'https://docs.kalshi.com/getting_started/api_environments',
 };
 const dest = path.join(ROOT, 'docs/kalshi-live/data/cors-probe.json');
 fs.mkdirSync(path.dirname(dest), { recursive: true });
