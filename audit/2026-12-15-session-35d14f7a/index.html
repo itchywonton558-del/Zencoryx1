@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Session 35d14f7a — integration verification report (2026-12-15)</title>
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0d1117;color:#e6edf3;margin:0;line-height:1.5}
+  main{max-width:1100px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:1.6rem;margin:0 0 6px}
+  h2{font-size:1.15rem;margin:30px 0 8px;border-bottom:1px solid #21262d;padding-bottom:4px}
+  .lead{color:#b1bac4}
+  table{border-collapse:collapse;width:100%;font-size:.86rem;margin:8px 0 14px}
+  th,td{border:1px solid #30363d;padding:6px 8px;vertical-align:top;text-align:left}
+  th{background:#161b22}
+  code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:0 4px;font-size:.82rem}
+  a{color:#58a6ff}
+  .ok{color:#3fb950}.flag{color:#d29922}.bad{color:#f85149}
+  .notice{border:1px solid #30363d;border-radius:8px;padding:10px 12px;background:#161b22;margin:12px 0;font-size:.88rem}
+  .num{text-align:right}
+</style>
+</head>
+<body>
+<main>
+<h1>Session <code>35d14f7a</code> — integration verification report</h1>
+<p class="lead">Branch <code>arena/35d14f7a-zencoryx1</code> · 2026-12-15 UTC · observation window 18:24Z–18:45Z · read-only audit with one documentation PR.</p>
+
+<div class="notice"><b>Scope.</b> This session inspected the connected tools (Supabase, Vercel, Linear, Notion, Google Sheets/Drive/Docs/Slides) and the deployed Supabase edge functions, wrote the raw observations to <code>data/integrations/*.json</code>, generated <code>docs/kalshi-live/integrations.html</code> and <code>docs/kalshi-live/review-log.html</code>, and added this report plus append-only addenda. It did not change any external service, workflow, <code>scripts/kalshi/**</code>, <code>server/**</code>, <code>api/**</code>, or <code>data/live/**</code>.</div>
+
+<h2>1 · Unauthenticated signed demo-account reads (F-45-01) — observed, then re-verified gated</h2>
+<table>
+  <thead><tr><th>Edge path</th><th>Probe time (UTC)</th><th>Observed result</th><th>After 18:38Z redeploy (re-probe)</th><th>Source</th></tr></thead>
+  <tbody>
+    <tr><td><code>kalshi/portfolio</code></td><td>18:24:45Z</td><td class="bad">200 with full signed balance (2567.3326), 3 positions, 4 orders, 5 fills — no token sent (deployed v11)</td><td class="ok">v14 launcher (pinned bundle a1a29194…): <code>/health</code> privateRoutesLocked:true; <code>/portfolio</code> non-200</td><td><a href="https://docs.kalshi.com/getting_started/api_keys">Kalshi API keys</a></td></tr>
+    <tr><td><code>desk-api/selftest</code></td><td>18:30:12Z</td><td class="bad">200 with signed_balance 2567.3326 — no token sent (deployed v16, pinned bundle 540d3a37…, no gate)</td><td class="ok">v19 launcher (pinned bundle at main 8479560…): <code>/health</code> private_routes_locked:true; <code>/selftest</code> non-200</td><td><a href="https://supabase.com/docs/guides/functions">Supabase Edge Functions</a></td></tr>
+    <tr><td><code>engine/account</code></td><td>18:33:09Z</td><td class="bad">200 with balance, positions, fills, orders, settlements — no auth on /account (deployed v18, orphan source 2c640f7…)</td><td class="ok">v21 retired stub (410 Gone on every route; comment names session 6820540e)</td><td><a href="https://docs.kalshi.com/getting_started/api_environments">Kalshi demo environment</a></td></tr>
+    <tr><td><code>kalshi-public-proxy</code></td><td>18:24Z</td><td class="ok">GET-only allowlist (/markets, /events, /series); rejects <code>..</code> and <code>portfolio</code>; no private data route</td><td class="ok">unchanged (v8)</td><td><a href="https://docs.kalshi.com/api_reference/events/get-events">Get Events</a></td></tr>
+    <tr><td><code>ws-probe</code></td><td>18:42Z</td><td class="ok">new function (session 1bd3b3e6): /health and /probe only; read-only public ticker channel; limits 20s/20 tickers/400 messages</td><td class="ok">GET /ws-probe → ok:true, keyConfigured:true</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_websockets">WebSocket quick start</a></td></tr>
+    <tr><td>Vercel relay <code>/api/account/summary</code></td><td>18:24:32Z</td><td class="ok">200 ok:true, fixed sanitized schema (cash 2567.3326, portfolioValue 2, 3 positions, 4 orders) — labeled design flag F-32</td><td class="ok">unchanged</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance">Get Balance</a></td></tr>
+  </tbody>
+</table>
+
+<h2>2 · Kalshi demo account — live readings (identifiers removed)</h2>
+<table>
+  <thead><tr><th>Field</th><th>Observed value</th><th>Source</th></tr></thead>
+  <tbody>
+    <tr><td>Cash balance</td><td>$2,567.3326 (shard 0: 2557.3326, shard 2: 10.0000)</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance">Get Balance</a></td></tr>
+    <tr><td>Portfolio value</td><td>$2.0000 (18:24Z reading) / $2.0500 (18:33Z reading)</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance">Get Balance</a></td></tr>
+    <tr><td>Positions (3)</td><td>KXBTCY-27JAN0100-B32500 5 · -B37500 5 · -B42500 5 (exposures $0.50 / $0.80 / $1.30; fees on B42500 $0.0674)</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions">Get Positions</a></td></tr>
+    <tr><td>Orders (4)</td><td>3 executed (2 maker at 07:16Z prefix <code>v0-7e3a-maker-</code>, 1 taker at 2026-12-14T23:38Z prefix <code>zc-man-</code>), 1 canceled (sell, 23:43Z)</td><td><a href="https://docs.kalshi.com/api-reference/orders/get-orders">Get Orders</a></td></tr>
+    <tr><td>Fills (5)</td><td>4 maker fills with $0 fee + 1 taker fill with $0.0674 fee</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-fills">Get Fills</a></td></tr>
+    <tr><td>Committed snapshot drift</td><td><code>data/demo-account/summary.json</code> (07:31Z) lists 1 position / 1 order; live account has 3 / 4 → snapshot is stale, not contradicted</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions">Get Positions</a></td></tr>
+  </tbody>
+</table>
+
+<h2>3 · Supabase project <code>feaxzaenefobyfiuyyur</code> — structure snapshot</h2>
+<table>
+  <thead><tr><th>Check</th><th>Result</th><th>Source</th></tr></thead>
+  <tbody>
+    <tr><td>Status</td><td>ACTIVE_HEALTHY, Postgres 17.12</td><td><a href="https://supabase.com/docs/reference/api/introduction">Supabase API</a></td></tr>
+    <tr><td>Public tables</td><td>49, all RLS-enabled</td><td><a href="https://supabase.com/docs/guides/database/postgres/row-level-security">RLS docs</a></td></tr>
+    <tr><td>Policies</td><td>8 PERMISSIVE SELECT with qual=true (1 anon, 7 public); no write policies</td><td><a href="https://supabase.com/docs/guides/database/postgres/row-level-security">RLS docs</a></td></tr>
+    <tr><td>Largest tables</td><td>tracked_event 6,252 · z7_series 6,096 · z7_account_snapshots 1,123 · tracked_market 824 · z7_markets 653 · price_tick 570</td><td><a href="https://supabase.com/docs/guides/api">Supabase Data API</a></td></tr>
+    <tr><td>Collector jobs</td><td>account 1,135 runs (last success 18:43:01Z) · discover 229 (18:40:01Z) · quotes 4,512 (last success 18:39:49Z) — <span class="flag">last_error: Supabase POST z7_swing_state failed: All object keys must match</span></td><td><a href="https://supabase.com/docs/guides/api">Supabase Data API</a></td></tr>
+    <tr><td>Secrets</td><td>14 names; KALSHI_ALLOW_DEMO_ORDERS=0, DESK_DEMO_TRADING_ENABLED=false (by hash match only); no DESK_ACCESS_TOKEN</td><td><a href="https://docs.kalshi.com/getting_started/api_keys">Kalshi API keys</a></td></tr>
+  </tbody>
+</table>
+
+<h2>4 · Vercel (team vercx, Hobby) — read-only status</h2>
+<table>
+  <thead><tr><th>Project</th><th>Production</th><th>Env names</th><th>Probe</th><th>Source</th></tr></thead>
+  <tbody>
+    <tr><td>zencoryx1-kalshi-relay</td><td>READY / PROMOTED on main 1c23443 (18:23Z snapshot)</td><td>KALSHI_BASE_URL, KALSHI_DEMO_KEY_ID, KALSHI_DEMO_PRIVATE_KEY, DESK_ACCESS_TOKEN, ALLOW_DEMO_TRADES=true</td><td><code>/api/health</code> ok:true, authConfigured:true, privateRoutesLocked:false; <code>/api/account/summary</code> ok:true</td><td><a href="https://vercel.com/docs/deployments">Vercel deployments</a></td></tr>
+    <tr><td>zencoryx-kalshi-demo</td><td>READY / PROMOTED on 49ec60f; project <b>paused</b>; previews BLOCKED</td><td>KALSHI_KEY_ID, KALSHI_BASE_URL, KALSHI_PRIVATE_KEY, KALSHI_PRIVATE_KEY_PEM, KALSHI_ALLOW_DEMO_ORDERS=0, ALLOWED_ORIGIN</td><td><code>/api/health</code> did not return JSON</td><td><a href="https://vercel.com/docs/deployments">Vercel deployments</a></td></tr>
+    <tr><td>zencoryx-kalshi-api</td><td>READY / PROMOTED on main 1c23443</td><td>none listed</td><td><code>/api/health</code> ok:true, auth_configured:false, orders_enabled:false</td><td><a href="https://vercel.com/docs/projects">Vercel projects</a></td></tr>
+    <tr><td>zencoryx-demo-exec</td><td>no deployments</td><td>KALSHI_DEMO_KEY_ID, KALSHI_DEMO_PRIVATE_KEY, DESK_ACCESS_TOKEN, ALLOW_DEMO_TRADES=true, KALSHI_BASE_URL</td><td>not probed (nothing deployed)</td><td><a href="https://vercel.com/docs/environment-variables">Vercel env vars</a></td></tr>
+  </tbody>
+</table>
+
+<h2>5 · Collaboration artifacts — counts and duplicates</h2>
+<table>
+  <thead><tr><th>Service</th><th>Observed</th><th>Irregularity</th><th>Source</th></tr></thead>
+  <tbody>
+    <tr><td>Linear (team X24)</td><td>2 projects; queried issue page returned X24-28, 27, 26, 25, 24, 23, 22, 21, 20, 5, 4, 2 (+page truncated)</td><td>Two near-duplicate projects; F-01 rotation tracked 3× (X24-2/25/27); F-34 text stale (relay now serves a live summary)</td><td><a href="https://linear.app/developers/graphql">Linear API</a></td></tr>
+    <tr><td>Notion</td><td>5 Zencoryx pages (3 workspace-level)</td><td>No single canonical page</td><td><a href="https://developers.notion.com/reference/intro">Notion API</a></td></tr>
+    <tr><td>Google Sheets</td><td>8 spreadsheets; cells read for 4</td><td>Two overlapping trade logs; SimTrades header overwritten; Trades Log row 2 is template text</td><td><a href="https://developers.google.com/sheets/api/guides/concepts">Sheets API</a></td></tr>
+    <tr><td>Google Drive</td><td>21 matching files (9 sheets, 8 docs, 2 slides, 1 csv, 1 folder)</td><td>8 executive-summary documents, no canonical pointer</td><td><a href="https://developers.google.com/drive/api/guides/about-sdk">Drive API</a></td></tr>
+  </tbody>
+</table>
+
+<h2>6 · Repository checks run on the rebased branch</h2>
+<table>
+  <thead><tr><th>Command</th><th>Result</th><th>Source</th></tr></thead>
+  <tbody>
+    <tr><td><code>npm run check</code></td><td class="ok">exit 0 — JS syntax 71 files / 0 failures; links 250 docs / 3,286 relative / 0 broken; terminal 39/39; research 24/24</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/package.json">package.json</a></td></tr>
+    <tr><td><code>node scripts/build-desk-edge.mjs --check</code></td><td class="ok">readable bundle current</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/build-desk-edge.mjs">build-desk-edge.mjs</a></td></tr>
+    <tr><td><code>node scripts/integrations/build-pages.mjs --check</code></td><td class="ok">integration + review-log pages current (deterministic generator)</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/integrations/build-pages.mjs">build-pages.mjs</a></td></tr>
+    <tr><td><code>node scripts/live-desk-harness.mjs</code></td><td class="ok">24 pages, 0 failures (after adding the 2 new pages)</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/live-desk-harness.mjs">live-desk-harness.mjs</a></td></tr>
+    <tr><td><code>python3 scripts/verify_site.py</code></td><td class="ok">6 checks, 0 failures (credential hygiene PASS)</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/verify_site.py">verify_site.py</a></td></tr>
+    <tr><td><code>python3 scripts/verify_audit_site.py</code></td><td class="ok">audit HTML rows source-linked, no secret markers</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/verify_audit_site.py">verify_audit_site.py</a></td></tr>
+  </tbody>
+</table>
+
+<h2>7 · Limits of this report</h2>
+<ul>
+  <li>Sandbox egress to <code>*.kalshi.co</code> and <code>*.supabase.co</code> is TLS-blocked; live HTTP evidence comes from connector fetches and public page fetches, not sandbox curl.</li>
+  <li>Secret values cannot be read through the connector (hash only). Edge-function version changes at 18:38–18:42Z were made by other sessions and are reported as observed, not as this session's writes.</li>
+  <li>Google Docs and Google Slides document bodies were not read; 4 of 8 spreadsheets were not opened; Linear issue list was one page.</li>
+</ul>
+
+<div class="notice">Generated pages: <a href="../../docs/kalshi-live/integrations.html">integrations.html</a> · <a href="../../docs/kalshi-live/review-log.html">review-log.html</a>. Raw data: <code>data/integrations/*.json</code>. Flagged page: <a href="https://itchywonton558-del.github.io/Zencoryx1/docs/kalshi-live/flagged.html">flagged.html</a>.</div>
+</main>
+</body>
+</html>

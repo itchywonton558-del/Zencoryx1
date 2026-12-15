@@ -1,6 +1,6 @@
 {
-  "now": 1797360790,
-  "iso": "2026-12-15T18:53:10.000Z",
+  "now": 1797361253,
+  "iso": "2026-12-15T19:00:53.000Z",
   "apiBase": "https://external-api.demo.kalshi.co/trade-api/v2",
   "dryRun": false,
   "steps": [
@@ -16,7 +16,7 @@
       "ok": true,
       "pages": 90,
       "cursor_exhausted": true,
-      "events": 17889
+      "events": 17837
     },
     {
       "step": "series_sweep",
@@ -31,29 +31,29 @@
       "events": 25,
       "quote_markets": 69,
       "contract_rows": 653,
-      "in_scope_open_events": 8553,
+      "in_scope_open_events": 8542,
       "candidate_events_per_topic": {
         "gas": 78,
         "elections": 7112,
         "culture": 711,
-        "crypto": 631,
+        "crypto": 620,
         "golf": 21
       },
-      "bytes": 1113204
+      "bytes": 1111073
     },
     {
       "step": "classify",
       "ok": true,
-      "classifiedEvents": 10088,
-      "classifiedMarkets": 116278
+      "classifiedEvents": 10069,
+      "classifiedMarkets": 114314
     },
     {
       "step": "refresh_watch",
       "ok": true,
       "watch": 900,
-      "missing": 7,
-      "requested": 7,
-      "found": 7,
+      "missing": 10,
+      "requested": 10,
+      "found": 10,
       "resolved": 7
     },
     {
@@ -63,7 +63,7 @@
       "empty": 14,
       "failed": 0,
       "points": 954,
-      "swings": 30,
+      "swings": 31,
       "markets": 25
     },
     {
@@ -75,21 +75,26 @@
   "warnings": [],
   "stats": {
     "seen": 893,
-    "newAlerts": 2,
-    "highRoiAlerts": 1,
-    "newTicks": 86,
+    "newAlerts": 3,
+    "highRoiAlerts": 2,
+    "newTicks": 107,
     "newResolutions": 0,
     "opened": 0,
     "settled": 0,
     "skipped": [
       {
         "strategy": "swing-reversion",
-        "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+        "ticker": "KXWRAPPEDGLOBAL-27ART2-BRUN",
         "reason": "max_open"
       },
       {
         "strategy": "swing-reversion",
-        "ticker": "KXWRAPPEDGLOBAL-27ART2-BRUN",
+        "ticker": "KXWRAPPEDGLOBAL-27ART2-DRA",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
         "reason": "max_open"
       },
       {
@@ -98,28 +103,38 @@
         "reason": "max_open"
       },
       {
-        "strategy": "momentum",
-        "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+        "strategy": "model-high-roi",
+        "ticker": "KXWRAPPEDGLOBAL-27ART2-DRA",
         "reason": "max_open"
       },
       {
         "strategy": "momentum",
         "ticker": "KXWRAPPEDGLOBAL-27ART2-BRUN",
         "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXWRAPPEDGLOBAL-27ART2-DRA",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+        "reason": "max_open"
       }
     ]
   },
-  "equity": 39972.3,
+  "equity": 39971.7,
   "counts": {
-    "events": 10088,
-    "markets": 116278,
+    "events": 10069,
+    "markets": 114314,
     "watch": 893,
-    "alerts": 221,
-    "highRoiAlerts": 99,
+    "alerts": 236,
+    "highRoiAlerts": 105,
     "resolutions": 104,
     "openPositions": 48,
     "closedTrades": 9,
-    "runs": 83
+    "runs": 89
   },
   "supabase": false
 }
