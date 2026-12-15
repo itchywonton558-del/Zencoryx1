@@ -58,7 +58,7 @@
 | D-4 Clickable chart markers | done | `dede7afe` | `docs/kalshi-live/dashboard.html`, `docs/kalshi-live/app.js`, `docs/kalshi-live/style.css` | Each ≥ $0.10 marker on the price chart opens a jump panel with official Kalshi event/API links, basis, heuristic score and candidate headlines (or an explicit “no candidate headline attached”), plus a link to the event ledger. |
 | D-5 Tests | done | `dede7afe` | `tests/event-ledger.test.mjs`, `package.json` | 5 tests: joined-event count vs. the two JSON logs; YES / NO / mixed / open labels; per-swing detail and candidate headlines; topic/status/search/sort filters; official Kalshi event + API link on every row. Wired into `npm run check` as `check:event-ledger`. |
 | D-6 QA | done | `dede7afe` | repo | `npm run check` exit 0 (24/24 research tests, 237 documents / 3,110 relative links / 0 broken); `node scripts/live-desk-harness.mjs` 21 pages / 0 failures; `node --test tests/event-ledger.test.mjs` 5/5; `node --check` on edited JS. |
-| D-7 PR, merge, Pages confirmation | in progress | `dede7afe` | repo | PR #159 opened; re-based onto current `main` to resolve the unrelated-history conflict; merge and Pages verification to follow below. |
+| D-7 PR, merge, Pages confirmation | done | `dede7afe` | repo | **PR #159** merged into `main` as `e5bf863` (2026-12-15); `Validate Dashboard` green (27 pages, 0 failures; 277 documents / 3,573 relative links / 0 broken); `pages-build-deployment` run `49623192822` completed **success**; the deployed page was fetched and renders the ledger (64 events in the 19:06Z snapshot, per-swing tables, settlement blocks). |
 
 ### Sources and verification — session `dede7afe`
 
@@ -68,6 +68,13 @@
 - **Verification performed:** `node --test tests/event-ledger.test.mjs` (5/5); `node scripts/live-desk-harness.mjs` (21 pages, 0 failures, including the new page); `npm run check` (exit 0; 237 documents / 3,110 relative links / 0 broken); `node --check docs/kalshi-live/app.js`; manual jsdom click test of the chart jump panel (marker click opens a panel with official links; no candidate headline renders as “none attached”).
 - **Irregularities / flagged:** F-34 (ledger scope + non-time-windowed headlines). No unresolved data contradiction was found; the two mixed-outcome events are genuine multi-leg settlements, not data corruption.
 - **Not done in this session:** no new Kalshi API calls (sandbox egress to Kalshi is blocked; the page reads the committed snapshot), no orders, no external app writes, no changes to collector logic.
+
+### PR, merge, and deployment — session `dede7afe`
+
+- **PR:** [#159](https://github.com/itchywonton558-del/Zencoryx1/pull/159) — “feat(live-desk): event ledger, honest catalyst dating, clickable jump markers”. Body lists the summary, snapshot numbers, sources, verification commands and the F-34 flag.
+- **Merge:** `gh pr merge 159 --merge` → merged into `main` as commit `e5bf863` (“Merge pull request #159 from itchywonton558-del/arena/dede7afe-zencoryx1”). The branch was re-based onto `origin/main` (`280b9eb`) before merging; the merge commit `8f4ccc8` preserved `main`’s collector snapshots (no data files were reverted).
+- **CI:** `Validate Dashboard` on the PR — `evaluate` pass (35 s), `validate` pass (6 s and 25 s), `test` pass (21 s), `research` pass (18 s), `demo` skipped; the four Vercel deployment checks fail with `429 build-rate-limit` (Hobby plan quota — flagged, not a code failure).
+- **Pages:** `pages-build-deployment` run `49623192822` (triggered from `main` after the merge) completed **success**; the Pages site reports `status: built`. The deployed page was fetched from `https://itchywonton558-del.github.io/Zencoryx1/docs/kalshi-live/event-ledger.html` and renders the ledger live (64 events in the 19:06Z snapshot, per-swing tables, settlement blocks, candidate headlines with publication dates).
 
 ## Arena Session `arena/e312263b` (2026-12-15, ✅ COMPLETED — PR #135 merged, Pages confirmed)
 - **Session ID:** `e312263b`
