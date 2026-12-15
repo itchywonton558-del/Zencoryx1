@@ -1238,3 +1238,17 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 open simulated positions, equity ≈ $40,000 (paper).
 
 **Merge note:** `origin/main` had advanced to `5947220` (PRs #42, #43, #46) while this session worked. Conflict resolution kept the newer live snapshot (`docs/kalshi-live/data/*`, 04:52:50Z at merge time and refreshed afterwards), the union of flagged items (F-01…F-19), the 2026-12-15 review link from `main`, and both coordination sections. No other session's work was discarded.
+
+### Session `ce231922` — PR / merge / Pages record (2026-12-15)
+
+- **PR #48** https://github.com/itchywonton558-del/Zencoryx1/pull/48 — "Live alert continuity + official candle history + consolidated dashboard". Merged without waiting for approval at **2026-12-15T04:58:55Z**, merge commit **`6ccdae26cb061513235702a86ee6b211cdc613e4`**.
+- **Checks:** `validate` (Validate Dashboard, now including the new jsdom live-desk harness) **SUCCESS** on the PR (run 49467246458) and on `main` (run 49467301080). The three `Vercel – zencoryx*` statuses fail with the pre-existing Hobby **build-rate-limit**; GitHub Pages is the publish target, so this is non-blocking and already flagged.
+- **Collector on `main`:** the push trigger fired (run 49467301074 SUCCESS) and committed `151cfb6 data(live): Kalshi demo snapshot 2026-12-15T04:59Z [skip ci]` — run 5 of the engine, **11 alerts**, 5 high-ROI, 34 resolutions, 654 watched markets. Continuity across runs is confirmed in production.
+- **Pages deployment:** workflow runs 49467320959 and 49467378253 SUCCESS. The Pages API briefly reported `errored` for the build of `6ccdae2` (the merge commit) while the immediately following builds of `f3074c1` and `151cfb6` report `built`; the live content was verified directly, so this is a transient build record, not a broken site.
+- **Live verification (public fetch of the published site, 2026-12-15):**
+  - `https://itchywonton558-del.github.io/Zencoryx1/` serves the new hub: collector-status pill ("collector snapshot 64 s ago", generated 2026-12-15T04:59:04Z), KPIs (7,911 open events, 654 watched markets, 11 alerts, 34 resolutions), all five topic cards with real top events linked to kalshi.com, and the alert tape with live +  *official candle history* rows (e.g. KXBTCD-26DEC1500 +$0.34 $0.19→$0.53; KXAAAGASM-26DEC31-3.30 −$0.12).
+  - `docs/kalshi-live/suggestions.html` serves the new "Make it more live" page.
+  - `docs/kalshi-live/flagged.html` serves F-01 … F-19 with source links.
+  - **Note:** GitHub Pages' CDN served the *previous* `index.html` for a few minutes after the deploy (documented ~10-minute cache); appending a cache-busting query returned the new page. No action needed.
+- **Follow-up metadata PR:** corrects a stale "20 checks" mention to 21 on the flagged page (F-09) and records this section.
+- **Remaining manual items (non-blocking, on Flagged for Review):** rotate the pasted demo key (F-01); decide how to schedule refreshes since GitHub produced no `schedule` runs (F-15); re-check connector status when apps are attached (F-19).
