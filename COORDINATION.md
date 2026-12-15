@@ -1055,3 +1055,9 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 - Topic basis: Elections/Crypto = official `category`; Culture = `Entertainment`+`Social` (mapping, flagged); Gas/Golf = word-boundary keyword heuristic (flagged).
 - Irregularity: demo election markets report `volume_fp` > 500M contracts — demo activity, not real money.
 - A9 `gas-prices` and `crypto` regexes now use word boundaries (no more Vegas/Villegas/Boiler/Ethiopia/method matches).
+
+### Handoff log — session v0a1f3 (2026-12-15 04:45 UTC)
+- **A9-T03 takeover:** claim by `a9a54808-zencoryx1` had no commits for >4h (last main commit 2026-12-15 00:13 UTC). Taken over by `v0a1f3` per the 60-minute rule; scope limited to the fix below plus PR #41 merge.
+- **Broken links fixed:** `reports/a9a54808/a9_landing.html` had 26 broken relative links (written as if served from repo root). Added `<base href="../../">`; local crawl of 149 HTML files now reports 0 broken internal links.
+- **Flag (needs review):** Vercel check `zencoryx-kalshi-api` fails with "Deployment rate limited — retry in 24 hours" on both `main` (7550484) and PR #41. Not a code failure; GitHub Pages (legacy build) is the publish target and the `validate` workflow passes.
+- **Flag (needs review):** Trading/portfolio features need the Ed25519 private key, which is not in this repo or the env (only the key ID was provided). Authenticated demo trading remains unexecuted; public market data only. The key ID was posted in plain text in the brief; consider rotating it at https://demo.kalshi.co/account/profile.
