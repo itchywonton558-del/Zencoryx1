@@ -1463,18 +1463,3 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 ### 31d11f25 — in progress | delayed entry replay + integration | research/delay/**, own board section; request root link from navigation owner.
 31d11f25 done: research/delay/index.html; npm run check passed, links 175 docs clean. cbbaf83 collector replay 4/9 paired, +21¢ fade vs -99¢ follow. Needs review: https://external-api.demo.kalshi.co/trade-api/v2/markets historical quotes not independently verified; no account access.
 31d11f25: preserved both append blocks on rebase. https://github.com/itchywonton558-del/Zencoryx1/pull/67
-
-## Session `08dfe91b` — active security disclosure follow-up (2026-12-15)
-
-| Task | Status | Owner | Scope | Notes |
-|---|---|---|---|---|
-| S-08 Claim + credential disclosure review | done | `08dfe91b` | `COORDINATION.md`, `docs/kalshi-live/flagged.html` | Refreshed F-01; no credential material, key identifier, or API request copied into repository files. All checks passed after installing locked dev dependencies. PR/Pages result follows below. |
-
-### Session `08dfe91b` — completion notes
-
-- Updated live desk F-01 to record that the demo credential was disclosed again in this session, classify it as compromised, clarify the agent cannot revoke it or provision replacement secrets, and require owner-side revoke/replace before any authenticated use. No credential value or identifier is reproduced.
-- Kept external claims narrow: F-01 links Kalshi's official [API Keys](https://docs.kalshi.com/getting_started/api_keys) and [Authenticated Requests](https://docs.kalshi.com/getting_started/quick_start_authenticated_requests) documentation. Those links were already present in-repo; they could not be freshly fetched from this environment's allowed network hosts, so this session does not claim live official-source re-verification.
-- Verification: `npm ci` (0 reported vulnerabilities); `npm run check` PASS (Kalshi signing tests, JS syntax, 173 documents / 2,300 relative links / 0 broken, 14 generated terminal pages current, terminal audit PASS, 28/28 desk tests); `python3 scripts/verify_site.py` PASS (6/6); `python3 scripts/verify_audit_site.py` PASS (35 checks); `node scripts/kalshi/selftest.mjs` PASS (21/21); `git diff --check` PASS. F-01 row source-link and status assertions PASS.
-- Connector handling: honored the request to use GitHub only; no Vercel/Supabase/Linear/Notion/Google connectors or Kalshi authenticated endpoints were used. Pages API was already reporting `status=built` before this change.
-- Rebase note: `main` advanced to `cbbaf83` while this session worked; the coordination append conflicted with the concurrent `aaabce45` claim. Both entries were preserved and the rebase completed without touching that session's `research/stress/**` scope.
-- Manual follow-up remains open: account owner must revoke the disclosed demo key and create/provision a replacement in secret storage. This is already published as high-severity F-01 and blocks safe authenticated demo-account activity; public-market dashboard and paper simulations remain separate.
