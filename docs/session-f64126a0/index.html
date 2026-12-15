@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Session f64126a0 — Executive Summary &amp; Strategy Robustness Lab</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand">
+        <span class="mark">Z</span>
+        <div>Zencoryx1 · Session f64126a0<small>Executive summary, Vercel security audit &amp; strategy lab</small></div>
+      </div>
+      <nav class="links" aria-label="Session navigation">
+        <a class="active" href="index.html">Summary &amp; Strategy Lab</a>
+        <a href="vercel-audit.html">Vercel Security Audit</a>
+        <a href="flagged.html">Flagged for Review</a>
+        <a href="../../index.html">Repo Home</a>
+        <a href="../kalshi-live/dashboard.html">Live Dashboard</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <span class="pill ok">DEMO ONLY · VERIFIED 2026-12-15</span>
+    <h1>Executive Summary, Connected Tools &amp; Strategy Robustness Lab</h1>
+    <p class="lead">
+      Unlike earlier 2026-12-15 audit sessions, this session has the <strong>Vercel connector enabled</strong> — exposing that
+      live production proxies (<code>zencoryx-kalshi-demo</code> and <code>zencoryx1-kalshi-relay</code>) were still running pre-PR-#55
+      code from commit <code>49ec60f</code> (leaving finding <code>F-45-01</code> open in production) while <code>zencoryx-kalshi-api</code>
+      failed production build on a missing <code>backend/</code> directory. Alongside fixing the remaining API gate/CORS gaps,
+      this page audits the four simulated strategies with Kalshi’s official July&nbsp;7,&nbsp;2026 fee schedule, executable
+      liquidation-bid marking, underlying-event concentration, and statistical power.
+    </p>
+
+    <div class="notice bad">
+      <strong>Key Risk Finding:</strong> None of the four simulated strategies can be declared profitable from current evidence.
+      Across <strong>6 closed trades</strong> (only <strong>2 unique events</strong>), gross P&amp;L is <strong>−$10.90</strong>
+      (<strong>−$11.7346</strong> after exact taker fees; binomial <code>p = 0.4278</code>). Meanwhile, marking open positions to
+      stale <code>last</code> prices reports <strong>+$3.50</strong> unrealized profit when executable liquidation bids yield
+      <strong>−$6.90</strong> (<strong>+$10.40</strong> phantom mark-to-market inflation).
+    </div>
+
+    <div class="kpis">
+      <div class="card">
+        <div class="kpi-label">Snapshot Scope (5 topics)</div>
+        <div class="kpi-val">9,956</div>
+        <div class="kpi-sub">open events · 95,706 markets · 898 watched (2026-12-15T05:50Z)</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Closed P&amp;L (after taker fees)</div>
+        <div class="kpi-val neg">−$11.73</div>
+        <div class="kpi-sub">6 trades · 2 events · 1W/5L (95% Wilson: 3.0%–56.4%)</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Open MtM Bias (last − bid)</div>
+        <div class="kpi-val neg">+$10.40</div>
+        <div class="kpi-sub">reported +$3.50 vs executable bid −$6.90 (23 open)</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Effective Bets (resolution-hold)</div>
+        <div class="kpi-val">1.97</div>
+        <div class="kpi-sub">12 open positions, 67.4% in KXBTCD-26DEC1517</div>
+      </div>
+    </div>
+
+    <h2>1. Connected Tools &amp; Limitations Log (checked 2026-12-15 via <code>list_connector_tools</code>)</h2>
+    <p class="lead">Direct session status and limitations for manual review. Note the prompt contradiction: it says both “Use only github for these sessions” and “Build upon a full suite of connections across github, vercel, supabase, linear, notion, google docs, google sheets.”</p>
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr><th>Tool / System</th><th>Status (this session)</th><th>Limitation &amp; Action</th><th>Official Source</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>GitHub</strong></td>
+            <td><span class="pill warn">connector unsupported</span></td>
+            <td>Pre-authenticated <code>git</code>/<code>gh</code> CLI used for commits, PR, checks, and Pages API. Arena fixed branch <code>arena/f64126a0-zencoryx1</code> used (cannot create <code>session-&lt;id&gt;/&lt;task&gt;</code> branches).</td>
+            <td><a href="https://docs.github.com/en/pages" target="_blank" rel="noopener">GitHub Pages docs</a></td>
+          </tr>
+          <tr>
+            <td><strong>Vercel</strong></td>
+            <td><span class="pill ok">enabled</span></td>
+            <td>Authenticated as <code>itchywonton558-6749</code> (team <code>vercx</code>, Hobby plan). Discovered stale <code>49ec60f</code> prod builds on <code>zencoryx-kalshi-demo</code> &amp; <code>zencoryx1-kalshi-relay</code> and <code>ERROR</code> on <code>zencoryx-kalshi-api</code>. Full audit &amp; remediation: <a href="vercel-audit.html">vercel-audit.html</a>.</td>
+            <td><a href="https://vercel.com/docs/deployments" target="_blank" rel="noopener">Vercel deployments docs</a></td>
+          </tr>
+          <tr>
+            <td><strong>Supabase</strong></td>
+            <td><span class="pill warn">disconnected</span></td>
+            <td>Cannot inspect live tables, RLS policies, or Edge Function logs in this session; existing <code>supabase/</code> schema and migrations preserved untouched. Collector mirrors only if repo secrets exist.</td>
+            <td><a href="https://supabase.com/docs/guides/database/postgres/row-level-security" target="_blank" rel="noopener">Supabase RLS docs</a></td>
+          </tr>
+          <tr>
+            <td><strong>Linear</strong></td>
+            <td><span class="pill warn">disconnected</span></td>
+            <td>Cannot read or update prior issues (team X24 logged historically in <code>COORDINATION.md</code>). Repo <code>COORDINATION.md</code> is canonical.</td>
+            <td><a href="https://linear.app/docs" target="_blank" rel="noopener">Linear docs</a></td>
+          </tr>
+          <tr>
+            <td><strong>Notion</strong></td>
+            <td><span class="pill warn">disconnected</span></td>
+            <td>Cannot read or update prior pages; repo Markdown/HTML reports are canonical.</td>
+            <td><a href="https://developers.notion.com/reference/intro" target="_blank" rel="noopener">Notion API docs</a></td>
+          </tr>
+          <tr>
+            <td><strong>Google Docs</strong></td>
+            <td><span class="pill warn">disconnected</span></td>
+            <td>Cannot read or update executive-summary Doc mirror; <code>EXECUTIVE_SUMMARY.md</code> and this page are canonical.</td>
+            <td><a href="https://developers.google.com/workspace/docs/api/how-tos/overview" target="_blank" rel="noopener">Google Docs API</a></td>
+          </tr>
+          <tr>
+            <td><strong>Google Sheets</strong></td>
+            <td><span class="pill warn">disconnected</span></td>
+            <td>Cannot read or update verification Sheet mirror; <code>analysis.json</code> and <code>data/</code> CSVs are canonical.</td>
+            <td><a href="https://developers.google.com/workspace/sheets/api/guides/concepts" target="_blank" rel="noopener">Google Sheets API</a></td>
+          </tr>
+          <tr>
+            <td><strong>Kalshi Demo API</strong></td>
+            <td><span class="pill info">sandbox egress blocked</span></td>
+            <td>Shell allowlist permits only GitHub, npm, and PyPI hosts. Private key pasted in prompt is <strong>never</strong> committed or placed in browser code; rotate key before enabling <code>KALSHI_ALLOW_DEMO_ORDERS=1</code>. Public snapshot verified from <code>docs/kalshi-live/data/meta.json</code>.</td>
+            <td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Kalshi API environments</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>2. Closed-Trade Audit with Official Kalshi Fees (July 7, 2026 Schedule)</h2>
+    <p class="lead">
+      The live collector simulator (<code>scripts/kalshi/engine.mjs</code>) charges zero fees. Below, every settled trade in
+      <code>docs/kalshi-live/data/portfolio.json</code> is recomputed under the official July&nbsp;7,&nbsp;2026 taker formula
+      <code>round_up(M × 0.07 × C × P × (1 − P))</code> to centicent (<code>$0.0001</code>) and also conservative cent rounding (<code>lib/desk-core.mjs</code>).
+      Binary settlement carries zero exit fee. Note: <code>n = 6</code> trades span only <strong>2 unique events</strong>; no win rate is statistically significant.
+    </p>
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Strategy</th>
+            <th class="num">Closed</th>
+            <th class="num">Events</th>
+            <th class="num">W / L</th>
+            <th class="num">Win Rate (95% Wilson CI)</th>
+            <th class="num">Cost</th>
+            <th class="num">Gross P&amp;L</th>
+            <th class="num">Taker Fee (exact / ¢)</th>
+            <th class="num">Net P&amp;L (exact)</th>
+            <th class="num">p vs Breakeven</th>
+            <th>Official Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>swing-reversion</strong></td>
+            <td class="num">2</td><td class="num">2</td><td class="num">1 / 1</td>
+            <td class="num">50.0% (9.5%–90.6%)</td>
+            <td class="num">$7.50</td><td class="num pos">+$2.50</td>
+            <td class="num">$0.2803 / $0.29</td><td class="num pos">+$2.2197</td>
+            <td class="num">1.0000</td>
+            <td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Fee PDF</a></td>
+          </tr>
+          <tr>
+            <td><strong>model-high-roi</strong></td>
+            <td class="num">2</td><td class="num">2</td><td class="num">0 / 2</td>
+            <td class="num">0.0% (0.0%–65.8%)</td>
+            <td class="num">$3.60</td><td class="num neg">−$3.60</td>
+            <td class="num">$0.2066 / $0.21</td><td class="num neg">−$3.8066</td>
+            <td class="num">1.0000</td>
+            <td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Fee PDF</a></td>
+          </tr>
+          <tr>
+            <td><strong>momentum</strong></td>
+            <td class="num">2</td><td class="num">2</td><td class="num">0 / 2</td>
+            <td class="num">0.0% (0.0%–65.8%)</td>
+            <td class="num">$9.80</td><td class="num neg">−$9.80</td>
+            <td class="num">$0.3477 / $0.36</td><td class="num neg">−$10.1477</td>
+            <td class="num">0.2427</td>
+            <td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Fee PDF</a></td>
+          </tr>
+          <tr>
+            <td><strong>resolution-hold</strong></td>
+            <td class="num">0</td><td class="num">0</td><td class="num">0 / 0</td>
+            <td class="num">—</td>
+            <td class="num">$0.00</td><td class="num">$0.00</td>
+            <td class="num">$0.0000 / $0.00</td><td class="num">$0.0000</td>
+            <td class="num">—</td>
+            <td><a href="https://kalshi.com/fee-schedule" target="_blank" rel="noopener">Fee schedule</a></td>
+          </tr>
+          <tr>
+            <td><strong>All strategies (combined)</strong></td>
+            <td class="num"><strong>6</strong></td><td class="num"><strong>2</strong></td><td class="num"><strong>1 / 5</strong></td>
+            <td class="num"><strong>16.7% (3.0%–56.4%)</strong></td>
+            <td class="num"><strong>$20.90</strong></td><td class="num neg"><strong>−$10.90</strong></td>
+            <td class="num"><strong>$0.8346 / $0.86</strong></td><td class="num neg"><strong>−$11.7346</strong></td>
+            <td class="num"><strong>0.4278</strong></td>
+            <td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Fee PDF</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>3. Mark-to-Market Bias &amp; Event Concentration (23 Open Positions)</h2>
+    <p class="lead">
+      <code>scripts/kalshi/engine.mjs</code> marks open positions at <code>last_price_dollars</code> even when 24h volume is zero and
+      the live bid/ask sits far away. Comparing against executable liquidation bids (<code>yes_bid</code>/<code>no_bid</code>)
+      and measuring cost-weighted Herfindahl–Hirschman concentration (<code>HHI</code>, effective independent bets <code>N_eff = 1/HHI</code>)
+      exposes both phantom P&amp;L and correlated event risk.
+    </p>
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Strategy</th>
+            <th class="num">Open Pos</th>
+            <th class="num">Unique Events</th>
+            <th class="num">Cost</th>
+            <th class="num">Reported Unrealized (last)</th>
+            <th class="num">Executable Unrealized (bid)</th>
+            <th class="num">Bid Net of RT Fees</th>
+            <th class="num">Phantom Bias (last − bid)</th>
+            <th class="num">Top Event Share</th>
+            <th class="num">N_eff</th>
+            <th>Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>swing-reversion</strong></td>
+            <td class="num">5</td><td class="num">2</td><td class="num">$28.20</td>
+            <td class="num pos">+$9.00</td><td class="num neg">−$1.00</td><td class="num neg">−$2.22</td>
+            <td class="num neg">+$10.00</td>
+            <td class="num">KXRT-AVE (97.2%)</td><td class="num">1.06</td>
+            <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXVPRESNOMD-28-PB" target="_blank" rel="noopener">API record</a></td>
+          </tr>
+          <tr>
+            <td><strong>model-high-roi</strong></td>
+            <td class="num">1</td><td class="num">1</td><td class="num">$0.80</td>
+            <td class="num pos">+$8.80</td><td class="num neg">−$0.10</td><td class="num neg">−$0.20</td>
+            <td class="num neg">+$8.90</td>
+            <td class="num">KXVPRESNOMD-28 (100%)</td><td class="num">1.00</td>
+            <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXVPRESNOMD-28-PB" target="_blank" rel="noopener">API record</a></td>
+          </tr>
+          <tr>
+            <td><strong>momentum</strong></td>
+            <td class="num">5</td><td class="num">2</td><td class="num">$24.80</td>
+            <td class="num neg">−$12.00</td><td class="num neg">−$3.20</td><td class="num neg">−$4.46</td>
+            <td class="num">−$8.80</td>
+            <td class="num">KXRT-AVE (62.5%)</td><td class="num">1.88</td>
+            <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXVPRESNOMD-28-PB" target="_blank" rel="noopener">API record</a></td>
+          </tr>
+          <tr>
+            <td><strong>resolution-hold</strong></td>
+            <td class="num">12</td><td class="num">3</td><td class="num">$111.80</td>
+            <td class="num neg">−$2.30</td><td class="num neg">−$2.60</td><td class="num neg">−$3.79</td>
+            <td class="num">+$0.30</td>
+            <td class="num">KXBTCD-26DEC1517 (67.4%)</td><td class="num">1.97</td>
+            <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1517-T41499.99" target="_blank" rel="noopener">API record</a></td>
+          </tr>
+          <tr>
+            <td><strong>Total (all open)</strong></td>
+            <td class="num"><strong>23</strong></td><td class="num">—</td><td class="num"><strong>$165.60</strong></td>
+            <td class="num pos"><strong>+$3.50</strong></td><td class="num neg"><strong>−$6.90</strong></td><td class="num neg"><strong>−$10.67</strong></td>
+            <td class="num neg"><strong>+$10.40</strong></td>
+            <td class="num">—</td><td class="num">—</td>
+            <td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>4. Stale &amp; Crossed Demo Quotes (5 Markets &gt; $0.10 Outside Live Bid/Ask)</h2>
+    <p class="lead">Direct scan of all 898 watched markets in <code>docs/kalshi-live/data/markets.json</code>. Notice <code>KXHORMUZNORM-26MAR17-B260801</code> even exhibits a <strong>crossed demo book</strong> (<code>yes_bid $0.43 &gt; yes_ask $0.38</code>). Trading strategies must reject stale, zero-volume, and crossed books.</p>
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr><th>Ticker</th><th>Topic</th><th class="num">Stale Last</th><th class="num">Live YES Bid</th><th class="num">Live YES Ask</th><th class="num">24h Vol</th><th class="num">Gap from Mid</th><th>Official API Record</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>KXVPRESNOMD-28-PB</code></td><td>elections</td><td class="num">$0.96</td><td class="num">$0.07</td><td class="num">$0.08</td><td class="num">0</td><td class="num neg">$0.885</td>
+            <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXVPRESNOMD-28-PB" target="_blank" rel="noopener">demo API</a></td>
+          </tr>
+          <tr>
+            <td><code>KXHORMUZNORM-26MAR17-B260801</code></td><td>elections</td><td class="num">$0.04</td><td class="num">$0.43</td><td class="num">$0.38</td><td class="num">0</td><td class="num neg">$0.365 (crossed)</td>
+            <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXHORMUZNORM-26MAR17-B260801" target="_blank" rel="noopener">demo API</a></td>
+          </tr>
+          <tr>
+            <td><code>KXBTCMINMON-BTC-26DEC31-4000000</code></td><td>crypto</td><td class="num">$0.26</td><td class="num">$0.49</td><td class="num">$0.50</td><td class="num">0</td><td class="num warn">$0.235</td>
+            <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCMINMON-BTC-26DEC31-4000000" target="_blank" rel="noopener">demo API</a></td>
+          </tr>
+          <tr>
+            <td><code>KXBTCMINY-27JAN01-40000.00</code></td><td>crypto</td><td class="num">$0.31</td><td class="num">$0.48</td><td class="num">$0.49</td><td class="num">65</td><td class="num warn">$0.175</td>
+            <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCMINY-27JAN01-40000.00" target="_blank" rel="noopener">demo API</a></td>
+          </tr>
+          <tr>
+            <td><code>KXHORMUZNORM-26MAR17-B260701</code></td><td>elections</td><td class="num">$0.02</td><td class="num">$0.16</td><td class="num">$0.17</td><td class="num">0</td><td class="num warn">$0.145</td>
+            <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXHORMUZNORM-26MAR17-B260701" target="_blank" rel="noopener">demo API</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>5. Official Fee Asymmetry Across Contract Prices (10 Contracts, M = 1)</h2>
+    <p class="lead">Taker fees peak in dollars at $0.50, but peak <strong>as a percentage of risked capital at low prices</strong> (6.66% at $0.05 vs 0.35% at $0.95 — a <strong>19× asymmetry</strong>). Resting maker orders incur $0 on standard markets (or 0.0175× only on designated maker-fee series such as <code>KXAAAGASM</code>).</p>
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr><th class="num">Price P</th><th class="num">10-Contract Cost</th><th class="num">Taker Fee (exact)</th><th class="num">Taker Fee (¢ ceil)</th><th class="num">Taker % of Cost</th><th class="num">Maker Fee (if M=1)</th><th class="num">Breakeven Win Prob</th><th>Source</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="num">$0.05</td><td class="num">$0.50</td><td class="num">$0.0333</td><td class="num">$0.04</td><td class="num neg">6.66%</td><td class="num">$0.0084</td><td class="num">5.33%</td><td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Fee PDF</a></td></tr>
+          <tr><td class="num">$0.10</td><td class="num">$1.00</td><td class="num">$0.0630</td><td class="num">$0.07</td><td class="num neg">6.30%</td><td class="num">$0.0158</td><td class="num">10.63%</td><td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Fee PDF</a></td></tr>
+          <tr><td class="num">$0.25</td><td class="num">$2.50</td><td class="num">$0.1313</td><td class="num">$0.14</td><td class="num warn">5.25%</td><td class="num">$0.0329</td><td class="num">26.31%</td><td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Fee PDF</a></td></tr>
+          <tr><td class="num">$0.50</td><td class="num">$5.00</td><td class="num">$0.1750</td><td class="num">$0.18</td><td class="num">3.50%</td><td class="num">$0.0438</td><td class="num">51.75%</td><td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Fee PDF</a></td></tr>
+          <tr><td class="num">$0.75</td><td class="num">$7.50</td><td class="num">$0.1313</td><td class="num">$0.14</td><td class="num">1.75%</td><td class="num">$0.0329</td><td class="num">76.31%</td><td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Fee PDF</a></td></tr>
+          <tr><td class="num">$0.90</td><td class="num">$9.00</td><td class="num">$0.0630</td><td class="num">$0.07</td><td class="num pos">0.70%</td><td class="num">$0.0158</td><td class="num">90.63%</td><td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Fee PDF</a></td></tr>
+          <tr><td class="num">$0.95</td><td class="num">$9.50</td><td class="num">$0.0333</td><td class="num">$0.04</td><td class="num pos">0.35%</td><td class="num">$0.0084</td><td class="num">95.33%</td><td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Fee PDF</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>6. Testable Strategy Hypotheses, Falsification Criteria &amp; Power Requirements</h2>
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Hypothesis</th><th>Execution / Filter Change</th><th>Falsification Criterion (reject if…)</th><th>Source</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>H1</strong></td>
+            <td>Short-horizon ≥$0.10 <strong>overreaction fade</strong> beats momentum only on non-catalyst, tight-spread markets (spread ≤ $0.06, 24h vol ≥ 50).</td>
+            <td>Split alerts by <code>basis</code> (never mix the 30 backfilled <code>hourly candlestick close</code> alerts with the 14 live collector alerts); require <code>volume24h &gt; 0</code> and uncrossed book.</td>
+            <td>Out-of-sample net ROI after exact taker fees + 1¢ slippage ≤ 0 over ≥ 194 independent events (80% power at 10% edge, α = 0.05).</td>
+            <td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Candlesticks API</a></td>
+          </tr>
+          <tr>
+            <td><strong>H2</strong></td>
+            <td><strong>Favorite-carry / resolution hold</strong> (≥$0.85, ≤7d) incurs lower % taker drag (0.35%–1.1%) than longshots, but only diversifies if capped to <strong>1 strike per underlying event</strong>.</td>
+            <td>Replace flat 12-position cap with <code>max 1 open per event_ticker</code> so 67.4% cannot cluster into <code>KXBTCD-26DEC1517</code>.</td>
+            <td>Event-clustered bootstrap 95% CI for net return includes 0, or max drawdown exceeds 15% on single-expiry BTC shock.</td>
+            <td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Fee PDF</a></td>
+          </tr>
+          <tr>
+            <td><strong>H3</strong></td>
+            <td><strong>Maker-only (post-only) limit quoting</strong> outperforms taker entries because Kalshi waives maker fees on standard series and avoids paying the spread.</td>
+            <td>Simulate resting bids at <code>bestBid</code> with conservative queue-fill probability (never assume 100% fill); use V2 <code>post_only: true</code> on demo execution after key rotation.</td>
+            <td>Adverse-selection drag (filled only when price crosses through) exceeds fee + spread savings over ≥ 200 simulated orders.</td>
+            <td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order V2</a></td>
+          </tr>
+          <tr>
+            <td><strong>H4</strong></td>
+            <td><strong>Execution-quality filter</strong> (uncrossed book, bid/ask gap check, depth ≥ 2× order size, liquidation-bid MtM) removes phantom backtest profits.</td>
+            <td>Audit confirms only <strong>12 / 33</strong> snapshotted orderbooks are two-sided (median spread $0.01; 1 book &gt; $0.08). Drop any ticker where <code>last</code> deviates &gt; $0.10 from mid with <code>volume24h = 0</code>.</td>
+            <td>Live demo fill slippage deviates from modeled ask/bid fills by &gt; $0.02/contract on average.</td>
+            <td><a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">Orderbook API</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr><th>Statistical Power Benchmark (α = 0.05, two-sided, 80% power)</th><th class="num">Null p₀</th><th class="num">Target p₁</th><th class="num">Edge</th><th class="num">Independent Events Required (n)</th><th>Note / Source</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Coin-flip swing strategy (small edge)</td><td class="num">0.50</td><td class="num">0.55</td><td class="num">+5.0%</td><td class="num"><strong>783</strong></td><td>Current closed: <strong>2 events</strong> (<a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">demo warning</a>)</td></tr>
+          <tr><td>Coin-flip swing strategy (large edge)</td><td class="num">0.50</td><td class="num">0.60</td><td class="num">+10.0%</td><td class="num"><strong>194</strong></td><td>~97× larger than current event sample (<a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">demo warning</a>)</td></tr>
+          <tr><td>Favorite-carry (85¢ contracts)</td><td class="num">0.85</td><td class="num">0.90</td><td class="num">+5.0%</td><td class="num"><strong>363</strong></td><td>Requires 1 strike/event cap (<a href="https://kalshi.com/fee-schedule" target="_blank" rel="noopener">fee schedule</a>)</td></tr>
+          <tr><td>Deep favorite-carry (92¢ contracts, 3% edge)</td><td class="num">0.92</td><td class="num">0.95</td><td class="num">+3.0%</td><td class="num"><strong>569</strong></td><td>Tail-loss skew demands hundreds of independent expiries (<a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Fee PDF</a>)</td></tr>
+          <tr><td>Deep favorite-carry (92¢ contracts, 5% edge)</td><td class="num">0.92</td><td class="num">0.97</td><td class="num">+5.0%</td><td class="num"><strong>183</strong></td><td>Still unverified on live demo account (<a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">demo warning</a>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>7. Suggestions to Make the Dashboard More Live, Simplified &amp; Trader-Ready</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Chart &amp; Liquidity Upgrades</h3>
+        <p style="font-size:13px;color:var(--muted);margin:0;">
+          1. Mark chart overlays with distinct pins for <strong>live trades</strong> vs <strong>backfilled hourly candles</strong> vs <strong>unverified RSS headlines</strong>.<br />
+          2. Show cumulative bid/ask contract depth curves next to price axis (using the <code>orderbook_fp</code> complement) so traders immediately see liquidity gaps before sizing.<br />
+          3. Default open-position P&amp;L display to <strong>liquidation bid</strong> (greyed warning badge when <code>volume24h = 0</code> or crossed book).
+        </p>
+      </div>
+      <div class="card">
+        <h3>End-to-End Execution Pipeline</h3>
+        <p style="font-size:13px;color:var(--muted);margin:0;">
+          1. Rotate the exposed demo Ed25519 key in Kalshi Demo profile, update Vercel secrets, and set a strong <code>DESK_ACCESS_TOKEN</code>.<br />
+          2. Run a backend WebSocket relay (Fly/Railway/Cloud Run) for sub-second <code>ticker</code> + <code>trade</code> streaming (browser WS cannot send signed headers).<br />
+          3. Keep <code>KALSHI_ALLOW_DEMO_ORDERS=0</code> until H1–H4 pass fee-adjusted walk-forward tests across ≥ 200 independent resolved events.
+        </p>
+      </div>
+    </div>
+
+    <footer>
+      Reproducible script: <code>node docs/session-f64126a0/analyze-strategies.mjs</code> → <code>docs/session-f64126a0/analysis.json</code>.
+      Demo research only — not financial advice. Official API docs:
+      <a href="https://docs.kalshi.com/welcome" target="_blank" rel="noopener">docs.kalshi.com</a> ·
+      <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Kalshi Fee Schedule (July 7, 2026)</a>.
+    </footer>
+  </main>
+</body>
+</html>

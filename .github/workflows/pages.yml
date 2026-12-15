@@ -152,6 +152,7 @@ jobs:
         run: |
           set -e
           node server/kalshi.test.js
+          node scripts/test-desk-gate.mjs
           node scripts/check-links.js
           python3 -m py_compile server/kalshi_client.py
           if git grep -n -E "docs\.kalshi\.com/(get_started/|api-reference/markets/|api-reference/series/|api-reference/orders/create-order([^A-Za-z0-9_-]|$))" -- ':!.github/workflows/pages.yml'; then

@@ -1500,3 +1500,20 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 - **Security posture:** never copy or use any private key shared outside authorized secret storage. The account owner must revoke/replace compromised signing credentials; this session makes no account request and cannot perform key rotation or inspect deployment secrets.
 - **Verification:** after staging, the checker covered 428 tracked paths, found 5 PEM-looking blocks and 0 parseable private-key blocks. Its limitation is explicit: it does not cover deployment settings, untracked paths, alternate formats, or prior history. `npm ci` succeeded with 0 reported vulnerabilities; `npm run check` passed (signing tests, 64 JS files, 177 documents / 2,316 relative links / 0 broken, 14 terminal pages, 28/28 tests); `git diff --check` passed.
 - **Sources:** page links to official Kalshi API key docs and official GitHub Pages/Actions secrets docs for manual review. They were not freshly fetched during this GitHub-only repository task; live credential configuration remains unverified.
+
+---
+
+## Session `f64126a0` — Vercel live F-45-01 remediation, API gate/CORS audit & strategy robustness lab (2026-12-15)
+- **Session ID:** `f64126a0` · **Branch:** `arena/f64126a0-zencoryx1` (Arena-fixed; system constraint forbids switching/creating/pushing any other branch) · **Base:** `cbbaf83` (`main`, after PR #63)
+- **Claimed at:** 2026-12-15T07:08Z (UTC)
+- **Connected apps state (checked 2026-12-15 via `list_connector_tools`):** **`vercel` = `enabled`** (exclusive to this session among 2026-12-15 audits!); `github` = `unsupported` (`git`/`gh` CLI used); `supabase`, `linear`, `notion`, `google_docs`, `google_sheets` = `disconnected`.
+- **Parallel sessions respected:** Does NOT touch `docs/session-0dd0d82d/**` (`0dd0d82d`), `research/stress/**` (`aaabce45`), `docs/kalshi-live/**`, `scripts/kalshi/**`, or `data/live/**`.
+- **Security / credentials:** Ed25519 private key supplied in prompt is **never** written to any tracked file, script, log, or client bundle, and existing Vercel env secrets are preserved untouched (`KALSHI_ALLOW_DEMO_ORDERS=0`). `DESK_ACCESS_TOKEN` stays unset on Vercel so private routes fail closed (`403 private_routes_locked`) until rotated credentials and caller token are configured by the owner.
+
+| Task | Status | Owner | Files / Target | Notes |
+|---|---|---|---|---|
+| V-1 Claim + Vercel live baseline audit | done | f64126a0 | `COORDINATION.md` | Confirmed `zencoryx-kalshi-demo` and `zencoryx1-kalshi-relay` still serve stale `49ec60f` (`authConfigured:false` hardcoded pre-PR-#55); `zencoryx-kalshi-api` prod in `ERROR` (missing `backend/` at `49ec60f`). |
+| V-2 Fix API gate/CORS/health gaps + offline gate tests | done | f64126a0 | `api/[...route].js`, `api/a9-portfolio.js`, `api/sync.js`, `server/index.js`, `scripts/test-desk-gate.mjs`, `package.json`, `.github/workflows/pages.yml` | Added `Authorization, x-desk-token` CORS headers, gated `POST /api/sync` fail-closed, exposed env-derived `privateRoutesLocked` in `/health`; 7/7 handlers pass `scripts/test-desk-gate.mjs`. |
+| V-3 Strategy hypothesis, causal fee/MtM/concentration/power lab | done | f64126a0 | `docs/session-f64126a0/**` | Audited pinned baseline snapshot `2026-12-15T05:50:08Z` with official July 7, 2026 Kalshi fee formula, stale-`last` MtM vs liquidation-bid (`+$10.40` bias; `KXVPRESNOMD-28-PB`), crossed book (`KXHORMUZNORM-26MAR17-B260801`), HHI/`N_eff`, Wilson 95% CIs & power, H1–H4 protocol. |
+| V-4 Flagged items + root additive link | done | f64126a0 | `data/flagged.json`, `index.html` | Added additive archive link in `index.html` + `F-641-01`…`F-641-07` in `data/flagged.json`. Preserved concurrent PR #64/#65/#67 (`08dfe91b`, `8bbb7a76`, `31d11f25`) entries on rebase onto `7d599c2`. |
+| V-5 PR → merge → redeploy all 3 Vercel projects → verify live endpoints + Pages | in progress | f64126a0 | GitHub PR + Vercel prod | Deploy `main` to `zencoryx-kalshi-demo`, `zencoryx1-kalshi-relay`, `zencoryx-kalshi-api`; verify `403 private_routes_locked` & `privateRoutesLocked:true` live. |

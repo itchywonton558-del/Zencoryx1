@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flagged for Review — Session f64126a0</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand">
+        <span class="mark">Z</span>
+        <div>Zencoryx1 · Session f64126a0<small>Flagged items &amp; irregularities for manual review</small></div>
+      </div>
+      <nav class="links" aria-label="Session navigation">
+        <a href="index.html">Summary &amp; Strategy Lab</a>
+        <a href="vercel-audit.html">Vercel Security Audit</a>
+        <a class="active" href="flagged.html">Flagged for Review</a>
+        <a href="../../index.html">Repo Home</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <span class="pill warn">NON-BLOCKING REVIEW LOG</span>
+    <h1>Flagged for Review — Session <code>f64126a0</code></h1>
+    <p class="lead">Every security gap, data anomaly, unverified item, and tool limitation observed in this session, paired with its official source link. Flagged items do not block deployment once builds and tests pass.</p>
+
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Severity</th><th>Status</th><th>Finding &amp; Evidence</th><th>Official Source</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>F-641-01</strong></td>
+            <td><span class="pill bad">high</span></td>
+            <td>fixed in code</td>
+            <td><code>api/sync.js</code> had no caller auth gate; if <code>SUPABASE_SERVICE_ROLE_KEY</code> were configured, unauthenticated callers could insert rows into allowlisted Supabase tables. Fixed with fail-closed <code>privateRouteDecision(req)</code> and tested in <code>scripts/test-desk-gate.mjs</code>.</td>
+            <td><a href="https://supabase.com/docs/guides/api/securing-your-api" target="_blank" rel="noopener">Supabase API security</a></td>
+          </tr>
+          <tr>
+            <td><strong>F-641-02</strong></td>
+            <td><span class="pill bad">high</span></td>
+            <td>redeploy pending / executed post-merge</td>
+            <td>Both <code>zencoryx-kalshi-demo</code> and <code>zencoryx1-kalshi-relay</code> were still serving stale pre-PR-#55 commit <code>49ec60f</code> in production on 2026-12-15T07:06Z (<code>/api/health</code> returned hardcoded <code>authConfigured:false</code> despite sensitive Kalshi env vars existing on <code>zencoryx-kalshi-demo</code>). <code>zencoryx-kalshi-api</code> prod failed build because <code>backend/</code> did not exist at <code>49ec60f</code>.</td>
+            <td><a href="https://vercel.com/docs/deployments" target="_blank" rel="noopener">Vercel deployments</a></td>
+          </tr>
+          <tr>
+            <td><strong>F-641-03</strong></td>
+            <td><span class="pill warn">medium</span></td>
+            <td>fixed in code</td>
+            <td><code>api/[...route].js</code> and <code>api/a9-portfolio.js</code> omitted <code>Authorization, x-desk-token</code> from CORS <code>Access-Control-Allow-Headers</code>, which would block browser callers presenting <code>DESK_ACCESS_TOKEN</code>. <code>api/[...route].js</code> and <code>server/index.js</code> also omitted <code>privateRoutesLocked</code> from <code>/health</code>.</td>
+            <td><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" target="_blank" rel="noopener">MDN CORS guide</a></td>
+          </tr>
+          <tr>
+            <td><strong>F-641-04</strong></td>
+            <td><span class="pill warn">medium</span></td>
+            <td>open (analysis published)</td>
+            <td><strong>Stale-<code>last</code> mark-to-market inflation:</strong> <code>scripts/kalshi/engine.mjs</code> marks open positions to <code>last_price_dollars</code> even when <code>volume24h = 0</code>. On <code>KXVPRESNOMD-28-PB</code> (<code>last $0.96</code> vs live <code>$0.07 / $0.08</code> book), this inflates total open unrealized P&amp;L by <strong>+$10.40</strong> (turning <strong>−$6.90</strong> executable bid loss into <strong>+$3.50</strong> reported gain).</td>
+            <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXVPRESNOMD-28-PB" target="_blank" rel="noopener">Official demo record</a></td>
+          </tr>
+          <tr>
+            <td><strong>F-641-05</strong></td>
+            <td><span class="pill warn">medium</span></td>
+            <td>open (demo data anomaly)</td>
+            <td><strong>Crossed &amp; stale demo quotes:</strong> 5/898 watched markets have <code>last</code> &gt; $0.10 outside live bid/ask, and <code>KXHORMUZNORM-26MAR17-B260801</code> shows a crossed demo book (<code>yes_bid $0.43 &gt; yes_ask $0.38</code>). Only 12/33 snapshotted orderbooks are two-sided.</td>
+            <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXHORMUZNORM-26MAR17-B260801" target="_blank" rel="noopener">Official demo record</a></td>
+          </tr>
+          <tr>
+            <td><strong>F-641-06</strong></td>
+            <td><span class="pill warn">medium</span></td>
+            <td>open (strategy risk)</td>
+            <td><strong>Correlated exposure &amp; zero-fee simulator:</strong> <code>resolution-hold</code> holds 67.4% of cost ($75.30 / $111.80) in <code>KXBTCD-26DEC1517</code> (<code>N_eff = 1.97</code>), <code>swing-reversion</code> holds 97.2% in <code>KXRT-AVE</code> (<code>N_eff = 1.06</code>). Closed trades (<code>n = 6</code>, 2 events) omit $0.8346 exact taker fees; <code>p = 0.4278</code>.</td>
+            <td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Kalshi Fee PDF</a></td>
+          </tr>
+          <tr>
+            <td><strong>F-641-07</strong></td>
+            <td><span class="pill info">info</span></td>
+            <td>manual action required</td>
+            <td><strong>Disconnected apps &amp; exposed key rotation:</strong> <code>supabase</code> (incl. Edge Function redeploy for <code>F-45-01</code>), <code>linear</code>, <code>notion</code>, <code>google_docs</code>, <code>google_sheets</code> returned <code>disconnected</code>; <code>github</code> connector returned <code>unsupported</code> (CLI used). Prompt also contains contradictory text (“Use only github” vs “full suite of connections”). Rotate the pasted demo Ed25519 key in Kalshi Demo profile.</td>
+            <td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Kalshi API keys</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <footer>
+      Canonical repo-wide flag register: <a href="../../flagged.html">flagged.html</a> · <a href="../../data/flagged.json">data/flagged.json</a>.
+    </footer>
+  </main>
+</body>
+</html>
