@@ -1,6 +1,6 @@
 {
-  "now": 1797310235,
-  "iso": "2026-12-15T04:50:35.000Z",
+  "now": 1797310370,
+  "iso": "2026-12-15T04:52:50.000Z",
   "apiBase": "https://external-api.demo.kalshi.co/trade-api/v2",
   "dryRun": false,
   "steps": [
@@ -34,11 +34,21 @@
     {
       "step": "refresh_watch",
       "ok": true,
-      "watch": 577,
+      "watch": 578,
       "missing": 0,
       "requested": 0,
       "found": 0,
       "resolved": 0
+    },
+    {
+      "step": "candlesticks",
+      "ok": 15,
+      "requested": 25,
+      "empty": 10,
+      "failed": 0,
+      "points": 750,
+      "swings": 4,
+      "markets": 25
     },
     {
       "step": "supabase_sync",
@@ -48,26 +58,33 @@
   ],
   "warnings": [],
   "stats": {
-    "seen": 577,
-    "newAlerts": 0,
-    "highRoiAlerts": 0,
-    "newTicks": 27,
+    "seen": 578,
+    "newAlerts": 1,
+    "highRoiAlerts": 1,
+    "newTicks": 30,
     "newResolutions": 0,
-    "opened": 3,
+    "opened": 5,
     "settled": 0,
-    "skipped": []
+    "skipped": [
+      {
+        "strategy": "momentum",
+        "ticker": "KXBTCD-26DEC1500-T44699.99",
+        "reason": "no_ask",
+        "side": "no"
+      }
+    ]
   },
-  "equity": 39999.3,
+  "equity": 39999.8,
   "counts": {
     "events": 7898,
     "markets": 37741,
-    "watch": 577,
-    "alerts": 0,
-    "highRoiAlerts": 0,
+    "watch": 578,
+    "alerts": 5,
+    "highRoiAlerts": 3,
     "resolutions": 31,
-    "openPositions": 6,
+    "openPositions": 11,
     "closedTrades": 0,
-    "runs": 2
+    "runs": 3
   },
   "supabase": false
 }
