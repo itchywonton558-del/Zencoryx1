@@ -100,6 +100,22 @@
         <td class="src"><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Fee schedule PDF</a></td>
       </tr>
       <tr>
+        <td class="mono">F-CAL-01</td>
+        <td><span class="verdict exp">MEDIUM</span></td>
+        <td>Severe demo-exchange calibration distortion (Brier Skill Score <code>−0.2305</code>)</td>
+        <td>Across 186 settled demo markets with mid-life two-sided quotes (2025-12-31 to 2026-12-15), <code>Brier = 0.2114</code> vs climatology <code>0.1718</code> (worse than predicting the constant <code>22.0%</code> base rate). Markets priced at <code>90–100%</code> YES (avg <code>95.4%</code>, n=21) resolved YES only <code>52.4%</code> (<code>−43.0 pp</code>); <code>80–90%</code> (n=16) resolved YES <code>43.8%</code> (<code>−40.9 pp</code>). Explains why favorite-carry strategies (<code>B4: −$281.65</code>, <code>H2a: −$215.27</code>) collapsed on demo data.</td>
+        <td>Published; do not extrapolate demo calibration or strategy P&amp;L to production Kalshi.</td>
+        <td class="src"><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">get-markets</a></td>
+      </tr>
+      <tr>
+        <td class="mono">F-GOLF-01</td>
+        <td><span class="verdict insuf">INFO</span></td>
+        <td>Golf settled markets returned 0 qualifying candlestick series on demo</td>
+        <td>The 2026-12-15T07:23Z sweep discovered <code>1,388</code> settled golf candidate markets (0 HTTP errors), yet <code>0</code> returned ≥ 2 candlestick bars with trades or two-sided quotes. Golf is left at <code>0</code> (never fabricated) across all historical backtest tables.</td>
+        <td>Transparently reported; re-check if demo golf liquidity resumes.</td>
+        <td class="src"><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">candlesticks API</a></td>
+      </tr>
+      <tr>
         <td class="mono">F-SAMPLE-01</td>
         <td><span class="verdict insuf">INFO</span></td>
         <td>Demo exchange ≠ production Kalshi; tiny live closed sample</td>
