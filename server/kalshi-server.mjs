@@ -29,7 +29,8 @@ const PORT = parseInt(process.env.PORT || '8787', 10);
 function sign(method, path) {
   const ts = String(Date.now());
   // Official spec: sign full URL path from API root (e.g. /trade-api/v2/portfolio/balance), without query string.
-  const signPath = new URL(BASE + path).pathname;
+  const rel = String(path || '').startsWith('/') ? path : '/' + path;
+  const signPath = rel.startsWith('/trade-api/') ? rel.split('?')[0] : new URL(BASE + rel).pathname;
   const key = crypto.createPrivateKey(PEM);
   const msg = Buffer.from(ts + method.toUpperCase() + signPath, 'utf8');
   const sig = (key.asymmetricKeyType === 'ed25519'
@@ -71,7 +72,9 @@ const server = http.createServer(async (req, res) => {
     const del = u.pathname.match(/^\/api\/portfolio\/orders\/(.+)$/);
     if (req.method === 'DELETE' && del) {
       if (!ALLOW_TRADES) return send(res, 403, { error: 'disabled: set ALLOW_DEMO_TRADES=true to enable demo order placement' });
-      const out = await kalshi('DELETE', '/portfolio/events/orders/' + encodeURIComponent(del[1]));
+      const mt = u.searchParams.get('market_ticker');
+      const qs = mt ? `?market_ticker=${encodeURIComponent(mt)}` : '';
+      const out = await kalshi('DELETE', '/portfolio/events/orders/' + encodeURIComponent(del[1]) + qs);
       return send(res, out.status, { upstream_status: out.status, data: out.json || out.text });
     }
     return send(res, 404, { error: 'route not found', path: u.pathname });

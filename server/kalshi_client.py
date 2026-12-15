@@ -2,7 +2,7 @@
 Signing per official docs: sign f"{ts_ms}{METHOD}{path_without_query}" (full path from API root, e.g. /trade-api/v2/...)
 Ed25519 directly, RSA via RSA-PSS/SHA-256. https://docs.kalshi.com/getting_started/api_keys
 Usage: KALSHI_DRY_RUN=1 python3 kalshi_client.py balance|markets|order TICKER bid|ask COUNT PRICE
-Order placement uses Create Order (V2) POST /portfolio/events/orders and is blocked unless KALSHI_DRY_RUN=0."""
+Order placement uses Create Order (V2) POST /portfolio/events/orders and is blocked unless KALSHI_DRY_RUN=0 explicitly."""
 import os, sys, time, base64, json, urllib.request, urllib.parse, uuid
 
 BASE = os.getenv("KALSHI_BASE", "https://external-api.demo.kalshi.co/trade-api/v2").rstrip("/")

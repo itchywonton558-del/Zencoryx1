@@ -168,3 +168,24 @@ Observed live on **2026-12-15** via `list_connector_tools`:
 | Google Sheets | `list_connector_tools("google_sheets")` → `disconnected` | Cannot update Google Sheets verification log in this session | Canonical verification tables updated in `VERIFICATION.md` and `data/flagged.json` | [Google Sheets API](https://developers.google.com/sheets/api) |
 | Kalshi Demo Auth | API key ID (redacted) + `Ed25519` provided in prompt; **private key absent** | Cannot sign balance, position, fill, order, or WS requests; bash egress allows only GitHub/npm/PyPI hosts | Fixed 4 missing-`/trade-api/v2` signers + V2 order payload bugs so server code matches official specs once a rotated key is supplied in env | [API Keys](https://docs.kalshi.com/getting_started/api_keys) |
 | Branch workflow | Arena fixed active branch `arena/2f3c8485-zencoryx1` | Conflicts with `session-<id>/<task>` instruction in prompt | All work kept on fixed active branch and merged via PR to `main` | [GitHub repo](https://github.com/itchywonton558-del/Zencoryx1) |
+
+## Audit addendum — `arena-db71dd17` (2026-12-15)
+
+### Connected-tools state observed in THIS session (`list_connector_tools`)
+| App / Tool | Status this session | Notes |
+|---|---|---|
+| GitHub | `unsupported` (connector) | `git` and `gh` CLI pre-authenticated and used for repo, PR, Actions, and Pages checks |
+| Vercel | `disconnected` | PR #43 check targetUrl confirmed Hobby build rate-limit (`https://vercel.com/vercx?upgradeToPro=build-rate-limit`); connector not enabled here |
+| Supabase | `disconnected` | Prior sessions' project/schema references preserved historically; not accessed or modified here |
+| Linear | `disconnected` | Prior sessions' issue IDs preserved historically; not accessed or modified here |
+| Notion | `disconnected` | Prior sessions' page IDs preserved historically; not accessed or modified here |
+| Google Docs | `disconnected` | Prior sessions' Doc IDs preserved historically; not accessed or modified here |
+| Google Sheets | `disconnected` | Prior sessions' Sheet IDs preserved historically; not accessed or modified here |
+
+### Runtime & data limitations observed (2026-12-15)
+- **Sandbox egress & credentials:** Shell egress is restricted to GitHub/npm/PyPI hosts (`*.kalshi.co` unreachable from bash). Only a Kalshi demo API Key ID (`<redacted-key-id>`) was supplied in the brief — no Ed25519 private key — so no authenticated balance/position/order requests were executed. Rotate the key at https://demo.kalshi.co/account/profile if shared unintentionally.
+- **Vercel status checks:** On PR #43, all three Vercel checks (`zencoryx-kalshi-api`, `zencoryx-kalshi-demo`, `zencoryx1-kalshi-relay`) failed with `targetUrl: https://vercel.com/vercx?upgradeToPro=build-rate-limit` — confirmed Hobby build rate-limit, not a code error.
+- **Scheduled collector (`kalshi-live.yml`):** Workflow resumed and committed `f81136c` (`2026-12-15T04:51Z`), resolving the earlier ~5h gap observed prior to PR #44/#45.
+- **Demo API data irregularities (`verified/data.json`, 2026-12-15T04:37Z partial 60-page sweep):** `KXMAXSHARDINGTEST` appears under `category: "Crypto"`; non-standard demo categories include `"harrison-test"` (9), `"Test"` (1), `"undefined"` (1), and duplicate `"Science & Technology"` (1) alongside `"Science and Technology"` (110); demo election markets report `volume_fp` > 500M contracts (demo-only activity, not real money).
+- **Branch constraint:** System-fixed branch `arena/db71dd17-zencoryx1` used instead of creating a separate `session-<id>/<task>` branch.
+- **Official verification references:** https://docs.kalshi.com/getting_started/api_environments · https://docs.kalshi.com/getting_started/demo_env · https://docs.kalshi.com/getting_started/api_keys · https://docs.kalshi.com/getting_started/quick_start_authenticated_requests · https://docs.kalshi.com/api-reference/orders/create-order-v2 · https://docs.kalshi.com/api-reference/orders/cancel-order-v2

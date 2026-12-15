@@ -3,7 +3,7 @@
 const crypto = require('crypto');
 
 function signingConfig() {
-  const keyId = process.env.KALSHI_KEY_ID;
+  const keyId = process.env.KALSHI_KEY_ID || process.env.KALSHI_API_KEY_ID;
   let privateKeyPem = process.env.KALSHI_PRIVATE_KEY_PEM || process.env.KALSHI_PRIVATE_KEY || '';
   if (privateKeyPem.includes('\\n')) privateKeyPem = privateKeyPem.replace(/\\n/g, '\n');
   const base = (process.env.KALSHI_BASE_URL || 'https://external-api.demo.kalshi.co/trade-api/v2').replace(/\/+$/, '');
@@ -12,11 +12,15 @@ function signingConfig() {
 
 function signPathFor(base, path) {
   // Official spec: sign full URL path from API root (e.g. /trade-api/v2/portfolio/balance), without query string.
-  return new URL(String(base).replace(/\/+$/, '') + path).pathname;
+  const raw = String(path || '');
+  if (raw.startsWith('/trade-api/')) return raw.split('?')[0];
+  const rel = raw.startsWith('/') ? raw : '/' + raw;
+  return new URL(String(base).replace(/\/+$/, '') + rel).pathname;
 }
+const signedPathFor = signPathFor;
 
-function signedHeaders(method, path) {
-  const cfg = signingConfig();
+function signedHeaders(method, path, overrides) {
+  const cfg = overrides || signingConfig();
   if (!cfg.configured) throw new Error('Kalshi signing credentials are not configured');
   const key = crypto.createPrivateKey(cfg.privateKeyPem);
   const timestamp = String(Date.now());
@@ -51,4 +55,4 @@ async function signedFetch(method, path, body) {
   return { status: r.status, body: await r.text() };
 }
 
-module.exports = { signingConfig, signPathFor, signedHeaders, signedFetch };
+module.exports = { signingConfig, signPathFor, signedPathFor, signedHeaders, signedFetch };
