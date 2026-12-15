@@ -53,12 +53,18 @@ jobs:
           node scripts/research/build-site.mjs
           node scripts/check-links.js
       - name: Public demo collection, causal replay and bounded account reconciliation
+        id: collect
         env:
           KALSHI_DEMO_KEY_ID: ${{ github.ref == 'refs/heads/main' && vars.KALSHI_DEMO_KEY_ROTATED == '1' && secrets.KALSHI_DEMO_KEY_ID || '' }}
           KALSHI_DEMO_PRIVATE_KEY: ${{ github.ref == 'refs/heads/main' && vars.KALSHI_DEMO_KEY_ROTATED == '1' && secrets.KALSHI_DEMO_PRIVATE_KEY || '' }}
           KALSHI_DEMO_ROTATED: ${{ github.ref == 'refs/heads/main' && vars.KALSHI_DEMO_KEY_ROTATED == '1' && '1' || '' }}
           DEMO_TRADING_ENABLED: ${{ github.event.inputs.demo_orders == 'false' && '0' || '1' }}
-        run: node scripts/research/run.mjs --live
+        run: |
+          node scripts/research/run.mjs --live
+          node -e 'const fs=require("fs");const s=JSON.parse(fs.readFileSync("docs/research/data/status.json","utf8"));fs.appendFileSync(process.env.GITHUB_OUTPUT,`public_verified=${s.publicFetch==="verified"}\n`);fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,`Public demo fetch: ${s.publicFetch}. Warnings: ${s.warnings.length}. Account: ${s.account}. Order: ${s.order}.\n`);'
+      - name: Public demo response verified
+        if: steps.collect.outputs.public_verified == 'true'
+        run: echo 'All selected event representatives returned public demo data.'
       - name: Validate generated research JSON
         run: |
           node -e 'const fs=require("fs");for(const n of ["status","markets","alerts","resolutions","ticks","orderbooks","backtest","paper","account","candles"])JSON.parse(fs.readFileSync(`docs/research/data/${n}.json`,"utf8"));console.log("research JSON valid")'
