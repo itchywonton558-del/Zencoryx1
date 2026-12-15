@@ -1,6 +1,6 @@
 {
-  "now": 1797361979,
-  "iso": "2026-12-15T19:12:59.000Z",
+  "now": 1797362151,
+  "iso": "2026-12-15T19:15:51.000Z",
   "apiBase": "https://external-api.demo.kalshi.co/trade-api/v2",
   "dryRun": false,
   "steps": [
@@ -16,7 +16,7 @@
       "ok": true,
       "pages": 90,
       "cursor_exhausted": true,
-      "events": 17852
+      "events": 17837
     },
     {
       "step": "series_sweep",
@@ -31,21 +31,21 @@
       "events": 25,
       "quote_markets": 69,
       "contract_rows": 653,
-      "in_scope_open_events": 8542,
+      "in_scope_open_events": 8541,
       "candidate_events_per_topic": {
         "gas": 78,
         "elections": 7112,
         "culture": 711,
-        "crypto": 620,
+        "crypto": 619,
         "golf": 21
       },
-      "bytes": 1111996
+      "bytes": 1111253
     },
     {
       "step": "classify",
       "ok": true,
-      "classifiedEvents": 10070,
-      "classifiedMarkets": 114315
+      "classifiedEvents": 10069,
+      "classifiedMarkets": 114310
     },
     {
       "step": "refresh_watch",
@@ -58,11 +58,11 @@
     },
     {
       "step": "candlesticks",
-      "ok": 12,
+      "ok": 11,
       "requested": 25,
-      "empty": 13,
+      "empty": 14,
       "failed": 0,
-      "points": 1122,
+      "points": 954,
       "swings": 31,
       "markets": 25
     },
@@ -75,9 +75,9 @@
   "warnings": [],
   "stats": {
     "seen": 893,
-    "newAlerts": 3,
-    "highRoiAlerts": 2,
-    "newTicks": 75,
+    "newAlerts": 4,
+    "highRoiAlerts": 3,
+    "newTicks": 82,
     "newResolutions": 0,
     "opened": 0,
     "settled": 0,
@@ -94,7 +94,12 @@
       },
       {
         "strategy": "swing-reversion",
-        "ticker": "KXWRAPPEDGLOBAL-27ART2-TAY",
+        "ticker": "KXWRAPPEDGLOBAL-27ART2-BRUN",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXWRAPPEDGLOBAL-27ART2-DRA",
         "reason": "max_open"
       },
       {
@@ -104,7 +109,12 @@
       },
       {
         "strategy": "model-high-roi",
-        "ticker": "KXWRAPPEDGLOBAL-27ART2-TAY",
+        "ticker": "KXWRAPPEDGLOBAL-27ART2-BRUN",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "model-high-roi",
+        "ticker": "KXWRAPPEDGLOBAL-27ART2-DRA",
         "reason": "max_open"
       },
       {
@@ -119,22 +129,52 @@
       },
       {
         "strategy": "momentum",
-        "ticker": "KXWRAPPEDGLOBAL-27ART2-TAY",
+        "ticker": "KXWRAPPEDGLOBAL-27ART2-BRUN",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXWRAPPEDGLOBAL-27ART2-DRA",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "resolution-hold",
+        "ticker": "KXBTCD-26DEC1515-T44999.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "resolution-hold",
+        "ticker": "KXBTCD-26DEC1515-T45199.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "resolution-hold",
+        "ticker": "KXBTCD-26DEC1515-T45099.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "resolution-hold",
+        "ticker": "KXBTCD-26DEC1515-T44899.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "resolution-hold",
+        "ticker": "KXBTCD-26DEC1515-T44799.99",
         "reason": "max_open"
       }
     ]
   },
-  "equity": 39972.1,
+  "equity": 39970.8,
   "counts": {
-    "events": 10070,
-    "markets": 114315,
+    "events": 10069,
+    "markets": 114310,
     "watch": 893,
-    "alerts": 256,
-    "highRoiAlerts": 113,
+    "alerts": 260,
+    "highRoiAlerts": 116,
     "resolutions": 104,
     "openPositions": 48,
     "closedTrades": 9,
-    "runs": 97
+    "runs": 98
   },
   "supabase": false
 }
