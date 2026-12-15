@@ -519,3 +519,17 @@ Integration note: a later parallel session published a full `site/` directory an
 
 Resolution log: the first generated `site/` collided with a later parallel session's directory. This session moved its canonical pages to `site/a9/`, renamed its adapters to `api/a9-*`, and is adding an additive `a9.html` link to the existing root landing rather than overwriting it. The full `origin/main` coordination board was preserved after two earlier conflict-resolution mistakes were corrected.
 - 2026-12-14 A9 rebase #3: preserved the upstream board using the rebase `ours` side and re-applied only the A9 additive section; later A9 commits then replayed cleanly. No other session's board content was discarded.
+
+## A9 final integration result (2026-12-14 UTC)
+
+| Item | Result | Source / evidence |
+|---|---|---|
+| Final integration task A9-T03 | done | local build, PR, merge, and deploy confirmed below |
+| Pull request | https://github.com/itchywonton558-del/Zencoryx1/pull/36 | opened from `arena/a9a54808-zencoryx1` to `main`; no review wait |
+| Merge result | merged 2026-12-14T23:59:52Z; merge commit `b1fa55a479c41d983cd3482fa5a6e06b467c59f7` | https://github.com/itchywonton558-del/Zencoryx1/pull/36 |
+| GitHub Pages deploy | `status: built`; Pages run `49424817786` completed success on `main` | https://github.com/itchywonton558-del/Zencoryx1/actions/runs/49424817786 |
+| Live content fetched | root landing includes A9 link; `/a9.html` and `/site/a9/flagged.html` returned deployed content | https://itchywonton558-del.github.io/Zencoryx1/ |
+| Build checks | 15 canonical pages, 0 broken local links, every static table row source-linked, JS syntax pass, credential hygiene pass | https://github.com/itchywonton558-del/Zencoryx1/blob/main/reports/a9a54808/site_verification.csv |
+| Flagged irregularities | published and non-blocking; no unverified value inferred | https://itchywonton558-del.github.io/Zencoryx1/site/a9/flagged.html |
+
+Sources used for line-by-line verification are listed in `reports/a9a54808/data.json`, `site/a9/sources.html`, and the PR #36 body. Verification performed: official Kalshi docs fetched, public demo REST endpoints fetched, HTML/JS/link/credential checks run, connector resources read back, PR merged, Pages status and workflow run checked, and live public URLs fetched. Irregularities: exposed credential requires rotation; exact traded-dollar volume, high-ROI model, causal jump links, demo-account balance, live orders, and authenticated WS values remain blank/flagged; Vercel preview is SSO-protected; direct sandbox TLS to Kalshi is blocked.
