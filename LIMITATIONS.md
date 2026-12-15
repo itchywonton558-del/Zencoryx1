@@ -243,5 +243,5 @@ Observed live on **2026-12-15** via `list_connector_tools`:
 - Collector `kalshi-live.yml` cron has produced zero scheduled runs; data refreshes only on push to `main` or manual dispatch. Last refresh before this session was 2026-12-15T08:51:22Z.
 - Demo account is in dry-run (`auth.configured: false`, balance null, no fills) until the `KALSHI_DEMO_*` Actions secrets are set by the owner.
 - Robustness sample is n = 9 closed paper trades, below the 30-trade minimum; verdict `insufficient-sample`.
-- One research-dashboard test relied on a 500 ms render wait and an empty-paper-table assumption. It was made stable on the refreshed snapshot; the account-not-verified checks are unchanged.
+- One research-dashboard test relied on an empty-paper-table assumption and failed on the refreshed snapshot. `main` (efaa3d51) fixed it deterministically; this session made no test change.
 - The exposed demo private key rotation is still pending (flag F-01). No key material was written to any tracked file, log, or URL in this session.
