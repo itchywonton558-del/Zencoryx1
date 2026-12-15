@@ -10,7 +10,7 @@
  *   GET /markets?tickers=a,b,c      (refresh tracked tickers / catch settlements)
  *   GET /markets/{ticker}/orderbook?depth=10   (liquidity for markets that just alerted)
  * Official docs:
- *   https://docs.kalshi.com/get_started/api_environments
+ *   https://docs.kalshi.com/getting_started/api_environments
  *   https://docs.kalshi.com/api-reference/events/get-events
  *   https://docs.kalshi.com/api-reference/market/get-markets
  *   https://docs.kalshi.com/api-reference/market/get-market-orderbook
@@ -479,7 +479,7 @@ async function main() {
     generatedAt: now, generatedIso: new Date(now * 1000).toISOString(),
     environment: /demo/i.test(API_BASE) ? 'demo' : 'custom',
     apiBase: API_BASE,
-    dataSource: 'Kalshi DEMO public REST API — unauthenticated market data (official: https://docs.kalshi.com/get_started/api_environments)',
+    dataSource: 'Kalshi DEMO public REST API — unauthenticated market data (official: https://docs.kalshi.com/getting_started/api_environments)',
     authUsed: false,
     exchange: exchange ? { exchange_active: exchange.exchange_active, trading_active: exchange.trading_active } : null,
     topics: TOPICS.map((t) => ({ topic: t, label: TOPIC_LABELS[t], ...topicBuckets[t].counts })),
