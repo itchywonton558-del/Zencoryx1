@@ -10,11 +10,11 @@ const snapshots = Object.fromEntries(['status','markets','alerts','resolutions',
 const app = fs.readFileSync(path.join(root,'docs/research/app.js'),'utf8');
 const context = new Proxy({ canvas: {}, measureText: () => ({ width: 0 }) }, { get: (target, key) => key in target ? target[key] : () => {}, set: (target,key,value) => (target[key]=value,true) });
 const windows = []; after(() => windows.forEach((window) => window.close()));
-function open(page) {
+function open(page, overrides = {}) {
   const dom = new JSDOM(fs.readFileSync(path.join(root,`docs/research/${page}.html`),'utf8'), { url:`https://example.test/docs/research/${page}.html`, runScripts:'outside-only', pretendToBeVisual:true });
   const { window } = dom; windows.push(window); const errors=[];
   window.addEventListener('error',(e)=>errors.push(e.message));
-  window.fetch=async (url) => { const match=String(url).match(/^data\/([a-z]+)\.json$/); if(match) return {ok:true,json:async()=>snapshots[match[1]]}; return {ok:false,status:503,json:async()=>({})}; };
+  window.fetch=async (url) => { const match=String(url).match(/^data\/([a-z]+)\.json$/); if(match) return {ok:true,json:async()=>overrides[match[1]] ?? snapshots[match[1]]}; return {ok:false,status:503,json:async()=>({})}; };
   window.HTMLCanvasElement.prototype.getContext=()=>context;
   window.HTMLElement.prototype.scrollIntoView=()=>{};
   window.URL.createObjectURL=()=> 'blob:test'; window.URL.revokeObjectURL=()=>{};
@@ -58,5 +58,5 @@ test('topic filtering, market search and chart ranges are interactive', async ()
 test('topic page stays scoped and strategy/portfolio evidence remains distinct', async () => {
   const gas=open('gas');await waitFor(()=>gas.document.querySelector('#kpiMarkets')?.textContent==='5');assert.equal(gas.document.querySelectorAll('#marketRows tr').length,5);assert.ok(!gas.document.querySelector('#marketRows').textContent.includes('KXBTC'));gas.window.close();
   const strategy=open('strategies');await waitFor(()=>strategy.document.querySelector('#topicRows')?.textContent.includes('Gas prices'));assert.equal(strategy.document.querySelectorAll('#topicRows tr').length,5);assert.ok(strategy.document.querySelector('#strategyRows').textContent.includes('series-fee'));strategy.window.close();
-  const portfolio=open('portfolio');await waitFor(()=>portfolio.document.querySelector('#paperRows')?.textContent.includes('No forward'));assert.equal(portfolio.document.querySelector('#accountBalance').textContent,'—');assert.ok(portfolio.document.querySelector('#accountRows').textContent.includes('Account not verified'));assert.ok(portfolio.document.querySelector('#fillRows').textContent.includes('Account not verified'));assert.ok(portfolio.document.querySelector('#orderRows').textContent.includes('Account not verified'));portfolio.window.close();
+  const portfolio=open('portfolio', {paper: {strategies: {}}, account: {status: 'not_configured'}});await waitFor(()=>portfolio.document.querySelector('#paperRows')?.textContent.includes('No forward'));assert.equal(portfolio.document.querySelector('#accountBalance').textContent,'—');assert.ok(portfolio.document.querySelector('#accountRows').textContent.includes('Account not verified'));assert.ok(portfolio.document.querySelector('#fillRows').textContent.includes('Account not verified'));assert.ok(portfolio.document.querySelector('#orderRows').textContent.includes('Account not verified'));portfolio.window.close();
 });

@@ -1,6 +1,6 @@
 {
-  "now": 1797324682,
-  "iso": "2026-12-15T08:51:22.000Z",
+  "now": 1797359142,
+  "iso": "2026-12-15T18:25:42.000Z",
   "apiBase": "https://external-api.demo.kalshi.co/trade-api/v2",
   "dryRun": false,
   "steps": [
@@ -14,9 +14,9 @@
     {
       "step": "open_events_sweep",
       "ok": true,
-      "pages": 86,
+      "pages": 90,
       "cursor_exhausted": true,
-      "events": 17104
+      "events": 17851
     },
     {
       "step": "series_sweep",
@@ -30,22 +30,22 @@
       "ok": true,
       "events": 25,
       "quote_markets": 69,
-      "contract_rows": 642,
-      "in_scope_open_events": 8430,
+      "contract_rows": 653,
+      "in_scope_open_events": 8542,
       "candidate_events_per_topic": {
-        "gas": 73,
-        "elections": 7100,
-        "culture": 709,
-        "crypto": 530,
-        "golf": 18
+        "gas": 78,
+        "elections": 7099,
+        "culture": 711,
+        "crypto": 633,
+        "golf": 21
       },
-      "bytes": 1096072
+      "bytes": 1109817
     },
     {
       "step": "classify",
       "ok": true,
-      "classifiedEvents": 9910,
-      "classifiedMarkets": 89910
+      "classifiedEvents": 10063,
+      "classifiedMarkets": 116065
     },
     {
       "step": "refresh_watch",
@@ -58,12 +58,12 @@
     },
     {
       "step": "candlesticks",
-      "ok": 9,
+      "ok": 11,
       "requested": 25,
-      "empty": 16,
+      "empty": 14,
       "failed": 0,
-      "points": 642,
-      "swings": 4,
+      "points": 954,
+      "swings": 30,
       "markets": 25
     },
     {
@@ -75,21 +75,31 @@
   "warnings": [],
   "stats": {
     "seen": 895,
-    "newAlerts": 2,
+    "newAlerts": 3,
     "highRoiAlerts": 0,
-    "newTicks": 122,
+    "newTicks": 86,
     "newResolutions": 0,
     "opened": 0,
     "settled": 0,
     "skipped": [
       {
         "strategy": "swing-reversion",
+        "ticker": "KXDIESELD-26DEC16-T5.185",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
         "ticker": "KXROLEINPRODUCTIONDOOMSDAY-BRI",
         "reason": "max_open"
       },
       {
         "strategy": "swing-reversion",
-        "ticker": "KXBTC40VS50-BTC-27DEC30",
+        "ticker": "KXBTC15M-26DEC151330-30",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXDIESELD-26DEC16-T5.185",
         "reason": "max_open"
       },
       {
@@ -99,27 +109,22 @@
       },
       {
         "strategy": "momentum",
-        "ticker": "KXBTC40VS50-BTC-27DEC30",
-        "reason": "max_open"
-      },
-      {
-        "strategy": "resolution-hold",
-        "ticker": "KXBTC15M-26DEC150400-00",
+        "ticker": "KXBTC15M-26DEC151330-30",
         "reason": "max_open"
       }
     ]
   },
-  "equity": 39945.5,
+  "equity": 39973.1,
   "counts": {
-    "events": 9910,
-    "markets": 89910,
+    "events": 10063,
+    "markets": 116065,
     "watch": 895,
-    "alerts": 112,
-    "highRoiAlerts": 54,
+    "alerts": 163,
+    "highRoiAlerts": 74,
     "resolutions": 102,
     "openPositions": 48,
     "closedTrades": 9,
-    "runs": 60
+    "runs": 62
   },
   "supabase": false
 }

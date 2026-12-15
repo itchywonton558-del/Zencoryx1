@@ -2059,4 +2059,16 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 - **Linear (team X24, project `Zencoryx Kalshi Demo` `5f64bdaa-1a86-46cc-a9fc-ebc4fea8bb92`):** X24-23 `9857b676-c79e-4b59-8031-505009ab187b` (F-34), X24-24 `ceb0293f-1a8e-44cd-9405-abee0dedb031` (F-35).
 - **Vercel/Supabase:** read-only inventory only (no writes). Vercel: 4 projects, team vercx; `zencoryx-kalshi-demo` paused (F-37). Supabase: `feaxzaenefobyfiuyyur` ACTIVE_HEALTHY.
 - **Checks:** `npm run check` — 241 docs / 3,147 links / 0 broken; 71 JS clean; 39/39 terminal PASS; research 23/24 (F-35 pre-existing). Session site `docs/session-5a3413a9/` (6 pages).
-- **PR/merge/Pages:** PR opened from `arena/5a3413a9-zencoryx1` to `main`, merged without waiting for review per protocol; Pages build confirmed. PR link recorded here after merge.
+- **PR/merge/Pages:** PR #121 opened from `arena/5a3413a9-zencoryx1` to `main`; merge and deployment verification pending. Concurrent session efaa3d51 reports fixing F-35 on main; recheck after integration.
+## Session efaa3d51 — acceptance audit
+
+| Task | Status | Owner | Files |
+|---|---|---|---|
+| Acceptance evidence and strategy rerun | in progress | efaa3d51 | `docs/acceptance-efaa3d51/**`, append-only `COORDINATION.md` |
+
+Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or other sessions’ scopes.
+
+- Scope extension: `tests/research-dashboard.test.mjs` only, to repair a reproducible acceptance-test failure in the completed Z-4 scope. The test expected an empty paper ledger even after the collector populated it. No production research files changed.
+
+- **Done — acceptance audit:** `docs/acceptance-efaa3d51/index.html` publishes the executive readout and flags, with official Kalshi and vendor references. Reran lab at `bfc03ef` with seed 42 / 1,000 reps: H1 −$28.41 over 19; H2 −$72.79 over 36; H3 no qualifying trades. No shared data regenerated in the commit. All six non-GitHub requested connectors passed credential validation; operational synchronization not verified. Existing saved account was dry-run; no order submitted and no credentials persisted.
+- **Verification:** `npm run check` passed after making the unauthenticated/empty portfolio test deterministic; 236 HTML documents, 3,100 relative links, zero broken. This is not a full re-verification of every historical market row against the exchange.
