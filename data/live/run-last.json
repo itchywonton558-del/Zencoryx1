@@ -1,6 +1,6 @@
 {
-  "now": 1797291999,
-  "iso": "2026-12-14T23:46:39.000Z",
+  "now": 1797295062,
+  "iso": "2026-12-15T00:37:42.000Z",
   "apiBase": "https://external-api.demo.kalshi.co/trade-api/v2",
   "dryRun": false,
   "steps": [
@@ -14,9 +14,9 @@
     {
       "step": "open_events_sweep",
       "ok": true,
-      "pages": 45,
-      "cursor_exhausted": false,
-      "events": 9000
+      "pages": 88,
+      "cursor_exhausted": true,
+      "events": 17430
     },
     {
       "step": "series_sweep",
@@ -26,15 +26,31 @@
       "missing": 0
     },
     {
+      "step": "z7_terminal_snapshot",
+      "ok": true,
+      "events": 25,
+      "quote_markets": 69,
+      "contract_rows": 645,
+      "in_scope_open_events": 8578,
+      "candidate_events_per_topic": {
+        "gas": 78,
+        "elections": 7100,
+        "culture": 739,
+        "crypto": 643,
+        "golf": 18
+      },
+      "bytes": 1096477
+    },
+    {
       "step": "classify",
       "ok": true,
-      "classifiedEvents": 7912,
-      "classifiedMarkets": 39590
+      "classifiedEvents": 10056,
+      "classifiedMarkets": 105537
     },
     {
       "step": "refresh_watch",
       "ok": true,
-      "watch": 573,
+      "watch": 728,
       "missing": 0,
       "requested": 0,
       "found": 0,
@@ -48,26 +64,26 @@
   ],
   "warnings": [],
   "stats": {
-    "seen": 573,
+    "seen": 728,
     "newAlerts": 0,
     "highRoiAlerts": 0,
-    "newTicks": 573,
-    "newResolutions": 31,
+    "newTicks": 89,
+    "newResolutions": 0,
     "opened": 3,
     "settled": 0,
     "skipped": []
   },
-  "equity": 40000.2,
+  "equity": 39999.1,
   "counts": {
-    "events": 7912,
-    "markets": 39590,
-    "watch": 573,
+    "events": 10056,
+    "markets": 105537,
+    "watch": 728,
     "alerts": 0,
     "highRoiAlerts": 0,
-    "resolutions": 31,
-    "openPositions": 3,
+    "resolutions": 70,
+    "openPositions": 6,
     "closedTrades": 0,
-    "runs": 1
+    "runs": 2
   },
   "supabase": false
 }

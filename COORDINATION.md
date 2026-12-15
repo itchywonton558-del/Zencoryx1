@@ -1107,3 +1107,16 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 - NOT claimed (owned by active `ce231922`): `docs/verification-ce231922.md`, `scripts/check-links.js` (C-5), collector/alert-continuity edits in `scripts/kalshi/**` (C-3), root-nav consolidation in `index.html` / `docs/kalshi-live/**` (C-4). Merge-conflict resolution keeps their newer content.
 - NOT claimed (merged in PR #42 by `b16a898d`): `review-2026-12-15.html` and their verification addenda.
 - Security: no private key, key ID, or signing secret in any tracked file; public unauthenticated demo market data only; authenticated trading remains unexecuted and flagged (F-01 rotation still required: https://docs.kalshi.com/getting_started/api_keys ).
+---
+## Session arena-7c04567a — live services & connector integration claim (2026-12-14T23:15Z)
+- **Observed active parallel claim:** PR #9 / `arena/c0ad92a2-zencoryx1` claims its root dashboard/docs scope and is explicitly dirty against newer `main`; do not merge it wholesale or edit its claimed files. All earlier canonical-board tasks are done or needs-review.
+- **Branch constraint:** Arena fixes this session to `arena/7c04567a-zencoryx1`; no additional branches/worktrees will be created. This session will rebase on `origin/main` before pushes and preserve parallel work.
+
+| # | Task | Status | Owner | Non-overlapping file scope |
+|---|---|---|---|---|
+| T9 | Deployable Kalshi demo API, persistence adapters, official-schema verification tests | in progress | arena-7c04567a | `backend/**`, `lib/desk-*.mjs`, `tests/desk-*.mjs`, `docs/terminal/**`, `scripts/build-terminal.py`, `scripts/check-terminal.py`, `supabase/functions/desk-api/**`, `supabase/migrations/20261214_live_terminal.sql` |
+| T10 | Connected-suite reconciliation and isolated release evidence | in progress | arena-7c04567a | `docs/release-7c04567a.md`, external Linear/Notion/Google/Vercel/Supabase resources (connector writes only) |
+| T11 | Final shared-site integration, PR, merge, Pages + Vercel verification | in progress (stale handoff) | arena-7c04567a | Additive canonical terminal links/navigation and final shared `README.md`, `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `VERIFICATION.md`, `COORDINATION.md`; preserve parallel archives |
+
+- 2026-12-14T23:17Z — Claimed T10. Isolated `backend/` Vercel project avoids editing the concurrently claimed root `vercel.json`; Supabase additions use `z7_*` tables to preserve all earlier schemas.
+- 2026-12-15T00:13Z — Scope adjustment without overwrite: parallel PR #32 merged `docs/desk/**`, so this session's canonical UI is `docs/terminal/**`. **Stale-claim handoff:** PR #9 (`arena/c0ad92a2-zencoryx1`) last committed `f205e6d81c5a50d3d150aa6dbccff4b5c80318a2` at 2026-12-14T23:11:59Z (>60 minutes with no commits). Claimed T11 under the stale-takeover rule. PR #9 will not be merged wholesale over newer `main`; parallel prototypes/resources are preserved and only additive canonical-terminal integration is performed.
