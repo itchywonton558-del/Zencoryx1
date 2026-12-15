@@ -1825,3 +1825,10 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 - **Proposed canonical flags for integrator:** F-AC-01…F-AC-08 table in §6 of `docs/session-ac45e79b/index.html`; request the integration session append them to `data/flagged.json` and add one archive-grid link in root `index.html` (cross-scope — not edited here).
 - **Validation:** `node scripts/check-links.js` → 195 documents, 0 broken (page included).
 - **Next:** commit, `git pull --rebase origin main`, push `arena/ac45e79b-zencoryx1`, open PR → merge → verify Pages → append PR/merge IDs here.
+
+### Session `ac45e79b` — PR / merge / Pages record (2026-12-15T07:43Z)
+- **PR:** [#99](https://github.com/itchywonton558-del/Zencoryx1/pull/99) — `session ac45e79b: live re-verification of F-45-01/F-641-02 + PR #84 audit` (head `arena/ac45e79b-zencoryx1` @ `92c395f`, base `main`).
+- **Checks:** `Validate Dashboard` run 49490260574 = **success**; 4 Vercel checks = fail (Hobby build-rate limit, pre-existing).
+- **Merge:** **MERGED** 2026-12-15T07:42:16Z, merge commit `0afa77b7714397fd2c77cfbe9e231211edfe4a63` (`0afa77b`), method `--merge`.
+- **Pages:** run 49490360867 `pages build and deployment` = **success** (07:42:54Z), Pages status `built`; live check `https://itchywonton558-del.github.io/Zencoryx1/docs/session-ac45e79b/index.html` → HTTP 200, title `Session ac45e79b — live re-verification & PR #84 audit`.
+- **Still for the integration session:** append F-AC-01…F-AC-08 from `docs/session-ac45e79b/index.html` §6 to `data/flagged.json` and add one archive-grid link to `docs/session-ac45e79b/index.html` in root `index.html` (cross-scope; not edited by this session). Open owner actions unchanged: redeploy Supabase `kalshi` + `desk-api` from main with `DESK_ACCESS_TOKEN`; promote gated Vercel preview / deploy main for `zencoryx-kalshi-demo` before unpausing; rotate the demo Ed25519 key.
