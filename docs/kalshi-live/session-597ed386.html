@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snapshot integrity audit (session 597ed386) — Kalshi Demo live desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="session-597ed386">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Kalshi DEMO live desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span></div>
+  <nav class="main" id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <h1>Snapshot integrity audit — session 597ed386 (2026-12-15)</h1>
+  <p class="lead">An offline, requirement-by-requirement re-verification of the committed collector snapshot (<b>2026-12-15T18:22:59Z</b>) against this project's rules: five topics only, swing alerts <b>≥ $0.10</b> either direction, a transparent high-ROI filter, YES/NO resolution tracking, order-book liquidity, and categorized simulated trades. The audit script is <code>scripts/kalshi/audit-live.mjs</code>; the machine-readable report is <a href="data/audit-597ed386.json">data/audit-597ed386.json</a>; the independent re-check is <code>tests/session-597ed386-audit.test.mjs</code>. Nothing here is fetched live and nothing is inferred — unverifiable values would be flagged, never filled in.</p>
+  <div class="notice info">Verdict: <b>17 pass · 1 flag · 0 fail</b> (18 checks). The single flag is a topic-mapping inconsistency owned by the collector, published on <a href="flagged.html">Flagged for review</a> as F-597-01. Demo exchange only; simulated trades are paper, not account fills.</div>
+
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>Check</th><th>Requirement</th><th>Result</th><th>Evidence in snapshot</th><th>Official source</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">env-demo-api-base</td><td>Snapshot comes from the Kalshi DEMO API base only</td><td>✅ Pass</td><td>environment=demo, apiBase=https://external-api.demo.kalshi.co/trade-api/v2, authUsed=false</td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener noreferrer">API Environments</a></td></tr>
+      <tr><td class="mono">topic-scope-meta / -events</td><td>Exactly five topics: gas prices, elections, culture, crypto, golf</td><td>✅ Pass</td><td>meta.topics and events.topics keys = [gas, elections, culture, crypto, golf]</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener noreferrer">Get Markets</a></td></tr>
+      <tr><td class="mono">gas-topic-series</td><td>Gas topic contains no crude-oil series (strict topic discipline)</td><td>⚠️ Flag F-597-01</td><td>Oil-like series inside gas top events: KXWTIMAX, KXWTI, KXBRENTD, KXWTIMIN. Root cause: <code>scripts/kalshi/lib.mjs:32</code> regex-maps WTI/crude/brent into “gas”, while the research desk (<code>scripts/research/</code>) strictly excludes them. Collector mapping needs an owner decision; alerts/history were not rewritten.</td><td><a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener noreferrer">Get Events</a></td></tr>
+      <tr><td class="mono">alerts-threshold</td><td>Every stored alert is a swing ≥ $0.10 either direction (inclusive)</td><td>✅ Pass</td><td>threshold=0.10, alerts=160, below-0.10=0, min |Δ| = 0.10 exactly</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener noreferrer">Get Market Candlesticks</a></td></tr>
+      <tr><td class="mono">alerts-arithmetic</td><td>Alert delta = to − from; direction matches its sign</td><td>✅ Pass</td><td>delta-mismatch=0, direction-mismatch=0 across all 160 alerts</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener noreferrer">Get Market Candlesticks</a></td></tr>
+      <tr><td class="mono">alerts-topic-source</td><td>Every alert is in the five topics and links to the official demo API</td><td>✅ Pass</td><td>bad-topic=0, bad-source=0; topics present: culture, crypto, gas, elections, golf</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener noreferrer">Get Markets</a></td></tr>
+      <tr><td class="mono">high-roi-filter</td><td>Selective chat reproduces: edge ≥ $0.05 AND ROI ≥ 25% (heuristic)</td><td>✅ Pass</td><td>modelled-alerts=160, highROI=74, recomputation mismatches=0 (meta.highRoiAlerts=74)</td><td><a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener noreferrer">Demo environment</a></td></tr>
+      <tr><td class="mono">alert-catalyst-labels</td><td>Candidate headlines near a swing are labelled causality-NOT-established</td><td>✅ Pass</td><td>alerts-with-candidates=65, unlabelled=0</td><td><a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener noreferrer">Get Events</a></td></tr>
+      <tr><td class="mono">resolutions-yes-no</td><td>Tracked events record how they resolved: yes or no, settlement consistent</td><td>✅ Pass</td><td>resolutions=102 (yes=32, no=70), bad-result=0, bad-settlement=0 (yes=1, no=0)</td><td><a href="https://docs.kalshi.com/getting_started/market_lifecycle" target="_blank" rel="noopener noreferrer">Market lifecycle</a></td></tr>
+      <tr><td class="mono">orderbook-levels</td><td>Liquidity levels: price in ($0,$1), contracts ≥ 0, best bid matches levels</td><td>✅ Pass</td><td>books=20, empty-books=0, bad-levels=0</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener noreferrer">Get Market Orderbook</a></td></tr>
+      <tr><td class="mono">ticks-chart-ready</td><td>Stored ticks time-ordered, prices in [$0,$1] (chart X=time, Y=price)</td><td>✅ Pass</td><td>series=128, points=2,903, unsorted=0, out-of-range=0</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener noreferrer">Get Market Candlesticks</a></td></tr>
+      <tr><td class="mono">watch-markets</td><td>Watched markets confined to five topics, prices in [$0,$1]</td><td>✅ Pass</td><td>watch-markets=895 (= meta.watch), bad-topic=0, bad-price=0</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener noreferrer">Get Markets</a></td></tr>
+      <tr><td class="mono">strategies-categorized</td><td>Every paper strategy declares trade type + trigger/entry/exit</td><td>✅ Pass</td><td>swing-reversion (mean reversion); model-high-roi (heuristic selection); momentum (trend); resolution-hold (hold to resolution)</td><td><a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener noreferrer">Demo environment</a></td></tr>
+      <tr><td class="mono">portfolio-categorized / -arithmetic</td><td>Simulated trades categorized by strategy + topic; equity = cash + open value</td><td>✅ Pass</td><td>closed=9, open=48, breakdown kinds=[strategy, strategy_topic, topic]; start $40,000 · cash $39,694.30 · open value $279.00 · equity $39,973.30 (fees excluded per snapshot note)</td><td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener noreferrer">Kalshi fee schedule (PDF)</a></td></tr>
+      <tr><td class="mono">demo-output-hygiene</td><td>Published demo-account outputs contain no private-key material</td><td>✅ Pass</td><td>Scanned data/live/demo-account.json + demo-trades.json: pem-hits=0; demo mode=dry-run (no secrets in this sandbox)</td><td><a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener noreferrer">Demo environment</a></td></tr>
+      <tr><td class="mono">snapshot-freshness</td><td>Snapshot timestamp present and reported, never invented</td><td>✅ Pass</td><td>generatedIso=2026-12-15T18:22:59.000Z (≈4 min old at audit time); counts: 10,063 events · 116,065 markets · 895 watch · 160 alerts · 74 high-ROI · 102 resolutions · 61 runs</td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener noreferrer">API Environments</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Also fixed this session</h2>
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>Item</th><th>Finding</th><th>Fix</th><th>Official source</th></tr></thead>
+    <tbody>
+      <tr><td>Baseline <code>npm run check</code> failing</td><td><code>tests/research-dashboard.test.mjs</code> #4 timed out: its wait condition required the “No forward paper trades” empty state, but committed <code>paper.json</code> now contains forward paper trades (fade/momentum open), so the page renders rows instead.</td><td>Accept either rendered form (empty state or <code>paper / open</code> rows); paper-vs-account distinctness assertions kept (blank balance, “Account not verified”); wait bound raised 500ms → ~5s.</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener noreferrer">Get Markets</a></td></tr>
+      <tr><td>Strategy execution exercised offline</td><td>Engine self-test and lab suites must pass without credentials or network.</td><td><code>node scripts/kalshi/selftest.mjs</code> (22 checks) and <code>tests/lab-strategy/lab-demo-trade</code> (22 tests) pass; demo-trade dry-run produced 0 intents / 0 placed (no secrets here — timestamp-only churn reverted).</td><td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener noreferrer">Create Order V2</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="notice small" style="margin-top:12px">Reproduce: <code>node scripts/kalshi/audit-live.mjs</code> then <code>node --test tests/session-597ed386-audit.test.mjs</code>. The sandbox for this session cannot reach <code>*.kalshi.co</code> (TLS failure verified), so live refresh remains the GitHub Actions collector's job on <code>main</code>; the next push-triggered run republishes this data. See <a href="executive-summary.html">Executive summary</a>, <a href="connections.html">Connections</a> and <a href="flagged.html">Flagged for review</a>.</div>
+  <footer id="foot"></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

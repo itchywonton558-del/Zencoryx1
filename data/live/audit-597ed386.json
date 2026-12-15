@@ -1,0 +1,155 @@
+{
+  "session": "597ed386",
+  "generatedAt": "2026-12-15T18:28:41.186Z",
+  "dataDir": "docs/kalshi-live/data",
+  "snapshotGeneratedIso": "2026-12-15T18:22:59.000Z",
+  "summary": {
+    "checks": 18,
+    "pass": 17,
+    "fail": 0,
+    "flag": 1,
+    "alerts": 160,
+    "highRoiAlerts": 74,
+    "resolutions": 102,
+    "watchMarkets": 895,
+    "orderbooks": 20,
+    "emptyOrderbooks": 0,
+    "openPaperPositions": 48,
+    "closedPaperTrades": 9
+  },
+  "checks": [
+    {
+      "id": "env-demo-api-base",
+      "requirement": "Snapshot comes from the Kalshi DEMO API base only",
+      "status": "pass",
+      "detail": "environment=demo apiBase=https://external-api.demo.kalshi.co/trade-api/v2 authUsed=false",
+      "source": "https://docs.kalshi.com/getting_started/api_environments"
+    },
+    {
+      "id": "topic-scope-meta",
+      "requirement": "Exactly the five requested topics (gas, elections, culture, crypto, golf)",
+      "status": "pass",
+      "detail": "meta.topics=[gas, elections, culture, crypto, golf]",
+      "source": "https://docs.kalshi.com/api-reference/market/get-markets"
+    },
+    {
+      "id": "topic-scope-events",
+      "requirement": "Events file groups events under the same five topics only",
+      "status": "pass",
+      "detail": "events.topics keys=[crypto, culture, elections, gas, golf]",
+      "source": "https://docs.kalshi.com/api-reference/events/get-events"
+    },
+    {
+      "id": "gas-topic-series",
+      "requirement": "Gas topic contains no crude-oil series (strict topic discipline)",
+      "status": "flag",
+      "detail": "oil-like series inside gas top events: [KXWTIMAX, KXWTI, KXBRENTD, KXWTIMIN] — collector topic mapping needs owner review",
+      "source": "https://docs.kalshi.com/api-reference/events/get-events",
+      "flagged": [
+        "KXWTIMAX",
+        "KXWTI",
+        "KXBRENTD",
+        "KXWTIMIN"
+      ]
+    },
+    {
+      "id": "alerts-threshold",
+      "requirement": "Every stored alert is a swing >= $0.10 in either direction (inclusive)",
+      "status": "pass",
+      "detail": "threshold=0.1 alerts=160 below-0.10=0 min|delta|=0.1",
+      "source": "https://docs.kalshi.com/api-reference/market/get-market-candlesticks"
+    },
+    {
+      "id": "alerts-arithmetic",
+      "requirement": "Alert delta equals to-minus-from and direction matches its sign",
+      "status": "pass",
+      "detail": "delta-mismatch=0 direction-mismatch=0",
+      "source": "https://docs.kalshi.com/api-reference/market/get-market-candlesticks"
+    },
+    {
+      "id": "alerts-topic-source",
+      "requirement": "Every alert is in the five topics and links to the official demo market endpoint",
+      "status": "pass",
+      "detail": "bad-topic=0 bad-source=0 topics=culture,crypto,gas,elections,golf",
+      "source": "https://docs.kalshi.com/api-reference/market/get-markets"
+    },
+    {
+      "id": "high-roi-filter",
+      "requirement": "Selective chat filter reproduces: edge >= $0.05 AND ROI >= 25% (heuristic, not a trained model)",
+      "status": "pass",
+      "detail": "modelled-alerts=160 highROI=74 recomputation-mismatches=0 meta.highRoiAlerts=74",
+      "source": "https://docs.kalshi.com/api-reference/market/get-markets"
+    },
+    {
+      "id": "alert-catalyst-labels",
+      "requirement": "Candidate headlines near a swing are labelled causality-NOT-established",
+      "status": "pass",
+      "detail": "alerts-with-candidates=65 unlabelled=0",
+      "source": "https://docs.kalshi.com/api-reference/events/get-events"
+    },
+    {
+      "id": "resolutions-yes-no",
+      "requirement": "Tracked events record how they resolved: result is yes or no, settlement consistent (yes=1, no=0)",
+      "status": "pass",
+      "detail": "resolutions=102 yes=32 no=70 bad-result=0 bad-settlement=0",
+      "source": "https://docs.kalshi.com/getting_started/market_lifecycle"
+    },
+    {
+      "id": "orderbook-levels",
+      "requirement": "Liquidity levels have price in ($0,$1) and non-negative contracts available; best bid matches levels",
+      "status": "pass",
+      "detail": "books=20 empty-books=0 bad-levels=0",
+      "source": "https://docs.kalshi.com/api-reference/market/get-market-orderbook",
+      "flagged": []
+    },
+    {
+      "id": "ticks-chart-ready",
+      "requirement": "Stored ticks are time-ordered with prices inside [$0,$1] (chart X=time, Y=price)",
+      "status": "pass",
+      "detail": "series=128 points=2903 unsorted=0 out-of-range=0",
+      "source": "https://docs.kalshi.com/api-reference/market/get-market-candlesticks"
+    },
+    {
+      "id": "watch-markets",
+      "requirement": "Watched markets are confined to the five topics with contract prices inside [$0,$1]",
+      "status": "pass",
+      "detail": "watch-markets=895 bad-topic=0 bad-price=0 meta.watch=895",
+      "source": "https://docs.kalshi.com/api-reference/market/get-markets"
+    },
+    {
+      "id": "strategies-categorized",
+      "requirement": "Every paper strategy declares a trade type plus trigger/entry/exit rules",
+      "status": "pass",
+      "detail": "swing-reversion (Event-driven mean reversion); model-high-roi (Heuristic model selection); momentum (Trend continuation); resolution-hold (Resolution carry / hold)",
+      "source": "https://docs.kalshi.com/getting_started/demo_env"
+    },
+    {
+      "id": "portfolio-categorized",
+      "requirement": "Simulated trades are categorized by strategy and topic; closed trades record their resolution",
+      "status": "pass",
+      "detail": "closed=9 uncategorized=0 breakdown-kinds=[strategy, strategy_topic, topic] open=48",
+      "source": "https://docs.kalshi.com/getting_started/market_lifecycle"
+    },
+    {
+      "id": "portfolio-arithmetic",
+      "requirement": "Paper portfolio equity = cash + open value (per summary as published by the engine)",
+      "status": "pass",
+      "detail": "start=40000 cash=39694.3 openValue=279 equity=39973.3 realizedPnl=4 unrealizedPnl=-30.7 (fees excluded per snapshot note)",
+      "source": "https://kalshi.com/docs/kalshi-fee-schedule.pdf"
+    },
+    {
+      "id": "demo-output-hygiene",
+      "requirement": "Published demo-account outputs contain no PEM/private-key material",
+      "status": "pass",
+      "detail": "scanned=[data/live/demo-account.json, data/live/demo-trades.json] pem-hits=0 demoAccount.status=dry-run",
+      "source": "https://docs.kalshi.com/getting_started/demo_env"
+    },
+    {
+      "id": "snapshot-freshness",
+      "requirement": "Committed snapshot timestamp is present and reported with its age (collector refreshes on GitHub Actions)",
+      "status": "pass",
+      "detail": "generatedIso=2026-12-15T18:22:59.000Z age-at-audit≈6min counts={\"events\":10063,\"markets\":116065,\"watch\":895,\"alerts\":160,\"highRoiAlerts\":74,\"resolutions\":102,\"openPositions\":48,\"closedTrades\":9,\"runs\":61}",
+      "source": "https://docs.kalshi.com/getting_started/api_environments"
+    }
+  ]
+}
