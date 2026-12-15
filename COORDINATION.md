@@ -2209,3 +2209,33 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 - **Execution-workflow evidence:** reviewed the YAML for `Kalshi demo forward-test trader`, `Strategy Lab (Collect, Backtest & Demo Paper Runner)`, `Strategy lab 94307ecf (paper + demo)`, `Strategy lab 82e871ee (demo paper)`, `Portfolio sync (demo)`, and `Demo exec validation`. Found overlapping order-capable paths gated by workflow inputs/secrets/vars; this is a configuration risk, not evidence of duplicate orders/fills. Latest listed historical run for the 30-minute runner is successful on `main` (run `49493481914`, ~10h old); no recent run for that workflow appeared in the eight-item query. Other strategy-lab runs were running/pending during audit, so their outcomes were not inferred. No workflow was dispatched by this session.
 - **Official documentation references:** [GitHub Actions secrets](https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions), [GitHub schedules](https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#schedule), [Vercel environment variables](https://vercel.com/docs/environment-variables), [Supabase Edge Functions](https://supabase.com/docs/guides/functions), [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [Linear GraphQL](https://linear.app/developers/graphql), [Notion API](https://developers.notion.com/reference/intro), [Google Drive](https://developers.google.com/workspace/drive/api/guides/about-sdk), [Docs](https://developers.google.com/workspace/docs/api/reference/rest), [Sheets](https://developers.google.com/workspace/sheets/api/reference/rest), [Slides](https://developers.google.com/workspace/slides/api/reference/rest).
 - **Deployment/PR:** no pull request has been created yet; Pages deployment was not checked because the only changes are documentation and branch has not yet been pushed after these edits.
+---
+
+## Arena Session `e0812464` — cross-app suite: verified writes to Supabase / Linear / Notion / Google Docs / Google Sheets / Drive + limitations log (2026-12-15, IN PROGRESS)
+- **Session ID:** `e0812464`
+- **Branch:** `arena/e0812464-zencoryx1` (Arena-fixed; branched from `bfc03ef` on `main`, working tree == `main` at claim). Platform constraint forbids switching/creating/pushing any other branch — all work, commits, push and the PR use this branch.
+- **Connected apps state (checked 2026-12-15 via `list_connector_tools`):** `github` = `unsupported` (git/gh CLI used); `vercel` = **enabled** (team `vercx`); `supabase` = **enabled**; `linear` = **enabled**; `notion` = **enabled**; `google_docs` = **enabled**; `google_sheets` = **enabled**; `google_drive` = **enabled**; `google_slides` = **enabled**. This is the first session with the Google + Linear + Notion + Supabase write paths actually available — every prior 2026-12-15 session recorded those apps as `disconnected`/login-gated.
+- **Why this scope:** the user's brief (full suite of connections + a limitations/manual-review section + a review log) could not be completed by any prior session because the apps were off. The connectors are on now; this session verifies, documents and logs the real state, makes bounded real writes where the user's brief asks for the suite, and records everything for manual review. No Kalshi key material is handled anywhere; no Vercel settings are changed; `data/live/**`, `scripts/**`, `docs/kalshi-live/**`, `site/**`, `api/**`, `server/**`, `supabase/functions/**` are **not edited**.
+- **Claimed scope (non-overlapping):**
+  - `COORDINATION.md` (this claim + final PR/merge/Pages record only)
+  - `LIMITATIONS.md` (append-only new dated section: connected-tools limitations + manual review log)
+  - `docs/CONNECTOR_LIMITATIONS.md` (append-only new dated re-verification section)
+  - `docs/cross-app-2026-12-15.md` (new file: the cross-app suite record — links, IDs, verification evidence)
+  - **No other repo files.** No `index.html` / navigation edits (site nav is a shared output).
+- **External (bounded) writes:**
+  - Supabase project `zencoryx-kalshi-demo` (`feaxzaenefobyfiuyyur`): read-only verification (schema/RLS/functions/usage); no table drops; seeds only genuine committed-repo data if the schema check supports it; function probe `/kalshi/health` only.
+  - Google Sheets `1kIqoPhUSoAeVDbPJT9j5pikEVqIZ3N8l0v_T6i1FZ1E` ("Zencoryx Kalshi Demo — Trades & Alerts Log"): append one new dated tab exporting committed repo data (alerts/resolutions/strategy verdicts/top events) + source links. Register sheet `1JAAD-L6xcT95jYWuhbNqym8oftUR2yqoakd6cL9EbCw` is read-only checked, not edited.
+  - Google Doc `1PxJQVc5HxjmCRTS1ZQlCEIeQQVHXYhHaHTUl9GcqzXI`: append one dated addendum.
+  - Notion page `436f5ba3-4326-81a4-9b35-ddd5879de044`: append dated blocks (status + limitations + links).
+  - Linear team X24 / project `81602790-3ff6-441f-9b6d-48e093e2ec8c`: list issues; create only genuinely missing issues for known open flags (deduplicated against X24-*).
+  - Google Drive: list prior deliverables; create one folder `Zencoryx Kalshi Demo — 2026-12-15` and upload one report file. No deletions, no sharing changes.
+  - Google Slides: list only (no deck requested; report as not created to avoid clutter).
+- **Security:** the demo Ed25519 key in the brief is treated as exposed (F-01) and is never written anywhere. No Supabase service keys, no Kalshi secrets in any connector payload.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| X-1 Claim + repo baseline | in progress | e0812464 | `COORDINATION.md` | Base == main `bfc03ef`; tree clean; npm checks to run before PR |
+| X-2 Connector validation + live verification | in progress | e0812464 | — | validate_credential for all 8 apps; Supabase health/schema/RLS read; Kalshi health probe via fetch_page |
+| X-3 Cross-app writes (Sheets tab, Doc addendum, Notion blocks, Linear issues, Drive folder+file) | in progress | e0812464 | external only | Real data only; source links mandatory; no deletes |
+| X-4 Limitations + manual-review log (LIMITATIONS.md, docs/CONNECTOR_LIMITATIONS.md, new docs/cross-app-2026-12-15.md) | in progress | e0812464 | those 3 files | Every claim tied to a connector result or an official URL |
+| X-5 PR + merge + Pages confirmation + final record | in progress | e0812464 | `COORDINATION.md` | Per brief: merge without waiting; confirm Pages; do not merge a broken site |
