@@ -1,0 +1,127 @@
+{
+  "sessionId": "38bb2996",
+  "generatedOn": "2026-12-15",
+  "policy": "Flagged items do not block the merge. Every row carries an official source link. Unverifiable public values are left blank.",
+  "items": [
+    {
+      "id": "F-38-01",
+      "item": "Google News RSS terms restrict use of the feed.",
+      "severity": "High",
+      "status": "Flagged for manual review",
+      "value": "Personal feed reader, personal non-commercial use only",
+      "action": "Review whether the site's candidate-headline feature should continue to use this feed; replace or remove if the usage is outside the stated terms.",
+      "sourceUrl": "https://news.google.com/rss",
+      "sourceLabel": "Google News RSS official feed"
+    },
+    {
+      "id": "F-38-02",
+      "item": "Demo-exchange prices and behavior may not reflect production markets.",
+      "severity": "High",
+      "status": "Documented limitation",
+      "value": "Mock funds; separate credentials; prices may not reflect production",
+      "action": "Do not present demo P&L or liquidity as production-market evidence.",
+      "sourceUrl": "https://docs.kalshi.com/getting_started/demo_env",
+      "sourceLabel": "Kalshi Demo Environment docs"
+    },
+    {
+      "id": "F-38-03",
+      "item": "User-supplied demo API private key is treated as exposed.",
+      "severity": "High",
+      "status": "Open — account-owner action",
+      "value": "Private keys are not retrievable after creation; rotate at account settings",
+      "action": "Rotate the exposed demo key in the Kalshi demo account UI; store replacements only as server-side secrets.",
+      "sourceUrl": "https://docs.kalshi.com/getting_started/api_keys",
+      "sourceLabel": "Kalshi API Keys docs"
+    },
+    {
+      "id": "F-38-04",
+      "item": "Vercel Hobby deployment quota can block live relay redeploys.",
+      "severity": "Medium",
+      "status": "Documented limitation",
+      "value": "100 deployments/day; 1 concurrent deployment",
+      "action": "Avoid repeated deploy churn; wait for quota reset or upgrade before retrying a blocked production deploy.",
+      "sourceUrl": "https://vercel.com/docs/limits",
+      "sourceLabel": "Vercel Limits"
+    },
+    {
+      "id": "F-38-05",
+      "item": "Older Kalshi docs URL for fees is unreachable.",
+      "severity": "Low",
+      "status": "Resolved in this report by using current official fee sources",
+      "value": "",
+      "action": "Use the official Help Center fee article and the Kalshi fee-schedule PDF instead of the dead URL.",
+      "sourceUrl": "https://docs.kalshi.com/getting_started/fees",
+      "sourceLabel": "Dead official URL (manual review)"
+    },
+    {
+      "id": "F-38-06",
+      "item": "Older Vercel pause-a-project docs URL is unreachable.",
+      "severity": "Low",
+      "status": "Resolved in this report by using current official project/REST docs",
+      "value": "",
+      "action": "Use Vercel Managing Projects and Pause a Project REST API docs instead of the dead URL.",
+      "sourceUrl": "https://vercel.com/docs/projects/managing-projects/pause-a-project",
+      "sourceLabel": "Dead official URL (manual review)"
+    },
+    {
+      "id": "F-38-07",
+      "item": "Kalshi WebSocket connections require an authenticated handshake.",
+      "severity": "Medium",
+      "status": "Documented limitation",
+      "value": "Authenticated handshake required even for public market-data channels",
+      "action": "If the site adopts WebSockets, sign the handshake server-side with rotated demo credentials and never expose the private key in browser code.",
+      "sourceUrl": "https://docs.kalshi.com/getting_started/quick_start_websockets",
+      "sourceLabel": "Kalshi WebSocket Quick Start"
+    },
+    {
+      "id": "F-38-08",
+      "item": "REST market data is cached and can lag the exchange.",
+      "severity": "Medium",
+      "status": "Documented limitation",
+      "value": "Responses can lag by several seconds; filtered listings can lag longer",
+      "action": "Label REST snapshots with collection time; do not claim sub-second live pricing from REST alone.",
+      "sourceUrl": "https://docs.kalshi.com/getting_started/quick_start_market_data",
+      "sourceLabel": "Kalshi Market Data Quick Start"
+    },
+    {
+      "id": "F-38-09",
+      "item": "Supabase service_role bypasses Row Level Security.",
+      "severity": "High",
+      "status": "Documented limitation",
+      "value": "service_role bypasses RLS; keep server-side",
+      "action": "Never publish a service-role key to browser code or static Pages; audit grants and RLS on every exposed object.",
+      "sourceUrl": "https://supabase.com/docs/guides/database/postgres/row-level-security",
+      "sourceLabel": "Supabase RLS docs"
+    },
+    {
+      "id": "F-38-10",
+      "item": "Recorded paper strategy evidence is below the minimum sample for a profitability claim.",
+      "severity": "High",
+      "status": "Flagged for manual review",
+      "value": "N=9 closed trades; +$4 P&L; verdict insufficient-sample; min N=30",
+      "action": "Do not promote any strategy as profitable. Continue forward testing to at least the pre-registered sample threshold and apply fees/slippage.",
+      "sourceUrl": "https://github.com/itchywonton558-del/Zencoryx1/blob/arena/38bb2996-zencoryx1/data/live/robustness.json",
+      "sourceLabel": "Committed robustness snapshot"
+    },
+    {
+      "id": "F-38-11",
+      "item": "Parallel sessions produced overlapping cross-app artifacts and active claims.",
+      "severity": "Medium",
+      "status": "Logged; no duplicate external writes made",
+      "value": "e0812464, 5a3413a9, 90276244, 5a45e647 and others claim connected-tool / integration scopes",
+      "action": "Final integration should deduplicate canonical navigation and external mirror links, preserving every session's append-only record.",
+      "sourceUrl": "https://github.com/itchywonton558-del/Zencoryx1/blob/arena/38bb2996-zencoryx1/COORDINATION.md",
+      "sourceLabel": "Shared COORDINATION.md"
+    },
+    {
+      "id": "F-38-12",
+      "item": "Public vendor docs cannot confirm this account's connector enablement state.",
+      "severity": "Info",
+      "status": "Unverified public value left blank",
+      "value": "",
+      "action": "Treat connector state as a tool observation from this session; re-validate credentials in any later session before making claims.",
+      "sourceUrl": "https://developers.notion.com/reference/intro",
+      "sourceLabel": "Example official API docs (Notion)"
+    }
+  ]
+}

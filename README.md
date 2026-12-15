@@ -219,3 +219,26 @@ Session `arena-7c04567a` stopped committing at 2026-12-15T00:38Z with T9/T10/T11
 - **Verification run on the combined tree (2026-12-15):** `node --check` on every JS/MJS file (62 files via `scripts/check-js.js`, 0 failures); all JSON parses; `scripts/kalshi/selftest.mjs` 20/20; `server/kalshi.test.js` PASS (Ed25519 verify + query-string stripping); `scripts/check-links.js` 164 documents / 2,105 relative links / 0 broken; `python3 scripts/verify_site.py` 6/6 PASS; `python3 scripts/verify_audit_site.py` 35 checks PASS; `npm run check:terminal` 28/28 PASS; workflow-equivalent required-file, root-link and live-desk link checks all PASS.
 - **Connector state measured this session (read-only):** GitHub connector unsupported → `gh` CLI works; `vercel` disabled; `supabase`, `linear`, `notion`, `google_docs`, `google_sheets`, `google_drive` disconnected. No external writes performed; details in `COORDINATION.md`.
 - **Security:** no private key, key ID, or signing secret in any tracked file (credential-hygiene check PASS). Authenticated demo trading remains unexecuted; rotate the exposed key before any signed use: https://docs.kalshi.com/getting_started/api_keys
+
+---
+
+## Independent source-verification report — session `38bb2996` (2026-12-15)
+
+An isolated, reproducible audit is published at [`docs/session-38bb2996/index.html`](docs/session-38bb2996/index.html), with a [verification matrix](docs/session-38bb2996/verification.html), [Flagged for Review](docs/session-38bb2996/flagged.html), and [connected-tools limitations & maintained log](docs/session-38bb2996/limitations.html). Every table row on those pages links to an official source; values that could not be confirmed are blank and flagged, never inferred.
+
+| Area | Result | Official / primary source |
+|---|---|---|
+| Official pages checked | 47 URLs fetched this session; 44 verified or verified-with-redirect; 3 failed and flagged | [Source register](data/session-38bb2996/official-sources.json) · [Kalshi docs](https://docs.kalshi.com/welcome) |
+| Connected tools | 8 enabled connectors validated; GitHub connector unsupported, `git`/`gh` CLI used; no duplicate external writes | [Connector inventory](data/session-38bb2996/connector-inventory.json) · [GitHub Pages REST docs](https://docs.github.com/en/rest/pages/pages) |
+| Static table-row audit | 242 HTML documents and 2,828 static `<tr>` rows scanned; 1,804 source-linked, 251 flagged, 641 headers, 132 placeholders/empty | [Line-level audit](data/session-38bb2996/table-row-audit.json) |
+| Strategy robustness | N=9 closed paper trades, +$4 P&L, `insufficient-sample` verdict; no strategy promoted as profitable | [Robustness snapshot](data/live/robustness.json) · [Kalshi fee schedule](https://kalshi.com/docs/kalshi-fee-schedule.pdf) |
+
+Reproduce locally:
+
+```sh
+node scripts/session-38bb2996/verify-table-rows.mjs
+node scripts/session-38bb2996/build-report.mjs
+node --test tests/session-38bb2996-*.test.mjs
+```
+
+This session deliberately did not edit shared navigation, category pages, collector data, trading workflows, or external app artifacts owned by active parallel sessions. The final integration session may add one canonical link to the report after combined QA.
