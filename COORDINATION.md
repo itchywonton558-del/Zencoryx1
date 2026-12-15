@@ -1602,3 +1602,11 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 ### Security note (this session)
 - The brief pasted an Ed25519 private key. It is treated as COMPROMISED (F-01): never committed, never used, never printed. No authenticated Kalshi request or order will be made in this session. Demo-account reconciliation code is env-gated and dry-run-safe; it requires a ROTATED key stored server-side only.
 - Vercel connector is ENABLED for this session (verified via list_connector_tools 2026-12-15). No Vercel resources will be modified except read-only listing; any deployment/env change would be logged here first.
+
+---
+
+## Session `77e630e4` — credential exposure and implementation review (2026-12-15)
+- **Session ID:** `77e630e4` · **Branch:** `arena/77e630e4-zencoryx1` (Arena-fixed) · **Base:** `5068f134092ebafe6d58695cea1c0c4d3d5c8dda`.
+- **Claimed scope:** `docs/session-77e630e4/**` (isolated security/implementation review and manual-review report) + this append-only section of `COORDINATION.md`. No changes to shared dashboard, live data, strategy engine, workflows, or navigation. Only GitHub/Git operations are in scope; no other connected apps will be used.
+- **Task:** review the current repository and code for credential handling and completion gaps; document findings with source links and local evidence, without reproducing or storing any credential material. Report the immediate rotation requirement for the demo key supplied in the current request. Verify the report and linked local paths; request any shared-page integration rather than editing shared navigation.
+- **Status:** claim only; review and verification not yet started.
