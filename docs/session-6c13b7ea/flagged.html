@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flagged for Review — Session 6c13b7ea</title>
+<style>
+  :root { --ink:#14213d; --muted:#5b6472; --line:#e3e8ef; --accent:#0b6e4f; --warn:#8a5a00; --bad:#a4262c; --bg:#f7f9fc; }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); margin: 0; }
+  header { background: var(--ink); color: #fff; padding: 18px 22px; }
+  header h1 { margin: 0 0 4px; font-size: 21px; }
+  header p { margin: 0; color: #c9d2e0; font-size: 13.5px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 22px; }
+  h2 { font-size: 17px; border-bottom: 2px solid var(--line); padding-bottom: 6px; margin-top: 30px; }
+  table { border-collapse: collapse; width: 100%; background: #fff; font-size: 13px; margin: 10px 0; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #eef2f8; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .ok { background: #d9f2e6; color: var(--accent); } .warn { background: #fdf0d5; color: var(--warn); }
+  .bad { background: #fbe2e2; color: var(--bad); } .neutral { background: #e8edf5; color: var(--muted); }
+  nav a { display: inline-block; margin: 4px 10px 4px 0; color: var(--accent); font-weight: 600; text-decoration: none; }
+  footer { color: var(--muted); font-size: 12.5px; padding: 18px 22px 30px; max-width: 1100px; margin: 0 auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Flagged for Review — Session 6c13b7ea</h1>
+  <p>Non-blocking irregularities and unverified items · 2026-12-15 ·
+  <a href="index.html" style="color:#8fd0b5;">← session home</a></p>
+</header>
+<main>
+<nav>
+  <a href="index.html">Executive Summary</a>
+  <a href="trades.html">Strategies &amp; Trades</a>
+  <a href="verification.html">Verification</a>
+  <a href="limitations.html">Limitations</a>
+  <a href="../../flagged.html">Repo-wide Flagged page</a>
+</nav>
+<p>Nothing below blocks the merge. Each item names its evidence and the decision it needs from a human.</p>
+<table>
+  <tr><th>ID</th><th>Item</th><th>Evidence</th><th>Why flagged</th><th>Requested action</th></tr>
+  <tr>
+    <td>F-6c13-01</td>
+    <td>Demo Ed25519 key was pasted in plain text in the project brief</td>
+    <td>brief text (this session); consistent with repo-wide F-01/F-02/F-10/F-45-03</td>
+    <td>Any key that has transited chat should be treated as exposed. This session used it as the user explicitly instructed (demo account, simulated money) and stored it only in Vercel's encrypted env — but exposure history stands.</td>
+    <td>Rotate the demo key at <a href="https://demo.kalshi.co/account/profile">demo.kalshi.co → Account &amp; security → API Keys</a> when convenient, then update the two Vercel projects' <code>KALSHI_DEMO_PRIVATE_KEY</code> / <code>KALSHI_DEMO_KEY_ID</code> (docs: <a href="https://docs.kalshi.com/getting_started/api_keys">API keys</a>).</td>
+  </tr>
+  <tr>
+    <td>F-6c13-02</td>
+    <td>GitHub Actions secrets/variables cannot be set by this integration</td>
+    <td>HTTP 403 “Resource not accessible by integration” on both APIs (M-02/M-03)</td>
+    <td>Automated signed workflows (<code>Portfolio sync (demo)</code>, future trading cron) stay dormant until secrets exist. Repo is public — secrets are the only safe channel (docs: <a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions">Using secrets in GitHub Actions</a>).</td>
+    <td>Owner: add repository secrets <code>KALSHI_DEMO_KEY_ID</code> and <code>KALSHI_DEMO_PRIVATE_KEY</code> (Settings → Secrets and variables → Actions). The workflows then activate with no code change.</td>
+  </tr>
+  <tr>
+    <td>F-6c13-03</td>
+    <td>Vercel Hobby young-team deployment quota blocks all new builds</td>
+    <td>HTTP 402 <code>api-deployments-young-hobby-team-24h</code> (“try again in 24 hours (more than 100)”)</td>
+    <td>Execution function cannot be deployed until the window rolls (~2026-12-16) or the account gains capacity. Same blocker as F-21/F-45-08.</td>
+    <td>Either wait for the quota window (this PR's merge will be re-tried against PR previews), or in the Vercel dashboard deploy/promote from <code>main</code> once merged (0 new builds needed to promote an existing deployment — see <a href="../session-f64126a0/index.html">f64126a0's promote notes</a>).</td>
+  </tr>
+  <tr>
+    <td>F-6c13-04</td>
+    <td>Order-payload field-name discrepancy in <code>tools/demo_smoke_trade.mjs</code></td>
+    <td>Tool builds <code>count_fp</code>/<code>price_dollars</code>; official Create Order V2 documents <code>count</code>/<code>price</code> (fixed-point strings) — <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2">source</a></td>
+    <td>Both cannot be right. The smoke tool's payload has never been exercised against the live API (no authenticated run ever completed), so the discrepancy never surfaced. This session's <code>api/demo-exec.js</code> follows the official field names.</td>
+    <td>Manual review: confirm which field names the demo API accepts (first live order will prove it — the journal records verbatim request/response). Update the smoke tool to the accepted schema.</td>
+  </tr>
+  <tr>
+    <td>F-6c13-05</td>
+    <td>Supabase / Linear / Notion / Google Docs / Google Sheets integrations absent</td>
+    <td><code>list_connector_tools</code> 2026-12-15: all five <code>disconnected</code></td>
+    <td>The brief asks for a full suite of connections; only GitHub (+ Vercel this session) is available. Prior sessions' external artifacts (Supabase schema, Linear X24-13 references) could not be re-verified.</td>
+    <td>Reconnect the apps when convenient; this session's <a href="limitations.html">limitations page</a> records exactly what to re-inspect.</td>
+  </tr>
+  <tr>
+    <td>F-6c13-06</td>
+    <td>Trade actions are triggered by authenticated GET (query token)</td>
+    <td><code>api/demo-exec.js</code> design; operator tooling is URL-based</td>
+    <td>Side-effecting GET is unorthodox (CSRF-style risk if the URL leaks). Mitigated: desk token required, hard order caps (≤10 contracts / ≤$5 notional / ≤20 orders per call), demo account only, token rotatable in Vercel env.</td>
+    <td>Review acceptable; alternatively switch to POST-based trigger when the deployment plane allows.</td>
+  </tr>
+  <tr>
+    <td>F-6c13-07</td>
+    <td>Authenticated demo calls and first executed orders not yet run</td>
+    <td>journal table empty by design; see <a href="trades.html">trades page</a></td>
+    <td>Everything is wired but the execution plane is quota-blocked (F-6c13-02/03). No profitability claim exists or is implied.</td>
+    <td>When unblocked, run <code>node tools/demo_exec_client.mjs --url &lt;fn&gt; --token &lt;desk&gt; account</code> then <code>strategy-run</code>; journal fills in and this flag closes.</td>
+  </tr>
+</table>
+</main>
+<footer>Unverified values stay blank; interpretations are labeled as such. This page exists so every open question can be reviewed after the site is live.</footer>
+</body>
+</html>

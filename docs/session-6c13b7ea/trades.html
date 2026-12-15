@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hypothesis, Strategies &amp; Trade Journal — Session 6c13b7ea</title>
+<style>
+  :root { --ink:#14213d; --muted:#5b6472; --line:#e3e8ef; --accent:#0b6e4f; --warn:#8a5a00; --bad:#a4262c; --bg:#f7f9fc; }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); margin: 0; }
+  header { background: var(--ink); color: #fff; padding: 18px 22px; }
+  header h1 { margin: 0 0 4px; font-size: 21px; }
+  header p { margin: 0; color: #c9d2e0; font-size: 13.5px; }
+  main { max-width: 1080px; margin: 0 auto; padding: 22px; }
+  h2 { font-size: 17px; border-bottom: 2px solid var(--line); padding-bottom: 6px; margin-top: 30px; }
+  h3 { font-size: 15px; margin: 18px 0 6px; }
+  table { border-collapse: collapse; width: 100%; background: #fff; font-size: 13px; margin: 10px 0 4px; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #eef2f8; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .ok { background: #d9f2e6; color: var(--accent); } .warn { background: #fdf0d5; color: var(--warn); }
+  .bad { background: #fbe2e2; color: var(--bad); } .neutral { background: #e8edf5; color: var(--muted); }
+  .note { background: #fff; border-left: 4px solid var(--accent); padding: 10px 14px; margin: 12px 0; }
+  .warnbox { background: #fff; border-left: 4px solid var(--warn); padding: 10px 14px; margin: 12px 0; }
+  nav a { display: inline-block; margin: 4px 10px 4px 0; color: var(--accent); font-weight: 600; text-decoration: none; }
+  footer { color: var(--muted); font-size: 12.5px; padding: 18px 22px 30px; max-width: 1080px; margin: 0 auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hypothesis → Testable Strategies → Actual Performance</h1>
+  <p>Session 6c13b7ea · execution layer (complements the <a href="../kalshi-live/hypothesis.html" style="color:#8fd0b5;">H0–H6 Hypothesis Lab</a>) ·
+  <a href="index.html" style="color:#8fd0b5;">← session home</a></p>
+</header>
+<main>
+
+<nav>
+  <a href="index.html">Executive Summary</a>
+  <a href="verification.html">Verification</a>
+  <a href="limitations.html">Limitations</a>
+  <a href="flagged.html">Flagged</a>
+  <a href="../kalshi-live/portfolio.html">Simulated Portfolio (engine)</a>
+</nav>
+
+<h2>1. The hypothesis</h2>
+<div class="note">
+<p><b>H1 — Swing overreaction (mean reversion).</b> In thin, event-driven Kalshi demo markets, last-price
+swings of ≥&nbsp;$0.10 overreact to information; buying the side that just got cheaper captures a partial
+retrace. <b>Trade rule S1:</b> on each qualifying swing alert (≤&nbsp;8&nbsp;h old), buy the opposite side at its
+current ask, 2 contracts, ask ∈ [0.05,&nbsp;0.60].</p>
+<p><b>H2 — Model edge.</b> The alert engine's probability model carries edge when |model&nbsp;−&nbsp;price| ≥&nbsp;0.05
+and the model's side is still cheap. <b>Trade rule S2:</b> buy the model side at ask ∈ [0.03,&nbsp;0.50], 2 contracts.</p>
+<p><b>H3 — Momentum (deliberate contrast arm).</b> The same triggers may instead continue. <b>Trade rule S3:</b>
+on the <i>same</i> alerts as S1, buy the side that moved up at ask ∈ [0.20,&nbsp;0.90], 1 contract.
+S1 vs S3 on identical triggers is the cleanest available test of reversion-vs-momentum: if both lose, the
+trigger itself is toxic, not the direction.</p>
+</div>
+<p><b>Pre-registered falsification criteria.</b> A strategy is declared <i>not profitable</i> (and disabled) if,
+after ≥&nbsp;30 closed trades, its realized win rate ≤&nbsp;50% with mean P&amp;L per trade ≤&nbsp;0 under the fee
+stress below; H1 is also rejected if S3 beats S1 on the shared trigger set at n&nbsp;≥&nbsp;30. With fewer than
+30 closed trades the only admissible verdict is <code>insufficient-sample</code> (see
+<a href="../kalshi-live/hypothesis.html">the lab's power analysis</a>: at the current win rate the 95% Wilson
+interval spans almost the whole probability range).</p>
+
+<h2>2. How the hypothesis is tested (end to end, automated)</h2>
+<table>
+  <tr><th>Step</th><th>Mechanism</th><th>Evidence</th></tr>
+  <tr><td>1. Observe</td><td>GitHub Actions collector polls the public Kalshi demo API; commits <code>data/live/markets.json</code> + <code>alerts.json</code> (swing threshold $0.10)</td><td>snapshot <code>generatedIso</code> shown below, rendered live from the data files</td></tr>
+  <tr><td>2. Decide</td><td><code>node scripts/demo-trader/plan.mjs</code> — deterministic, offline, journal-deduped; writes <code>data/demo-trades/plan.json</code> (candidates <b>and</b> skips with reasons)</td><td>14/14 unit tests (<code>scripts/demo-trader/strategies.test.mjs</code>) incl. determinism and cap checks</td></tr>
+  <tr><td>3. Execute</td><td><code>api/demo-exec.js</code> on Vercel: <code>action=strategy_run</code> fetches plan.json from GitHub raw and places capped Create&nbsp;Order&nbsp;V2 orders on the demo account (≤&nbsp;10 contracts and ≤&nbsp;$5 notional per order, ≤&nbsp;20 orders per run; requires desk token + <code>ALLOW_DEMO_TRADES=true</code> + <code>execute=1</code>)</td><td>order schema verified against <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2">official Create Order V2</a>; currently quota-blocked (see <a href="limitations.html">limitations</a>)</td></tr>
+  <tr><td>4. Verify fills</td><td>Only API-reported fills are recorded — <code>fill_count</code>/<code>remaining_count</code> from the 201 response, then <code>GET /portfolio/fills</code>. A 201 is “accepted”, never assumed filled (official docs say exactly this).</td><td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2">docs: “A 201 means the order was accepted, not that it is resting: check remaining_count.”</a></td></tr>
+  <tr><td>5. Track</td><td><code>data/demo-trades/journal.json</code> + account snapshots → categorized performance tables (strategy × topic), rendered on this page</td><td>rows appear as captures land; values copied verbatim from API responses</td></tr>
+  <tr><td>6. Critique</td><td>7-axis robustness critique (below) applied to whatever results accumulate — conclusions are only allowed within its limits</td><td>this page</td></tr>
+</table>
+
+<h2>3. Strategy parameters (pre-registered)</h2>
+<table>
+  <tr><th>Strategy</th><th>Hypothesis</th><th>Entry</th><th>Size</th><th>Skip conditions</th></tr>
+  <tr><td><code>swing-reversion</code> (S1)</td><td>H1</td><td>Opposite side of a ≥$0.10 swing, at its ask ∈ [0.05, 0.60]</td><td>2 contracts</td><td>untradeable book (ask 0 or 1), market not <code>active</code>, ticker already in journal, alert &gt; 8 h old, missing quote</td></tr>
+  <tr><td><code>model-high-roi</code> (S2)</td><td>H2</td><td>Model side when model edge ≥ 0.05, ask ∈ [0.03, 0.50]</td><td>2 contracts</td><td>same, plus no model on the alert</td></tr>
+  <tr><td><code>momentum-confirm</code> (S3)</td><td>H3</td><td>Side that moved up, at its ask ∈ [0.20, 0.90]</td><td>1 contract</td><td>same as S1</td></tr>
+</table>
+<p>Sizing is deliberately tiny (notional ≤ $2/trade typical) because the sample, not the stake, is the scarce
+resource. Side semantics follow the repo's established V2 mapping
+(<code>bid</code>=buy YES, <code>ask</code>=sell YES ≡ buy NO at 1&nbsp;−&nbsp;no_ask;
+see <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/server/index.js">server/index.js</a>
+and the official <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2">“single-book bid/ask side”</a> description) —
+this mapping itself is listed as an interpretation on the <a href="flagged.html">flagged page</a>.</p>
+
+<h2>4. Current plan (rendered from data/demo-trades/plan.json)</h2>
+<div class="note">Numbers below are rendered at view time from the committed data files — nothing on this page is hand-typed.</div>
+<p class="mono" id="plan-meta">loading…</p>
+<table id="plan-table">
+  <tr><th>Strategy</th><th>Topic</th><th>Market</th><th>Side</th><th>Ask&nbsp;$</th><th>Qty</th><th>Reason (from generator)</th><th>Source</th></tr>
+</table>
+
+<h2>5. Executed demo trades (data/demo-trades/journal.json)</h2>
+<div class="warnbox"><b>Status: execution pending.</b> Orders are placed only through the deployed, gated function.
+The Vercel REST deployment quota (HTTP 402 <code>api-deployments-young-hobby-team-24h</code>) currently prevents a
+build carrying this function; GitHub Actions cannot store the key (secrets API 403). This table fills
+automatically from the journal the moment an execution run lands. It is intentionally empty rather than
+simulated — see <a href="flagged.html">F-6c13-07</a>.</div>
+<table id="journal-table">
+  <tr><th>Time</th><th>Strategy</th><th>Topic</th><th>Market</th><th>Side</th><th>Price</th><th>Qty</th><th>Order id</th><th>Fills</th><th>Source</th></tr>
+</table>
+
+<h2>6. Baseline: engine simulation (mode:&nbsp;sim) for comparison</h2>
+<p>The repo's in-engine paper trading (kept strictly separate from actual demo-account orders) provides the
+comparison baseline. Rendered live from <code>data/live/portfolio.json</code>:</p>
+<div class="note mono" id="sim-summary">loading…</div>
+
+<h2>7. Robustness critique (7 axes — applied to any result before it counts)</h2>
+<table>
+  <tr><th>#</th><th>Axis</th><th>Critique</th><th>Mitigation in this design</th></tr>
+  <tr><td>1</td><td>Sample size / power</td><td>n&lt;30 closed trades proves nothing; win-rate CIs are enormous at these counts.</td><td>Pre-registered minimum n=30 per strategy; interim verdicts must say <code>insufficient-sample</code>; Wilson intervals reported by the <a href="../kalshi-live/hypothesis.html">lab</a>.</td></tr>
+  <tr><td>2</td><td>Fees &amp; slippage</td><td>Simulated P&amp;L omits fees; Kalshi charges per-contract fees that scale with price (see fee audit in <a href="../session-f64126a0/index.html">session-f64126a0</a> — formula itself is flagged, not restated here).</td><td>Real fills on the demo account include the exchange's own economics; journal records actual executed prices; all profit claims must survive a ±5¢/contract cost stress.</td></tr>
+  <tr><td>3</td><td>Execution risk</td><td>Limit orders at the ask may rest unfilled; assuming fills inflates results.</td><td>Only <code>fill_count</code> from the API is recorded; 201 ≠ fill (official docs). Unfilled orders stay in the journal as <code>remaining</code>.</td></tr>
+  <tr><td>4</td><td>Parameter sensitivity</td><td>Thresholds (0.10 swing, ask bands, 8 h window) could be curve-fit.</td><td>Parameters were fixed before seeing execution results and are versioned in <code>strategies.mjs</code>; sensitivity grid is scheduled as follow-up, not retro-fitting.</td></tr>
+  <tr><td>5</td><td>Regime &amp; concentration</td><td>The current plan is dominated by one event cluster (culture / franchise markets) — correlated bets, effective n is smaller than row count.</td><td>Candidate caps (≤5/strategy/run) limit cluster damage; concentration (HHI/N_eff) reported by the <a href="../session-f64126a0/index.html">f64126a0 lab</a>; topic breakdown kept in all tables.</td></tr>
+  <tr><td>6</td><td>Multiple comparisons</td><td>Testing many strategies then reporting the winner is how fake edges are born.</td><td>S1/S3 contrast arm pre-registered on identical triggers; the hypothesis page's H0–H6 lab owns the formal testing protocol; disabled strategies stay visible.</td></tr>
+  <tr><td>7</td><td>Data quality / environment</td><td>Demo environment quirks (oversized demo volumes, crossed books) can mimic signals; this is simulated money, not a live-money claim.</td><td>Untradeable books skipped; demo irregularities tracked on the shared <a href="../../flagged.html">Flagged page</a>; nothing extrapolates to production trading.</td></tr>
+</table>
+
+<script>
+async function jget(u) { const r = await fetch(u); if (!r.ok) throw new Error(u + ' -> ' + r.status); return r.json(); }
+function cell(t) { const d = document.createElement('td'); d.textContent = t === null || t === undefined ? '—' : String(t); return d; }
+function link(href, label) { const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = label; return a; }
+(async () => {
+  try {
+    const plan = await jget('../../data/demo-trades/plan.json');
+    document.getElementById('plan-meta').textContent =
+      `plan generated ${plan.generatedIso} · generator ${plan.generator} · ${plan.candidates.length} candidates · ${plan.skips.length} skips recorded`;
+    const t = document.getElementById('plan-table');
+    for (const c of plan.candidates) {
+      const tr = document.createElement('tr');
+      tr.append(cell(c.strategy), cell(c.topic), cell(c.ticker), cell(c.side), cell(c.price), cell(c.count));
+      const r = cell(c.reason); tr.append(r);
+      const src = document.createElement('td'); src.append(link(c.kalshiUrl, 'kalshi.com'), document.createTextNode(' · '), link(c.apiUrl, 'API')); tr.append(src);
+      t.append(tr);
+    }
+    let journal = { trades: [] };
+    try { journal = await jget('../../data/demo-trades/journal.json'); } catch (e) { /* pending */ }
+    const jt = document.getElementById('journal-table');
+    if (!journal.trades || journal.trades.length === 0) {
+      const tr = document.createElement('tr'); const td = cell('No executed orders yet — see status box above.'); td.colSpan = 10; tr.append(td); jt.append(tr);
+    } else {
+      for (const t2 of journal.trades) {
+        const tr = document.createElement('tr');
+        tr.append(cell(t2.ts || t2.iso), cell(t2.strategy), cell(t2.topic), cell(t2.ticker), cell(t2.side), cell(t2.price), cell(t2.count), cell(t2.orderId), cell(t2.fillCount));
+        const src = document.createElement('td');
+        if (t2.kalshiUrl) src.append(link(t2.kalshiUrl, 'market')); else src.textContent = '—';
+        tr.append(src); jt.append(tr);
+      }
+    }
+    const sim = await jget('../../data/live/portfolio.json');
+    const s = sim.summary || {};
+    document.getElementById('sim-summary').textContent =
+      `snapshot ${new Date(sim.generatedAt * 1000).toISOString()} · closed ${s.closedTrades} (W ${s.wins} / L ${s.losses}) · realized $${s.realizedPnl} · unrealized $${s.unrealizedPnl} · open ${s.openPositions} · return ${s.totalReturnPct} · verdict: insufficient-sample (n < 30)`;
+  } catch (e) {
+    document.getElementById('plan-meta').textContent = 'plan data not reachable in this build context: ' + e.message;
+    document.getElementById('sim-summary').textContent = 'simulation baseline not reachable: ' + e.message;
+  }
+})();
+</script>
+</main>
+<footer>Session 6c13b7ea · every table row above is either rendered from committed data files or carries an official source link.
+Unverified interpretation is listed on the <a href="flagged.html">Flagged for Review</a> page.</footer>
+</body>
+</html>

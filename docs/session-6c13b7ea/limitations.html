@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connected Tools &amp; Limitations — Session 6c13b7ea</title>
+<style>
+  :root { --ink:#14213d; --muted:#5b6472; --line:#e3e8ef; --accent:#0b6e4f; --warn:#8a5a00; --bad:#a4262c; --bg:#f7f9fc; }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); margin: 0; }
+  header { background: var(--ink); color: #fff; padding: 18px 22px; }
+  header h1 { margin: 0 0 4px; font-size: 21px; }
+  header p { margin: 0; color: #c9d2e0; font-size: 13.5px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 22px; }
+  h2 { font-size: 17px; border-bottom: 2px solid var(--line); padding-bottom: 6px; margin-top: 30px; }
+  table { border-collapse: collapse; width: 100%; background: #fff; font-size: 13px; margin: 10px 0; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #eef2f8; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .ok { background: #d9f2e6; color: var(--accent); } .warn { background: #fdf0d5; color: var(--warn); }
+  .bad { background: #fbe2e2; color: var(--bad); } .neutral { background: #e8edf5; color: var(--muted); }
+  nav a { display: inline-block; margin: 4px 10px 4px 0; color: var(--accent); font-weight: 600; text-decoration: none; }
+  footer { color: var(--muted); font-size: 12.5px; padding: 18px 22px 30px; max-width: 1100px; margin: 0 auto; }
+  .log li { margin: 6px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Connected Tools, Limitations &amp; Manual-Review Log</h1>
+  <p>Session 6c13b7ea · connector states measured 2026-12-15 via <code>list_connector_tools</code> ·
+  <a href="index.html" style="color:#8fd0b5;">← session home</a></p>
+</header>
+<main>
+<nav>
+  <a href="index.html">Executive Summary</a>
+  <a href="trades.html">Strategies &amp; Trades</a>
+  <a href="verification.html">Verification</a>
+  <a href="flagged.html">Flagged</a>
+  <a href="../session-479db988/index.html">Prior connected-tools review</a>
+</nav>
+
+<h2>1. Connected-tool status (this session)</h2>
+<table>
+  <tr><th>Tool</th><th>State</th><th>What worked</th><th>Limitation for manual review</th><th>Resolution attempted</th></tr>
+  <tr>
+    <td><b>GitHub</b> (system of record; brief: “use only github for these sessions”)</td>
+    <td><span class="pill ok">git + gh CLI working</span> · connector slug <code>unsupported</code></td>
+    <td>commits, pushes, PRs, workflow dispatch (<a href="https://github.com/itchywonton558-del/Zencoryx1/actions/runs/49490825244">run 49490825244</a>), Pages API read</td>
+    <td>Actions <b>secrets and variables APIs return HTTP 403</b> for this integration token → server-side credentials cannot be provisioned programmatically on GitHub. Repo is public, so workflow inputs are not a safe alternative.</td>
+    <td>Tested <code>gh secret set</code> and REST variables create/list (both 403, logged M-02/M-03). Vercel env used as the server-side store instead. Owner action item: <a href="flagged.html">F-6c13-02</a>.</td>
+  </tr>
+  <tr>
+    <td><b>Vercel</b></td>
+    <td><span class="pill ok">enabled</span> (newly — prior sessions saw disabled/disconnected)</td>
+    <td>project create, env-var provisioning (sensitive values masked in reads), deployment listings, project settings read</td>
+    <td>REST deployments blocked by team quota: HTTP 402 <code>api-deployments-young-hobby-team-24h</code> (100+/24&nbsp;h on a young Hobby team). Git auto-deploy disabled on the projects (<code>createDeployments: disabled</code>), so branch pushes create no previews. Connector also cannot send <code>projectSettings</code> as an object (schema string-only) → first git deployment of a brand-new project is rejected 400.</td>
+    <td>Attempted: git deploy to new project (400 projectSettings), git deploy to existing project (402), push-trigger probe (no preview). Env vars provisioned on <code>zencoryx-demo-exec</code> + <code>zencoryx1-kalshi-relay</code> so any future build is execution-ready. <a href="flagged.html">F-6c13-03</a>.</td>
+  </tr>
+  <tr><td><b>Supabase</b></td><td><span class="pill neutral">disconnected</span></td><td>—</td><td>Not connected in this session; prior schema mirror/sync remains unverified (supabase/ dir kept as-is, not touched).</td><td>Recorded; owner can reconnect for re-inspection (<a href="flagged.html">F-6c13-05</a>).</td></tr>
+  <tr><td><b>Linear</b></td><td><span class="pill neutral">disconnected</span></td><td>—</td><td>Not connected; earlier sessions' Linear references (e.g. X24-13) not re-verified.</td><td>Recorded (<a href="flagged.html">F-6c13-05</a>).</td></tr>
+  <tr><td><b>Notion</b></td><td><span class="pill neutral">disconnected</span></td><td>—</td><td>Not connected; no Notion artifacts exist or were created.</td><td>Recorded (<a href="flagged.html">F-6c13-05</a>).</td></tr>
+  <tr><td><b>Google Docs</b></td><td><span class="pill neutral">disconnected</span></td><td>—</td><td>Not connected; no Docs artifacts exist or were created.</td><td>Recorded (<a href="flagged.html">F-6c13-05</a>).</td></tr>
+  <tr><td><b>Google Sheets</b></td><td><span class="pill neutral">disconnected</span></td><td>—</td><td>Not connected; CSV exports in <code>data/</code> serve as the offline equivalent.</td><td>Recorded (<a href="flagged.html">F-6c13-05</a>).</td></tr>
+</table>
+
+<h2>2. Platform limitations (measured, with exact errors)</h2>
+<table>
+  <tr><th>#</th><th>Limitation</th><th>Exact evidence</th><th>Impact</th><th>Workaround in place</th></tr>
+  <tr><td>L-1</td><td>Agent sandbox cannot reach <code>*.kalshi.co</code></td><td><code>curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL</code> (three hosts, 2026-12-15T07:15Z)</td><td>No direct API calls from this environment</td><td>Execution designed for GitHub runners + Vercel functions (both have open egress); public data via the existing Actions collector.</td></tr>
+  <tr><td>L-2</td><td>GitHub Actions credentials API denied</td><td>HTTP 403 “Resource not accessible by integration”</td><td><code>Portfolio sync (demo)</code> and any signed workflow cannot authenticate until the owner sets secrets</td><td>Workflow already degrades gracefully (verified run 49490825244); Vercel env holds the credentials meanwhile.</td></tr>
+  <tr><td>L-3</td><td>Vercel Hobby young-team deployment quota</td><td>HTTP 402 <code>api-deployments-young-hobby-team-24h</code></td><td>No new builds until the 24-h window rolls (~2026-12-16)</td><td>All code merged-ready; PR-preview path will be re-tried at merge; owner-promote path documented by <a href="../session-f64126a0/index.html">f64126a0</a>.</td></tr>
+  <tr><td>L-4</td><td>Vercel connector projectSettings schema gap</td><td>400 “projectSettings object is required… missing” for string-typed field</td><td>First git deployment of a brand-new project via connector is not possible</td><td>Existing projects used instead (saved settings accepted with <code>project_settings: null</code>).</td></tr>
+  <tr><td>L-5</td><td>Scheduled runs historically absent</td><td>0 <code>event=schedule</code> runs observed repo-wide (supplement to F-15 by session 97894ab0)</td><td>Cron-based automation (collector/sync) is effectively push/dispatch-driven</td><td>All loops also run on push and manual dispatch; re-observation recorded by that session.</td></tr>
+</table>
+
+<h2>3. Manual-review log (chronological, this session)</h2>
+<ul class="log">
+  <li><b>07:13Z</b> — Connector sweep: vercel <code>enabled</code>; supabase/linear/notion/google_docs/google_sheets <code>disconnected</code>; github <code>unsupported</code>.</li>
+  <li><b>07:15Z</b> — Kalshi egress test: all demo/production hosts TLS-blocked from sandbox (L-1).</li>
+  <li><b>07:16Z</b> — <code>gh secret set</code> → 403; Actions variables REST → 403 (L-2). Decision: Vercel env is the only server-side credential store available to this session.</li>
+  <li><b>07:18Z</b> — COORDINATION.md claim pushed; two rebase conflicts with parallel sessions resolved as union merges (both sides kept, logged in COORDINATION.md).</li>
+  <li><b>07:26Z</b> — Execution stack committed (<code>api/demo-exec.js</code>, <code>scripts/demo-trader/</code>, 14/14 tests, plan 15 candidates).</li>
+  <li><b>07:38Z</b> — Found payload discrepancy: <code>tools/demo_smoke_trade.mjs</code> uses <code>count_fp</code>/<code>price_dollars</code>; official Create Order V2 uses <code>count</code>/<code>price</code> → flagged F-6c13-04; new code follows the official schema.</li>
+  <li><b>07:41Z</b> — Vercel project <code>zencoryx-demo-exec</code> created; 5 env vars provisioned (3 sensitive).</li>
+  <li><b>07:42Z</b> — Git deployment attempts: new project → 400 projectSettings (L-4); existing project → 402 quota (L-3).</li>
+  <li><b>07:45Z</b> — Probe push: no preview created (git auto-deploy disabled) (M-07).</li>
+  <li><b>07:47Z</b> — Env vars added to <code>zencoryx1-kalshi-relay</code> (KALSHI_BASE_URL pre-existed) so any upcoming build of the repo (PR preview / owner promote) is execution-ready.</li>
+  <li><b>07:50Z</b> — <code>Portfolio sync (demo)</code> dispatched on this branch: SUCCESS with graceful credential skip (M-08).</li>
+  <li><b>open</b> — Demo-account live call + first executed orders pending an execution plane (F-6c13-07). The journal page shows status honestly until then.</li>
+</ul>
+</main>
+<footer>Limitations are published, not hidden: anything that could not be executed or verified is listed here and on the
+<a href="flagged.html">Flagged for Review</a> page with its exact error, so it can be reviewed after the site is live.</footer>
+</body>
+</html>
