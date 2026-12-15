@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strategy testing — pre-registered hypotheses &amp; robustness — Kalshi Demo live desk</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .verdict{display:inline-block;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.02em}
+  .verdict.ok{background:#123b28;color:#6ee7a8;border:1px solid #1d5c3c}
+  .verdict.bad{background:#3b1519;color:#f2a0a6;border:1px solid #6b2530}
+  .verdict.warn{background:#3b3215;color:#ecd98a;border:1px solid #6b5c25}
+  .hyp{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0;background:#14202f}
+  .hyp h3{margin:0 0 6px}
+  .crit td.pass{color:#6ee7a8;font-weight:700}
+  .crit td.fail{color:#f2a0a6;font-weight:700}
+</style>
+</head>
+<body data-page="strategy-lab">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Kalshi DEMO live desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">PROVISIONAL RESEARCH</span></div>
+  <nav class="main" id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <div class="hero">
+    <h2>Strategy testing — pre-registered hypotheses, tested and stress-tested</h2>
+    <p>Every strategy claim on this site comes from a <b>pre-registered</b> test plan
+      (<a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/HYPOTHESIS.md" target="_blank" rel="noopener">data/strategy-lab/HYPOTHESIS.md</a>)
+      scored against recorded Kalshi demo observations: merged REST snapshots and official hourly
+      candlesticks. Falsification criteria were fixed <i>before</i> the first run. Nothing here is
+      financial advice, and no result is called profitable unless it survives every robustness gate below.</p>
+    <p class="small">Companion analyses: the <a href="strategy-lab.html">Strategy Lab &amp; Robustness Critique (H0–H6)</a>
+      applies the official fee schedule and a 7-axis adversarial critique; the
+      <a href="hypothesis.html">Hypothesis &amp; robustness</a> page covers the protocol audit. This page is the
+      pre-registered H1–H3 test with the walk-forward promotion gate that feeds the
+      <a href="demo-account.html">demo-account forward test</a>.</p>
+    <p class="small muted" id="labMeta">Loading lab report…</p>
+  </div>
+
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>Dataset facts</th><th>Value</th><th>Source</th></tr></thead>
+    <tbody id="datasetRows"><tr><td colspan="3" class="muted">Loading…</td></tr></tbody>
+  </table></div>
+
+  <h2>Hypotheses &amp; verdicts</h2>
+  <div id="hypotheses"><article class="card"><p class="muted">Loading…</p></article></div>
+
+  <h2>Falsification criteria — pass / fail per hypothesis</h2>
+  <p class="small muted">Criteria defined in advance in
+    <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/HYPOTHESIS.md" target="_blank" rel="noopener">HYPOTHESIS.md</a>.
+    A hypothesis needs <b>all</b> gates green to be provisionally supported.</p>
+  <div class="tblwrap"><table class="crit">
+    <thead><tr><th>Gate</th><th>H1 fade</th><th>H2 momentum</th><th>H3 high-ROI filter</th><th>Source</th></tr></thead>
+    <tbody id="criteriaRows"><tr><td colspan="5" class="muted">Loading…</td></tr></tbody>
+  </table></div>
+
+  <h2>Walk-forward folds (positions reset at boundaries)</h2>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Fold</th><th>Hypothesis</th><th>Window</th><th class="num">Trades</th><th class="num">P&amp;L</th><th class="num">Max DD</th><th>Source</th></tr></thead>
+    <tbody id="foldRows"><tr><td colspan="7" class="muted">Loading…</td></tr></tbody>
+  </table></div>
+
+  <h2>Cost &amp; fee stress</h2>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Hypothesis</th><th>Stress</th><th class="num">P&amp;L</th><th class="num">Trades</th><th>Source</th></tr></thead>
+    <tbody id="stressRows"><tr><td colspan="5" class="muted">Loading…</td></tr></tbody>
+  </table></div>
+
+  <h2>Selection-bias check — Deflated Sharpe Ratio</h2>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Hypothesis</th><th class="num">Closed trades</th><th class="num">Sharpe/trade</th><th class="num">PSR vs 0</th><th class="num">Trials</th><th class="num">E[max SR]</th><th class="num">DSR</th><th>Source</th></tr></thead>
+    <tbody id="dsrRows"><tr><td colspan="8" class="muted">Loading…</td></tr></tbody>
+  </table></div>
+  <p class="small muted">Method: Bailey &amp; López de Prado (2014), <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2460551" target="_blank" rel="noopener">The Deflated Sharpe Ratio</a> (SSRN 2460551). Per-trade statistics, no annualisation. With days of demo data the DSR is <i>reported</i>, not decisive — the sample is far below the T the method needs.</p>
+
+  <h2>Parameter sensitivity — top cells (exploratory; selection-biased by design)</h2>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Strategy</th><th>Parameters</th><th class="num">Trades</th><th class="num">P&amp;L</th><th class="num">Win rate</th><th>Source</th></tr></thead>
+    <tbody id="gridRows"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+  </table></div>
+  <p class="small muted">Grid winners are <b>never</b> traded on their in-sample strength alone. A cell reaches the live forward test only through the walk-forward gate recorded in
+    <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/candidate.json" target="_blank" rel="noopener">candidate.json</a> (positive out-of-sample P&amp;L across ≥ 2 folds).</p>
+
+  <h2>Forward-test candidates</h2>
+  <article class="card" id="candidateCard"><p class="muted">Loading…</p></article>
+
+  <h2>Trades with context links (possible context — cause NOT established)</h2>
+  <p class="small muted">Each row links the official Kalshi event page and a news search for the market question.
+    <b>No causal relationship is asserted</b> (review item R-10): these are context links for a human to judge, nothing more.</p>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Closed at</th><th>Market</th><th>Topic</th><th>Side</th><th class="num">Entry</th><th class="num">Exit</th><th>Exit reason</th><th class="num">P&amp;L</th><th>Event</th><th>Context links</th></tr></thead>
+    <tbody id="tradeRows"><tr><td colspan="10" class="muted">Loading…</td></tr></tbody>
+  </table></div>
+
+  <h2>Limitations (pre-declared)</h2>
+  <ul class="small" id="limitList" style="line-height:1.9"><li class="muted">Loading…</li></ul>
+
+  <h2>Sources</h2>
+  <ul class="small" style="line-height:1.9">
+    <li>Tick/candle data: <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/engine-state.json" target="_blank" rel="noopener">data/live/engine-state.json</a> — recorded by the collector from <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a> and <a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Get Market Candlesticks</a> (official).</li>
+    <li>Fees model: <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Kalshi fee schedule</a> + <a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">fee rounding</a> (general taker schedule; series-specific terms govern).</li>
+    <li>Permutation tests: <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.permutation_test.html" target="_blank" rel="noopener">scipy.stats.permutation_test</a> reference implementation.</li>
+    <li>Deflated Sharpe / PSR: <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2460551" target="_blank" rel="noopener">SSRN 2460551</a>.</li>
+    <li>Full machine-readable outputs: <a href="https://github.com/itchywonton558-del/Zencoryx1/tree/main/data/strategy-lab" target="_blank" rel="noopener">data/strategy-lab/</a> (report.json, robustness.json, grid.json, folds.json, candidate.json).</li>
+    <li>Reproduce: <code>node scripts/strategy/run-lab.mjs</code> · Tests: <code>node --test tests/lab-strategy.test.mjs</code></li>
+  </ul>
+  <footer id="foot"></footer>
+</main>
+<script src="app.js"></script>
+<script>
+(async () => {
+  const GH = 'https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const n2 = (v) => (Number.isFinite(v) ? (v >= 0 ? '+$' : '−$') + Math.abs(v).toFixed(2) : '—');
+  const pct = (v) => (Number.isFinite(v) ? (v * 100).toFixed(1) + '%' : '—');
+  const src = (file, label) => `<a href="${GH}${file}" target="_blank" rel="noopener">${esc(label || file)}</a>`;
+  const load = async (name) => {
+    try {
+      if (typeof fetch !== 'function') return null;
+      const r = await fetch('../../data/strategy-lab/' + name, { cache: 'no-store' });
+      return r.ok ? await r.json() : null;
+    } catch (e) { return null; }
+  };
+
+  const [report, robustness, grid, , candidate] = await Promise.all([
+    load('report.json'), load('robustness.json'), load('grid.json'), load('folds.json'), load('candidate.json'),
+  ]);
+  const metaEl = document.getElementById('labMeta');
+  if (!report) {
+    metaEl.innerHTML = '<span class="unverified">Lab report not found in data/strategy-lab/ — run <code>node scripts/strategy/run-lab.mjs</code>. Unverified / project observation.</span>';
+    for (const id of ['datasetRows', 'criteriaRows', 'foldRows', 'stressRows', 'dsrRows', 'gridRows', 'tradeRows']) {
+      document.getElementById(id).innerHTML = '<tr><td class="muted">Lab report unavailable in this view.</td></tr>';
+    }
+    document.getElementById('hypotheses').innerHTML = '<article class="card"><p class="muted">Lab report unavailable in this view.</p></article>';
+    document.getElementById('candidateCard').innerHTML = '<p class="small" style="margin:0">Lab report unavailable in this view.</p>';
+    document.getElementById('limitList').innerHTML = '<li class="muted">Lab report unavailable in this view.</li>';
+    return;
+  }
+  metaEl.textContent = `Generated ${report.generated_at} · seed ${report.seed} · ${report.reps} permutation draws · lab ${report.lab_version} · all numbers computed from the recorded dataset (nothing inferred).`;
+
+  document.getElementById('datasetRows').innerHTML = [
+    ['Recorded observations (ticks)', report.dataset.ticks],
+    ['Markets in snapshot', report.dataset.markets],
+    ['Recorded resolutions', report.dataset.resolutions],
+    ['Observation window', (report.dataset.tick_range || []).join(' → ')],
+    ['Tick source', report.dataset.tick_shape],
+  ].map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${esc(v)}</td><td>${src('report.json', 'report.json')} · <a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">candlesticks doc</a></td></tr>`).join('');
+
+  // hypothesis cards
+  document.getElementById('hypotheses').innerHTML = report.hypotheses.map((h) => {
+    const b = h.base_run;
+    const cls = h.verdict.startsWith('PROVISIONALLY') ? 'ok' : h.verdict.startsWith('NOT TESTABLE') ? 'warn' : 'bad';
+    return `<article class="hyp">
+      <h3>${esc(h.hypothesis.id)} — ${esc(h.hypothesis.name)} <span class="verdict ${cls}">${esc(h.verdict)}</span></h3>
+      <p class="small"><b>Claim:</b> ${esc(h.hypothesis.claim)}</p>
+      <p class="small"><b>Pre-registered falsifier:</b> ${esc(h.hypothesis.falsify)}</p>
+      <div class="tblwrap short"><table><thead><tr>
+        <th class="num">Trades</th><th class="num">Closed</th><th class="num">Win rate</th><th class="num">Realized P&amp;L</th>
+        <th class="num">Ending equity</th><th class="num">Max drawdown</th><th class="num">Permutation p</th><th class="num">Bootstrap 95% CI (mean/trade)</th><th>Source</th>
+      </tr></thead><tbody><tr>
+        <td class="num">${b.trade_count}</td><td class="num">${b.closed_trade_count}</td><td class="num">${pct(b.win_rate)}</td>
+        <td class="num ${b.realized_pnl >= 0 ? 'up' : 'down'}">${n2(b.realized_pnl)}</td>
+        <td class="num">${Number.isFinite(b.ending_equity) ? '$' + b.ending_equity.toFixed(2) : '—'}</td>
+        <td class="num">${Number.isFinite(b.max_drawdown) ? '$' + b.max_drawdown.toFixed(2) : '—'}</td>
+        <td class="num">${(robustness?.rows || []).find((r) => r.hypothesis_id === h.hypothesis.id) ? (robustness.rows.find((r) => r.hypothesis_id === h.hypothesis.id).permutation.p_value ?? '—').toFixed?.(3) ?? '—' : '—'}</td>
+        <td class="num">${(() => { const r = (robustness?.rows || []).find((r) => r.hypothesis_id === h.hypothesis.id); return r && r.bootstrap.ci95[0] !== null ? `[${n2(r.bootstrap.ci95[0])}, ${n2(r.bootstrap.ci95[1])}]` : '—'; })()}</td>
+        <td>${src('report.json', 'report.json')} · ${src('robustness.json', 'robustness.json')}</td>
+      </tr></tbody></table></div>
+    </article>`;
+  }).join('');
+
+  // criteria matrix
+  const gates = [
+    ['Permutation p &lt; 0.05', 'permutation_p_lt_0_05'],
+    ['Bootstrap 95% CI excludes 0', 'bootstrap_ci_excludes_zero'],
+    ['Positive in ≥ 2 of 4 folds', 'positive_in_2_of_4_folds'],
+    ['Survives $0.02 slip stress', 'survives_2tick_slip'],
+    ['Survives 1.5× fees', 'survives_1_5x_fees'],
+    ['Profitable after costs', 'profitable_after_costs'],
+  ];
+  document.getElementById('criteriaRows').innerHTML = gates.map(([label, key]) => {
+    const cell = (h) => {
+      const v = key === 'profitable_after_costs' ? h.profitable_after_costs : h.passes[key];
+      return `<td class="${v ? 'pass' : 'fail'}">${v ? 'PASS' : 'FAIL'}</td>`;
+    };
+    return `<tr><td>${label}</td>${report.hypotheses.map(cell).join('')}<td>${src('report.json', 'report.json')}</td></tr>`;
+  }).join('');
+
+  // folds
+  const robById = Object.fromEntries(((robustness && robustness.rows) || []).map((r) => [r.hypothesis_id, r]));
+  document.getElementById('foldRows').innerHTML = Object.entries(robById).flatMap(([id, r]) =>
+    r.walk_forward_folds.map((f) => `<tr><td>${f.fold}</td><td>${esc(id)} (${esc(r.strategy)})</td><td class="small">${esc((f.from || '').slice(0, 16))} → ${esc((f.to || '').slice(0, 16))}</td>
+      <td class="num">${f.trades}</td><td class="num ${f.realized_pnl >= 0 ? 'up' : 'down'}">${n2(f.realized_pnl)}</td>
+      <td class="num">${Number.isFinite(f.max_drawdown) ? '$' + f.max_drawdown.toFixed(2) : '—'}</td><td>${src('robustness.json', 'robustness.json')}</td></tr>`),
+  ).join('') || '<tr><td colspan="7" class="muted">No folds.</td></tr>';
+
+  // stress
+  document.getElementById('stressRows').innerHTML = Object.entries(robById).flatMap(([id, r]) => [
+    ...r.slip_stress.map((s) => `<tr><td>${esc(id)}</td><td>quote slip $${s.slip_dollars.toFixed(2)} both sides</td>
+      <td class="num ${s.realized_pnl >= 0 ? 'up' : 'down'}">${n2(s.realized_pnl)}</td><td class="num">${s.trades}</td><td>${src('robustness.json', 'robustness.json')}</td></tr>`),
+    ...r.fee_stress.map((s) => `<tr><td>${esc(id)}</td><td>fees × ${s.fee_multiplier}</td>
+      <td class="num ${s.realized_pnl >= 0 ? 'up' : 'down'}">${n2(s.realized_pnl)}</td><td class="num">—</td><td>${src('robustness.json', 'robustness.json')}</td></tr>`),
+  ]).join('');
+
+  // DSR
+  document.getElementById('dsrRows').innerHTML = Object.entries(robById).map(([id, r]) => {
+    const d = r.deflated_sharpe;
+    return `<tr><td>${esc(id)}</td><td class="num">${d.valid ? d.T : '—'}</td>
+      <td class="num">${d.valid && Number.isFinite(d.sharpe_per_trade) ? d.sharpe_per_trade.toFixed(3) : '—'}</td>
+      <td class="num">${d.valid && Number.isFinite(d.psr_vs_zero) ? d.psr_vs_zero.toFixed(3) : '—'}</td>
+      <td class="num">${d.trials ?? '—'}</td>
+      <td class="num">${Number.isFinite(d.expected_max_sharpe) ? d.expected_max_sharpe.toFixed(3) : '—'}</td>
+      <td class="num">${Number.isFinite(d.deflated_sharpe) ? d.deflated_sharpe.toFixed(3) : '—'}</td>
+      <td>${src('robustness.json', 'robustness.json')} · <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2460551" target="_blank" rel="noopener">SSRN 2460551</a></td></tr>`;
+  }).join('');
+
+  // grid top cells
+  document.getElementById('gridRows').innerHTML = Object.entries((grid && grid.grids) || {}).flatMap(([strat, g]) =>
+    [...g.rows].sort((a, b) => b.realized_pnl - a.realized_pnl).slice(0, 3).map((row, i) =>
+      `<tr><td>${esc(strat)}${i === 0 ? ' <span class="pill">best in-sample</span>' : ''}</td>
+       <td class="small"><code>${esc(JSON.stringify(row.params))}</code></td>
+       <td class="num">${row.trades}</td><td class="num ${row.realized_pnl >= 0 ? 'up' : 'down'}">${n2(row.realized_pnl)}</td>
+       <td class="num">${pct(row.win_rate)}</td><td>${src('grid.json', 'grid.json')}</td></tr>`),
+  ).join('');
+
+  // candidates
+  const candCard = document.getElementById('candidateCard');
+  if (candidate && candidate.candidates && candidate.candidates.length) {
+    candCard.innerHTML = candidate.candidates.map((c) => `<p class="small"><b>${esc(c.strategy)}</b> (via ${esc(c.hypothesis_id)}) params <code>${esc(JSON.stringify(c.params))}</code>
+      — walk-forward OOS total ${n2(c.oos_total_pnl)} across ${c.oos_positive_folds}/${c.oos_folds} positive folds.
+      <span class="unverified">${esc(c.caveat)}</span> ${src('candidate.json', 'candidate.json')}</p>`).join('');
+  } else {
+    candCard.innerHTML = `<p class="small" style="margin:0">No parameter cell passed the walk-forward gate on the current dataset
+      (${esc(candidate ? candidate.note : 'candidate.json missing')}). The live forward test therefore trades only the pre-registered default rules on the
+      <a href="demo-account.html">demo account</a> page. ${src('candidate.json', 'candidate.json')}</p>`;
+  }
+
+  // trades + context links
+  const trades = report.hypotheses.flatMap((h) => (h.closed_trades || []).map((t) => ({ ...t, hid: h.hypothesis.id })));
+  document.getElementById('tradeRows').innerHTML = trades.map((t) => `<tr>
+    <td class="small">${esc(String(t.closed_at || '').slice(0, 16))}</td>
+    <td class="small">${esc(t.ticker)}</td><td>${esc(t.topic || '—')}</td><td>${esc(t.side)}</td>
+    <td class="num">${Number.isFinite(t.entry_price) ? '$' + t.entry_price.toFixed(2) : '—'}</td>
+    <td class="num">${Number.isFinite(t.exit_price) ? '$' + t.exit_price.toFixed(2) : '—'}</td>
+    <td class="small">${esc(t.exit_reason)}</td>
+    <td class="num ${t.realized_pnl >= 0 ? 'up' : 'down'}">${n2(t.realized_pnl)}</td>
+    <td class="small"><a href="${esc(t.kalshi_url)}" target="_blank" rel="noopener">Kalshi event</a> · <a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/${encodeURIComponent(t.ticker)}" target="_blank" rel="noopener">API</a></td>
+    <td class="small"><a href="${esc(t.context_search_url)}" target="_blank" rel="noopener">news search</a> <span class="unverified">(context only, not a verified cause)</span></td>
+  </tr>`).join('') || '<tr><td colspan="10" class="muted">No closed trades yet.</td></tr>';
+
+  // limitations
+  document.getElementById('limitList').innerHTML = (report.meta?.limitations || []).map((l) => `<li>${esc(l)}</li>`).join('');
+})();
+</script>
+</body>
+</html>

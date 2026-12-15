@@ -1,0 +1,235 @@
+{
+  "schema": "zencoryx-demo-account-reads-v1",
+  "capturedAt": "2026-12-15T07:31:00Z",
+  "environment": "demo",
+  "apiBaseOfficial": "https://external-api.demo.kalshi.co/trade-api/v2",
+  "authUsedBySession": false,
+  "sanitization": "Fields user_id and subaccount_number removed. No key id, private key, signature or header is stored. Everything else is verbatim from the recorded responses. Account identifiers that remain (order_id, fill_id, client_order_id, trade_id) are demo-only and are flagged in the report as publicly exposed by the stale deployments.",
+  "evidence": [
+    {
+      "source": "Vercel production /api/balance (project prj_93Yj4VUtFFaewUarf72GsCJvTVgC, paused 07:21:38Z)",
+      "observed": "2026-12-15T07:17Z-07:19Z",
+      "http": 200,
+      "note": "Unauthenticated signed demo-account payload served by stale production deployment dpl_DLk2SwQKWRuwkpkhcSeFebtUWJNi (commit 49ec60f, pre-gate). Post-pause (07:23Z+) fetch fails/503."
+    },
+    {
+      "source": "Vercel production /api/positions, /api/orders, /api/fills",
+      "observed": "2026-12-15T07:17Z-07:19Z",
+      "http": 200,
+      "note": "Same payloads as Supabase /portfolio below. Post-pause 07:23Z+ fetch fails/503."
+    },
+    {
+      "source": "Vercel production /api/health",
+      "observed": "2026-12-15T07:17Z-07:19Z",
+      "http": 200,
+      "note": "Old static payload: ok=true, authConfigured=false, note='No private key stored.'"
+    },
+    {
+      "source": "Supabase edge /functions/v1/kalshi/portfolio",
+      "observed": "2026-12-15T07:14:47Z, 07:26Z",
+      "http": 200,
+      "note": "Unauthenticated signed demo-account payload; STILL LIVE after the Vercel pause. Includes user_id (redacted here). fetchedAt 2026-12-15T07:14:47.071Z; balance updated_ts 1797318887 = 07:14:47Z."
+    },
+    {
+      "source": "Supabase edge /functions/v1/kalshi/health",
+      "observed": "2026-12-15T07:16:28Z",
+      "http": 200,
+      "note": "ok=true, keyConfigured=true, signingKeyImported=true, demo signed 200, prod unsigned 200. No privateRoutesLocked field."
+    },
+    {
+      "source": "Supabase edge /functions/v1/kalshi/markets?status=open&limit=1 and /universe",
+      "observed": "2026-12-15T07:22Z-07:26Z",
+      "http": 200,
+      "note": "Public demo market data (unsigned upstream) \u2014 used to confirm the relay fallback still works while the Vercel project is paused."
+    }
+  ],
+  "health": {
+    "vercelProduction": {
+      "ok": true,
+      "service": "zencoryx1-readonly-kalshi-relay",
+      "environment": "demo",
+      "authConfigured": false,
+      "note": "No private key stored. Public Kalshi demo market-data reads only."
+    },
+    "supabase": {
+      "service": "zencoryx1-kalshi-desk",
+      "ok": true,
+      "keyConfigured": true,
+      "signingKeyImported": true,
+      "demoOrdersEnabled": false,
+      "defaultMarketEnv": "prod (public read-only)",
+      "privateRoutes": "demo only",
+      "demoExchangeStatus": {
+        "http": 200,
+        "signed": true,
+        "base": "https://external-api.demo.kalshi.co/trade-api/v2"
+      },
+      "prodExchangeStatus": {
+        "http": 200,
+        "signed": false,
+        "base": "https://external-api.kalshi.com/trade-api/v2"
+      },
+      "privateRoutesLockedFieldPresent": false,
+      "observed": "2026-12-15T07:16:28Z"
+    }
+  },
+  "balance": {
+    "updated_ts": 1797318887,
+    "updated_ts_iso": "2026-12-15T07:14:47Z",
+    "balance": 256863,
+    "balance_dollars": "2568.6326",
+    "portfolio_value": 110,
+    "portfolio_value_dollars": "1.1000",
+    "balance_breakdown": [
+      {
+        "balance": "2558.6326",
+        "exchange_index": 0
+      },
+      {
+        "balance": "0.0000",
+        "exchange_index": 1
+      },
+      {
+        "balance": "10.0000",
+        "exchange_index": 2
+      },
+      {
+        "balance": "0.0000",
+        "exchange_index": 3
+      },
+      {
+        "balance": "0.0000",
+        "exchange_index": 4
+      }
+    ]
+  },
+  "positions": {
+    "event_positions": [
+      {
+        "event_exposure_dollars": "1.300000",
+        "event_ticker": "KXBTCY-27JAN0100",
+        "fees_paid_dollars": "0.067400",
+        "realized_pnl_dollars": "0.000000",
+        "total_cost_dollars": "1.300000",
+        "total_cost_shares_fp": "5.00"
+      }
+    ],
+    "market_positions": [
+      {
+        "exchange_index": 0,
+        "fees_paid_dollars": "0.067400",
+        "last_updated_ts": "2026-12-14T23:38:33.482531Z",
+        "market_exposure_dollars": "1.300000",
+        "netting_enabled": false,
+        "position_fp": "5.00",
+        "realized_pnl_dollars": "0.000000",
+        "ticker": "KXBTCY-27JAN0100-B42500",
+        "total_traded_dollars": "1.300000"
+      }
+    ]
+  },
+  "orders": [
+    {
+      "action": "sell",
+      "book_side": "ask",
+      "client_order_id": "zc-man-mxnx55nj",
+      "created_time": "2026-12-14T23:43:37.318118Z",
+      "exchange_index": 2,
+      "fill_count_fp": "0.00",
+      "initial_count_fp": "3.00",
+      "last_update_time": "2026-12-14T23:43:37.318118Z",
+      "maker_fees_dollars": "0.000000",
+      "maker_fill_cost_dollars": "0.000000",
+      "no_price_dollars": "0.0750",
+      "order_id": "01a276f0-b828-7170-a835-05f936ccca59",
+      "outcome_side": "no",
+      "remaining_count_fp": "0.00",
+      "self_trade_prevention_type": "taker_at_cross",
+      "side": "yes",
+      "status": "canceled",
+      "taker_fees_dollars": "0.000000",
+      "taker_fill_cost_dollars": "0.000000",
+      "ticker": "KXBTC15M-26DEC141845-45",
+      "type": "limit",
+      "yes_price_dollars": "0.9250"
+    },
+    {
+      "action": "buy",
+      "book_side": "bid",
+      "client_order_id": "zc-man-mxnwynah",
+      "created_time": "2026-12-14T23:38:33.482496Z",
+      "exchange_index": 0,
+      "fill_count_fp": "5.00",
+      "initial_count_fp": "5.00",
+      "last_update_time": "2026-12-14T23:38:33.482496Z",
+      "maker_fees_dollars": "0.000000",
+      "maker_fill_cost_dollars": "0.000000",
+      "no_price_dollars": "0.7400",
+      "order_id": "01a276ec-14a8-77cf-9665-2446a8748ed0",
+      "outcome_side": "yes",
+      "remaining_count_fp": "0.00",
+      "self_trade_prevention_type": "taker_at_cross",
+      "side": "yes",
+      "status": "executed",
+      "taker_fees_dollars": "0.067400",
+      "taker_fill_cost_dollars": "1.300000",
+      "ticker": "KXBTCY-27JAN0100-B42500",
+      "type": "limit",
+      "yes_price_dollars": "0.2600"
+    }
+  ],
+  "fills": [
+    {
+      "action": "buy",
+      "book_side": "bid",
+      "count_fp": "5.00",
+      "created_time": "2026-12-14T23:38:33.482496Z",
+      "exchange_index": 0,
+      "fee_cost": "0.067400",
+      "fill_id": "072bad59-ab39-a33d-cef8-eab620fd57cf",
+      "is_taker": true,
+      "market_ticker": "KXBTCY-27JAN0100-B42500",
+      "no_price_dollars": "0.7400",
+      "order_id": "01a276ec-14a8-77cf-9665-2446a8748ed0",
+      "outcome_side": "yes",
+      "side": "yes",
+      "ticker": "KXBTCY-27JAN0100-B42500",
+      "trade_id": "072bad59-ab39-a33d-cef8-eab620fd57cf",
+      "ts": 1797291513,
+      "ts_iso": "2026-12-14T23:38:33Z",
+      "yes_price_dollars": "0.2600"
+    }
+  ],
+  "marketReference": {
+    "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCY-27JAN0100-B42500",
+    "observed": "2026-12-15T07:18Z",
+    "status": "active",
+    "last_price_dollars": "0.25",
+    "yes_bid_dollars": "0.25",
+    "yes_ask_dollars": "0.26",
+    "no_bid_dollars": "0.74",
+    "no_ask_dollars": "0.75",
+    "volume_fp": "93857612.74",
+    "open_interest_fp": "25315161.81",
+    "close_time": "2027-01-01T05:05:00Z",
+    "strike": "40000-44999.99",
+    "note": "Market data read from the official demo REST API; used only to mark the 5-lot YES position to a last price."
+  },
+  "relayHealth": {
+    "project": "zencoryx1-kalshi-relay",
+    "path": "/api/health",
+    "http": 200,
+    "body": {
+      "ok": true,
+      "service": "zencoryx1-readonly-kalshi-relay",
+      "environment": "demo",
+      "authConfigured": false,
+      "note": "No private key stored. Public Kalshi demo market-data reads only."
+    },
+    "observed": "2026-12-15T07:22Z",
+    "envKeys": [
+      "KALSHI_BASE_URL"
+    ],
+    "envNote": "plain value https://external-api.demo.kalshi.co \u2014 no signing material configured"
+  }
+}

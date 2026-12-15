@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flagged for Review — Zencoryx1 Strategy Lab</title>
+<link rel="stylesheet" href="../kalshi-live/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="flagged">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Strategy Lab · Kalshi DEMO</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO ONLY</span><span class="badge sim">FLAGGED FOR REVIEW</span></div>
+  <nav class="main" id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <h1>Flagged for Review — Security, Irregularities &amp; Unverified Items</h1>
+  <p class="lead">
+    Every irregularity, security exposure, paper-engine bug, unverified field, and workflow contradiction discovered during the line-by-line review is logged here with a direct official source link.
+    Per project rules, flagged items do not block merge — they are published transparently for operator review.
+  </p>
+
+  <h2>Security, Infrastructure &amp; Engine Findings</h2>
+  <div class="tblwrap"><table>
+    <thead><tr>
+      <th>ID</th><th>Severity</th><th>Finding</th><th>Verified evidence / impact</th><th>Status &amp; action</th>
+      <th>Source (<a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">repo</a>)</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td class="mono">F-45-01</td>
+        <td><span class="verdict fail">CRITICAL</span></td>
+        <td>Live Vercel production <code>/api/balance</code> leaks unauthenticated demo balance</td>
+        <td>On 2026-12-15, production deployment <code>dpl_DLk2SwQKWRuwkpkhcSeFebtUWJNi</code> (stuck on <code>49ec60f</code>) returned HTTP 200 <code>balance_dollars: "2568.6326"</code>, <code>portfolio_value_dollars: "1.3000"</code> with no auth header, while <code>/api/health</code> returned <code>authConfigured: false</code>. <code>DESK_ACCESS_TOKEN</code> is unset in <code>prj_93Yj4VUtFFaewUarf72GsCJvTVgC</code>.</td>
+        <td>Open (not mutated per "Use only github"). Set <code>DESK_ACCESS_TOKEN</code> in Vercel and promote latest <code>main</code>.</td>
+        <td class="src"><a href="https://zencoryx-kalshi-demo.vercel.app/api/health" target="_blank" rel="noopener">/api/health</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/server/desk-gate.js" target="_blank" rel="noopener">desk-gate.js</a></td>
+      </tr>
+      <tr>
+        <td class="mono">F-KEY-01</td>
+        <td><span class="verdict fail">HIGH</span></td>
+        <td>Ed25519 demo private key pasted in chat prompt</td>
+        <td>Key ID prefix <code>6a77cab2…</code> and raw private key appeared in the conversation prompt. Treated as compromised; never committed, logged, or embedded in this repo.</td>
+        <td>Open (manual). Revoke in Kalshi demo UI, generate new keypair, store in GitHub Actions secrets.</td>
+        <td class="src"><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Auth docs</a> · <a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions" target="_blank" rel="noopener">GH secrets</a></td>
+      </tr>
+      <tr>
+        <td class="mono">F-SYNC-01</td>
+        <td><span class="verdict pass">FIXED (MAIN)</span></td>
+        <td><code>api/sync.js</code> previously lacked <code>server/desk-gate.js</code></td>
+        <td>Initially lacked the shared fail-closed gate on <code>5068f13</code>; remediated in parallel PR #71 (<code>f64126a0</code>, now on <code>main</code>), which adds <code>gate.privateRouteDecision(req)</code>. Still requires Vercel production redeploy to take effect on the live host.</td>
+        <td>Fixed in <code>main</code> (PR #71); pending Vercel promotion.</td>
+        <td class="src"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/api/sync.js" target="_blank" rel="noopener">api/sync.js</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/server/desk-gate.js" target="_blank" rel="noopener">desk-gate.js</a></td>
+      </tr>
+      <tr>
+        <td class="mono">F-ENG-01</td>
+        <td><span class="verdict exp">MEDIUM</span></td>
+        <td>Zero fees deducted in <code>scripts/kalshi/engine.mjs</code></td>
+        <td>Simulated trades omit Kalshi's <code>round_up(0.07 × M × C × P × (1−P))</code> taker fee. On the 6 closed trades in the 07:19Z snapshot, omitted fees total <code>$0.86</code> (<code>-$10.90</code> gross → <code>-$11.76</code> net). Left untouched so PR #63's ledger identity check stays green; Strategy Lab computes exact net P&amp;L.</td>
+        <td>Mitigated in Strategy Lab (exact July 7, 2026 fee model).</td>
+        <td class="src"><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Fee schedule PDF</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/kalshi/engine.mjs" target="_blank" rel="noopener">engine.mjs</a></td>
+      </tr>
+      <tr>
+        <td class="mono">F-ENG-02</td>
+        <td><span class="verdict exp">MEDIUM</span></td>
+        <td><code>modelScore</code> scores <code>sw.to</code> instead of executable ask &amp; fee</td>
+        <td>Trade <code>model-high-roi|KXBTC15M-26DEC150015-15|1797311610</code> scored NO at <code>$0.05</code> (<code>1 − 0.95</code>) but filled at <code>no_ask = $0.17</code> (<code>+$0.12</code> gap, 3.4× cost).</td>
+        <td>Fixed in Strategy Lab strategies (all score executable bid/ask + fee).</td>
+        <td class="src"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/kalshi/lib.mjs" target="_blank" rel="noopener">lib.mjs</a> · <a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC150015-15" target="_blank" rel="noopener">market</a></td>
+      </tr>
+      <tr>
+        <td class="mono">F-ENG-03</td>
+        <td><span class="verdict exp">MEDIUM</span></td>
+        <td>Mark-to-last phantom unrealized P&amp;L on wide spreads</td>
+        <td>In the 07:19Z snapshot (44/44 matched open positions), mark-to-last reports <code>-$38.80</code> vs liquidation bid <code>-$63.30</code> (<code>+$24.50</code> net inflation; live figures also render on <a href="robustness.html">Robustness &amp; Audit</a>). Example: <code>KXSBHEADLINE-26-DUA</code> bought YES at <code>$0.97</code> on a <code>$0.02/$0.97</code> book (<code>+$9.40</code> phantom mark); <code>KXVPRESNOMD-28-PB</code> bought YES at <code>$0.08</code>, marked at stale <code>last = $0.96</code> vs <code>bid = $0.07</code> (<code>+$8.90</code>/strategy).</td>
+        <td>Mitigated in Strategy Lab (max-spread guard + bid-side mark &amp; exit).</td>
+        <td class="src"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/portfolio.json" target="_blank" rel="noopener">portfolio.json</a> · <a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXSBHEADLINE-26-DUA" target="_blank" rel="noopener">market</a></td>
+      </tr>
+      <tr>
+        <td class="mono">F-ENG-04</td>
+        <td><span class="verdict exp">MEDIUM</span></td>
+        <td>No per-event cap &amp; no max-spread guard in <code>engine.mjs</code></td>
+        <td>In the 07:19Z snapshot, <code>resolution-hold</code> holds 8/12 (66.7%) open positions in <code>KXBTCD-26DEC1517</code>; <code>swing-reversion</code> and <code>momentum</code> each hold 6/12 (50.0%) in <code>KXRT-AVE</code>.</td>
+        <td>Fixed in Strategy Lab (<code>maxPerEvent = 1</code>, strict two-sided spread guard).</td>
+        <td class="src"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/kalshi/engine.mjs" target="_blank" rel="noopener">engine.mjs</a></td>
+      </tr>
+      <tr>
+        <td class="mono">F-45-02</td>
+        <td><span class="verdict exp">MEDIUM</span></td>
+        <td>0 GitHub Actions <code>schedule</code> runs have ever fired repo-wide</td>
+        <td>All 15 recent workflow runs on 2026-12-15 were triggered by <code>push</code> or <code>workflow_dispatch</code>; none by cron. GitHub delays/disables scheduled workflows on newly created or inactive repos.</td>
+        <td>Open (operator: confirm workflow schedules enabled; manual dispatch works).</td>
+        <td class="src"><a href="https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#schedule" target="_blank" rel="noopener">GH schedule docs</a></td>
+      </tr>
+      <tr>
+        <td class="mono">F-FEE-01</td>
+        <td><span class="verdict insuf">INFO</span></td>
+        <td>Minor rounding ambiguity between Kalshi PDF prose &amp; printed table</td>
+        <td>The July 7, 2026 PDF prose mentions rounding <code>fee + positionCost</code> to the nearest centicent (<code>$0.0001</code>), while its General Trading Fees Table shows cent-rounded examples (<code>$0.01</code>). Strategy Lab uses cent-rounded as conservative default and tests centicent in the 10-scenario stress matrix.</td>
+        <td>Documented &amp; both tested in stress matrix.</td>
+        <td class="src"><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Fee schedule PDF</a></td>
+      </tr>
+      <tr>
+        <td class="mono">F-CAL-01</td>
+        <td><span class="verdict exp">MEDIUM</span></td>
+        <td>Severe demo-exchange calibration distortion (Brier Skill Score <code>−0.2305</code>)</td>
+        <td>Across 186 settled demo markets with mid-life two-sided quotes (2025-12-31 to 2026-12-15), <code>Brier = 0.2114</code> vs climatology <code>0.1718</code> (worse than predicting the constant <code>22.0%</code> base rate). Markets priced at <code>90–100%</code> YES (avg <code>95.4%</code>, n=21) resolved YES only <code>52.4%</code> (<code>−43.0 pp</code>); <code>80–90%</code> (n=16) resolved YES <code>43.8%</code> (<code>−40.9 pp</code>). Explains why favorite-carry strategies (<code>B4: −$281.65</code>, <code>H2a: −$215.27</code>) collapsed on demo data.</td>
+        <td>Published; do not extrapolate demo calibration or strategy P&amp;L to production Kalshi.</td>
+        <td class="src"><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">get-markets</a></td>
+      </tr>
+      <tr>
+        <td class="mono">F-GOLF-01</td>
+        <td><span class="verdict insuf">INFO</span></td>
+        <td>Golf settled markets returned 0 qualifying candlestick series on demo</td>
+        <td>The 2026-12-15T07:23Z sweep discovered <code>1,388</code> settled golf candidate markets (0 HTTP errors), yet <code>0</code> returned ≥ 2 candlestick bars with trades or two-sided quotes. Golf is left at <code>0</code> (never fabricated) across all historical backtest tables.</td>
+        <td>Transparently reported; re-check if demo golf liquidity resumes.</td>
+        <td class="src"><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">candlesticks API</a></td>
+      </tr>
+      <tr>
+        <td class="mono">F-SAMPLE-01</td>
+        <td><span class="verdict insuf">INFO</span></td>
+        <td>Demo exchange ≠ production Kalshi; tiny live closed sample</td>
+        <td>Demo books are sparse (especially <code>gas</code> and <code>golf</code>) and contain synthetic/test fills. Existing live desk has only 6 closed simulated trades across 2 unique tickers. No demo backtest can prove real-money profitability.</td>
+        <td>Disclosed prominently; G1 requires ≥ 200 independent events.</td>
+        <td class="src"><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments</a></td>
+      </tr>
+      <tr>
+        <td class="mono">F-SCOPE-01</td>
+        <td><span class="verdict insuf">INFO</span></td>
+        <td>Conflicting prompt instructions resolved conservatively</td>
+        <td>(1) <i>"Use only github for these sessions"</i> vs 7-tool suite → GitHub writes only, read-only audit of Vercel, other 5 disconnected. (2) Prompt requests <code>session-&lt;id&gt;/&lt;task&gt;</code> &amp; integration branch → session runtime fixes work strictly on <code>arena/b6623c9f-zencoryx1</code>.</td>
+        <td>Documented in <code>COORDINATION.md</code> &amp; here.</td>
+        <td class="src"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener">COORDINATION.md</a></td>
+      </tr>
+    </tbody>
+  </table></div>
+
+  <h2>Unverified / Blank Fields</h2>
+  <div class="tblwrap"><table>
+    <thead><tr>
+      <th>Field</th><th>Current value</th><th>Why blank / unverified</th><th>How to verify</th>
+      <th>Source (<a href="https://docs.kalshi.com/welcome" target="_blank" rel="noopener">Kalshi docs</a>)</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td>GitHub Actions demo account balance &amp; fills</td>
+        <td class="mono">— (blank)</td>
+        <td><code>gh secret list</code> returned HTTP 403; cannot confirm whether rotated <code>KALSHI_DEMO_KEY_ID</code> / <code>KALSHI_DEMO_PRIVATE_KEY</code> are configured in GitHub Secrets. (The Vercel production value is from a stale proxy deployment, not Actions.)</td>
+        <td>Add rotated secrets in GitHub Settings → Actions and re-run <code>Strategy Lab</code> workflow.</td>
+        <td class="src"><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">get-balance docs</a></td>
+      </tr>
+      <tr>
+        <td>Production Kalshi series fee multipliers outside PDF table</td>
+        <td class="mono">— (default M=1/0)</td>
+        <td>18 explicit overrides from the July 7, 2026 PDF are encoded in <code>fees.mjs</code>; any series launched after July 7, 2026 without an updated PDF entry defaults to standard taker M=1, maker M=0.</td>
+        <td>Cross-check latest PDF at <code>kalshi.com/fee-schedule</code>.</td>
+        <td class="src"><a href="https://kalshi.com/fee-schedule" target="_blank" rel="noopener">Fee schedule page</a></td>
+      </tr>
+      <tr>
+        <td>Vercel <code>zencoryx-kalshi-api</code> env vars &amp; error cause</td>
+        <td class="mono">— (blank)</td>
+        <td>Project is in <code>ERROR</code> state with 0 env vars; deployment logs were not mutated/redeployed under the GitHub-only rule.</td>
+        <td>Inspect in Vercel dashboard under team <code>vercx</code>.</td>
+        <td class="src"><a href="https://vercel.com/docs" target="_blank" rel="noopener">Vercel docs</a></td>
+      </tr>
+    </tbody>
+  </table></div>
+
+  <h2>Topic-Spillover Events Detected in Live Snapshot (from <code>data/live/events.json</code>)</h2>
+  <p class="small muted">Events mapped into the 5 allowed topics by broad category/keyword rules in <code>scripts/kalshi/lib.mjs</code> whose title does not strictly describe that topic. Strategy Lab tracks a <code>strictTopicCheck</code> excluding these.</p>
+  <div class="tblwrap"><table>
+    <thead><tr>
+      <th>Mapped topic</th><th>Event ticker</th><th>Title</th><th>Kalshi category</th><th>Flag reason</th>
+      <th>Source (<a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener">events API</a>)</th>
+    </tr></thead>
+    <tbody id="spilloverBody">
+      <tr><td colspan="5" class="muted">Loading spillover audit…</td><td class="src"><a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener">events API</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Collector Warnings (from latest <code>report.json</code>)</h2>
+  <div class="tblwrap"><table>
+    <thead><tr>
+      <th class="num">#</th><th>Warning</th>
+      <th>Source (<a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">API</a>)</th>
+    </tr></thead>
+    <tbody id="collectorWarnBody">
+      <tr><td class="num">—</td><td class="muted">Loading warnings…</td><td class="src"><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">API</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <footer id="foot"></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

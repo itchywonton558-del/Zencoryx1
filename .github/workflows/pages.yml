@@ -109,6 +109,7 @@ jobs:
           done
           node scripts/kalshi/selftest.mjs
           node scripts/kalshi/strategy-lab.test.mjs
+          node --test tests/demo-smoke-order.test.mjs
           for f in docs/kalshi-live/data/*.json data/live/*.json; do
             [ -f "$f" ] || continue
             node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))"

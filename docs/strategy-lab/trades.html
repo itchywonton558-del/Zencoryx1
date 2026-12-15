@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trade Log — Zencoryx1 Strategy Lab</title>
+<link rel="stylesheet" href="../kalshi-live/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="trades">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Strategy Lab · Kalshi DEMO</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO ONLY</span><span class="badge sim">TRADE LOG</span></div>
+  <nav class="main" id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <h1>Historical Backtest Trade Log</h1>
+  <p class="lead">Every simulated historical fill from the causal backtest (10 contracts base, capped at 150 most recent trades per strategy in the JSON preview). Every row links directly to the official Kalshi demo API market URL and <code>kalshi.com</code> event page.</p>
+
+  <div class="controls">
+    <label>Strategy<select id="trStrat"><option value="">All strategies</option></select></label>
+    <label>Topic (5 allowed)
+      <select id="trTopic">
+        <option value="">All 5 topics</option>
+        <option value="gas">Gas prices</option>
+        <option value="elections">Elections</option>
+        <option value="culture">Culture</option>
+        <option value="crypto">Crypto</option>
+        <option value="golf">Golf</option>
+      </select>
+    </label>
+    <label>Side
+      <select id="trSide">
+        <option value="">Both</option>
+        <option value="yes">YES</option>
+        <option value="no">NO</option>
+      </select>
+    </label>
+    <label>Search ticker / event<input id="trSearch" type="text" placeholder="e.g. KXBTCD"></label>
+    <label style="flex-direction:row;align-items:center;gap:6px;margin-top:14px">
+      <input id="trStrict" type="checkbox"> Strict topic only
+    </label>
+    <a class="btn-link" href="data/trades.csv" download style="margin-top:14px">Download CSV</a>
+  </div>
+  <p class="small muted" id="tradesInfo">Loading trades…</p>
+
+  <div class="tblwrap"><table>
+    <thead><tr>
+      <th>Strategy</th><th>Ticker</th><th>Topic</th><th>Side (role)</th>
+      <th class="num">Entry</th><th class="num">Spread</th><th class="num">Exit</th>
+      <th class="num">Fee</th><th class="num">Net P&amp;L</th><th>Exit (res)</th><th>Entry UTC</th>
+      <th>Source (<a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">API</a>)</th>
+    </tr></thead>
+    <tbody id="tradesBody">
+      <tr><td colspan="11" class="muted">Loading trade ledger…</td><td class="src"><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">get-markets</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <footer id="foot"></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

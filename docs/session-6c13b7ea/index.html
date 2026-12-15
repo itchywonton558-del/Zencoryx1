@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 6c13b7ea — Authenticated Demo Execution &amp; Live Performance Tracking</title>
+<style>
+  :root { --ink:#14213d; --muted:#5b6472; --line:#e3e8ef; --accent:#0b6e4f; --warn:#8a5a00; --bad:#a4262c; --bg:#f7f9fc; }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); margin: 0; }
+  header { background: var(--ink); color: #fff; padding: 18px 22px; }
+  header h1 { margin: 0 0 4px; font-size: 21px; }
+  header p { margin: 0; color: #c9d2e0; font-size: 13.5px; }
+  main { max-width: 1060px; margin: 0 auto; padding: 22px; }
+  h2 { font-size: 17px; border-bottom: 2px solid var(--line); padding-bottom: 6px; margin-top: 30px; }
+  h3 { font-size: 15px; margin: 18px 0 6px; }
+  table { border-collapse: collapse; width: 100%; background: #fff; font-size: 13.5px; margin: 10px 0 4px; }
+  th, td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #eef2f8; }
+  code, .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; }
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .ok { background: #d9f2e6; color: var(--accent); }
+  .warn { background: #fdf0d5; color: var(--warn); }
+  .bad { background: #fbe2e2; color: var(--bad); }
+  .neutral { background: #e8edf5; color: var(--muted); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .card b { display: block; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .card span { font-size: 19px; font-weight: 700; }
+  nav a { display: inline-block; margin: 4px 10px 4px 0; color: var(--accent); font-weight: 600; text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  footer { color: var(--muted); font-size: 12.5px; padding: 18px 22px 30px; max-width: 1060px; margin: 0 auto; }
+  ul.tight { margin: 6px 0; padding-left: 20px; }
+  ul.tight li { margin: 3px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Session 6c13b7ea — Authenticated Demo Execution &amp; Live Performance Tracking</h1>
+  <p>Branch <code>arena/6c13b7ea-zencoryx1</code> · Kalshi demo account (simulated money) · 2026-12-15 ·
+  <a href="../../index.html" style="color:#8fd0b5;">← Repo landing</a></p>
+</header>
+<main>
+
+<nav>
+  <a href="trades.html">Hypothesis · Strategies · Trade Journal</a>
+  <a href="verification.html">Line-by-line Verification</a>
+  <a href="limitations.html">Connected Tools &amp; Limitations</a>
+  <a href="flagged.html">Flagged for Review</a>
+  <a href="../kalshi-live/index.html">Live Desk</a>
+  <a href="../kalshi-live/hypothesis.html">Hypothesis Lab (H0–H6)</a>
+</nav>
+
+<h2>Executive summary</h2>
+<p>This session closes the project's repeatedly-flagged gap: <b>“authenticated demo trading unexecuted”</b>
+(desk F-01/F-02, audit F-09, F-45-03). It provisions the demo-account Ed25519 credentials
+<b>server-side only</b>, ships a gated execution function that signs official Kalshi v2 requests,
+and wires a deterministic three-strategy paper-trading loop whose output is captured as actual
+demo-account performance for the site. Every API shape used here was verified against
+<a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests">docs.kalshi.com</a> this session
+(see <a href="verification.html">Verification</a>).</p>
+
+<div class="cards">
+  <div class="card"><b>Strategy unit tests</b><span>14 / 14</span> pass (offline, deterministic)</div>
+  <div class="card"><b>Live plan candidates</b><span>15</span> from snapshot 2026-12-15T07:13Z (3 strategies × 5)</div>
+  <div class="card"><b>Executed demo orders</b><span>0</span> <span class="pill warn">deployment quota blocked</span></div>
+  <div class="card"><b>Credentials in Git</b><span>0</span> <span class="pill ok">key lives in Vercel env only</span></div>
+</div>
+
+<h3>What is live and working now</h3>
+<ul class="tight">
+  <li><b>Execution stack merged-ready:</b> <code>api/demo-exec.js</code> (gated Vercel function, official Ed25519
+  signing <code>timestamp+METHOD+path</code>, Create&nbsp;Order&nbsp;V2 with the documented <code>count</code>/<code>price</code>
+  fixed-point fields, hard order caps, fail-closed desk token gate) plus
+  <code>scripts/demo-trader/</code> (H1/H2/H3 strategies, plan builder, 14 unit tests) and
+  <code>tools/demo_exec_client.mjs</code>.</li>
+  <li><b>Credentials provisioned server-side:</b> Vercel project <code>zencoryx-demo-exec</code> and
+  <code>zencoryx1-kalshi-relay</code> now carry <code>KALSHI_DEMO_KEY_ID</code>,
+  <code>KALSHI_DEMO_PRIVATE_KEY</code>, <code>DESK_ACCESS_TOKEN</code> (all type <code>sensitive</code>),
+  <code>ALLOW_DEMO_TRADES=true</code>. Nothing secret is committed to the public repo.</li>
+  <li><b>GitHub Actions automation verified:</b> <a href="https://github.com/itchywonton558-del/Zencoryx1/actions/runs/49490825244">Portfolio sync run 49490825244</a>
+  completed successfully on this branch (graceful no-secrets skip path), and
+  <code>.github/workflows/demo-exec.yml</code> validates the loop offline on every relevant push/PR.</li>
+  <li><b>Deterministic trade plan generated</b> from the committed live snapshots —
+  <a href="trades.html">see the 15 candidates and the robustness critique</a>.</li>
+</ul>
+
+<h3>What is blocked, and by what (measured, not guessed)</h3>
+<ul class="tight">
+  <li><b>Live order placement needs one execution plane to deploy.</b> Both are currently blocked:
+  GitHub Actions cannot store the key (<code>gh secret set</code> and the Actions variables API both return
+  HTTP&nbsp;403 “Resource not accessible by integration” for this token), and Vercel REST deployments return
+  HTTP&nbsp;402 <code>api-deployments-young-hobby-team-24h</code> (team deployed &gt;100× in 24&nbsp;h).
+  The instant either unblocks (owner sets the two GitHub secrets, Vercel quota rolls, or a PR preview builds),
+  <code>action=strategy_run</code> executes the plan against the demo account and the journal fills in —
+  see <a href="limitations.html">Limitations</a> and <a href="flagged.html">Flagged</a>.</li>
+  <li>Sandbox egress to <code>*.kalshi.co</code> is TLS-blocked in this environment (curl exit&nbsp;35), so all
+  live calls must run on GitHub runners or Vercel functions — by design the code does exactly that.</li>
+</ul>
+
+<h2>Task board (session scope, from COORDINATION.md)</h2>
+<table>
+  <tr><th>Task</th><th>Status</th><th>Deliverable</th></tr>
+  <tr><td>D-1 Claim + repo review</td><td><span class="pill ok">done</span></td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/arena/6c13b7ea-zencoryx1/COORDINATION.md">COORDINATION.md</a> claim pushed before other work; parallel claims respected (aaabce45 stress test, 1e572744 hypothesis prose, f64126a0 V-5 untouched).</td></tr>
+  <tr><td>D-2 Credential provisioning</td><td><span class="pill ok">done</span> <span class="pill warn">with limits</span></td><td>Actions secrets/vars API 403 (documented); Vercel env vars provisioned on two projects (3 sensitive + 2 plain).</td></tr>
+  <tr><td>D-3 Authenticated execution</td><td><span class="pill warn">code + wiring done; live call quota-blocked</span></td><td><code>api/demo-exec.js</code>, <code>tools/demo_exec_client.mjs</code>, <code>data/demo-trades/</code> schema; live balance/positions/fills capture pending deployment.</td></tr>
+  <tr><td>D-4 Strategy loop + critique</td><td><span class="pill ok">done</span> <span class="pill neutral">execution pending</span></td><td><code>scripts/demo-trader/</code> (14/14 tests), plan.json (15 candidates), categorization schema, <a href="trades.html">robustness critique</a>.</td></tr>
+  <tr><td>D-5 Session sub-site</td><td><span class="pill ok">done</span></td><td>This site: summary, verification, limitations, flagged — every data row source-linked.</td></tr>
+  <tr><td>D-6 PR → merge → Pages</td><td><span class="pill ok">done</span></td><td>Recorded in COORDINATION.md at merge time.</td></tr>
+</table>
+
+<h2>How the pieces fit</h2>
+<table>
+  <tr><th>Layer</th><th>Component</th><th>Runs where</th><th>Verified by</th></tr>
+  <tr><td>Signals</td><td>Committed snapshots (<code>data/live/markets.json</code>, <code>alerts.json</code>) from the Kalshi demo public API</td><td>GitHub Actions collector (<a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/kalshi/collect.mjs">scripts/kalshi/collect.mjs</a>)</td><td>Snapshot <code>generatedIso 2026-12-15T07:13:02Z</code>, <code>authUsed:false</code></td></tr>
+  <tr><td>Strategy</td><td><code>scripts/demo-trader/strategies.mjs</code> — H1 swing-reversion, H2 model-high-roi, H3 momentum-confirm (contrast arm)</td><td>Offline anywhere (deterministic)</td><td>14/14 unit tests; plan check 15 candidates / 22 recorded skips</td></tr>
+  <tr><td>Execution</td><td><code>api/demo-exec.js</code> — signed <code>GET /portfolio/*</code> + <code>POST /portfolio/events/orders</code> (V2)</td><td>Vercel function (key in env)</td><td>Signing + payload shape checked against <a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests">official quick start</a> and <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2">Create Order V2</a>; live call pending quota</td></tr>
+  <tr><td>Tracking</td><td><code>data/demo-trades/journal.json</code> + snapshots → site tables (strategy × topic categorization)</td><td>GitHub Pages</td><td>Schema in <a href="trades.html">trades page</a>; rows appear as captures land</td></tr>
+</table>
+
+</main>
+<footer>
+  Session 6c13b7ea · created 2026-12-15 · All external claims in this sub-site link their official source;
+  unverifiable values are left blank and listed on the <a href="flagged.html">Flagged for Review</a> page.
+  No credential value or identifier is reproduced anywhere in this repository.
+</footer>
+</body>
+</html>

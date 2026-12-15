@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo account — actual forward-test performance — Kalshi Demo live desk</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .mode{display:inline-block;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:700}
+  .mode.live{background:#123b28;color:#6ee7a8;border:1px solid #1d5c3c}
+  .mode.ro{background:#3b3215;color:#ecd98a;border:1px solid #6b5c25}
+  .mode.dry{background:#2a3342;color:#c0cde0;border:1px solid #40506a}
+</style>
+</head>
+<body data-page="demo-account">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Kalshi DEMO live desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">FORWARD TEST</span></div>
+  <nav class="main" id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <div class="hero">
+    <h2>Demo account — actual forward-test performance</h2>
+    <p>This page tracks the <b>real Kalshi demo account</b> (mock funds): authenticated balance, positions and orders
+      read from the official API, plus every forward-test order the automation submits for the pre-registered
+      <a href="strategy-testing.html">Strategy testing</a> rules. The paper simulation (10 contracts/trade heuristics) stays on the
+      <a href="portfolio.html">Portfolio</a> page — the two are compared side by side below so paper results can be
+      audited against actual demo fills.</p>
+    <p class="small" id="modeLine">Loading account snapshot…</p>
+  </div>
+
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>Account field</th><th>Value</th><th>Source</th></tr></thead>
+    <tbody id="accountRows"><tr><td colspan="3" class="muted">Loading…</td></tr></tbody>
+  </table></div>
+
+  <h2>Performance attribution by strategy &amp; trade type</h2>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Strategy</th><th>Trade type</th><th class="num">Orders</th><th class="num">Filled</th><th class="num">Unfilled</th><th class="num">Errors</th><th class="num">Contracts filled</th><th>Source</th></tr></thead>
+    <tbody id="attrRows"><tr><td colspan="8" class="muted">Loading…</td></tr></tbody>
+  </table></div>
+
+  <h2>Forward-test order ledger (append-only)</h2>
+  <div class="tblwrap" style="max-height:420px"><table>
+    <thead><tr><th>Submitted</th><th>Strategy</th><th>Trade type</th><th>Market</th><th>Side</th><th class="num">YES price</th><th class="num">Qty</th><th>Status</th><th class="num">Filled</th><th>Sources</th></tr></thead>
+    <tbody id="ledgerRows"><tr><td colspan="10" class="muted">Loading…</td></tr></tbody>
+  </table></div>
+
+  <h2>Live account positions (from official API)</h2>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Market</th><th class="num">Position (YES +/NO −)</th><th class="num">Exposure</th><th class="num">Realized P&amp;L</th><th class="num">Fees paid</th><th>Last update</th><th>Source</th></tr></thead>
+    <tbody id="positionRows"><tr><td colspan="7" class="muted">Loading…</td></tr></tbody>
+  </table></div>
+
+  <h2>Live account orders (from official API)</h2>
+  <div class="tblwrap" style="max-height:360px"><table>
+    <thead><tr><th>Created</th><th>Market</th><th>Book side</th><th class="num">YES price</th><th>Status</th><th class="num">Filled</th><th class="num">Remaining</th><th class="num">Taker fees</th><th>Source</th></tr></thead>
+    <tbody id="orderRows"><tr><td colspan="9" class="muted">Loading…</td></tr></tbody>
+  </table></div>
+
+  <h2>Paper simulation vs actual demo account</h2>
+  <div class="grid2">
+    <article class="card">
+      <h3 style="margin-top:0">Paper simulation <span class="pill">SIMULATED</span></h3>
+      <div class="tblwrap short"><table><tbody id="paperRows"><tr><td class="muted">Loading…</td></tr></tbody></table></div>
+      <p class="small muted" style="margin-bottom:0">Deterministic engine in <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/portfolio.json" target="_blank" rel="noopener">data/live/portfolio.json</a> — display-ask fills, no queue position, no partial fills. Known limitation R-15.</p>
+    </article>
+    <article class="card">
+      <h3 style="margin-top:0">Actual demo account <span class="pill">DEMO API</span></h3>
+      <div class="tblwrap short"><table><tbody id="actualRows"><tr><td class="muted">Loading…</td></tr></tbody></table></div>
+      <p class="small muted" style="margin-bottom:0">Authenticated reads of balance/positions/orders plus submitted-order responses, recorded in <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/demo-trades.json" target="_blank" rel="noopener">data/live/demo-trades.json</a>. Mock funds only.</p>
+    </article>
+  </div>
+
+  <h2>How this loop runs (and its known blocker)</h2>
+  <article class="card">
+    <ul class="small" style="line-height:1.9;margin:0">
+      <li><b>Automation:</b> <code>.github/workflows/kalshi-demo-trading.yml</code> runs every 30 minutes and on every push to
+        <code>main</code> that touches the strategy code: self-tests → Strategy Lab refresh → authenticated demo run → hygiene gate → snapshot commit.</li>
+      <li><b>Signing:</b> Ed25519 over <code>timestamp + METHOD + /trade-api/v2/…</code> per the
+        <a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">official quick start</a>;
+        orders use <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order (V2)</a>
+        (<code>side: bid|ask</code>, fixed-point strings; the legacy V1 order endpoint is removed and never used).</li>
+      <li><b>Safety:</b> the trader hard-codes the demo host (production is unreachable from it), caps itself at 2 orders × 2 contracts per run
+        with price/spread bounds, and never writes key material to any file (automated hygiene gate + tests).</li>
+      <li><b>Known blocker (flagged):</b> this session's GitHub token cannot create Actions secrets (HTTP 403, fine-grained token scope), so the workflow currently runs in
+        <b>dry-run</b> mode (intents recorded, no orders submitted). To enable live demo orders, add two repository secrets
+        (<code>KALSHI_DEMO_KEY_ID</code>, <code>KALSHI_DEMO_PRIVATE_KEY</code>) in GitHub → Settings → Secrets → Actions.
+        The loop switches to live automatically on its next run. Logged in
+        <a href="flagged.html">Flagged for review</a>.</li>
+      <li><b>Key hygiene (F-01):</b> the demo API key has appeared in chat transcripts. It is a demo-environment key (mock funds), but the account owner should still rotate it after this test cycle per
+        <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Kalshi API key guidance</a>.</li>
+    </ul>
+  </article>
+
+  <h2>Sources</h2>
+  <ul class="small" style="line-height:1.9">
+    <li><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance</a> ·
+        <a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener">Get Positions</a> ·
+        <a href="https://docs.kalshi.com/api-reference/orders/get-orders" target="_blank" rel="noopener">Get Orders</a> ·
+        <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order (V2)</a> ·
+        <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">Demo environment</a></li>
+    <li>Raw snapshots: <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/demo-account.json" target="_blank" rel="noopener">demo-account.json</a> ·
+        <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/demo-trades.json" target="_blank" rel="noopener">demo-trades.json</a></li>
+  </ul>
+  <footer id="foot"></footer>
+</main>
+<script src="app.js"></script>
+<script>
+(async () => {
+  const GH = 'https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const money = (v) => (Number.isFinite(v) ? '$' + Number(v).toFixed(2) : '—');
+  const src = (f, l) => `<a href="${GH}${f}" target="_blank" rel="noopener">${esc(l || f)}</a>`;
+  const load = async (p) => {
+    try {
+      if (typeof fetch !== 'function') return null;
+      const r = await fetch(p, { cache: 'no-store' });
+      return r.ok ? await r.json() : null;
+    } catch (e) { return null; }
+  };
+
+  const [account, ledgerDoc, paper] = await Promise.all([
+    load('../../data/live/demo-account.json'),
+    load('../../data/live/demo-trades.json'),
+    load('../../data/live/portfolio.json'),
+  ]);
+
+  const modeLine = document.getElementById('modeLine');
+  const mode = (account && account.mode) || (ledgerDoc && ledgerDoc.mode) || 'unknown';
+  const modeCls = mode === 'live' ? 'live' : mode === 'read-only' ? 'ro' : 'dry';
+  const modeText = mode === 'live'
+    ? 'Live forward test: orders are being submitted to the Kalshi demo exchange (mock funds) and fills are reconciled from the official API.'
+    : mode === 'read-only'
+      ? 'Read-only sync: authenticated account data is being read from the official API, but no orders are submitted in this mode.'
+      : 'Dry-run: no credentials are available to the runner, so intents are recorded but no orders are submitted and no account data is read.';
+  modeLine.innerHTML = `<span class="mode ${modeCls}">${esc(String(mode).toUpperCase())}</span> ${esc(modeText)} Snapshot: <b>${esc(account?.generated_at || ledgerDoc?.generated_at || '—')}</b>`;
+
+  // account summary
+  const bal = account && account.balance;
+  const rows = [];
+  if (bal) {
+    rows.push(['Balance (cents)', bal.balance ?? null, 'balance doc', 'https://docs.kalshi.com/api-reference/portfolio/get-balance']);
+    rows.push(['Balance (dollars)', bal.balance_dollars ?? null, 'balance doc', 'https://docs.kalshi.com/api-reference/portfolio/get-balance']);
+    rows.push(['Portfolio value (cents)', bal.portfolio_value ?? null, 'balance doc', 'https://docs.kalshi.com/api-reference/portfolio/get-balance']);
+    rows.push(['Portfolio value (dollars)', bal.portfolio_value_dollars ?? null, 'balance doc', 'https://docs.kalshi.com/api-reference/portfolio/get-balance']);
+  } else {
+    rows.push(['Balance', null, 'balance doc', 'https://docs.kalshi.com/api-reference/portfolio/get-balance']);
+    rows.push(['Portfolio value', null, 'balance doc', 'https://docs.kalshi.com/api-reference/portfolio/get-balance']);
+  }
+  rows.push(['Positions held', account ? account.positions.length : null, 'positions doc', 'https://docs.kalshi.com/api-reference/portfolio/get-positions']);
+  rows.push(['Orders on account', account ? account.orders.length : null, 'orders doc', 'https://docs.kalshi.com/api-reference/orders/get-orders']);
+  document.getElementById('accountRows').innerHTML = rows.map(([k, v, l, u]) => `<tr><td>${esc(k)}</td>
+    <td class="num">${v === null || v === undefined ? '<span class="unverified">unverified — blank until API data is available</span>' : esc(v)}</td>
+    <td><a href="${u}" target="_blank" rel="noopener">${esc(l)}</a> · ${src('demo-account.json', 'snapshot')}</td></tr>`).join('');
+
+  // attribution
+  const attr = (account && account.attribution && account.attribution.by_strategy) || {};
+  const tradeTypes = { 'demo-swing-fade': 'mean reversion (H1)', 'demo-swing-momentum': 'trend continuation (H2)', 'demo-candidate': 'walk-forward candidate (H3 gate)' };
+  document.getElementById('attrRows').innerHTML = Object.entries(attr).map(([k, v]) => `<tr>
+    <td>${esc(k)}</td><td>${esc(tradeTypes[k] || '—')}</td><td class="num">${v.orders}</td><td class="num">${v.filled}</td>
+    <td class="num">${v.unfilled}</td><td class="num">${v.errors}</td><td class="num">${v.contracts}</td>
+    <td>${src('demo-account.json', 'demo-account.json')} · ${src('demo-trades.json', 'demo-trades.json')}</td></tr>`).join('')
+    || '<tr><td colspan="8" class="muted">No orders recorded yet.</td></tr>';
+
+  // ledger
+  const ledger = (ledgerDoc && ledgerDoc.ledger) || [];
+  document.getElementById('ledgerRows').innerHTML = [...ledger].reverse().map((e) => `<tr>
+    <td class="small">${esc(String(e.iso || '').slice(0, 16))}</td><td class="small">${esc(e.strategy)}</td><td class="small">${esc(e.trade_type)}</td>
+    <td class="small"><a href="${esc(e.sources?.kalshi_event || '#')}" target="_blank" rel="noopener">${esc(e.ticker)}</a></td>
+    <td>${esc(e.economic_side ? String(e.economic_side).toUpperCase() : '—')}<span class="small muted"> (${esc(e.book_side)})</span></td>
+    <td class="num">${Number.isFinite(e.yes_price) ? '$' + e.yes_price.toFixed(2) : '—'}</td><td class="num">${esc(e.count)}</td>
+    <td class="small"><b>${esc(e.status)}</b></td><td class="num">${e.fill_count ?? '—'}</td>
+    <td class="small"><a href="${esc(e.sources?.market || '#')}" target="_blank" rel="noopener">market API</a> · <a href="${esc(e.sources?.order_docs || 'https://docs.kalshi.com/api-reference/orders/create-order-v2')}" target="_blank" rel="noopener">order docs</a></td>
+  </tr>`).join('') || '<tr><td colspan="10" class="muted">Ledger empty.</td></tr>';
+
+  // positions + orders
+  document.getElementById('positionRows').innerHTML = (account?.positions || []).map((p) => {
+    const fp = p.position_fp === null || p.position_fp === undefined ? null : Number(p.position_fp);
+    return `<tr><td class="small">${esc(p.ticker)}</td>
+      <td class="num">${fp === null || !Number.isFinite(fp) ? '—' : (fp / 100).toFixed(2)}</td>
+      <td class="num">${esc(p.market_exposure_dollars ?? '—')}</td><td class="num">${esc(p.realized_pnl_dollars ?? '—')}</td>
+      <td class="num">${esc(p.fees_paid_dollars ?? '—')}</td><td class="small">${p.last_updated_ts ? esc(new Date(Number(p.last_updated_ts) > 1e12 ? Number(p.last_updated_ts) : Number(p.last_updated_ts) * 1000).toISOString().slice(0, 16)) : '—'}</td>
+      <td><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener">positions doc</a> · ${src('demo-account.json', 'snapshot')}</td></tr>`;
+  }).join('') || '<tr><td colspan="7" class="muted">No positions, or account data unavailable in this mode.</td></tr>';
+
+  document.getElementById('orderRows').innerHTML = (account?.orders || []).map((o) => `<tr>
+    <td class="small">${esc(String(o.created_time || '').slice(0, 16))}</td><td class="small">${esc(o.ticker)}</td>
+    <td>${esc(o.book_side ?? '—')}${o.outcome_side ? ` <span class="small muted">(${esc(o.outcome_side)})</span>` : ''}</td>
+    <td class="num">${esc(o.yes_price_dollars ?? '—')}</td><td class="small">${esc(o.status ?? '—')}</td>
+    <td class="num">${esc(o.fill_count_fp ?? '—')}</td><td class="num">${esc(o.remaining_count_fp ?? '—')}</td>
+    <td class="num">${esc(o.taker_fees_dollars ?? '—')}</td>
+    <td><a href="https://docs.kalshi.com/api-reference/orders/get-orders" target="_blank" rel="noopener">orders doc</a> · ${src('demo-account.json', 'snapshot')}</td></tr>`).join('')
+    || '<tr><td colspan="9" class="muted">No orders returned, or account data unavailable in this mode.</td></tr>';
+
+  // paper vs actual
+  const psum = paper && paper.summary;
+  document.getElementById('paperRows').innerHTML = psum ? [
+    ['Starting equity', money(psum.start)],
+    ['Current equity', money(psum.equity)],
+    ['Realized P&L', money(psum.realizedPnl)],
+    ['Unrealized P&L', money(psum.unrealizedPnl)],
+    ['Open positions', psum.openPositions],
+    ['Closed trades', psum.closedTrades],
+    ['Win rate', Number.isFinite(psum.winRate) ? (psum.winRate * 100).toFixed(1) + '%' : '—'],
+  ].map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${esc(v)}</td></tr>`).join('') : '<tr><td class="muted">Paper snapshot unavailable.</td></tr>';
+
+  const filled = ledger.filter((e) => e.status === 'filled' || e.status === 'partial');
+  document.getElementById('actualRows').innerHTML = [
+    ['Mode', mode],
+    ['Balance', bal && bal.balance_dollars ? String(bal.balance_dollars) : (bal && Number.isFinite(bal.balance) ? money(bal.balance / 100) : 'unverified')],
+    ['Ledger orders (all intents)', ledger.length],
+    ['Ledger orders filled/partial', filled.length],
+    ['Account positions', account ? account.positions.length : '—'],
+    ['Account orders', account ? account.orders.length : '—'],
+  ].map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${esc(v)}</td></tr>`).join('');
+})();
+</script>
+</body>
+</html>
