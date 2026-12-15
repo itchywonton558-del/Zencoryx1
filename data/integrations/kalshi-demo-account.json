@@ -1,0 +1,258 @@
+{
+  "schema": "zencoryx.integrations.kalshi-demo-account/1",
+  "session": "35d14f7a",
+  "observedWindow": "2026-12-15T18:24Z–18:45Z UTC",
+  "environment": "Kalshi DEMO (mock funds)",
+  "note": "Read-only observations. Balance/positions/orders come from the Kalshi demo API via the server-side signed relay projection and two Supabase edge responses that were unauthenticated at the observed time (F-45-01) and were gated/retired by another session at 18:38:32–34Z. Upstream identifiers (user_id, order_id, client_order_id, fill_id) appeared in the raw unauthenticated responses and are deliberately not republished here.",
+  "readPaths": [
+    {
+      "name": "Vercel relay — public sanitized summary",
+      "url": "https://zencoryx1-kalshi-relay.vercel.app/api/account/summary",
+      "observedAt": "2026-12-15T18:24:32.575Z",
+      "result": "ok",
+      "auth": "server-side signed; fixed-schema projection (F-32 design)"
+    },
+    {
+      "name": "Supabase edge kalshi — /portfolio",
+      "url": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/portfolio",
+      "observedAt": "2026-12-15T18:24:45.527Z",
+      "result": "ok — full signed payload returned to an unauthenticated caller (pre-redeploy)",
+      "auth": "none"
+    },
+    {
+      "name": "Supabase edge desk-api — /selftest",
+      "url": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/selftest",
+      "observedAt": "2026-12-15T18:30:12.683Z",
+      "result": "ok — signed_exchange_status 200, signed_balance 200 (pre-redeploy)",
+      "auth": "none"
+    },
+    {
+      "name": "Supabase edge engine — /account",
+      "url": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/engine/account",
+      "observedAt": "2026-12-15T18:33:09.695Z",
+      "result": "ok — full signed payload returned to an unauthenticated caller (retired 18:38:34Z)",
+      "auth": "none"
+    }
+  ],
+  "balance": {
+    "dollars": "2567.3326",
+    "cents": 256733,
+    "breakdown": [
+      {
+        "exchangeIndex": 0,
+        "dollars": "2557.3326"
+      },
+      {
+        "exchangeIndex": 1,
+        "dollars": "0.0000"
+      },
+      {
+        "exchangeIndex": 2,
+        "dollars": "10.0000"
+      },
+      {
+        "exchangeIndex": 3,
+        "dollars": "0.0000"
+      },
+      {
+        "exchangeIndex": 4,
+        "dollars": "0.0000"
+      }
+    ],
+    "portfolioValueDollars": "2.0000",
+    "portfolioValueCents": 200,
+    "updatedTs": 1797359085,
+    "laterReadings": [
+      {
+        "observedAt": "2026-12-15T18:24:32.575Z",
+        "path": "relay /api/account/summary",
+        "cashDollars": 2567.3326,
+        "portfolioValueDollars": 2
+      },
+      {
+        "observedAt": "2026-12-15T18:30:12.683Z",
+        "path": "desk-api /selftest",
+        "signedBalanceDollars": 2567.3326
+      },
+      {
+        "observedAt": "2026-12-15T18:33:09.695Z",
+        "path": "engine /account",
+        "cashDollars": "2567.3326",
+        "portfolioValueDollars": "2.0500"
+      }
+    ],
+    "sources": [
+      "https://docs.kalshi.com/api-reference/portfolio/get-balance",
+      "https://docs.kalshi.com/getting_started/api_environments"
+    ],
+    "updatedTsIso": "2026-12-15T18:24:45Z"
+  },
+  "positions": {
+    "count": 3,
+    "eventPositions": [
+      {
+        "eventTicker": "KXBTCY-27JAN0100",
+        "shares": "15.00",
+        "totalCostDollars": "2.600000",
+        "feesPaidDollars": "0.067400",
+        "realizedPnlDollars": "0.000000"
+      }
+    ],
+    "marketPositions": [
+      {
+        "ticker": "KXBTCY-27JAN0100-B32500",
+        "position": "5.00",
+        "exposureDollars": "0.500000",
+        "feesPaidDollars": "0.000000",
+        "realizedPnlDollars": "0.000000",
+        "lastUpdatedTs": "2026-12-15T07:16:24.732279Z"
+      },
+      {
+        "ticker": "KXBTCY-27JAN0100-B37500",
+        "position": "5.00",
+        "exposureDollars": "0.800000",
+        "feesPaidDollars": "0.000000",
+        "realizedPnlDollars": "0.000000",
+        "lastUpdatedTs": "2026-12-15T07:16:53.486321Z"
+      },
+      {
+        "ticker": "KXBTCY-27JAN0100-B42500",
+        "position": "5.00",
+        "exposureDollars": "1.300000",
+        "feesPaidDollars": "0.067400",
+        "realizedPnlDollars": "0.000000",
+        "lastUpdatedTs": "2026-12-14T23:38:33.482531Z"
+      }
+    ],
+    "sources": [
+      "https://docs.kalshi.com/api-reference/portfolio/get-positions"
+    ]
+  },
+  "orders": {
+    "count": 4,
+    "statusCounts": {
+      "executed": 3,
+      "canceled": 1
+    },
+    "items": [
+      {
+        "ticker": "KXBTCY-27JAN0100-B37500",
+        "side": "yes",
+        "action": "buy",
+        "bookSide": "bid",
+        "status": "executed",
+        "yesPriceDollars": "0.1600",
+        "count": "5.00",
+        "filled": "5.00",
+        "makerFeeDollars": "0.000000",
+        "createdTime": "2026-12-15T07:16:03.340809Z",
+        "clientOrderIdPrefix": "v0-7e3a-maker-"
+      },
+      {
+        "ticker": "KXBTCY-27JAN0100-B32500",
+        "side": "yes",
+        "action": "buy",
+        "bookSide": "bid",
+        "status": "executed",
+        "yesPriceDollars": "0.1000",
+        "count": "5.00",
+        "filled": "5.00",
+        "makerFeeDollars": "0.000000",
+        "createdTime": "2026-12-15T07:16:03.27273Z",
+        "clientOrderIdPrefix": "v0-7e3a-maker-"
+      },
+      {
+        "ticker": "KXBTC15M-26DEC141845-45",
+        "side": "yes",
+        "action": "sell",
+        "bookSide": "ask",
+        "status": "canceled",
+        "yesPriceDollars": "0.9250",
+        "noPriceDollars": "0.0750",
+        "count": "3.00",
+        "filled": "0.00",
+        "createdTime": "2026-12-14T23:43:37.318118Z",
+        "clientOrderIdPrefix": "zc-man-"
+      },
+      {
+        "ticker": "KXBTCY-27JAN0100-B42500",
+        "side": "yes",
+        "action": "buy",
+        "bookSide": "bid",
+        "status": "executed",
+        "yesPriceDollars": "0.2600",
+        "count": "5.00",
+        "filled": "5.00",
+        "takerFeeDollars": "0.067400",
+        "takerFillCostDollars": "1.300000",
+        "createdTime": "2026-12-14T23:38:33.482496Z",
+        "clientOrderIdPrefix": "zc-man-"
+      }
+    ],
+    "sources": [
+      "https://docs.kalshi.com/api-reference/orders/get-orders"
+    ]
+  },
+  "fills": {
+    "count": 5,
+    "items": [
+      {
+        "ticker": "KXBTCY-27JAN0100-B37500",
+        "count": "4.99",
+        "yesPriceDollars": "0.1600",
+        "feeCostDollars": "0.000000",
+        "isTaker": false,
+        "createdTime": "2026-12-15T07:16:53.48628Z"
+      },
+      {
+        "ticker": "KXBTCY-27JAN0100-B37500",
+        "count": "0.01",
+        "yesPriceDollars": "0.1600",
+        "feeCostDollars": "0.000000",
+        "isTaker": false,
+        "createdTime": "2026-12-15T07:16:45.885803Z"
+      },
+      {
+        "ticker": "KXBTCY-27JAN0100-B32500",
+        "count": "4.98",
+        "yesPriceDollars": "0.1000",
+        "feeCostDollars": "0.000000",
+        "isTaker": false,
+        "createdTime": "2026-12-15T07:16:24.732233Z"
+      },
+      {
+        "ticker": "KXBTCY-27JAN0100-B32500",
+        "count": "0.02",
+        "yesPriceDollars": "0.1000",
+        "feeCostDollars": "0.000000",
+        "isTaker": false,
+        "createdTime": "2026-12-15T07:16:06.989337Z"
+      },
+      {
+        "ticker": "KXBTCY-27JAN0100-B42500",
+        "count": "5.00",
+        "yesPriceDollars": "0.2600",
+        "feeCostDollars": "0.067400",
+        "isTaker": true,
+        "createdTime": "2026-12-14T23:38:33.482496Z"
+      }
+    ],
+    "sources": [
+      "https://docs.kalshi.com/api-reference/portfolio/get-fills"
+    ]
+  },
+  "settlements": {
+    "count": 0,
+    "sources": [
+      "https://docs.kalshi.com/api-reference/portfolio/get-settlements"
+    ]
+  },
+  "sources": [
+    "https://docs.kalshi.com/getting_started/api_environments",
+    "https://docs.kalshi.com/getting_started/quick_start_authenticated_requests",
+    "https://docs.kalshi.com/api-reference/portfolio/get-balance",
+    "https://docs.kalshi.com/api-reference/portfolio/get-positions",
+    "https://docs.kalshi.com/api-reference/orders/get-orders",
+    "https://docs.kalshi.com/api-reference/portfolio/get-fills"
+  ]
+}
