@@ -1,6 +1,6 @@
 {
-  "now": 1797359499,
-  "iso": "2026-12-15T18:31:39.000Z",
+  "now": 1797359642,
+  "iso": "2026-12-15T18:34:02.000Z",
   "apiBase": "https://external-api.demo.kalshi.co/trade-api/v2",
   "dryRun": false,
   "steps": [
@@ -39,7 +39,7 @@
         "crypto": 632,
         "golf": 21
       },
-      "bytes": 1107903
+      "bytes": 1113342
     },
     {
       "step": "classify",
@@ -75,25 +75,61 @@
   "warnings": [],
   "stats": {
     "seen": 894,
-    "newAlerts": 0,
-    "highRoiAlerts": 0,
-    "newTicks": 91,
+    "newAlerts": 3,
+    "highRoiAlerts": 1,
+    "newTicks": 90,
     "newResolutions": 0,
     "opened": 0,
     "settled": 0,
-    "skipped": []
+    "skipped": [
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXAAAGASD-26DEC16-3.3800",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXVPRESNOMD-28-PB",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXROLEINPRODUCTIONDOOMSDAY-BRI",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "model-high-roi",
+        "ticker": "KXVPRESNOMD-28-PB",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXAAAGASD-26DEC16-3.3800",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXVPRESNOMD-28-PB",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXROLEINPRODUCTIONDOOMSDAY-BRI",
+        "reason": "max_open"
+      }
+    ]
   },
-  "equity": 39972.9,
+  "equity": 39971.8,
   "counts": {
     "events": 10062,
     "markets": 116060,
     "watch": 894,
-    "alerts": 167,
-    "highRoiAlerts": 77,
+    "alerts": 172,
+    "highRoiAlerts": 78,
     "resolutions": 103,
     "openPositions": 48,
     "closedTrades": 9,
-    "runs": 65
+    "runs": 67
   },
   "supabase": false
 }
