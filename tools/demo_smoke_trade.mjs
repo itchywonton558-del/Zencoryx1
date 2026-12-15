@@ -56,13 +56,27 @@ export function buildV2OrderPayload({ ticker, side, priceDollars, count = 1, cli
   const c = Number(count);
   if (!Number.isInteger(c) || c < 1 || c > 10) throw new Error('smoke test count must be an integer 1..10');
   if (p * c > 5.0) throw new Error('smoke test notional cap exceeded ($5.00 max)');
+  const id = String(clientOrderId || `zencoryx-smoke-${crypto.randomUUID()}`);
+  // Official Create Order (V2): client_order_id is optional, up to 64 characters
+  // from letters, digits and _ - : + = /
+  // https://docs.kalshi.com/api-reference/orders/create-order-v2#body-client-order-id
+  if (id.length > 64 || !/^[A-Za-z0-9_:+=\/-]+$/.test(id)) {
+    throw new Error('client_order_id must be at most 64 characters from letters, digits and _ - : + = /');
+  }
+  // Official Create Order (V2) request-body field names are `count` and `price`
+  // (fixed-point strings, e.g. "10.00" and "0.5600"), NOT `count_fp`/`price_dollars`
+  // (those suffixes appear in responses only). `self_trade_prevention_type` is a
+  // required body field. Request body reference:
+  // https://docs.kalshi.com/api-reference/orders/create-order-v2#body-count
+  // https://docs.kalshi.com/api-reference/orders/create-order-v2#body-self-trade-prevention-type
   return {
     ticker: cleanTicker,
     side: cleanSide,
-    count_fp: c.toFixed(2),
-    price_dollars: p.toFixed(4),
+    count: c.toFixed(2),
+    price: p.toFixed(4),
     time_in_force: 'good_till_canceled',
-    client_order_id: clientOrderId || `zencoryx-smoke-${crypto.randomUUID()}`,
+    self_trade_prevention_type: 'taker_at_cross',
+    client_order_id: id,
   };
 }
 
@@ -134,7 +148,18 @@ async function main() {
     const orderRes = await signedRequest(keyId, privKey, 'POST', '/portfolio/events/orders', payload);
     report.orderSubmitted = true;
     report.orderStatus = orderRes.status;
-    report.orderResult = orderRes.ok ? { order_id: orderRes.json?.order?.order_id || orderRes.json?.order_id || null, remaining_count: orderRes.json?.order?.remaining_count ?? null, status: orderRes.json?.order?.status || null } : { error: orderRes.text };
+    // Official Create Order (V2) response is flat: { order_id, client_order_id,
+    // fill_count, remaining_count, ts_ms }.
+    // https://docs.kalshi.com/api-reference/orders/create-order-v2#response-order-id
+    report.orderResult = orderRes.ok
+      ? {
+          order_id: orderRes.json?.order_id || orderRes.json?.order?.order_id || null,
+          client_order_id: orderRes.json?.client_order_id || orderRes.json?.order?.client_order_id || null,
+          fill_count: orderRes.json?.fill_count ?? orderRes.json?.order?.fill_count ?? null,
+          remaining_count: orderRes.json?.remaining_count ?? orderRes.json?.order?.remaining_count ?? null,
+          ts_ms: orderRes.json?.ts_ms ?? null,
+        }
+      : { error: orderRes.text };
   }
 
   console.log(JSON.stringify(report, null, 2));

@@ -560,6 +560,68 @@
         }
       ],
       "resolution": "Rotate the demo Ed25519 key, confirm Supabase Edge Function redeploy from main, and optionally set DESK_ACCESS_TOKEN for authenticated reads."
+    },
+    {
+      "id": "F-5F-01",
+      "severity": "high",
+      "status": "observed live — owner action required (session 5f837eba)",
+      "title": "Existing Supabase kalshi Edge Function still serves signed demo-account data without auth; Vercel demo prod project is now paused",
+      "detail": "Unchanged from F-45-01: GET https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/portfolio returned HTTP 200 with the signed demo account (balance_dollars 2568.6326, two orders, one position KXBTCY-27JAN0100-B42500, account user_id) with no token at 07:14:47Z on 2026-12-15, and /kalshi/health (07:16:28Z) still lacks privateRoutesLocked, so the deployed function predates the merged fail-closed gate (main commits ed943d8, 40dce21). New this session: the Vercel project zencoryx-kalshi-demo (production pinned to dpl_DLk2SwQKWRuwkpkhcSeFebtUWJNi, commit 49ec60f) is paused (paused:true, project updated_at 2026-12-15T07:21:38Z; Vercel activity log shows the REST-API pause/unpause sequence 07:16:57Z-07:21:38Z, performed by parallel session 364b271b via the team's Vercel connector to mitigate F-45-01 after its production redeploy hit the Hobby quota — see COORDINATION.md 'Session 364b271b'; this session only observed it); its /api/health stopped responding to fetch_page. The relay host still returns the old authConfigured:false payload. No order was placed; no project setting was changed by this session.",
+      "sources": [
+        {
+          "label": "Kalshi API environments (demo vs prod)",
+          "url": "https://docs.kalshi.com/getting_started/api_environments"
+        },
+        {
+          "label": "Kalshi authenticated requests (signing)",
+          "url": "https://docs.kalshi.com/getting_started/quick_start_authenticated_requests"
+        },
+        {
+          "label": "Vercel: pausing a project",
+          "url": "https://vercel.com/docs/projects/managing-projects#pausing-a-project"
+        }
+      ],
+      "resolution": "Owner: (1) redeploy the kalshi Edge Function from main (or set DESK_ACCESS_TOKEN on it) so signed demo routes return 403 private_routes_locked; (2) rotate the demo key (F-45-03); (3) decide whether the paused zencoryx-kalshi-demo project should stay paused, be unpaused, or receive a fresh deploy after the 24h build quota resets."
+    },
+    {
+      "id": "F-5F-02",
+      "severity": "medium",
+      "status": "fixed in session 5f837eba's PR",
+      "title": "Demo smoke-tool V2 order body used response-style field names count_fp/price_dollars instead of count/price",
+      "detail": "tools/demo_smoke_trade.mjs buildV2OrderPayload() emitted count_fp and price_dollars and omitted the required self_trade_prevention_type. Official Create Order (V2) (POST /portfolio/events/orders) request body is { ticker, client_order_id, side: bid|ask, count: \"10.00\", price: \"0.5600\", time_in_force, self_trade_prevention_type, ... }; the _fp/_dollars suffixes occur in responses (fill_count_fp, yes_price_dollars) only. Bug found 2026-12-15 by line-by-line comparison with docs.kalshi.com; api/a9-order.js, api/[...route].js, server/index.js, server/server.js and research/hypothesis-lab/v2-dryrun.mjs were already correct. Fixed here with count/price/self_trade_prevention_type and a new offline test (tests/demo-smoke-order.test.mjs, 4 cases) wired into .github/workflows/pages.yml. Never executed against the live demo account.",
+      "sources": [
+        {
+          "label": "Kalshi Create Order (V2)",
+          "url": "https://docs.kalshi.com/api-reference/orders/create-order-v2"
+        },
+        {
+          "label": "Fixed file (line diff in session report)",
+          "url": "https://github.com/itchywonton558-del/Zencoryx1/blob/main/tools/demo_smoke_trade.mjs"
+        }
+      ],
+      "resolution": "Merged in session 5f837eba's PR; the tool still defaults to dry-run and requires ALLOW_DEMO_TRADES=true --execute plus a rotated key before it can send an order."
+    },
+    {
+      "id": "F-5F-03",
+      "severity": "info",
+      "status": "flagged conflict (session 5f837eba)",
+      "title": "Parallel session 6c13b7ea's board claim names a different new Vercel project than the one actually created; new 'server' project deployment ERROR",
+      "detail": "The COORDINATION.md claim for arena/6c13b7ea-zencoryx1 (commit a7a5917, 07:20:55Z) states it will provision env vars on a NEW project named zencoryx-demo-exec. Vercel's activity log for team vercx shows instead: project 'server' (prj_I34zETmHbDjFZz7pPJP6UBtis1rq) created 07:16:36Z, rootDirectory 'server', framework python, env [], deployed 07:21:00Z from a7a5917 on branch arena/6c13b7ea-zencoryx1 at target production, aliased server-vercx.vercel.app, readyState ERROR (dpl_4zcvSb2dGkrD2a3CdH61vECG8rSH); and project zencoryx-kalshi-demo paused/unpaused three times between 07:16:57Z and 07:21:38Z (final paused). The 'server' project name matches the repository's server/ directory (Express + python client), not the api/ demo-exec route the claim describes. The pause/unpause changes to zencoryx-kalshi-demo were claimed by session 364b271b (COORDINATION.md); the 'server' project creation/deploy is not mentioned in any board claim read this session and its origin cannot be verified here; no credential value was read from the 'server' project (env is empty).",
+      "sources": [
+        {
+          "label": "Vercel: managing projects (pause via dashboard/REST API)",
+          "url": "https://vercel.com/docs/projects/managing-projects"
+        },
+        {
+          "label": "Vercel REST API: pause a project",
+          "url": "https://vercel.com/docs/rest-api/projects/pause-a-project"
+        },
+        {
+          "label": "Repository coordination board (session 6c13b7ea claim)",
+          "url": "https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md"
+        }
+      ],
+      "resolution": "Manual review: confirm the intended Vercel topology with session 6c13b7ea (project zencoryx-demo-exec vs server), delete the ERROR deployment if unintended, and keep the three original projects (demo/relay/api) as the documented deploy targets. Session 5f837eba made no Vercel changes."
     }
   ]
 }
