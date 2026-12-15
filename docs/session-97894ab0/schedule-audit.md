@@ -67,9 +67,25 @@ audit start (2026-12-15T05:10Z).
 - **Fallback 3:** any push to `main` touching `scripts/kalshi/**` or the workflow file triggers the
   collector (`push` trigger), and `pages` builds re-publish.
 
-## 5. Post-merge observation (appended after PR merge)
+## 5. Post-merge observation (measured after PR #60 merged to `main`)
 
-_To be filled after the PR in this session merges to `main` (recorded in `COORDINATION.md` §R-6)._
+PR #60 merged 2026-12-15T05:18Z (merge commit `6b89e888b5bbe5b000945daf1fd33b0e5a0bf03f`) — a
+fresh push to the default branch, which community guidance says re-syncs the scheduler. Two full
+collector cron windows were then observed:
+
+| Observation (UTC) | Window just passed | `GET /actions/runs?event=schedule` | Collector runs seen (all events) |
+|---|---|---|---|
+| 2026-12-15T05:33:05Z | 05:30 (`*/15`) | **total_count = 0** | 05:17:15 `push` success · 05:18:30 `push` success · 05:23:12 `push` success |
+| 2026-12-15T05:46:34Z | 05:45 (`*/15`) | **total_count = 0** | unchanged (push-triggered refresh continues to work) |
+
+**Conclusion:** the re-sync-by-push remedy did **not** revive `schedule` in this repository within
+the observed windows; F-15 stays **needs review**. Working refresh paths (verified): push to `main`
+(collector `push` trigger), `workflow_dispatch`, and the dashboard's 15-second browser poll.
+Recommended next steps for a maintainer (manual, outside this session's scope): check the Actions
+tab for a "Scheduled workflows are disabled in this repository" banner (`gh workflow enable` found
+nothing to enable via API); if no banner, change each cron's minute value on `main` (official docs:
+a cron change by a writer re-activates a deactivated schedule); or drive `workflow_dispatch` from an
+external scheduler. `sync.yml` and `cors-probe.yml` still have no non-schedule trigger.
 
 ## 6. Sources
 
