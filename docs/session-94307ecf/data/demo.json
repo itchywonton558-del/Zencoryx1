@@ -1,11 +1,20 @@
 {
   "schema": 1,
-  "status": "not_run",
-  "checked_at": null,
+  "status": "missing_credentials",
+  "checked_at": "2026-12-15T07:56:36.336Z",
   "environment": "demo",
-  "execution": "disabled",
-  "credential": "not_requested",
-  "message": "No account request was made from this session. This static baseline is not a verified zero balance; authenticated account data remains unverified.",
+  "execution": "automatic_when_safe",
+  "credential": "missing_credentials",
+  "message": "Fresh GitHub-managed demo credentials are not available to this runner.",
+  "sources": {
+    "balance": "https://docs.kalshi.com/api-reference/portfolio/get-balance",
+    "positions": "https://docs.kalshi.com/api-reference/portfolio/get-positions",
+    "fills": "https://docs.kalshi.com/api-reference/portfolio/get-fills",
+    "order": "https://docs.kalshi.com/api-reference/orders/create-order-v2",
+    "orderRead": "https://docs.kalshi.com/api-reference/orders/get-order",
+    "orderList": "https://docs.kalshi.com/api-reference/orders/get-orders",
+    "book": "https://docs.kalshi.com/api-reference/market/get-market-orderbook"
+  },
   "policy": {
     "maxOrdersPerDay": 3,
     "maxOrdersPerRun": 1,
@@ -23,5 +32,5 @@
   "fills": null,
   "attempts": [],
   "errors": [],
-  "privacy": "Only sanitized mock-demo account aggregates and ticker-level positions/fills would be published; user IDs and raw order/fill IDs are never published."
+  "privacy": "Only mock-demo account aggregates and ticker-level positions/fills; user IDs and raw order/fill IDs are not published."
 }
