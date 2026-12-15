@@ -1842,7 +1842,9 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 ### Session `08196a3a` — completion record (2026-12-15T07:46Z)
 
 - **Status:** done — all scoped artifacts written, tested and checked; nothing outside the amended scope was modified.
-- **PR:** pending at record time (branch `arena/08196a3a-zencoryx1`, rebased on `main` `e361a62`; merge commit recorded below once merged).
+- **PR:** [#101](https://github.com/itchywonton558-del/Zencoryx1/pull/101) — **MERGED** 2026-12-15T07:48:44Z, merge commit `4d9871aae2dfaab29c3a602d6a6574f4e85a8da4`. Follow-up [#102](https://github.com/itchywonton558-del/Zencoryx1/pull/102) (strip literal backticks from two order-origin pills on the report page; 1 file, 4 lines) — **MERGED** 2026-12-15T07:50:18Z, merge commit `f7a5ff8f4e727cc4ed8bf8e569ffc5d54a34701e`.
+- **Checks at merge:** `validate` PASS (32s on #101, 21s on #102); new `reconcile` job PASS (8s on #101, 6s on #102). The four `Vercel – …` checks FAIL with `upgradeToPro=build-rate-limit` — the pre-existing Hobby quota limit (same on every recent PR), not a code failure.
+- **Pages:** legacy `main:/` builder — `pages-build-deployment` for `4d9871a` success (07:48:46Z) and for `f7a5ff8` success (07:50:20Z); Pages status `built`. Verified live: `https://itchywonton558-del.github.io/Zencoryx1/docs/session-08196a3a/index.html` served (title + section 1–2 content fetched), root `index.html` archive-grid link present. `main` had meanwhile advanced with newer live snapshots (07:43:54Z: 91 alerts / 47 open; 07:49Z), which is exactly why the frozen inputs in `data/session-08196a3a/inputs/` are used.
 - **Delivered (new files):**
   - `data/session-08196a3a/snapshot.json` (11.8 KB, schema `zencoryx-session-08196a3a-snapshot-v1`, captured 2026-12-15T07:36:05.957Z, 3 market positions / 5 fills / 4 orders, balance `2567.3326`, portfolio value `2.5000`; `user_id`/`subaccount_number` removed, no key/signature/header stored).
   - `data/session-08196a3a/live-probes.json` (11 timestamped read-only probes P-01..P-11, 07:14:47Z–07:41Z; identifiers only, no subscription URLs or tokens).
