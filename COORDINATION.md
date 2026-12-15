@@ -22,9 +22,9 @@
 | Task | Status | Owner | Files | Notes |
 |---|---|---|---|---|
 | Claim & repo review | done | arena-b16a898d | `COORDINATION.md` | Full scan completed; 6 broken Kalshi doc URLs, 1 broken HTML tag, F-02/F-10 contradiction, `check-links.js` `<base>` bug, 2 resolved markets, RMCI volume recovered, COORDINATION.md duplication noted |
-| Fix link checker + 404 docs URLs + HTML/data defects | in progress | arena-b16a898d | scope above | Verified via `fetch_page` & local checks |
-| Publish 2026-12-15 review page & doc addenda | in progress | arena-b16a898d | `review-2026-12-15.html`, `*.md`, `index.html` | Every row linked to official source |
-| Final QA, PR, merge, Pages confirmation | pending | arena-b16a898d | repo | Run `npm run check`, `verify_site.py`, `verify_audit_site.py`, `selftest.mjs`, PR → main, merge, verify Actions + live Pages |
+| Fix link checker + 404 docs URLs + HTML/data defects | done | arena-b16a898d | scope above | Verified via `fetch_page` & local checks (`npm run check` exit 0: 150 docs / 1,784 links / 0 broken) |
+| Publish 2026-12-15 review page & doc addenda | done | arena-b16a898d | `review-2026-12-15.html`, `*.md`, `index.html` | 26/26 table rows linked to official `https://` sources |
+| Final QA, PR, merge, Pages confirmation | in progress | arena-b16a898d | repo | Opening PR to `main`, awaiting checks, merging, verifying Pages deploy |
 
 ---
 
