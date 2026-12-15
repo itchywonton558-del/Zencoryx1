@@ -1460,3 +1460,4 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 - **Integration request:** add `docs/session-8bbb7a76/strategy-lab.html` to the canonical landing/archive navigation at the final integration step. This session avoids modifying shared navigation under the parallel-session ownership rule.
 ### 31d11f25 — in progress | delayed entry replay + integration | research/delay/**, own board section; request root link from navigation owner.
 31d11f25 done: research/delay/index.html; npm run check passed, links 175 docs clean. cbbaf83 collector replay 4/9 paired, +21¢ fade vs -99¢ follow. Needs review: https://external-api.demo.kalshi.co/trade-api/v2/markets historical quotes not independently verified; no account access.
+31d11f25: preserved both append blocks on rebase. https://github.com/itchywonton558-del/Zencoryx1/pull/67
