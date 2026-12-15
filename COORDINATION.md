@@ -28,6 +28,33 @@
 
 ---
 
+## Arena Session af5f208c — current connector availability review (2026-12-15)
+- **Session ID:** `af5f208c`
+- **Branch:** `arena/af5f208c-zencoryx1` (Arena-fixed; stay on this branch)
+- **Base:** `49ec60fcf178b5a4128b927176448b0296b846c8` (`main` at session start)
+- **Status:** AF-1/AF-2 done; AF-3 needs review (shared navigation link request)
+- **Claimed scope:** `docs/session-af5f208c/**` plus this board entry only. This is a non-overlapping connected-tool availability and manual-review audit; no edits to root landing/navigation, `docs/kalshi-live/**`, `scripts/check-links.js`, `scripts/kalshi/**`, or live data.
+- **Parallel coordination:** The remote `arena/ce231922-zencoryx1` board entry claims landing/navigation, live desk, collector, and link-checker work. Those files are excluded from this scope. Requests for final integration are listed below; this session will not edit shared navigation or collector files.
+
+| Task | Status | Owner | Files |
+|---|---|---|---|
+| AF-1 Current connector availability audit and manual-review page | done | af5f208c | `docs/session-af5f208c/connected-tools-review.html`, `README.md` |
+| AF-2 Verify cited capabilities against official vendor documentation | done | af5f208c | `docs/session-af5f208c/README.md` |
+| AF-3 Hand off shared integration requests | needs_review | af5f208c | `COORDINATION.md` (request only; no shared navigation/code edits) |
+
+### Sources, verification, and handoff — session af5f208c
+- **Current connector observations:** `list_connector_tools` returned GitHub `unsupported`; Vercel, Supabase, Linear, Notion, Google Docs, Google Sheets, and Google Drive returned `disconnected`. `git`/`gh` were usable; `gh api repos/itchywonton558-del/Zencoryx1/pages` reported `status=built`, `public=true`, legacy source `main:/`.
+- **Official sources fetched:** [GitHub Pages API](https://docs.github.com/en/rest/pages/pages), [GitHub Pages publishing sources](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site), [Vercel deployments](https://vercel.com/docs/deployments), [Supabase API keys](https://supabase.com/docs/guides/getting-started/api-keys), [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [Linear GraphQL](https://linear.app/developers/graphql), [Notion API](https://developers.notion.com/reference/intro), [Google Docs API](https://developers.google.com/workspace/docs/api/how-tos/overview), [Google Sheets API](https://developers.google.com/workspace/sheets/api/guides/concepts), [Google Drive API](https://developers.google.com/workspace/drive/api/guides/about-sdk), and Kalshi [API environments](https://docs.kalshi.com/getting_started/api_environments), [authenticated requests](https://docs.kalshi.com/getting_started/quick_start_authenticated_requests), [API keys](https://docs.kalshi.com/getting_started/api_keys), and [balance endpoint](https://docs.kalshi.com/api-reference/portfolio/get-balance). Product docs do not prove user-account connection status.
+- **Checks:** `node scripts/check-js.js` (54 files, 0 failures); all 43 JSON files parse; `python3 scripts/verify_audit_site.py` (35 checks passed); `node scripts/kalshi/selftest.mjs` (21 checks passed on rebased tree); new page check (9 table rows all with official HTTPS sources; 3 local links resolved); `git diff --check` passed.
+- **Collector status rechecked:** public-data runs `49465843836` (ce branch, 04:48 UTC), `49466431915` (ce branch, 04:53 UTC), and `49466753637` (main, 04:55 UTC) completed successfully; main snapshot commit `0717af4` was present. These runs do not prove authenticated account access, fills, or orders.
+- **Flag AF-05:** `SUPABASE_SERVICE_ROLE_KEY` is the workflow variable name; its secret value/type is not inspectable because the connector is disconnected. Supabase docs say the legacy `service_role` key is planned for deprecation in early 2027; verify type/SDK compatibility before relying on the mirror.
+- **Flag AF-06:** `scripts/verify_site.py` prints a historical “official public proxy” PASS without making a current request. Treat as unverified until a fresh probe runs.
+- **Flag AF-07 / resolution:** Before rebasing on current `main`, `node scripts/check-links.js` reported 26 missing relative paths on `reports/a9a54808/a9_landing.html`; an independent `<base href="../../">`-aware check found 27 links and 0 missing. After rebasing onto current `main` (`c19daec`), the merged base-aware checker passes 151 documents / 1,789 relative links / 0 broken. No checker code was edited in this session.
+- **Security/operations:** No connector resources were modified and no Kalshi authenticated request or order was submitted. Current brief contains only an API key ID/type; no private key was copied or used. Historical notes report an earlier key exposure, so rotate/revoke any exposed key.
+- **Request to integration owner:** Link `docs/session-af5f208c/connected-tools-review.html` from the canonical landing or Flagged for Review page. Do not treat historical Vercel/Supabase/Linear/Notion/Google resource notes as current connection checks.
+
+---
+
 ## Arena Session e14d2f5e6cc7 (this session, 2026-12-14)
 - **Session ID:** e14d2f5e6cc7
 - **Branch:** `arena/72788aad-zencoryx1` (Arena-fixed; do not rename/switch)

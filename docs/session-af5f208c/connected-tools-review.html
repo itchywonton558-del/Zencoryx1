@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a27">
+  <meta name="description" content="Current-session access, verification, and limitations for the Zencoryx Kalshi demo tool suite.">
+  <title>Connected tools review · Zencoryx Kalshi Demo</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b111a;--panel:#111c29;--panel2:#172434;--line:#2b3a4d;--text:#eff5fb;--muted:#a9b8c8;--mint:#53e0bd;--amber:#f3c36b;--red:#ff8d8d;--blue:#82b4ff}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 18% 0,#122639 0,transparent 45%),var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
+    a{color:var(--blue);text-underline-offset:3px}a:hover{color:#c1d8ff}a:focus-visible{outline:2px solid var(--mint);outline-offset:3px;border-radius:3px}
+    .skip-link{position:absolute;left:-9999px;top:8px;padding:8px 12px;background:#fff;color:#000;z-index:5}.skip-link:focus{left:12px}.wrap{max-width:1180px;margin:0 auto;padding:24px 22px 56px}.top{position:sticky;top:0;z-index:2;background:#0b111aeF;border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}.topin{max-width:1180px;margin:auto;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-weight:800;letter-spacing:.07em}.brand small{display:block;color:var(--muted);font-weight:500;letter-spacing:0}.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}.nav a{text-decoration:none}
+    .eyebrow{color:var(--mint);font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:12px}.hero{padding:34px 0 20px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,.7fr);gap:22px;align-items:start}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.06;letter-spacing:-.04em;margin:8px 0 12px}.lead{max-width:780px;color:var(--muted);font-size:17px}.card{border:1px solid var(--line);background:linear-gradient(160deg,var(--panel2),var(--panel));border-radius:16px;padding:18px}.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:4px 9px;font-size:12px;font-weight:700}.ok{color:var(--mint);border-color:#287b68}.warn{color:var(--amber);border-color:#80632b}.off{color:var(--red);border-color:#793d46}.section{margin-top:26px}.section h2{font-size:21px;margin:0 0 6px}.muted{color:var(--muted)}.callout{border-left:3px solid var(--amber);background:#2b2315;border-radius:8px;padding:14px 16px;margin:16px 0}.callout strong{color:#ffe0a5}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}table{border-collapse:collapse;width:100%;min-width:900px}th,td{text-align:left;vertical-align:top;padding:13px 14px;border-bottom:1px solid var(--line)}th{color:#d8e6f4;background:#192838;font-size:12px;letter-spacing:.04em;text-transform:uppercase}td{font-size:14px}tbody tr:last-child td{border-bottom:0}td:first-child{font-weight:750;white-space:nowrap}.pill{display:inline-block;border-radius:99px;padding:3px 8px;font-size:11px;font-weight:800;letter-spacing:.04em}.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.list .card h3{margin:0 0 6px;font-size:15px}.list .card p{margin:0;color:var(--muted)}.foot{border-top:1px solid var(--line);margin-top:32px;padding-top:18px;color:var(--muted);font-size:13px}.small{font-size:13px}@media(max-width:760px){.hero{grid-template-columns:1fr}.topin{align-items:flex-start;flex-direction:column}.list{grid-template-columns:1fr}.wrap{padding-inline:14px}}
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="top"><div class="topin">
+  <div class="brand">ZENCORYX <small>Kalshi Demo · connected-tool review</small></div>
+  <nav class="nav" aria-label="Page links">
+    <a href="../../index.html">Home</a>
+    <a href="../kalshi-live/index.html">Live desk</a>
+    <a href="../kalshi-live/flagged.html">Live desk flags</a>
+    <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener noreferrer">Coordination log</a>
+  </nav>
+</div></header>
+<main id="main" class="wrap">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Current access check · 15 Dec 2026 UTC</div>
+      <h1>Tool connections, verified honestly.</h1>
+      <p class="lead">This page separates what this session could actually access from what earlier repository notes reported. Vendor documentation describes product capabilities; it does not prove that this account is currently connected.</p>
+      <span class="badge ok">GitHub CLI available</span>
+      <span class="badge off">Other named connectors disconnected</span>
+    </div>
+    <aside class="card">
+      <h2 style="margin-top:0">Executive readout</h2>
+      <p>GitHub repository access worked through <code>git</code>/<code>gh</code>; the Pages API returned <code>built</code>, public, source <code>main:/</code> (legacy root publishing). The GitHub connector itself is unsupported here.</p>
+      <p class="muted">Vercel, Supabase, Linear, Notion, Google Docs, Google Sheets, and Google Drive connector lookups returned <b>disconnected</b>. No credentials or external resources were read or changed through those apps in this session.</p>
+    </aside>
+  </section>
+
+  <div class="callout"><strong>Manual review needed:</strong> Older repo notes record successful integrations and external resources from earlier sessions. They are historical records, not current connection checks. Reconnect the relevant apps in Arena before relying on those mirrors or attempting new writes. No task is blocked for the public, unauthenticated market-data dashboard.</div>
+
+  <section class="section" aria-labelledby="status-title">
+    <h2 id="status-title">Integration status and limitations</h2>
+    <p class="muted">Each row contains an official vendor documentation link for the stated product capability. Current access status comes from this session’s connector lookup / GitHub CLI checks and is not asserted by the vendor documentation.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Tool</th><th>Current-session observation</th><th>Role in this project</th><th>Limitation / follow-up</th><th>Official source</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>GitHub</td>
+          <td><span class="pill ok">CLI ACCESS</span><br><code>git</code> and <code>gh</code> worked. GitHub connector lookup returned <code>unsupported</code>. Pages API returned <code>status=built</code>, <code>public=true</code>, source <code>main:/</code>, build type <code>legacy</code>.</td>
+          <td>Repository, pull requests, Actions, and the public GitHub Pages site.</td>
+          <td>Use <code>gh</code>/git for this session. The Pages source is the repository root on <code>main</code>; it is not configured as an Actions-published <code>/docs</code> site. The dashboard must keep public files free of secrets.</td>
+          <td><a href="https://docs.github.com/en/rest/pages/pages" target="_blank" rel="noopener noreferrer">Pages REST API</a> · <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener noreferrer">Publishing sources</a></td>
+        </tr>
+        <tr>
+          <td>Vercel</td>
+          <td><span class="pill off">DISCONNECTED</span><br>Connector lookup reported disconnected; current project/deployment state was not queried.</td>
+          <td>The repository includes a Vercel config and API function files, but GitHub Pages is the verified static host for this session.</td>
+          <td>No Vercel deployment, environment variable, or relay health check is claimed as current. After reconnecting, verify the deployment URL, build result, and server-side secret configuration. Do not expose a signing key to client code.</td>
+          <td><a href="https://vercel.com/docs/deployments" target="_blank" rel="noopener noreferrer">Deployments</a></td>
+        </tr>
+        <tr>
+          <td>Supabase</td>
+          <td><span class="pill off">DISCONNECTED</span><br>Connector lookup reported disconnected; current project, database, and policies were not queried.</td>
+          <td>Repository SQL and optional workflow code describe possible persistence. The published dashboard reads static snapshots/public API data; this session did not enable or verify remote writes. The collector workflow names <code>SUPABASE_SERVICE_ROLE_KEY</code>; the configured value/type is unknown here.</td>
+          <td>Do not treat historical project/table/RLS claims as reverified. Reconnect and review policies. Supabase says secret keys bypass RLS and that legacy <code>service_role</code> keys are planned for deprecation in early 2027; verify the workflow secret type and SDK compatibility before relying on the mirror.</td>
+          <td><a href="https://supabase.com/docs/guides/getting-started/api-keys" target="_blank" rel="noopener noreferrer">API keys and key safety</a> · <a href="https://supabase.com/docs/guides/database/postgres/row-level-security" target="_blank" rel="noopener noreferrer">Row Level Security</a></td>
+        </tr>
+        <tr>
+          <td>Linear</td>
+          <td><span class="pill off">DISCONNECTED</span><br>Connector lookup reported disconnected; no team, issue, or project was queried or changed.</td>
+          <td>Issue tracking and manual-review follow-up only. The repository’s <code>COORDINATION.md</code> remains the local task board.</td>
+          <td>Historical issue IDs and project references in the repository are not current-session verification. Reconnect before using Linear as the live task mirror; never put signing secrets in issues.</td>
+          <td><a href="https://linear.app/developers/graphql" target="_blank" rel="noopener noreferrer">Linear API / GraphQL</a></td>
+        </tr>
+        <tr>
+          <td>Notion</td>
+          <td><span class="pill off">DISCONNECTED</span><br>Connector lookup reported disconnected; no workspace pages were searched or changed.</td>
+          <td>Optional documentation mirror only; not required to load market data or the static site.</td>
+          <td>Prior Notion page references are historical and not revalidated. A Notion integration requires authorization and access to the relevant workspace/page.</td>
+          <td><a href="https://developers.notion.com/reference/intro" target="_blank" rel="noopener noreferrer">Notion API introduction</a></td>
+        </tr>
+        <tr>
+          <td>Google Docs</td>
+          <td><span class="pill off">DISCONNECTED</span><br>Connector lookup reported disconnected; no documents were read or edited.</td>
+          <td>Optional executive-summary/document mirror. The repository markdown is the version reviewed in this session.</td>
+          <td>Earlier document IDs/titles are not current-session proof of access. Reconnect and verify sharing before mirroring any content.</td>
+          <td><a href="https://developers.google.com/workspace/docs/api/how-tos/overview" target="_blank" rel="noopener noreferrer">Google Docs API overview</a></td>
+        </tr>
+        <tr>
+          <td>Google Sheets</td>
+          <td><span class="pill off">DISCONNECTED</span><br>Connector lookup reported disconnected; no spreadsheets were queried or updated.</td>
+          <td>Optional, static analysis/export mirror. It is not the live alert engine or a WebSocket stream.</td>
+          <td>Earlier Sheet references are historical. Reconnect and verify the target spreadsheet and permissions before writing; do not imply continuous synchronization.</td>
+          <td><a href="https://developers.google.com/workspace/sheets/api/guides/concepts" target="_blank" rel="noopener noreferrer">Google Sheets API overview</a></td>
+        </tr>
+        <tr>
+          <td>Google Drive</td>
+          <td><span class="pill off">DISCONNECTED</span><br>Connector lookup reported disconnected; no files or folders were searched or uploaded.</td>
+          <td>Optional file storage and sharing for reports/exports.</td>
+          <td>Historical folder/resource references are not revalidated. Confirm account and sharing permissions after reconnecting; no project secret should be uploaded.</td>
+          <td><a href="https://developers.google.com/workspace/drive/api/guides/about-sdk" target="_blank" rel="noopener noreferrer">Google Drive API overview</a></td>
+        </tr>
+        <tr>
+          <td>Kalshi demo API</td>
+          <td><span class="pill warn">PUBLIC DOCS ONLY</span><br>Official demo REST/WS environment documentation was fetched. No authenticated balance, positions, fills, or order request was made in this session.</td>
+          <td>Public demo REST is the market-data source used by the dashboard/collector. Demo credentials are separate from production credentials.</td>
+          <td>The current request supplied an API key ID and key type, but no private signing key. A key ID alone cannot sign requests. Earlier repository review reports a private key was exposed in a prior prompt; rotate/revoke any such key before use. No account sync or order execution is claimed.</td>
+          <td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener noreferrer">API environments</a> · <a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener noreferrer">Authenticated requests</a></td>
+        </tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="section">
+    <h2>Manual-review queue</h2>
+    <div class="list">
+      <article class="card"><h3>AF-01 · Reconnect the external app suite</h3><p>Vercel, Supabase, Linear, Notion, Google Docs, Google Sheets, and Google Drive are currently disconnected from this session. Reconnect them before attempting to inspect or edit remote resources. The public site and local repo review do not depend on these apps.</p></article>
+      <article class="card"><h3>AF-02 · Reverify historical external resources</h3><p>Prior files mention remote projects, tables, issues, pages, documents, sheets, and deployments. They remain historical observations until queried again through an authorized connection; no status has been silently carried forward.</p></article>
+      <article class="card"><h3>AF-03 · Rotate previously exposed Kalshi signing key</h3><p>Use Kalshi’s demo account key controls to revoke/rotate any private key that may have been pasted previously. This session did not read, store, or use a private key. Do not place one in this static site, a public repository, or browser JavaScript.</p></article>
+      <article class="card"><h3>AF-04 · Keep account trading disabled until a fresh secure setup</h3><p>Authenticated demo account access requires a private signing key and a trusted server-side secret store. Without that, the site is limited to public demo market data and explicitly simulated paper trades; portfolio values must not be described as account balance or exchange P&amp;L.</p></article>
+      <article class="card"><h3>AF-05 · Review Supabase key migration before early 2027</h3><p>The collector workflow uses the variable name <code>SUPABASE_SERVICE_ROLE_KEY</code>. The configured value was unavailable in this session. Supabase documents that the legacy <code>service_role</code> key is being deprecated in early 2027; verify the key type and client compatibility before depending on remote writes. <a href="https://supabase.com/docs/guides/getting-started/api-keys" target="_blank" rel="noopener noreferrer">Official API-key guidance ↗</a></p></article>
+      <article class="card"><h3>AF-06 · Treat the proxy PASS as historical until reprobed</h3><p><code>scripts/verify_site.py</code> reports an “official public proxy” PASS based on a prior page-fetch note; that check is not a network probe in this session. With Supabase disconnected, the current endpoint is unverified. Replace the static claim with a live probe or an explicit UNVERIFIED status. <a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener noreferrer">Supabase Edge Functions docs ↗</a></p></article>
+      <article class="card"><h3>AF-07 · Root link-checker base-URL handling — resolved</h3><p>The pre-rebase checker reported 26 missing links in <code>reports/a9a54808/a9_landing.html</code>, which declares <code>&lt;base href="../../"&gt;</code>. After rebasing onto updated <code>main</code>, the merged base-aware checker passes: 151 documents, 1,789 relative links, 0 broken. An earlier independent base-aware check also found 27/27 targets. <a href="https://html.spec.whatwg.org/multipage/semantics.html#the-base-element" target="_blank" rel="noopener noreferrer">HTML Standard: base element ↗</a></p></article>
+      <article class="card"><h3>AF-08 · Add this report to the canonical navigation</h3><p>This supplemental status page is not linked from the shared landing page. A link request is logged in <code>COORDINATION.md</code>; the active integration owner controls the shared navigation. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener noreferrer">GitHub Pages publishing docs ↗</a></p></article>
+    </div>
+  </section>
+
+  <section class="section card">
+    <h2>Verification performed</h2>
+    <ul>
+      <li>Called the connector-list tool for GitHub, Vercel, Supabase, Linear, Notion, Google Docs, Google Sheets, and Google Drive. GitHub returned <code>unsupported</code>; the other seven returned <code>disconnected</code>.</li>
+      <li>Used authenticated GitHub CLI read commands to inspect PR/workflow state and the Pages API. The Pages API response reported the site as built and public with source <code>main:/</code>.</li>
+      <li>Fetched the official vendor documentation linked in every table row. Links establish product capabilities only; they do not establish that the user's external account is connected.</li>
+      <li>Repository checks found no literal API key ID in tracked text and no private-key body. The repo contains server-side key-handling code/templates, not a key value.</li>
+      <li>Did not create, update, or delete resources in Vercel, Supabase, Linear, Notion, Google Docs, Sheets, or Drive. Did not submit Kalshi orders.</li>
+      <li><code>node scripts/check-js.js</code>: 54 files passed; all 43 repository JSON files parsed; <code>python3 scripts/verify_audit_site.py</code>: 35 checks passed; <code>node scripts/kalshi/selftest.mjs</code>: 21 checks passed on the rebased tree; <code>git diff --check</code>: passed.</li>
+      <li>The new report HTML has 9 data rows, each with an HTTPS source link, and 3 local links, all resolving. After rebasing onto <code>main</code>, <code>node scripts/check-links.js</code> passes 151 documents / 1,789 relative links / 0 broken. AF-07 records the pre-rebase false positives and their resolution.</li>
+      <li>Public collector runs <a href="https://github.com/itchywonton558-del/Zencoryx1/actions/runs/49465843836" target="_blank" rel="noopener noreferrer">49465843836</a>, <a href="https://github.com/itchywonton558-del/Zencoryx1/actions/runs/49466431915" target="_blank" rel="noopener noreferrer">49466431915</a>, and <a href="https://github.com/itchywonton558-del/Zencoryx1/actions/runs/49466753637" target="_blank" rel="noopener noreferrer">49466753637</a> completed successfully; these do not verify authenticated account access or orders.</li>
+    </ul>
+    <p class="small muted">Every row in the table has at least one official vendor source link. This session report is supplemental; the canonical landing-page link is requested in <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener noreferrer">COORDINATION.md</a> because another active integration scope owns shared navigation.</p>
+  </section>
+
+  <footer class="foot">
+    <p><strong>Sources checked on 2026-12-15 UTC:</strong> <a href="https://docs.github.com/en/rest/pages/pages">GitHub Pages API</a> · <a href="https://vercel.com/docs/deployments">Vercel deployments</a> · <a href="https://supabase.com/docs/guides/getting-started/api-keys">Supabase API keys</a> · <a href="https://linear.app/developers/graphql">Linear API</a> · <a href="https://developers.notion.com/reference/intro">Notion API</a> · <a href="https://developers.google.com/workspace/docs/api/how-tos/overview">Google Docs API</a> · <a href="https://developers.google.com/workspace/sheets/api/guides/concepts">Google Sheets API</a> · <a href="https://developers.google.com/workspace/drive/api/guides/about-sdk">Google Drive API</a> · <a href="https://docs.kalshi.com/getting_started/api_environments">Kalshi API environments</a>.</p>
+    <p>Research/demo use only. Connector status is session-specific and may change after reconnecting.</p>
+  </footer>
+</main>
+</body>
+</html>
