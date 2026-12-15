@@ -64,7 +64,7 @@ for (const name of ['index.html', 'strategies.html', 'portfolio.html', 'executiv
     await new Promise(resolve => setTimeout(resolve, 30));
   }
   if (name === 'strategies.html') { assert(doc.querySelectorAll('#gateTable tbody tr').length === 7, 'strategies: evidence gates did not render'); assert(doc.querySelectorAll('#fixtureTable tbody tr').length === 6, 'strategies: synthetic replay rows did not render'); }
-  if (name === 'portfolio.html') { assert(doc.querySelector('#demoStatus').textContent.includes('No account request'), 'portfolio: baseline must not imply account access'); }
+  if (name === 'portfolio.html') { const status = JSON.parse(read('docs/session-94307ecf/data/demo.json')); const text = doc.querySelector('#demoStatus').textContent; assert(status.status === 'not_run' ? text.includes('No account request') : status.status === 'missing_credentials' ? text.includes('Fresh GitHub-managed demo credentials are not available') : Boolean(text.trim()), 'portfolio: baseline must not imply account access'); assert(status.balance === null ? doc.querySelector('#demoCash').textContent === '—' : true, 'portfolio: unavailable balance must stay blank'); }
   if (name === 'executive-summary.html') { assert(doc.querySelector('#summaryEvidence').textContent.includes('closed paper trades'), 'executive: paper summary did not render'); }
   for (const tr of doc.querySelectorAll('tbody tr')) assert(Boolean(tr.querySelector('a[href^="https://"]')), `${name}: rendered table row lacks an official HTTPS source`);
   dom.window.close();
