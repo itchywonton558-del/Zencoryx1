@@ -337,21 +337,25 @@ function validBinaryMarket(market) {
     !/^KX(?:MVE|RFQ)/i.test(String(market?.event_ticker || '')) && !(market?.mve_selected_legs?.length);
 }
 
-async function fetchAllPages(route, params, arrayKey, { maxPages, deadline }) {
-  const rows = [];
+async function scanAllPages(route, params, arrayKey, { maxPages, deadline, onPage }) {
   let cursor = '';
   let pages = 0;
+  let count = 0;
   do {
     if (Date.now() > deadline) throw new HttpError(504, 'discovery_deadline', `Full ${route} scan exceeded its time budget; partial rankings were discarded.`);
     if (++pages > maxPages) throw new HttpError(502, 'discovery_incomplete', `Full ${route} scan exceeded ${maxPages} pages; partial rankings were discarded.`);
     const query = new URLSearchParams(params);
     if (cursor) query.set('cursor', cursor);
     const result = await kalshi(`${route}?${query}`);
-    if (!Array.isArray(result.data?.[arrayKey])) throw new HttpError(502, 'upstream_schema', `Kalshi ${route} omitted ${arrayKey}.`);
-    rows.push(...result.data[arrayKey]);
+    const items = result.data?.[arrayKey];
+    if (!Array.isArray(items)) throw new HttpError(502, 'upstream_schema', `Kalshi ${route} omitted ${arrayKey}.`);
+    count += items.length;
+    // Process and release each raw page immediately. Retaining the full raw
+    // open-market universe can exceed the Edge isolate memory limit.
+    await onPage(items);
     cursor = result.data.cursor || '';
   } while (cursor);
-  return { rows, pages, complete: true };
+  return { count, pages, complete: true };
 }
 
 function seriesRow(series, classification) {
@@ -398,13 +402,20 @@ async function loadSeriesUniverse() {
     };
   }
   try {
-    const result = await kalshi('/series?include_volume=true&include_product_metadata=true');
+    const result = await kalshi('/series?include_volume=true');
     const all = Array.isArray(result.data.series) ? result.data.series : [];
     const map = new Map();
     const rows = [];
-    for (const series of all) {
-      const classification = classifySeries(series);
+    for (const rawSeries of all) {
+      const classification = classifySeries(rawSeries);
       if (!classification) continue;
+      const series = {
+        ticker: rawSeries.ticker, title: rawSeries.title, category: rawSeries.category,
+        categories: rawSeries.categories, tags: rawSeries.tags, fee_type: rawSeries.fee_type,
+        fee_multiplier: rawSeries.fee_multiplier, volume_fp: rawSeries.volume_fp,
+        settlement_sources: rawSeries.settlement_sources, contract_url: rawSeries.contract_url,
+        contract_terms_url: rawSeries.contract_terms_url,
+      };
       map.set(series.ticker, { series, classification });
       rows.push(seriesRow(series, classification));
     }
@@ -577,37 +588,52 @@ export async function discoverOpenEvents() {
     // rate budget used by other read-only sessions. The official series catalog
     // is cached for six hours; open events and markets are always fully scanned.
     const universe = await loadSeriesUniverse();
-    const eventPages = await fetchAllPages('/events', { limit: '200', status: 'open', with_nested_markets: 'false' }, 'events', { maxPages: 200, deadline });
-    const marketPages = await fetchAllPages('/markets', { limit: '1000', status: 'open', mve_filter: 'exclude' }, 'markets', { maxPages: 120, deadline });
     const seriesMap = universe.map;
     const topicSeriesCounts = Object.fromEntries(TOPICS.map((topic) => [topic.slug, 0]));
     for (const { classification } of seriesMap.values()) topicSeriesCounts[classification.topic] += 1;
     const eventMap = new Map();
-    for (const event of eventPages.rows) {
-      if (/^KX(?:MVE|RFQ)/i.test(event.event_ticker || '')) continue;
-      const seriesEntry = seriesMap.get(event.series_ticker);
-      if (!seriesEntry) continue;
-      event._topic = seriesEntry.classification.topic;
-      event._series = seriesEntry.series;
-      event._seriesEntry = seriesEntry;
-      eventMap.set(event.event_ticker, event);
-    }
-    const activeGroups = new Map();
+    const eventPages = await scanAllPages('/events', { limit: '200', status: 'open', with_nested_markets: 'false' }, 'events', {
+      maxPages: 200, deadline,
+      onPage: async (events) => {
+        for (const event of events) {
+          if (/^KX(?:MVE|RFQ)/i.test(event.event_ticker || '')) continue;
+          const seriesEntry = seriesMap.get(event.series_ticker);
+          if (!seriesEntry) continue;
+          event._topic = seriesEntry.classification.topic;
+          event._series = seriesEntry.series;
+          event._seriesEntry = seriesEntry;
+          eventMap.set(event.event_ticker, event);
+        }
+      },
+    });
+    const activityKeys = ['volume_24h_fp', 'dollar_volume_24h', 'lifetime_dollar_volume', 'open_interest_dollars', 'estimated_turnover_24h'];
+    const activeStats = new Map();
     let inScopeActiveMarkets = 0;
-    for (const market of marketPages.rows) {
-      const event = eventMap.get(market.event_ticker);
-      if (!event || !validBinaryMarket(market)) continue;
-      if (!activeGroups.has(event.event_ticker)) activeGroups.set(event.event_ticker, []);
-      activeGroups.get(event.event_ticker).push(market);
-      inScopeActiveMarkets += 1;
-    }
+    const marketPages = await scanAllPages('/markets', { limit: '1000', status: 'open', mve_filter: 'exclude' }, 'markets', {
+      maxPages: 120, deadline,
+      onPage: async (markets) => {
+        for (const market of markets) {
+          const event = eventMap.get(market.event_ticker);
+          if (!event || !validBinaryMarket(market)) continue;
+          inScopeActiveMarkets += 1;
+          if (!activeStats.has(event.event_ticker)) {
+            activeStats.set(event.event_ticker, Object.fromEntries(activityKeys.map((key) => [key, null])));
+          }
+          const aggregate = activeStats.get(event.event_ticker);
+          const activity = marketActivity(market);
+          for (const key of activityKeys) {
+            if (activity[key] !== null) aggregate[key] = (aggregate[key] || 0) + activity[key];
+          }
+        }
+      },
+    });
 
     const candidateIds = new Set(unresolved.map((event) => event.event_ticker));
     const perTopicCandidates = {};
     for (const topic of TOPICS) {
-      const candidates = [...activeGroups.entries()]
+      const candidates = [...activeStats.entries()]
         .filter(([id]) => eventMap.get(id)?._topic === topic.slug)
-        .map(([event_ticker, markets]) => ({ event_ticker, ...eventActivity(markets) }));
+        .map(([event_ticker, activity]) => ({ event_ticker, ...activity }));
       const activeLeaders = [...candidates].sort(compareEventActivity).slice(0, 15);
       const lifetimeLeaders = [...candidates].sort((a, b) => (b.lifetime_dollar_volume || 0) - (a.lifetime_dollar_volume || 0)).slice(0, 5);
       for (const item of [...activeLeaders, ...lifetimeLeaders]) candidateIds.add(item.event_ticker);
@@ -688,8 +714,8 @@ export async function discoverOpenEvents() {
       series_catalog_count: universe.totalCount, series_cataloged_at: universe.catalogedAt,
       series_cache_used: universe.cacheUsed, series_refresh_warning: universe.staleAfterRefreshError || null,
       in_scope_series: topicSeriesCounts,
-      open_events_scanned: eventPages.rows.length, open_event_pages: eventPages.pages,
-      open_markets_scanned: marketPages.rows.length, open_market_pages: marketPages.pages,
+      open_events_scanned: eventPages.count, open_event_pages: eventPages.pages,
+      open_markets_scanned: marketPages.count, open_market_pages: marketPages.pages,
       in_scope_open_events: eventMap.size, in_scope_active_markets: inScopeActiveMarkets,
       candidate_events_per_topic: perTopicCandidates, enriched_events: enriched.size,
       quote_ticker_count: quoteTickerCount, backtests,
@@ -1312,7 +1338,7 @@ async function orderbookData(reqUrl) {
 }
 
 async function catalogSummary() {
-  const result = await kalshi('/series?include_volume=true&include_product_metadata=true');
+  const result = await kalshi('/series?include_volume=true');
   const groups = Object.fromEntries(TOPICS.map((topic) => [topic.slug, []]));
   let classified = 0;
   for (const series of result.data.series || []) {
@@ -1367,7 +1393,7 @@ export async function handleRequest(req) {
       let detectedKeyType = null;
       try { detectedKeyType = await keyType(); } catch { detectedKeyType = 'invalid'; }
       return json(req, detectedKeyType === 'invalid' ? 500 : 200, {
-        ok: detectedKeyType !== 'invalid', service: 'zencoryx-desk-api', version: 5, demo_only: true,
+        ok: detectedKeyType !== 'invalid', service: 'zencoryx-desk-api', version: 6, demo_only: true,
         auth_configured: Boolean(env('KALSHI_KEY_ID') && detectedKeyType && detectedKeyType !== 'invalid'), key_type: detectedKeyType,
         persistence_configured: Boolean(env('SUPABASE_URL') && env('SUPABASE_SERVICE_ROLE_KEY')),
         demo_trading_enabled: env('DESK_DEMO_TRADING_ENABLED') === 'true',
