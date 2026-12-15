@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Make it more live — Kalshi Demo live desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="suggestions">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Kalshi DEMO live desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span></div>
+  <nav class="main" id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <h1>How to make this desk more live and more interactive</h1>
+  <p class="lead">A prioritised list of concrete improvements. Each item says whether it is <b>already implemented</b>, <b>possible with today's public API</b>, or <b>blocked by an official constraint</b> (with the documentation link that proves it). Nothing here is described as working until it is measured.</p>
+
+  <div class="notice info">
+    <b>Rule for every proposal:</b> a feature only ships when the number behind it can be traced to an official Kalshi response. Alerts are never lowered below the $0.10 threshold to make the feed look busy, and no price is ever estimated.
+  </div>
+
+  <h2>Already live in this build</h2>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>Feature</th><th>How it works now</th><th>Source / evidence</th></tr></thead>
+      <tbody>
+        <tr><td>Browser live poll</td><td>The dashboard re-reads the watched tickers from the public demo REST API every 15 s while the page is open; the badge states LIVE only after a successful response.</td><td><a href="sources.html">CORS probe</a> · <a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">market-data quick start</a></td></tr>
+        <tr><td>Collector snapshot</td><td>A GitHub Actions job sweeps the open events, classifies the five topics, watches the highest-dollar markets and commits a snapshot that this site reads.</td><td><a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener">Get Events</a></td></tr>
+        <tr><td>Official candle history</td><td>Hourly candlesticks (7 days) for the top watch markets give the chart real history and produce candle-derived swing alerts.</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Get Market Candlesticks</a></td></tr>
+        <tr><td>Two scrolling chats</td><td>All swings ≥ $0.10, plus a filtered chat that keeps only alerts the transparent reversion rule scores as high ROI (edge ≥ $0.05, ROI ≥ 25%).</td><td><a href="strategies.html">Strategy rules</a></td></tr>
+        <tr><td>Order-book liquidity</td><td>Bid depth per price level is published for alert markets and the top-dollar markets, with the implied YES ask from the best NO bid.</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">Get Market Orderbook</a></td></tr>
+        <tr><td>Chart time windows</td><td>X axis switches between 60 s, 5 m, 15 m, 1 h, 4 h, 24 h and 7 d; Y axis is the YES contract price in dollars.</td><td><a href="dashboard.html">Dashboard</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Next improvements, in priority order</h2>
+  <div class="grid k2">
+    <article class="card">
+      <h3>1 · Sub-second streaming (WebSocket relay)</h3>
+      <div class="small muted">Impact: high · Effort: medium · <b>Status: not built</b></div>
+      <p class="small">Subscribe to <code>orderbook_delta</code> and <code>ticker</code> instead of polling. The public channels still require the signed handshake, so the connection must live in a server-side function that holds the key — never in the static page. That removes the 15 s polling gap and makes the alert chat genuinely instantaneous.</p>
+      <p class="small muted">Constraint: <a href="https://docs.kalshi.com/getting_started/quick_start_websockets" target="_blank" rel="noopener">WebSocket quick start</a> — signed handshake headers are required even for public channels.</p>
+    </article>
+    <article class="card">
+      <h3>2 · Minute-level backfill for short windows</h3>
+      <div class="small muted">Impact: high · Effort: low · <b>Status: ready to build</b></div>
+      <p class="small">The 60 s and 5 m chart windows are thin until a browser has been open for a while, because the collector runs every 15 minutes. Pulling 1-minute candlesticks for the last ~3.5 days (the documented 5,000-period limit) fills those windows with official data on first load.</p>
+      <p class="small muted">Constraint: <a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">candlesticks</a> — 1-minute data is capped at about 3.5 days per request; longer ranges must be split.</p>
+    </article>
+    <article class="card">
+      <h3>3 · Persistent tick warehouse</h3>
+      <div class="small muted">Impact: high · Effort: medium · <b>Status: optional sync exists</b></div>
+      <p class="small">The collector already mirrors rows to Supabase when <code>SUPABASE_URL</code> and a service-role key are configured. Adding 1-minute materialised buckets there would let the chart load instantly and keep history beyond the 168-point file cap.</p>
+      <p class="small muted">Constraint: needs repository secrets; the site itself never reads a service key.</p>
+    </article>
+    <article class="card">
+      <h3>4 · "Explained vs unexplained" alert triage</h3>
+      <div class="small muted">Impact: medium · Effort: low · <b>Status: partially built</b></div>
+      <p class="small">Alerts already attach candidate headlines from Google News RSS. The next step is a visible tag: <i>headline within ±30 min</i> vs <i>no candidate found</i>, so an unexplained jump stands out instead of being buried. Causality is never asserted — only proximity.</p>
+      <p class="small muted">Constraint: none technical; the honesty label is mandatory.</p>
+    </article>
+    <article class="card">
+      <h3>5 · Desktop and sound alerts</h3>
+      <div class="small muted">Impact: medium · Effort: low · <b>Status: ready to build</b></div>
+      <p class="small">Use the browser Notification API plus an optional beep when a high-ROI model pick appears while the tab is open, and keep a per-browser watchlist in <code>localStorage</code> so a trader can pin the five markets they care about.</p>
+      <p class="small muted">Constraint: requires an explicit user gesture once; no data leaves the browser.</p>
+    </article>
+    <article class="card">
+      <h3>6 · Event timeline per market</h3>
+      <div class="small muted">Impact: medium · Effort: medium · <b>Status: proposed</b></div>
+      <p class="small">One row per event showing open → first alert → biggest alert → resolution, so the desk answers "what actually happened to this event" without jumping between pages.</p>
+      <p class="small muted">Uses only <code>settled</code> markets and settlement values from the official API.</p>
+    </article>
+    <article class="card">
+      <h3>7 · Liquidity cost calculator</h3>
+      <div class="small muted">Impact: medium · Effort: low · <b>Status: proposed</b></div>
+      <p class="small">Given a contract count, walk the published bid levels and show the true average fill and slippage. The order book already returns price levels with contract counts, so this is arithmetic over official numbers.</p>
+      <p class="small muted">Source: <a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">orderbook schema</a>.</p>
+    </article>
+    <article class="card">
+      <h3>8 · Strategy leaderboard with risk metrics</h3>
+      <div class="small muted">Impact: medium · Effort: medium · <b>Status: partially built</b></div>
+      <p class="small">The portfolio page already groups P&amp;L by strategy and trade category. Adding max drawdown, average hold time and hit rate from the stored equity curve turns it into a comparison a trader can act on.</p>
+      <p class="small muted">All values stay SIMULATED and are labelled as such.</p>
+    </article>
+    <article class="card">
+      <h3>9 · Reliable refresh without relying on GitHub cron</h3>
+      <div class="small muted">Impact: high · Effort: low · <b>Status: workaround in place</b></div>
+      <p class="small">GitHub has produced no <code>schedule</code> event for this repository so far, so freshness currently comes from pushes, manual dispatch and live browser polling. A single external scheduler (for example a Vercel cron hitting <code>workflow_dispatch</code> with a fine-grained token) would restore a fixed cadence — or the workflow can run on a push to <code>main</code>, which is already enabled.</p>
+      <p class="small muted">Flagged for review on the <a href="flagged.html">Flagged page</a>.</p>
+    </article>
+    <article class="card">
+      <h3>10 · Demo vs production divergence panel</h3>
+      <div class="small muted">Impact: medium · Effort: medium · <b>Status: proposed</b></div>
+      <p class="small">Read the same ticker read-only from the public production API and show demo vs production side by side, clearly labelled, so nobody mistakes demo liquidity for a real market.</p>
+      <p class="small muted">Constraint: production data is public for reads, but the two environments are fully separate (<a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">environments</a>).</p>
+    </article>
+  </div>
+
+  <h2>Deliberately not proposed</h2>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>Idea</th><th>Why not</th><th>Official reference</th></tr></thead>
+      <tbody>
+        <tr><td>Automatic order placement from the static site</td><td>Signing requires a private key; putting it in a public page would expose it. Any real order flow must be server-side and explicitly authorised.</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated requests</a></td></tr>
+        <tr><td>Lowering the alert threshold to $0.01 to create traffic</td><td>The brief fixes the threshold at $0.10. Changing it would misrepresent the signal.</td><td>Product requirement (this repo)</td></tr>
+        <tr><td>Filling blank fields with estimates</td><td>Unverifiable values must stay blank and be flagged.</td><td><a href="flagged.html">Flagged for review</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer id="foot"></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

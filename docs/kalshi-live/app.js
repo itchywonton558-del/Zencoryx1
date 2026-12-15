@@ -85,6 +85,7 @@
     ['portfolio.html', 'Portfolio'], ['strategies.html', 'Strategies'], ['resolutions.html', 'Resolutions'],
     ['executive-summary.html', 'Executive summary'], ['flagged.html', 'Flagged for review'],
     ['sources.html', 'Sources & verification'], ['connections.html', 'Connections'],
+    ['suggestions.html', 'Make it more live'],
   ];
   function renderChrome() {
     const host = $('#nav');

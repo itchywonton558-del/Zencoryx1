@@ -21,13 +21,19 @@ let checked = 0;
 let broken = 0;
 for (const file of htmlFiles.sort()) {
   const html = fs.readFileSync(file, 'utf8');
+  // Honour <base href="...">: a document that declares a base resolves every relative link
+  // against it, so checking against the file's own folder produced false "broken" rows on
+  // reports/a9a54808/a9_landing.html (served from the repo root via <base href="../../">).
+  const baseMatch = html.match(/<base\s+[^>]*href=["']([^"']+)["']/i);
+  const baseDir = baseMatch ? path.resolve(path.dirname(file), baseMatch[1]) : path.dirname(file);
   const re = /(?:href|src)=["']([^"']+)["']/g;
   let match;
   while ((match = re.exec(html))) {
     const url = match[1].trim();
     if (/^(https?:|mailto:|data:|javascript:|\/\/|#)/.test(url) || url.includes('${')) continue;
+    if (baseMatch && /^<base\s/i.test(match[0])) continue;
     checked++;
-    const target = path.resolve(path.dirname(file), url.split('#')[0].split('?')[0]);
+    const target = path.resolve(baseDir, url.split('#')[0].split('?')[0]);
     if (!fs.existsSync(target)) {
       broken++;
       console.error(`BROKEN ${path.relative(root, file)} -> ${url}`);
