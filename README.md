@@ -162,3 +162,10 @@ Additive final pass on the newer multi-dashboard `main` tree. [`findings.html`](
 - Verification: `npm run check` passed; `scripts/check-js.js` checked 42 JavaScript files; `scripts/check-links.js` checked 91 HTML documents / 946 relative links with zero broken links; all 91 HTML documents parse; static table audit reports zero uncovered rows; secret scan found no exposed key ID or private-key body.
 - Deployment/security: the custom Pages workflow is validation-only, so legacy `main:/` is the single publisher. Vercel `KALSHI_ALLOW_DEMO_ORDERS` was set to `0` and `ALLOWED_ORIGIN` to `https://itchywonton558-del.github.io`. PR #15 is closed as superseded because `main` already normalizes orders to Create Order V2 and reads `orderbook_fp`; its official-route concerns are covered.
 - Open review items: rotate the exposed demo key; verify signed account reads/orders; reconcile Supabase migration drift; backtest the ROI heuristic; add a signed WebSocket relay; do not treat news-search links as proven causes.
+
+
+---
+
+## Final integration audit site (`arena/60f8c973-zencoryx1`)
+
+A clean, source-linked static audit site is published at [`audit/index.html`](audit/index.html). It contains the canonical landing page, dashboard, five category subpages, executive summary, official source register, connected-tool limitations, line-by-line verification log, and a clearly labeled Flagged for Review page. It uses `data/verified-snapshot.json` and is checked by `python3 scripts/verify_audit_site.py`. The latest live desk remains available under `docs/kalshi-live/`.

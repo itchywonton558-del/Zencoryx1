@@ -128,3 +128,8 @@ jobs:
               print('\n'.join(missing)); raise SystemExit(1)
           print(f'Live desk: {len(pages)} pages, all local href/src paths resolve.')
           PY
+
+      - name: Validate final integration audit site
+        run: |
+          python3 scripts/verify_site.py
+          python3 scripts/verify_audit_site.py

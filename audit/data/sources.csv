@@ -1,0 +1,33 @@
+item,value,source_url,verified
+demo_rest_recommended,https://external-api.demo.kalshi.co/trade-api/v2,https://docs.kalshi.com/getting_started/api_environments,verified
+demo_rest_alternate,https://demo-api.kalshi.co/trade-api/v2,https://docs.kalshi.com/getting_started/api_environments,verified
+demo_ws_recommended,wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2,https://docs.kalshi.com/getting_started/api_environments,verified
+demo_ws_alternate,wss://demo-api.kalshi.co/trade-api/ws/v2,https://docs.kalshi.com/getting_started/api_environments,verified
+public_market_data,no-auth series events markets orderbook,https://docs.kalshi.com/getting_started/quick_start_market_data,verified
+auth_signing,timestamp+METHOD+path no-query base64 Ed25519 30s,https://docs.kalshi.com/getting_started/quick_start_authenticated_requests,verified
+api_keys,Ed25519 recommended private key not retrievable,https://docs.kalshi.com/getting_started/api_keys,verified
+websocket_channels,ticker trade orderbook_delta market_lifecycle_v2,https://docs.kalshi.com/getting_started/quick_start_websockets,verified
+orderbook_structure,bids-only fixed-point dollars ascending best-last,https://docs.kalshi.com/getting_started/orderbook_responses,verified
+markets_endpoint,GET /markets with status and pagination,https://docs.kalshi.com/api-reference/market/get-markets,verified
+market_endpoint,GET /markets/{ticker} with result field,https://docs.kalshi.com/api-reference/market/get-market,verified
+orderbook_endpoint,GET /markets/{ticker}/orderbook no auth,https://docs.kalshi.com/api-reference/market/get-market-orderbook,verified
+candlesticks_endpoint,GET series markets candlesticks 1 60 1440 minutes,https://docs.kalshi.com/api-reference/market/get-market-candlesticks,verified
+events_endpoint,GET /events with nested markets and status,https://docs.kalshi.com/api-reference/events/get-events,verified
+exchange_status,official demo JSON exchange_active true,https://external-api.demo.kalshi.co/trade-api/v2/exchange/status,verified
+verified_snapshot,point-in-time official demo REST JSON,https://docs.kalshi.com/getting_started/quick_start_market_data,verified
+dollar_volume,blank not in official response,https://docs.kalshi.com/api-reference/market/get-markets,unverified
+account_balance,blank no authenticated account sync,https://docs.kalshi.com/getting_started/quick_start_authenticated_requests,unverified
+second_level_prices,blank no verified second candlestick endpoint,https://docs.kalshi.com/api-reference/market/get-market-candlesticks,unverified
+high_roi_model,blank no validated model,https://docs.kalshi.com/getting_started/quick_start_market_data,unverified
+causal_news_attribution,blank context links not cause,https://docs.kalshi.com/getting_started/quick_start_market_data,unverified
+github_pages_source,legacy main:/ status built,https://docs.github.com/en/rest/pages/pages,verified
+github_pages_publishing,branch folder or Actions workflow,https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site,verified
+vercel_projects,projects group deployments env vars and settings,https://vercel.com/docs/projects,verified
+vercel_env_vars,values configured outside source code,https://vercel.com/docs/environment-variables,verified
+supabase_rls,enable RLS on exposed tables service role server-side,https://supabase.com/docs/guides/database/postgres/row-level-security,verified
+linear_projects,projects group issues,https://linear.app/docs/projects,verified
+notion_api,pages and blocks read and write,https://developers.notion.com/guides/get-started/quick-start,verified
+google_docs_api,insert text with batchUpdate,https://developers.google.com/docs/api/how-tos/move-text,verified
+google_sheets_api,read and write cell values,https://developers.google.com/sheets/api/guides/values,verified
+google_slides_api,presentations modified with batchUpdate,https://developers.google.com/slides/api/guides/overview,verified
+google_drive_api,search files and folders,https://developers.google.com/drive/api/guides/search-files,verified

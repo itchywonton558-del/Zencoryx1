@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Source-linked Kalshi demo market monitor for gas prices, elections, culture, crypto and golf.">
+<title>Dashboard — Kalshi Demo Desk</title>
+<link rel="stylesheet" href="assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header"><div class="wrap">
+<div class="brand"><span>K</span> KALSHI / DEMO DESK</div>
+<nav class="primary" aria-label="Primary navigation"><a href="index.html">Overview</a><a class="active" href="dashboard.html">Dashboard</a><a href="pages/gas-prices.html">Gas</a><a href="pages/elections.html">Elections</a><a href="pages/culture.html">Culture</a><a href="pages/crypto.html">Crypto</a><a href="pages/golf.html">Golf</a><a href="pages/executive-summary.html">Summary</a><a href="pages/sources.html">Sources</a><a href="pages/connections.html">Connections</a><a href="pages/verification.html">Verification</a><a href="pages/flagged-review.html">Flagged</a></nav>
+</div></header>
+<main id="content">
+
+<section class="hero"><div class="hero-main">
+<div class="eyebrow">Interactive dashboard · verified snapshot</div>
+<h1>Market overview</h1>
+<p class="lead">Source-linked Kalshi demo data with a simplified chart, two alert streams, liquidity, resolutions, and simulated strategy analysis. Direct public REST refresh is optional; no authenticated account data is loaded.</p>
+<div class="status-line" id="feed-status"><span class="dot"></span><span>Loading verified snapshot…</span></div>
+<p class="small muted">Snapshot: <span id="snapshot-time" class="mono"></span> · API root: <span id="snapshot-base" class="mono"></span></p>
+<p class="small muted" id="snapshot-note"></p>
+</div><aside class="hero-side">
+<h2>Safety status</h2>
+<p><span class="badge danger">F-01</span> The private key from the original request is excluded and must be rotated/revoked before authenticated use.</p>
+<p><span class="badge warn">Read only</span> This page never signs requests and never submits orders.</p>
+<p><span class="badge plain">Blank values</span> Unverified fields remain blank and are flagged.</p>
+</aside></section>
+
+<div class="metric-grid">
+<div class="metric"><label>Tracked active markets</label><strong id="market-count">—</strong></div>
+<div class="metric"><label>Requested topics</label><strong id="topic-count">—</strong></div>
+<div class="metric"><label>Verified ≥ $0.10 swings</label><strong id="alert-count">—</strong></div>
+<div class="metric"><label>Simulated P&amp;L</label><strong id="sim-pnl">—</strong></div>
+</div>
+
+<section class="card section">
+<h2>Optional public refresh</h2>
+<p class="muted">These controls fetch public market data only. If browser CORS blocks the request, the verified snapshot remains visible and the error is shown. A read-only relay URL is optional.</p>
+<div class="toolbar">
+<button class="btn" id="refresh-markets" type="button">↻ Refresh public markets</button>
+<input type="url" id="relay-url" size="52" placeholder="Optional read-only relay URL (…/api/kalshi.js?path=)" aria-label="Optional read-only relay URL">
+<span class="small muted">No key material is accepted here.</span>
+</div>
+</section>
+
+<section class="card section">
+<div class="card" style="box-shadow:none;border:0;padding:0"><h2>Contract price movement</h2><p class="muted">X axis = time; Y axis = YES contract price $0–$1. Verified daily candlestick closes are loaded by default. Seconds are not supported by the official REST candlestick endpoint.</p></div>
+<div class="chart-controls" aria-label="Chart interval">
+<button type="button" data-range="seconds">Seconds</button>
+<button type="button" data-range="minutes">Minutes</button>
+<button type="button" data-range="hours">Hours</button>
+<button type="button" data-range="days" class="active">Days (verified)</button>
+<span id="chart-source"></span>
+</div>
+<div class="chart-shell" id="chart-shell"><canvas id="price-chart" aria-label="Price history chart"></canvas><div class="chart-empty" id="chart-empty"></div></div>
+<h3 style="margin-top:1rem">Verified chart points</h3>
+<div class="table-wrap"><table><thead><tr><th>Time (UTC)</th><th>Close price</th><th>Source</th></tr></thead><tbody id="chart-rows"></tbody></table></div>
+</section>
+
+<section class="section"><h2>Two scrolling alert streams</h2><p class="muted">All-events stream uses observed changes ≥ $0.10. The selective stream is a transparent heuristic watchlist, not a validated high-ROI model. Context links are not causal claims.</p>
+<div class="feed-grid">
+<div class="card"><h3>All events</h3><div class="feed" id="all-feed"></div></div>
+<div class="card"><h3>Model watchlist <span class="tag sim">heuristic</span></h3><div class="feed" id="liked-feed"></div></div>
+</div></section>
+
+<section class="section"><h2>Largest observed contract-volume events</h2><p class="muted">Ranked by reported <span class="mono">volume_fp</span> contract count. Official response has no verified dollar-volume field, so that column is intentionally blank and flagged.</p>
+<div class="table-wrap"><table><thead><tr><th>Rank</th><th>Topic</th><th>Event / market</th><th>Last YES price</th><th>Contract volume</th><th>Dollar volume</th><th>Status</th><th>Source</th></tr></thead><tbody id="market-rows"></tbody></table></div></section>
+
+<section class="section"><h2>Category / series register</h2><p class="muted">Each requested topic is mapped to an official Kalshi series response; settlement-source links are context only.</p>
+<div class="table-wrap"><table><thead><tr><th>Topic</th><th>Series ticker</th><th>Series title</th><th>Official category</th><th>Settlement source</th><th>Source</th></tr></thead><tbody id="series-rows"></tbody></table></div></section>
+
+<section class="section"><h2>≥ $0.10 swing register</h2><p class="muted">Only observed close-price changes from the official candlestick response. Context links may be reviewed alongside a jump; no causal relationship is asserted.</p>
+<div class="table-wrap"><table><thead><tr><th>Observed interval</th><th>Market</th><th>Price change</th><th>Delta</th><th>Context (not cause)</th><th>Source</th></tr></thead><tbody id="alert-rows"></tbody></table></div></section>
+
+<section class="section grid two">
+<div class="card"><h2>Liquidity / order book</h2><p class="muted">Point-in-time bids from the official orderbook endpoint. Kalshi returns bids only; asks are reciprocal. Dollar liquidity is blank because the response does not provide it.</p>
+<div class="table-wrap"><table><thead><tr><th>Side</th><th>Price</th><th>Contracts</th><th>Dollar liquidity</th><th>Source</th></tr></thead><tbody id="orderbook-rows"></tbody></table></div>
+<p class="small muted" id="empty-book-note"></p></div>
+<div class="card" id="portfolio"><h2>Portfolio &amp; strategy lab</h2><p class="muted">Deterministic simulated backtest computed from verified candlestick closes. These are not exchange fills, demo-account positions, or investment advice.</p>
+<p><strong>Demo account value:</strong> <span class="blank">— account sync not configured</span><br><strong>Open positions:</strong> <span class="blank">— account sync not configured</span><br><strong>Simulated trades:</strong> <span id="sim-trade-count">—</span></p>
+<div class="table-wrap"><table><thead><tr><th>Strategy</th><th>Simulated trades</th><th>Simulated P&amp;L</th><th>Analysis</th><th>Source</th></tr></thead><tbody id="strategy-rows"></tbody></table></div>
+</div></section>
+
+<section class="section" id="strategies"><h2>Simulated trade ledger</h2><p class="muted">One contract per signal, no fees, no slippage, no queue position. Strategy names describe trade type only.</p>
+<div class="table-wrap"><table><thead><tr><th>Data tier</th><th>Strategy / type</th><th>Side</th><th>Entry time</th><th>Entry</th><th>Exit</th><th>Simulated P&amp;L</th><th>Status</th><th>Source</th></tr></thead><tbody id="trade-rows"></tbody></table></div></section>
+
+<section class="section"><h2>Resolution tracker</h2><p class="muted">Active events stay open with blank outcomes; finalized markets show the official YES / NO result. No outcome is inferred.</p>
+<div class="table-wrap"><table><thead><tr><th>Market ticker</th><th>Topic</th><th>Status</th><th>Outcome</th><th>Settled at</th><th>Source</th></tr></thead><tbody id="resolution-rows"></tbody></table></div></section>
+
+</main>
+<footer class="footer">
+<span>Demo environment · verified snapshots · not investment advice · no private key stored</span>
+<span><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">Repository</a> · <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">GitHub Pages docs</a> · <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Key security</a></span>
+</footer>
+<script>window.KALSHI_RELAY = "";</script>
+<script src="assets/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Kalshi demo market monitor for selected topics, with transparent simulated alerts and paper-trade testing.">
+  <title>Kalshi Demo | Market Monitor</title><link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="dashboard">
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">K</span><span>Kalshi<span class="muted">/</span>Monitor<small>DEMO RESEARCH TERMINAL</small></span></a>
+      <div class="nav-label">Workspace</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a class="active" href="index.html">◫ &nbsp; Market overview</a>
+        <a href="resolved.html">◷ &nbsp; Resolution ledger</a>
+        <a href="executive-summary.html">▤ &nbsp; Executive summary</a>
+        <a href="integrations.html">⎋ &nbsp; Connections</a>
+        <a href="methodology.html">⌁ &nbsp; Method & sources</a>
+        <a href="flagged-review.html">⚑ &nbsp; Flagged for review <span class="nav-dot">!</span></a>
+      </nav>
+      <div class="nav-label topics-label">Topics</div>
+      <nav class="side-nav topic-nav" aria-label="Topic pages">
+        <a href="topics/gas-prices.html"><i class="topic-icon amber">G</i>Gas prices</a>
+        <a href="topics/elections.html"><i class="topic-icon violet">E</i>Elections</a>
+        <a href="topics/culture.html"><i class="topic-icon pink">C</i>Culture</a>
+        <a href="topics/crypto.html"><i class="topic-icon cyan">₿</i>Crypto</a>
+        <a href="topics/golf.html"><i class="topic-icon green">G</i>Golf</a>
+      </nav>
+      <div class="sidebar-bottom"><span class="status-led"></span> Demo environment only<div class="sidebar-note">Public market data · no orders sent</div></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div class="breadcrumb">MARKET INTELLIGENCE <span>/</span> OVERVIEW</div><div class="top-actions"><span class="env-pill"><i></i> DEMO</span><button class="icon-button" id="refreshButton" title="Refresh markets" aria-label="Refresh markets">↻</button><div class="avatar">R</div></div></header>
+      <div class="page-wrap">
+        <section class="hero-row"><div><div class="eyebrow"><span id="todayLabel">—</span> <span class="eyebrow-line"></span> <span id="localClock">—</span></div><h1>Market overview<span class="title-period">.</span></h1><p class="subhead">Follow open contracts, spot abrupt price moves, and test a paper strategy.</p></div><div class="connection-state"><span class="live-pulse" id="apiLed"></span><div><b id="connectionLabel">Connecting to demo markets</b><small id="updatedAt">Waiting for first snapshot</small></div></div></section>
+        <section class="notice notice-amber" id="demoNotice"><b>Read-only monitor.</b> Market values are fetched from Kalshi's public demo REST API. This site does not authenticate, place orders, or connect the private key supplied in chat. Alerts and trades here are local simulations.</section>
+        <section class="metrics-grid" aria-label="Market summary">
+          <article class="metric-card"><div class="metric-head"><span>OPEN MARKETS</span><span class="metric-icon mint">◫</span></div><strong id="marketCount">—</strong><small>in selected topics</small></article>
+          <article class="metric-card"><div class="metric-head"><span>PRICE ALERTS</span><span class="metric-icon red">↕</span></div><strong id="alertCount">0</strong><small>moves ≥ $0.10 since prior poll</small></article>
+          <article class="metric-card"><div class="metric-head"><span>SESSION PAPER P&amp;L</span><span class="metric-icon purple">⌁</span></div><strong id="pnlValue">$0.00</strong><small>simulated only · browser-local</small></article>
+          <article class="metric-card"><div class="metric-head"><span>DATA MODE</span><span class="metric-icon blue">◉</span></div><strong class="metric-text" id="dataMode">Waiting</strong><small>REST refresh every 30 seconds</small></article>
+        </section>
+        <section class="content-grid">
+          <div class="primary-column">
+            <article class="panel events-panel">
+              <div class="panel-heading"><div><div class="section-kicker">MARKET SCANNER</div><h2 id="eventsHeading">Highest activity markets</h2><p>Sorted by reported 24-hour contract volume when supplied by the API; no volume-to-dollar conversion.</p></div><div class="panel-controls"><label class="sr-only" for="topicFilter">Filter topic</label><select id="topicFilter"><option value="all">All topics</option><option value="gas">Gas prices</option><option value="elections">Elections</option><option value="culture">Culture</option><option value="crypto">Crypto</option><option value="golf">Golf</option></select><button class="quiet-button" id="sortToggle">Volume ↓</button></div></div>
+              <div class="table-scroll"><table><thead><tr><th>EVENT / MARKET</th><th>TOPIC</th><th>YES</th><th>24H VOL.</th><th>OPEN INTEREST</th><th>BOOK DEPTH</th><th>LINK</th></tr></thead><tbody id="marketRows"><tr><td colspan="7" class="empty-cell"><span class="loader"></span><br>Loading public demo markets…</td></tr></tbody></table></div>
+              <div class="table-foot"><span id="resultCount">No market snapshot yet</span><span>Values are as reported by Kalshi. Blank means not provided.</span></div>
+            </article>
+            <section class="charts-row">
+              <article class="panel chart-panel"><div class="panel-heading compact"><div><div class="section-kicker">PRICE HISTORY</div><h2 id="chartTitle">Select a market</h2></div><div class="selects"><label class="sr-only" for="chartRange">Chart window</label><select id="chartRange"><option value="seconds">Seconds</option><option value="minutes" selected>Minutes</option><option value="hours">Hours</option></select><select id="chartLength" aria-label="Chart length"><option value="30">30</option><option value="60" selected>60</option><option value="120">120</option></select></div></div><div class="chart-meta"><span><i class="legend-dot"></i> YES contract price</span><span id="chartLatest">—</span></div><div class="chart-area"><svg id="priceChart" viewBox="0 0 720 220" role="img" aria-label="Selected contract price over time"><text x="360" y="110" text-anchor="middle" class="chart-placeholder">Select a market to collect prices</text></svg></div><div class="axis-labels"><span id="axisStart">—</span><span>TIME</span><span id="axisEnd">NOW</span></div><div class="book-depth"><div class="book-title">ORDER BOOK · SELECT A MARKET ROW</div><div id="bookInfo" class="book-levels"><div class="book-loading">Price-level quantities load on selection.</div></div></div><div class="chart-footnote">Chart points are sampled only while this tab is open. Missing server history is never backfilled. Order book shows bid-side levels returned by the API.</div></article>
+              <article class="panel paper-panel"><div class="panel-heading compact"><div><div class="section-kicker">STRATEGY LAB</div><h2>Paper trading</h2></div><span class="sim-tag">SIMULATION</span></div><p class="muted-copy">Test a transparent momentum rule against the live snapshot. It never submits an order.</p><div class="strategy-rule"><div class="rule-icon">↗</div><div><b>Momentum trigger</b><small>Paper buy YES when observed price rises ≥ $0.10 between polls</small></div></div><div class="strategy-controls"><label class="switch-label" for="autoPaper">Auto-paper mode</label><label class="switch"><input id="autoPaper" type="checkbox"><span></span></label></div><div class="paper-details"><span>Paper position size</span><b>1 contract / trigger</b><span>Cost basis</span><b id="paperCost">$0.00</b></div><button class="outline-button" id="resetPaper">Reset session paper portfolio</button><div class="tiny-disclaimer">Automatic paper mode starts off. A paper return is not a forecast of real trading performance.</div></article>
+            </section>
+          </div>
+          <aside class="right-column">
+            <article class="panel feed-panel"><div class="feed-heading"><div><div class="section-kicker">LIVE TAPE</div><h2>All market alerts</h2></div><span class="feed-count" id="allFeedCount">0</span></div><div class="feed-subtitle"><span class="live-pulse small"></span> $0.10 threshold · both directions</div><div class="chat-feed" id="allFeed" aria-live="polite"><div class="feed-empty">Waiting for qualifying price changes.<small>Polls public market prices every 30 seconds.</small></div></div></article>
+            <article class="panel feed-panel shortlist-panel"><div class="feed-heading"><div><div class="section-kicker">RESEARCH SHORTLIST</div><h2>Selected signals</h2></div><span class="shortlist-star">✦</span></div><div class="feed-subtitle">Transparent activity filter · not an ROI prediction</div><div class="candidate-note">Shortlist uses observed price alerts in the five selected topics. It does not estimate probability, expected return, or risk-adjusted ROI.</div><div class="chat-feed shortlist-feed" id="shortlistFeed" aria-live="polite"><div class="feed-empty">No qualifying shortlist signals yet.<small>Only alerts with sourced market details appear here.</small></div></div></article>
+            <article class="panel quick-panel"><div class="section-kicker">DECISION SUPPORT</div><h2>Research before action</h2><p>Use source links to inspect contract terms, close dates, and settlement rules before interpreting a move.</p><a href="methodology.html">How this dashboard works <span>↗</span></a></article>
+          </aside>
+        </section>
+        <footer class="site-footer"><span>Kalshi Demo Market Monitor <span>·</span> Unofficial research interface</span><span><a href="flagged-review.html">Flagged for review</a><span>·</span><a href="methodology.html">Sources &amp; method</a></span></footer>
+      </div>
+    </main>
+  </div>
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -1,12 +1,10 @@
-# data/ — verified tables & simulated snapshots
+# data/ — canonical verified snapshot and legacy simulated snapshots
 
-> **Honesty rule:** Live Kalshi values are fetched at runtime (browser/backend) and labeled LIVE. Files here are **SIMULATED** snapshots from the deterministic engine (seed `zencoryx1-v1`) — never presented as exchange data. Every row carries a source link or is flagged unverified (see `VERIFICATION.md` §D).
+**Honesty rule:** `verified-snapshot.json` contains point-in-time values copied from official Kalshi demo REST responses and is the source for the canonical dashboard. Every object in a data list has an official `source` URL. Unverified values are blank and flagged; no value is inferred.
 
-| File | Contents | Source |
-|---|---|---|
-| `markets_simulated.csv` | 20 simulated events (5 topics × 4), highest-volume first | Simulator seed `zencoryx1-v1` (`docs/assets/sim.js`) |
-| `trades_simulated.csv` | Empty template — populated by the dashboard engine at runtime | Simulator (`placeSimTrade`) |
-| `portfolio_simulated.csv` | Bankroll template ($10,000 start) | Simulator |
-| `sources.csv` | Official source link for every table row | Kalshi docs + topic officials |
+- `verified-snapshot.json` — canonical source-linked market, category-series, candlestick, orderbook, and resolution data. Generated manually from official demo API responses fetched on 2026-12-14. Official guide: <https://docs.kalshi.com/getting_started/quick_start_market_data>.
+- `sources.csv` — official source register for endpoint and documentation claims.
+- `markets_simulated.csv`, `trades_simulated.csv`, and `portfolio_simulated.csv` — legacy deterministic simulator outputs from earlier sessions (seed `zencoryx1-v1`). They are **SIMULATED**, are not exchange observations, and are not used by the canonical site.
+- `docs/assets/sim.js` and `scripts/snapshot.js` — retained simulator code for audit. Do not present their outputs as live Kalshi data.
 
-To refresh snapshots: run the dashboard, or `node scripts/snapshot.js` (writes `data/markets_simulated.csv` from the same seed).
+To regenerate the canonical site from `verified-snapshot.json`, run `python3 scripts/build_site.py`. To verify source links and local links, run `python3 scripts/verify_site.py`.
