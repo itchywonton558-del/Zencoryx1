@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verification — Session 5a3413a9</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="session-5a3413a9">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Session 5a3413a9 report</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span></div>
+  <nav class="main" id="nav">
+    <a href="index.html">Home</a>
+    <a href="hypothesis.html">Hypothesis</a>
+    <a href="dashboard-audit.html">Dashboard audit</a>
+    <a href="connections.html">Connections</a>
+    <a href="verification.html" class="active">Verification</a>
+    <a href="flagged.html">Flagged</a>
+    <a href="../kalshi-live/index.html">Live desk ↗</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<div class="notice info"><strong>Update, 2026-12-15:</strong> F-35 was fixed by concurrent session efaa3d51 in the research test. After integrating main, <code>npm run check</code> passed, including all 24 research tests. Earlier failure counts below describe the original audit.</div>
+
+  <h1>Verification — line-by-line register</h1>
+  <p class="lead">Every value below was checked against the collector snapshot (<code>2026-12-15T08:51:22Z</code>) and the official Kalshi demo API/docs. Rule: if a value cannot be verified from an official source it is left blank and flagged — never inferred. Snapshot: <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/kalshi-live/data/meta.json" target="_blank" rel="noopener noreferrer">meta.json</a> · <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener noreferrer">API environments</a></p>
+  <div class="tblwrap"><table>
+    <thead><tr><th>ID</th><th>Claim</th><th>Value</th><th>Status</th><th>Official source</th></tr></thead>
+    <tbody>
+      <tr><td>V-01</td><td>Demo API base</td><td class="mono">https://external-api.demo.kalshi.co/trade-api/v2</td><td><b>verified</b></td><td class="small"><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener noreferrer">API environments ↗</a></td></tr>
+      <tr><td>V-02</td><td>Collector environment / auth</td><td>demo · <code>authUsed: false</code> (public reads only)</td><td><b>verified</b></td><td class="small"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/kalshi-live/data/meta.json" target="_blank" rel="noopener noreferrer">meta.json ↗</a></td></tr>
+      <tr><td>V-03</td><td>Open events / markets scanned</td><td>9,910 events · 89,910 markets</td><td><b>verified</b></td><td class="small"><a href="https://external-api.demo.kalshi.co/trade-api/v2/events?status=open&amp;limit=200" target="_blank" rel="noopener noreferrer">Demo events API ↗</a></td></tr>
+      <tr><td>V-04</td><td>Watched markets</td><td>895 (top-dollar + alerted + held)</td><td><b>verified</b></td><td class="small"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/kalshi-live/data/markets.json" target="_blank" rel="noopener noreferrer">markets.json ↗</a></td></tr>
+      <tr><td>V-05</td><td>Alert threshold</td><td>|Δ| ≥ $0.10 either direction; min observed |Δ| = $0.10</td><td><b>verified</b></td><td class="small"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/kalshi-live/data/alerts.json" target="_blank" rel="noopener noreferrer">alerts.json ↗</a></td></tr>
+      <tr><td>V-06</td><td>Alerts total / high-ROI</td><td>112 total · 54 high-ROI (edge ≥ $0.05, ROI ≥ 25%)</td><td><b>verified</b></td><td class="small"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/kalshi-live/data/alerts.json" target="_blank" rel="noopener noreferrer">alerts.json ↗</a></td></tr>
+      <tr><td>V-07</td><td>Resolutions</td><td>102 (32 YES / 70 NO), each with settlement value + timestamp</td><td><b>verified</b></td><td class="small"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/kalshi-live/data/resolutions.json" target="_blank" rel="noopener noreferrer">resolutions.json ↗</a></td></tr>
+      <tr><td>V-08</td><td>Order books captured</td><td>52 (alert + top-dollar markets); bids only, YES ask = 1 − best NO bid</td><td><b>verified</b></td><td class="small"><a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener noreferrer">Get Market Orderbook ↗</a></td></tr>
+      <tr><td>V-09</td><td>Paper portfolio</td><td>$39,945.50 equity · 48 open / 9 closed · SIMULATED, fees excluded</td><td><b>verified</b> (paper only)</td><td class="small"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/kalshi-live/data/portfolio.json" target="_blank" rel="noopener noreferrer">portfolio.json ↗</a></td></tr>
+      <tr><td>V-10</td><td>Robustness verdict</td><td>insufficient-sample (n=9, Wilson [12.1%, 64.6%])</td><td><b>verified</b></td><td class="small"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/kalshi-live/data/robustness.json" target="_blank" rel="noopener noreferrer">robustness.json ↗</a></td></tr>
+      <tr><td>V-11</td><td>Strategy Lab verdicts</td><td>H1/H2 NOT SUPPORTED · H3 NOT TESTABLE (re-run 2026-12-15T18:24Z)</td><td><b>verified</b></td><td class="small"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/HYPOTHESIS.md" target="_blank" rel="noopener noreferrer">HYPOTHESIS.md ↗</a></td></tr>
+      <tr><td>V-12</td><td>Demo-account balance / positions / orders</td><td>— (blank)</td><td><b>unverified</b> — auth not configured; no signed request made. Flagged F-34.</td><td class="small"><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener noreferrer">Get Balance ↗</a></td></tr>
+      <tr><td>V-13</td><td>Browser CORS for public reads</td><td>5/6 reads HTTP 200 with allow-origin; preflight 204</td><td><b>verified</b></td><td class="small"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/kalshi-live/data/cors-probe.json" target="_blank" rel="noopener noreferrer">cors-probe.json ↗</a></td></tr>
+      <tr><td>V-14</td><td>Link integrity</td><td>235 documents · 3,089 relative links · 0 broken (<code>npm run check</code>)</td><td><b>verified</b></td><td class="small"><a href="https://docs.github.com/en/pages" target="_blank" rel="noopener noreferrer">Pages docs ↗</a></td></tr>
+      <tr><td>V-15</td><td>JS syntax + signing tests</td><td>71 files clean · Ed25519 PASS · desk-gate fail-closed PASS · 39/39 terminal tests PASS</td><td><b>verified</b></td><td class="small"><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener noreferrer">Authenticated requests ↗</a></td></tr>
+      <tr><td>V-16</td><td>Research test suite</td><td>23/24 PASS; 1 pre-existing failure (<code>dashboard did not render</code>, test #4)</td><td><b>flagged</b> F-35 — reproduced on clean main; does not block merge per protocol</td><td class="small"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/tests/research-dashboard.test.mjs" target="_blank" rel="noopener noreferrer">research-dashboard.test.mjs ↗</a></td></tr>
+    </tbody>
+  </table></div>
+  <h2>Irregularities found this session</h2>
+  <div class="tblwrap short"><table>
+    <thead><tr><th>ID</th><th>Irregularity</th><th>Impact</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>F-34</td><td>Authenticated demo-account path unconfigured (balance blank, 0 fills, 8 dry-run intents). Paper portfolio is the only live P&amp;L.</td><td>Brief item “portfolio on Kalshi demo account API” is PARTIAL. No account fill claimed anywhere.</td><td class="small"><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener noreferrer">Get Balance ↗</a></td></tr>
+      <tr><td>F-35</td><td><code>tests/research-dashboard.test.mjs</code> #4 fails on clean main (<code>dashboard did not render</code> waiting for <code>#kpiMarkets === '5'</code> on the gas page). Pre-existing; reproduced before any edit this session.</td><td><code>npm run check</code> exits 1 on the research suite only. Logged; does not block merge per protocol (flagged items go to Flagged for Review).</td><td class="small"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/tests/research-dashboard.test.mjs" target="_blank" rel="noopener noreferrer">test file ↗</a></td></tr>
+      <tr><td>F-36</td><td>Strategy Lab snapshot drift: committed report (1,522 ticks) vs re-run (1,680 ticks) flips H1 sign (+$4.25 → −$28.41). Confirms fragility; regenerated files reverted per scope.</td><td>No verdict change (still NOT ROBUST / NOT SUPPORTED). Owner session should regenerate the committed report.</td><td class="small"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/report.json" target="_blank" rel="noopener noreferrer">report.json ↗</a></td></tr>
+      <tr><td>F-37</td><td>Vercel <code>zencoryx-kalshi-demo</code> project paused → git deployments BLOCKED. Hobby quota (F-21/F-33) still applies to production deploys.</td><td>GitHub Pages remains the canonical live site; Vercel preview deploys queued/blocked. No action taken (dashboard-only fix).</td><td class="small"><a href="https://vercel.com/docs" target="_blank" rel="noopener noreferrer">Vercel docs ↗</a></td></tr>
+    </tbody>
+  </table></div>
+</main>
+</body>
+</html>

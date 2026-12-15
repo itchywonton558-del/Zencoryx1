@@ -1,0 +1,63 @@
+{
+  "session": "5a3413a9",
+  "checked_at": "2026-12-15T18:20:00Z",
+  "method": "list_connector_tools + validate_credential for all 8 apps; live list/get calls where available",
+  "connectors": {
+    "vercel": {
+      "status": "enabled",
+      "validated": true,
+      "team": {"id": "team_1PO690pd8KUEuhobrcjm5wTG", "name": "vercx", "slug": "vercx", "plan": "Hobby"},
+      "projects": [
+        {"id": "prj_AjIfiW8neVxWwgKSBxqpcm34EXyR", "name": "zencoryx-kalshi-api"},
+        {"id": "prj_ut1316S7aFYpMF6b2HD1olMnaEVS", "name": "zencoryx1-kalshi-relay"},
+        {"id": "prj_93Yj4VUtFFaewUarf72GsCJvTVgC", "name": "zencoryx-kalshi-demo"},
+        {"id": "prj_I34zETmHbDjFZz7pPJP6UBtis1rq", "name": "server"}
+      ],
+      "latest_deployments_note": "2026-12-15 push of arena/5a3413a9-zencoryx1 triggered git deployments: zencoryx-kalshi-demo BLOCKED (project paused), zencoryx-kalshi-api QUEUED, zencoryx1-kalshi-relay QUEUED, server QUEUED. Prior READY deployment exists for zencoryx-kalshi-api (dpl_2tHsxCPn1goNp368DEGcc9JXydhx). Relay env includes KALSHI_BASE_URL=https://external-api.demo.kalshi.co (demo only).",
+      "limitations": ["Hobby plan deployment quota (F-21/F-33): 402 api-deployments-young-hobby-team-24h previously blocked production deploys", "zencoryx-kalshi-demo project paused — builds BLOCKED until unpaused in Vercel dashboard"]
+    },
+    "supabase": {
+      "status": "enabled",
+      "validated": true,
+      "projects": [{"ref": "feaxzaenefobyfiuyyur", "name": "zencoryx-kalshi-demo", "status": "ACTIVE_HEALTHY", "region": "us-east-1", "postgres": "17.12.0.002", "host": "db.feaxzaenefobyfiuyyur.supabase.co"}],
+      "limitations": ["Collector runs recorded supabase=false in data/live/runs.json (no Supabase write configured in collector); project is healthy but unused by the live desk snapshot pipeline"]
+    },
+    "linear": {
+      "status": "enabled",
+      "validated": true,
+      "identity": "Colby M.",
+      "team": {"id": "5d26d68c-5df6-40f8-98f9-c9831176fc76", "name": "X24", "key": "X24"},
+      "projects": [
+        {"id": "5f64bdaa-1a86-46cc-a9fc-ebc4fea8bb92", "name": "Zencoryx Kalshi Demo", "state": "backlog", "progress": 0.0625},
+        {"id": "81602790-3ff6-441f-9b6d-48e093e2ec8c", "name": "Zencoryx — Kalshi Demo Dashboard", "state": "backlog", "health": "onTrack", "progress": 0.0}
+      ],
+      "limitations": ["Both projects still in backlog with near-zero progress despite merged PRs — Linear state not kept in sync by prior sessions"]
+    },
+    "notion": {
+      "status": "enabled",
+      "validated": true,
+      "pages_found": [
+        {"id": "436f5ba3-4326-81a4-9b35-ddd5879de044", "title": "Zencoryx — Kalshi Demo", "url": "https://app.notion.com/p/Zencoryx-Kalshi-Demo-436f5ba3432681a49b35ddd5879de044"},
+        {"title": "Zencoryx1 — Arena Session e14d2f5e6cc7"},
+        {"title": "Zencoryx Kalshi Demo — Executive Summary"}
+      ],
+      "limitations": ["Existing pages predate this session; this session will append a 5a3413a9 mirror page"]
+    },
+    "google_docs": {"status": "enabled", "validated": true, "limitations": ["No pre-existing Zencoryx doc found via Drive search this session; will create one"]},
+    "google_sheets": {
+      "status": "enabled",
+      "validated": true,
+      "spreadsheets_found": 5,
+      "names": ["Zencoryx1 — Trades & Strategies Log", "Zencoryx1 — A9 Source Register", "Zencoryx1 — Kalshi Demo live desk verification", "Zencoryx1 — Trades & Alerts Log", "Zencoryx1 — Requirements & Verification Register"],
+      "limitations": ["Existing sheets cover trades/alerts/verification; this session will add a 5a3413a9 audit sheet"]
+    },
+    "google_drive": {
+      "status": "enabled",
+      "validated": true,
+      "files_found": 9,
+      "limitations": ["Drive search by name 'Zencoryx' returned 9 files including Docs/Sheets/Slides/CSV"]
+    },
+    "google_slides": {"status": "enabled", "validated": true, "limitations": ["No pre-existing Zencoryx deck confirmed; Slides connector enabled for future deck creation"]},
+    "github": {"status": "unsupported", "note": "No GitHub connector; git/gh CLI used. Pages status: built, source main:/, site https://itchywonton558-del.github.io/Zencoryx1/"}
+  }
+}

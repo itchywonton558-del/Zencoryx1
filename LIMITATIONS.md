@@ -216,3 +216,11 @@ Observed live on **2026-12-15** via `list_connector_tools`:
 
 - **Gas-topic scope disagreement (F-597-01, session `597ed386`).** Audit of the 2026-12-15T18:22:59Z snapshot flags crude-oil series (`KXWTIMAX`, `KXWTI`, `KXBRENTD`, `KXWTIMIN`) inside the kalshi-live gas top events: `scripts/kalshi/lib.mjs:32` maps WTI/crude/Brent word rules into "gas", whereas the research desk (`scripts/research/`) deliberately excludes them (its tests assert `KXWTIMAX` absent). Until the owner picks one definition, cross-desk gas comparisons are invalid and gas-topic alert history mixes gasoline/diesel with crude. Tracked: Linear X24-26. Source: <https://docs.kalshi.com/api-reference/events/get-events>.
 - **Connector mirrors are append-only per session (session `597ed386`).** This session (Linear/Sheets/Docs/Notion/Supabase/Vercel all enabled) appended: Sheets trades log `Trades Log!A3:H13`, Linear update `0d8b48cc` + issues X24-25/X24-26, a Google Docs addendum (`1u6zfX1OnomyNESax75-zTpuSB_2Ng8m2n-rrQuAbnKM`), and a Notion addendum; Supabase/Vercel were read-only verified. The site and collector still read the committed JSON in git, so these mirrors lag unless a future session re-appends — they are records, not live feeds. `gh secret list` remains HTTP 403 here, so writer-token limits (F-01/F-33) are unchanged.
+---
+
+## Session 5a3413a9 addendum (2026-12-15)
+
+- **F-34:** Authenticated demo-account portfolio blank (auth not configured; 8 dry-run intents, 0 fills). All P&L is paper-only. Fix: rotate key (F-01), set server env, run `demo-reconcile --live`. Source: https://docs.kalshi.com/api-reference/portfolio/get-balance
+- **F-35:** `tests/research-dashboard.test.mjs` #4 fails on clean main (`dashboard did not render`, gas page `#kpiMarkets`). Pre-existing; `npm run check` exits 1 on research suite only. Source: https://github.com/itchywonton558-del/Zencoryx1/blob/main/tests/research-dashboard.test.mjs
+- **F-36:** Strategy Lab committed report stale vs live snapshot (1,522 vs 1,680 ticks); H1 sign flips on re-run. Verdict unchanged. Source: https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/report.json
+- **F-37:** Vercel `zencoryx-kalshi-demo` project paused (deployments BLOCKED); Hobby quota F-21/F-33 persists. GitHub Pages unaffected. Source: https://vercel.com/docs

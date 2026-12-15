@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hypothesis re-verification — Session 5a3413a9</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="session-5a3413a9">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Session 5a3413a9 report</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span></div>
+  <nav class="main" id="nav">
+    <a href="index.html">Home</a>
+    <a href="hypothesis.html" class="active">Hypothesis</a>
+    <a href="dashboard-audit.html">Dashboard audit</a>
+    <a href="connections.html">Connections</a>
+    <a href="verification.html">Verification</a>
+    <a href="flagged.html">Flagged</a>
+    <a href="../kalshi-live/index.html">Live desk ↗</a>
+  </nav>
+</div></header>
+<main class="wrap">
+  <h1>Hypothesis &amp; robustness re-verification</h1>
+  <p class="lead">Read-only re-run of the pre-registered Strategy Lab (<code>scripts/strategy/run-lab.mjs</code>) on the collector snapshot <code>2026-12-15T08:51:22Z</code>. Criteria are fixed in <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/HYPOTHESIS.md" target="_blank" rel="noopener noreferrer">data/strategy-lab/HYPOTHESIS.md</a> and cannot change at run time. Nothing here is financial advice.</p>
+  <div class="notice info">Dataset: 1,680 observations across 895 markets, 102 pre-existing resolutions, tick range 2026-12-08T09:00Z → 2026-12-15T08:51Z. Tick shape: merged REST observation + official hourly candle closes per market <code>[ts, last, yes_bid, yes_ask]</code>. Official candlestick docs: <a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener noreferrer">Get Market Candlesticks</a></div>
+  <h2>Pre-registered hypotheses — re-run verdicts</h2>
+  <div class="tblwrap"><table>
+    <thead><tr><th>ID</th><th>Strategy</th><th class="num">Trades</th><th class="num">Win rate</th><th class="num">Realized P&amp;L</th><th>Verdict</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td><b>H1</b></td><td>Swing mean reversion (“fade the move”): after a ≥ $0.10 dislocation, buy the side that just got cheaper at the ask, spread ≤ $0.06, 15-min time stop</td><td class="num">19 (18 closed)</td><td class="num">16.7%</td><td class="num down">−$28.41</td><td><b>NOT SUPPORTED</b> — negative expected value after costs on recorded data. All 5 falsification gates fail (permutation p, bootstrap CI, 2-of-4 folds, 2-tick slip, 1.5× fees).</td><td class="small"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/HYPOTHESIS.md" target="_blank" rel="noopener noreferrer">HYPOTHESIS.md ↗</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/report.json" target="_blank" rel="noopener noreferrer">report.json ↗</a></td></tr>
+      <tr><td><b>H2</b></td><td>Swing momentum (“follow the move”): same trigger, buy the side that just moved at the ask, 30-min time stop</td><td class="num">36</td><td class="num">—</td><td class="num down">−$72.79</td><td><b>NOT SUPPORTED</b> — negative expected value after costs. All 5 gates fail.</td><td class="small"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/HYPOTHESIS.md" target="_blank" rel="noopener noreferrer">HYPOTHESIS.md ↗</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/report.json" target="_blank" rel="noopener noreferrer">report.json ↗</a></td></tr>
+      <tr><td><b>H3</b></td><td>Execution-quality filtered moves (high-ROI heuristic): H2 entries restricted to spread ≤ $0.08, ≥ 50 contracts 24h volume, ≤ 72h to close, ≥ 100% gross winning payoff</td><td class="num">0</td><td class="num">—</td><td class="num">$0.00</td><td><b>NOT TESTABLE</b> — 0 trades passed the pre-registered rule on recorded data (data gap, not a profit verdict).</td><td class="small"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/HYPOTHESIS.md" target="_blank" rel="noopener noreferrer">HYPOTHESIS.md ↗</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/report.json" target="_blank" rel="noopener noreferrer">report.json ↗</a></td></tr>
+    </tbody>
+  </table></div>
+  <div class="notice warn small"><b>Snapshot drift note:</b> the committed <code>report.json</code> (2026-12-15T08:02Z, 1,522 ticks / 99 resolutions) recorded H1 as NOT ROBUST (+$4.25, 23 trades). This session's re-run on the newer snapshot (1,680 ticks / 102 resolutions) flips H1 to NOT SUPPORTED (−$28.41, 19 trades). The sign flip on +158 ticks is itself evidence of fragility — it confirms the NOT ROBUST conclusion. Per coordination scope, <code>data/strategy-lab/**</code> is owned by other sessions; regenerated files were reverted and verdicts recorded in <code>data/session-5a3413a9/strategy-rerun.json</code>.</div>
+  <h2>Robustness critique (paper portfolio, n=9 closed)</h2>
+  <div class="tblwrap short"><table>
+    <thead><tr><th>Strategy</th><th class="num">n</th><th class="num">W / L</th><th class="num">Win rate</th><th class="num">P&amp;L</th><th class="num">Wilson 95%</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>swing-reversion</td><td class="num">2</td><td class="num">1 / 1</td><td class="num">50.0%</td><td class="num up">+$2.50</td><td class="num">[9.5%, 90.6%]</td><td class="small"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/robustness.json" target="_blank" rel="noopener noreferrer">robustness.json ↗</a></td></tr>
+      <tr><td>model-high-roi</td><td class="num">5</td><td class="num">2 / 3</td><td class="num">40.0%</td><td class="num up">+$11.30</td><td class="num">[11.8%, 76.9%]</td><td class="small"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/robustness.json" target="_blank" rel="noopener noreferrer">robustness.json ↗</a></td></tr>
+      <tr><td>momentum</td><td class="num">2</td><td class="num">0 / 2</td><td class="num">0.0%</td><td class="num down">−$9.80</td><td class="num">[0.0%, 65.8%]</td><td class="small"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/robustness.json" target="_blank" rel="noopener noreferrer">robustness.json ↗</a></td></tr>
+      <tr><td>resolution-hold</td><td class="num">0</td><td class="num">0 / 0</td><td class="num">—</td><td class="num">$0.00</td><td class="num">—</td><td class="small"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/robustness.json" target="_blank" rel="noopener noreferrer">robustness.json ↗</a></td></tr>
+      <tr><td><b>Overall</b></td><td class="num"><b>9</b></td><td class="num"><b>3 / 6</b></td><td class="num"><b>33.3%</b></td><td class="num"><b>+$4.00</b></td><td class="num"><b>[12.1%, 64.6%]</b></td><td class="small"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/robustness.json" target="_blank" rel="noopener noreferrer">robustness.json ↗</a></td></tr>
+    </tbody>
+  </table></div>
+  <p class="small muted">Overall verdict: <b>insufficient-sample</b>. Breakeven win rate 28.9% (mean entry $0.2889); expectancy +$0.44/trade on n=9 is meaningless — the Wilson interval spans 12–65%. Alerts by topic: crypto 53, culture 44, gas 9, elections 4, golf 2 (total 112; high-ROI 54). Equity curve: 60 points, max drawdown 0.18%. Source: <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/robustness.json" target="_blank" rel="noopener noreferrer">data/live/robustness.json</a> · <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener noreferrer">demo env docs</a></p>
+  <h2>Demo-account forward test (authenticated path)</h2>
+  <div class="tblwrap short"><table>
+    <thead><tr><th>Item</th><th>Value</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Mode</td><td>dry-run (no credentials configured; reconcile checker made no network call)</td><td class="small"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/demo-account.json" target="_blank" rel="noopener noreferrer">demo-account.json ↗</a></td></tr>
+      <tr><td>Balance / positions / orders</td><td>blank (unverified — no signed request made) · 0 · 0</td><td class="small"><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener noreferrer">Get Balance ↗</a></td></tr>
+      <tr><td>Ledger intents</td><td>8 dry-run intents (demo-swing-fade ×4, demo-swing-momentum ×4; 2 contracts each; limits maxOrdersPerRun 2)</td><td class="small"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/demo-trades.json" target="_blank" rel="noopener noreferrer">demo-trades.json ↗</a></td></tr>
+      <tr><td>Signing</td><td>Ed25519, query stripped, <code>/trade-api/v2</code> prefix — verified by <code>server/kalshi.test.js</code> (PASS)</td><td class="small"><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener noreferrer">Authenticated requests ↗</a></td></tr>
+    </tbody>
+  </table></div>
+  <div class="notice small">Paper portfolio (simulated, fees excluded — see <a href="flagged.html">Flagged</a>): start $40,000 · cash $39,694.30 · equity $39,945.50 · realized +$4.00 · unrealized −$58.50 · 48 open / 9 closed. Source: <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/kalshi-live/data/portfolio.json" target="_blank" rel="noopener noreferrer">portfolio.json ↗</a></div>
+</main>
+</body>
+</html>

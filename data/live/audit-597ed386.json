@@ -1,19 +1,19 @@
 {
   "session": "597ed386",
-  "generatedAt": "2026-12-15T18:28:41.186Z",
+  "generatedAt": "2026-12-15T18:30:38.152Z",
   "dataDir": "docs/kalshi-live/data",
-  "snapshotGeneratedIso": "2026-12-15T18:22:59.000Z",
+  "snapshotGeneratedIso": "2026-12-15T18:25:42.000Z",
   "summary": {
     "checks": 18,
     "pass": 17,
     "fail": 0,
     "flag": 1,
-    "alerts": 160,
+    "alerts": 163,
     "highRoiAlerts": 74,
     "resolutions": 102,
     "watchMarkets": 895,
-    "orderbooks": 20,
-    "emptyOrderbooks": 0,
+    "orderbooks": 31,
+    "emptyOrderbooks": 6,
     "openPaperPositions": 48,
     "closedPaperTrades": 9
   },
@@ -56,7 +56,7 @@
       "id": "alerts-threshold",
       "requirement": "Every stored alert is a swing >= $0.10 in either direction (inclusive)",
       "status": "pass",
-      "detail": "threshold=0.1 alerts=160 below-0.10=0 min|delta|=0.1",
+      "detail": "threshold=0.1 alerts=163 below-0.10=0 min|delta|=0.1",
       "source": "https://docs.kalshi.com/api-reference/market/get-market-candlesticks"
     },
     {
@@ -70,21 +70,21 @@
       "id": "alerts-topic-source",
       "requirement": "Every alert is in the five topics and links to the official demo market endpoint",
       "status": "pass",
-      "detail": "bad-topic=0 bad-source=0 topics=culture,crypto,gas,elections,golf",
+      "detail": "bad-topic=0 bad-source=0 topics=crypto,culture,gas,elections,golf",
       "source": "https://docs.kalshi.com/api-reference/market/get-markets"
     },
     {
       "id": "high-roi-filter",
       "requirement": "Selective chat filter reproduces: edge >= $0.05 AND ROI >= 25% (heuristic, not a trained model)",
       "status": "pass",
-      "detail": "modelled-alerts=160 highROI=74 recomputation-mismatches=0 meta.highRoiAlerts=74",
+      "detail": "modelled-alerts=163 highROI=74 recomputation-mismatches=0 meta.highRoiAlerts=74",
       "source": "https://docs.kalshi.com/api-reference/market/get-markets"
     },
     {
       "id": "alert-catalyst-labels",
       "requirement": "Candidate headlines near a swing are labelled causality-NOT-established",
       "status": "pass",
-      "detail": "alerts-with-candidates=65 unlabelled=0",
+      "detail": "alerts-with-candidates=67 unlabelled=0",
       "source": "https://docs.kalshi.com/api-reference/events/get-events"
     },
     {
@@ -98,15 +98,22 @@
       "id": "orderbook-levels",
       "requirement": "Liquidity levels have price in ($0,$1) and non-negative contracts available; best bid matches levels",
       "status": "pass",
-      "detail": "books=20 empty-books=0 bad-levels=0",
+      "detail": "books=31 empty-books=6 [KXAAAGASM-26DEC31-3.10, KXWTIMAX-26DEC31-T100, KXWTIMAX-26DEC31-T105, KXPRESNOMD-28-JP, KXGOVAK-26-NDAH, …] bad-levels=0",
       "source": "https://docs.kalshi.com/api-reference/market/get-market-orderbook",
-      "flagged": []
+      "flagged": [
+        "KXAAAGASM-26DEC31-3.10",
+        "KXWTIMAX-26DEC31-T100",
+        "KXWTIMAX-26DEC31-T105",
+        "KXPRESNOMD-28-JP",
+        "KXGOVAK-26-NDAH",
+        "KXHORMUZNORM-26MAR17-B261001"
+      ]
     },
     {
       "id": "ticks-chart-ready",
       "requirement": "Stored ticks are time-ordered with prices inside [$0,$1] (chart X=time, Y=price)",
       "status": "pass",
-      "detail": "series=128 points=2903 unsorted=0 out-of-range=0",
+      "detail": "series=130 points=2922 unsorted=0 out-of-range=0",
       "source": "https://docs.kalshi.com/api-reference/market/get-market-candlesticks"
     },
     {
@@ -134,7 +141,7 @@
       "id": "portfolio-arithmetic",
       "requirement": "Paper portfolio equity = cash + open value (per summary as published by the engine)",
       "status": "pass",
-      "detail": "start=40000 cash=39694.3 openValue=279 equity=39973.3 realizedPnl=4 unrealizedPnl=-30.7 (fees excluded per snapshot note)",
+      "detail": "start=40000 cash=39694.3 openValue=278.8 equity=39973.1 realizedPnl=4 unrealizedPnl=-30.9 (fees excluded per snapshot note)",
       "source": "https://kalshi.com/docs/kalshi-fee-schedule.pdf"
     },
     {
@@ -148,7 +155,7 @@
       "id": "snapshot-freshness",
       "requirement": "Committed snapshot timestamp is present and reported with its age (collector refreshes on GitHub Actions)",
       "status": "pass",
-      "detail": "generatedIso=2026-12-15T18:22:59.000Z age-at-audit≈6min counts={\"events\":10063,\"markets\":116065,\"watch\":895,\"alerts\":160,\"highRoiAlerts\":74,\"resolutions\":102,\"openPositions\":48,\"closedTrades\":9,\"runs\":61}",
+      "detail": "generatedIso=2026-12-15T18:25:42.000Z age-at-audit≈5min counts={\"events\":10063,\"markets\":116065,\"watch\":895,\"alerts\":163,\"highRoiAlerts\":74,\"resolutions\":102,\"openPositions\":48,\"closedTrades\":9,\"runs\":62}",
       "source": "https://docs.kalshi.com/getting_started/api_environments"
     }
   ]
