@@ -2290,3 +2290,30 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 - **Merge/rebase log:** four union merges of `COORDINATION.md`/`LIMITATIONS.md` against a fast-advancing `main` (collector commits every ~2 min + PRs #123/#124/#126/#128/#129/#130/#131); every conflict resolved by keeping both sides; branch force-pushed after each rebase (`--force-with-lease`). No parallel session's content discarded.
 - **GitHub Pages:** the `pages-build-deployment` run for merge commit `1f122c6` (49617722411) was **cancelled** — superseded by collector commit `be2ef96` pushed ~2 min later, whose run **49617725554 concluded `success`** (legacy `main:/`, `status` API observed `building`/`built` oscillation from collector pushes; one transient `errored` reading recovered to `built` on recheck). The Pages build includes this merge.
 - **Not done / out of scope:** F-45-01 private-route exposure remains UNVERIFIED (no signed probes); demo orders remain dry-run (`gh secret set` 403, R-25/F-33); demo key rotation (F-01) remains an owner action (X24-2). Model ROI figures are unvalidated heuristics; no strategy profitable on the committed demo snapshot.
+## Arena Session `arena/c7588391` (2026-12-15, IN PROGRESS)
+- **Session ID:** `c7588391`
+- **Branch:** `arena/c7588391-zencoryx1` (Arena-fixed; branched from `bfc03ef5400649dc7d96b29ef60883116b341fd1` on `main`. Platform constraint forbids switching/creating/pushing any other branch — all work, commits, push, and the PR use this branch.)
+- **Claimed at:** 2026-12-15 (session start). `origin/main` == base `bfc03ef` at claim time (clean).
+- **Connected apps (checked 2026-12-15 via `list_connector_tools`):** `google_docs`, `google_drive`, `google_slides`, `linear`, `notion`, `supabase`, `vercel` = **enabled** (first session to have the full Google suite + Notion + Linear + Supabase on at once); GitHub = `unsupported` connector → `git`/`gh` CLI used.
+- **Why this session:** prior sessions recorded connector follow-ups they could not execute (LIMITATIONS.md §3/§4/§5/§6/§7 — "Resolution attempted / Follow-up"). This session executes them for real: live Google Sheet + Doc, Notion page, Linear issues, Supabase schema/snapshot — then records verified artifact IDs and any new limitations for manual review.
+- **Credentials:** demo Ed25519 key from the brief is treated as exposed (F-01), never written to any tracked file/log/URL; no Kalshi key material is needed for this session's scope (connector work only).
+- **Claimed scope (non-overlapping):**
+  - `COORDINATION.md` (this append-only claim + final PR/merge/Pages/connector record)
+  - `docs/connections.html` (connected-tools status page: live connector matrix + artifact links + limitations for manual review)
+  - `LIMITATIONS.md` (additive 2026-12-15 connected-tools addendum only)
+  - New: `data/connections/snapshot.json` (connector inventory snapshot with timestamps + artifact IDs)
+  - New: `tests/connections-snapshot.test.mjs` (offline validation of the snapshot shape/no-secrets)
+  - **Not touched:** `docs/kalshi-live/**`, `scripts/**`, `server/**`, `api/**`, `data/live/**`, `supabase/**` (read/execute via connector only, no repo edits), `EXECUTIVE_SUMMARY.md`, `VERIFICATION.md`, root `index.html`, other sessions' `docs/session-*/**`, any Vercel project settings (read-only).
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| X-1 Claim + repo/connector review | in progress | c7588391 | `COORDINATION.md` | Claim pushed before other work; baseline `npm run check` to follow. |
+| X-2 Connector inventory snapshot | unclaimed→in progress | c7588391 | `data/connections/snapshot.json`, `tests/connections-snapshot.test.mjs` | All 7 app statuses recorded via `list_connector_tools`. |
+| X-3 Google Sheets verification workbook | unclaimed | c7588391 | external artifact | Tabs: verification rows, flagged items, strategy verdicts — every row source-linked. |
+| X-4 Google Doc executive summary | unclaimed | c7588391 | external artifact | Mirror of `EXECUTIVE_SUMMARY.md`. |
+| X-5 Notion mirror page | unclaimed | c7588391 | external artifact | Exec summary + limitations for manual review. |
+| X-6 Linear issues for open flags | unclaimed | c7588391 | external artifact | Open flags (F-01, F-33, Vercel quota) tracked under existing team. |
+| X-7 Supabase schema + snapshot | unclaimed | c7588391 | external artifact | Apply/verify schema if a project exists; else record limitation. |
+| X-8 Vercel read-only status | unclaimed | c7588391 | external artifact | Status only; zero env/deploy writes (Hobby quota R-30 owned elsewhere). |
+| X-9 Connections page + limitations addendum | unclaimed | c7588391 | `docs/connections.html`, `LIMITATIONS.md` | Manual-review section required by brief. |
+| X-10 Checks, PR → merge → Pages | unclaimed | c7588391 | repo | `npm run check`, PR to `main`, merge, confirm Pages build. |
