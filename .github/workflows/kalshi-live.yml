@@ -14,9 +14,12 @@ on:
     - cron: '*/15 * * * *'
   workflow_dispatch:
   push:
-    branches: [main, arena/1293bff5-zencoryx1]
+    branches: [main, arena/1293bff5-zencoryx1, arena/7c04567a-zencoryx1]
     paths:
       - 'scripts/kalshi/**'
+      - 'scripts/z7/**'
+      - 'lib/desk-core.mjs'
+      - 'lib/desk-snapshot.mjs'
       - '.github/workflows/kalshi-live.yml'
 
 permissions:
@@ -59,7 +62,7 @@ jobs:
           # The service-role key is only ever read from secrets; never printed or committed.
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: node scripts/kalshi/collect.mjs --pages 45 --max-watch 25
+        run: node scripts/kalshi/collect.mjs --pages 500 --max-watch 25
 
       - name: Browser-CORS probe of the public demo API (evidence, not assumption)
         run: node scripts/kalshi/probe-cors.mjs
@@ -86,6 +89,11 @@ jobs:
           path: data/live/state.json
           key: kalshi-live-state-${{ github.ref_name }}-${{ github.run_id }}
 
+      - name: Validate Z7 strict-series leader adapter
+        run: |
+          node --test tests/desk-snapshot.test.mjs
+          node -e 'for (const f of ["live-markets.json","live-contracts.json","discovery-report.json"]) JSON.parse(require("fs").readFileSync(`docs/terminal/data/${f}`,"utf8")); console.log("Z7 live artifacts valid")'
+
       - name: Validate generated site data (JSON parse)
         run: |
           node -e '
@@ -105,7 +113,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A data/live docs/kalshi-live/data
+          git add -A data/live docs/kalshi-live/data docs/terminal/data/live-markets.json docs/terminal/data/live-contracts.json docs/terminal/data/live-events.csv docs/terminal/data/discovery-report.json
           if git diff --cached --quiet; then
             echo "No data changes this run."; exit 0
           fi
@@ -130,4 +138,6 @@ jobs:
             data/live/resolutions.json
             data/live/cors-probe.json
             data/live/state.json
+            docs/terminal/data/live-markets.json
+            docs/terminal/data/discovery-report.json
           retention-days: 14
