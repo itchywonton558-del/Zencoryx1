@@ -700,6 +700,18 @@
     }
     const o = r.overall || {};
     const verdict = r.verdict || 'insufficient-sample';
+    // Keep the critique prose pinned to the snapshot instead of hand-typed numbers.
+    const bySTmp = r.byStrategy || {};
+    const posIds = Object.keys(bySTmp).filter((id) => (bySTmp[id].n || 0) > 0 && bySTmp[id].totalPnl > 0);
+    const topicTxt = Object.keys(r.byTopic || {}).map((t) => `${t} n=${fmtInt(r.byTopic[t].n)}`).join('; ') || 'none';
+    const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    setTxt('c1Head', fmtInt(o.n));
+    setTxt('c1Body', `Overall win rate ${o.winRate == null ? '—' : Math.round(o.winRate * 100) + '%'} (${fmtInt(o.wins)}W/${fmtInt(o.losses)}L); Wilson 95% CI spans ${o.wilson95 && o.wilson95.lo != null ? Math.round(o.wilson95.lo * 100) + '%–' + Math.round(o.wilson95.hi * 100) + '%' : '—'}; breakeven rate ${o.breakevenWinRate == null ? '—' : Math.round(o.breakevenWinRate * 100) + '%'}.`);
+    setTxt('c2Body', `By-topic breakdown: ${topicTxt}.`);
+    setTxt('c3Body', posIds.length
+      ? `${posIds.map((id) => `${id} the only positive strategy (${fmtUsd(bySTmp[id].totalPnl, 2)} on n=${fmtInt(bySTmp[id].n)})`).join('; ')}.`
+      : 'No strategy is positive on closed trades yet.');
+
     if (kpis) {
       const k = (label, val, sub) => `<div class="k"><label>${label}</label><b>${val}</b><div class="small muted">${sub || ''}</div></div>`;
       kpis.innerHTML = [
