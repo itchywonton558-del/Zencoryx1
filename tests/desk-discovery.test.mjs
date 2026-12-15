@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluateEventUniverse } from '../backend/edge/desk-api-entry.mjs';
+import { evaluateEventUniverse, scanNestedOpenEvents } from '../backend/edge/desk-api-entry.mjs';
 
 function makeUniverse(count = 47) {
   const seriesMap = new Map([
@@ -61,6 +61,45 @@ test('scoped discovery evaluates every event in batches and retains only true le
     assert.equal(result.ranked.gas.length, 1);
     assert.equal(result.retained.has(prior.event_ticker), true);
     assert.equal(result.retained.size, 7);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('nested open-event stream paginates once, drops out-of-scope volume and follows closed prior leaders', async () => {
+  const { seriesMap, prior } = makeUniverse(22);
+  const openCrypto = Array.from({ length: 22 }, (_, index) => ({
+    event_ticker: `KXTESTCRYPTO-${String(index).padStart(3, '0')}`, series_ticker: 'KXTESTCRYPTO', title: `Event ${index}`,
+  }));
+  const gas = { event_ticker: 'KXTESTGAS-1', series_ticker: 'KXTESTGAS', title: 'Gas' };
+  const decoy = { event_ticker: 'KXOTHER-1', series_ticker: 'KXOTHER', title: 'Out of scope' };
+  const originalFetch = globalThis.fetch;
+  const requests = [];
+  globalThis.fetch = async (input) => {
+    const url = new URL(String(input)); requests.push(url);
+    if (url.searchParams.get('tickers')) {
+      const tickers = url.searchParams.get('tickers').split(',');
+      return Response.json({ events: tickers.map((id) => nestedResponse(prior, 0)), cursor: '' });
+    }
+    assert.equal(url.searchParams.get('with_nested_markets'), 'true');
+    assert.equal(url.searchParams.get('status'), 'open');
+    if (url.searchParams.get('cursor') === 'page2') {
+      return Response.json({ events: openCrypto.slice(10).map((event) => nestedResponse(event, Number(event.event_ticker.slice(-3)))), cursor: '' });
+    }
+    const first = [...openCrypto.slice(0, 10), decoy, gas];
+    return Response.json({ events: first.map((event) => nestedResponse(event, event === decoy ? 999999 : event === gas ? 2 : Number(event.event_ticker.slice(-3)))), cursor: 'page2' });
+  };
+  try {
+    const result = await scanNestedOpenEvents(seriesMap, [prior], Date.now() + 10000);
+    assert.equal(requests.length, 3);
+    assert.ok(requests.every((url) => !url.pathname.endsWith('/markets')));
+    assert.equal(result.openEventsScanned, 24);
+    assert.equal(result.inScopeOpenEvents, 23);
+    assert.equal(result.closedFollowupBatches, 1);
+    assert.equal(result.ranked.crypto[0].activity.dollar_volume_24h, 21);
+    assert.equal(result.ranked.crypto.length, 5);
+    assert.equal(result.retained.has(decoy.event_ticker), false);
+    assert.equal(result.retained.has(prior.event_ticker), true);
   } finally {
     globalThis.fetch = originalFetch;
   }

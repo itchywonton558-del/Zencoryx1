@@ -3,6 +3,7 @@
 from __future__ import annotations
 import html
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -295,7 +296,17 @@ def build_page(filename: str, key: str, title: str, description: str, body: str,
 
 
 def main() -> None:
+    check_only = '--check' in sys.argv
     OUT.mkdir(parents=True, exist_ok=True)
+
+    def emit(filename: str, content: str) -> None:
+        destination = OUT / filename
+        if check_only:
+            if not destination.exists() or destination.read_text() != content:
+                raise SystemExit(f'{destination.relative_to(ROOT)} is stale; run npm run build:desk')
+        else:
+            destination.write_text(content)
+
     overview = build_page(
         'index.html', 'dashboard',
         'See the move. Inspect the liquidity. Follow the outcome.',
@@ -303,7 +314,7 @@ def main() -> None:
         kpis() + workspace(), None,
         '<button id="exportEvents" class="btn" type="button">Export ranked events CSV</button>',
     )
-    (OUT / 'index.html').write_text(overview)
+    emit('index.html', overview)
     for slug, label, filename in TOPICS:
         title, description, *_ = TOPIC_COPY[slug]
         page = build_page(
@@ -312,14 +323,15 @@ def main() -> None:
             kpis() + topic_page(slug), slug,
             '<button id="exportEvents" class="btn" type="button">Export topic CSV + sources</button>',
         )
-        (OUT / filename).write_text(page)
+        emit(filename, page)
     for filename, key, nav_title in PAGES:
         if filename == 'index.html':
             continue
         eyebrow, title, description = META[key]
         actions = ''
-        (OUT / filename).write_text(build_page(filename, key, title, description, BODY_BUILDERS[key](), None, actions))
-    print(f'Generated {len(list(OUT.glob("*.html")))} terminal HTML pages in {OUT}')
+        emit(filename, build_page(filename, key, title, description, BODY_BUILDERS[key](), None, actions))
+    count = len(list(OUT.glob('*.html')))
+    print(f'Verified {count} generated terminal HTML pages.' if check_only else f'Generated {count} terminal HTML pages in {OUT}')
 
 
 if __name__ == '__main__':

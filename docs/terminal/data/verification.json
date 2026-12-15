@@ -1,19 +1,19 @@
 {
-  "updated_at": "2026-12-15T00:16:00Z",
-  "release": "arena-7c04567a-v7",
+  "updated_at": "2026-12-15T00:22:00Z",
+  "release": "arena-7c04567a-v8",
   "checks": [
     {
       "id": "V-01",
       "check": "Domain, Ed25519 signing, V2 order payload, risk cap, 429 backoff and causal replay unit tests",
       "status": "passed",
-      "evidence": "23/23 node:test checks passed, including scoped batch leader selection, fail-closed omissions and 14-page DOM execution.",
+      "evidence": "24/24 node:test checks passed, including paginated nested-open-event streaming, closed-leader follow-up, fail-closed omissions and 14-page DOM execution.",
       "source": "https://github.com/itchywonton558-del/Zencoryx1/tree/0d94c4e0d83ccb90a0cc578bd876882aab099415/tests"
     },
     {
       "id": "V-02",
       "check": "Standalone Supabase Edge bundle syntax, import and health handler",
       "status": "passed",
-      "evidence": "v7 streaming/scoped-discovery bundle SHA-256 761530b6393ba3740ab7e1852ecc7cc35fe3ef9b5b22632109a8fb4338f561a9; node syntax check passed.",
+      "evidence": "v8 nested-event stream bundle SHA-256 dc678e553a2fb896f22b3573586cc20297843ef79f755894e657051937b5e93d; reproducible pinned esbuild check passed.",
       "source": "https://github.com/itchywonton558-del/Zencoryx1/blob/0d94c4e0d83ccb90a0cc578bd876882aab099415/supabase/functions/desk-api/bundle.js"
     },
     {
@@ -48,7 +48,7 @@
       "id": "V-07",
       "check": "Complete live market discovery and top-five event ranking in every topic",
       "status": "pending",
-      "evidence": "v7 scoped event-batch discovery is running. Earlier global scans proved >120,000 mostly out-of-scope markets and wrote no partial rankings.",
+      "evidence": "v8 single-pass nested open-event stream is being deployed with a 100s all-or-nothing deadline; no partial rankings are published.",
       "source": "https://docs.kalshi.com/api-reference/market/get-markets"
     },
     {

@@ -23,16 +23,19 @@ export function buildDeskEdge() {
     `\nif (globalThis.Deno?.serve) Deno.serve(handleRequest);\n`;
 }
 
-const output = buildDeskEdge();
-const destination = path.join(root, 'supabase/functions/desk-api/index.ts');
-if (process.argv.includes('--check')) {
-  if (read('supabase/functions/desk-api/index.ts') !== output) {
-    console.error('supabase/functions/desk-api/index.ts is stale; run node scripts/build-desk-edge.mjs');
-    process.exit(1);
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  const output = buildDeskEdge();
+  const destination = path.join(root, 'supabase/functions/desk-api/index.ts');
+  if (process.argv.includes('--check')) {
+    if (read('supabase/functions/desk-api/index.ts') !== output) {
+      console.error('supabase/functions/desk-api/index.ts is stale; run npm run build:desk');
+      process.exit(1);
+    }
+    console.log('Desk Edge readable bundle is current.');
+  } else {
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.writeFileSync(destination, output);
+    console.log(`Built ${path.relative(root, destination)} (${Buffer.byteLength(output)} bytes).`);
   }
-  console.log('Desk Edge bundle is current.');
-} else {
-  fs.mkdirSync(path.dirname(destination), { recursive: true });
-  fs.writeFileSync(destination, output);
-  console.log(`Built ${path.relative(root, destination)} (${Buffer.byteLength(output)} bytes).`);
 }

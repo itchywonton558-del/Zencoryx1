@@ -198,7 +198,7 @@ async function upstreamSlot() {
   release();
 }
 
-async function kalshi(route, { method = 'GET', body, signed = false, timeoutMs = 20_000 } = {}) {
+async function kalshi(route, { method = 'GET', body, signed = false, timeoutMs = 20_000, deadlineMs = null } = {}) {
   if (!String(route).startsWith('/') || String(route).startsWith('//')) throw new HttpError(400, 'invalid_route', 'Invalid route.');
   const url = new URL(DEMO_BASE + route);
   if (url.origin !== 'https://external-api.demo.kalshi.co' || !url.pathname.startsWith('/trade-api/v2/')) {
@@ -206,7 +206,10 @@ async function kalshi(route, { method = 'GET', body, signed = false, timeoutMs =
   }
   const maxAttempts = method === 'GET' ? 6 : 3;
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    if (deadlineMs && Date.now() >= deadlineMs) throw new HttpError(504, 'discovery_deadline', 'Overall discovery deadline reached; partial rankings were discarded.');
     if (method === 'GET') await upstreamSlot();
+    const attemptTimeout = deadlineMs ? Math.max(1, Math.min(timeoutMs, deadlineMs - Date.now())) : timeoutMs;
+    if (deadlineMs && attemptTimeout <= 1) throw new HttpError(504, 'discovery_deadline', 'Overall discovery deadline reached; partial rankings were discarded.');
     const headers = { Accept: 'application/json', ...(signed ? await authHeaders(method, url.pathname) : {}) };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     let response;
@@ -215,9 +218,10 @@ async function kalshi(route, { method = 'GET', body, signed = false, timeoutMs =
         method,
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
-        signal: AbortSignal.timeout(timeoutMs),
+        signal: AbortSignal.timeout(Math.floor(attemptTimeout)),
       });
     } catch (error) {
+      if (deadlineMs && Date.now() >= deadlineMs) throw new HttpError(504, 'discovery_deadline', 'Overall discovery deadline reached during upstream read.');
       if (method === 'GET' && attempt + 1 < maxAttempts) {
         await sleep(400 * (2 ** attempt));
         continue;
@@ -232,7 +236,9 @@ async function kalshi(route, { method = 'GET', body, signed = false, timeoutMs =
       const retryHeader = response.headers.get('retry-after');
       const retryAfter = retryHeader === null || retryHeader.trim() === '' ? null : Number(retryHeader);
       const delay = retryAfter !== null && Number.isFinite(retryAfter) && retryAfter >= 0 ? retryAfter * 1000 : 1500 * (2 ** attempt);
-      await sleep(Math.min(15_000, delay) + Math.floor(Math.random() * 150));
+      const boundedDelay = Math.min(15_000, delay) + Math.floor(Math.random() * 150);
+      if (deadlineMs && Date.now() + boundedDelay >= deadlineMs) throw new HttpError(504, 'discovery_deadline', 'Rate-limit backoff would exceed the discovery deadline; partial rankings were discarded.');
+      await sleep(boundedDelay);
       continue;
     }
     if (!response.ok) {
@@ -346,7 +352,7 @@ async function scanAllPages(route, params, arrayKey, { maxPages, deadline, onPag
     if (++pages > maxPages) throw new HttpError(502, 'discovery_incomplete', `Full ${route} scan exceeded ${maxPages} pages; partial rankings were discarded.`);
     const query = new URLSearchParams(params);
     if (cursor) query.set('cursor', cursor);
-    const result = await kalshi(`${route}?${query}`);
+    const result = await kalshi(`${route}?${query}`, { deadlineMs: deadline });
     const items = result.data?.[arrayKey];
     if (!Array.isArray(items)) throw new HttpError(502, 'upstream_schema', `Kalshi ${route} omitted ${arrayKey}.`);
     count += items.length;
@@ -392,7 +398,7 @@ function seriesFromRow(row) {
   };
 }
 
-async function loadSeriesUniverse() {
+async function loadSeriesUniverse(deadlineMs = null) {
   const cached = await dbAll('z7_series', 'select=*&order=ticker.asc', { maxRows: 20_000 });
   const catalogedAt = cached.reduce((latest, row) => Math.max(latest, Date.parse(row.cataloged_at) || 0), 0);
   if (cached.length && Date.now() - catalogedAt < 6 * 3_600_000) {
@@ -402,7 +408,7 @@ async function loadSeriesUniverse() {
     };
   }
   try {
-    const result = await kalshi('/series?include_volume=true');
+    const result = await kalshi('/series?include_volume=true', { deadlineMs });
     const all = Array.isArray(result.data.series) ? result.data.series : [];
     const map = new Map();
     const rows = [];
@@ -488,7 +494,7 @@ function marketRow(market, event, series, quoteTracked, observedAt = new Date().
 async function canonicalWebsite(event) {
   const fallback = seriesWebsite(event.series_ticker);
   try {
-    const response = await fetch(fallback, { redirect: 'follow', signal: AbortSignal.timeout(6_000), headers: { 'User-Agent': 'ZencoryxDemoLinkVerifier/1.0' } });
+    const response = await fetch(fallback, { redirect: 'follow', signal: AbortSignal.timeout(3_000), headers: { 'User-Agent': 'ZencoryxDemoLinkVerifier/1.0' } });
     if (!response.ok) { await response.body?.cancel(); return fallback; }
     const finalUrl = safeHttpUrl(response.url) || fallback;
     await response.body?.cancel();
@@ -547,17 +553,7 @@ function contextLinks(event, series) {
   return links;
 }
 
-export async function evaluateEventUniverse(eventMap, unresolved, seriesMap, deadline) {
-  const baseMap = new Map(eventMap);
-  for (const existing of unresolved) {
-    if (baseMap.has(existing.event_ticker)) continue;
-    const seriesEntry = seriesMap.get(existing.series_ticker) || {
-      classification: { topic: existing.topic, method: 'prior_verified_series', evidence: 'Previously persisted in-scope event' },
-      series: { ticker: existing.series_ticker },
-    };
-    baseMap.set(existing.event_ticker, { ...existing, _topic: existing.topic, _series: seriesEntry.series, _seriesEntry: seriesEntry });
-  }
-  const unresolvedIds = new Set(unresolved.map((event) => event.event_ticker));
+function createEventAccumulator(unresolvedIds) {
   const leaders = Object.fromEntries(TOPICS.map((topic) => [topic.slug, []]));
   const counts = Object.fromEntries(TOPICS.map((topic) => [topic.slug, 0]));
   const watchlist = new Map();
@@ -565,10 +561,8 @@ export async function evaluateEventUniverse(eventMap, unresolved, seriesMap, dea
   let nestedMarkets = 0;
   let activeMarkets = 0;
 
-  function consider(event) {
-    if (processed.has(event.event_ticker) || !baseMap.has(event.event_ticker)) return;
-    const base = baseMap.get(event.event_ticker);
-    const seriesEntry = seriesMap.get(event.series_ticker) || base._seriesEntry;
+  function consider(event, seriesEntry) {
+    if (processed.has(event.event_ticker)) return;
     if (!seriesEntry) throw new HttpError(502, 'series_mapping_missing', `No verified series mapping for ${event.event_ticker}.`);
     processed.add(event.event_ticker);
     event._topic = seriesEntry.classification.topic;
@@ -588,13 +582,29 @@ export async function evaluateEventUniverse(eventMap, unresolved, seriesMap, dea
       { event_ticker: a.event.event_ticker, ...a.activity },
       { event_ticker: b.event.event_ticker, ...b.activity },
     ));
-    // Only five leaders per topic and prior unresolved leaders are retained;
-    // every other raw nested event is released immediately.
     if (leaderboard.length > EVENTS_PER_TOPIC) leaderboard.pop();
   }
 
-  const ids = [...baseMap.keys()];
-  const groups = chunks(ids, 20);
+  function finalize() {
+    const retained = new Map(watchlist);
+    for (const rows of Object.values(leaders)) for (const { event } of rows) retained.set(event.event_ticker, event);
+    return { ranked: leaders, retained, perTopicCandidates: counts, enrichedCount: processed.size, nestedMarkets, activeMarkets };
+  }
+  return { leaders, counts, watchlist, processed, consider, finalize };
+}
+
+export async function evaluateEventUniverse(eventMap, unresolved, seriesMap, deadline) {
+  const baseMap = new Map(eventMap);
+  for (const existing of unresolved) {
+    if (baseMap.has(existing.event_ticker)) continue;
+    const seriesEntry = seriesMap.get(existing.series_ticker) || {
+      classification: { topic: existing.topic, method: 'prior_verified_series', evidence: 'Previously persisted in-scope event' },
+      series: { ticker: existing.series_ticker },
+    };
+    baseMap.set(existing.event_ticker, { ...existing, _topic: existing.topic, _series: seriesEntry.series, _seriesEntry: seriesEntry });
+  }
+  const accumulator = createEventAccumulator(new Set(unresolved.map((event) => event.event_ticker)));
+  const groups = chunks([...baseMap.keys()], 20);
   await mapLimit(groups, 3, async (group) => {
     if (Date.now() > deadline) throw new HttpError(504, 'discovery_deadline', 'Scoped event enrichment exceeded its time budget; partial rankings were discarded.');
     const requested = new Set(group);
@@ -604,32 +614,63 @@ export async function evaluateEventUniverse(eventMap, unresolved, seriesMap, dea
     do {
       if (++pages > 5 || Date.now() > deadline) throw new HttpError(504, 'discovery_deadline', 'Event batch pagination exceeded its budget.');
       if (cursor) query.set('cursor', cursor);
-      const result = await kalshi(`/events?${query}`);
+      const result = await kalshi(`/events?${query}`, { deadlineMs: deadline });
       if (!Array.isArray(result.data.events)) throw new HttpError(502, 'upstream_schema', 'Scoped event response omitted events.');
-      for (const event of result.data.events) if (requested.has(event.event_ticker)) consider(event);
+      for (const event of result.data.events) {
+        if (!requested.has(event.event_ticker)) continue;
+        const base = baseMap.get(event.event_ticker);
+        accumulator.consider(event, seriesMap.get(event.series_ticker) || base?._seriesEntry);
+      }
       cursor = result.data.cursor || '';
     } while (cursor);
   });
-  const missingOpen = [...eventMap.keys()].filter((id) => !processed.has(id));
-  if (missingOpen.length) {
-    throw new HttpError(502, 'discovery_incomplete', `${missingOpen.length} in-scope open events were not returned by scoped enrichment; partial rankings were discarded.`);
-  }
-  const retained = new Map(watchlist);
-  for (const rows of Object.values(leaders)) for (const { event } of rows) retained.set(event.event_ticker, event);
+  const missingOpen = [...eventMap.keys()].filter((id) => !accumulator.processed.has(id));
+  if (missingOpen.length) throw new HttpError(502, 'discovery_incomplete', `${missingOpen.length} in-scope open events were not returned by scoped enrichment; partial rankings were discarded.`);
+  return { ...accumulator.finalize(), batchCount: groups.length };
+}
+
+export async function scanNestedOpenEvents(seriesMap, unresolved, deadline) {
+  const unresolvedIds = new Set(unresolved.map((event) => event.event_ticker));
+  const accumulator = createEventAccumulator(unresolvedIds);
+  const openScopeIds = new Set();
+  const pages = await scanAllPages('/events', { limit: '200', status: 'open', with_nested_markets: 'true' }, 'events', {
+    maxPages: 300, deadline,
+    onPage: async (events) => {
+      for (const event of events) {
+        if (/^KX(?:MVE|RFQ)/i.test(event.event_ticker || '')) continue;
+        const seriesEntry = seriesMap.get(event.series_ticker);
+        if (!seriesEntry) continue;
+        openScopeIds.add(event.event_ticker);
+        accumulator.consider(event, seriesEntry);
+      }
+    },
+  });
+  // Only prior leaders absent from the open stream need targeted closed-state
+  // enrichment to reach determination/finalization.
+  const closedUnresolved = unresolved.filter((event) => !openScopeIds.has(event.event_ticker));
+  const closedEvaluation = closedUnresolved.length
+    ? await evaluateEventUniverse(new Map(), closedUnresolved, seriesMap, deadline)
+    : { retained: new Map(), enrichedCount: 0, nestedMarkets: 0, batchCount: 0 };
+  for (const [id, event] of closedEvaluation.retained) accumulator.watchlist.set(id, event);
+  const result = accumulator.finalize();
+  result.enrichedCount += closedEvaluation.enrichedCount;
+  result.nestedMarkets += closedEvaluation.nestedMarkets;
   return {
-    ranked: leaders, retained, perTopicCandidates: counts,
-    enrichedCount: processed.size, batchCount: groups.length,
-    nestedMarkets, activeMarkets,
+    ...result,
+    openEventsScanned: pages.count, openEventPages: pages.pages,
+    inScopeOpenEvents: openScopeIds.size,
+    closedFollowupBatches: closedEvaluation.batchCount,
   };
 }
 
 export async function discoverOpenEvents() {
   const started = Date.now();
-  const deadline = started + 110_000;
-  if (!(await dbRpc('z7_claim_job', { p_name: 'discover', p_ttl_seconds: 240 }))) {
+  const deadline = started + 100_000;
+  if (!(await dbRpc('z7_claim_job', { p_name: 'discover', p_ttl_seconds: 180 }))) {
     return { skipped: true, reason: 'discover lease is active' };
   }
   let summary;
+  const progress = { complete_scan: false, phase: 'claiming' };
   try {
     const observedAt = new Date().toISOString();
     const existingEvents = await dbAll('z7_events', 'is_tracked=eq.true&select=*', { maxRows: 1000 });
@@ -638,29 +679,21 @@ export async function discoverOpenEvents() {
     // Sequential scans plus upstreamSlot avoid bursting into the shared demo
     // rate budget used by other read-only sessions. The official series catalog
     // is cached for six hours; open events and markets are always fully scanned.
-    const universe = await loadSeriesUniverse();
+    Object.assign(progress, { phase: 'loading_series', prior_unresolved: unresolved.length });
+    const universe = await loadSeriesUniverse(deadline);
+    Object.assign(progress, { phase: 'nested_open_event_stream', series_cache_used: universe.cacheUsed });
     const seriesMap = universe.map;
     const topicSeriesCounts = Object.fromEntries(TOPICS.map((topic) => [topic.slug, 0]));
     for (const { classification } of seriesMap.values()) topicSeriesCounts[classification.topic] += 1;
-    const eventMap = new Map();
-    const eventPages = await scanAllPages('/events', { limit: '200', status: 'open', with_nested_markets: 'false' }, 'events', {
-      maxPages: 200, deadline,
-      onPage: async (events) => {
-        for (const event of events) {
-          if (/^KX(?:MVE|RFQ)/i.test(event.event_ticker || '')) continue;
-          const seriesEntry = seriesMap.get(event.series_ticker);
-          if (!seriesEntry) continue;
-          event._topic = seriesEntry.classification.topic;
-          event._series = seriesEntry.series;
-          event._seriesEntry = seriesEntry;
-          eventMap.set(event.event_ticker, event);
-        }
-      },
+    // One complete official nested-event stream avoids both the >120,000 raw
+    // market download and thousands of per-event requests. Non-leaders are
+    // released page by page; closed prior leaders get targeted follow-up only.
+    const evaluation = await scanNestedOpenEvents(seriesMap, unresolved, deadline);
+    Object.assign(progress, {
+      phase: 'persisting', open_events_scanned: evaluation.openEventsScanned,
+      open_event_pages: evaluation.openEventPages, in_scope_open_events: evaluation.inScopeOpenEvents,
+      nested_markets_evaluated: evaluation.nestedMarkets,
     });
-    // Evaluate every in-scope open event through /events?tickers=...&with_nested_markets=true
-    // instead of downloading >120,000 mostly irrelevant open markets. Only the
-    // current five leaders/topic and prior unresolved leaders remain in memory.
-    const evaluation = await evaluateEventUniverse(eventMap, unresolved, seriesMap, deadline);
     const ranked = evaluation.ranked;
     const enriched = evaluation.retained;
     const perTopicCandidates = evaluation.perTopicCandidates;
@@ -672,7 +705,10 @@ export async function discoverOpenEvents() {
     }
     const selectedEvents = [...selectedIds].map((id) => enriched.get(id)).filter(Boolean);
     const websiteTargets = selectedEvents.filter((event) => rankById.has(event.event_ticker));
-    await mapLimit(websiteTargets, 6, async (event) => { event._website = await canonicalWebsite(event); });
+    await mapLimit(websiteTargets, 8, async (event) => {
+      if (Date.now() > deadline) throw new HttpError(504, 'discovery_deadline', 'Website verification exceeded the discovery budget.');
+      event._website = await canonicalWebsite(event);
+    });
 
     const openPositions = await dbAll('z7_sim_trades', 'status=eq.open&select=ticker', { maxRows: 1000 });
     const pinnedTickers = new Set(openPositions.map((row) => row.ticker));
@@ -712,10 +748,10 @@ export async function discoverOpenEvents() {
       series_catalog_count: universe.totalCount, series_cataloged_at: universe.catalogedAt,
       series_cache_used: universe.cacheUsed, series_refresh_warning: universe.staleAfterRefreshError || null,
       in_scope_series: topicSeriesCounts,
-      discovery_method: 'series_scoped_event_batches',
-      open_events_scanned: eventPages.count, open_event_pages: eventPages.pages,
-      scoped_event_batches: evaluation.batchCount, nested_markets_evaluated: evaluation.nestedMarkets,
-      in_scope_open_events: eventMap.size, in_scope_active_markets: evaluation.activeMarkets,
+      discovery_method: 'nested_open_event_stream',
+      open_events_scanned: evaluation.openEventsScanned, open_event_pages: evaluation.openEventPages,
+      closed_followup_batches: evaluation.closedFollowupBatches, nested_markets_evaluated: evaluation.nestedMarkets,
+      in_scope_open_events: evaluation.inScopeOpenEvents, in_scope_active_markets: evaluation.activeMarkets,
       candidate_events_per_topic: perTopicCandidates, enriched_events: evaluation.enrichedCount,
       quote_ticker_count: quoteTickerCount, backtests,
       leaders: Object.fromEntries(Object.entries(ranked).map(([topic, rows]) => [topic, rows.map(({ event, activity }) => ({
@@ -727,7 +763,7 @@ export async function discoverOpenEvents() {
     await dbRpc('z7_finish_job', { p_name: 'discover', p_duration_ms: summary.duration_ms, p_error: null, p_metadata: summary });
     return summary;
   } catch (error) {
-    await dbRpc('z7_finish_job', { p_name: 'discover', p_duration_ms: Date.now() - started, p_error: String(error.message).slice(0, 800), p_metadata: { complete_scan: false } });
+    await dbRpc('z7_finish_job', { p_name: 'discover', p_duration_ms: Date.now() - started, p_error: String(error.message).slice(0, 800), p_metadata: progress });
     throw error;
   }
 }
@@ -1392,7 +1428,7 @@ export async function handleRequest(req) {
       let detectedKeyType = null;
       try { detectedKeyType = await keyType(); } catch { detectedKeyType = 'invalid'; }
       return json(req, detectedKeyType === 'invalid' ? 500 : 200, {
-        ok: detectedKeyType !== 'invalid', service: 'zencoryx-desk-api', version: 7, demo_only: true,
+        ok: detectedKeyType !== 'invalid', service: 'zencoryx-desk-api', version: 8, demo_only: true,
         auth_configured: Boolean(env('KALSHI_KEY_ID') && detectedKeyType && detectedKeyType !== 'invalid'), key_type: detectedKeyType,
         persistence_configured: Boolean(env('SUPABASE_URL') && env('SUPABASE_SERVICE_ROLE_KEY')),
         demo_trading_enabled: env('DESK_DEMO_TRADING_ENABLED') === 'true',
