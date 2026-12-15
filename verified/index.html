@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1720">
+<title>Verified snapshot · Kalshi demo · Zencoryx1</title>
+<meta name="description" content="Point-in-time snapshot of open Kalshi demo markets for gas prices, elections, culture, crypto and golf. Every row links to the official API record.">
+<link rel="stylesheet" href="./verified.css">
+</head><body>
+<header class="top"><a class="home" href="../index.html">Zencoryx1</a><span>Verified snapshot</span></header>
+<main>
+<section class="intro">
+<h1>Open demo markets, straight from the API</h1>
+<p>Fetched <time datetime="2026-12-15T04:37:41.353Z">2026-12-15 04:37:41 UTC</time> from <a href="https://demo-api.kalshi.co/trade-api/v2/events?status=open&amp;with_nested_markets=true" target="_blank" rel="noreferrer">GET /events</a> (<a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noreferrer">docs</a>). 12000 open events across 60 pages — <strong>partial: pagination stopped before the last page</strong>.</p>
+<p class="note">Prices are dollars per contract; sizes, volume and open interest are contract counts exactly as returned (<code>_fp</code> fields). A dash means the API returned no value. This is a static snapshot, not a live feed — the <a href="../docs/kalshi-live/index.html">live desk</a> polls in real time.</p>
+</section>
+<nav class="tabs" aria-label="Topics"><a href="#gas">Gas prices <span>229</span></a><a href="#elections">Elections <span>18584</span></a><a href="#culture">Culture <span>8612</span></a><a href="#crypto">Crypto <span>1395</span></a><a href="#golf">Golf <span>307</span></a></nav>
+<section id="gas" class="topic">
+<header><h2>Gas prices</h2><span class="badge flag">Flagged: mapping</span></header>
+<p class="basis">Heuristic: word-boundary match on title/series for gas prices/gasoline/diesel, or series ticker prefix KXAAAGAS. Showing top 25 of 229 markets by <code>volume_fp</code>.</p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Market</th><th scope="col">Yes bid</th><th scope="col">Yes ask</th><th scope="col">Last</th><th scope="col">Bid size</th><th scope="col">Ask size</th><th scope="col">Volume</th><th scope="col">Open int.</th><th scope="col">Closes (UTC)</th><th scope="col">Source</th></tr></thead>
+<tbody><tr>
+<th scope="row"><span class="tk">KXAAAGASMINTX-26DEC31-2.10</span><span class="nm">How low will gas prices in Texas get this year? — Below $2.10</span></th>
+<td>0.0500</td><td>0.9600</td><td>0.0600</td><td>9.00</td><td>20.00</td><td>181.36</td><td>33.03</td><td>2026-12-31 14:55</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXAAAGASMINTX-26DEC31-2.10" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXDIESELMINY-26DEC31-T4.30</span><span class="nm">How low will US diesel prices get this year? — Below $4.30</span></th>
+<td>0.0200</td><td>0.9800</td><td>0.9700</td><td>20.00</td><td>20.00</td><td>160.00</td><td>28.00</td><td>2026-12-31 04:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXDIESELMINY-26DEC31-T4.30" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXDIESELMAXY-26DEC31-T6.60</span><span class="nm">How high will US diesel prices get this year? — Above $6.60</span></th>
+<td>0.0000</td><td>0.7000</td><td>0.0200</td><td>0.00</td><td>5.00</td><td>136.00</td><td>90.00</td><td>2026-12-31 04:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXDIESELMAXY-26DEC31-T6.60" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXDIESELYE-26DEC31-T5.00</span><span class="nm">Diesel price at year-end 2026 — Above $5.00</span></th>
+<td>0.0000</td><td>0.7500</td><td>0.3900</td><td>0.00</td><td>122.94</td><td>128.94</td><td>124.94</td><td>2026-12-31 04:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXDIESELYE-26DEC31-T5.00" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXAAAGASD-28SEP16-2.5</span><span class="nm">US Gas prices in at the end of in Sep 2028? — Above 2.5</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.3500</td><td>0.00</td><td>0.00</td><td>103.16</td><td>100.02</td><td>2028-09-16 13:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXAAAGASD-28SEP16-2.5" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXAAAGASMINTX-26DEC31-1.90</span><span class="nm">How low will gas prices in Texas get this year? — Below $1.90</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.1600</td><td>0.00</td><td>0.00</td><td>101.21</td><td>22.02</td><td>2026-12-31 14:55</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXAAAGASMINTX-26DEC31-1.90" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXDIESELYE-26DEC31-T5.60</span><span class="nm">Diesel price at year-end 2026 — Above $5.60</span></th>
+<td>0.0200</td><td>0.9800</td><td>0.0300</td><td>20.00</td><td>20.00</td><td>91.00</td><td>51.00</td><td>2026-12-31 04:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXDIESELYE-26DEC31-T5.60" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXDIESELMAXY-26DEC31-T8.20</span><span class="nm">How high will US diesel prices get this year? — Above $8.20</span></th>
+<td>0.0300</td><td>0.9800</td><td>0.0400</td><td>15.00</td><td>15.00</td><td>88.00</td><td>26.00</td><td>2026-12-31 04:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXDIESELMAXY-26DEC31-T8.20" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXDIESELMON-26DEC31-T5.20</span><span class="nm">Diesel prices in Dec 2026 — Above $5.20</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.0900</td><td>0.00</td><td>0.00</td><td>69.00</td><td>69.00</td><td>2026-12-31 04:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXDIESELMON-26DEC31-T5.20" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXAAAGASMINTX-26DEC31-1.80</span><span class="nm">How low will gas prices in Texas get this year? — Below $1.80</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.0200</td><td>0.00</td><td>0.00</td><td>53.20</td><td>30.03</td><td>2026-12-31 14:55</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXAAAGASMINTX-26DEC31-1.80" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXDIESELYE-26DEC31-T7.00</span><span class="nm">Diesel price at year-end 2026 — Above $7.00</span></th>
+<td>0.0000</td><td>0.9800</td><td>0.0200</td><td>0.00</td><td>20.00</td><td>51.00</td><td>25.00</td><td>2026-12-31 04:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXDIESELYE-26DEC31-T7.00" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXAAAGASMINTX-26DEC31-2.20</span><span class="nm">How low will gas prices in Texas get this year? — Below $2.20</span></th>
+<td>0.0000</td><td>0.9500</td><td>0.4500</td><td>0.00</td><td>20.00</td><td>50.20</td><td>36.03</td><td>2026-12-31 14:55</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXAAAGASMINTX-26DEC31-2.20" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXDIESELYE-26DEC31-T7.40</span><span class="nm">Diesel price at year-end 2026 — Above $7.40</span></th>
+<td>0.0000</td><td>0.9800</td><td>0.0200</td><td>0.00</td><td>20.00</td><td>43.00</td><td>21.00</td><td>2026-12-31 04:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXDIESELYE-26DEC31-T7.40" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXAAAGASMINTX-26DEC31-2.30</span><span class="nm">How low will gas prices in Texas get this year? — Below $2.30</span></th>
+<td>0.1800</td><td>1.0000</td><td>0.9800</td><td>18.62</td><td>0.00</td><td>41.58</td><td>38.41</td><td>2026-12-31 14:55</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXAAAGASMINTX-26DEC31-2.30" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXAAAGASMINTX-26DEC31-2.00</span><span class="nm">How low will gas prices in Texas get this year? — Below $2.00</span></th>
+<td>0.0100</td><td>0.9300</td><td>0.0200</td><td>1.00</td><td>12.00</td><td>36.20</td><td>19.03</td><td>2026-12-31 14:55</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXAAAGASMINTX-26DEC31-2.00" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXAAAGASMINCA-26DEC31-3.80</span><span class="nm">How low will gas prices in California get this year? — Below $3.80</span></th>
+<td>0.0100</td><td>1.0000</td><td>0.0700</td><td>1.00</td><td>0.00</td><td>32.20</td><td>17.04</td><td>2026-12-31 14:55</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXAAAGASMINCA-26DEC31-3.80" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXDIESELMON-26DEC31-T4.80</span><span class="nm">Diesel prices in Dec 2026 — Above $4.80</span></th>
+<td>0.0100</td><td>1.0000</td><td>0.5600</td><td>5.00</td><td>0.00</td><td>32.00</td><td>14.00</td><td>2026-12-31 04:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXDIESELMON-26DEC31-T4.80" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXDIESELMINY-26DEC31-T5.30</span><span class="nm">How low will US diesel prices get this year? — Below $5.30</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.9300</td><td>0.00</td><td>0.00</td><td>19.00</td><td>5.00</td><td>2026-12-31 04:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXDIESELMINY-26DEC31-T5.30" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXDIESELYE-26DEC31-T5.20</span><span class="nm">Diesel price at year-end 2026 — Above $5.20</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.3800</td><td>0.00</td><td>0.00</td><td>18.00</td><td>2.00</td><td>2026-12-31 04:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXDIESELYE-26DEC31-T5.20" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXDIESELMAXY-26DEC31-T9.00</span><span class="nm">How high will US diesel prices get this year? — Above $9.00</span></th>
+<td>0.1500</td><td>1.0000</td><td>0.1500</td><td>3.00</td><td>0.00</td><td>17.00</td><td>17.00</td><td>2026-12-31 04:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXDIESELMAXY-26DEC31-T9.00" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXDIESELMON-26DEC31-T5.10</span><span class="nm">Diesel prices in Dec 2026 — Above $5.10</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.1100</td><td>0.00</td><td>0.00</td><td>15.57</td><td>13.57</td><td>2026-12-31 04:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXDIESELMON-26DEC31-T5.10" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXAAAGASMINCA-26DEC31-4.10</span><span class="nm">How low will gas prices in California get this year? — Below $4.10</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.9300</td><td>0.00</td><td>0.00</td><td>13.91</td><td>9.35</td><td>2026-12-31 14:55</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXAAAGASMINCA-26DEC31-4.10" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXAAAGASD-28SEP16-3</span><span class="nm">US Gas prices in at the end of in Sep 2028? — Above 3</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.0200</td><td>0.00</td><td>0.00</td><td>13.17</td><td>0.03</td><td>2028-09-16 13:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXAAAGASD-28SEP16-3" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXDIESELMON-26DEC31-T4.70</span><span class="nm">Diesel prices in Dec 2026 — Above $4.70</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.8300</td><td>0.00</td><td>0.00</td><td>13.00</td><td>13.00</td><td>2026-12-31 04:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXDIESELMON-26DEC31-T4.70" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXDIESELMINY-26DEC31-T5.10</span><span class="nm">How low will US diesel prices get this year? — Below $5.10</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.4700</td><td>0.00</td><td>0.00</td><td>12.00</td><td>2.00</td><td>2026-12-31 04:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXDIESELMINY-26DEC31-T5.10" target="_blank" rel="noreferrer">API</a></td></tr></tbody></table></div></section>
+<section id="elections" class="topic">
+<header><h2>Elections</h2><span class="badge ok">Official category</span></header>
+<p class="basis">Official: event.category == &quot;Elections&quot;. Showing top 25 of 18584 markets by <code>volume_fp</code>.</p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Market</th><th scope="col">Yes bid</th><th scope="col">Yes ask</th><th scope="col">Last</th><th scope="col">Bid size</th><th scope="col">Ask size</th><th scope="col">Volume</th><th scope="col">Open int.</th><th scope="col">Closes (UTC)</th><th scope="col">Source</th></tr></thead>
+<tbody><tr>
+<th scope="row"><span class="tk">KXPRESNOMD-28-HBID</span><span class="nm">Who will be the Democratic nominee in 2028? — Hunter Biden</span></th>
+<td>0.0030</td><td>0.0050</td><td>0.0050</td><td>407.83</td><td>368.01</td><td>541987332.84</td><td>141216357.07</td><td>2028-11-07 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-HBID" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPRESPERSON-28-VRAM</span><span class="nm">Who will win the next presidential election? — Vivek Ramaswamy</span></th>
+<td>0.0010</td><td>0.0030</td><td>0.0030</td><td>534.44</td><td>231.40</td><td>511838139.44</td><td>192580656.63</td><td>2029-11-07 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPRESPERSON-28-VRAM" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPRESNOMD-28-ESLO</span><span class="nm">Who will be the Democratic nominee in 2028? — Elissa Slotkin</span></th>
+<td>0.0160</td><td>0.0180</td><td>0.0160</td><td>53.80</td><td>473.85</td><td>473889858.45</td><td>150505567.18</td><td>2028-11-07 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-ESLO" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPRESNOMD-28-GPLA</span><span class="nm">Who will be the Democratic nominee in 2028? — Graham Platner</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.0100</td><td>0.00</td><td>0.00</td><td>465856542.27</td><td>44108150.17</td><td>2028-11-07 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-GPLA" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPRESNOMD-28-GW</span><span class="nm">Who will be the Democratic nominee in 2028? — Gretchen Whitmer</span></th>
+<td>0.0060</td><td>0.0080</td><td>0.0080</td><td>96.40</td><td>172.61</td><td>437226597.15</td><td>170104965.63</td><td>2028-11-07 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-GW" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPRESNOMD-28-BS</span><span class="nm">Who will be the Democratic nominee in 2028? — Bernie Sanders</span></th>
+<td>0.0030</td><td>0.0050</td><td>0.0050</td><td>262.28</td><td>239.95</td><td>435022961.15</td><td>127202474.47</td><td>2028-11-07 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-BS" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPRESNOMD-28-BOBA</span><span class="nm">Who will be the Democratic nominee in 2028? — Barack Obama</span></th>
+<td>0.0010</td><td>0.0030</td><td>0.0030</td><td>429.58</td><td>420.55</td><td>423335187.35</td><td>138597489.55</td><td>2028-11-07 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-BOBA" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPRESNOMD-28-RW</span><span class="nm">Who will be the Democratic nominee in 2028? — Raphael Warnock</span></th>
+<td>0.0420</td><td>0.0450</td><td>0.0450</td><td>370.24</td><td>359.68</td><td>420207042.59</td><td>189588584.55</td><td>2028-11-07 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-RW" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPRESNOMD-28-SAS</span><span class="nm">Who will be the Democratic nominee in 2028? — Stephen A. Smith</span></th>
+<td>0.0020</td><td>0.0030</td><td>0.0030</td><td>246.16</td><td>167.52</td><td>362505145.22</td><td>164559556.57</td><td>2028-11-07 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-SAS" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPRESNOMD-28-JTAL</span><span class="nm">Who will be the Democratic nominee in 2028? — James Talarico</span></th>
+<td>0.0160</td><td>0.0180</td><td>0.0160</td><td>598.30</td><td>347.34</td><td>317167560.13</td><td>82511582.54</td><td>2028-11-07 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-JTAL" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPRESNOMD-28-JSTE</span><span class="nm">Who will be the Democratic nominee in 2028? — Jon Stewart</span></th>
+<td>0.0100</td><td>0.0110</td><td>0.0110</td><td>506.80</td><td>403.67</td><td>298775485.94</td><td>117263239.27</td><td>2028-11-07 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-JSTE" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPRESNOMD-28-EWAR</span><span class="nm">Who will be the Democratic nominee in 2028? — Elizabeth Warren</span></th>
+<td>0.0000</td><td>0.0200</td><td>0.0100</td><td>0.00</td><td>364.00</td><td>274900539.18</td><td>21109265.91</td><td>2028-11-07 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-EWAR" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPRESNOMD-28-CBOO</span><span class="nm">Who will be the Democratic nominee in 2028? — Cory Booker</span></th>
+<td>0.0070</td><td>0.0080</td><td>0.0080</td><td>228.52</td><td>297.34</td><td>253609940.80</td><td>102582835.96</td><td>2028-11-07 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-CBOO" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPRESNOMD-28-AKLO</span><span class="nm">Who will be the Democratic nominee in 2028? — Amy Klobuchar</span></th>
+<td>0.0010</td><td>0.0030</td><td>0.0030</td><td>272.39</td><td>83.60</td><td>207702150.03</td><td>102240276.96</td><td>2028-11-07 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-AKLO" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPRESNOMD-28-MK</span><span class="nm">Who will be the Democratic nominee in 2028? — Mark Kelly</span></th>
+<td>0.0330</td><td>0.0350</td><td>0.0330</td><td>433.35</td><td>516.79</td><td>207313889.65</td><td>38706958.14</td><td>2028-11-07 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-MK" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPRESNOMD-28-JP</span><span class="nm">Who will be the Democratic nominee in 2028? — Jared Polis</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.5000</td><td>0.00</td><td>0.00</td><td>187001096.92</td><td>89309111.91</td><td>2028-11-07 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-JP" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPRESNOMD-28-RKHA</span><span class="nm">Who will be the Democratic nominee in 2028? — Ro Khanna</span></th>
+<td>0.0230</td><td>0.0250</td><td>0.0250</td><td>595.53</td><td>371.61</td><td>162096965.04</td><td>31638303.40</td><td>2028-11-07 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-RKHA" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPRESNOMD-28-RC</span><span class="nm">Who will be the Democratic nominee in 2028? — Roy Cooper</span></th>
+<td>0.0010</td><td>0.0030</td><td>0.0030</td><td>423.08</td><td>211.52</td><td>156801999.52</td><td>50589654.58</td><td>2028-11-07 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-RC" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPRESNOMD-28-MO</span><span class="nm">Who will be the Democratic nominee in 2028? — Michelle Obama</span></th>
+<td>0.0070</td><td>0.0080</td><td>0.0070</td><td>157.91</td><td>241.67</td><td>153999272.78</td><td>42698732.73</td><td>2028-11-07 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-MO" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPRESNOMD-28-HCLI</span><span class="nm">Who will be the Democratic nominee in 2028? — Hillary Clinton</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.0050</td><td>0.00</td><td>0.00</td><td>151237747.89</td><td>65532647.96</td><td>2028-11-07 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-HCLI" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPRESNOMD-28-AB</span><span class="nm">Who will be the Democratic nominee in 2028? — Andy Beshear</span></th>
+<td>0.0450</td><td>0.0480</td><td>0.0480</td><td>326.32</td><td>252.18</td><td>150296452.58</td><td>27800994.50</td><td>2028-11-07 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-AB" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPRESNOMD-28-WM</span><span class="nm">Who will be the Democratic nominee in 2028? — Wes Moore</span></th>
+<td>0.0310</td><td>0.0330</td><td>0.0310</td><td>452.98</td><td>347.07</td><td>149443039.02</td><td>43155200.75</td><td>2028-11-07 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-WM" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPRESNOMD-28-RGAL</span><span class="nm">Who will be the Democratic nominee in 2028? — Ruben Gallego</span></th>
+<td>0.0070</td><td>0.0080</td><td>0.0070</td><td>300.37</td><td>75.16</td><td>148445988.58</td><td>70233281.87</td><td>2028-11-07 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-RGAL" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPRESNOMD-28-AYAN</span><span class="nm">Who will be the Democratic nominee in 2028? — Andrew Yang</span></th>
+<td>0.0030</td><td>0.0050</td><td>0.0050</td><td>452.01</td><td>582.55</td><td>146559038.33</td><td>47696492.05</td><td>2028-11-07 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-AYAN" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPRESNOMD-28-ZMAM</span><span class="nm">Who will be the Democratic nominee in 2028? — Zohran Mamdani</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.0010</td><td>0.00</td><td>0.00</td><td>141523206.90</td><td>40456099.23</td><td>2028-11-07 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-ZMAM" target="_blank" rel="noreferrer">API</a></td></tr></tbody></table></div></section>
+<section id="culture" class="topic">
+<header><h2>Culture</h2><span class="badge flag">Flagged: mapping</span></header>
+<p class="basis">Mapping: event.category in {&quot;Entertainment&quot;,&quot;Social&quot;} (Kalshi has no &quot;Culture&quot; category in this response). Showing top 25 of 8612 markets by <code>volume_fp</code>.</p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Market</th><th scope="col">Yes bid</th><th scope="col">Yes ask</th><th scope="col">Last</th><th scope="col">Bid size</th><th scope="col">Ask size</th><th scope="col">Volume</th><th scope="col">Open int.</th><th scope="col">Closes (UTC)</th><th scope="col">Source</th></tr></thead>
+<tbody><tr>
+<th scope="row"><span class="tk">KXOSCARPIC-27-DIG</span><span class="nm">Oscar for Best Picture? — Digger</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.0100</td><td>0.00</td><td>0.00</td><td>11957661.89</td><td>8563926.46</td><td>2027-12-31 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXOSCARPIC-27-DIG" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXOSCARPIC-27-JOS</span><span class="nm">Oscar for Best Picture? — Josephine</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.0300</td><td>0.00</td><td>0.00</td><td>5094932.09</td><td>3472191.58</td><td>2027-12-31 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXOSCARPIC-27-JOS" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXOSCARPIC-27-WIL</span><span class="nm">Oscar for Best Picture? — Wild Horse Nine</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.0400</td><td>0.00</td><td>0.00</td><td>3649096.77</td><td>1364478.32</td><td>2027-12-31 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXOSCARPIC-27-WIL" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXOSCARPIC-27-BLA</span><span class="nm">Oscar for Best Picture? — The Black Ball</span></th>
+<td>0.0900</td><td>0.1000</td><td>0.1000</td><td>331.64</td><td>68.23</td><td>3550317.76</td><td>1467938.09</td><td>2027-12-31 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXOSCARPIC-27-BLA" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXOSCARPIC-27-DUN</span><span class="nm">Oscar for Best Picture? — Dune: Part Three</span></th>
+<td>0.0100</td><td>0.0200</td><td>0.0200</td><td>183.87</td><td>330.74</td><td>3174453.45</td><td>1385986.66</td><td>2027-12-31 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXOSCARPIC-27-DUN" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXOSCARPIC-27-ODY</span><span class="nm">Oscar for Best Picture? — The Odyssey</span></th>
+<td>0.3500</td><td>0.3600</td><td>0.3500</td><td>632.90</td><td>668.00</td><td>3076026.51</td><td>572236.41</td><td>2027-12-31 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXOSCARPIC-27-ODY" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXOSCARPIC-27-YOU</span><span class="nm">Oscar for Best Picture? — You Can See Everything</span></th>
+<td>0.4800</td><td>0.4900</td><td>0.4900</td><td>232.24</td><td>275.11</td><td>2804066.86</td><td>961249.90</td><td>2027-12-31 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXOSCARPIC-27-YOU" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXOSCARPIC-27-DEB</span><span class="nm">Oscar for Best Picture? — The Debut</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.0200</td><td>0.00</td><td>0.00</td><td>2102395.74</td><td>962505.52</td><td>2027-12-31 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXOSCARPIC-27-DEB" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXOSCARPIC-27-INV</span><span class="nm">Oscar for Best Picture? — The Invite</span></th>
+<td>0.0200</td><td>0.0300</td><td>0.0300</td><td>497.28</td><td>407.79</td><td>1726839.51</td><td>162452.98</td><td>2027-12-31 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXOSCARPIC-27-INV" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXOSCARPIC-27-PRO</span><span class="nm">Oscar for Best Picture? — Project Hail Mary</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.0400</td><td>0.00</td><td>0.00</td><td>1610727.29</td><td>713144.38</td><td>2027-12-31 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXOSCARPIC-27-PRO" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXTRUMPADMINLEAVE-26DEC31-KPAT</span><span class="nm">Who will leave their role in the Trump Administration before 2027? — Kash Patel</span></th>
+<td>0.0400</td><td>0.0500</td><td>0.0300</td><td>416.78</td><td>416.78</td><td>889557.13</td><td>179060.96</td><td>2027-01-01 14:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXTRUMPADMINLEAVE-26DEC31-KPAT" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXOSCARPIC-27-ELS</span><span class="nm">Oscar for Best Picture? — Elsinore</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.0300</td><td>0.00</td><td>0.00</td><td>770343.91</td><td>698120.56</td><td>2027-12-31 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXOSCARPIC-27-ELS" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXGTAONLINE-GTA6ONLINE-27FEB</span><span class="nm">Will Rockstar Games release GTA VI Online before 2027? — Before February 2027</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.0300</td><td>0.00</td><td>0.00</td><td>752081.35</td><td>1368.84</td><td>2027-02-01 04:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXGTAONLINE-GTA6ONLINE-27FEB" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXTRUMPADMINLEAVE-26DEC31-PHEG</span><span class="nm">Who will leave their role in the Trump Administration before 2027? — Pete Hegseth</span></th>
+<td>0.0400</td><td>0.0500</td><td>0.0400</td><td>301.74</td><td>318.48</td><td>722392.02</td><td>143027.22</td><td>2027-01-01 14:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXTRUMPADMINLEAVE-26DEC31-PHEG" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXTRUMPADMINLEAVE-26DEC31-LMCM</span><span class="nm">Who will leave their role in the Trump Administration before 2027? — Linda McMahon</span></th>
+<td>0.0200</td><td>0.0300</td><td>0.0300</td><td>501.00</td><td>511.00</td><td>701687.06</td><td>134202.18</td><td>2027-01-01 14:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXTRUMPADMINLEAVE-26DEC31-LMCM" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXCRITICSFOREIGN-27-LAB</span><span class="nm">Critics Choice Awards: Best Foreign Language Film — La Bola Negra</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.1900</td><td>0.00</td><td>0.00</td><td>671773.31</td><td>473339.45</td><td>2028-01-04 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXCRITICSFOREIGN-27-LAB" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXTRUMPADMINLEAVE-26DEC31-THOM</span><span class="nm">Who will leave their role in the Trump Administration before 2027? — Tom Homan</span></th>
+<td>0.0200</td><td>0.0300</td><td>0.0300</td><td>560.34</td><td>560.34</td><td>646328.55</td><td>113003.64</td><td>2027-01-01 14:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXTRUMPADMINLEAVE-26DEC31-THOM" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXTRUMPADMINLEAVE-26DEC31-SDUF</span><span class="nm">Who will leave their role in the Trump Administration before 2027? — Sean Duffy</span></th>
+<td>0.0200</td><td>0.0400</td><td>0.0400</td><td>274.30</td><td>274.30</td><td>638196.83</td><td>102748.46</td><td>2027-01-01 14:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXTRUMPADMINLEAVE-26DEC31-SDUF" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXGTAONLINE-GTA6ONLINE-27MAY</span><span class="nm">Will Rockstar Games release GTA VI Online before 2027? — Before May 2027</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.1600</td><td>0.00</td><td>0.00</td><td>632070.65</td><td>3623.57</td><td>2027-05-01 03:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXGTAONLINE-GTA6ONLINE-27MAY" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXTRUMPADMINLEAVE-26DEC31-RFK</span><span class="nm">Who will leave their role in the Trump Administration before 2027? — Robert F. Kennedy Jr.</span></th>
+<td>0.0100</td><td>0.0200</td><td>0.0100</td><td>343.22</td><td>343.22</td><td>623204.85</td><td>93785.96</td><td>2027-01-01 14:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXTRUMPADMINLEAVE-26DEC31-RFK" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXTRUMPADMINLEAVE-26DEC31-DBUR</span><span class="nm">Who will leave their role in the Trump Administration before 2027? — Doug Burgum</span></th>
+<td>0.0100</td><td>0.0200</td><td>0.0200</td><td>644.22</td><td>644.22</td><td>619086.78</td><td>101288.85</td><td>2027-01-01 14:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXTRUMPADMINLEAVE-26DEC31-DBUR" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXTRUMPADMINLEAVE-26DEC31-HLUT</span><span class="nm">Who will leave their role in the Trump Administration before 2027? — Howard Lutnick</span></th>
+<td>0.1200</td><td>0.1300</td><td>0.1300</td><td>474.14</td><td>474.14</td><td>606540.95</td><td>99692.35</td><td>2027-01-01 14:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXTRUMPADMINLEAVE-26DEC31-HLUT" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXTRUMPADMINLEAVE-26DEC31-SBES</span><span class="nm">Who will leave their role in the Trump Administration before 2027? — Scott Bessent</span></th>
+<td>0.0100</td><td>0.0200</td><td>0.0300</td><td>323.67</td><td>323.67</td><td>604190.11</td><td>109646.78</td><td>2027-01-01 14:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXTRUMPADMINLEAVE-26DEC31-SBES" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXGTAONLINE-GTA6ONLINE-27</span><span class="nm">Will Rockstar Games release GTA VI Online before 2027? — GTA VI Online</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.0200</td><td>0.00</td><td>0.00</td><td>594117.65</td><td>24392.57</td><td>2027-01-01 04:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXGTAONLINE-GTA6ONLINE-27" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXTRUMPADMINLEAVE-26DEC31-AGLE</span><span class="nm">Who will leave their role in the Trump Administration before 2027? — Amy Gleason</span></th>
+<td>0.0400</td><td>0.0500</td><td>0.0600</td><td>751.32</td><td>751.32</td><td>593196.80</td><td>78462.09</td><td>2027-01-01 14:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXTRUMPADMINLEAVE-26DEC31-AGLE" target="_blank" rel="noreferrer">API</a></td></tr></tbody></table></div></section>
+<section id="crypto" class="topic">
+<header><h2>Crypto</h2><span class="badge ok">Official category</span></header>
+<p class="basis">Official: event.category == &quot;Crypto&quot;. Showing top 25 of 1395 markets by <code>volume_fp</code>.</p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Market</th><th scope="col">Yes bid</th><th scope="col">Yes ask</th><th scope="col">Last</th><th scope="col">Bid size</th><th scope="col">Ask size</th><th scope="col">Volume</th><th scope="col">Open int.</th><th scope="col">Closes (UTC)</th><th scope="col">Source</th></tr></thead>
+<tbody><tr>
+<th scope="row"><span class="tk">KXBTC40VS50-BTC-27DEC30</span><span class="nm">Will BTC hit $40,000 before $50,000? — 40,000 first</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.3200</td><td>0.00</td><td>0.00</td><td>138154.96</td><td>1298.00</td><td>2027-12-31 04:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXBTC40VS50-BTC-27DEC30" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXBTCD-33MAY2100-T67099.99</span><span class="nm">BTC price on May 21, 2033 at 12am EDT? — $67,100 or above</span></th>
+<td>0.0100</td><td>1.0000</td><td>0.9800</td><td>5994.00</td><td>0.00</td><td>1285.18</td><td>1216.00</td><td>2033-05-21 04:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXBTCD-33MAY2100-T67099.99" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXBTCD-33MAY2100-T85799.99</span><span class="nm">BTC price on May 21, 2033 at 12am EDT? — $85,800 or above</span></th>
+<td>0.0000</td><td>0.0100</td><td>0.0100</td><td>0.00</td><td>77.00</td><td>560.48</td><td>532.32</td><td>2033-05-21 04:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXBTCD-33MAY2100-T85799.99" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXBTCD-28JAN1222-T99799.99</span><span class="nm">Bitcoin price on Jan 12, 2028 at 10pm EST? — $99,800 or above</span></th>
+<td>0.0100</td><td>1.0000</td><td>0.8000</td><td>1.00</td><td>0.00</td><td>503.16</td><td>500.01</td><td>2028-01-13 03:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXBTCD-28JAN1222-T99799.99" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXBTC25VS100-BTC-27DEC31</span><span class="nm">Will BTC hit $25,000 before $100,000 by end of next year? — 25,000 first</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.3200</td><td>0.00</td><td>0.00</td><td>471.94</td><td>182.88</td><td>2028-01-01 04:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXBTC25VS100-BTC-27DEC31" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXBTC-27MAY2410-T65200</span><span class="nm">BTC price range on May 24, 2027 at 10am EDT? — $65,199.99 or below</span></th>
+<td>0.0000</td><td>0.5000</td><td>0.5000</td><td>0.00</td><td>299.58</td><td>407.26</td><td>368.03</td><td>2027-05-24 14:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXBTC-27MAY2410-T65200" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXBTC-28APR0406-T99600</span><span class="nm">Bitcoin price range on Apr 4, 2029 at 6am EDT? — $99,599.99</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.9000</td><td>0.00</td><td>0.00</td><td>398.17</td><td>383.03</td><td>2028-04-05 12:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXBTC-28APR0406-T99600" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXBTCD-28JAN1302-T99999.99</span><span class="nm">Bitcoin price on Jan 13, 2028 at 2am EST? — $100,000 or above</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.9000</td><td>0.00</td><td>0.00</td><td>147.18</td><td>143.02</td><td>2028-01-13 07:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXBTCD-28JAN1302-T99999.99" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXBTCD-28JAN0202-T99999.99</span><span class="nm">Bitcoin price on Jan 2, 2028 at 2am EST? — $100,000 or above</span></th>
+<td>0.1200</td><td>1.0000</td><td>0.1300</td><td>1.00</td><td>0.00</td><td>124.16</td><td>121.01</td><td>2028-01-02 07:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXBTCD-28JAN0202-T99999.99" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXBTCD-28AUG1521-T99999.99</span><span class="nm">BTC price on Aug 15, 2028 at 9pm EDT? — $100,000 or above</span></th>
+<td>0.0000</td><td>0.5000</td><td>0.5000</td><td>0.00</td><td>41.35</td><td>108.81</td><td>98.66</td><td>2028-08-16 01:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXBTCD-28AUG1521-T99999.99" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXBTCD-33APR0610-T73999.99</span><span class="nm">Bitcoin price on Apr 6, 2033 at 10am EDT? — $74,000 or above</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.3400</td><td>0.00</td><td>0.00</td><td>88.95</td><td>77.77</td><td>2033-04-06 14:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXBTCD-33APR0610-T73999.99" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXBTCD-28DEC0617-T1</span><span class="nm">Bitcoin price on Dec 6, 2028 at 5pm EST? — $1.01 or above</span></th>
+<td>0.5100</td><td>1.0000</td><td>0.5100</td><td>37.00</td><td>0.00</td><td>88.16</td><td>58.01</td><td>2028-12-06 22:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXBTCD-28DEC0617-T1" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXBTCD-28DEC1017-T100399.99</span><span class="nm">Bitcoin price on Dec 10, 2028 at 5pm EST? — $100,400 or above</span></th>
+<td>0.0000</td><td>0.7400</td><td>0.7400</td><td>0.00</td><td>43.85</td><td>68.31</td><td>65.16</td><td>2028-12-10 22:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXBTCD-28DEC1017-T100399.99" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXBTCD-28JAN1102-T99999.99</span><span class="nm">Bitcoin price on Jan 11, 2028 at 2am EST? — $100,000 or above</span></th>
+<td>0.0100</td><td>1.0000</td><td>0.0200</td><td>1.00</td><td>0.00</td><td>53.15</td><td>50.02</td><td>2028-01-11 07:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXBTCD-28JAN1102-T99999.99" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXBTCD-28JUL0421-T99999.99</span><span class="nm">BTC price on Jul 4, 2028 at 9pm EDT? — $100,000 or above</span></th>
+<td>0.0000</td><td>0.5000</td><td>0.5000</td><td>0.00</td><td>176.00</td><td>47.18</td><td>44.00</td><td>2028-07-05 01:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXBTCD-28JUL0421-T99999.99" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXBTCD-28JAN1902-T99999.99</span><span class="nm">Bitcoin price on Jan 19, 2028 at 2am EST? — $100,000 or above</span></th>
+<td>0.0200</td><td>1.0000</td><td>0.0300</td><td>1.00</td><td>0.00</td><td>43.18</td><td>40.00</td><td>2028-01-19 07:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXBTCD-28JAN1902-T99999.99" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXBTCPRICE-85000-26OCT16</span><span class="nm">When will Bitcoin cross $85k again? — By Oct 16, 2026</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.4500</td><td>0.00</td><td>0.00</td><td>41.00</td><td>0.00</td><td>2026-10-17 03:59</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXBTCPRICE-85000-26OCT16" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXMAXSHARDINGTEST-27DEC2413-T90000</span><span class="nm">BTC price on Dec 24, 2027 at 1pm EST? — $90,000.01 or above</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.0100</td><td>0.00</td><td>0.00</td><td>36.00</td><td>26.00</td><td>2027-12-24 18:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXMAXSHARDINGTEST-27DEC2413-T90000" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXMAXSHARDINGTEST-27DEC2418-T90000</span><span class="nm">BTC price on Dec 24, 2027 at 6pm EST? — $90,000.01 or above</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.0100</td><td>0.00</td><td>0.00</td><td>30.00</td><td>26.00</td><td>2027-12-24 23:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXMAXSHARDINGTEST-27DEC2418-T90000" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXBTCPRICE-130000-27FEB18</span><span class="nm">When will Bitcoin cross $130k? — By Feb 18, 2027</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.0200</td><td>0.00</td><td>0.00</td><td>30.00</td><td>6.00</td><td>2027-02-18 15:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXBTCPRICE-130000-27FEB18" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXBTCPRICE-130000-27JUN10</span><span class="nm">When will Bitcoin cross $130k? — By Jun 10, 2027</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.0700</td><td>0.00</td><td>0.00</td><td>30.00</td><td>4.00</td><td>2027-06-10 14:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXBTCPRICE-130000-27JUN10" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXBTCD-28AUG1512-T99499.99</span><span class="nm">BTC price on Aug 15, 2028 at 12pm EDT? — $99,500 or above</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.1620</td><td>0.00</td><td>0.00</td><td>28.16</td><td>25.01</td><td>2028-08-15 16:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXBTCD-28AUG1512-T99499.99" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXBTCD-28AUG1512-T100399.99</span><span class="nm">BTC price on Aug 15, 2028 at 12pm EDT? — $100,400 or above</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.1910</td><td>0.00</td><td>0.00</td><td>28.16</td><td>25.01</td><td>2028-08-15 16:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXBTCD-28AUG1512-T100399.99" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXBTCD-28JAN0121-T99899.99</span><span class="nm">Bitcoin price on Jan 1, 2028 at 9pm EST? — $99,900 or above</span></th>
+<td>0.0100</td><td>1.0000</td><td>0.1400</td><td>1.00</td><td>0.00</td><td>28.16</td><td>25.01</td><td>2028-01-02 02:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXBTCD-28JAN0121-T99899.99" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXBTCD-28JAN0121-T100399.99</span><span class="nm">Bitcoin price on Jan 1, 2028 at 9pm EST? — $100,400 or above</span></th>
+<td>0.0100</td><td>1.0000</td><td>0.1700</td><td>1.00</td><td>0.00</td><td>28.16</td><td>25.01</td><td>2028-01-02 02:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXBTCD-28JAN0121-T100399.99" target="_blank" rel="noreferrer">API</a></td></tr></tbody></table></div></section>
+<section id="golf" class="topic">
+<header><h2>Golf</h2><span class="badge flag">Flagged: mapping</span></header>
+<p class="basis">Heuristic: event.category == &quot;Sports&quot; AND word-boundary golf keyword in title/series. Showing top 25 of 307 markets by <code>volume_fp</code>.</p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Market</th><th scope="col">Yes bid</th><th scope="col">Yes ask</th><th scope="col">Last</th><th scope="col">Bid size</th><th scope="col">Ask size</th><th scope="col">Volume</th><th scope="col">Open int.</th><th scope="col">Closes (UTC)</th><th scope="col">Source</th></tr></thead>
+<tbody><tr>
+<th scope="row"><span class="tk">KXPGATOUR-MAST27-MFIT</span><span class="nm">2027 The Masters Champion — Matt Fitzpatrick</span></th>
+<td>0.0240</td><td>0.0250</td><td>0.0300</td><td>266.62</td><td>266.62</td><td>848406.81</td><td>848325.43</td><td>2027-04-25 23:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-MFIT" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPGATOUR-MAST27-BCAU</span><span class="nm">2027 The Masters Champion — Bud Cauley</span></th>
+<td>0.0020</td><td>0.0050</td><td>0.0100</td><td>701.78</td><td>701.78</td><td>500556.00</td><td>444990.45</td><td>2027-04-25 23:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-BCAU" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPGATOUR-MAST27-RGER</span><span class="nm">2027 The Masters Champion — Ryan Gerard</span></th>
+<td>0.0060</td><td>0.0080</td><td>0.0060</td><td>373.74</td><td>373.74</td><td>349165.32</td><td>349165.32</td><td>2027-04-25 23:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-RGER" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPGATOUR-MAST27-ANOR</span><span class="nm">2027 The Masters Champion — Alex Noren</span></th>
+<td>0.0020</td><td>0.0050</td><td>0.0030</td><td>729.99</td><td>729.99</td><td>277798.16</td><td>166686.31</td><td>2027-04-25 23:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-ANOR" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPGATOUR-MAST27-MWAL</span><span class="nm">2027 The Masters Champion — Matt Wallace</span></th>
+<td>0.0010</td><td>0.0030</td><td>0.0030</td><td>587.86</td><td>587.86</td><td>222250.06</td><td>222238.07</td><td>2027-04-25 23:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-MWAL" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPGATOUR-MAST27-KMIT</span><span class="nm">2027 The Masters Champion — Keith Mitchell</span></th>
+<td>0.0030</td><td>0.0050</td><td>0.0050</td><td>305.04</td><td>305.04</td><td>176323.87</td><td>176323.87</td><td>2027-04-25 23:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-KMIT" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPGATOUR-MAST27-ASMA</span><span class="nm">2027 The Masters Champion — Alex Smalley</span></th>
+<td>0.0020</td><td>0.0050</td><td>0.0080</td><td>395.97</td><td>395.97</td><td>156071.10</td><td>156071.10</td><td>2027-04-25 23:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-ASMA" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPGATOUR-MAST27-LHER</span><span class="nm">2027 The Masters Champion — Lucas Herbert</span></th>
+<td>0.0030</td><td>0.0050</td><td>0.0050</td><td>785.44</td><td>785.44</td><td>111145.16</td><td>55577.61</td><td>2027-04-25 23:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-LHER" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPGATOUR-MAST27-JKNA</span><span class="nm">2027 The Masters Champion — Jake Knapp</span></th>
+<td>0.0070</td><td>0.0100</td><td>0.0130</td><td>560.18</td><td>560.18</td><td>71704.70</td><td>71672.76</td><td>2027-04-25 23:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-JKNA" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPGATOUR-MAST27-AFIT</span><span class="nm">2027 The Masters Champion — Alex Fitzpatrick</span></th>
+<td>0.0020</td><td>0.0050</td><td>0.0050</td><td>363.17</td><td>363.17</td><td>56065.18</td><td>56065.18</td><td>2027-04-25 23:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-AFIT" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPGATOUR-MAST27-KKIT</span><span class="nm">2027 The Masters Champion — Kurt Kitayama</span></th>
+<td>0.0050</td><td>0.0060</td><td>0.0100</td><td>313.21</td><td>313.21</td><td>50491.03</td><td>50491.03</td><td>2027-04-25 23:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-KKIT" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPGATOUR-MAST27-SSCH</span><span class="nm">2027 The Masters Champion — Scottie Scheffler</span></th>
+<td>0.1800</td><td>0.1900</td><td>0.1800</td><td>390.40</td><td>390.40</td><td>49124.72</td><td>47658.59</td><td>2027-04-25 23:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-SSCH" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPGATOUR-MAST27-TWOO</span><span class="nm">2027 The Masters Champion — Tiger Woods</span></th>
+<td>0.0150</td><td>0.0160</td><td>0.0150</td><td>690.33</td><td>690.33</td><td>26998.00</td><td>26900.42</td><td>2027-04-25 23:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-TWOO" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPGATOUR-MAST27-WCLA</span><span class="nm">2027 The Masters Champion — Wyndham Clark</span></th>
+<td>0.0150</td><td>0.0160</td><td>0.0190</td><td>306.10</td><td>306.10</td><td>25566.37</td><td>25562.37</td><td>2027-04-25 23:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-WCLA" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPGATOUR-MAST27-LABE</span><span class="nm">2027 The Masters Champion — Ludvig Aberg</span></th>
+<td>0.0290</td><td>0.0400</td><td>0.0300</td><td>359.18</td><td>359.18</td><td>17281.05</td><td>17255.05</td><td>2027-04-25 23:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-LABE" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPGATOUR-MAST27-BDEC</span><span class="nm">2027 The Masters Champion — Bryson DeChambeau</span></th>
+<td>0.0240</td><td>0.0300</td><td>0.0300</td><td>497.60</td><td>497.60</td><td>13168.75</td><td>13109.46</td><td>2027-04-25 23:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-BDEC" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPGATOUR-MAST27-XSCH</span><span class="nm">2027 The Masters Champion — Xander Schauffele</span></th>
+<td>0.0270</td><td>0.0380</td><td>0.0270</td><td>522.57</td><td>522.57</td><td>12461.66</td><td>12353.96</td><td>2027-04-25 23:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-XSCH" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPGATOUR-MAST27-JRAH</span><span class="nm">2027 The Masters Champion — Jon Rahm</span></th>
+<td>0.0350</td><td>0.0430</td><td>0.0340</td><td>393.23</td><td>393.23</td><td>8985.68</td><td>8915.93</td><td>2027-04-25 23:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-JRAH" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPGATOUR-MAST27-CYOU</span><span class="nm">2027 The Masters Champion — Cameron Young</span></th>
+<td>0.0450</td><td>0.0470</td><td>0.0500</td><td>650.35</td><td>650.35</td><td>5495.29</td><td>5331.90</td><td>2027-04-25 23:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-CYOU" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPGATOUR-MAST27-RMCI</span><span class="nm">2027 The Masters Champion — Rory McIlroy</span></th>
+<td>0.0860</td><td>0.0890</td><td>0.0900</td><td>520.54</td><td>520.54</td><td>4456.31</td><td>4124.41</td><td>2027-04-25 23:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-RMCI" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPGAR1LEAD-MAST27-HENG</span><span class="nm">The Masters End of Round 1 Leader — Harris English</span></th>
+<td>0.0000</td><td>1.0000</td><td>0.0200</td><td>0.00</td><td>0.00</td><td>1451.16</td><td>1.00</td><td>2027-04-26 23:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPGAR1LEAD-MAST27-HENG" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPGATOUR-MAST27-JNIE</span><span class="nm">2027 The Masters Champion — Joaquin Niemann</span></th>
+<td>0.0270</td><td>0.0280</td><td>0.0200</td><td>736.83</td><td>736.83</td><td>860.81</td><td>534.74</td><td>2027-04-25 23:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-JNIE" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPGATOUR-MAST27-SLOW</span><span class="nm">2027 The Masters Champion — Shane Lowry</span></th>
+<td>0.0080</td><td>0.0100</td><td>0.0300</td><td>483.56</td><td>483.56</td><td>763.79</td><td>512.79</td><td>2027-04-25 23:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-SLOW" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPGATOUR-MAST27-HMAT</span><span class="nm">2027 The Masters Champion — Hideki Matsuyama</span></th>
+<td>0.0160</td><td>0.0200</td><td>0.0160</td><td>763.68</td><td>763.68</td><td>684.33</td><td>538.75</td><td>2027-04-25 23:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-HMAT" target="_blank" rel="noreferrer">API</a></td></tr>
+<tr>
+<th scope="row"><span class="tk">KXPGATOUR-MAST27-SBUR</span><span class="nm">2027 The Masters Champion — Sam Burns</span></th>
+<td>0.0200</td><td>0.0230</td><td>0.0320</td><td>550.72</td><td>550.72</td><td>636.37</td><td>514.37</td><td>2027-04-25 23:00</td>
+<td><a href="https://demo-api.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-SBUR" target="_blank" rel="noreferrer">API</a></td></tr></tbody></table></div></section>
+<section class="topic"><header><h2>Sources</h2></header><ul class="src">
+<li><a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noreferrer">Kalshi demo environment</a></li>
+<li><a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noreferrer">Get Events (API reference)</a></li>
+<li><a href="https://docs.kalshi.com/api-reference/market/get-market" target="_blank" rel="noreferrer">Get Market (API reference)</a></li>
+<li><a href="./data.json">Raw snapshot data (JSON)</a></li></ul></section>
+</main></body></html>
