@@ -85,7 +85,8 @@
 
   // ---------- shared chrome ----------
   const NAV = [
-    ['index.html', 'Home'], ['dashboard.html', 'Live dashboard'], ['topics.html', 'Topics'],
+    ['../terminal/index.html', 'Canonical terminal'], ['../session-90276244/index.html', 'Z902 forward test'],
+    ['index.html', 'Prototype home'], ['dashboard.html', 'Live dashboard'], ['topics.html', 'Topics'],
     ['portfolio.html', 'Portfolio'], ['strategies.html', 'Strategies'], ['strategy-lab.html', 'Strategy lab'],
     ['strategy-testing.html', 'Strategy testing'],
     ['demo-account.html', 'Demo account'], ['hypothesis.html', 'Hypothesis'],
@@ -105,7 +106,7 @@
     }
     const foot = $('#foot');
     if (foot) {
-      foot.innerHTML = `Demo environment only (demo.kalshi.co) — no real money, no live-account orders. Simulated trades are paper-only and labelled SIMULATED.
+      foot.innerHTML = `Kalshi demo only (mock funds). Legacy trades on these pages are paper-only and labelled SIMULATED; actual bounded Z902 demo-pilot orders are kept on the separate forward-test ledger.
         Every external value links to its official source (Kalshi demo API response or docs.kalshi.com). Unverifiable values are blank and flagged.
         Not financial advice. <a href="flagged.html">Flagged for review</a> · <a href="sources.html">Sources &amp; verification</a>`;
     }

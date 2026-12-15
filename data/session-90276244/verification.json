@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "experiment": "Z902-H1A-2026-12-15",
+  "recorded_at": "2026-12-15T19:14:00Z",
+  "environment": "Kalshi Demo only \u2014 mock funds; never production",
+  "preregistration": {
+    "registered_at": "2026-12-15T18:38:36Z",
+    "sha256": "586b343547e38555ae374112dc8344019acfa1280f6be3ab6c061b27b86bc572",
+    "stage1_pr": 155,
+    "stage1_head": "8198aca49ac5d17eb8a392d49e8452fcb1d8778b",
+    "stage1_merge_commit": "080067b7b1dabd3207ab04aa1ad4d0c6af0a9ea7",
+    "stage1_merged_at": "2026-12-15T18:58:27Z",
+    "github_checks": {
+      "head": "8198aca49ac5d17eb8a392d49e8452fcb1d8778b",
+      "passed": [
+        "Validate Dashboard (both runs)",
+        "Demo exec validation",
+        "Strategy lab test",
+        "Strategy lab evaluate"
+      ],
+      "runs": [
+        "49621272845",
+        "49621265437",
+        "49621265383",
+        "49621265375",
+        "49621272865"
+      ],
+      "vercel_contexts": "4 Hobby build-rate-limit failures; distinct from GitHub tests and Pages"
+    }
+  },
+  "repository_verification": {
+    "npm_run_check": "PASS",
+    "javascript_files": 73,
+    "html_documents": 275,
+    "relative_links": 3577,
+    "broken_links": 0,
+    "terminal_tests": "39/39",
+    "research_tests": "24/24",
+    "z902_tests": "28/28 (14 core, 7 signed handler/lifecycle, 7 JSDOM/evidence UI)",
+    "strategy_and_robustness_combined_run": "50/50 before UI suite was added",
+    "verify_site_py": "PASS \u2014 6 checks including credential hygiene and source register",
+    "verify_audit_site_py": "PASS \u2014 36 checks / 30 audit HTML files / every static table row source-linked",
+    "live_desk_harness": "PASS \u2014 25 pages / 0 failures",
+    "edge_bundle_check": "PASS \u2014 deterministic esbuild output current",
+    "workflow_yaml": "PASS \u2014 parsed with js-yaml"
+  },
+  "supabase": {
+    "project_ref": "feaxzaenefobyfiuyyur",
+    "isolated_migration": "session_90276244_demo_autopilot",
+    "isolated_function": "demo-autopilot ACTIVE; created v1, secret update exposed v2; concurrency-2 bundle ships in stage 2",
+    "schedule": "demo_autopilot_90276244_60s (* * * * *)",
+    "execution_locks": {
+      "sql_execute_enabled": true,
+      "kill_switch": false,
+      "required_preregistration_commit": "080067b7b1dabd3207ab04aa1ad4d0c6af0a9ea7",
+      "server_secret_Z902_ENABLE_ORDERS": true,
+      "legacy_DESK_DEMO_TRADING_ENABLED": false
+    },
+    "rolled_back_sql_selftest": "6/6 PASS; first reserve allowed, uncertain retry halted, stale finish preserved lease, sibling event rejected, second daily reserve allowed, third daily attempt daily_cap; 0 rows/orders persisted",
+    "terminal_pipeline_recovery": {
+      "owner": "concurrent session 81426333 migration 20261215183137_z7_events_market_count",
+      "verified_by_90276244_at": "2026-12-15T18:50Z",
+      "events": 25,
+      "markets": 653,
+      "quote_tracked": 69,
+      "discovery_error": null
+    },
+    "security_probes": [
+      {
+        "probe_id": 5929,
+        "route": "GET /kalshi/portfolio",
+        "status": 403,
+        "code": "private_routes_locked"
+      },
+      {
+        "probe_id": 5930,
+        "route": "POST /kalshi/order",
+        "status": 403,
+        "code": "private_routes_locked"
+      },
+      {
+        "probe_id": 6080,
+        "route": "GET /desk-api/selftest",
+        "status": 403,
+        "code": "private_routes_locked"
+      },
+      {
+        "probe_id": 6081,
+        "route": "GET /desk-api/snapshot?topic=gas",
+        "status": 200,
+        "events": 5,
+        "account": {
+          "connected": false,
+          "locked": true
+        },
+        "account_gated": false,
+        "demo_orders": 0
+      }
+    ],
+    "concurrency_handoff": "Session 5bd3d9b0 owns current desk-api v22 / kalshi v15 remediation; session 90276244 deployed kalshi v12 first, verified the gate, and does not overwrite their later versions."
+  },
+  "forward_status_at_record": {
+    "worker_runs_completed": 16,
+    "last_success_at": "2026-12-15T19:12:06Z",
+    "confirmed_hourly_signals": 3,
+    "paper_entries_open": 4,
+    "actual_z902_orders": 0,
+    "eligible_h1a_entries": 0,
+    "reason": "No confirmed forward observation passed every H1a gate; no threshold was lowered to force a trade.",
+    "gas_diagnostic": {
+      "ticker": "KXAAAGASW-26DEC21-3.3200",
+      "trade_bar_end": "2026-12-15T18:00:00Z",
+      "from": 0.54,
+      "to": 0.25,
+      "volume": 0.4,
+      "next_bar_end": "2026-12-15T19:00:00Z",
+      "next_bar_volume": 0,
+      "decision": "Correct abstention: the zero-volume 19:00 candle cannot carry forward the 18:00 jump or masquerade as a fresh H1a signal."
+    },
+    "account_cash_dollars": 2567.3326,
+    "preexisting_positions": 3,
+    "efficacy_verdict": "INSUFFICIENT / EXPLORATORY \u2014 both 14 days and 200 resolved independent event clusters required"
+  },
+  "vercel": {
+    "project": "zencoryx1-kalshi-relay",
+    "project_id": "prj_ut1316S7aFYpMF6b2HD1olMnaEVS",
+    "production_deployment": "dpl_2RMLaVArp7TGPDHYEccZowVkjmby",
+    "production_commit": "1c234434be2630cb7becccbe3ecf6401b447a949",
+    "state": "READY / PROMOTED",
+    "sanitized_summary_live": true,
+    "verified_at": "2026-12-15T19:08:46Z",
+    "cash_dollars": 2567.3326,
+    "identifier_exclusions_verified": true,
+    "settings_changed_by_90276244": 0
+  },
+  "connected_evidence": {
+    "linear": {
+      "fee_discrepancy": {
+        "id": "3118d88f-eb2b-4903-9ac1-b8e1269bfd57",
+        "identifier": "X24-34",
+        "url": "https://linear.app/x2412/issue/X24-34/z902-reconcile-kxbtcy-demo-taker-fee-with-published-no-fee-schedule"
+      },
+      "forward_gate": {
+        "id": "62cca1dc-9270-4e0b-b2b1-8cea163453d4",
+        "identifier": "X24-35",
+        "url": "https://linear.app/x2412/issue/X24-35/z902-complete-h1a-forward-gate-14-days-200-independent-events"
+      },
+      "canonical_project_id": "5f64bdaa-1a86-46cc-a9fc-ebc4fea8bb92"
+    },
+    "notion": {
+      "page_id": "437f5ba3-4326-8163-9422-c758b0ccb66d",
+      "url": "https://app.notion.com/p/Zencoryx-Z902-H1a-Forward-Test-live-demo-pilot-437f5ba3432681639422c758b0ccb66d",
+      "parent_hub": "436f5ba3-4326-81a4-9b35-ddd5879de044"
+    },
+    "google_sheets": {
+      "spreadsheet_id": "1kIqoPhUSoAeVDbPJT9j5pikEVqIZ3N8l0v_T6i1FZ1E",
+      "tab": "Z902 Forward",
+      "sheet_id": 645094720,
+      "updated_cells": 130
+    },
+    "google_docs": {
+      "document_id": "1PxJQVc5HxjmCRTS1ZQlCEIeQQVHXYhHaHTUl9GcqzXI",
+      "addendum": "19:10Z final integration + explicit v11 security correction"
+    },
+    "google_drive": {
+      "folder_id": "1fmOhiyN2mm5ws71alMg9HBK3LC5WMkcP",
+      "parent_evidence_folder": "1eP-joIUeW5jGndBnzfkRQGANHJOgG14h",
+      "preregistration_json_id": "10LD8Q9_Kw74UuspY3zlfEYfWlg6TTuw1",
+      "preregistration_markdown_id": "14HrjpigIiGWJDB29CZKFgeVZzi-0Zr1a",
+      "sql_selftest_id": "1BK__j5RwBiPVMclg-qLwSTygtYCf8C-7",
+      "release_verification_id": "13yysPlLhLBLO02RSvsQIfIDW_-quBcp0"
+    },
+    "google_slides": {
+      "presentation_id": "1y17dThS1-m8Tl729rME7bEwiu1jCiCgJiMW-5AGw3T4",
+      "slide_object_id": "z902_forward_slide",
+      "slide_index": 3
+    },
+    "shared_cross_app_record": "docs/cross-app-2026-12-15.md (session e0812464, PR #127 merged)"
+  },
+  "open_limits": [
+    "F-01: account owner must rotate/revoke the previously chat-exposed demo Ed25519 key; no private key is in Git or browser code.",
+    "GitHub integration token receives HTTP 403 for Actions secret/variable administration; presence is not assumed.",
+    "F-Z902-01 / X24-34: KXBTCY published no-fee schedule conflicts with $0.067400 demo taker fee; always reserve general fees and reconcile actual 6dp fee_cost/rebates.",
+    "Bounded REST scan (25 leaders + 35 rotating contracts/min) is not tick-complete; retryable candle 429s are logged and never treated as observed signals.",
+    "Vercel Hobby build-rate-limit status contexts are separate from green GitHub tests and GitHub Pages builds.",
+    "Real pilot is execution/fee-attribution evidence only; paper cohort must satisfy 14 days AND 200 resolved independent event clusters before efficacy inference."
+  ],
+  "privacy": "No private keys, key IDs, user/subaccount IDs, raw order/fill/trade/client IDs, or raw signed payloads are included in this file."
+}

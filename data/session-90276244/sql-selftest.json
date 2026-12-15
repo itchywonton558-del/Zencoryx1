@@ -1,0 +1,62 @@
+{
+  "executed_at": "2026-12-15T18:52Z",
+  "project_ref": "feaxzaenefobyfiuyyur",
+  "transaction": "BEGIN ... ROLLBACK; no experiment row or Kalshi order persisted",
+  "upstream_orders": 0,
+  "assertions": [
+    {
+      "step": "first_reservation",
+      "expected": "reserved=true",
+      "actual": {
+        "reserved": true,
+        "synthetic_reservation_ref": "SELFTEST-1"
+      },
+      "pass": true
+    },
+    {
+      "step": "uncertain_blocks_retry",
+      "expected": "global halt while submitting",
+      "actual": {
+        "reserved": false,
+        "reason": "uncertain_or_open_order_halt"
+      },
+      "pass": true
+    },
+    {
+      "step": "stale_finish_preserved_lease",
+      "expected": "wrong owner cannot clear fenced lease",
+      "actual": {
+        "still_leased": true
+      },
+      "pass": true
+    },
+    {
+      "step": "sibling_event_blocked",
+      "expected": "one reservation per event_ticker",
+      "actual": {
+        "reserved": false,
+        "reason": "duplicate_signal_event_or_client_id"
+      },
+      "pass": true
+    },
+    {
+      "step": "second_daily_reservation",
+      "expected": "second UTC-day reservation allowed within caps",
+      "actual": {
+        "reserved": true,
+        "synthetic_reservation_ref": "SELFTEST-5"
+      },
+      "pass": true
+    },
+    {
+      "step": "third_daily_blocked",
+      "expected": "third UTC-day attempt rejected",
+      "actual": {
+        "reserved": false,
+        "reason": "daily_cap"
+      },
+      "pass": true
+    }
+  ],
+  "post_rollback_orders": 0
+}
