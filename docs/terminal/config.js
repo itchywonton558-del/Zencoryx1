@@ -6,7 +6,7 @@ window.ZENCORYX_CONFIG = Object.freeze({
   SNAPSHOT_REFRESH_MS: 15000,
   INSPECTOR_REFRESH_MS: 10000,
   REQUEST_TIMEOUT_MS: 20000,
-  RELEASE: 'arena-7c04567a-v8',
+  RELEASE: 'arena-7c04567a-v9',
   WINDOWS: [
     [30, '30s'], [60, '1m'], [300, '5m'], [900, '15m'],
     [3600, '1h'], [10800, '3h'], [21600, '6h'], [86400, '24h'],

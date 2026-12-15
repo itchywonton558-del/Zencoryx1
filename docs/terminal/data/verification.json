@@ -1,19 +1,19 @@
 {
-  "updated_at": "2026-12-15T00:22:00Z",
-  "release": "arena-7c04567a-v8",
+  "updated_at": "2026-12-15T00:26:00Z",
+  "release": "arena-7c04567a-v9",
   "checks": [
     {
       "id": "V-01",
       "check": "Domain, Ed25519 signing, V2 order payload, risk cap, 429 backoff and causal replay unit tests",
       "status": "passed",
-      "evidence": "24/24 node:test checks passed, including paginated nested-open-event streaming, closed-leader follow-up, fail-closed omissions and 14-page DOM execution.",
+      "evidence": "25/25 node:test checks passed, including nested-event streaming, per-run lease fencing, V2 signing/risk caps and 14-page DOM execution.",
       "source": "https://github.com/itchywonton558-del/Zencoryx1/tree/0d94c4e0d83ccb90a0cc578bd876882aab099415/tests"
     },
     {
       "id": "V-02",
       "check": "Standalone Supabase Edge bundle syntax, import and health handler",
       "status": "passed",
-      "evidence": "v8 nested-event stream bundle SHA-256 dc678e553a2fb896f22b3573586cc20297843ef79f755894e657051937b5e93d; reproducible pinned esbuild check passed.",
+      "evidence": "v9 fenced nested-event stream bundle SHA-256 4a4e49e3c4aa21b01e036bdf33e0abd60c5e1ddcf58bea02826a48d7abd55c1a; reproducible pinned esbuild check passed.",
       "source": "https://github.com/itchywonton558-del/Zencoryx1/blob/0d94c4e0d83ccb90a0cc578bd876882aab099415/supabase/functions/desk-api/bundle.js"
     },
     {
@@ -45,10 +45,17 @@
       "source": "https://docs.kalshi.com/api-reference/orders/create-order-v2"
     },
     {
+      "id": "V-10",
+      "check": "Database scheduler lease fencing against stale workers",
+      "status": "passed",
+      "evidence": "PL/pgSQL assertions passed: overlapping claim rejected; legacy finish and wrong UUID ignored; rightful UUID completed.",
+      "source": "https://supabase.com/docs/guides/cron"
+    },
+    {
       "id": "V-07",
       "check": "Complete live market discovery and top-five event ranking in every topic",
       "status": "pending",
-      "evidence": "v8 single-pass nested open-event stream is being deployed with a 100s all-or-nothing deadline; no partial rankings are published.",
+      "evidence": "v9 single-pass nested open-event stream deployed with 100s deadline and per-run lease fencing; awaiting first complete live result.",
       "source": "https://docs.kalshi.com/api-reference/market/get-markets"
     },
     {

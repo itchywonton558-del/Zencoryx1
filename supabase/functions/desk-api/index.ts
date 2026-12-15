@@ -1135,8 +1135,9 @@ export async function scanNestedOpenEvents(seriesMap, unresolved, deadline) {
 
 export async function discoverOpenEvents() {
   const started = Date.now();
+  const leaseOwner = crypto.randomUUID();
   const deadline = started + 100_000;
-  if (!(await dbRpc('z7_claim_job', { p_name: 'discover', p_ttl_seconds: 180 }))) {
+  if (!(await dbRpc('z7_claim_job_v2', { p_owner: leaseOwner, p_name: 'discover', p_ttl_seconds: 180 }))) {
     return { skipped: true, reason: 'discover lease is active' };
   }
   let summary;
@@ -1230,10 +1231,10 @@ export async function discoverOpenEvents() {
         source_url: eventSource(event.event_ticker), website_url: event._website,
       }))])),
     };
-    await dbRpc('z7_finish_job', { p_name: 'discover', p_duration_ms: summary.duration_ms, p_error: null, p_metadata: summary });
+    await dbRpc('z7_finish_job_v2', { p_owner: leaseOwner, p_name: 'discover', p_duration_ms: summary.duration_ms, p_error: null, p_metadata: summary });
     return summary;
   } catch (error) {
-    await dbRpc('z7_finish_job', { p_name: 'discover', p_duration_ms: Date.now() - started, p_error: String(error.message).slice(0, 800), p_metadata: progress });
+    await dbRpc('z7_finish_job_v2', { p_owner: leaseOwner, p_name: 'discover', p_duration_ms: Date.now() - started, p_error: String(error.message).slice(0, 800), p_metadata: progress });
     throw error;
   }
 }
@@ -1324,14 +1325,15 @@ function swingRow(marketRecord, market, event, series, jump, method, observedAt)
 
 export async function collectQuotes() {
   const started = Date.now();
-  if (!(await dbRpc('z7_claim_job', { p_name: 'quotes', p_ttl_seconds: 50 }))) return { skipped: true, reason: 'quotes lease is active' };
+  const leaseOwner = crypto.randomUUID();
+  if (!(await dbRpc('z7_claim_job_v2', { p_owner: leaseOwner, p_name: 'quotes', p_ttl_seconds: 50 }))) return { skipped: true, reason: 'quotes lease is active' };
   try {
     const observedAt = new Date().toISOString();
     const nowMs = Date.now();
     const tracked = await dbAll('z7_markets', 'is_quote_tracked=eq.true&select=*&order=dollar_volume_24h.desc', { maxRows: MAX_QUOTE_TICKERS });
     if (!tracked.length) {
       const empty = { mode: 'quotes', tracked: 0, need_discovery: true, duration_ms: Date.now() - started };
-      await dbRpc('z7_finish_job', { p_name: 'quotes', p_duration_ms: empty.duration_ms, p_error: null, p_metadata: empty });
+      await dbRpc('z7_finish_job_v2', { p_owner: leaseOwner, p_name: 'quotes', p_duration_ms: empty.duration_ms, p_error: null, p_metadata: empty });
       return empty;
     }
     const [events, seriesRows, states, openTrades] = await Promise.all([
@@ -1485,10 +1487,10 @@ export async function collectQuotes() {
       alerts_inserted: alertsInserted, model_alerts: modelAlerts, sim_opened: simOpened,
       sim_closed: simUpdates.length, duration_ms: Date.now() - started, observed_at: observedAt,
     };
-    await dbRpc('z7_finish_job', { p_name: 'quotes', p_duration_ms: summary.duration_ms, p_error: null, p_metadata: summary });
+    await dbRpc('z7_finish_job_v2', { p_owner: leaseOwner, p_name: 'quotes', p_duration_ms: summary.duration_ms, p_error: null, p_metadata: summary });
     return summary;
   } catch (error) {
-    await dbRpc('z7_finish_job', { p_name: 'quotes', p_duration_ms: Date.now() - started, p_error: String(error.message).slice(0, 800), p_metadata: {} });
+    await dbRpc('z7_finish_job_v2', { p_owner: leaseOwner, p_name: 'quotes', p_duration_ms: Date.now() - started, p_error: String(error.message).slice(0, 800), p_metadata: {} });
     throw error;
   }
 }
@@ -1613,7 +1615,8 @@ async function maybeExecuteDemo(balance) {
 
 export async function collectAccount() {
   const started = Date.now();
-  if (!(await dbRpc('z7_claim_job', { p_name: 'account', p_ttl_seconds: 120 }))) return { skipped: true, reason: 'account lease is active' };
+  const leaseOwner = crypto.randomUUID();
+  if (!(await dbRpc('z7_claim_job_v2', { p_owner: leaseOwner, p_name: 'account', p_ttl_seconds: 120 }))) return { skipped: true, reason: 'account lease is active' };
   try {
     let account = await readDemoAccount();
     const execution = await maybeExecuteDemo(account.balance);
@@ -1655,10 +1658,10 @@ export async function collectAccount() {
       settlements: account.settlements.settlements?.length || 0,
       execution, duration_ms: Date.now() - started,
     };
-    await dbRpc('z7_finish_job', { p_name: 'account', p_duration_ms: summary.duration_ms, p_error: null, p_metadata: summary });
+    await dbRpc('z7_finish_job_v2', { p_owner: leaseOwner, p_name: 'account', p_duration_ms: summary.duration_ms, p_error: null, p_metadata: summary });
     return summary;
   } catch (error) {
-    await dbRpc('z7_finish_job', { p_name: 'account', p_duration_ms: Date.now() - started, p_error: String(error.message).slice(0, 800), p_metadata: {} });
+    await dbRpc('z7_finish_job_v2', { p_owner: leaseOwner, p_name: 'account', p_duration_ms: Date.now() - started, p_error: String(error.message).slice(0, 800), p_metadata: {} });
     throw error;
   }
 }
@@ -1898,7 +1901,7 @@ export async function handleRequest(req) {
       let detectedKeyType = null;
       try { detectedKeyType = await keyType(); } catch { detectedKeyType = 'invalid'; }
       return json(req, detectedKeyType === 'invalid' ? 500 : 200, {
-        ok: detectedKeyType !== 'invalid', service: 'zencoryx-desk-api', version: 8, demo_only: true,
+        ok: detectedKeyType !== 'invalid', service: 'zencoryx-desk-api', version: 9, demo_only: true,
         auth_configured: Boolean(env('KALSHI_KEY_ID') && detectedKeyType && detectedKeyType !== 'invalid'), key_type: detectedKeyType,
         persistence_configured: Boolean(env('SUPABASE_URL') && env('SUPABASE_SERVICE_ROLE_KEY')),
         demo_trading_enabled: env('DESK_DEMO_TRADING_ENABLED') === 'true',

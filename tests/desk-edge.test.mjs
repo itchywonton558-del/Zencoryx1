@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import { handleRequest, submitDemoOrder } from '../backend/edge/desk-api-entry.mjs';
+import { collectQuotes, handleRequest, submitDemoOrder } from '../backend/edge/desk-api-entry.mjs';
 
 function withEnv(values, fn) {
   const prior = {};
@@ -107,6 +107,34 @@ test('public reads honor Retry-After on 429 and preserve fixed-point book mappin
   } finally {
     globalThis.fetch = originalFetch;
     globalThis.setTimeout = originalSetTimeout;
+  }
+});
+
+test('quote collector fences claim and finish with the same per-run UUID', async () => {
+  const originalFetch = globalThis.fetch;
+  const rpc = [];
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    if (url.includes('/rpc/z7_')) {
+      const body = JSON.parse(init.body);
+      rpc.push({ url, body });
+      return Response.json(url.includes('claim') ? true : {});
+    }
+    if (url.includes('/rest/v1/z7_markets')) return Response.json([]);
+    throw new Error(`Unexpected fetch ${url}`);
+  };
+  try {
+    await withEnv({ SUPABASE_URL: 'https://example.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'fixture' }, async () => {
+      const result = await collectQuotes();
+      assert.equal(result.need_discovery, true);
+    });
+    assert.equal(rpc.length, 2);
+    assert.ok(rpc[0].url.includes('z7_claim_job_v2'));
+    assert.ok(rpc[1].url.includes('z7_finish_job_v2'));
+    assert.match(rpc[0].body.p_owner, /^[0-9a-f-]{36}$/);
+    assert.equal(rpc[0].body.p_owner, rpc[1].body.p_owner);
+  } finally {
+    globalThis.fetch = originalFetch;
   }
 });
 
