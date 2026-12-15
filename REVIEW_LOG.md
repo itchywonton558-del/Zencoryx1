@@ -50,3 +50,14 @@ Each entry records the issue, what was tried, the outcome, and an official sourc
 - **R-28 — `live-desk-harness.mjs` crashed on inline `fetch`.** The harness stubs `fetch` only for `app.js`; pages with inline scripts threw `ReferenceError: fetch is not defined`. **Resolution:** defensive `typeof fetch` guards + complete empty-state fills in the new pages (no harness changes; 20/20 pages pass). Source: <https://developer.mozilla.org/en-US/docs/Web/API/Window/fetch>.
 - **R-29 — H3 admitted zero trades (data gap, not a verdict).** The execution-quality filter needs book-size fields the snapshot rarely carries; missing fields make it stricter, never looser. **Resolution:** verdict is `NOT TESTABLE` (explicitly not "unprofitable"); recorded in `report.json` limitations. Source: <https://docs.kalshi.com/api-reference/market/get-markets>.
 - **R-30 — Vercel `429 api-deployments-flood`.** `create_deployment` is currently rate-limited on the Hobby plan (>60 requests; `https://vercel.com/vercx?upgradeToPro=build-rate-limit`), and parallel sessions own the Vercel projects' production drift. **Resolution:** this session recorded connector/project status only and did not retry in a loop. Source: <https://vercel.com/docs/deployments>.
+
+---
+
+## Session 5a3413a9 review log (2026-12-15)
+
+- Claimed scope in COORDINATION.md; branch `arena/5a3413a9-zencoryx1` (Arena-fixed).
+- Validated all 8 connectors (enabled) + live inventory: Vercel 4 projects (team vercx), Supabase ACTIVE_HEALTHY, Linear X24 (2 projects), Notion 3 pages, Sheets 5, Drive 9.
+- Ran `npm run check`: link/JS/signing/terminal suites PASS; research suite 23/24 (F-35 pre-existing, reproduced on clean main).
+- Re-ran Strategy Lab read-only (H1 −$28.41, H2 −$72.79, H3 0 trades) + robustness (insufficient-sample, n=9) + demo-reconcile dry-run (NOT CONFIGURED). Reverted regenerated `data/strategy-lab/**` per scope; recorded in `data/session-5a3413a9/strategy-rerun.json`.
+- Dashboard acceptance audit: 11 PASS / 1 PARTIAL (F-34). Built session site `docs/session-5a3413a9/` (6 pages + style). Link check after build: 241 docs, 3,147 links, 0 broken.
+- External mirrors: Notion page, Google Doc, Google Sheet, Linear issues (IDs in COORDINATION.md). PR to main, merge, Pages confirm pending at time of writing.

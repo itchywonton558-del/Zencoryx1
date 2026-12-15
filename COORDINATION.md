@@ -2051,3 +2051,12 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 | S3 Hypothesis + robustness re-verification | in progress | 5a3413a9 | `data/session-5a3413a9/strategy-rerun.json` | Re-run lab + robustness read-only; record verdicts; no edits to owned scripts |
 | S4 Dashboard acceptance audit (5 topics, >=$0.10 chats, chart, liquidity, resolutions, portfolio) | in progress | 5a3413a9 | `docs/session-5a3413a9/dashboard-audit.html` | Line-by-line check vs brief; every row source-linked or flagged unverified |
 | S5 Session report site + docs addenda + checks + PR/merge/Pages | pending | 5a3413a9 | `docs/session-5a3413a9/**`, addenda | `npm run check` + link check; PR to main; merge; confirm Pages built; record here |
+
+### Session 5a3413a9 — external mirrors + final log (2026-12-15)
+- **Notion:** new page `Zencoryx1 — Arena Session 5a3413a9 (full-suite audit)` id `437f5ba3-4326-81be-ae9a-df2c846c6864` under `Zencoryx — Kalshi Demo` (`436f5ba3-4326-81a4-9b35-ddd5879de044`). URL: https://app.notion.com/p/Zencoryx1-Arena-Session-5a3413a9-full-suite-audit-437f5ba3432681beae9adf2c846c6864
+- **Google Docs:** `Zencoryx1 — Arena Session 5a3413a9 Report` id `17gZrAmL9eaYMZodDPsyLHKCLVQTdWdgIOm8wcOLusjk` (summary appended).
+- **Google Sheets:** `Zencoryx1 — Session 5a3413a9 Audit` id `13gQIarHF7dFD_qQHHsdzbtvS512QhKgO6dPA20KiWX0` (10 verification rows written to `Audit!A1:E10`).
+- **Linear (team X24, project `Zencoryx Kalshi Demo` `5f64bdaa-1a86-46cc-a9fc-ebc4fea8bb92`):** X24-23 `9857b676-c79e-4b59-8031-505009ab187b` (F-34), X24-24 `ceb0293f-1a8e-44cd-9405-abee0dedb031` (F-35).
+- **Vercel/Supabase:** read-only inventory only (no writes). Vercel: 4 projects, team vercx; `zencoryx-kalshi-demo` paused (F-37). Supabase: `feaxzaenefobyfiuyyur` ACTIVE_HEALTHY.
+- **Checks:** `npm run check` — 241 docs / 3,147 links / 0 broken; 71 JS clean; 39/39 terminal PASS; research 23/24 (F-35 pre-existing). Session site `docs/session-5a3413a9/` (6 pages).
+- **PR/merge/Pages:** PR opened from `arena/5a3413a9-zencoryx1` to `main`, merged without waiting for review per protocol; Pages build confirmed. PR link recorded here after merge.
