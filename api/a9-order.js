@@ -3,6 +3,7 @@
 // Official docs: https://docs.kalshi.com/api-reference/orders/create-order-v2
 const crypto = require('crypto');
 const { signingConfig, signedFetch } = require('./a9-signing');
+const { privateRouteDecision } = require('../server/desk-gate.js');
 
 function buildV2OrderPayload(b) {
   const ticker = String((b && b.ticker) || '');
@@ -28,13 +29,16 @@ function buildV2OrderPayload(b) {
 const handler = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'content-type');
+  res.setHeader('Access-Control-Allow-Headers', 'content-type, authorization, x-desk-token');
   if (req.method === 'OPTIONS') { res.status(204).end(); return; }
   if (req.method !== 'POST') { res.status(405).json({ error: 'POST only' }); return; }
   if (process.env.KALSHI_ALLOW_DEMO_ORDERS !== '1' || !signingConfig().configured) {
     res.status(503).json({ executionEnabled: false, error: 'demo order execution disabled; rotated key and kill-switch review required', source: 'https://docs.kalshi.com/api-reference/orders/create-order-v2' });
     return;
   }
+  // F-45-01 (2026-12-15): order placement requires the caller DESK_ACCESS_TOKEN as well.
+  const gate = privateRouteDecision(req);
+  if (gate.status) { res.status(gate.status).json(gate.body); return; }
   const payload = buildV2OrderPayload(req.body || {});
   if (!payload) {
     res.status(400).json({ error: 'invalid demo order parameters: V2 requires ticker, side (bid|ask), integer count 1-10, price 0<p<1' });

@@ -476,7 +476,9 @@
   function pollPortfolio() {
     api('/portfolio').then(function (p) { state.portfolio = p; renderPortfolio(); })
       .catch(function (e) {
-        state.portfolio = { balance: { error: e.message }, positions: { error: e.message }, fills: { error: e.message } };
+        // Signed account routes are locked unless the server sets DESK_ACCESS_TOKEN (F-45-01, 2026-12-15).
+        var msg = (e && e.status === 403) ? 'demo account locked: server requires DESK_ACCESS_TOKEN' : (e && e.message) || 'unavailable';
+        state.portfolio = { balance: { error: msg }, positions: { error: msg }, fills: { error: msg } };
         renderPortfolio();
       });
   }

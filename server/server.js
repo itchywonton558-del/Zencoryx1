@@ -27,6 +27,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { privateRouteDecision } = require('./desk-gate.js');
 
 const PORT = process.env.PORT || 3000;
 const BASE = (process.env.KALSHI_BASE_URL || 'https://external-api.demo.kalshi.co/trade-api/v2').replace(/\/$/, '');
@@ -77,7 +78,7 @@ async function kalshi(method, route, { signed = false, body = null } = {}) {
 
 function send(res, status, obj, type = 'application/json') {
   const data = type === 'application/json' ? JSON.stringify(obj) : obj;
-  res.writeHead(status, { 'Content-Type': type, 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS' });
+  res.writeHead(status, { 'Content-Type': type, 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type, authorization, x-desk-token', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS' });
   res.end(data);
 }
 function errPayload(e) { return { error: { code: e.code || 'error', message: e.message, kalshi: e.kalshi || undefined } }; }
@@ -128,12 +129,18 @@ const server = http.createServer(async (req, res) => {
       const qs = url.searchParams.toString();
       return send(res, 200, await kalshi('GET', `/series/${encodeURIComponent(candles[1])}/markets/${encodeURIComponent(candles[2])}/candlesticks` + (qs ? '?' + qs : '')));
     }
-    if (url.pathname === '/api/portfolio/balance') return send(res, 200, await kalshi('GET', '/portfolio/balance', { signed: true }));
+    // F-45-01: signed demo-account routes are fail-closed behind DESK_ACCESS_TOKEN.
+    if (url.pathname === '/api/portfolio/balance') {
+      const gate = privateRouteDecision(req); if (gate.status) return send(res, gate.status, gate.body);
+      return send(res, 200, await kalshi('GET', '/portfolio/balance', { signed: true }));
+    }
     if (url.pathname === '/api/portfolio/positions') {
+      const gate = privateRouteDecision(req); if (gate.status) return send(res, gate.status, gate.body);
       const qs = url.searchParams.toString();
       return send(res, 200, await kalshi('GET', '/portfolio/positions' + (qs ? '?' + qs : ''), { signed: true }));
     }
     if (url.pathname === '/api/portfolio/orders') {
+      const gate = privateRouteDecision(req); if (gate.status) return send(res, gate.status, gate.body);
       if (req.method === 'GET') {
         const qs = url.searchParams.toString();
         return send(res, 200, await kalshi('GET', '/portfolio/orders' + (qs ? '?' + qs : ''), { signed: true }));

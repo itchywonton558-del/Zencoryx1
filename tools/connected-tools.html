@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Connected Tools &amp; Limitations — Manual Review (2026-12-15) — Zencoryx Kalshi Demo</title>
+<meta name="description" content="Connected-tools state for GitHub, Vercel, Supabase, Linear, Notion, Google Docs/Sheets/Slides/Drive and the Kalshi demo API: what was recorded on 2026-12-14, what was re-checked live on 2026-12-15, every row source-linked, unconfirmable values left blank and flagged." />
+<link rel="stylesheet" href="../assets/css/styles.css" />
+<style>
+  .tool-table td{vertical-align:top}
+  .tool-table td:nth-child(1){min-width:180px}
+  .tool-table td:nth-child(3){min-width:340px}
+  details{margin:8px 0}
+  summary{cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">Z</div>
+      <div>
+        <div class="brand-name">Zencoryx</div>
+        <div class="brand-sub">Kalshi Demo Dashboard</div>
+      </div>
+    </div>
+    <nav class="nav-group">
+      <div class="nav-label">Review</div>
+      <a class="nav-item" href="../index.html"><span class="nav-dot"></span>Landing</a>
+      <a class="nav-item" href="../review-2026-12-15.html"><span class="nav-dot"></span>2026-12-15 Review</a>
+      <a class="nav-item active" href="connected-tools.html"><span class="nav-dot"></span>Connected Tools &amp; Limitations</a>
+      <a class="nav-item" href="../flagged.html"><span class="nav-dot"></span>Flagged for Review</a>
+      <a class="nav-item" href="../verified/index.html"><span class="nav-dot"></span>Verified Snapshot</a>
+      <a class="nav-item" href="../a9.html"><span class="nav-dot"></span>A9 source-verified view</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div><strong>Session:</strong> 45ae56dd</div>
+      <div style="margin-top:6px;">Recorded 2026-12-14 · re-checked 2026-12-15</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Connected Tools &amp; Limitations — Manual Review</h1>
+        <p class="page-sub">What each connected tool was recorded as doing on <b>2026-12-14</b>, what could actually be re-checked on <b>2026-12-15</b>, and the exact manual step left for each one. Every row links an official source. Values that could not be confirmed from an official source are left blank and listed under <a href="#flagged">Flagged for review</a>.</p>
+      </div>
+      <div class="header-actions">
+        <span class="pill err">F-45-01 · deployed data exposure</span>
+        <span class="pill warn">Demo environment only</span>
+      </div>
+    </div>
+
+    <div class="card card-pad" style="margin-bottom:16px;">
+      <b>How to read this page.</b> The <i>recorded</i> column quotes <a href="../docs/INTEGRATIONS.md">docs/INTEGRATIONS.md</a> (2026-12-14) and is not restated as current. The <i>re-check</i> column reports only what was observed on 2026-12-15 through the out-of-sandbox page fetcher (the build sandbox cannot reach <code>*.kalshi.co</code>, Vercel or Supabase hosts). Verdicts: <span class="badge up">verified live</span> = a response was observed today; <span class="badge unverified">login-gated</span> / <span class="badge neutral">unverifiable</span> = not observable, any value for it is left blank; <span class="badge err">exposure finding</span> = live response contradicting the recorded state. Connector state in this session: <code>github</code> unsupported (gh CLI + git used), <code>vercel</code>/<code>supabase</code>/<code>linear</code>/<code>notion</code>/<code>google_docs</code>/<code>google_sheets</code>/<code>google_slides</code>/<code>google_drive</code> disconnected. Machine-readable twin: <a href="connected-tools.json">tools/connected-tools.json</a>.</div>
+
+    <div class="card mb-16" style="margin-bottom:20px;">
+      <div class="card-header"><div><h2 class="card-title">1 · Manual-review table (tools &amp; connections)</h2><p class="card-sub">Recorded state (2026-12-14) vs re-check (2026-12-15) · official source link · limitation · manual-review action.</p></div></div>
+      <div class="card-pad">
+        <div class="table-wrap">
+          <table class="tool-table">
+            <thead><tr><th>Tool / connection</th><th>Recorded 2026-12-14 (docs/INTEGRATIONS.md)</th><th>Re-check 2026-12-15 (verdict + finding)</th><th>Official source</th><th>Limitation</th><th>Manual-review action</th></tr></thead>
+            <tbody>
+<tr>
+<td><b>T-01</b> · GitHub (repo, Actions, Pages)<div class="small muted">gh CLI / git (authenticated, live this session). Arena GitHub connector: unsupported.</div></td>
+<td>gh CLI authenticated; Pages legacy source main:/ status built; changing Pages source returned 403.</td>
+<td><span class="badge up">verified live</span><div style="margin-top:6px">gh api repos/itchywonton558-del/Zencoryx1/pages -&gt; build_type legacy, source main:/, status built, html_url https://itchywonton558-del.github.io/Zencoryx1/. 203 workflow runs scanned: schedule-event runs repo-wide = 0 (push 115, dynamic 52, pull_request 29, workflow_dispatch 7); collector kalshi-live.yml = 21 runs (push 17, workflow_dispatch 4, schedule 0) even though the file declares cron &#x27;*/15 * * * *&#x27;.</div><div class="small">checked 2026-12-15T05:00:23Z</div></td>
+<td><a href="https://docs.github.com/en/rest/pages/pages" target="_blank" rel="noopener">GitHub Pages REST API</a> · <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">Publishing source docs</a> · <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows" target="_blank" rel="noopener">Events that trigger workflows (schedule)</a></td>
+<td>Pages source could not be changed via API (403 in prior session); site deploys only from main root and never from this session&#x27;s branch without a merge.</td>
+<td>Confirm Pages settings in repository Settings -&gt; Pages; check whether repository Actions &#x27;schedule&#x27; is enabled (cron declared but 0 schedule-event runs observed).</td>
+</tr>
+<tr>
+<td><b>T-02</b> · GitHub repository secrets<div class="small muted">Integration token lacks secrets scope (gh secret set/list -&gt; 403 in prior session).</div></td>
+<td>Secrets SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY / KALSHI_* not set; sync skips gracefully.</td>
+<td><span class="badge neutral">login-gated</span><div style="margin-top:6px">Cannot list repository secrets with the available token; no admin API result obtained this session. Collector snapshot still reports supabase_sync:false, consistent with secrets continuing to be unset.</div><div class="small">checked 2026-12-15T05:00:23Z</div></td>
+<td><a href="https://docs.github.com/en/rest/actions/secrets" target="_blank" rel="noopener">GitHub Actions secrets API</a></td>
+<td>Secret values are write-only by design; even with scope, values cannot be read back.</td>
+<td>As repository admin, set rotated Kalshi key material and Supabase keys as Actions secrets or Vercel env vars; never paste key material into chat, code or docs.</td>
+</tr>
+<tr>
+<td><b>T-03</b> · Vercel project zencoryx-kalshi-demo (prj_93Yj4VUtFFaewUarf72GsCJvTVgC)<div class="small muted">Arena Vercel connector: disconnected. Public HTTPS probes only.</div></td>
+<td>Credentials validated; project created/linked; KALSHI_BASE_URL env var; no private key configured (per docs/INTEGRATIONS.md).</td>
+<td><span class="badge err">verified live (exposure finding)</span><div style="margin-top:6px">GET https://zencoryx-kalshi-demo.vercel.app/api/balance, /api/positions, /api/orders returned HTTP 200 with signed Kalshi DEMO account data to an unauthenticated caller (balance 256863 -&gt; balance_dollars 2568.6326, portfolio_value 130; 1 open position KXBTCY-27JAN0100-B42500 position_fp 5.00; 2 orders including user_id [REDACTED-DEMO-USER-ID]). GET /api/health still returns authConfigured:false with note &#x27;No private key stored&#x27;, contradicting the signed data served by sibling routes. Finding F-45-01; raw bodies in this file under raw_f45_01.</div><div class="small">checked 2026-12-15T04:50:43Z</div></td>
+<td><a href="https://vercel.com/docs/projects" target="_blank" rel="noopener">Vercel projects docs</a> · <a href="https://vercel.com/docs/environment-variables" target="_blank" rel="noopener">Vercel environment variables</a> · <a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Kalshi authenticated requests (signing)</a></td>
+<td>Connector disconnected: project env, deployment list and settings cannot be inspected from this session; only public HTTP responses are observable.</td>
+<td>Redeploy with the DESK_ACCESS_TOKEN gate now in main (code committed locally, deploy pending); set DESK_ACCESS_TOKEN as a Vercel env secret; rotate the Kalshi demo key that signs these reads; re-test /api/balance without a token expecting 403 private_routes_locked.</td>
+</tr>
+<tr>
+<td><b>T-04</b> · Vercel project zencoryx1-kalshi-relay (prj_ut1316S7aFYpMF6b2HD1olMnaEVS)<div class="small muted">Arena Vercel connector: disconnected. Public HTTPS probes only.</div></td>
+<td>Public read-only relay (api/kalshi.js, api/health.js, api/sin). No private key.</td>
+<td><span class="badge up">verified live</span><div style="margin-top:6px">GET https://zencoryx1-kalshi-relay.vercel.app/api/health -&gt; 200 {&quot;ok&quot;:true,&quot;service&quot;:&quot;zencoryx1-readonly-kalshi-relay&quot;,&quot;environment&quot;:&quot;demo&quot;,&quot;authConfigured&quot;:false,&quot;note&quot;:&quot;No private key stored. Public Kalshi demo market-data reads only.&quot;} This matches its recorded read-only role; no signed-account leak observed on this host.</div><div class="small">checked 2026-12-15T05:02:00Z</div></td>
+<td><a href="https://vercel.com/docs/projects" target="_blank" rel="noopener">Vercel projects docs</a> · <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Kalshi API environments</a></td>
+<td>Connector disconnected: cannot redeploy/rotate from this session; Vercel PR status checks on 2026-12-15 showed Hobby &#x27;Deployment rate limited&#x27; for project checks.</td>
+<td>Confirm in the Vercel dashboard that this project holds only public-relay env vars; redeploy api/health.js from main so its authConfigured flag reflects env.</td>
+</tr>
+<tr>
+<td><b>T-05</b> · Supabase project zencoryx-kalshi-demo (ref feaxzaenefobyfiuyyur)<div class="small muted">Arena Supabase connector: disconnected. Public HTTPS probes only.</div></td>
+<td>27 public tables with RLS enabled and no anon policies; Edge Functions kalshi (signed proxy) and kalshi-public-proxy (CORS-open); no client writes wired.</td>
+<td><span class="badge err">verified live (exposure finding)</span><div style="margin-top:6px">GET https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/portfolio -&gt; 200 with signed DEMO account data (balance, 1 position, 1 fill, 2 orders, same user_id) to an unauthenticated caller at 2026-12-15T04:52:28.609Z; /kalshi/health -&gt; 200 keyConfigured:true signingKeyImported:true demoOrdersEnabled:false, demo probe signed:true. /kalshi/order was not called (never POST). RLS status not re-inspectable without connector. Finding F-45-01; raw bodies under raw_f45_01.</div><div class="small">checked 2026-12-15T04:52:28Z</div></td>
+<td><a href="https://supabase.com/docs/guides/database/postgres/row-level-security" target="_blank" rel="noopener">Supabase Row Level Security docs</a> · <a href="https://supabase.com/docs/guides/api/securing-your-api" target="_blank" rel="noopener">Supabase securing your API</a></td>
+<td>Connector disconnected: table grants and pg_policy cannot be re-listed; RLS claim is carried from the 2026-12-14 record and NOT re-verified.</td>
+<td>Deploy the gated supabase/functions/kalshi/index.ts (DESK_TOKEN gate in this branch) and set DESK_TOKEN as a Supabase function secret; verify /kalshi/portfolio returns 403 private_routes_locked without the token; keep demoOrdersEnabled false; rotate the Kalshi key; re-run an RLS policy test.</td>
+</tr>
+<tr>
+<td><b>T-06</b> · Supabase second Edge Function kalshi-public-proxy<div class="small muted">Arena Supabase connector: disconnected.</div></td>
+<td>Public CORS-open proxy returning demo market data (verified separately via page-fetch).</td>
+<td><span class="badge unverified">unverifiable this session</span><div style="margin-top:6px">Not probed this session; prior-session record only. Public market data only by design, so lower risk.</div><div class="small muted">no timestamp captured — unverified</div></td>
+<td><a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">Kalshi market data quick start</a></td>
+<td>No fresh response captured; status is carried from record and marked unverified.</td>
+<td>Probe /functions/v1/kalshi-public-proxy?path=%2Fmarkets%3Flimit%3D3 and confirm it returns only public market data, never account data.</td>
+</tr>
+<tr>
+<td><b>T-07</b> · Linear (team X24, project 81602790-3ff6-441f-9b6d-48e093e2ec8c)<div class="small muted">Arena Linear connector: disconnected.</div></td>
+<td>Credentials validated as Colby M.; project + issues X24-2..X24-12 created/verified.</td>
+<td><span class="badge neutral">login-gated</span><div style="margin-top:6px">linear.app requires sign-in; project/issue state cannot be confirmed without the connector.</div><div class="small muted">no timestamp captured — unverified</div></td>
+<td><a href="https://linear.app/docs/projects" target="_blank" rel="noopener">Linear projects docs</a></td>
+<td>Issue tracker is a mirror only; COORDINATION.md is the task board of record.</td>
+<td>Reconnect Linear in Arena and confirm X24-2 (key rotation) status; no issue values inferred here.</td>
+</tr>
+<tr>
+<td><b>T-08</b> · Notion (page 436f5ba3-4326-81a4-9b35-ddd5879de044)<div class="small muted">Arena Notion connector: disconnected.</div></td>
+<td>Page 436f5ba3-4326-81a4-9b35-ddd5879de044 updated with final integration blocks.</td>
+<td><span class="badge neutral">login-gated</span><div style="margin-top:6px">Notion API requires a personal access token; page content not re-read this session.</div><div class="small muted">no timestamp captured — unverified</div></td>
+<td><a href="https://developers.notion.com/guides/get-started/quick-start" target="_blank" rel="noopener">Notion API quickstart</a></td>
+<td>Documentation mirror only; repo markdown is the version of record.</td>
+<td>Reconnect Notion and confirm the page still holds the latest executive summary.</td>
+</tr>
+<tr>
+<td><b>T-09</b> · Google Docs (document 1PxJQVc5HxjmCRTS1ZQlCEIeQQVHXYhHaHTUl9GcqzXI)<div class="small muted">Arena Google Docs connector: disconnected.</div></td>
+<td>Document updated with final addendum; no live charts or signing.</td>
+<td><span class="badge neutral">login-gated</span><div style="margin-top:6px">docs.google.com requires sign-in; document content not re-read this session.</div><div class="small muted">no timestamp captured — unverified</div></td>
+<td><a href="https://developers.google.com/docs/api/how-tos/move-text" target="_blank" rel="noopener">Google Docs API: insert/delete/move text</a></td>
+<td>Mirror of executive summary; cannot host live charts or signing.</td>
+<td>Reconnect and confirm doc matches EXECUTIVE_SUMMARY.md.</td>
+</tr>
+<tr>
+<td><b>T-10</b> · Google Sheets (spreadsheet 1kIqoPhUSoAeVDbPJT9j5pikEVqIZ3N8l0v_T6i1FZ1E; second sheet 1JAAD-L6xcT95jYWuhbNqym8oftUR2yqoakd6cL9EbCw)<div class="small muted">Arena Google Sheets connector: disconnected.</div></td>
+<td>SimTrades!A1:D8 final verification table written; Alerts + Resolutions headers written; second register spreadsheet pre-existing.</td>
+<td><span class="badge neutral">login-gated</span><div style="margin-top:6px">sheets.google.com requires sign-in; cell values not re-read this session.</div><div class="small muted">no timestamp captured — unverified</div></td>
+<td><a href="https://developers.google.com/sheets/api/guides/values" target="_blank" rel="noopener">Google Sheets API: values</a></td>
+<td>Static cells only; not a live sync target. Row counts must not be inferred.</td>
+<td>Reconnect and compare sheet rows against data/live/portfolio.json and resolutions.json.</td>
+</tr>
+<tr>
+<td><b>T-11</b> · Google Slides (presentation 15wNl7kaI899jVt33nh9dDWgkNNR3r_K_Khd6iHtZ8-4) and Google Drive<div class="small muted">Arena connectors: disconnected.</div></td>
+<td>Slides received a final integration slide; Drive has six Zencoryx/Kalshi resources; no private-key file uploaded.</td>
+<td><span class="badge neutral">login-gated</span><div style="margin-top:6px">Not re-read this session; no Drive metadata call possible without connector.</div><div class="small muted">no timestamp captured — unverified</div></td>
+<td><a href="https://developers.google.com/slides/api/guides/overview" target="_blank" rel="noopener">Google Slides API overview</a> · <a href="https://developers.google.com/drive/api/guides/search-files" target="_blank" rel="noopener">Google Drive search files</a></td>
+<td>Storage/presentation only; sharing and permission state unverified today.</td>
+<td>Reconnect Drive and re-check sharing on both sheets/doc/slides; confirm no key material in any Drive file.</td>
+</tr>
+<tr>
+<td><b>T-12</b> · Kalshi demo API (REST/WS, no auth for public reads)<div class="small muted">Official public endpoints reached via out-of-sandbox page fetch (sandbox curl cannot reach *.kalshi.co).</div></td>
+<td>Public demo REST verified (exchange status, series, events, markets, candlesticks, orderbook).</td>
+<td><span class="badge up">verified live</span><div style="margin-top:6px">GET /exchange/status -&gt; exchange_active:true, trading_active:true across 5 shards (index 0 &#x27;Default&#x27;, 1 &#x27;Demo shard 1&#x27;, 2 &#x27;Demo shard 2&#x27;, 3 &#x27;&#x27;, 4 &#x27;FCC collateral&#x27;). Sampled snapshot rows re-fetched live: KXAAAGASM-26DEC31-2.50 last_price_dollars 0.0100, yes_bid 0, yes_ask 1.0000, volume_fp 3.16, open_interest_fp 0.02, close_time 2026-12-31T04:59:00Z — matches data/live/markets.json generated 2026-12-15T04:59:04Z (last 0.01, yes_bid 0, yes_ask 1, volume 3.16, open_interest 0.02). KXBTCY-27JAN0100-B42500 live last 0.2500, yes_bid 0.2500, yes_ask 0.2700, volume_fp 93824577.67, open_interest_fp 25314896.67, status active — this ticker is not in the 654-market watch list (it is the demo-account position, not a watch row), so no snapshot comparison applies.</div><div class="small">checked 2026-12-15T05:02:56Z</div></td>
+<td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Kalshi API environments</a> · <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">Kalshi demo environment</a> · <a href="https://docs.kalshi.com/api-reference/exchange/get-exchange-status" target="_blank" rel="noopener">Get Exchange Status</a> · <a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">Get Market orderbook</a></td>
+<td>Demo environment only; docs warn demo prices/behavior may not reflect real markets. Public REST is unauthenticated; authenticated WS requires signed handshake headers browsers cannot send (REST polling fallback).</td>
+<td>None for public reads. For account endpoints, rotate the exposed key first (see T-03/T-05).</td>
+</tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-16" style="margin-bottom:20px;">
+      <div class="card-header"><div><h2 class="card-title">2 · Verification evidence (live re-checks, 2026-12-15)</h2><p class="card-sub">Each row is one check performed today against an official endpoint, with the URL that was read and the official documentation for the rule.</p></div></div>
+      <div class="card-pad">
+        <div class="table-wrap">
+          <table class="tool-table">
+            <thead><tr><th>ID / checked (UTC)</th><th>Check</th><th>Result</th><th>Official source · URL read</th></tr></thead>
+            <tbody>
+<tr>
+<td><b>V-01</b><div class="small muted">2026-12-15T05:02:56Z</div></td>
+<td>Exchange + trading status of the demo environment (live official read)</td>
+<td><span class="badge up">PASS</span> PASS — exchange_active:true, trading_active:true, intra_exchange_transfers_active:true; 5 exchange_index_statuses all active</td>
+<td><a href="https://docs.kalshi.com/api-reference/exchange/get-exchange-status" target="_blank" rel="noopener">Get Exchange Status (official API reference)</a><div class="small" style="margin-top:4px;word-break:break-all">https://external-api.demo.kalshi.co/trade-api/v2/exchange/status</div></td>
+</tr>
+<tr>
+<td><b>V-02</b><div class="small muted">2026-12-15T05:02:56Z</div></td>
+<td>Sampled snapshot row vs live API: KXAAAGASM-26DEC31-2.50 (gas topic)</td>
+<td><span class="badge up">PASS</span> PASS — snapshot last 0.01 / yes_bid 0 / yes_ask 1 / volume 3.16 / open_interest 0.02 == live last_price_dollars 0.0100 / yes_bid_dollars 0.0000 / yes_ask_dollars 1.0000 / volume_fp 3.16 / open_interest_fp 0.02; snapshot generated 2026-12-15T04:59:04Z</td>
+<td><a href="https://docs.kalshi.com/api-reference/market/get-market" target="_blank" rel="noopener">Get Market (official API reference)</a><div class="small" style="margin-top:4px;word-break:break-all">https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASM-26DEC31-2.50</div></td>
+</tr>
+<tr>
+<td><b>V-03</b><div class="small muted">2026-12-15T05:00:23Z</div></td>
+<td>Snapshot coherence across the five topic desks</td>
+<td><span class="badge up">PASS</span> PASS — data/live/meta.json and docs/kalshi-live/data/meta.json both generatedIso 2026-12-15T04:59:04Z; counts events 7911, markets 37847, watch 671, alerts 6 (highRoi 2), resolutions 34, openPositions 16, runs 4; topics gas 13/134, elections 7499/21131, culture 211/3280, crypto 170/13021, golf 18/281</td>
+<td><a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener">Get Events (official API reference)</a><div class="small" style="margin-top:4px;word-break:break-all">https://external-api.demo.kalshi.co/trade-api/v2/events?status=open</div></td>
+</tr>
+<tr>
+<td><b>V-04</b><div class="small muted">2026-12-15T05:00:23Z</div></td>
+<td>Orderbook returns bids only; implied ask derived from 1 − best no bid</td>
+<td><span class="badge up">PASS</span> PASS — data/live/orderbooks.json note: &#x27;Order book bids only (Kalshi returns yes bids + no bids; yes ask = 1 - best no bid)&#x27;; sample KXAAAGASD-28SEP16-3.5 yesBids [{price 0.41, count 78}]</td>
+<td><a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">Get Market Orderbook (official API reference)</a><div class="small" style="margin-top:4px;word-break:break-all">https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-28SEP16-3.5/orderbook</div></td>
+</tr>
+<tr>
+<td><b>V-05</b><div class="small muted">2026-12-15T05:02:56Z</div></td>
+<td>Candlestick endpoint rules documented for the price chart</td>
+<td><span class="badge up">PASS</span> PASS — route GET /series/{series_ticker}/markets/{ticker}/candlesticks; period_interval 1|60|1440 minutes; at most 5,000 periods per request else 400 bad_request; start_ts/end_ts are Unix SECONDS (ms -&gt; 400); candles can lag a few seconds; pre-cutoff settled markets need /historical/markets/{ticker}/candlesticks</td>
+<td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Get Market Candlesticks (official API reference)</a><div class="small" style="margin-top:4px;word-break:break-all">https://docs.kalshi.com/api-reference/market/get-market-candlesticks</div></td>
+</tr>
+<tr>
+<td><b>V-06</b><div class="small muted">2026-12-15T05:00:23Z</div></td>
+<td>Workflow schedule trigger state (collector cron declared but never fired)</td>
+<td><span class="badge unverified">FLAG</span> FAIL(flag) — kalshi-live.yml declares cron &#x27;*/15 * * * *&#x27;, yet 203 workflow runs scanned repo-wide include 0 schedule events (push 115, dynamic 52, pull_request 29, workflow_dispatch 7); collector workflow = 21 runs (push 17, workflow_dispatch 4, schedule 0). Snapshot freshness therefore depends on pushes/dispatches, not on the cron.</td>
+<td><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows" target="_blank" rel="noopener">Events that trigger workflows — schedule</a><div class="small" style="margin-top:4px;word-break:break-all">https://github.com/itchywonton558-del/Zencoryx1/actions/workflows/kalshi-live.yml</div></td>
+</tr>
+<tr>
+<td><b>V-07</b><div class="small muted">2026-12-15T05:00:23Z</div></td>
+<td>GitHub Pages deployment state</td>
+<td><span class="badge up">PASS</span> PASS — build_type legacy, source main:/, status built, html_url https://itchywonton558-del.github.io/Zencoryx1/</td>
+<td><a href="https://docs.github.com/en/rest/pages/pages" target="_blank" rel="noopener">GitHub Pages REST API</a><div class="small" style="margin-top:4px;word-break:break-all">https://api.github.com/repos/itchywonton558-del/Zencoryx1/pages</div></td>
+</tr>
+<tr>
+<td><b>V-08</b><div class="small muted">2026-12-15T04:52:28Z</div></td>
+<td>Signed demo-account data exposed without authentication (F-45-01)</td>
+<td><span class="badge unverified">FLAG</span> FAIL(flag) — Vercel zencoryx-kalshi-demo /api/balance|/api/positions|/api/orders and Supabase /functions/v1/kalshi/portfolio return 200 with signed DEMO account data (user_id present) to unauthenticated GETs; /api/health on the same host still claims authConfigured:false. Gate committed in this branch; deployed hosts remain open until redeploy.</td>
+<td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Kalshi authenticated requests (signing)</a><div class="small" style="margin-top:4px;word-break:break-all">https://zencoryx-kalshi-demo.vercel.app/api/balance</div></td>
+</tr>
+<tr>
+<td><b>V-09</b><div class="small muted">2026-12-15T05:02:56Z</div></td>
+<td>WebSocket browser access</td>
+<td><span class="badge unverified">FLAG</span> FAIL(flag, by design) — WS handshake requires authenticated headers (KALSHI-ACCESS-*); browsers cannot set custom WS headers; dashboard uses REST polling. Prior probe: anonymous handshake HTTP 401.</td>
+<td><a href="https://docs.kalshi.com/getting_started/quick_start_websockets" target="_blank" rel="noopener">Kalshi WebSocket quick start</a><div class="small" style="margin-top:4px;word-break:break-all">https://docs.kalshi.com/getting_started/quick_start_websockets</div></td>
+</tr>
+<tr>
+<td><b>V-10</b><div class="small muted">2026-12-15T05:00:23Z</div></td>
+<td>Supabase client writes / sync</td>
+<td><span class="badge unverified">FLAG</span> FAIL(flag) — collector snapshot reports supabase_sync:false (secrets unset); RLS claim (27 tables, no anon policies) is carried from the 2026-12-14 record and NOT re-verified today because the connector is disconnected.</td>
+<td><a href="https://supabase.com/docs/guides/database/postgres/row-level-security" target="_blank" rel="noopener">Supabase Row Level Security docs</a><div class="small" style="margin-top:4px;word-break:break-all">https://supabase.com/docs/guides/database/postgres/row-level-security</div></td>
+</tr>
+<tr>
+<td><b>V-11</b><div class="small muted">2026-12-15T05:00:23Z</div></td>
+<td>Vercel deployment checks on PRs</td>
+<td><span class="badge unverified">FLAG</span> INFO(flag) — Vercel PR status checks reported Hobby &#x27;Deployment rate limited — retry in 24 hours&#x27; on prior PRs and main; not a code failure. GitHub Pages is the verified live host.</td>
+<td><a href="https://vercel.com/docs/projects" target="_blank" rel="noopener">Vercel projects docs</a><div class="small" style="margin-top:4px;word-break:break-all">https://vercel.com/docs/projects</div></td>
+</tr>
+<tr>
+<td><b>V-12</b><div class="small muted">2026-12-15T05:00:23Z</div></td>
+<td>GitHub Pages publishing source change via API</td>
+<td><span class="badge unverified">FLAG</span> FAIL(flag) — changing Pages source returned 403 in prior session; requires repo admin/settings access.</td>
+<td><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">GitHub Pages publishing source docs</a><div class="small" style="margin-top:4px;word-break:break-all">https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site</div></td>
+</tr>
+<tr>
+<td><b>V-13</b><div class="small muted">2026-12-15T05:02:56Z</div></td>
+<td>Demo environment caveat stated by official docs</td>
+<td><span class="badge unverified">INFO</span> INFO — official docs warn demo prices/behaviour may not reflect real markets; all figures on this site are labelled demo-only.</td>
+<td><a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">Kalshi demo environment docs</a><div class="small" style="margin-top:4px;word-break:break-all">https://docs.kalshi.com/getting_started/demo_env</div></td>
+</tr>
+<tr>
+<td><b>V-14</b><div class="small muted">2026-12-15T05:02:56Z</div></td>
+<td>Snapshot-vs-live coincidence of per-topic counts (relay health vs actual data)</td>
+<td><span class="badge unverified">FLAG</span> INFO(flag) — topic counts in the snapshot (gas 13/134, elections 7499/21131, culture 211/3280, crypto 170/13021, golf 18/281) are produced by the repo&#x27;s own keyword classifier, not by Kalshi; they cannot be independently confirmed against an official taxonomy. Live exchange status and sampled market rows do match.</td>
+<td><a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener">Get Events (official API reference)</a><div class="small" style="margin-top:4px;word-break:break-all">https://docs.kalshi.com/api-reference/events/get-events</div></td>
+</tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-16" id="flagged" style="margin-bottom:20px;">
+      <div class="card-header"><div><h2 class="card-title">3 · Flagged for review (irregularities &amp; unverified items)</h2><p class="card-sub">Also published on the <a href="../flagged.html">Flagged for Review</a> page via <code>data/flagged.json</code>. These do not block publishing; each carries a source link and a next step.</p></div></div>
+      <div class="card-pad">
+        <div class="table-wrap">
+          <table class="tool-table">
+            <thead><tr><th>ID / severity</th><th>Finding</th><th>Status</th><th>Official source</th><th>Resolution / next step</th></tr></thead>
+            <tbody>
+<tr>
+<td><b>F-45-01</b><div class="small muted">severity: high (demo-only impact)</div></td>
+<td><b>Two deployed proxies serve signed Kalshi DEMO account data to unauthenticated callers</b><div class="small" style="margin-top:4px">Vercel zencoryx-kalshi-demo /api/balance|/api/positions|/api/orders and Supabase /functions/v1/kalshi/portfolio returned HTTP 200 with signed demo account data (balance 256863, position KXBTCY-27JAN0100-B42500, 2 orders, user_id) to unauthenticated GETs on 2026-12-15T04:50–04:52Z. Vercel /api/health on the same host still says authConfigured:false. Cause: signed routes were reachable by anyone and only checked whether a server key existed, never whether the caller was authorized.</div></td>
+<td>fix committed in this branch; deploy pending</td>
+<td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Kalshi authenticated requests (signing)</a> · <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Kalshi API keys</a> · <a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance (official API reference)</a> · <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order (V2) (official API reference)</a></td>
+<td>Fail-closed DESK_ACCESS_TOKEN gate added to all signed/private routes (server/desk-gate.js + api/*.js + server/*.js + supabase/functions/kalshi/index.ts); /api/health now derives config from env. Requires redeploy of both Vercel projects and the Supabase function, plus a fresh rotated Kalshi key. Until then the exposure remains live.</td>
+</tr>
+<tr>
+<td><b>F-45-02</b><div class="small muted">severity: info</div></td>
+<td><b>Workflow cron declared but zero schedule-event runs repo-wide</b><div class="small" style="margin-top:4px">kalshi-live.yml declares on.schedule cron &#x27;*/15 * * * *&#x27;. 203 workflow runs scanned on 2026-12-15T05:00Z contain 0 schedule events (push 115, dynamic 52, pull_request 29, workflow_dispatch 7); the collector&#x27;s 21 runs are push 17 + workflow_dispatch 4. Freshness therefore relies on pushes/dispatches. Whether the repo has Actions schedules enabled cannot be verified with the available token.</div></td>
+<td>flagged</td>
+<td><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows" target="_blank" rel="noopener">Events that trigger workflows — schedule</a> · <a href="https://docs.github.com/en/rest/pages/pages" target="_blank" rel="noopener">GitHub Pages REST API</a></td>
+<td>Manual check: repository Settings -&gt; Actions -&gt; allow scheduled workflows; confirm default-branch presence of the workflow file. No code change made.</td>
+</tr>
+<tr>
+<td><b>F-45-03</b><div class="small muted">severity: medium</div></td>
+<td><b>Exposed demo API key must be rotated; key material is server-side only</b><div class="small" style="margin-top:4px">Prior sessions flagged a pasted Ed25519 demo key. No key material is stored in tracked files (credential-hygiene scan passes). The deployed proxies still sign with whatever key is configured in their env; because F-45-01 exposes outputs, rotation is required in addition to the gate.</div></td>
+<td>open (needs admin)</td>
+<td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Kalshi API keys</a> · <a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Kalshi authenticated requests (signing)</a></td>
+<td>Manual: revoke the old key in the Kalshi demo account, create a new one, store it only as a Vercel/Supabase/GitHub Actions secret. Not performed here (no admin access, no key material).</td>
+</tr>
+<tr>
+<td><b>F-45-04</b><div class="small muted">severity: low</div></td>
+<td><b>Vercel connector disconnected — cannot redeploy or inspect env from this session</b><div class="small" style="margin-top:4px">Arena connector for Vercel returned disconnected; only public HTTP responses were observable. The gate fix cannot be deployed from here.</div></td>
+<td>verified live</td>
+<td><a href="https://vercel.com/docs/projects" target="_blank" rel="noopener">Vercel projects docs</a> · <a href="https://vercel.com/docs/environment-variables" target="_blank" rel="noopener">Vercel environment variables</a></td>
+<td>Manual: redeploy both Vercel projects from main after merge; set DESK_ACCESS_TOKEN. Re-run the F-45-01 probe expecting 403.</td>
+</tr>
+<tr>
+<td><b>F-45-05</b><div class="small muted">severity: low</div></td>
+<td><b>Linear / Notion / Google Docs / Sheets / Slides / Drive connectors disconnected — not re-verified</b><div class="small" style="margin-top:4px">All six vendor web URLs are behind sign-in; content created 2026-12-14 cannot be re-read this session. No values were inferred for them; those cells are blank.</div></td>
+<td>login-gated today</td>
+<td><a href="https://developers.notion.com/guides/get-started/quick-start" target="_blank" rel="noopener">Notion API quickstart</a> · <a href="https://developers.google.com/docs/api/how-tos/move-text" target="_blank" rel="noopener">Google Docs API</a> · <a href="https://developers.google.com/sheets/api/guides/values" target="_blank" rel="noopener">Google Sheets API</a> · <a href="https://developers.google.com/slides/api/guides/overview" target="_blank" rel="noopener">Google Slides API overview</a> · <a href="https://developers.google.com/drive/api/guides/search-files" target="_blank" rel="noopener">Google Drive search files</a> · <a href="https://linear.app/docs/projects" target="_blank" rel="noopener">Linear projects docs</a></td>
+<td>Manual: reconnect in Arena and diff against repo files.</td>
+</tr>
+<tr>
+<td><b>F-45-06</b><div class="small muted">severity: info</div></td>
+<td><b>WebSocket unavailable from the browser: handshake requires auth headers</b><div class="small" style="margin-top:4px">Official WS docs require a signed handshake; browsers cannot send custom WS headers. Dashboard falls back to REST polling; a prior probe recorded an anonymous handshake HTTP 401.</div></td>
+<td>verified live (limitation)</td>
+<td><a href="https://docs.kalshi.com/getting_started/quick_start_websockets" target="_blank" rel="noopener">Kalshi WebSocket quick start</a></td>
+<td>Accepted limitation; polling cadence documented on the dashboards. A server-side WS bridge would require rotated keys.</td>
+</tr>
+<tr>
+<td><b>F-45-07</b><div class="small muted">severity: info</div></td>
+<td><b>Supabase RLS not re-inspected today; sync disabled (secrets unset)</b><div class="small" style="margin-top:4px">RLS claim (27 tables, no anon policies) is carried from 2026-12-14. The collector reports supabase_sync:false because SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are not set as Actions secrets.</div></td>
+<td>open (needs admin)</td>
+<td><a href="https://supabase.com/docs/guides/database/postgres/row-level-security" target="_blank" rel="noopener">Supabase Row Level Security docs</a> · <a href="https://supabase.com/docs/guides/api/securing-your-api" target="_blank" rel="noopener">Supabase securing your API</a></td>
+<td>Manual: reconnect Supabase, re-list policies, set secrets if remote persistence is wanted; do not enable client writes.</td>
+</tr>
+<tr>
+<td><b>F-45-08</b><div class="small muted">severity: info</div></td>
+<td><b>Vercel PR checks rate-limited (Hobby plan)</b><div class="small" style="margin-top:4px">Prior PRs and main showed Vercel checks failing with &#x27;Deployment rate limited — retry in 24 hours&#x27;; GitHub Pages is the verified live host. Not a code failure.</div></td>
+<td>flagged</td>
+<td><a href="https://vercel.com/docs/projects" target="_blank" rel="noopener">Vercel projects docs</a></td>
+<td>Manual: upgrade plan or wait for the 24h window before relying on Vercel checks.</td>
+</tr>
+<tr>
+<td><b>F-45-09</b><div class="small muted">severity: low</div></td>
+<td><b>GitHub Pages publishing source cannot be changed via API (403)</b><div class="small" style="margin-top:4px">Pages source is legacy main:/; an API attempt to change it returned 403 in a prior session. Only main root deploys.</div></td>
+<td>blocked by API</td>
+<td><a href="https://docs.github.com/en/rest/pages/pages" target="_blank" rel="noopener">GitHub Pages REST API</a> · <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">Publishing source docs</a></td>
+<td>Manual: adjust in repository Settings -&gt; Pages if a different source is ever required. Current setup (main:/) is what the workflows assume.</td>
+</tr>
+<tr>
+<td><b>F-45-10</b><div class="small muted">severity: info</div></td>
+<td><b>Candlestick chart constraints that shape the price graph</b><div class="small" style="margin-top:4px">period_interval ∈ {1, 60, 1440} minutes; max 5,000 periods per request; start_ts/end_ts in seconds; settled pre-cutoff markets need the /historical/ route; candles may lag a few seconds. These bounds are why the dashboard caps chart windows and uses seconds timestamps.</div></td>
+<td>verified (official doc rule)</td>
+<td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Get Market Candlesticks (official API reference)</a></td>
+<td>Implemented as documented; no action.</td>
+</tr>
+<tr>
+<td><b>F-45-11</b><div class="small muted">severity: low</div></td>
+<td><b>Relay-health report vs actual data: green health does not prove data freshness or auth safety</b><div class="small" style="margin-top:4px">Both Vercel /api/health endpoints returned ok:true authConfigured:false while a sibling route was handing out signed account data, and the collector cron never fired yet health stayed green because pushes ran it. Health signals in this repo describe configuration, not freshness or exposure.</div></td>
+<td>flagged (limitation)</td>
+<td><a href="https://vercel.com/docs/environment-variables" target="_blank" rel="noopener">Vercel environment variables</a> · <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Kalshi API environments</a></td>
+<td>api/health.js now derives authConfigured and privateRoutesLocked from env (this branch) and no longer states &#x27;No private key stored&#x27;; manual review should treat health as configuration-only.</td>
+</tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-16" style="margin-bottom:20px;">
+      <div class="card-header"><div><h2 class="card-title">4 · Raw responses behind F-45-01 (dated, unauthenticated GETs)</h2><p class="card-sub">Captured 2026-12-15T04:50–04:52Z through the out-of-sandbox page fetcher with no credentials. Bodies are verbatim except the demo account <code>user_id</code> UUID, replaced by <code>[REDACTED-DEMO-USER-ID]</code> for hygiene. Nothing was POSTed; no order route was called.</p></div></div>
+      <div class="card-pad">
+<details><summary><b>GET https://zencoryx-kalshi-demo.vercel.app/api/balance → 200</b> <span class="small muted">· raw JSON body</span></summary><pre style="white-space:pre-wrap;word-break:break-all;font-size:11px;background:#f7f8fa;padding:10px;border-radius:8px;border:1px solid var(--line);max-height:360px;overflow:auto">{&quot;balance&quot;:256863,&quot;balance_breakdown&quot;:[{&quot;balance&quot;:&quot;2558.6326&quot;,&quot;exchange_index&quot;:0},{&quot;balance&quot;:&quot;0.0000&quot;,&quot;exchange_index&quot;:1},{&quot;balance&quot;:&quot;10.0000&quot;,&quot;exchange_index&quot;:2},{&quot;balance&quot;:&quot;0.0000&quot;,&quot;exchange_index&quot;:3},{&quot;balance&quot;:&quot;0.0000&quot;,&quot;exchange_index&quot;:4}],&quot;balance_dollars&quot;:&quot;2568.6326&quot;,&quot;portfolio_value&quot;:130,&quot;portfolio_value_dollars&quot;:&quot;1.3000&quot;,&quot;updated_ts&quot;:1797310243}</pre></details>
+<details><summary><b>GET https://zencoryx-kalshi-demo.vercel.app/api/positions → 200</b> <span class="small muted">· raw JSON body</span></summary><pre style="white-space:pre-wrap;word-break:break-all;font-size:11px;background:#f7f8fa;padding:10px;border-radius:8px;border:1px solid var(--line);max-height:360px;overflow:auto">{&quot;cursor&quot;:&quot;&quot;,&quot;event_positions&quot;:[{&quot;event_exposure_dollars&quot;:&quot;1.300000&quot;,&quot;event_ticker&quot;:&quot;KXBTCY-27JAN0100&quot;,&quot;fees_paid_dollars&quot;:&quot;0.067400&quot;,&quot;realized_pnl_dollars&quot;:&quot;0.000000&quot;,&quot;total_cost_dollars&quot;:&quot;1.300000&quot;,&quot;total_cost_shares_fp&quot;:&quot;5.00&quot;}],&quot;market_positions&quot;:[{&quot;exchange_index&quot;:0,&quot;fees_paid_dollars&quot;:&quot;0.067400&quot;,&quot;last_updated_ts&quot;:&quot;2026-12-14T23:38:33.482531Z&quot;,&quot;market_exposure_dollars&quot;:&quot;1.300000&quot;,&quot;netting_enabled&quot;:false,&quot;position_fp&quot;:&quot;5.00&quot;,&quot;realized_pnl_dollars&quot;:&quot;0.000000&quot;,&quot;ticker&quot;:&quot;KXBTCY-27JAN0100-B42500&quot;,&quot;total_traded_dollars&quot;:&quot;1.300000&quot;}]}</pre></details>
+<details><summary><b>GET https://zencoryx-kalshi-demo.vercel.app/api/orders → 200</b> <span class="small muted">· raw JSON body</span></summary><pre style="white-space:pre-wrap;word-break:break-all;font-size:11px;background:#f7f8fa;padding:10px;border-radius:8px;border:1px solid var(--line);max-height:360px;overflow:auto">{&quot;cursor&quot;:&quot;&quot;,&quot;orders&quot;:[{&quot;action&quot;:&quot;sell&quot;,&quot;book_side&quot;:&quot;ask&quot;,&quot;client_order_id&quot;:&quot;zc-man-mxnx55nj&quot;,&quot;created_time&quot;:&quot;2026-12-14T23:43:37.318118Z&quot;,&quot;exchange_index&quot;:2,&quot;fill_count_fp&quot;:&quot;0.00&quot;,&quot;initial_count_fp&quot;:&quot;3.00&quot;,&quot;last_update_time&quot;:&quot;2026-12-14T23:43:37.318118Z&quot;,&quot;maker_fees_dollars&quot;:&quot;0.000000&quot;,&quot;maker_fill_cost_dollars&quot;:&quot;0.000000&quot;,&quot;no_price_dollars&quot;:&quot;0.0750&quot;,&quot;order_id&quot;:&quot;01a276f0-b828-7170-a835-05f936ccca59&quot;,&quot;outcome_side&quot;:&quot;no&quot;,&quot;remaining_count_fp&quot;:&quot;0.00&quot;,&quot;self_trade_prevention_type&quot;:&quot;taker_at_cross&quot;,&quot;side&quot;:&quot;yes&quot;,&quot;status&quot;:&quot;canceled&quot;,&quot;subaccount_number&quot;:0,&quot;taker_fees_dollars&quot;:&quot;0.000000&quot;,&quot;taker_fill_cost_dollars&quot;:&quot;0.000000&quot;,&quot;ticker&quot;:&quot;KXBTC15M-26DEC141845-45&quot;,&quot;type&quot;:&quot;limit&quot;,&quot;user_id&quot;:&quot;[REDACTED-DEMO-USER-ID]&quot;,&quot;yes_price_dollars&quot;:&quot;0.9250&quot;},{&quot;action&quot;:&quot;buy&quot;,&quot;book_side&quot;:&quot;bid&quot;,&quot;client_order_id&quot;:&quot;zc-man-mxnwynah&quot;,&quot;created_time&quot;:&quot;2026-12-14T23:38:33.482496Z&quot;,&quot;exchange_index&quot;:0,&quot;fill_count_fp&quot;:&quot;5.00&quot;,&quot;initial_count_fp&quot;:&quot;5.00&quot;,&quot;last_update_time&quot;:&quot;2026-12-14T23:38:33.482496Z&quot;,&quot;maker_fees_dollars&quot;:&quot;0.000000&quot;,&quot;maker_fill_cost_dollars&quot;:&quot;0.000000&quot;,&quot;no_price_dollars&quot;:&quot;0.7400&quot;,&quot;order_id&quot;:&quot;01a276ec-14a8-77cf-9665-2446a8748ed0&quot;,&quot;outcome_side&quot;:&quot;yes&quot;,&quot;remaining_count_fp&quot;:&quot;0.00&quot;,&quot;self_trade_prevention_type&quot;:&quot;taker_at_cross&quot;,&quot;side&quot;:&quot;yes&quot;,&quot;status&quot;:&quot;executed&quot;,&quot;subaccount_number&quot;:0,&quot;taker_fees_dollars&quot;:&quot;0.067400&quot;,&quot;taker_fill_cost_dollars&quot;:&quot;1.300000&quot;,&quot;ticker&quot;:&quot;KXBTCY-27JAN0100-B42500&quot;,&quot;type&quot;:&quot;limit&quot;,&quot;user_id&quot;:&quot;[REDACTED-DEMO-USER-ID]&quot;,&quot;yes_price_dollars&quot;:&quot;0.2600&quot;}]}</pre></details>
+<details><summary><b>GET https://zencoryx-kalshi-demo.vercel.app/api/health → 200</b> <span class="small muted">· raw JSON body</span></summary><pre style="white-space:pre-wrap;word-break:break-all;font-size:11px;background:#f7f8fa;padding:10px;border-radius:8px;border:1px solid var(--line);max-height:360px;overflow:auto">{&quot;ok&quot;:true,&quot;service&quot;:&quot;zencoryx1-readonly-kalshi-relay&quot;,&quot;environment&quot;:&quot;demo&quot;,&quot;authConfigured&quot;:false,&quot;note&quot;:&quot;No private key stored. Public Kalshi demo market-data reads only.&quot;}</pre></details>
+<details><summary><b>GET https://zencoryx1-kalshi-relay.vercel.app/api/health → 200</b> <span class="small muted">· raw JSON body</span></summary><pre style="white-space:pre-wrap;word-break:break-all;font-size:11px;background:#f7f8fa;padding:10px;border-radius:8px;border:1px solid var(--line);max-height:360px;overflow:auto">{&quot;ok&quot;:true,&quot;service&quot;:&quot;zencoryx1-readonly-kalshi-relay&quot;,&quot;environment&quot;:&quot;demo&quot;,&quot;authConfigured&quot;:false,&quot;note&quot;:&quot;No private key stored. Public Kalshi demo market-data reads only.&quot;}</pre></details>
+<details><summary><b>GET https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/portfolio → 200</b> <span class="small muted">· raw JSON body</span></summary><pre style="white-space:pre-wrap;word-break:break-all;font-size:11px;background:#f7f8fa;padding:10px;border-radius:8px;border:1px solid var(--line);max-height:360px;overflow:auto">{&quot;fetchedAt&quot;:&quot;2026-12-15T04:52:28.609Z&quot;,&quot;base&quot;:&quot;https://external-api.demo.kalshi.co/trade-api/v2&quot;,&quot;environment&quot;:&quot;demo&quot;,&quot;orders&quot;:{&quot;cursor&quot;:&quot;&quot;,&quot;orders&quot;:[{&quot;action&quot;:&quot;sell&quot;,&quot;book_side&quot;:&quot;ask&quot;,&quot;client_order_id&quot;:&quot;zc-man-mxnx55nj&quot;,&quot;created_time&quot;:&quot;2026-12-14T23:43:37.318118Z&quot;,&quot;exchange_index&quot;:2,&quot;fill_count_fp&quot;:&quot;0.00&quot;,&quot;initial_count_fp&quot;:&quot;3.00&quot;,&quot;last_update_time&quot;:&quot;2026-12-14T23:43:37.318118Z&quot;,&quot;maker_fees_dollars&quot;:&quot;0.000000&quot;,&quot;maker_fill_cost_dollars&quot;:&quot;0.000000&quot;,&quot;no_price_dollars&quot;:&quot;0.0750&quot;,&quot;order_id&quot;:&quot;01a276f0-b828-7170-a835-05f936ccca59&quot;,&quot;outcome_side&quot;:&quot;no&quot;,&quot;remaining_count_fp&quot;:&quot;0.00&quot;,&quot;self_trade_prevention_type&quot;:&quot;taker_at_cross&quot;,&quot;side&quot;:&quot;yes&quot;,&quot;status&quot;:&quot;canceled&quot;,&quot;subaccount_number&quot;:0,&quot;taker_fees_dollars&quot;:&quot;0.000000&quot;,&quot;taker_fill_cost_dollars&quot;:&quot;0.000000&quot;,&quot;ticker&quot;:&quot;KXBTC15M-26DEC141845-45&quot;,&quot;type&quot;:&quot;limit&quot;,&quot;user_id&quot;:&quot;[REDACTED-DEMO-USER-ID]&quot;,&quot;yes_price_dollars&quot;:&quot;0.9250&quot;},{&quot;action&quot;:&quot;buy&quot;,&quot;book_side&quot;:&quot;bid&quot;,&quot;client_order_id&quot;:&quot;zc-man-mxnwynah&quot;,&quot;created_time&quot;:&quot;2026-12-14T23:38:33.482496Z&quot;,&quot;exchange_index&quot;:0,&quot;fill_count_fp&quot;:&quot;5.00&quot;,&quot;initial_count_fp&quot;:&quot;5.00&quot;,&quot;last_update_time&quot;:&quot;2026-12-14T23:38:33.482496Z&quot;,&quot;maker_fees_dollars&quot;:&quot;0.000000&quot;,&quot;maker_fill_cost_dollars&quot;:&quot;0.000000&quot;,&quot;no_price_dollars&quot;:&quot;0.7400&quot;,&quot;order_id&quot;:&quot;01a276ec-14a8-77cf-9665-2446a8748ed0&quot;,&quot;outcome_side&quot;:&quot;yes&quot;,&quot;remaining_count_fp&quot;:&quot;0.00&quot;,&quot;self_trade_prevention_type&quot;:&quot;taker_at_cross&quot;,&quot;side&quot;:&quot;yes&quot;,&quot;status&quot;:&quot;executed&quot;,&quot;subaccount_number&quot;:0,&quot;taker_fees_dollars&quot;:&quot;0.067400&quot;,&quot;taker_fill_cost_dollars&quot;:&quot;1.300000&quot;,&quot;ticker&quot;:&quot;KXBTCY-27JAN0100-B42500&quot;,&quot;type&quot;:&quot;limit&quot;,&quot;user_id&quot;:&quot;[REDACTED-DEMO-USER-ID]&quot;,&quot;yes_price_dollars&quot;:&quot;0.2600&quot;}]},&quot;balance&quot;:{&quot;balance&quot;:256863,&quot;balance_breakdown&quot;:[{&quot;balance&quot;:&quot;2558.6326&quot;,&quot;exchange_index&quot;:0},{&quot;balance&quot;:&quot;0.0000&quot;,&quot;exchange_index&quot;:1},{&quot;balance&quot;:&quot;10.0000&quot;,&quot;exchange_index&quot;:2},{&quot;balance&quot;:&quot;0.0000&quot;,&quot;exchange_index&quot;:3},{&quot;balance&quot;:&quot;0.0000&quot;,&quot;exchange_index&quot;:4}],&quot;balance_dollars&quot;:&quot;2568.6326&quot;,&quot;portfolio_value&quot;:130,&quot;portfolio_value_dollars&quot;:&quot;1.3000&quot;,&quot;updated_ts&quot;:1797310348},&quot;positions&quot;:{&quot;cursor&quot;:&quot;&quot;,&quot;event_positions&quot;:[{&quot;event_exposure_dollars&quot;:&quot;1.300000&quot;,&quot;event_ticker&quot;:&quot;KXBTCY-27JAN0100&quot;,&quot;fees_paid_dollars&quot;:&quot;0.067400&quot;,&quot;realized_pnl_dollars&quot;:&quot;0.000000&quot;,&quot;total_cost_dollars&quot;:&quot;1.300000&quot;,&quot;total_cost_shares_fp&quot;:&quot;5.00&quot;}],&quot;market_positions&quot;:[{&quot;exchange_index&quot;:0,&quot;fees_paid_dollars&quot;:&quot;0.067400&quot;,&quot;last_updated_ts&quot;:&quot;2026-12-14T23:38:33.482531Z&quot;,&quot;market_exposure_dollars&quot;:&quot;1.300000&quot;,&quot;netting_enabled&quot;:false,&quot;position_fp&quot;:&quot;5.00&quot;,&quot;realized_pnl_dollars&quot;:&quot;0.000000&quot;,&quot;ticker&quot;:&quot;KXBTCY-27JAN0100-B42500&quot;,&quot;total_traded_dollars&quot;:&quot;1.300000&quot;}]},&quot;fills&quot;:{&quot;cursor&quot;:&quot;&quot;,&quot;fills&quot;:[{&quot;action&quot;:&quot;buy&quot;,&quot;book_side&quot;:&quot;bid&quot;,&quot;count_fp&quot;:&quot;5.00&quot;,&quot;created_time&quot;:&quot;2026-12-14T23:38:33.482496Z&quot;,&quot;exchange_index&quot;:0,&quot;fee_cost&quot;:&quot;0.067400&quot;,&quot;fill_id&quot;:&quot;072bad59-ab39-a33d-cef8-eab620fd57cf&quot;,&quot;is_taker&quot;:true,&quot;market_ticker&quot;:&quot;KXBTCY-27JAN0100-B42500&quot;,&quot;no_price_dollars&quot;:&quot;0.7400&quot;,&quot;order_id&quot;:&quot;01a276ec-14a8-77cf-9665-2446a8748ed0&quot;,&quot;outcome_side&quot;:&quot;yes&quot;,&quot;side&quot;:&quot;yes&quot;,&quot;subaccount_number&quot;:0,&quot;ticker&quot;:&quot;KXBTCY-27JAN0100-B42500&quot;,&quot;trade_id&quot;:&quot;072bad59-ab39-a33d-cef8-eab620fd57cf&quot;,&quot;ts&quot;:1797291513,&quot;yes_price_dollars&quot;:&quot;0.2600&quot;}]}}</pre></details>
+<details><summary><b>GET https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/health → 200</b> <span class="small muted">· raw JSON body</span></summary><pre style="white-space:pre-wrap;word-break:break-all;font-size:11px;background:#f7f8fa;padding:10px;border-radius:8px;border:1px solid var(--line);max-height:360px;overflow:auto">{&quot;ok&quot;:true,&quot;service&quot;:&quot;zencoryx1-kalshi-desk&quot;,&quot;demoBase&quot;:&quot;https://external-api.demo.kalshi.co/trade-api/v2&quot;,&quot;productionBase&quot;:&quot;https://external-api.kalshi.com/trade-api/v2&quot;,&quot;keyConfigured&quot;:true,&quot;signingKeyImported&quot;:true,&quot;demoOrdersEnabled&quot;:false,&quot;defaultMarketEnv&quot;:&quot;prod (public read-only)&quot;,&quot;privateRoutes&quot;:&quot;demo only&quot;,&quot;time&quot;:&quot;2026-12-15T04:52:25.980Z&quot;,&quot;health&quot;:{&quot;demo&quot;:{&quot;path&quot;:&quot;/trade-api/v2/exchange/status&quot;,&quot;query&quot;:&quot;&quot;,&quot;status&quot;:200,&quot;ms&quot;:283,&quot;signed&quot;:true,&quot;base&quot;:&quot;https://external-api.demo.kalshi.co/trade-api/v2&quot;,&quot;fetchedAt&quot;:&quot;2026-12-15T04:52:26.264Z&quot;},&quot;prod&quot;:{&quot;path&quot;:&quot;/trade-api/v2/exchange/status&quot;,&quot;query&quot;:&quot;&quot;,&quot;status&quot;:200,&quot;ms&quot;:91,&quot;signed&quot;:false,&quot;base&quot;:&quot;https://external-api.kalshi.com/trade-api/v2&quot;,&quot;fetchedAt&quot;:&quot;2026-12-15T04:52:26.355Z&quot;}},&quot;sources&quot;:{&quot;environments&quot;:&quot;https://docs.kalshi.com/getting_started/api_environments&quot;,&quot;signing&quot;:&quot;https://docs.kalshi.com/getting_started/quick_start_authenticated_requests&quot;}}</pre></details>
+      </div>
+    </div>
+
+    <div class="card mb-16" style="margin-bottom:20px;">
+      <div class="card-header"><div><h2 class="card-title">5 · Official sources used for this page</h2><p class="card-sub">All links fetched and read on 2026-12-15 (UTC).</p></div></div>
+      <div class="card-pad">
+        <ul class="src">
+<li><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Kalshi API environments</a> — https://docs.kalshi.com/getting_started/api_environments</li>
+<li><a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">Kalshi demo environment</a> — https://docs.kalshi.com/getting_started/demo_env</li>
+<li><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Kalshi API keys</a> — https://docs.kalshi.com/getting_started/api_keys</li>
+<li><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Kalshi authenticated requests (signing)</a> — https://docs.kalshi.com/getting_started/quick_start_authenticated_requests</li>
+<li><a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">Kalshi market data quick start</a> — https://docs.kalshi.com/getting_started/quick_start_market_data</li>
+<li><a href="https://docs.kalshi.com/getting_started/quick_start_websockets" target="_blank" rel="noopener">Kalshi WebSocket quick start</a> — https://docs.kalshi.com/getting_started/quick_start_websockets</li>
+<li><a href="https://docs.kalshi.com/api-reference/exchange/get-exchange-status" target="_blank" rel="noopener">Get Exchange Status</a> — https://docs.kalshi.com/api-reference/exchange/get-exchange-status</li>
+<li><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance</a> — https://docs.kalshi.com/api-reference/portfolio/get-balance</li>
+<li><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order (V2)</a> — https://docs.kalshi.com/api-reference/orders/create-order-v2</li>
+<li><a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">Get Market Orderbook</a> — https://docs.kalshi.com/api-reference/market/get-market-orderbook</li>
+<li><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Get Market Candlesticks</a> — https://docs.kalshi.com/api-reference/market/get-market-candlesticks</li>
+<li><a href="https://docs.github.com/en/rest/pages/pages" target="_blank" rel="noopener">GitHub Pages REST API</a> — https://docs.github.com/en/rest/pages/pages</li>
+<li><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">GitHub Pages publishing source</a> — https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site</li>
+<li><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows" target="_blank" rel="noopener">GitHub Actions events (schedule)</a> — https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows</li>
+<li><a href="https://docs.github.com/en/rest/actions/secrets" target="_blank" rel="noopener">GitHub Actions secrets API</a> — https://docs.github.com/en/rest/actions/secrets</li>
+<li><a href="https://vercel.com/docs/projects" target="_blank" rel="noopener">Vercel projects</a> — https://vercel.com/docs/projects</li>
+<li><a href="https://vercel.com/docs/environment-variables" target="_blank" rel="noopener">Vercel environment variables</a> — https://vercel.com/docs/environment-variables</li>
+<li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security" target="_blank" rel="noopener">Supabase Row Level Security</a> — https://supabase.com/docs/guides/database/postgres/row-level-security</li>
+<li><a href="https://supabase.com/docs/guides/api/securing-your-api" target="_blank" rel="noopener">Supabase securing your API</a> — https://supabase.com/docs/guides/api/securing-your-api</li>
+<li><a href="https://developers.notion.com/guides/get-started/quick-start" target="_blank" rel="noopener">Notion API quickstart</a> — https://developers.notion.com/guides/get-started/quick-start</li>
+<li><a href="https://developers.google.com/docs/api/how-tos/move-text" target="_blank" rel="noopener">Google Docs API</a> — https://developers.google.com/docs/api/how-tos/move-text</li>
+<li><a href="https://developers.google.com/sheets/api/guides/values" target="_blank" rel="noopener">Google Sheets API</a> — https://developers.google.com/sheets/api/guides/values</li>
+<li><a href="https://developers.google.com/slides/api/guides/overview" target="_blank" rel="noopener">Google Slides API</a> — https://developers.google.com/slides/api/guides/overview</li>
+<li><a href="https://developers.google.com/drive/api/guides/search-files" target="_blank" rel="noopener">Google Drive API</a> — https://developers.google.com/drive/api/guides/search-files</li>
+<li><a href="https://linear.app/docs/projects" target="_blank" rel="noopener">Linear projects docs</a> — https://linear.app/docs/projects</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      Demo environment only — not financial advice. Related: <a href="../review-2026-12-15.html">2026-12-15 line-by-line review</a> · <a href="../COORDINATION.md">COORDINATION.md</a> · <a href="../LIMITATIONS.md">LIMITATIONS.md</a> · <a href="connected-tools.json">connected-tools.json</a>.
+    </div>
+  </main>
+</div>
+</body>
+</html>

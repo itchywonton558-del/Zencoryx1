@@ -244,6 +244,216 @@
         }
       ],
       "resolution": "No authenticated demo calls, orders, or external app mutations were performed in this session. Prior-session external resources remain intact and documented in COORDINATION.md and LIMITATIONS.md; rotate the exposed key before any authenticated use."
+    },
+    {
+      "id": "F-45-01",
+      "severity": "high",
+      "status": "fix committed in arena/45ae56dd-zencoryx1 \u2014 deploy pending",
+      "title": "Two deployed proxies serve signed Kalshi DEMO account data to unauthenticated callers",
+      "detail": "On 2026-12-15 (04:50\u201304:52Z) unauthenticated GETs to https://zencoryx-kalshi-demo.vercel.app/api/balance, /api/positions, /api/orders and https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/portfolio returned HTTP 200 with signed demo-account data (balance 256863 -> balance_dollars 2568.6326, portfolio_value 130; position KXBTCY-27JAN0100-B42500 position_fp 5.00; 2 orders; account user_id present). /api/health on the same Vercel host still returned authConfigured:false and 'No private key stored'. Demo environment only (mock funds); no order route was called and demoOrdersEnabled stayed false.",
+      "sources": [
+        {
+          "label": "Kalshi authenticated requests (signing)",
+          "url": "https://docs.kalshi.com/getting_started/quick_start_authenticated_requests"
+        },
+        {
+          "label": "Kalshi API keys",
+          "url": "https://docs.kalshi.com/getting_started/api_keys"
+        },
+        {
+          "label": "Get Balance (API reference)",
+          "url": "https://docs.kalshi.com/api-reference/portfolio/get-balance"
+        },
+        {
+          "label": "Create Order (V2)",
+          "url": "https://docs.kalshi.com/api-reference/orders/create-order-v2"
+        }
+      ],
+      "resolution": "Fail-closed DESK_ACCESS_TOKEN gate added to every signed/private route (server/desk-gate.js, api/*.js, server/*.js, supabase/functions/kalshi/index.ts) and api/health.js now derives config from env. Both Vercel projects and the Supabase function must be redeployed from main, and the demo key rotated. Until then the exposure remains live. Raw dated bodies: tools/connected-tools.json (raw_f45_01) and tools/connected-tools.html."
+    },
+    {
+      "id": "F-45-02",
+      "severity": "info",
+      "status": "flagged",
+      "title": "Collector cron declared but zero schedule-event runs repo-wide",
+      "detail": "kalshi-live.yml declares on.schedule cron '*/15 * * * *'. On 2026-12-15T05:00Z, 203 workflow runs contained 0 schedule events (push 115, dynamic 52, pull_request 29, workflow_dispatch 7); the collector's 21 runs were push 17 + workflow_dispatch 4. Snapshot freshness relies on pushes/dispatches, not the cron.",
+      "sources": [
+        {
+          "label": "GitHub Actions events: schedule",
+          "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows"
+        },
+        {
+          "label": "GitHub Pages REST API",
+          "url": "https://docs.github.com/en/rest/pages/pages"
+        }
+      ],
+      "resolution": "Manual: confirm Settings -> Actions scheduled workflows are enabled and the workflow exists on the default branch. No code change made."
+    },
+    {
+      "id": "F-45-03",
+      "severity": "medium",
+      "status": "open (manual action required)",
+      "title": "Exposed demo API key must be rotated; key material server-side only",
+      "detail": "Prior sessions flagged a pasted Ed25519 demo key. No key material exists in tracked files (credential-hygiene scan passes), but the deployed proxies still sign with the configured key and F-45-01 exposes signed outputs.",
+      "sources": [
+        {
+          "label": "Kalshi API keys",
+          "url": "https://docs.kalshi.com/getting_started/api_keys"
+        },
+        {
+          "label": "Kalshi authenticated requests (signing)",
+          "url": "https://docs.kalshi.com/getting_started/quick_start_authenticated_requests"
+        }
+      ],
+      "resolution": "Manual: revoke the old demo key, create a fresh one, store it only as a Vercel/Supabase/GitHub Actions secret. Not performed here (no admin access, no key material)."
+    },
+    {
+      "id": "F-45-04",
+      "severity": "low",
+      "status": "verified live (connector disconnected)",
+      "title": "Vercel connector disconnected \u2014 gate fix cannot be deployed from this session",
+      "detail": "Arena Vercel connector returned disconnected; only public HTTP responses were observable. The DESK_ACCESS_TOKEN gate is committed on branch arena/45ae56dd-zencoryx1 but not deployed.",
+      "sources": [
+        {
+          "label": "Vercel projects docs",
+          "url": "https://vercel.com/docs/projects"
+        },
+        {
+          "label": "Vercel environment variables",
+          "url": "https://vercel.com/docs/environment-variables"
+        }
+      ],
+      "resolution": "Manual: redeploy both Vercel projects from main, set DESK_ACCESS_TOKEN, and re-run the probe expecting 403 private_routes_locked."
+    },
+    {
+      "id": "F-45-05",
+      "severity": "low",
+      "status": "login-gated today",
+      "title": "Linear / Notion / Google Docs / Sheets / Slides / Drive not re-verified on 2026-12-15",
+      "detail": "All six vendor apps are behind sign-in and their Arena connectors are disconnected; content created 2026-12-14 could not be re-read. Values for them are left blank in tools/connected-tools.html and not inferred.",
+      "sources": [
+        {
+          "label": "Notion API quickstart",
+          "url": "https://developers.notion.com/guides/get-started/quick-start"
+        },
+        {
+          "label": "Google Docs API",
+          "url": "https://developers.google.com/docs/api/how-tos/move-text"
+        },
+        {
+          "label": "Google Sheets API",
+          "url": "https://developers.google.com/sheets/api/guides/values"
+        },
+        {
+          "label": "Google Slides API",
+          "url": "https://developers.google.com/slides/api/guides/overview"
+        },
+        {
+          "label": "Google Drive API",
+          "url": "https://developers.google.com/drive/api/guides/search-files"
+        },
+        {
+          "label": "Linear projects docs",
+          "url": "https://linear.app/docs/projects"
+        }
+      ],
+      "resolution": "Manual: reconnect each app in Arena and diff its content against the repository files."
+    },
+    {
+      "id": "F-45-06",
+      "severity": "info",
+      "status": "verified live (limitation)",
+      "title": "WebSocket unavailable from the browser: handshake needs signed headers",
+      "detail": "Official WS docs require an authenticated handshake; browsers cannot send custom WS headers. Dashboard falls back to REST polling; prior probe recorded anonymous handshake HTTP 401.",
+      "sources": [
+        {
+          "label": "Kalshi WebSocket quick start",
+          "url": "https://docs.kalshi.com/getting_started/quick_start_websockets"
+        }
+      ],
+      "resolution": "Accepted limitation; polling cadence is documented on the dashboards. A server-side WS bridge would require rotated credentials."
+    },
+    {
+      "id": "F-45-07",
+      "severity": "info",
+      "status": "open (needs admin)",
+      "title": "Supabase RLS not re-inspected today; sync disabled (secrets unset)",
+      "detail": "The RLS claim (27 tables, no anon policies) is carried from the 2026-12-14 record and NOT re-verified on 2026-12-15 because the Supabase connector is disconnected. Collector snapshot reports supabase_sync:false (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not set).",
+      "sources": [
+        {
+          "label": "Supabase Row Level Security",
+          "url": "https://supabase.com/docs/guides/database/postgres/row-level-security"
+        },
+        {
+          "label": "Supabase securing your API",
+          "url": "https://supabase.com/docs/guides/api/securing-your-api"
+        }
+      ],
+      "resolution": "Manual: reconnect Supabase, re-list policies, set secrets only if remote persistence is wanted; keep client writes off."
+    },
+    {
+      "id": "F-45-08",
+      "severity": "info",
+      "status": "flagged",
+      "title": "Vercel PR checks rate-limited on the Hobby plan",
+      "detail": "Vercel status checks on prior PRs and main failed with 'Deployment rate limited \u2014 retry in 24 hours'; not a code failure. GitHub Pages is the verified live host.",
+      "sources": [
+        {
+          "label": "Vercel projects docs",
+          "url": "https://vercel.com/docs/projects"
+        }
+      ],
+      "resolution": "Manual: upgrade or wait for the 24h window before relying on Vercel checks."
+    },
+    {
+      "id": "F-45-09",
+      "severity": "low",
+      "status": "blocked by API",
+      "title": "GitHub Pages publishing source cannot be changed via API (403)",
+      "detail": "Pages source is legacy main:/; a prior API attempt to change it returned 403. Only main root deploys, which matches current workflows.",
+      "sources": [
+        {
+          "label": "GitHub Pages REST API",
+          "url": "https://docs.github.com/en/rest/pages/pages"
+        },
+        {
+          "label": "GitHub Pages publishing source",
+          "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site"
+        }
+      ],
+      "resolution": "Manual: adjust in repository Settings -> Pages only if a different source is ever required."
+    },
+    {
+      "id": "F-45-10",
+      "severity": "info",
+      "status": "verified (official doc rule)",
+      "title": "Candlestick chart constraints that shape the price graph",
+      "detail": "period_interval in {1, 60, 1440} minutes; at most 5,000 periods per request else 400 bad_request; start_ts/end_ts are Unix seconds (milliseconds -> 400); candles can lag a few seconds; pre-cutoff settled markets need /historical/markets/{ticker}/candlesticks.",
+      "sources": [
+        {
+          "label": "Get Market Candlesticks",
+          "url": "https://docs.kalshi.com/api-reference/market/get-market-candlesticks"
+        }
+      ],
+      "resolution": "Implemented as documented (chart windows capped, seconds timestamps); no action."
+    },
+    {
+      "id": "F-45-11",
+      "severity": "low",
+      "status": "flagged (limitation)",
+      "title": "Green health signal does not prove fresh or auth-safe data",
+      "detail": "Both Vercel /api/health endpoints returned ok:true authConfigured:false while a sibling route exposed signed account data, and the collector cron never fired yet health stayed green because pushes ran it. Health signals describe configuration, not freshness or exposure.",
+      "sources": [
+        {
+          "label": "Vercel environment variables",
+          "url": "https://vercel.com/docs/environment-variables"
+        },
+        {
+          "label": "Kalshi API environments",
+          "url": "https://docs.kalshi.com/getting_started/api_environments"
+        }
+      ],
+      "resolution": "api/health.js now derives authConfigured and privateRoutesLocked from env (this branch). Manual review should treat health as configuration-only. See tools/connected-tools.html."
     }
   ]
 }

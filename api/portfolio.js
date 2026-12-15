@@ -7,6 +7,7 @@
 // https://docs.kalshi.com/getting_started/demo_env
 // https://docs.kalshi.com/getting_started/quick_start_create_order
 import crypto from 'node:crypto';
+import gate from '../server/desk-gate.js';
 const BASE = (process.env.KALSHI_API_BASE || process.env.KALSHI_BASE_URL || 'https://external-api.demo.kalshi.co/trade-api/v2').replace(/\/+$/, '');
 function getKeyId() { return process.env.KALSHI_API_KEY_ID || process.env.KALSHI_KEY_ID || ''; }
 function getPem() {
@@ -38,9 +39,13 @@ async function call(method, path, jsonBody) {
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-desk-token');
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (!configured()) return res.status(503).json({ configured: false, error: 'authenticated bridge not configured: set KALSHI_API_KEY_ID + KALSHI_PRIVATE_KEY_PEM (rotated key) in server env only' });
+  // F-45-01 (2026-12-15): signed demo-account bridge is fail-closed behind DESK_ACCESS_TOKEN.
+  // This file is ESM; server/desk-gate.js is CommonJS, so default-import exposes its fields.
+  const decided = gate.privateRouteDecision(req);
+  if (decided.status) return res.status(decided.status).json(decided.body);
   try {
     if (req.method === 'GET') {
       const what = String((req.query && req.query.what) || 'balance');

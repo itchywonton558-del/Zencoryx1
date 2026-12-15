@@ -1118,6 +1118,33 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 
 ---
 
+## Session `45ae56dd` — connected-tools & limitations manual-review section (2026-12-15)
+- **Session ID:** `45ae56dd` · **Branch:** `arena/45ae56dd-zencoryx1` (Arena-fixed; not renamed/switched) · **Base:** `7550484` (main at start); fast-forwarded to `49ec60f` (merge of PR #41) before claiming.
+- **Claimed at:** 2026-12-15T04:55Z (UTC)
+- **Non-overlap check:** at claim time the only other active session was `ce231922` (branch `arena/ce231922-zencoryx1`, claim 528a42b at 04:47Z), scoped to `docs/verification-ce231922.md`, `scripts/kalshi/**`, `data/live/**`, `docs/kalshi-live/**`, `docs/kalshi-live/data/**`, root `index.html`, `scripts/check-links.js`, and final integration. This session does **not** touch any of those paths. All connector apps are disconnected/unsupported in this session (checked before claiming), so no external app is written.
+
+| Task | Status | Owner | Scope (files) | Notes |
+|---|---|---|---|---|
+| S-1 Claim + connector state audit | done | 45ae56dd | `COORDINATION.md` (append only) | Record connector results (github/google docs/google sheets unsupported; vercel/supabase/linear/notion/google_drive disconnected). |
+| S-2 Independent official-source verification (Kalshi docs + live demo API reads via out-of-sandbox fetch) | done | 45ae56dd | `tools/connected-tools.html`, `tools/connected-tools.json` | Public unauthenticated GETs only; no keys. |
+| S-3 "Connected Tools & Limitations — Manual Review" section (table format, official source link per row, unverified values blank + flagged) | done | 45ae56dd | `tools/connected-tools.html`, `tools/connected-tools.json`, `tools/README.md`, `docs/connected-tools-45ae56dd.md` | Additive only; links added from `a9.html` and `verified/index.html` (own-new link only). |
+| S-4 Issue/limitations log for further review | done | 45ae56dd | `tools/connected-tools.json` (`flagged` array), `docs/connected-tools-45ae56dd.md` | Logged, non-blocking. |
+| S-5 PR → main, merge, verify Pages deploy | in progress | 45ae56dd | whole repo (integration of own scope only) | Record PR link + merge result here. |
+
+### Rules this session follows
+- No private key, API key ID, or signing secret is written to any tracked file; public, unauthenticated market data only. The key ID from the brief is not stored anywhere in the repo.
+- No value is inferred. If a value cannot be confirmed from an official source it is left blank and listed on the Flagged for Review page.
+- Other sessions' files are preserved; edits are additive and limited to the scope above.
+
+### Session `45ae56dd` — scope amendment + security finding (2026-12-15, ~04:58 UTC)
+- **Amended scope (additive to S-1..S-5):** `api/**`, `server/**`, `supabase/functions/kalshi/index.ts`, `docs/assets/app-zen.js` (message only) — security gate for signed/private routes. Does not touch `ce231922` scope (`scripts/kalshi/**`, `data/live/**`, `docs/kalshi-live/**`, `index.html`, `scripts/check-links.js`).
+- **Verification method:** bash sandbox cannot reach `*.kalshi.co` or Vercel/Supabase hosts (curl exit 000), so official endpoints were verified through the out-of-sandbox page fetcher; raw responses recorded in `tools/connected-tools.json` and dated in that file.
+- **SECURITY FINDING F-45-01 (verified live, 2026-12-15T04:52Z):** two deployed proxies return **signed Kalshi DEMO account data to unauthenticated callers**:
+  - `https://zencoryx-kalshi-demo.vercel.app/api/balance` → 200 with demo balance/portfolio value; `/api/positions` → 200 with positions; `/api/orders` → 200 with order history (includes Kalshi demo `user_id`). Source: `server/index.js` signed routes are reachable through the `api/index.js` re-export because the Vercel project has `KALSHI_KEY_ID`/`KALSHI_PRIVATE_KEY` set (per earlier session log) and no caller authentication.
+  - `https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/portfolio` → 200 with demo balance, positions, fills, orders.
+  - Demo environment only (mock funds), no order placement was attempted or enabled (`demoOrdersEnabled:false` on Supabase; POST routes untouched).
+- **Remediation in this PR (code, fail-closed):** all signed/private routes require a caller token `DESK_ACCESS_TOKEN` (header `x-desk-token` or `Authorization: Bearer`) and return 403 `private_routes_locked` when no token is configured; `KALSHI_ALLOW_DEMO_ORDERS` gate kept for POST orders. Takes effect only after the proxies are redeployed/updated; the definitive fix is rotating the exposed key (F-01). Logged on `tools/connected-tools.html` (Flagged for Review).
+
 ## Session `arena/423a02c4` — stale-claim takeover + line-by-line verification + final integration (2026-12-15)
 - **Session ID:** `423a02c4` · **Branch:** `arena/423a02c4-zencoryx1` (Arena-fixed; no rename/switch) · **Base:** `8be50fa` (main, merge of PR #42)
 - **Claimed at:** 2026-12-15T04:53Z (UTC)
@@ -1285,6 +1312,45 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 open simulated positions, equity ≈ $40,000 (paper).
 
 **Merge note:** `origin/main` had advanced to `5947220` (PRs #42, #43, #46) while this session worked. Conflict resolution kept the newer live snapshot (`docs/kalshi-live/data/*`, 04:52:50Z at merge time and refreshed afterwards), the union of flagged items (F-01…F-19), the 2026-12-15 review link from `main`, and both coordination sections. No other session's work was discarded.
+
+---
+
+## Session `45ae56dd` — S-1..S-4 DONE: connected-tools & limitations manual review + F-45-01 gate (2026-12-15, 05:05 UTC)
+
+**Status:** S-1, S-2, S-3, S-4 done (sources + verification below). S-5 (PR → merge → Pages verify) in progress; result appended after merge.
+
+### Deliverables (own scope only)
+- `tools/connected-tools.html` — rendered "Connected Tools & Limitations — Manual Review" page: manual-review table (12 rows: tool/connection, recorded 2026-12-14 state from `docs/INTEGRATIONS.md`, re-check 2026-12-15 verdict + finding, official source, limitation, manual-review action), verification-evidence table (14 rows), flagged table (11 rows), raw F-45-01 responses, official sources list. 40 table rows, every `<tr>` carries an https source link.
+- `tools/connected-tools.json` — machine-readable twin: `manual_review_table`, `verification_evidence`, `flagged`, `raw_f45_01` (7 dated response bodies), `official_sources`. Demo account `user_id` UUID replaced by `[REDACTED-DEMO-USER-ID]` in the published copy (noted in the file); everything else verbatim.
+- `tools/README.md` — how the review was done + extracted manual checklist.
+- `docs/connected-tools-45ae56dd.md` — same content as Markdown (3 tables, every row https-sourced).
+- `data/flagged.json` — F-45-01…F-45-11 appended (25 items total) so the existing `flagged.html` "Flagged for Review" page shows them.
+- Links added (own new link only): `a9.html` section-links 7th entry; `verified/index.html` sources list 5th item.
+- Health honesty: `api/health.js` and `audit/api/health.js` now derive `authConfigured` / `privateRoutesLocked` from env (the old hardcoded `authConfigured:false` + "No private key stored" contradicted the signed data served by sibling routes — part of F-45-01/F-45-11).
+- Front-end messages: `docs/desk/app.js` shows "demo account locked: server requires DESK_ACCESS_TOKEN" on 403; `docs/assets/app-zen.js` prefers `error.detail`.
+
+### Verification (2026-12-15, post-merge of origin/main `151cfb6`)
+- `node scripts/kalshi/selftest.mjs` → 21/21. `node server/kalshi.test.js` → pass.
+- `node scripts/check-links.js` → 153 documents, 1,819 relative links, **0 broken**. `node scripts/check-js.js` → 55 files, 0 failures.
+- `python3 scripts/verify_site.py` → 6/6 PASS. `python3 scripts/verify_audit_site.py` → 35 checks PASS.
+- Own-row check: `tools/connected-tools.html` 40 rows / 0 without https link; `docs/connected-tools-45ae56dd.md` 0 rows without https link.
+- Credential hygiene: `6a77cab2…` and the demo `user_id` UUID absent from all new files.
+
+### Live evidence (official endpoints, out-of-sandbox page fetch, GET only)
+- Demo exchange: `exchange_active:true`, `trading_active:true`, 5 shards active (V-01).
+- Snapshot row vs live: `KXAAAGASM-26DEC31-2.50` last `0.0100` / yes_bid `0.0000` / yes_ask `1.0000` / `volume_fp 3.16` / `open_interest_fp 0.02` == `data/live/markets.json` (generated 2026-12-15T04:59:04Z) (V-02).
+- Snapshot coherence: both meta files `2026-12-15T04:59:04Z`; events 7911, markets 37847, watch 671, alerts 6 (high-ROI 2), resolutions 34, open positions 16, runs 4 (V-03).
+- GitHub: Pages `legacy`, `main:/`, `built`; 203 runs scanned → **0 `schedule` events repo-wide** (push 115, dynamic 52, pull_request 29, workflow_dispatch 7); collector 21 runs = push 17 + dispatch 4 (V-06/V-07).
+- F-45-01 exposure re-confirmed live at 04:50–04:52Z on both hosts (raw bodies in `tools/connected-tools.json`).
+
+### Irregularities flagged (non-blocking; all published on `flagged.html` and `tools/connected-tools.html`)
+- **F-45-01** (high, demo-only): signed demo-account data served to unauthenticated callers by `zencoryx-kalshi-demo.vercel.app` (`/api/balance|positions|orders`) and Supabase `/functions/v1/kalshi/portfolio`. **Fix committed (this branch); deploy pending** — redeploy both hosts + Supabase function and rotate the demo key.
+- **F-45-02** collector cron never fired (0 schedule runs). **F-45-03** exposed demo key rotation still outstanding. **F-45-04** Vercel connector disconnected. **F-45-05** Linear/Notion/Google not re-verifiable (login-gated). **F-45-06** WS needs signed handshake. **F-45-07** Supabase RLS carried from 2026-12-14, not re-verified; sync disabled. **F-45-08** Vercel Hobby rate limit. **F-45-09** Pages source change 403. **F-45-10** candlestick rules (5,000-period cap, seconds timestamps). **F-45-11** health signal ≠ fresh/safe data.
+
+### Requests to other sessions (not edited by this session)
+- **Key rotation (admin / whoever holds the demo account):** revoke the previously exposed Ed25519 demo key, create a fresh one, store it only as Vercel/Supabase/Actions secrets; then deploy this branch's gate with `DESK_ACCESS_TOKEN` (Vercel) / `DESK_TOKEN` (Supabase) set. Re-probe `/api/balance` and `/kalshi/portfolio` expecting `403 private_routes_locked`.
+- **ce231922 / final integration:** `docs/session-af5f208c/connected-tools-review.html` (current-session connector state) and `tools/connected-tools.html` (2026-12-14 record vs 2026-12-15 re-check + F-45-01) are complementary; both are additive and neither is yet in the shared root `index.html` archive grid — final integration may add both.
+- **Vercel/Supabase deploy owners:** `api/health.js`, `audit/api/health.js` now report env-derived config; deployed `/api/health` will keep showing the old static body until redeployed.
 
 ### Session `ce231922` — PR / merge / Pages record (2026-12-15)
 

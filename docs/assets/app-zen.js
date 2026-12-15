@@ -448,7 +448,7 @@ function bindControls(){
   $('#btn-demo-refresh')?.addEventListener('click', async ()=>{
     const el=$('#demo-portfolio');
     try { const b=await (await fetch('/api/portfolio/balance')).json();
-      el.innerHTML = b.balance_dollars!==undefined? `<p>Demo balance: <strong>${fmt$(b.balance_dollars)}</strong> · Portfolio value: <strong>${fmt$(b.portfolio_value_dollars)}</strong> <span class="small">(source: GET /portfolio/balance via server proxy)</span></p>` : `<p class="small">${esc(b.error?.message||JSON.stringify(b))}</p>`;
+      el.innerHTML = b.balance_dollars!==undefined? `<p>Demo balance: <strong>${fmt$(b.balance_dollars)}</strong> · Portfolio value: <strong>${fmt$(b.portfolio_value_dollars)}</strong> <span class="small">(source: GET /portfolio/balance via server proxy)</span></p>` : `<p class="small">${esc(b.error?.detail||b.error?.message||b.error||JSON.stringify(b))}</p>`;
     } catch(e){ el.innerHTML='<p class="small">Demo portfolio needs the server proxy with Kalshi demo credentials configured (see Limitations). Paper portfolio below always works.</p>'; }
   });
   $('#btn-demo-buy')?.addEventListener('click', ()=>executeDemoOrder('bid'));
