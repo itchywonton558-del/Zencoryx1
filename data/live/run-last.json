@@ -1,6 +1,6 @@
 {
-  "now": 1797311200,
-  "iso": "2026-12-15T05:06:40.000Z",
+  "now": 1797311399,
+  "iso": "2026-12-15T05:09:59.000Z",
   "apiBase": "https://external-api.demo.kalshi.co/trade-api/v2",
   "dryRun": false,
   "steps": [
@@ -31,15 +31,15 @@
       "events": 25,
       "quote_markets": 69,
       "contract_rows": 642,
-      "in_scope_open_events": 8478,
+      "in_scope_open_events": 8477,
       "candidate_events_per_topic": {
         "gas": 76,
         "elections": 7100,
         "culture": 710,
-        "crypto": 574,
+        "crypto": 573,
         "golf": 18
       },
-      "bytes": 1093186
+      "bytes": 1088607
     },
     {
       "step": "classify",
@@ -77,11 +77,16 @@
     "seen": 900,
     "newAlerts": 2,
     "highRoiAlerts": 0,
-    "newTicks": 75,
+    "newTicks": 80,
     "newResolutions": 0,
-    "opened": 2,
+    "opened": 0,
     "settled": 0,
     "skipped": [
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXBTC15M-26DEC150015-15",
+        "reason": "already_open"
+      },
       {
         "strategy": "swing-reversion",
         "ticker": "KXBTC15M-26DEC150015-15",
@@ -93,23 +98,23 @@
         "reason": "already_open"
       },
       {
-        "strategy": "resolution-hold",
-        "ticker": "KXBTCD-26DEC1517-T42999.99",
-        "reason": "max_open"
+        "strategy": "momentum",
+        "ticker": "KXBTC15M-26DEC150015-15",
+        "reason": "already_open"
       }
     ]
   },
-  "equity": 40015.5,
+  "equity": 40015.6,
   "counts": {
     "events": 9960,
     "markets": 95761,
     "watch": 900,
-    "alerts": 35,
+    "alerts": 37,
     "highRoiAlerts": 28,
     "resolutions": 97,
     "openPositions": 20,
     "closedTrades": 0,
-    "runs": 12
+    "runs": 13
   },
   "supabase": false
 }
