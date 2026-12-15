@@ -243,7 +243,7 @@ Session verification desk (source-linked requirement matrix): `docs/session-e312
 | V-814-06 | First live alert | `z7_swings` id 1 `KXECCOMPACT-30` 0.01→0.99 (+0.98), 18:37:15Z, `official_previous_trade` | verified | Supabase connector `z7_swings` · https://external-api.demo.kalshi.co/trade-api/v2/markets/trades?ticker=KXECCOMPACT-30&limit=2 |
 | V-814-07 | Public snapshot repopulated | 25 events, 69 quote-tracked markets, `private_routes_locked: true` (18:36:32Z) | verified | https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/snapshot |
 | V-814-08 | F-30/F-31 redeploy (other session) | `/desk-api/health` `private_routes_locked: true`; `/kalshi/health` `privateRoutesLocked: true`; `desk-api` v18, `kalshi` v13 | verified | function URLs · Supabase `list_edge_functions` 18:37Z |
-| V-814-09 | Paper/demo orders on live swings | — (blank) | unverified | `z7_sim_trades` 0, `z7_demo_orders` 0 at 18:39Z |
+| V-814-09 | Paper/demo orders on live swings | `z7_sim_trades` 0, `z7_demo_orders` 0; `z7_backtests` 6 rows (trade_count 0, realized_pnl 0) on 2,369 ticks at 18:52Z | partially verified (pipeline populated; no trade opened — unverified behaviour) | Supabase connector `execute_query` `z7_backtests` / `z7_ticks` 18:52Z |
 | V-814-10 | Regression test | 3/3 pass | verified | tests/session-81426333-market-count.test.mjs |
 
 ## Verification addendum — dashboard audit & recomputation (2026-12-15, session `b100b613`)
