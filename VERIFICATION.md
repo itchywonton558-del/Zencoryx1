@@ -138,3 +138,13 @@ No value on the desk is typed in by hand: every number is a field from a Kalshi 
 | Local checks | `npm run check` passed; 42 JS files syntax-checked; 91 HTML docs / 946 relative links checked, 0 broken; 91 HTML docs parsed; static table audit 0 uncovered rows; secret scan clean | https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md |
 | Deployment reconciliation | Custom Pages workflow validation-only; PR #15 closed as superseded by main's V2 normalization; Vercel demo orders disabled and CORS origin set | https://docs.github.com/en/pages · https://docs.kalshi.com/api-reference/orders/create-order-v2 |
 | Blank / unverified | Authenticated account values, specific news causality, live WS stream behavior, production market values, ROI predictive validity | https://docs.kalshi.com/api-reference/portfolio/get-balance · https://docs.kalshi.com/api-reference/events/get-events · https://docs.kalshi.com/websockets/websocket-connection |
+
+## Final PR / merge / Pages record — 2026-12-15 UTC
+
+| Check | Result | Official source |
+|---|---|---|
+| PR #35 | Merged 2026-12-15T00:01:14Z; merge commit `d9dff7aa675453fe554c9bb2014d643e4f127e4c` | https://github.com/itchywonton558-del/Zencoryx1/pull/35 |
+| Repository validation after merge | `Validate Dashboard` run 49425061467 SUCCESS; `Desk live verification` run 49425061251 SUCCESS | https://github.com/itchywonton558-del/Zencoryx1/actions/runs/49425061467 · https://github.com/itchywonton558-del/Zencoryx1/actions/runs/49425061251 |
+| GitHub Pages deploy | `pages build and deployment` run 49425059850 SUCCESS; Pages API `status=built`, `source=main:/` | https://github.com/itchywonton558-del/Zencoryx1/actions/runs/49425059850 · https://docs.github.com/en/pages |
+| Live content fetch | Root landing, `findings.html`, and `/docs/index.html` served final content with cache-busting queries | https://itchywonton558-del.github.io/Zencoryx1/ · https://itchywonton558-del.github.io/Zencoryx1/findings.html |
+| Non-blocking external checks | Three Vercel preview statuses failed with the same Hobby build-rate-limit URL, not a site build error; documented on PR #35 before merge | https://vercel.com/docs |
