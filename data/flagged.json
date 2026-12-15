@@ -172,6 +172,60 @@
         }
       ],
       "resolution": "Keywords documented in js/config.js and visible in the source for review; classification runs only on data returned by the official API."
+    },
+    {
+      "id": "F-11",
+      "severity": "high",
+      "status": "fixed in code (2026-12-15, session 2f3c8485)",
+      "title": "Four Kalshi request signers omitted /trade-api/v2 prefix and two V2 order handlers had V1/side mismatches",
+      "detail": "Line-by-line review found server/kalshi-server.mjs, api/portfolio.js, api/a9-signing.js, and tools/sync_portfolio.mjs signed relative paths without /trade-api/v2 (causing 401 Unauthorized), api/a9-order.js validated side='yes'|'no' instead of V2 'bid'|'ask', and server/kalshi_client.py called removed V1 POST /portfolio/orders (410 Gone).",
+      "sources": [
+        {
+          "label": "Official: API Environments (signing path from API root)",
+          "url": "https://docs.kalshi.com/getting_started/api_environments"
+        },
+        {
+          "label": "Official: Create Order (V2)",
+          "url": "https://docs.kalshi.com/api-reference/orders/create-order-v2"
+        }
+      ],
+      "resolution": "All four signers now derive the sign path via new URL(base + path).pathname; api/a9-order.js and server/kalshi_client.py updated to V2 POST /portfolio/events/orders with side='bid'|'ask'. Covered offline by node scripts/test-signers.mjs."
+    },
+    {
+      "id": "F-12",
+      "severity": "low",
+      "status": "fixed (2026-12-15, session 2f3c8485)",
+      "title": "17 broken docs.kalshi.com URLs and <base href> link-checker false positives",
+      "detail": "Official doc URLs using get_started/api_environments (9), plural api-reference/markets/* (6), api-reference/series/get-series-list (1), and api-reference/orders/create-order (1) returned fetch errors on 2026-12-15. scripts/check-links.js also ignored <base href> on reports/a9a54808/a9_landing.html (26 false positives).",
+      "sources": [
+        {
+          "label": "Official: Kalshi API Docs Index",
+          "url": "https://docs.kalshi.com/welcome"
+        },
+        {
+          "label": "MDN: HTML <base> element",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base"
+        }
+      ],
+      "resolution": "All 17 URLs updated to verified official endpoints and scripts/check-links.js now resolves <base href> properly."
+    },
+    {
+      "id": "F-13",
+      "severity": "medium",
+      "status": "open (session 2f3c8485 environment)",
+      "title": "External connectors disconnected and Ed25519 private key absent in session 2f3c8485",
+      "detail": "list_connector_tools returned unsupported for github (git/gh CLI used) and disconnected for vercel, supabase, linear, notion, google_docs, and google_sheets in this session. Only the redacted API key ID (Ed25519) was provided without the private key, and shell egress allows only GitHub/npm/PyPI hosts.",
+      "sources": [
+        {
+          "label": "Official: Kalshi API Keys",
+          "url": "https://docs.kalshi.com/getting_started/api_keys"
+        },
+        {
+          "label": "Official: GitHub Pages documentation",
+          "url": "https://docs.github.com/en/pages"
+        }
+      ],
+      "resolution": "No authenticated demo calls, orders, or external app mutations were performed in this session. Prior-session external resources remain intact and documented in COORDINATION.md and LIMITATIONS.md; rotate the exposed key before any authenticated use."
     }
   ]
 }
