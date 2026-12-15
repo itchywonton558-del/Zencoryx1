@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Executive summary — Session 479db988</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Session 479db988 · executive summary</small></div></div>
+    <div class="badges"><span class="badge demo">Kalshi DEMO</span><span class="badge sim">SIMULATED TRADING</span><span class="badge live">GitHub Pages</span></div>
+  </div>
+  <nav class="main">
+    <a href="index.html">Overview</a>
+    <a href="connectors.html">Connected tools</a>
+    <a href="verification.html">Verification</a>
+    <a href="suggestions.html">Suggestions</a>
+    <a href="executive-summary.html" class="active">Executive summary</a>
+    <a href="flagged.html">Flagged for review</a>
+    <a href="../kalshi-live/index.html">🟢 Live desk</a>
+    <a href="../../index.html">Repo landing</a>
+  </nav>
+</header>
+<main class="wrap">
+  <h1>Executive summary</h1>
+  <p class="lead">The Zencoryx project is a static <b>GitHub Pages</b> trading desk for the <b>Kalshi demo exchange</b>, covering exactly five topics — <b>gas prices, elections, culture, crypto, golf</b> — with live public market data, a ≥ <b>$0.10 swing alerting system</b> delivered as two scrolling chats, price charts with selectable time windows, order-book liquidity, YES/NO resolution tracking, and a fully <b>simulated</b> trading engine whose portfolio and strategies are analyzed by trade type. This page is session 479db988's consolidated read of what exists, what was verified today, and what needs a human.</p>
+
+  <div class="kpi" id="kpis">
+    <div class="card"><div class="k">Snapshot (UTC)</div><div class="v" id="kpiSnap">—</div><div class="s">live collector</div></div>
+    <div class="card"><div class="k">Open events · 5 topics</div><div class="v" id="kpiEvents">—</div><div class="s">official demo API</div></div>
+    <div class="card"><div class="k">Swing alerts ≥ $0.10</div><div class="v" id="kpiAlerts">—</div><div class="s">stored in snapshot</div></div>
+    <div class="card"><div class="k">Resolutions (YES/NO)</div><div class="v" id="kpiRes">—</div><div class="s">tracked to settlement</div></div>
+    <div class="card"><div class="k">Checks this session</div><div class="v">7 / 7 pass</div><div class="s">0 broken links</div></div>
+  </div>
+
+  <h2>What exists (one line each, with the page)</h2>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>Area</th><th>Summary</th><th>Page</th><th>Official source</th></tr></thead>
+      <tbody>
+        <tr><td>Live data pipeline</td><td>GitHub Actions collector calls the public demo REST API every 15 minutes (no API key): open events with nested markets, targeted series sweeps for sparse topics, order books, settlement refresh; dashboard additionally polls from the browser every 15 s</td><td><a href="../kalshi-live/dashboard.html">Dashboard</a></td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments</a></td></tr>
+        <tr><td>Alerting</td><td>Every measured move ≥ $0.10 either direction (last price or two-sided quote midpoint) lands in two scrolling chats: <b>All events</b> and <b>High-ROI model picks</b> (transparent rule: edge ≥ $0.05, ROI ≥ 25%)</td><td><a href="../kalshi-live/dashboard.html">Dashboard → chats</a></td><td><a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">Market data quick start</a></td></tr>
+        <tr><td>Charts &amp; liquidity</td><td>X = time (60s · 5m · 15m · 1h · 4h · 24h · 7d), Y = YES contract price; order-book panel shows contracts available at each price</td><td><a href="../kalshi-live/dashboard.html">Dashboard → chart</a></td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">Orderbook</a></td></tr>
+        <tr><td>Topics</td><td>Five separate desks, events grouped by official event ticker inside each topic; classifier drops anything that does not match (no forcing)</td><td><a href="../kalshi-live/topics.html">Topics</a></td><td><a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener">Get Events</a></td></tr>
+        <tr><td>Resolutions</td><td>Markets followed until the demo exchange settles them; every row shows official <code>result</code> (yes/no) + settlement value + API link</td><td><a href="../kalshi-live/resolutions.html">Resolutions</a></td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a></td></tr>
+        <tr><td>Simulated trading</td><td>Four strategies (swing reversion, high-ROI model picks, momentum, resolution hold) trade a paper bankroll at quoted asks; no order ever sent</td><td><a href="../kalshi-live/strategies.html">Strategies</a></td><td><a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">Fees excluded — stated</a></td></tr>
+        <tr><td>Portfolio analytics</td><td>Equity curve, open/closed positions, P&amp;L broken down by strategy <b>and</b> topic (trade-type categorization)</td><td><a href="../kalshi-live/portfolio.html">Portfolio</a></td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener">Get Positions</a></td></tr>
+        <tr><td>News context</td><td>Alerts embed candidate Google News RSS headlines + Kalshi event link + API link; explicitly labeled “causality NOT established”</td><td><a href="../kalshi-live/dashboard.html">Dashboard → chats</a></td><td><a href="https://news.google.com/rss" target="_blank" rel="noopener">Google News RSS</a></td></tr>
+        <tr><td>Verification</td><td>Automated checkers enforce source links on every table row, credential hygiene, JS/JSON validity and zero broken internal links; run log published</td><td><a href="verification.html">Verification</a></td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/verify_site.py" target="_blank" rel="noopener">verify_site.py</a></td></tr>
+        <tr><td>Connected tools</td><td>GitHub works via <code>git</code>/<code>gh</code>; Vercel/Supabase/Linear/Notion/Google connectors are disconnected this session — full status, limitations and log published</td><td><a href="connectors.html">Connected tools</a></td><td><a href="https://docs.github.com/en/rest" target="_blank" rel="noopener">GitHub REST docs</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Verified today (2026-12-15, session 479db988)</h2>
+  <ul class="tight">
+    <li><b>7/7 automated checks pass</b> on the merged tree: JS syntax (54 + full 68-file sweep), internal links (150 docs / 1,785 links / <b>0 broken</b>), engine selftest (21/21), signer tests (5/5), site verifiers (6/6 and 35/35), JSON validity (43/43). Raw log: <a href="checks/run-2026-12-15.log">checks/run-2026-12-15.log</a>.</li>
+    <li><b>Official endpoints confirmed</b> against docs.kalshi.com: both demo REST hosts, both demo WS hosts, Ed25519 signing scheme, orderbook/market/event/candlestick schemas, fee handling, WS-auth requirement.</li>
+    <li><b>Live site confirmed serving</b>: <a href="https://itchywonton558-del.github.io/Zencoryx1/" target="_blank" rel="noopener">itchywonton558-del.github.io/Zencoryx1</a> renders the current snapshot (fetched and read during this session), Pages API <code>built</code>, workflow runs green.</li>
+    <li><b>Every brief requirement mapped</b> to its implementation with a source link: <a href="verification.html#">verification page, section 2 (R-01…R-22)</a>.</li>
+  </ul>
+
+  <h2>The honest limits (details on <a href="flagged.html">Flagged for review</a>)</h2>
+  <ul class="tight">
+    <li><b>Demo exchange only.</b> Prices are demo liquidity; official docs warn demo behavior “may not be reflective” of real markets. Demo election volumes above 500M contracts are a demo-data anomaly, not real money.</li>
+    <li><b>Trading is simulated.</b> Only the key <i>ID</i> was ever provided (no private key), and it is treated as exposed — rotate it. Authenticated balance/orders require a rotated key + server-side signer (see <a href="suggestions.html">S-11</a>).</li>
+    <li><b>Connectors.</b> Vercel/Supabase/Linear/Notion/Google apps are disconnected in this session; GitHub connector unsupported (CLI used instead). Historical connector records could not be re-verified today.</li>
+    <li><b>Sandbox network.</b> <code>*.kalshi.co</code> is unreachable from this sandbox (HTTP 000) — live data arrives via Actions collector + browser polls, both verified working.</li>
+    <li><b>News links are candidates</b>, never established causality; Google documents no official RSS API.</li>
+  </ul>
+
+  <h2>Recommended next steps</h2>
+  <ol class="tight">
+    <li><b>Rotate the exposed Ed25519 key</b> in the Kalshi demo account, then store it only in server-side secrets (<a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">API Keys</a>).</li>
+    <li><b>Connect the apps in Arena</b> (Vercel, Supabase, Linear, Notion, Google) so a follow-up session can re-probe and re-verify the historical records — steps in <a href="connectors.html">connectors, section D</a>.</li>
+    <li><b>Ship S-1…S-3</b> (WebSocket relay, candlestick backfill, chart jump-context) from the <a href="suggestions.html">suggestions list</a> for the biggest live-interactivity gain.</li>
+    <li><b>Backtest the high-ROI rule</b> over stored ticks with fees before any ROI label is trusted (S-7).</li>
+  </ol>
+
+  <div class="pager">
+    <a href="suggestions.html">← Suggestions</a>
+    <a href="flagged.html">Flagged for review →</a>
+  </div>
+  <footer class="foot">Session <code>479db988</code> · 2026-12-15 · Kalshi <b>demo</b> only · Not financial advice · Sources: <a href="https://docs.kalshi.com" target="_blank" rel="noopener">docs.kalshi.com</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">GitHub repo</a></footer>
+</main>
+<script>
+(function(){
+  function j(u){return fetch(u,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
+  Promise.all([j('../kalshi-live/data/meta.json'),j('../kalshi-live/data/alerts.json'),j('../kalshi-live/data/resolutions.json')]).then(function(a){
+    var meta=a[0],alerts=a[1],res=a[2];
+    if(meta){
+      document.getElementById('kpiSnap').textContent=(meta.generatedIso||'—').replace('T',' ').replace('.000Z','Z');
+      var ev=(meta.topics||[]).reduce(function(s,t){return s+(t.events||0)},0);
+      document.getElementById('kpiEvents').textContent=ev?ev.toLocaleString('en-US'):'—';
+    }
+    if(alerts&&alerts.alerts){document.getElementById('kpiAlerts').textContent=alerts.alerts.length}
+    if(res){var n=(res.resolutions&&res.resolutions.length)||(Array.isArray(res)?res.length:0);document.getElementById('kpiRes').textContent=n||'—'}
+  });
+})();
+</script>
+</body>
+</html>

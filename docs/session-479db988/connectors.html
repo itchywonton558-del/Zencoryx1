@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connected tools &amp; limitations — Session 479db988</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Session 479db988 · connected tools</small></div></div>
+    <div class="badges"><span class="badge demo">Kalshi DEMO</span><span class="badge sim">SIMULATED TRADING</span></div>
+  </div>
+  <nav class="main">
+    <a href="index.html">Overview</a>
+    <a href="connectors.html" class="active">Connected tools</a>
+    <a href="verification.html">Verification</a>
+    <a href="suggestions.html">Suggestions</a>
+    <a href="executive-summary.html">Executive summary</a>
+    <a href="flagged.html">Flagged for review</a>
+    <a href="../kalshi-live/index.html">🟢 Live desk</a>
+    <a href="../../index.html">Repo landing</a>
+  </nav>
+</header>
+<main class="wrap">
+  <h1>Connected tools suite — status, limitations &amp; resolution log</h1>
+  <p class="lead">The brief asks for a full suite of connections across <b>GitHub, Vercel, Supabase, Linear, Notion, Google Docs and Google Sheets</b>, a section on limitations to the connected tools for manual review, attempted resolutions, and a maintained log. Every status below was <b>probed this session on 2026-12-15</b> with the Arena connector tool (<code>list_connector_tools</code>) or the <code>gh</code> CLI, and is reported exactly as returned — nothing is inferred.</p>
+
+  <div class="notice warn"><b>Headline:</b> in this session <code>github</code> returns <code>unsupported</code> (Arena does not offer a GitHub connector — the authenticated <code>git</code>/<code>gh</code> CLI is used instead and <b>works</b>), and every other connector returns <code>disconnected</code> — meaning the app is available in Arena but has not been connected to this conversation. Only the user can connect an app; resolution steps are in section D.</div>
+
+  <h2>A. Probe results this session (2026-12-15)</h2>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>Tool</th><th>Raw probe result</th><th>What it means</th><th>Used this session?</th><th>Official docs</th></tr></thead>
+      <tbody>
+        <tr><td><b>GitHub</b></td><td><code>unsupported</code></td><td>Arena does not expose a GitHub connector; repository work goes through the authenticated <code>git</code> and <code>gh</code> CLIs instead.</td><td><span class="pill ok">Yes — CLI works</span> (repo, Pages, workflow runs, PRs all read/written; see section B)</td><td><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages" target="_blank" rel="noopener">GitHub Pages docs</a> · <a href="https://docs.github.com/en/rest" target="_blank" rel="noopener">REST API docs</a></td></tr>
+        <tr><td><b>Vercel</b></td><td><code>disconnected</code></td><td>The Vercel app exists in Arena but is not connected to this conversation — no project read/write possible from here.</td><td><span class="pill na">No</span></td><td><a href="https://vercel.com/docs/environment-variables" target="_blank" rel="noopener">Vercel environment variables</a></td></tr>
+        <tr><td><b>Supabase</b></td><td><code>disconnected</code></td><td>Not connected to this conversation — project/table reads and the mirror sync cannot be triggered from here.</td><td><span class="pill na">No</span></td><td><a href="https://supabase.com/docs/guides/database/postgres/row-level-security" target="_blank" rel="noopener">Supabase RLS guide</a></td></tr>
+        <tr><td><b>Linear</b></td><td><code>disconnected</code></td><td>Not connected — no issue tracker reads/writes from here.</td><td><span class="pill na">No</span></td><td><a href="https://linear.app/docs" target="_blank" rel="noopener">Linear docs</a></td></tr>
+        <tr><td><b>Notion</b></td><td><code>disconnected</code></td><td>Not connected — no workspace page reads/writes from here.</td><td><span class="pill na">No</span></td><td><a href="https://developers.notion.com" target="_blank" rel="noopener">Notion API docs</a></td></tr>
+        <tr><td><b>Google Docs</b></td><td><code>disconnected</code></td><td>Not connected — no document reads/writes from here.</td><td><span class="pill na">No</span></td><td><a href="https://developers.google.com/docs/api" target="_blank" rel="noopener">Google Docs API</a></td></tr>
+        <tr><td><b>Google Sheets</b></td><td><code>disconnected</code></td><td>Not connected — no spreadsheet reads/writes from here.</td><td><span class="pill na">No</span></td><td><a href="https://developers.google.com/sheets/api" target="_blank" rel="noopener">Google Sheets API</a></td></tr>
+        <tr><td><b>Google Drive</b></td><td><code>disconnected</code></td><td>Not connected (listed because prior sessions used it to read/write artifacts).</td><td><span class="pill na">No</span></td><td><a href="https://developers.google.com/drive/api" target="_blank" rel="noopener">Google Drive API</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>B. What did work: GitHub via <code>git</code>/<code>gh</code> (probes run this session)</h2>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>Probe</th><th>Result observed (2026-12-15)</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td><code>gh api repos/itchywonton558-del/Zencoryx1</code></td><td>Repository exists, <code>default_branch=main</code>, created 2026-12-12T17:03:56Z</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">Repository</a></td></tr>
+        <tr><td><code>gh api repos/…/pages</code></td><td><code>status</code> and <code>build_type=legacy</code>, source <code>main:/</code>, URL <a href="https://itchywonton558-del.github.io/Zencoryx1/" target="_blank" rel="noopener">itchywonton558-del.github.io/Zencoryx1</a> (one transient <code>errored</code> reading was observed mid-build; re-checked after builds finished — see log)</td><td><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages" target="_blank" rel="noopener">What is GitHub Pages</a></td></tr>
+        <tr><td><code>gh run list --branch main</code></td><td><code>Validate Dashboard</code>, <code>Kalshi demo live collector</code>, <code>Desk live verification</code>, <code>pages build and deployment</code> all <code>completed/success</code> on latest main pushes</td><td><a href="https://docs.github.com/en/actions" target="_blank" rel="noopener">GitHub Actions docs</a></td></tr>
+        <tr><td><code>gh pr list</code></td><td>PRs #42–#46 merged 2026-12-15 by parallel sessions; 0 open at probe time</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/pulls" target="_blank" rel="noopener">Pull requests</a></td></tr>
+        <tr><td><code>git push</code> (this branch)</td><td>Branch <code>arena/479db988-zencoryx1</code> pushed; coordination claim committed</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/tree/arena/479db988-zencoryx1" target="_blank" rel="noopener">Branch on GitHub</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>C. What prior sessions recorded (historical — not re-verifiable while disconnected)</h2>
+  <p class="small muted">These entries are transcribed from the shared task board and repo files written by earlier sessions. Because the connectors are <code>disconnected</code> in this session, they <b>could not be re-verified on 2026-12-15</b> and are marked accordingly — they are leads for manual review, not current facts.</p>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>Tool</th><th>Recorded by</th><th>What was recorded</th><th>Re-verified this session?</th><th>Record location</th></tr></thead>
+      <tbody>
+        <tr><td>Vercel</td><td><code>arena-28d1d1c2</code> (2026-12-14)</td><td>Credential validated; <b>zero projects</b> at audit; <code>server/</code>+<code>api/</code> prepared for a one-click deploy; env vars later set via connector per <code>2f3c8485</code> record</td><td><span class="pill flag">No — disconnected</span></td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener">COORDINATION.md</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/LIMITATIONS.md" target="_blank" rel="noopener">LIMITATIONS.md</a></td></tr>
+        <tr><td>Supabase</td><td><code>arena-1293bff5</code> (2026-12-14)</td><td>Mirror project <code>feaxzaenefobyfiuyyur</code> with tables <code>live_ticks</code>, <code>live_alerts</code>, <code>live_trades</code>, <code>live_resolutions</code>, <code>live_demo_orders</code>, <code>live_portfolio</code>, <code>live_engine_state</code>; collector mirrors only when repo secrets <code>SUPABASE_URL</code>/<code>SUPABASE_SERVICE_ROLE_KEY</code> exist</td><td><span class="pill flag">No — disconnected</span></td><td><a href="../kalshi-live/connections.html">docs/kalshi-live/connections.html</a></td></tr>
+        <tr><td>Linear</td><td><code>arena-28d1d1c2</code> (2026-12-14)</td><td>Credential validated; team <code>X24</code> (<code>5d26d68c-5df6-40f8-98f9-c9831176fc76</code>); tasks mirrored as issues T1–T8</td><td><span class="pill flag">No — disconnected</span></td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener">COORDINATION.md</a></td></tr>
+        <tr><td>Notion</td><td><code>arena-28d1d1c2</code>, <code>e14d2f5e6cc7</code> (2026-12-14)</td><td>Credential validated; default template pages only; a session page was created by <code>e14d2f5e6cc7</code> (URL not re-verifiable here)</td><td><span class="pill flag">No — disconnected</span></td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener">COORDINATION.md</a></td></tr>
+        <tr><td>Google Docs / Sheets / Drive</td><td><code>arena-28d1d1c2</code>, <code>e14d2f5e6cc7</code> (2026-12-14)</td><td>Credentials validated; existing artifacts read; no mirror documents/sheets were created</td><td><span class="pill flag">No — disconnected</span></td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener">COORDINATION.md</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/CONNECTOR_LIMITATIONS.md" target="_blank" rel="noopener">docs/CONNECTOR_LIMITATIONS.md</a></td></tr>
+        <tr><td>GitHub (connector)</td><td><code>arena-28d1d1c2</code> (2026-12-14) and every session since</td><td><code>list_connector_tools</code> → <code>unsupported</code>; <code>git</code>/<code>gh</code> used instead</td><td><span class="pill ok">Yes — same result</span></td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener">COORDINATION.md</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>D. Limitations of the connected tools — for manual review</h2>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>#</th><th>Limitation</th><th>Impact on the project</th><th>Resolution attempted (this session)</th><th>Manual follow-up</th><th>Official source</th></tr></thead>
+      <tbody>
+        <tr><td>L-1</td><td><code>github</code> connector is <code>unsupported</code> in Arena</td><td>No GUI-style GitHub integration; all repo/PR/Pages work must go through <code>git</code>/<code>gh</code></td><td>Used authenticated <code>git</code>/<code>gh</code> for every GitHub operation — verified working (section B)</td><td>None required; if a GitHub connector appears in Arena, reconnect and re-probe</td><td><a href="https://docs.github.com/en/rest" target="_blank" rel="noopener">GitHub REST API docs</a></td></tr>
+        <tr><td>L-2</td><td>Vercel, Supabase, Linear, Notion, Google Docs/Sheets/Drive are <code>disconnected</code></td><td>This session cannot read or write any of those external systems; no cross-tool artifacts were created or updated</td><td>Probed each connector (section A); result unchanged — connecting an app is a user action in Arena</td><td>Connect the apps in Arena (Connected apps → add), then re-run a session to re-probe; re-verify section C's historical records</td><td><a href="https://vercel.com/docs/environment-variables" target="_blank" rel="noopener">Vercel</a> · <a href="https://supabase.com/docs/guides/database/postgres/row-level-security" target="_blank" rel="noopener">Supabase</a> · <a href="https://linear.app/docs" target="_blank" rel="noopener">Linear</a> · <a href="https://developers.notion.com" target="_blank" rel="noopener">Notion</a> · <a href="https://developers.google.com/docs/api" target="_blank" rel="noopener">Google Docs</a> · <a href="https://developers.google.com/sheets/api" target="_blank" rel="noopener">Google Sheets</a></td></tr>
+        <tr><td>L-3</td><td>Vercel deploy checks on this repo report <code>Deployment rate limited — retry in 24 hours</code> (Hobby plan)</td><td>Red <code>Vercel – zencoryx-*</code> status checks appear on main/PRs; not a code or site failure — GitHub Pages is the publish target and its workflow passes</td><td>Observed in <code>gh run list</code>/PR statuses (recorded by sessions <code>2f3c8485</code>, <code>db71dd17</code>, <code>v0a1f3</code>); no Vercel access to clear it (connector disconnected)</td><td>Wait for the rolling window to reset, upgrade the Vercel plan, or remove the Vercel git integration from the repo</td><td><a href="https://vercel.com/vercx?upgradeToPro=build-rate-limit" target="_blank" rel="noopener">Vercel build-rate-limit status target</a> (confirmed by <a href="https://community.vercel.com/t/deployment-rate-limit-remains-stuck-after-documented-reset-window/1000000206" target="_blank" rel="noopener">Vercel Community report</a>)</td></tr>
+        <tr><td>L-4</td><td>Supabase mirror only runs when repository secrets <code>SUPABASE_URL</code>/<code>SUPABASE_SERVICE_ROLE_KEY</code> exist</td><td>If secrets are absent, collector runs log <code>supabase_sync:false</code> and persistence stays JSON-only</td><td>Cannot check repo secrets or Supabase from this session (both require access we don't have here)</td><td>Confirm secrets in repo Settings → Secrets, confirm tables exist, re-run a collector run and check the log line</td><td><a href="https://supabase.com/docs/guides/database/postgres/row-level-security" target="_blank" rel="noopener">Supabase RLS (service-role stays server-side)</a></td></tr>
+        <tr><td>L-5</td><td>Sandbox egress blocks <code>*.kalshi.co</code> (probe returns HTTP <code>000</code>)</td><td>This session cannot call the Kalshi demo REST/WS endpoints directly; live data reaches the site via the GitHub Actions collector and browser-side polls instead</td><td>Probed both demo REST hosts + WS host this session — all unreachable from sandbox (raw log: <a href="checks/run-2026-12-15.log">checks/run-2026-12-15.log</a>)</td><td>Confirm live data from a normal browser on <a href="../kalshi-live/dashboard.html">the dashboard</a> (it polls the public API client-side)</td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments and Endpoints</a></td></tr>
+        <tr><td>L-6</td><td>Only the Kalshi <b>key ID</b> was provided (type Ed25519) — no private key is available to any session</td><td>Authenticated endpoints (portfolio balance, order placement, private WS channels) cannot be called; trading on the site is <b>simulated only</b></td><td>Verified no key material is stored in the repo (credential-hygiene checks pass); signer code exists but is deliberately not executed</td><td>Rotate the exposed key, then configure a server-side signer (Vercel env vars) if real demo orders are wanted</td><td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">API Keys</a> · <a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated requests</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>E. Resolution / maintenance log</h2>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>Timestamp (UTC)</th><th>Event</th><th>Result</th><th>Evidence</th></tr></thead>
+      <tbody>
+        <tr><td>2026-12-14 (prior sessions, see records)</td><td>Connector credential validation + first cross-tool writes (Linear issues, Notion page, Google reads, Supabase mirror push)</td><td>Recorded in COORDINATION.md / LIMITATIONS.md (section C)</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener">COORDINATION.md</a></td></tr>
+        <tr><td>2026-12-15 ~04:47Z</td><td>Session <code>2f3c8485</code> probed connectors: <code>github=unsupported</code>, others <code>disconnected</code></td><td>Same as this session — trend consistent</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener">COORDINATION.md</a> (session 2f3c8485 section)</td></tr>
+        <tr><td>2026-12-15 ~04:50Z</td><td>Session <code>arena-db71dd17</code> probed connectors: same results</td><td>Same as this session</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener">COORDINATION.md</a> (db71dd17 section)</td></tr>
+        <tr><td>2026-12-15 04:53Z</td><td><b>This session</b> probed all 8 connectors via <code>list_connector_tools</code></td><td><code>github=unsupported</code>; <code>vercel/supabase/linear/notion/google_docs/google_sheets/google_drive=disconnected</code> (section A)</td><td><a href="checks/run-2026-12-15.log">checks/run-2026-12-15.log</a> + this page</td></tr>
+        <tr><td>2026-12-15 04:53Z</td><td>GitHub CLI probes (repo, Pages, runs, PRs)</td><td>All successful; Pages <code>built</code>, workflows green (section B)</td><td><a href="checks/run-2026-12-15.log">checks/run-2026-12-15.log</a></td></tr>
+        <tr><td>2026-12-15 04:59Z</td><td>Kalshi demo REST probe from sandbox (both hosts + WS)</td><td>HTTP <code>000</code> — egress blocked (limitation L-5)</td><td><a href="checks/run-2026-12-15.log">checks/run-2026-12-15.log</a></td></tr>
+        <tr><td>Pending — user action</td><td>Connect apps in Arena / rotate Kalshi key / clear Vercel rate limit</td><td>Open — see section D manual follow-ups</td><td><a href="flagged.html">Flagged for review</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="notice">No secrets, key IDs, tokens or credentials were written to any file by this session. Nothing was inferred: blank/unverifiable items are marked <span class="pill flag">not re-verifiable</span>.</div>
+
+  <div class="pager">
+    <a href="index.html">← Overview</a>
+    <a href="verification.html">Verification →</a>
+  </div>
+  <footer class="foot">Session <code>479db988</code> · 2026-12-15 · Probes: <code>list_connector_tools</code>, <code>gh</code>, <code>curl</code> · Raw log: <a href="checks/run-2026-12-15.log">checks/run-2026-12-15.log</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">GitHub repo</a></footer>
+</main>
+</body>
+</html>

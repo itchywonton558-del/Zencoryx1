@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flagged for review — Session 479db988</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Session 479db988 · flagged</small></div></div>
+    <div class="badges"><span class="badge demo">Kalshi DEMO</span><span class="badge sim">SIMULATED TRADING</span></div>
+  </div>
+  <nav class="main">
+    <a href="index.html">Overview</a>
+    <a href="connectors.html">Connected tools</a>
+    <a href="verification.html">Verification</a>
+    <a href="suggestions.html">Suggestions</a>
+    <a href="executive-summary.html">Executive summary</a>
+    <a href="flagged.html" class="active">Flagged for review</a>
+    <a href="../kalshi-live/index.html">🟢 Live desk</a>
+    <a href="../../index.html">Repo landing</a>
+  </nav>
+</header>
+<main class="wrap">
+  <h1>Flagged for review — session 479db988</h1>
+  <p class="lead">Unverified, blocked, or anomalous items found during this session's line-by-line review. None of these block the site deploy; each row states the evidence, the manual action, and an official source. Nothing on this page was inferred — every claim points at a log, a probe result, or an official document.</p>
+
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>ID</th><th>Severity</th><th>Finding (evidence)</th><th>Manual action</th><th>Official source</th></tr></thead>
+      <tbody>
+        <tr><td><b>F-479-01</b></td><td><span class="pill flag">Critical</span></td><td><b>Exposed API key ID.</b> The brief pasted the Kalshi demo API key ID (<code>6a77…fee8d</code>, Ed25519) in plain text. No session has the private key, and no key material is stored in the repo (credential-hygiene checks pass). The ID should be treated as compromised.</td><td>Rotate/delete the key in the Kalshi demo account and create a fresh one; keep the private key only in server-side secrets</td><td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">API Keys</a></td></tr>
+        <tr><td><b>F-479-02</b></td><td><span class="pill warn">Medium</span></td><td><b>Sandbox cannot reach <code>*.kalshi.co</code>.</b> Probes this session: <code>demo-api.kalshi.co</code>, <code>external-api.demo.kalshi.co</code>, <code>external-api-ws.demo.kalshi.co</code> all return HTTP <code>000</code> (raw evidence: <a href="checks/run-2026-12-15.log">checks/run-2026-12-15.log</a>). Live data therefore reaches the site via the GitHub Actions collector and browser-side polling — both confirmed working today.</td><td>None required for the static site; if sandbox egress is expected to allow Kalshi, adjust the allowlist and re-run the probe</td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments and Endpoints</a></td></tr>
+        <tr><td><b>F-479-03</b></td><td><span class="pill flag">Critical</span></td><td><b>No authenticated trading possible.</b> Only the key ID exists (see F-479-01); Ed25519 signing requires the private key. Signer code (<code>server/</code>, <code>api/</code>) passes offline tests (5/5) but has deliberately never been used to place an order. The site's trading is <b>simulated only</b> and labeled as such everywhere.</td><td>After rotating the key, configure a server-side signer (e.g., Vercel env vars) if real demo orders and demo-account balance tracking are wanted</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated requests</a></td></tr>
+        <tr><td><b>F-479-04</b></td><td><span class="pill warn">Medium</span></td><td><b>Vercel status checks fail with “Deployment rate limited — retry in 24 hours”</b> on main and PRs (recorded by sessions <code>2f3c8485</code>, <code>db71dd17</code>, <code>v0a1f3</code>). Not a code failure — GitHub Pages is the publish target and its workflows pass.</td><td>Wait for the rolling window, upgrade the Vercel plan, or remove the Vercel git integration from the repo</td><td><a href="https://vercel.com/vercx?upgradeToPro=build-rate-limit" target="_blank" rel="noopener">Rate-limit status target</a> · <a href="https://community.vercel.com/t/deployment-rate-limit-remains-stuck-after-documented-reset-window/1000000206" target="_blank" rel="noopener">Vercel Community report</a></td></tr>
+        <tr><td><b>F-479-05</b></td><td><span class="pill warn">Medium</span></td><td><b>Demo-data anomalies.</b> Demo election markets report <code>volume_fp</code> &gt; 500M contracts (recorded by session <code>v0a1f3</code>); odd series appear in topic buckets (e.g., a “sharding test” series in crypto, recorded by <code>db71dd17</code>). Official docs warn demo “price and behavior … may not be reflective” of real markets.</td><td>Review topic inclusion rules; never present demo volumes as real market activity</td><td><a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">Test in the demo environment</a></td></tr>
+        <tr><td><b>F-479-06</b></td><td><span class="pill na">Info</span></td><td><b>News catalyst links are candidates only.</b> Google News RSS feeds exist at <code>news.google.com/rss</code> but Google publishes no official API documentation for them (independent tests confirm the feeds work). Headlines near an alert time are shown with “causality NOT established”.</td><td>Review attribution/freshness terms if news links become a product feature; keep the causality disclaimer</td><td><a href="https://news.google.com/rss" target="_blank" rel="noopener">Google News RSS</a></td></tr>
+        <tr><td><b>F-479-07</b></td><td><span class="pill na">Info</span></td><td><b>Pages build type is <code>legacy</code> (source <code>main:/</code>), and one transient <code>status=errored</code> reading was captured while several sessions pushed concurrently. Subsequent reads and <code>pages build and deployment</code> runs report success; the live site was fetched and rendered correctly during this session.</td><td>Optionally switch Settings → Pages to a workflow build; monitor <a href="https://github.com/itchywonton558-del/Zencoryx1/actions" target="_blank" rel="noopener">Actions</a> after bulk pushes</td><td><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages" target="_blank" rel="noopener">What is GitHub Pages</a></td></tr>
+        <tr><td><b>F-479-08</b></td><td><span class="pill warn">Medium</span></td><td><b>Historical connector records unverifiable.</b> Prior sessions recorded a Supabase mirror project, Linear team X24, a Notion session page and validated Google/Vercel credentials (2026-12-14). All connectors are <code>disconnected</code> in this session, so none of it could be re-checked on 2026-12-15 — transcribed with “not re-verifiable” marks in <a href="connectors.html">connected tools, section C</a>.</td><td>Reconnect the apps in Arena, then re-probe and update section C with current state</td><td><a href="connectors.html">Section C / D of this review</a></td></tr>
+        <tr><td><b>F-479-09</b></td><td><span class="pill na">Info</span></td><td><b>Simulated P&amp;L excludes fees and slippage.</b> Entries use the quoted ask at alert time, exits at settlement value; real fills would differ (fee model documented officially).</td><td>Read the disclaimer on <a href="../kalshi-live/portfolio.html">Portfolio</a> before comparing to any real result; backtest with fees (suggestion S-7)</td><td><a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">Fee rounding</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="notice flag"><b>Also standing (from earlier sessions, still open):</b> the “high-ROI” feed is a transparent reversion heuristic, not a trained model and not financial advice; gas-price topic inventory on the demo exchange is thin (the desk shows an honest empty state when a sweep finds nothing). Repo-wide lists: <a href="../kalshi-live/flagged.html">live desk flagged</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/LIMITATIONS.md" target="_blank" rel="noopener">LIMITATIONS.md</a>.</div>
+
+  <div class="pager">
+    <a href="executive-summary.html">← Executive summary</a>
+    <a href="index.html">Overview →</a>
+  </div>
+  <footer class="foot">Session <code>479db988</code> · 2026-12-15 · Evidence logs: <a href="checks/run-2026-12-15.log">checks/run-2026-12-15.log</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">GitHub repo</a></footer>
+</main>
+</body>
+</html>
