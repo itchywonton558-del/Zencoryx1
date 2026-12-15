@@ -230,7 +230,8 @@ An isolated, reproducible audit is published at [`docs/session-38bb2996/index.ht
 |---|---|---|
 | Official pages checked | 47 URLs fetched this session; 44 verified or verified-with-redirect; 3 failed and flagged | [Source register](data/session-38bb2996/official-sources.json) · [Kalshi docs](https://docs.kalshi.com/welcome) |
 | Connected tools | 8 enabled connectors validated; GitHub connector unsupported, `git`/`gh` CLI used; no duplicate external writes | [Connector inventory](data/session-38bb2996/connector-inventory.json) · [GitHub Pages REST docs](https://docs.github.com/en/rest/pages/pages) |
-| Static table-row audit | 242 HTML documents and 2,828 static `<tr>` rows scanned; 1,804 source-linked, 251 flagged, 641 headers, 132 placeholders/empty | [Line-level audit](data/session-38bb2996/table-row-audit.json) |
+| Static table-row audit | 276 HTML documents and 3,514 static `<tr>` rows scanned; 2,261 source-linked, 357 flagged, 764 headers, 132 placeholders/empty | [Line-level audit](data/session-38bb2996/table-row-audit.json) |
+| Combined-tree QA | `npm run check` exit 0; 280 HTML documents / 3,590 relative links / 0 broken; terminal 39/39; research 24/24; custom tests 8/8; canonical verifier 6/6; live-desk harness 26 pages / 0 failures | [QA evidence](data/session-38bb2996/qa-results.json) · [GitHub Pages docs](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) |
 | Strategy robustness | N=9 closed paper trades, +$4 P&L, `insufficient-sample` verdict; no strategy promoted as profitable | [Robustness snapshot](data/live/robustness.json) · [Kalshi fee schedule](https://kalshi.com/docs/kalshi-fee-schedule.pdf) |
 
 Reproduce locally:
