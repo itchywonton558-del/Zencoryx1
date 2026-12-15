@@ -32,15 +32,16 @@
 - **Session ID:** `af5f208c`
 - **Branch:** `arena/af5f208c-zencoryx1` (Arena-fixed; stay on this branch)
 - **Base:** `49ec60fcf178b5a4128b927176448b0296b846c8` (`main` at session start)
-- **Status:** AF-1/AF-2 done; AF-3 needs review (shared navigation link request)
-- **Claimed scope:** `docs/session-af5f208c/**` plus this board entry only. This is a non-overlapping connected-tool availability and manual-review audit; no edits to root landing/navigation, `docs/kalshi-live/**`, `scripts/check-links.js`, `scripts/kalshi/**`, or live data.
-- **Parallel coordination:** The remote `arena/ce231922-zencoryx1` board entry claims landing/navigation, live desk, collector, and link-checker work. Those files are excluded from this scope. Requests for final integration are listed below; this session will not edit shared navigation or collector files.
+- **Status:** AF-1/AF-2 done; AF-3 handoff done; AF-4 in progress (navigation follow-through)
+- **Initial scope (AF-1—AF-3):** `docs/session-af5f208c/**` plus this board entry only. No edits to root landing/navigation, `docs/kalshi-live/**`, `scripts/check-links.js`, `scripts/kalshi/**`, or live data.
+- **Parallel coordination / scope extension:** PR #48 from `arena/ce231922-zencoryx1` merged at `6ccdae2`; its work record marks root landing/navigation (C-4) done. No PRs are currently open. The current root archive still omits this report. AF-4 now claims exactly one additive link in `index.html` plus this board update; dashboard logic, collector, data, and other page content remain excluded.
 
 | Task | Status | Owner | Files |
 |---|---|---|---|
 | AF-1 Current connector availability audit and manual-review page | done | af5f208c | `docs/session-af5f208c/connected-tools-review.html`, `README.md` |
 | AF-2 Verify cited capabilities against official vendor documentation | done | af5f208c | `docs/session-af5f208c/README.md` |
-| AF-3 Hand off shared integration requests | needs_review | af5f208c | `COORDINATION.md` (request only; no shared navigation/code edits) |
+| AF-3 Hand off shared integration requests | done | af5f208c | `COORDINATION.md` | Request recorded; PR #48 merged. |
+| AF-4 Add connected-tools report link after integration owner completed | in_progress | af5f208c | `index.html` (one archive-grid link), `COORDINATION.md` | Claim committed/pushed before editing the landing page. |
 
 ### Sources, verification, and handoff — session af5f208c
 - **Current connector observations:** `list_connector_tools` returned GitHub `unsupported`; Vercel, Supabase, Linear, Notion, Google Docs, Google Sheets, and Google Drive returned `disconnected`. `git`/`gh` were usable; `gh api repos/itchywonton558-del/Zencoryx1/pages` reported `status=built`, `public=true`, legacy source `main:/`.
@@ -51,7 +52,7 @@
 - **Flag AF-06:** `scripts/verify_site.py` prints a historical “official public proxy” PASS without making a current request. Treat as unverified until a fresh probe runs.
 - **Flag AF-07 / resolution:** Before rebasing on current `main`, `node scripts/check-links.js` reported 26 missing relative paths on `reports/a9a54808/a9_landing.html`; an independent `<base href="../../">`-aware check found 27 links and 0 missing. After rebasing onto current `main` (`c19daec`), the merged base-aware checker passes 151 documents / 1,789 relative links / 0 broken. No checker code was edited in this session.
 - **Security/operations:** No connector resources were modified and no Kalshi authenticated request or order was submitted. Current brief contains only an API key ID/type; no private key was copied or used. Historical notes report an earlier key exposure, so rotate/revoke any exposed key.
-- **Request to integration owner:** Link `docs/session-af5f208c/connected-tools-review.html` from the canonical landing or Flagged for Review page. Do not treat historical Vercel/Supabase/Linear/Notion/Google resource notes as current connection checks.
+- **AF-4 scope claim (2026-12-15):** After PR #48 merged, confirmed its C-4 navigation task is done and no open PR remains. The report is live under `/docs/session-af5f208c/connected-tools-review.html`, but `index.html` has no link yet. AF-4 claims a single archive-grid link to that page; this claim is being committed and pushed before editing `index.html`.
 
 ---
 
