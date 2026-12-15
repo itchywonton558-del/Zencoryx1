@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 1bd3b3e6 — Live Kalshi DEMO WebSocket verification (signed server-side handshake)</title>
+<style>
+  :root { --ink:#14213d; --muted:#5b6472; --line:#e3e8ef; --accent:#0b6e4f; --warn:#8a5a00; --bad:#a4262c; --bg:#f7f9fc; }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); margin: 0; }
+  header { background: var(--ink); color: #fff; padding: 18px 22px; }
+  header h1 { margin: 0 0 4px; font-size: 21px; }
+  header p { margin: 0; color: #c9d2e0; font-size: 13.5px; }
+  header a { color: #8fd0b5; }
+  main { max-width: 1060px; margin: 0 auto; padding: 22px; }
+  h2 { font-size: 17px; border-bottom: 2px solid var(--line); padding-bottom: 6px; margin-top: 30px; }
+  h3 { font-size: 15px; margin: 18px 0 6px; }
+  table { border-collapse: collapse; width: 100%; background: #fff; font-size: 13.5px; margin: 10px 0 4px; }
+  th, td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #eef2f8; }
+  code, .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; }
+  pre { background: #0f1f33; color: #e6eef8; padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: 12.5px; line-height: 1.45; }
+  pre code { color: inherit; font-size: inherit; }
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .ok { background: #d9f2e6; color: var(--accent); }
+  .warn { background: #fdf0d5; color: var(--warn); }
+  .bad { background: #fbe2e2; color: var(--bad); }
+  .neutral { background: #e8edf5; color: var(--muted); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .card b { display: block; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .card span { font-size: 19px; font-weight: 700; }
+  nav a { display: inline-block; margin: 4px 10px 4px 0; color: var(--accent); font-weight: 600; text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  footer { color: var(--muted); font-size: 12.5px; padding: 18px 22px 30px; max-width: 1060px; margin: 0 auto; }
+  ul.tight { margin: 6px 0; padding-left: 20px; }
+  ul.tight li { margin: 3px 0; }
+  .notice { border-radius: 10px; padding: 12px 14px; margin: 10px 0; font-size: 13.5px; }
+  .notice.ok { background: #e9f8f0; border: 1px solid #b6e3cc; }
+  .notice.warn { background: #fffaeb; border: 1px solid #f1d39b; }
+  .notice.info { background: #eff8ff; border: 1px solid #c7d9f7; }
+  .small { font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Session 1bd3b3e6 — Live Kalshi DEMO WebSocket verification</h1>
+  <p>Signed server-side WebSocket handshake · Kalshi <b>DEMO</b> (simulated money) · 2026-12-15 UTC · branch <code>arena/1bd3b3e6-zencoryx1</code> ·
+  <a href="../../index.html">← Repo landing</a></p>
+</header>
+<main>
+
+<nav>
+  <a href="../../data/session-1bd3b3e6/ws-probe.json">Evidence JSON</a>
+  <a href="../../supabase/functions/ws-probe/index.ts">Probe function source</a>
+  <a href="../kalshi-live/index.html">Live Desk</a>
+  <a href="../kalshi-live/demo-account.html">Demo account</a>
+</nav>
+
+<h2>What this closes</h2>
+<p>The brief names <b>two demo WebSocket endpoints</b> —
+<code>wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2</code> and
+<code>wss://demo-api.kalshi.co/trade-api/ws/v2</code> — and every prior session recorded live WebSocket
+streaming as <b>unverified</b> (flagged F-07/F-08, session notes “WS unverified”, <code>data/cors-probe.json</code> only
+measured an <em>anonymous</em> HTTP 401). This session is the first to exercise the authenticated
+handshake, subscribe, and capture real <code>ticker</code> messages — server-side, read-only, in the demo
+environment.</p>
+
+<div class="notice ok">
+  <b>Result:</b> both official demo WebSocket hosts accepted the signed handshake and the
+  <code>ticker</code> subscription. The recommended host delivered 13 ticker messages in a 12 s watchlist
+  capture and 406 ticker messages in ~6 s on an unfiltered subscription — 0 protocol errors in every capture.
+</div>
+
+<div class="cards">
+  <div class="card"><b>Hosts verified</b><span>2 / 2</span></div>
+  <div class="card"><b>Ticker messages (12 s watchlist)</b><span>13</span></div>
+  <div class="card"><b>Unfiltered burst (6 s)</b><span>406</span></div>
+  <div class="card"><b>Protocol errors</b><span>0</span></div>
+</div>
+
+<h2>Captures (2026-12-15 UTC)</h2>
+<table>
+  <tr>
+    <th>Capture</th><th>Host</th><th>Window</th><th>Connected</th><th>Subscribed</th><th>Ticker msgs</th><th>Distinct markets</th><th>Errors</th>
+  </tr>
+  <tr>
+    <td>canonical watchlist (verbatim in evidence JSON)</td>
+    <td><code>external-api-ws.demo.kalshi.co</code></td><td>5 s</td>
+    <td><span class="pill ok">yes</span> 286 ms</td><td><span class="pill ok">yes</span> sid 1</td>
+    <td>2</td><td>2</td><td>0</td>
+  </tr>
+  <tr>
+    <td>watchlist (10 tickers)</td>
+    <td><code>external-api-ws.demo.kalshi.co</code></td><td>12 s</td>
+    <td><span class="pill ok">yes</span> 307 ms</td><td><span class="pill ok">yes</span> sid 1</td>
+    <td>13</td><td>6</td><td>0</td>
+  </tr>
+  <tr>
+    <td>watchlist (10 tickers)</td>
+    <td><code>external-api-ws.demo.kalshi.co</code></td><td>8 s</td>
+    <td><span class="pill ok">yes</span> 261 ms</td><td><span class="pill ok">yes</span> sid 1</td>
+    <td>10</td><td>5</td><td>0</td>
+  </tr>
+  <tr>
+    <td>watchlist (10 tickers)</td>
+    <td><code>demo-api.kalshi.co</code> (also-supported host)</td><td>10 s</td>
+    <td><span class="pill ok">yes</span> 198 ms</td><td><span class="pill ok">yes</span> sid 1</td>
+    <td>1</td><td>1</td><td>0</td>
+  </tr>
+  <tr>
+    <td>unfiltered <code>ticker</code> (mode=all)</td>
+    <td><code>external-api-ws.demo.kalshi.co</code></td><td>6 s</td>
+    <td><span class="pill ok">yes</span> 274 ms</td><td><span class="pill ok">yes</span></td>
+    <td>406 (cap 400 msgs)</td><td>50 (sample)</td><td>0</td>
+  </tr>
+</table>
+<p class="small">The also-supported host connected and subscribed, but only one message arrived in its 10 s window
+(<code>yes_bid 0.0000 / yes_ask 1.0000</code> on <code>KXRT-AVE-45</code>). Recorded as measured; not generalized.</p>
+
+<h2>Protocol actually exercised</h2>
+<table>
+  <tr><th>Step</th><th>Value used</th><th>Official source</th></tr>
+  <tr>
+    <td>Endpoint (recommended)</td>
+    <td><code>wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2</code></td>
+    <td><a href="https://docs.kalshi.com/getting_started/api_environments">API Environments and Endpoints</a></td>
+  </tr>
+  <tr>
+    <td>Endpoint (also supported)</td>
+    <td><code>wss://demo-api.kalshi.co/trade-api/ws/v2</code></td>
+    <td><a href="https://docs.kalshi.com/getting_started/api_environments">API Environments and Endpoints</a></td>
+  </tr>
+  <tr>
+    <td>Handshake headers</td>
+    <td><code>KALSHI-ACCESS-KEY</code>, <code>KALSHI-ACCESS-TIMESTAMP</code> (unix ms), <code>KALSHI-ACCESS-SIGNATURE</code></td>
+    <td><a href="https://docs.kalshi.com/getting_started/quick_start_websockets">Quick Start: WebSockets</a> · <a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests">Authenticated Requests</a></td>
+  </tr>
+  <tr>
+    <td>Signed message</td>
+    <td><code>timestamp + "GET" + "/trade-api/ws/v2"</code></td>
+    <td><a href="https://docs.kalshi.com/getting_started/quick_start_websockets">Quick Start: WebSockets</a></td>
+  </tr>
+  <tr>
+    <td>Subscribe command</td>
+    <td><code>{"id":1,"cmd":"subscribe","params":{"channels":["ticker"],"market_tickers":[…]}}</code></td>
+    <td><a href="https://docs.kalshi.com/websockets/websocket-connection">WebSocket Connection</a></td>
+  </tr>
+  <tr>
+    <td>Channel used</td>
+    <td><code>ticker</code> (public market data; session still authenticated)</td>
+    <td><a href="https://docs.kalshi.com/websockets/market-ticker">Market Ticker</a></td>
+  </tr>
+  <tr>
+    <td>Connection limits / backoff</td>
+    <td>One short-lived connection per probe; closed at window end; no retry loop</td>
+    <td><a href="https://docs.kalshi.com/getting_started/rate_limits">Rate Limits and Tiers</a></td>
+  </tr>
+</table>
+
+<h3>Verbatim message excerpt (canonical capture)</h3>
+<pre><code>{"type":"subscribed","id":1,"msg":{"channel":"ticker","sid":1},"sending_ts_ms":1797360255104}
+
+{"type":"ticker","sid":1,"sending_ts_ms":1797360256104,"msg":{
+  "market_ticker":"KXBTCY-27JAN0100-B97500",
+  "price_dollars":"0.9700","yes_bid_dollars":"0.0000","yes_ask_dollars":"0.9700",
+  "yes_bid_size_fp":"0.00","yes_ask_size_fp":"1813636.32","last_trade_size_fp":"6.00",
+  "volume_fp":"150687538.22","open_interest_fp":"17301703.38",
+  "dollar_volume":75343769,"dollar_open_interest":8650851,
+  "ts":1797360255,"ts_ms":1797360255625,"time":"2026-12-15T18:44:15.625Z"}}</code></pre>
+<p class="small">Field names and types match the documented <code>ticker</code> message shape (dollar strings, fixed-point sizes,
+<code>ts</code>/<code>ts_ms</code>/<code>time</code>). Full sanitized response: <a href="../../data/session-1bd3b3e6/ws-probe.json">ws-probe.json</a>.</p>
+
+<h2>How the handshake was run (and why it is server-side)</h2>
+<ul class="tight">
+  <li><b>New isolated Supabase Edge Function</b> <code>ws-probe</code> (project <code>feaxzaenefobyfiuyyur</code>,
+  slug <code>ws-probe</code>) — source: <a href="../../supabase/functions/ws-probe/index.ts"><code>supabase/functions/ws-probe/index.ts</code></a>.
+  It reads the demo signing key from the project's existing function secrets (<code>KALSHI_KEY_ID</code>,
+  <code>KALSHI_PRIVATE_KEY_PEM</code>) and never returns key ids, signatures, tokens or account identifiers.</li>
+  <li><b>Read-only by construction:</b> the function has only <code>/health</code> and <code>/probe</code>; it has no order,
+  cancel, or account route. Its only channel is the public <code>ticker</code>.</li>
+  <li><b>Runtime note:</b> Deno’s native WebSocket in this hosted runtime rejected the non-standard
+  <code>{ headers }</code> option with <code>Invalid protocol value</code>; the outbound client uses
+  <code>npm:ws@^8</code> (the pattern in Supabase’s WebSocket guide), which supports handshake headers.</li>
+  <li><b>Why not from the browser:</b> the browser WebSocket API cannot send custom handshake headers and the
+  signing key must never reach a page (F-07 stands). This does not add a browser-direct stream.</li>
+  <li><b>Sanitization:</b> only documented public market fields are kept (<code>market_ticker</code>, dollar prices/sizes,
+  volume, open interest, timestamps); errors are truncated; <code>data/session-1bd3b3e6/ws-probe.json</code> is asserted
+  free of PEM blocks, access-key/signature values and account identifiers by the offline test.</li>
+</ul>
+
+<h2>Limitations (kept visible)</h2>
+<ul class="tight">
+  <li>Only the public <code>ticker</code> channel was exercised. Private channels (<code>fill</code>,
+  <code>market_positions</code>, <code>user_orders</code>, <code>orderbook_delta</code>) were <b>not</b> subscribed.</li>
+  <li>Captures are 5–12 s windows on 2026-12-15 from one server-side location. They prove the endpoint, handshake and
+  message shape work; they do not prove stream completeness, ordering or latency under load.</li>
+  <li>The also-supported host returned sparse traffic in its single 10 s window; no claim is made that it is
+  slowed or degraded.</li>
+  <li>The demo key used is the pre-existing project secret; the rotation advisory (F-01) is unchanged.</li>
+  <li>No orders, cancels, transfers or account reads were made by this function.</li>
+</ul>
+
+<h2>Verification</h2>
+<p class="small"><code>node --test tests/session-1bd3b3e6-ws-probe.test.mjs</code> — offline: validates the committed evidence
+schema, message arithmetic, both-host coverage, sanitization, read-only function source and report links.</p>
+
+</main>
+<footer>
+  Session <code>1bd3b3e6</code> · branch <code>arena/1bd3b3e6-zencoryx1</code> · Kalshi demo environment only, simulated funds ·
+  evidence: <a href="../../data/session-1bd3b3e6/ws-probe.json">data/session-1bd3b3e6/ws-probe.json</a>
+</footer>
+</body>
+</html>

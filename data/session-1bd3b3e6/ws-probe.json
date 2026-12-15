@@ -1,0 +1,223 @@
+{
+  "schema": "zencoryx.ws-probe-evidence/1",
+  "session": "1bd3b3e6",
+  "environment": "demo",
+  "capturedAt": "2026-12-15T18:44:19Z",
+  "purpose": "First live exercise of the authenticated Kalshi DEMO WebSocket endpoints named in the brief. Prior records marked live WebSocket streaming unverified (F-07/F-08, I-06).",
+  "briefEndpoints": {
+    "recommended": "wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2",
+    "alsoSupported": "wss://demo-api.kalshi.co/trade-api/ws/v2"
+  },
+  "probeFunction": {
+    "slug": "ws-probe",
+    "projectRef": "feaxzaenefobyfiuyyur",
+    "service": "zencoryx-ws-probe",
+    "runtime": "Supabase Edge Function (Deno), npm:ws@^8 outbound client",
+    "handshake": "headers KALSHI-ACCESS-KEY / KALSHI-ACCESS-TIMESTAMP (unix ms) / KALSHI-ACCESS-SIGNATURE = Ed25519 signature over timestamp + \"GET\" + \"/trade-api/ws/v2\"",
+    "subscribe": "{\"id\":1,\"cmd\":\"subscribe\",\"params\":{\"channels\":[\"ticker\"],\"market_tickers\":[...]}}",
+    "readOnly": true,
+    "channelsUsed": ["ticker"],
+    "noOrderRoutes": true,
+    "keyMaterialReturned": false
+  },
+  "officialDocs": {
+    "quickStart": "https://docs.kalshi.com/getting_started/quick_start_websockets",
+    "connection": "https://docs.kalshi.com/websockets/websocket-connection",
+    "ticker": "https://docs.kalshi.com/websockets/market-ticker",
+    "signing": "https://docs.kalshi.com/getting_started/quick_start_authenticated_requests",
+    "environments": "https://docs.kalshi.com/getting_started/api_environments",
+    "rateLimits": "https://docs.kalshi.com/getting_started/rate_limits"
+  },
+  "verification": {
+    "recommendedHostConnected": true,
+    "alsoSupportedHostConnected": true,
+    "anonymousBaseline": "Rejected HTTP 401 without KALSHI-ACCESS-* headers (earlier probe, data/cors-probe.json)",
+    "browserDirect": false,
+    "browserDirectReason": "Browser WebSocket API cannot send custom handshake headers, and the signing key must stay server-side (F-07 stands)."
+  },
+  "captures": [
+    {
+      "id": "canonical-watchlist-5s",
+      "label": "Recommended host, 5 s, 3-ticker watchlist (verbatim response)",
+      "source": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/ws-probe/probe?seconds=5&tickers=KXRT-AVE-45,KXBTCY-27JAN0100-B97500,KXBTCD-26DEC1517-T44249.99",
+      "response": {
+        "ok": true,
+        "service": "zencoryx-ws-probe",
+        "session": "1bd3b3e6",
+        "generatedAt": "2026-12-15T18:44:19.793Z",
+        "environment": "demo",
+        "wsUrl": "wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2",
+        "signingPath": "/trade-api/ws/v2",
+        "auth": { "keyConfigured": true, "signedHandshakeSent": true, "signedAtMs": 1797360254788 },
+        "request": {
+          "mode": "watchlist",
+          "channels": ["ticker"],
+          "marketTickers": ["KXRT-AVE-45", "KXBTCY-27JAN0100-B97500", "KXBTCD-26DEC1517-T44249.99"],
+          "maxSeconds": 5
+        },
+        "result": {
+          "startedAt": "2026-12-15T18:44:14.788Z",
+          "startedMs": 1797360254788,
+          "wsUrl": "wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2",
+          "mode": "watchlist",
+          "channels": ["ticker"],
+          "marketTickers": ["KXRT-AVE-45", "KXBTCY-27JAN0100-B97500", "KXBTCD-26DEC1517-T44249.99"],
+          "maxSeconds": 5,
+          "connected": true,
+          "connectedMs": 286,
+          "subscribed": true,
+          "subscribeAck": { "type": "subscribed", "id": 1, "msg": { "channel": "ticker", "sid": 1 }, "sending_ts_ms": 1797360255104 },
+          "closedBy": "probe_timeout",
+          "closedCode": null,
+          "totalMessages": 3,
+          "messagesByType": { "subscribed": 1, "ticker": 2 },
+          "tickerMessages": 2,
+          "distinctTickerMarkets": ["KXBTCY-27JAN0100-B97500", "KXBTCD-26DEC1517-T44249.99"],
+          "firstTicker": {
+            "market_ticker": "KXBTCY-27JAN0100-B97500",
+            "price_dollars": "0.9700",
+            "yes_bid_dollars": "0.0000",
+            "yes_ask_dollars": "0.9700",
+            "yes_bid_size_fp": "0.00",
+            "yes_ask_size_fp": "1813636.32",
+            "last_trade_size_fp": "6.00",
+            "volume_fp": "150687538.22",
+            "open_interest_fp": "17301703.38",
+            "dollar_volume": 75343769,
+            "dollar_open_interest": 8650851,
+            "ts": 1797360255,
+            "ts_ms": 1797360255625,
+            "time": "2026-12-15T18:44:15.625Z"
+          },
+          "lastTicker": {
+            "market_ticker": "KXBTCD-26DEC1517-T44249.99",
+            "price_dollars": "0.9400",
+            "yes_bid_dollars": "0.9400",
+            "yes_ask_dollars": "0.9500",
+            "yes_bid_size_fp": "79.39",
+            "yes_ask_size_fp": "215.31",
+            "last_trade_size_fp": "1.00",
+            "volume_fp": "1121000.62",
+            "open_interest_fp": "79724.90",
+            "dollar_volume": 560500,
+            "dollar_open_interest": 39862,
+            "ts": 1797360257,
+            "ts_ms": 1797360257876,
+            "time": "2026-12-15T18:44:17.876Z"
+          },
+          "samples": [
+            {
+              "market_ticker": "KXBTCY-27JAN0100-B97500",
+              "price_dollars": "0.9700",
+              "yes_bid_dollars": "0.0000",
+              "yes_ask_dollars": "0.9700",
+              "yes_bid_size_fp": "0.00",
+              "yes_ask_size_fp": "1813636.32",
+              "last_trade_size_fp": "6.00",
+              "volume_fp": "150687538.22",
+              "open_interest_fp": "17301703.38",
+              "dollar_volume": 75343769,
+              "dollar_open_interest": 8650851,
+              "ts": 1797360255,
+              "ts_ms": 1797360255625,
+              "time": "2026-12-15T18:44:15.625Z",
+              "type": "ticker",
+              "sid": 1,
+              "sending_ts_ms": 1797360256104
+            },
+            {
+              "market_ticker": "KXBTCD-26DEC1517-T44249.99",
+              "price_dollars": "0.9400",
+              "yes_bid_dollars": "0.9400",
+              "yes_ask_dollars": "0.9500",
+              "yes_bid_size_fp": "79.39",
+              "yes_ask_size_fp": "215.31",
+              "last_trade_size_fp": "1.00",
+              "volume_fp": "1121000.62",
+              "open_interest_fp": "79724.90",
+              "dollar_volume": 560500,
+              "dollar_open_interest": 39862,
+              "ts": 1797360257,
+              "ts_ms": 1797360257876,
+              "time": "2026-12-15T18:44:17.876Z",
+              "type": "ticker",
+              "sid": 1,
+              "sending_ts_ms": 1797360258104
+            }
+          ],
+          "errors": []
+        },
+        "durationMs": 5005,
+        "notes": [
+          "Server-side handshake from a Supabase Edge Function (Deno) using the demo signing key held in function secrets.",
+          "Read-only: subscribed to the public `ticker` channel; no orders or account routes were called.",
+          "Message values are verbatim from the exchange; fields the exchange did not send stay null."
+        ]
+      }
+    }
+  ],
+  "captureSummaries": [
+    {
+      "id": "recommended-watchlist-12s",
+      "wsUrl": "wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2",
+      "windowSeconds": 12,
+      "connected": true,
+      "connectedMs": 307,
+      "subscribed": true,
+      "totalMessages": 14,
+      "tickerMessages": 13,
+      "distinctMarkets": ["KXRT-DUNE-75", "KXRT-AVE-45", "KXBTCD-26DEC1517-T44249.99", "KXBTCY-27JAN0100-B97500", "KXHORMUZNORM-26MAR17-B270701", "KXAAAGASM-26DEC31-3.30"],
+      "errors": [],
+      "generatedAt": "2026-12-15T18:44:03.130Z"
+    },
+    {
+      "id": "recommended-watchlist-8s",
+      "wsUrl": "wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2",
+      "windowSeconds": 8,
+      "connected": true,
+      "connectedMs": 261,
+      "subscribed": true,
+      "totalMessages": 11,
+      "tickerMessages": 10,
+      "distinctMarkets": ["KXBTCY-27JAN0100-B97500", "KXHORMUZNORM-26MAR17-B270701", "KXRT-DUNE-75", "KXRT-AVE-45", "KXBTCD-26DEC1517-T44249.99"],
+      "errors": [],
+      "generatedAt": "2026-12-15T18:42:19.129Z"
+    },
+    {
+      "id": "also-supported-watchlist-10s",
+      "wsUrl": "wss://demo-api.kalshi.co/trade-api/ws/v2",
+      "windowSeconds": 10,
+      "connected": true,
+      "connectedMs": 198,
+      "subscribed": true,
+      "totalMessages": 2,
+      "tickerMessages": 1,
+      "distinctMarkets": ["KXRT-AVE-45"],
+      "errors": [],
+      "generatedAt": "2026-12-15T18:43:08.969Z",
+      "note": "The single message on this host showed yes_bid_dollars 0.0000 / yes_ask_dollars 1.0000; the host accepted the signed handshake and subscribe, but traffic was much sparser than the recommended host in the same window. Recorded as measured, not generalized."
+    },
+    {
+      "id": "recommended-all-markets-6s",
+      "wsUrl": "wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2",
+      "windowSeconds": 6,
+      "mode": "all",
+      "connected": true,
+      "connectedMs": 274,
+      "subscribed": true,
+      "totalMessages": 407,
+      "tickerMessages": 406,
+      "cappedBy": "max_messages (400)",
+      "distinctMarketsSample": ["KXBTCD-26DEC1817-T47499.99", "KXBTCD-26DEC1514-T44899.99", "KXBTCD-26DEC1517-T44249.99", "KXBTC-26DEC1517-B46625", "KXRAINSHARD2-26DEC16-WPB"],
+      "errors": [],
+      "note": "Unfiltered ticker subscription (no market filter) received 406 ticker messages in ~6 s before the 400-message cap closed the socket."
+    }
+  ],
+  "limits": [
+    "Only the public `ticker` channel was exercised. Private channels (fill, market_positions, user_orders, orderbook_delta) were intentionally not subscribed.",
+    "The probe ran server-side in a Supabase Edge Function; browser-direct WebSocket remains impossible without exposing the signing key (F-07).",
+    "Captures are short windows (5-12 s) from one point in time on 2026-12-15; they demonstrate the endpoint and protocol work, not stream completeness or latency under load.",
+    "The demo signing key used is the pre-existing project secret; rotation advisory F-01 stands unchanged.",
+    "The also-supported host wss://demo-api.kalshi.co/trade-api/ws/v2 accepted the handshake; its sparse traffic in a 10 s window is recorded as measured and not generalized."
+  ]
+}
