@@ -1453,5 +1453,13 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 
 | Task | Status | Owner | Scope | Notes |
 |---|---|---|---|---|
-| S-08 Claim + credential disclosure review | in progress | `08dfe91b` | `COORDINATION.md`, `docs/kalshi-live/flagged.html` | Focused follow-up to refresh the existing high-severity key exposure finding after the credential was disclosed again in this session. No credential material, key identifier, or API request is copied into repository files. |
+| S-08 Claim + credential disclosure review | done | `08dfe91b` | `COORDINATION.md`, `docs/kalshi-live/flagged.html` | Refreshed F-01; no credential material, key identifier, or API request copied into repository files. All checks passed after installing locked dev dependencies. PR/Pages result follows below. |
 
+
+### Session `08dfe91b` — completion notes
+
+- Updated live desk F-01 to record that the demo credential was disclosed again in this session, classify it as compromised, clarify the agent cannot revoke it or provision replacement secrets, and require owner-side revoke/replace before any authenticated use. No credential value or identifier is reproduced.
+- Kept external claims narrow: F-01 links Kalshi's official [API Keys](https://docs.kalshi.com/getting_started/api_keys) and [Authenticated Requests](https://docs.kalshi.com/getting_started/quick_start_authenticated_requests) documentation. Those links were already present in-repo; they could not be freshly fetched from this environment's allowed network hosts, so this session does not claim live official-source re-verification.
+- Verification: `npm ci` (0 reported vulnerabilities); `npm run check` PASS (Kalshi signing tests, JS syntax, 173 documents / 2,300 relative links / 0 broken, 14 generated terminal pages current, terminal audit PASS, 28/28 desk tests); `python3 scripts/verify_site.py` PASS (6/6); `python3 scripts/verify_audit_site.py` PASS (35 checks); `node scripts/kalshi/selftest.mjs` PASS (21/21); `git diff --check` PASS. F-01 row source-link and status assertions PASS.
+- Connector handling: honored the request to use GitHub only; no Vercel/Supabase/Linear/Notion/Google connectors or Kalshi authenticated endpoints were used. Pages API was already reporting `status=built` before this change.
+- Manual follow-up remains open: account owner must revoke the disclosed demo key and create/provision a replacement in secret storage. This is already published as high-severity F-01 and blocks safe authenticated demo-account activity; public-market dashboard and paper simulations remain separate.
