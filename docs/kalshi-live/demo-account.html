@@ -107,8 +107,10 @@
         <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Kalshi API key guidance</a>.</li>
       <li><b>Live read path (session 1ee6eb68):</b> because GitHub Actions secrets are unwritable from these sessions (HTTP 403), the authenticated
         <i>read</i> of the account runs on Vercel instead: <code>server/index.js</code> exposes the sanitized
-        <code>/api/account/summary</code> route served by <code>zencoryx1-kalshi-relay.vercel.app</code> (auto-deploys from <code>main</code>,
-        key in server env only). The browser section above calls it directly; on failure the endpoint's own error text is displayed.
+        <code>/api/account/summary</code> route, intended to be served by <code>zencoryx1-kalshi-relay.vercel.app</code> (its env already holds the
+        demo key; <b>its next deployment from <code>main</code> picks the route up — currently blocked by the Hobby deploy quota</b>, one
+        <code>402 api-deployments-young-hobby-team-24h</code> at 08:47Z, see <a href="flagged.html">F-33</a>). Until that deploy lands, the
+        browser section above shows each endpoint's verbatim error and the committed snapshot stays the source of truth.
         Order <i>placement</i> stays behind the desk token (<code>api/demo-exec.js</code>, session 6c13b7ea) and the dry-run
         workflow above — no unauthenticated order path exists anywhere.</li>
     </ul>
