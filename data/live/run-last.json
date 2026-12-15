@@ -1,6 +1,6 @@
 {
-  "now": 1797311399,
-  "iso": "2026-12-15T05:09:59.000Z",
+  "now": 1797311610,
+  "iso": "2026-12-15T05:13:30.000Z",
   "apiBase": "https://external-api.demo.kalshi.co/trade-api/v2",
   "dryRun": false,
   "steps": [
@@ -31,15 +31,15 @@
       "events": 25,
       "quote_markets": 69,
       "contract_rows": 642,
-      "in_scope_open_events": 8477,
+      "in_scope_open_events": 8478,
       "candidate_events_per_topic": {
         "gas": 76,
         "elections": 7100,
         "culture": 710,
-        "crypto": 573,
+        "crypto": 574,
         "golf": 18
       },
-      "bytes": 1088607
+      "bytes": 1093230
     },
     {
       "step": "classify",
@@ -75,15 +75,20 @@
   "warnings": [],
   "stats": {
     "seen": 900,
-    "newAlerts": 2,
-    "highRoiAlerts": 0,
-    "newTicks": 80,
+    "newAlerts": 6,
+    "highRoiAlerts": 2,
+    "newTicks": 82,
     "newResolutions": 0,
-    "opened": 0,
+    "opened": 7,
     "settled": 0,
     "skipped": [
       {
         "strategy": "swing-reversion",
+        "ticker": "KXRT-AVE-65",
+        "reason": "already_open"
+      },
+      {
+        "strategy": "swing-reversion",
         "ticker": "KXBTC15M-26DEC150015-15",
         "reason": "already_open"
       },
@@ -93,6 +98,16 @@
         "reason": "already_open"
       },
       {
+        "strategy": "model-high-roi",
+        "ticker": "KXBTC15M-26DEC150015-15",
+        "reason": "already_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXRT-AVE-65",
+        "reason": "already_open"
+      },
+      {
         "strategy": "momentum",
         "ticker": "KXBTC15M-26DEC150015-15",
         "reason": "already_open"
@@ -101,20 +116,25 @@
         "strategy": "momentum",
         "ticker": "KXBTC15M-26DEC150015-15",
         "reason": "already_open"
+      },
+      {
+        "strategy": "resolution-hold",
+        "ticker": "KXBTC15M-26DEC150015-15",
+        "reason": "max_open"
       }
     ]
   },
-  "equity": 40015.6,
+  "equity": 40012.1,
   "counts": {
     "events": 9960,
     "markets": 95761,
     "watch": 900,
-    "alerts": 37,
-    "highRoiAlerts": 28,
+    "alerts": 43,
+    "highRoiAlerts": 30,
     "resolutions": 97,
-    "openPositions": 20,
+    "openPositions": 27,
     "closedTrades": 0,
-    "runs": 13
+    "runs": 14
   },
   "supabase": false
 }
