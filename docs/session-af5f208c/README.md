@@ -11,7 +11,7 @@
 - Earlier repository notes report that external resources were created or checked in previous sessions. Those are historical records; no current connection status is inferred from them.
 - No Vercel, Supabase, Linear, Notion, or Google resource was created, read, changed, or deleted in this session. No Kalshi order was submitted.
 - The user’s current request contains an API key ID and key type, but no private signing key. Kalshi’s authenticated-request documentation requires a private key to sign account requests. No balance, position, fill, or account P&amp;L is verified here. Earlier repository notes report a private key was exposed in a prior prompt; rotate/revoke any such key before use.
-- The report is additive and not yet linked from the shared landing page because another active session owns shared navigation. The link request is recorded in [`COORDINATION.md`](../../COORDINATION.md).
+- The report is linked from the root landing page’s archive grid. This additive link was made after the integration owner’s PR #48 completed; the follow-up scope and verification are recorded in [`COORDINATION.md`](../../COORDINATION.md).
 
 ## Current availability matrix
 
@@ -77,16 +77,16 @@ Fetched official Kalshi documentation for demo REST/WebSocket environments and a
 | AF-05 | The collector uses the variable name `SUPABASE_SERVICE_ROLE_KEY`; its configured value/type was not available. Supabase says the legacy `service_role` key is planned for deprecation in early 2027. | Reviewed the workflow variable name and fetched current official Supabase key guidance; did not read or change secrets. | Check the configured key type and SDK compatibility before early 2027; do not put elevated keys in client code. | [Supabase API keys](https://supabase.com/docs/guides/getting-started/api-keys) |
 | AF-06 | `scripts/verify_site.py` records an “official public proxy” PASS based on an earlier page-fetch note; it did not probe the endpoint during this session. | Read the verifier source and confirmed the current Supabase connector is disconnected; no live proxy request was made. | Change the status to an explicit UNVERIFIED state or add a fresh network probe before claiming current availability. | [Supabase Edge Functions](https://supabase.com/docs/guides/functions) |
 | AF-07 | Before rebasing on the latest `main`, `node scripts/check-links.js` reported 26 missing relative paths in `reports/a9a54808/a9_landing.html`, which has `<base href="../../">`. | After rebasing onto current `main`, reran the merged base-aware checker: 151 HTML documents, 1,789 relative links, 0 broken. The earlier independent base-aware check also found 27/27 targets. | Resolved in the current tree; retain the repository checker in CI. Do not remove the base element or discard the existing page. | [WHATWG HTML Standard: `<base>`](https://html.spec.whatwg.org/multipage/semantics.html#the-base-element) |
-| AF-08 | This session’s report is not yet linked from shared site navigation. | Logged the link request in `COORDINATION.md`; did not edit the shared index/navigation owned by the final integration session. | Add `docs/session-af5f208c/connected-tools-review.html` to the canonical landing or review page during integration. | [GitHub Pages publishing](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) |
+| AF-08 | This session’s report was initially absent from shared site navigation. | After PR #48 merged and its landing-page ownership task was complete, added one archive-grid link in the root `index.html`; verified the local target and the full link checker. | Resolved in the current tree; retain the link during future landing-page integration. | [GitHub Pages publishing](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) |
 
 ## Automated verification and additional repository notes
 
 - `node scripts/check-js.js` — 54 JavaScript files, zero syntax failures.
-- A repository walk parsed 43 JSON files; zero parse errors.
+- A repository walk parsed 44 JSON files; zero parse errors.
 - `python3 scripts/verify_audit_site.py` — 35 checks passed across 29 audit HTML pages; the audit-site checker reports source links on every static row and no broken local links or private-key markers in its scope.
 - `node scripts/kalshi/selftest.mjs` — 21 deterministic engine checks passed on the rebased tree.
-- The new connected-tool HTML page — 9 data rows, all with HTTPS source links; 5 local links, all resolved. `git diff --check` passed.
-- `node scripts/check-links.js` — after rebasing onto updated `origin/main`, **151 documents / 1,789 relative links / 0 broken**. The initial pre-rebase run found 26 false positives because the prior checker ignored the HTML `<base>` element; AF-07 records the resolution already merged to `main`.
+- The new connected-tool HTML page — 9 data rows, all with HTTPS source links; 3 local links, all resolved. `git diff --check` passed.
+- `node scripts/check-links.js` — after rebasing onto current `main`, the checker passed **151 documents / 1,789 relative links / 0 broken**. After PR #48 added the consolidated landing page and AF-4 added this report’s link, the current result is **152 documents / 1,804 relative links / 0 broken**. The initial pre-rebase run found 26 false positives because the prior checker ignored the HTML `<base>` element; AF-07 records the resolution already merged to `main`.
 - `python3 scripts/verify_site.py` printed PASS for an “official public proxy” based on an earlier page-fetch note. That line is not a fresh request and must not be treated as current proof of a deployed endpoint while Supabase access is disconnected (AF-06).
 
 ## Scope and non-claims
