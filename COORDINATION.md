@@ -2562,3 +2562,8 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 - **Descoped from claim:** `api/demo-loop.js` + `vercel.json` cron + `.github/workflows/demo-loop.yml` + `scripts/demo-loop/**`, `docs/kalshi-live/automation.html`, `tools-limitations.html`, `data/demo-loop.json`, and `docs/kalshi-live/app.js` NAV entries were **not created** — live automation already exists (`z7-account-60s` Supabase cron + gated `api/demo-exec.js`), Vercel Hobby quota is a recorded blocker, and the closure report lives at `docs/session-6820540e/index.html` (+ links). No external app content owned by other sessions was edited.
 - **Checks:** `npm run check` exit 0; `python3 scripts/verify_site.py` 6/6; `node --test tests/session-6820540e-edge-closure.test.mjs` 4/4; `node scripts/build-kalshi-edge.mjs --check` current.
 - **PR:** #146 `arena/6820540e-zencoryx1` → `main` (merge + Pages confirmation recorded in the PR).
+
+
+### Session 81426333 — follow-up merges (2026-12-15T18:54Z)
+- PR [#151](https://github.com/itchywonton558-del/Zencoryx1/pull/151) merged 18:51:30Z as `ea106eb` (close-out record only, COORDINATION.md).
+- PR [#154](https://github.com/itchywonton558-del/Zencoryx1/pull/154) merged 18:53:57Z as `8063ad0` — evidence page + `VERIFICATION.md` updated with the 18:52Z live observation: `z7_backtests` 6 rows (swing_momentum/swing_fade/liquid_payoff; latest run 2,369 ticks 18:35:04Z→18:49:50Z, trade_count 0, realized_pnl 0), `z7_ticks` 2,692, `z7_events` 25, `z7_swings` 1. No strategy trade opened; no profitability claim.
