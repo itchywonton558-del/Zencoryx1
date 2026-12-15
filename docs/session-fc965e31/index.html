@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Session fc965e31 — Live account-gate verification &amp; actual demo-account tracker</title>
+<style>
+  :root { --bg:#f6f8fb; --panel:#fff; --ink:#101828; --muted:#475467; --line:#d0d5dd; --line-soft:#eaecf0; --brand:#0b6b4f; --brand-soft:#e6f4ef; --warn:#b54708; --warn-soft:#fffaeb; --bad:#b42318; --bad-soft:#fef3f2; --info:#175cd3; --info-soft:#eff8ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; }
+  header { background:#0f1f33; color:#eaf2fb; padding:22px 24px; }
+  header .inner { max-width:1100px; margin:0 auto; }
+  header h1 { margin:0 0 6px; font-size:22px; line-height:1.3; }
+  header p { margin:0; color:#a9c0da; font-size:13px; }
+  nav.top { max-width:1100px; margin:0 auto; padding:10px 24px 0; font-size:13px; }
+  nav.top a { color:#0b6b4f; margin-right:14px; }
+  main { max-width:1100px; margin:0 auto; padding:20px 20px 48px; }
+  section { background:var(--panel); border:1px solid var(--line-soft); border-radius:12px; padding:18px 20px; margin-bottom:18px; }
+  h2 { margin:0 0 10px; font-size:18px; }
+  h3 { margin:16px 0 6px; font-size:15px; }
+  p { margin:8px 0; }
+  table { width:100%; border-collapse:collapse; font-size:12.8px; }
+  th, td { padding:7px 9px; border-bottom:1px solid var(--line-soft); text-align:left; vertical-align:top; }
+  th { background:#f2f4f7; font-weight:600; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:0.88em; background:#f2f4f7; padding:1px 5px; border-radius:4px; word-break:break-all; }
+  a { color:var(--brand); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  .pill { display:inline-block; font-size:11px; font-weight:700; padding:2px 9px; border-radius:999px; margin:0 4px 2px 0; white-space:nowrap; }
+  .pill.ok { background:var(--brand-soft); color:var(--brand); }
+  .pill.bad { background:var(--bad-soft); color:var(--bad); }
+  .pill.warn { background:var(--warn-soft); color:var(--warn); }
+  .pill.info { background:var(--info-soft); color:var(--info); }
+  .notice { border-radius:10px; padding:12px 14px; margin:10px 0; font-size:13.5px; }
+  .notice.ok { background:#e9f8f0; border:1px solid #b6e3cc; }
+  .notice.warn { background:var(--warn-soft); border:1px solid #f1d39b; }
+  .notice.bad { background:var(--bad-soft); border:1px solid #f5c2bd; }
+  .small { font-size:12.5px; color:var(--muted); }
+  .scroll { overflow-x:auto; }
+  .kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:14px 0 4px; }
+  .kpi { border:1px solid var(--line-soft); border-radius:10px; padding:12px 14px; background:#fbfcfe; }
+  .kpi .v { font-size:20px; font-weight:700; letter-spacing:-0.01em; }
+  .kpi .l { font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-top:2px; }
+  @media (max-width:760px) { .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <h1>Live account-gate verification &amp; actual demo-account performance tracker</h1>
+    <p>Session <code>fc965e31</code> · 2026-12-15 · Kalshi <strong>demo</strong> exchange only (mock funds) · read-only: no signed request, no order, no credential used</p>
+  </div>
+</header>
+<nav class="top">
+  <a href="../../index.html">Home</a>
+  <a href="../kalshi-live/index.html">Live desk</a>
+  <a href="../kalshi-live/demo-account.html">Demo account</a>
+  <a href="../kalshi-live/flagged.html">Flagged for review</a>
+  <a href="../kalshi-live/executive-summary.html">Executive summary</a>
+  <a href="../../data/session-fc965e31/actual-performance.json">Tracker JSON</a>
+</nav>
+<main>
+
+<section>
+  <h2>Executive readout</h2>
+  <div class="kpis">
+    <div class="kpi"><div class="v">$2567.3326</div><div class="l">demo cash (observed 5×)</div></div>
+    <div class="kpi"><div class="v">$2.05</div><div class="l">portfolio value (latest read)</div></div>
+    <div class="kpi"><div class="v">-$0.55</div><div class="l">unrealized vs cost (before fees)</div></div>
+    <div class="kpi"><div class="v">-$0.6174</div><div class="l">unrealized after fees</div></div>
+  </div>
+  <p class="small">Cost basis $2.60 across 15 contracts in 3 open positions; fees paid $0.0674; realized P&amp;L $0.00; 4 orders returned ({&quot;executed&quot;:3,&quot;canceled&quot;:1}). Observed 2026-12-15T18:24:32.575Z → 2026-12-15T18:52:49.014Z from the public sanitized relay projection <a href="https://zencoryx1-kalshi-relay.vercel.app/api/account/summary" target="_blank" rel="noopener">GET /api/account/summary</a> (field docs: <a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance</a>, <a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener">Get Positions</a>, <a href="https://docs.kalshi.com/api-reference/orders/get-orders" target="_blank" rel="noopener">Get Orders</a>).</p>
+  <div class="notice ok"><strong>Account-data gates deployed during this session.</strong> At 18:24Z the Supabase Edge Functions still returned signed demo-account data to unauthenticated callers. Between 18:30Z and 18:37Z both <code>kalshi</code> and <code>desk-api</code> were redeployed from <code>main</code> (gate code); from 18:37Z the private routes stop answering unauthenticated readers and both health endpoints report the gate as locked. This session's read-only probes are the timestamped record (below).</div>
+  <div class="notice warn"><strong>No profitability claim.</strong> The demo account holds 3 open YES positions placed by prior sessions (KXBTCY-27JAN0100-B32500, KXBTCY-27JAN0100-B37500, KXBTCY-27JAN0100-B42500); zero realized P&amp;L is observed and the marked portfolio value is below total cost in every observation. Verdict: <code>not_demonstrated</code>.</div>
+</section>
+
+<section>
+  <h2>Actual demo-account positions (observed, sanitized)</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Market</th><th class="num">Contracts</th><th class="num">Implied entry</th><th class="num">Cost / exposure</th><th class="num">Fees paid</th><th class="num">Realized P&amp;L</th><th>Last update (UTC)</th><th>Source</th></tr></thead>
+    <tbody>
+<tr>
+    <td><code>KXBTCY-27JAN0100-B32500</code></td>
+    <td class="num">5</td>
+    <td class="num">10.0¢</td>
+    <td class="num">$0.50</td>
+    <td class="num">$0.0000</td>
+    <td class="num">$0.00</td>
+    <td>2026-12-15T07:16:24.732279Z</td>
+    <td><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener">Get Positions</a> · <a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCY-27JAN0100-B32500" target="_blank" rel="noopener">demo market</a></td>
+  </tr>
+<tr>
+    <td><code>KXBTCY-27JAN0100-B37500</code></td>
+    <td class="num">5</td>
+    <td class="num">16.0¢</td>
+    <td class="num">$0.80</td>
+    <td class="num">$0.0000</td>
+    <td class="num">$0.00</td>
+    <td>2026-12-15T07:16:53.486321Z</td>
+    <td><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener">Get Positions</a> · <a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCY-27JAN0100-B37500" target="_blank" rel="noopener">demo market</a></td>
+  </tr>
+<tr>
+    <td><code>KXBTCY-27JAN0100-B42500</code></td>
+    <td class="num">5</td>
+    <td class="num">26.0¢</td>
+    <td class="num">$1.30</td>
+    <td class="num">$0.0674</td>
+    <td class="num">$0.00</td>
+    <td>2026-12-14T23:38:33.482531Z</td>
+    <td><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener">Get Positions</a> · <a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCY-27JAN0100-B42500" target="_blank" rel="noopener">demo market</a></td>
+  </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small">Fields are the sanitized projection fields only (no identifiers). “Implied entry” = cost ÷ contracts from the observed <code>market_exposure_dollars</code> and <code>position_fp</code> fields of <a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener">Get Positions</a>; it matches the traded price on the three executed orders below.</p>
+</section>
+
+<section>
+  <h2>Orders returned by the demo account (sanitized projection)</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Market</th><th>Action / side</th><th>Status</th><th class="num">Price</th><th class="num">Filled / initial</th><th>Created (UTC)</th><th>Source</th></tr></thead>
+    <tbody>
+<tr>
+    <td><code>KXBTCY-27JAN0100-B37500</code></td>
+    <td>buy / yes</td>
+    <td><span class="pill ok">executed</span></td>
+    <td class="num">16.0¢</td>
+    <td class="num">5.00 / 5.00</td>
+    <td>2026-12-15T07:16:03.340809Z</td>
+    <td><a href="https://docs.kalshi.com/api-reference/orders/get-orders" target="_blank" rel="noopener">Get Orders</a> · <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order V2</a></td>
+  </tr>
+<tr>
+    <td><code>KXBTCY-27JAN0100-B32500</code></td>
+    <td>buy / yes</td>
+    <td><span class="pill ok">executed</span></td>
+    <td class="num">10.0¢</td>
+    <td class="num">5.00 / 5.00</td>
+    <td>2026-12-15T07:16:03.27273Z</td>
+    <td><a href="https://docs.kalshi.com/api-reference/orders/get-orders" target="_blank" rel="noopener">Get Orders</a> · <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order V2</a></td>
+  </tr>
+<tr>
+    <td><code>KXBTC15M-26DEC141845-45</code></td>
+    <td>sell / yes</td>
+    <td><span class="pill warn">canceled</span></td>
+    <td class="num">92.5¢</td>
+    <td class="num">0.00 / 3.00</td>
+    <td>2026-12-14T23:43:37.318118Z</td>
+    <td><a href="https://docs.kalshi.com/api-reference/orders/get-orders" target="_blank" rel="noopener">Get Orders</a> · <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order V2</a></td>
+  </tr>
+<tr>
+    <td><code>KXBTCY-27JAN0100-B42500</code></td>
+    <td>buy / yes</td>
+    <td><span class="pill ok">executed</span></td>
+    <td class="num">26.0¢</td>
+    <td class="num">5.00 / 5.00</td>
+    <td>2026-12-14T23:38:33.482496Z</td>
+    <td><a href="https://docs.kalshi.com/api-reference/orders/get-orders" target="_blank" rel="noopener">Get Orders</a> · <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order V2</a></td>
+  </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small">Order identifiers are excluded by the relay projection (F-32); the cancellation on <code>KXBTC15M-26DEC141845-45</code> never filled (0 / 3).</p>
+</section>
+
+<section>
+  <h2>Valuation time series (5 fresh public reads, 18:24Z → 18:52Z)</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>ID</th><th>Summary generated</th><th>Balance updated</th><th class="num">Cash</th><th class="num">Portfolio value</th><th class="num">Unrealized vs cost</th><th class="num">Net after fees</th><th>Cache</th><th>Source</th></tr></thead>
+    <tbody>
+<tr>
+    <td>S1</td>
+    <td>2026-12-15T18:24:32.575Z</td>
+    <td>2026-12-15T18:24:30.000Z</td>
+    <td class="num">$2567.3326</td>
+    <td class="num">$2.00</td>
+    <td class="num">-$0.60</td>
+    <td class="num">-$0.6674</td>
+    <td>fresh</td>
+    <td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance</a> · <a href="https://zencoryx1-kalshi-relay.vercel.app/api/account/summary" target="_blank" rel="noopener">relay summary</a></td>
+  </tr>
+<tr>
+    <td>S2</td>
+    <td>2026-12-15T18:39:48.915Z</td>
+    <td>2026-12-15T18:39:46.000Z</td>
+    <td class="num">$2567.3326</td>
+    <td class="num">$2.15</td>
+    <td class="num">-$0.45</td>
+    <td class="num">-$0.5174</td>
+    <td>fresh</td>
+    <td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance</a> · <a href="https://zencoryx1-kalshi-relay.vercel.app/api/account/summary" target="_blank" rel="noopener">relay summary</a></td>
+  </tr>
+<tr>
+    <td>S3</td>
+    <td>2026-12-15T18:42:18.633Z</td>
+    <td>2026-12-15T18:42:16.000Z</td>
+    <td class="num">$2567.3326</td>
+    <td class="num">$1.95</td>
+    <td class="num">-$0.65</td>
+    <td class="num">-$0.7174</td>
+    <td>fresh</td>
+    <td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance</a> · <a href="https://zencoryx1-kalshi-relay.vercel.app/api/account/summary" target="_blank" rel="noopener">relay summary</a></td>
+  </tr>
+<tr>
+    <td>S4</td>
+    <td>2026-12-15T18:48:43.500Z</td>
+    <td>2026-12-15T18:48:41.000Z</td>
+    <td class="num">$2567.3326</td>
+    <td class="num">$2.10</td>
+    <td class="num">-$0.50</td>
+    <td class="num">-$0.5674</td>
+    <td>fresh</td>
+    <td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance</a> · <a href="https://zencoryx1-kalshi-relay.vercel.app/api/account/summary" target="_blank" rel="noopener">relay summary</a></td>
+  </tr>
+<tr>
+    <td>S5</td>
+    <td>2026-12-15T18:52:49.014Z</td>
+    <td>2026-12-15T18:52:46.000Z</td>
+    <td class="num">$2567.3326</td>
+    <td class="num">$2.05</td>
+    <td class="num">-$0.55</td>
+    <td class="num">-$0.6174</td>
+    <td>fresh</td>
+    <td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance</a> · <a href="https://zencoryx1-kalshi-relay.vercel.app/api/account/summary" target="_blank" rel="noopener">relay summary</a></td>
+  </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small">Cash is unchanged at $2567.3326 across all five reads; the portfolio value moves between $1.95 and $2.15 as the three BTC range markets move. “Unrealized vs cost” = portfolio value − $2.60 cost basis; “net after fees” additionally subtracts the $0.0674 fee already paid. This series is <em>observed</em> data, not a full mark-to-market history.</p>
+</section>
+
+<section>
+  <h2>What mark reproduces <code>portfolio_value_dollars</code>?</h2>
+  <p>The official Get Balance schema defines <code>portfolio_value_dollars</code> as the “portfolio value for a member” but does not state a mark basis (<a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance</a>). Each paired read below compares the observed portfolio value with four simple marks of the three held positions using a public demo market snapshot taken within a few tens of seconds (<a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a>).</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Pairing</th><th class="num">Portfolio value</th><th class="num">Σ last × pos</th><th class="num">Σ bid × pos</th><th class="num">Σ mid × pos</th><th class="num">Σ ask × pos</th><th>Exact match</th><th>Source</th></tr></thead>
+    <tbody>
+<tr>
+    <td>PR1 → S3</td>
+    <td class="num">$1.95</td>
+    <td class="num">$1.95</td>
+    <td class="num">$1.90</td>
+    <td class="num">$2.00</td>
+    <td class="num">$2.10</td>
+    <td><span class="pill ok">exact match: last</span></td>
+    <td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a> · <a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance</a></td>
+  </tr>
+<tr>
+    <td>PR2 → S4</td>
+    <td class="num">$2.10</td>
+    <td class="num">$2.10</td>
+    <td class="num">$2.05</td>
+    <td class="num">$2.13</td>
+    <td class="num">$2.20</td>
+    <td><span class="pill ok">exact match: last</span></td>
+    <td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a> · <a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance</a></td>
+  </tr>
+<tr>
+    <td>PR3 → S5</td>
+    <td class="num">$2.05</td>
+    <td class="num">$2.20</td>
+    <td class="num">$2.05</td>
+    <td class="num">$2.13</td>
+    <td class="num">$2.20</td>
+    <td><span class="pill ok">exact match: bid</span></td>
+    <td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a> · <a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance</a></td>
+  </tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="notice warn">3 of 3 pairings matched a simple mark exactly, and the matching basis was not consistent across pairings ({&quot;last&quot;:2,&quot;bid&quot;:1}). Because the quote reads are 5–40 seconds apart from the balance timestamp and these markets move by a cent every few seconds, <strong>the mark basis is treated as unverified</strong> and is flagged rather than asserted. Source schema: <a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance</a>.</div>
+</section>
+
+<section>
+  <h2>Fee reconciliation (observed taker fill)</h2>
+  <p>The single observed taker fill (5 YES @ $0.26 on <code>KXBTCY-27JAN0100-B42500</code>) was charged $0.0674. Applying the official fee-rounding mechanics (<a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">Fee rounding</a>): trade fee = ceil_6dp(undefined × 5 × 0.26 × 0.74) = $0.06734 → $0.067340; buyer revenue -$1.3000; aligned change on the $0.0001 grid -$1.3674; rounding fee $0.000060; net fee <strong>$0.067400</strong> <span class="pill ok">matches observed fee</span>.</p>
+  <p class="small">Open flag carried from prior sessions: kalshi.com/fee-schedule has been recorded as listing KXBTCY as fee-free (F-7A-05), yet the demo charged this fee. This session only checks that the observed fee is exactly reproduced by the documented rounding mechanics (<a href="https://kalshi.com/fee-schedule" target="_blank" rel="noopener">fee schedule</a>).</p>
+</section>
+
+<section>
+  <h2>Cash bridge from the prior committed snapshot (07:14:47Z → 18:24:30Z)</h2>
+  
+  <p>Prior committed read: cash $2568.6326 at 2026-12-15T07:14:47Z (<code>data/demo-account/snapshot.json</code>). Between then and the first observation, the account executed two buys (KXBTCY-27JAN0100-B37500 5.00 @ 16.0¢; KXBTCY-27JAN0100-B32500 5.00 @ 10.0¢) totalling $1.30. Expected cash $2568.6326 − $1.30 = <strong>$2567.3326</strong>; observed $2567.3326 <span class="pill ok">reconciles exactly</span>. Source: <a href="https://docs.kalshi.com/api-reference/orders/get-orders" target="_blank" rel="noopener">Get Orders</a> · <a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance</a>.</p>
+  
+</section>
+
+<section>
+  <h2>Account-data gate: timestamped read-only probes (18:24Z → 18:53Z)</h2>
+  <p>All reads are unauthenticated public GETs from this sandbox via the page-fetch reader (curl to these hosts is blocked here). Raw evidence: <a href="../../data/session-fc965e31/probes.json"><code>data/session-fc965e31/probes.json</code></a>.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>ID</th><th>Window (UTC)</th><th>Target</th><th>Result</th><th>Classification</th><th>Meaning</th><th>Source</th></tr></thead>
+    <tbody>
+<tr>
+    <td><code>P-01</code></td>
+    <td>~18:24Z</td>
+    <td><code>https://zencoryx1-kalshi-relay.vercel.app/api/health</code></td>
+    <td>200</td>
+    <td>public health</td>
+    <td class="small">Relay has signing credentials configured and DESK_ACCESS_TOKEN set (privateRoutesLocked=false means the gate token is configured, so unauthenticated callers get 401/403 on gated routes).</td>
+    <td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">official doc</a></td>
+  </tr>
+<tr>
+    <td><code>P-02</code></td>
+    <td>18:42Z</td>
+    <td><code>https://zencoryx1-kalshi-relay.vercel.app/api/health</code></td>
+    <td>200</td>
+    <td>public health</td>
+    <td class="small">Unchanged.</td>
+    <td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">official doc</a></td>
+  </tr>
+<tr>
+    <td><code>P-03</code></td>
+    <td>~18:24Z</td>
+    <td><code>https://zencoryx1-kalshi-relay.vercel.app/api/demo-exec</code></td>
+    <td>200</td>
+    <td>public health</td>
+    <td class="small">Order-execution function is armed for desk-token holders (not exercised by this session).</td>
+    <td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">official doc</a></td>
+  </tr>
+<tr>
+    <td><code>P-04</code></td>
+    <td>18:42Z</td>
+    <td><code>https://zencoryx1-kalshi-relay.vercel.app/api/demo-exec</code></td>
+    <td>200</td>
+    <td>public health</td>
+    <td class="small">Unchanged.</td>
+    <td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">official doc</a></td>
+  </tr>
+<tr>
+    <td><code>P-05</code></td>
+    <td>~18:24Z</td>
+    <td><code>https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/portfolio</code></td>
+    <td>200 (open)</td>
+    <td>OPEN — signed demo-account data, unauthenticated</td>
+    <td class="small">Last observed unauthenticated raw account read on the kalshi function (pre-gate deployment).</td>
+    <td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">official doc</a></td>
+  </tr>
+<tr>
+    <td><code>P-06</code></td>
+    <td>18:30Z</td>
+    <td><code>https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/selftest</code></td>
+    <td>200 (open)</td>
+    <td>OPEN — signed balance, unauthenticated</td>
+    <td class="small">Open signed balance read on desk-api (pre-gate deployment).</td>
+    <td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">official doc</a></td>
+  </tr>
+<tr>
+    <td><code>P-07</code></td>
+    <td>18:35Z</td>
+    <td><code>https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/selftest</code></td>
+    <td>200 (open)</td>
+    <td>OPEN — signed balance, unauthenticated</td>
+    <td class="small">Last observed open read (desk-api gate not yet live at 18:35:07Z).</td>
+    <td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">official doc</a></td>
+  </tr>
+<tr>
+    <td><code>P-08</code></td>
+    <td>18:35Z</td>
+    <td><code>https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/health</code></td>
+    <td>200</td>
+    <td>public health (gate live on kalshi)</td>
+    <td class="small">kalshi function now fails closed: privateRoutesLocked=true means DESK_ACCESS_TOKEN is NOT set on the function, so all private routes return 403 to everyone.</td>
+    <td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">official doc</a></td>
+  </tr>
+<tr>
+    <td><code>P-09</code></td>
+    <td>18:37Z</td>
+    <td><code>https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/snapshot</code></td>
+    <td>200 (public snapshot, account stripped)</td>
+    <td>gated</td>
+    <td class="small">desk-api gate live: account object locked, no demo orders returned.</td>
+    <td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">official doc</a></td>
+  </tr>
+<tr>
+    <td><code>P-10</code></td>
+    <td>18:39Z</td>
+    <td><code>https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/health</code></td>
+    <td>200</td>
+    <td>public health</td>
+    <td class="small">desk-api gate live and reporting locked.</td>
+    <td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">official doc</a></td>
+  </tr>
+<tr>
+    <td><code>P-11</code></td>
+    <td>18:39Z-18:53Z</td>
+    <td><code>https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/portfolio (4 cache-busted attempts)</code></td>
+    <td>Failed to fetch page</td>
+    <td>CLOSED to unauthenticated reader</td>
+    <td class="small">kalshi /portfolio no longer serves unauthenticated callers.</td>
+    <td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">official doc</a></td>
+  </tr>
+<tr>
+    <td><code>P-12</code></td>
+    <td>18:39Z-18:53Z</td>
+    <td><code>https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/selftest (3 cache-busted attempts)</code></td>
+    <td>Failed to fetch page</td>
+    <td>CLOSED to unauthenticated reader</td>
+    <td class="small">desk-api /selftest no longer serves unauthenticated callers.</td>
+    <td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">official doc</a></td>
+  </tr>
+<tr>
+    <td><code>P-13</code></td>
+    <td>18:42Z</td>
+    <td><code>https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/health</code></td>
+    <td>200</td>
+    <td>public health</td>
+    <td class="small">Still locked.</td>
+    <td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">official doc</a></td>
+  </tr>
+<tr>
+    <td><code>P-14</code></td>
+    <td>18:42Z</td>
+    <td><code>https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/health</code></td>
+    <td>200</td>
+    <td>public health</td>
+    <td class="small">Still locked.</td>
+    <td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">official doc</a></td>
+  </tr>
+<tr>
+    <td><code>P-15</code></td>
+    <td>18:30Z</td>
+    <td><code>https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/selftest</code></td>
+    <td>200</td>
+    <td>public self-test (6/6 ok)</td>
+    <td class="small">Public market probes only; no private probes (caller supplied no token).</td>
+    <td><a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">official doc</a></td>
+  </tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>Transition timeline</h3>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>At (UTC)</th><th>Event</th><th>Source</th></tr></thead>
+    <tbody>
+<tr>
+    <td>2026-12-15T18:24:45.527Z</td>
+    <td>Supabase kalshi/portfolio returned HTTP 200 signed demo-account data (balance 2567.3326, 3 positions, 4 orders, 5 fills) including identifiers, unauthenticated.</td>
+    <td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated requests</a> · <a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener">Supabase Edge Functions</a></td>
+  </tr>
+<tr>
+    <td>2026-12-15T18:30:12.683Z</td>
+    <td>Supabase desk-api/selftest returned HTTP 200 with signed_balance 2567.3326, unauthenticated.</td>
+    <td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated requests</a> · <a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener">Supabase Edge Functions</a></td>
+  </tr>
+<tr>
+    <td>2026-12-15T18:30:27.624Z</td>
+    <td>Supabase kalshi function redeployed (v13, updated_at 1797359427624); its body now contains the fail-closed DESK_ACCESS_TOKEN gate.</td>
+    <td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated requests</a> · <a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener">Supabase Edge Functions</a></td>
+  </tr>
+<tr>
+    <td>2026-12-15T18:35:06.898Z</td>
+    <td>Supabase kalshi/health reports privateRoutesLocked:true (gate now live on kalshi).</td>
+    <td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated requests</a> · <a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener">Supabase Edge Functions</a></td>
+  </tr>
+<tr>
+    <td>2026-12-15T18:35:07.388Z</td>
+    <td>Supabase desk-api/selftest STILL returned HTTP 200 with signed_balance 2567.3326 (last observed open read).</td>
+    <td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated requests</a> · <a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener">Supabase Edge Functions</a></td>
+  </tr>
+<tr>
+    <td>2026-12-15T18:37:06.784Z</td>
+    <td>Supabase desk-api/snapshot reports private_routes_locked:true, account_gated:false, account locked:true, demo_orders:[] (gate now live on desk-api).</td>
+    <td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated requests</a> · <a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener">Supabase Edge Functions</a></td>
+  </tr>
+<tr>
+    <td>2026-12-15T18:38:32.931Z</td>
+    <td>Supabase edge functions redeployed: kalshi v14, desk-api v19, engine v21 (retitled retired) per connector metadata.</td>
+    <td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated requests</a> · <a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener">Supabase Edge Functions</a></td>
+  </tr>
+<tr>
+    <td>2026-12-15T18:39:28.053Z</td>
+    <td>Supabase desk-api/health reports private_routes_locked:true, demo_trading_enabled:false, public_order_endpoint:false.</td>
+    <td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated requests</a> · <a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener">Supabase Edge Functions</a></td>
+  </tr>
+<tr>
+    <td>2026-12-15T18:39:28Z-18:53Z</td>
+    <td>Supabase kalshi/portfolio and desk-api/selftest no longer answer the unauthenticated reader (multiple cache-busted attempts).</td>
+    <td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated requests</a> · <a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener">Supabase Edge Functions</a></td>
+  </tr>
+<tr>
+    <td>2026-12-15T18:24:32Z-18:52:49Z</td>
+    <td>Relay GET /api/account/summary remained HTTP 200 with the sanitized fixed-schema projection (no identifiers), five fresh readings.</td>
+    <td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated requests</a> · <a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener">Supabase Edge Functions</a></td>
+  </tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="notice ok"><strong>Open → closed summary.</strong> Last open raw account read: 2026-12-15T18:24:45.527Z on <code>/functions/v1/kalshi/portfolio</code>. Last open signed-balance read: 2026-12-15T18:35:07.388Z on <code>/functions/v1/desk-api/selftest</code>. First observed closed state: 2026-12-15T18:37:06.784Z on <code>/functions/v1/desk-api/snapshot</code> (<code>account.locked=true</code>, <code>private_routes_locked=true</code>). Closed by: Redeploy of the Supabase edge functions from main (bundle 6ad05af6... = gate code) reported as session 6820540e deployment in the function comment; DESK_ACCESS_TOKEN is not among the Supabase function secrets, so the gate fails closed with 403/private_routes_locked rather than accepting a token.</div>
+  <div class="notice warn"><strong>Still public by design:</strong> Relay GET /api/account/summary (sanitized projection; F-32) and relay/public health endpoints; Supabase public market-data routes (kalshi /markets,/events,/orderbook,/candles,/health,/selftest; desk-api /health,/snapshot without account).</div>
+</section>
+
+<section>
+  <h2>Read-only connector evidence (Supabase, Vercel)</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>ID</th><th>Tool</th><th>Observed</th><th>Fields (sanitized)</th><th>Note</th><th>Source</th></tr></thead>
+    <tbody>
+<tr>
+    <td><code>C-01</code></td>
+    <td><code>supabase.list_edge_functions</code></td>
+    <td>~18:31Z</td>
+    <td class="small"><code>{&quot;kalshi&quot;:{&quot;version&quot;:12,&quot;updated_at&quot;:&quot;2026-12-15T18:30:27.624Z&quot;},&quot;desk-api&quot;:{&quot;version&quot;:16},&quot;engine&quot;:{&quot;version&quot;:18,&quot;name&quot;:&quot;Zencoryx Engine&quot;},&quot;kalshi-public-proxy&quot;:{&quot;version&quot;:7}}</code></td>
+    <td class="small">Read-only.</td>
+    <td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Environments</a> · <a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener">Edge Functions</a></td>
+  </tr>
+<tr>
+    <td><code>C-02</code></td>
+    <td><code>supabase.get_edge_function(kalshi)</code></td>
+    <td>~18:32Z</td>
+    <td class="small"><code>{&quot;version&quot;:13,&quot;updated_at&quot;:&quot;2026-12-15T18:30:27.624Z&quot;,&quot;gateInBody&quot;:true}</code></td>
+    <td class="small">Body contains the fail-closed DESK_ACCESS_TOKEN gate (privateRoutesLocked reported in /health).</td>
+    <td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Environments</a> · <a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener">Edge Functions</a></td>
+  </tr>
+<tr>
+    <td><code>C-03</code></td>
+    <td><code>supabase.get_edge_function(desk-api)</code></td>
+    <td>~18:32Z</td>
+    <td class="small"><code>{&quot;version&quot;:17,&quot;updated_at&quot;:&quot;2026-12-15T00:38:58.124Z&quot;,&quot;launcherBundleRef&quot;:&quot;540d3a37c72296536a50d9b1d7c9c3c18deff549&quot;,&quot;launcherBundleSha256&quot;:&quot;66829a56ea9064ddbc1cb8289301d349ef7387ebd3aba77203e81c4d020dd834&quot;,&quot;bundleBytes&quot;:66128,&quot;gateInBundle&quot;:false}</code></td>
+    <td class="small">Pre-gate bundle (no DESK_ACCESS_TOKEN references) — explains the open /selftest at 18:30Z and 18:35Z.</td>
+    <td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Environments</a> · <a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener">Edge Functions</a></td>
+  </tr>
+<tr>
+    <td><code>C-04</code></td>
+    <td><code>supabase.list_edge_functions</code></td>
+    <td>~18:39Z</td>
+    <td class="small"><code>{&quot;kalshi&quot;:{&quot;version&quot;:14,&quot;updated_at&quot;:&quot;2026-12-15T18:38:32.931Z&quot;},&quot;desk-api&quot;:{&quot;version&quot;:19,&quot;updated_at&quot;:&quot;2026-12-15T18:38:33.976Z&quot;},&quot;engine&quot;:{&quot;version&quot;:21,&quot;updated_at&quot;:&quot;2026-12-15T18:38:34.928Z&quot;,&quot;name&quot;:&quot;Zencoryx Engine (retired)&quot;},&quot;kalshi-public-proxy&quot;:{&quot;version&quot;:7}}</code></td>
+    <td class="small">Redeploy by concurrent session 6820540e per the function comment.</td>
+    <td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Environments</a> · <a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener">Edge Functions</a></td>
+  </tr>
+<tr>
+    <td><code>C-05</code></td>
+    <td><code>supabase.get_edge_function(desk-api)</code></td>
+    <td>~18:45Z</td>
+    <td class="small"><code>{&quot;version&quot;:19,&quot;launcherBundleRef&quot;:&quot;8479560973a1406c10f8b6c2448a75063c65d46f&quot;,&quot;launcherBundleSha256&quot;:&quot;6ad05af6ac0f07ec4acc20a8578a0b8525aff4ec818d074153ec1ba400403e54&quot;,&quot;comment&quot;:&quot;Redeployed by Arena session 6820540e (2026-12-15) from main 8479560... F-45-01 fail-closed DESK_ACCESS_TOKEN gate active: private_routes_locked reported in /health.&quot;}</code></td>
+    <td class="small">Bundle SHA-256 equals the repo main bundle at that commit.</td>
+    <td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Environments</a> · <a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener">Edge Functions</a></td>
+  </tr>
+<tr>
+    <td><code>C-06</code></td>
+    <td><code>supabase.list_secrets</code></td>
+    <td>~18:41Z and ~18:46Z</td>
+    <td class="small"><code>{&quot;secretNamesPresent&quot;:[&quot;SUPABASE_URL&quot;,&quot;SUPABASE_ANON_KEY&quot;,&quot;SUPABASE_SERVICE_ROLE_KEY&quot;,&quot;SUPABASE_PUBLISHABLE_KEYS&quot;,&quot;SUPABASE_SECRET_KEYS&quot;,&quot;SUPABASE_DB_URL&quot;,&quot;SUPABASE_JWKS&quot;,&quot;KALSHI_KEY_ID&quot;,&quot;KALSHI_PRIVATE_KEY_PEM&quot;,&quot;KALSHI_ALLOW_DEMO_ORDERS&quot;,&quot;KALSHI_BASE_URL&quot;,&quot;ENGINE_SECRET&quot;,&quot;DESK_DEMO_TRADING_ENABLED&quot;,&quot;DESK_STATIC_RELEASE_REF&quot;],&quot;DESK_ACCESS_TOKEN&quot;:{&quot;present&quot;:false}}</code></td>
+    <td class="small">Names only; values were returned hashed and are not copied.</td>
+    <td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Environments</a> · <a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener">Edge Functions</a></td>
+  </tr>
+<tr>
+    <td><code>C-07</code></td>
+    <td><code>vercel.list_env_vars(zencoryx1-kalshi-relay, prj_ut1316S7aFYpMF6b2HD1olMnaEVS)</code></td>
+    <td>~18:24Z (session start)</td>
+    <td class="small"><code>{&quot;keys&quot;:[{&quot;key&quot;:&quot;ALLOW_DEMO_TRADES&quot;,&quot;type&quot;:&quot;plain&quot;,&quot;value&quot;:&quot;true&quot;},{&quot;key&quot;:&quot;DESK_ACCESS_TOKEN&quot;,&quot;type&quot;:&quot;sensitive&quot;,&quot;value&quot;:&quot;(not shown)&quot;},{&quot;key&quot;:&quot;KALSHI_DEMO_PRIVATE_KEY&quot;,&quot;type&quot;:&quot;sensitive&quot;,&quot;value&quot;:&quot;(not shown)&quot;},{&quot;key&quot;:&quot;KALSHI_DEMO_KEY_ID&quot;,&quot;type&quot;:&quot;sensitive&quot;,&quot;value&quot;:&quot;(not shown)&quot;},{&quot;key&quot;:&quot;KALSHI_BASE_URL&quot;,&quot;type&quot;:&quot;plain&quot;,&quot;value&quot;:&quot;https://external-api.demo.kalshi.co&quot;}]}</code></td>
+    <td class="small">Read-only; sensitive values never decrypted or copied. Explains relay health fields: authConfigured=true and privateRoutesLocked=false.</td>
+    <td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Environments</a> · <a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener">Edge Functions</a></td>
+  </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small">Connector calls were read-only metadata reads. Secret values were returned hashed by the connector and are not copied; only secret <em>names</em> are recorded. No Supabase, Vercel or Kalshi resource was modified by this session.</p>
+</section>
+
+<section>
+  <h2>Limitations &amp; flagged items</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>ID</th><th>Item</th><th>Status / handling</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td><code>F-FC-01</code></td><td>Supabase <code>kalshi</code>/<code>desk-api</code> private routes were publicly readable earlier today (F-45-01)</td><td><span class="pill ok">closed to unauthenticated callers</span> as of 18:37Z by a redeploy from main; recorded with probe timestamps. <a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated requests</a></td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">official doc</a></td></tr>
+      <tr><td><code>F-FC-02</code></td><td><code>DESK_ACCESS_TOKEN</code> is not among the Supabase function secrets</td><td>Gate fails closed (403 <code>private_routes_locked</code>) for everyone. Owner adding the secret would enable token-gated access. <a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener">Edge Functions</a></td><td><a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener">official doc</a></td></tr>
+      <tr><td><code>F-FC-03</code></td><td>Mark basis of <code>portfolio_value_dollars</code> is undocumented in the public schema</td><td>Left <strong>unverified</strong>; four candidate marks shown per pairing, no assertion (see pairing table). <a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance</a></td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">official doc</a></td></tr>
+      <tr><td><code>F-FC-04</code></td><td>Reader cache returned identical bodies for repeated URLs</td><td>Every fresh read used a unique cache-busting query string; repeated identical reads were discarded. <a href="https://zencoryx1-kalshi-relay.vercel.app/api/account/summary" target="_blank" rel="noopener">relay summary</a></td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">official doc</a></td></tr>
+      <tr><td><code>F-FC-05</code></td><td>Non-2xx responses are not rendered by the page-fetch reader</td><td>“Failed to fetch page” is recorded as <em>closed to the unauthenticated reader</em>, not as a numeric HTTP status (none was observable here). <a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener">Edge Functions</a></td><td><a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener">official doc</a></td></tr>
+      <tr><td><code>F-FC-06</code></td><td>Relay order routes are armed for desk-token holders (<code>tradesAllowed:true</code>, <code>ALLOW_DEMO_TRADES=true</code>)</td><td>Not exercised: this session sent no order and holds no token. Owner review recommended. <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order V2</a></td><td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">official doc</a></td></tr>
+      <tr><td><code>F-FC-07</code></td><td>Demo key rotation (F-01) still open</td><td>No key was used; rotation remains an owner action. <a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated requests</a></td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">official doc</a></td></tr>
+      <tr><td><code>F-FC-08</code></td><td>Fee charged on KXBTCY despite a recorded fee-free listing (F-7A-05)</td><td>Observed fee $0.0674 reproduced exactly by the documented rounding mechanics; contradiction with fee schedule left open. <a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">Fee rounding</a></td><td><a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">official doc</a></td></tr>
+      <tr><td><code>F-FC-09</code></td><td>No closed demo trades observed; realized P&amp;L $0.00</td><td>Strategy profitability verdict stays <code>not_demonstrated</code>; 3 open positions only. <a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener">Get Positions</a></td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener">official doc</a></td></tr>
+      <tr><td><code>F-FC-10</code></td><td>Cash valuation series has 5 points over ~28 minutes only</td><td>This is an observed sample, not a continuous time series; the collector/relay are the ongoing systems. <a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance</a></td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">official doc</a></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>Official sources &amp; method</h2>
+  <ul class="small">
+    <li><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Kalshi API environments</a> — demo base <code>https://external-api.demo.kalshi.co/trade-api/v2</code>; prod base <code>https://external-api.kalshi.com/trade-api/v2</code>.</li>
+    <li><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Quick start: authenticated requests</a> — Ed25519 signing (KALSHI-ACCESS-KEY / -TIMESTAMP / -SIGNATURE over timestamp + method + path). Used server-side by the relay; never by this session.</li>
+    <li><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance</a> · <a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener">Get Positions</a> · <a href="https://docs.kalshi.com/api-reference/orders/get-orders" target="_blank" rel="noopener">Get Orders</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a> — schemas of every field shown.</li>
+    <li><a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">Fee rounding</a> · <a href="https://kalshi.com/fee-schedule" target="_blank" rel="noopener">Fee schedule</a> — fee mechanics reconciled above.</li>
+    <li><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order (V2)</a> — the order endpoint the armed relay routes would call; not called here.</li>
+    <li><a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener">Supabase Edge Functions</a> — deployment metadata for the gate transitions recorded above.</li>
+  </ul>
+  <p class="small">Reproduce: <code>node scripts/session-fc965e31/track.mjs</code> regenerates <code>data/session-fc965e31/actual-performance.json</code>; <code>node scripts/session-fc965e31/build-site.mjs</code> regenerates this page; <code>node --test tests/session-fc965e31-tracker.test.mjs</code> checks the arithmetic, sanitization and page.</p>
+  <div class="notice warn"><strong>Limitations.</strong> (1) All values are Kalshi <strong>demo</strong> (mock funds), not real markets. (2) Reads are public projections; raw upstream payloads were not stored and identifier fields were never copied into this repo. (3) The page-fetch reader caches repeated URLs and does not render non-2xx bodies; cache-busted reads and “closed to reader” classification are used instead. (4) The valuation series is sparse (5 reads / 28 min). (5) Mark basis of portfolio value is unverified. (6) No signed request, no order, no external write was performed; desk-token routes remain armed for holders and are flagged for owner review. (7) This is not financial advice.</div>
+</section>
+
+</main>
+</body>
+</html>

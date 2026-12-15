@@ -370,3 +370,10 @@ Re-validated the full connected-tools suite with live connector calls (supersede
 - **Open pipeline defect reported, not fixed:** `z7_jobs` row `quotes` shows `last_error = Supabase POST z7_swing_state failed: All object keys must match`.
 - **Edge functions load code from `raw.githubusercontent.com` at pinned commits** (`kalshi` v14 → `a1a29194…`; `desk-api` v19 → `8479560…`); removing those paths from history would break the functions with 503 bootstrap errors.
 
+## 2026-12-15 session `fc965e31` — actual demo-account tracker & read-only gate verification limitations
+
+- **DEMO only:** every value is Kalshi demo (mock funds) from public reads; not real markets and not financial advice. No signed request, no order, no external write was made.
+- **Observation-based valuation series:** the tracker holds 5 reads over ~28 minutes (18:24Z–18:52Z). It is a sample, not a continuous mark-to-market history; ongoing capture is the collector/relay's job. `portfolio_value_dollars` mark basis is undocumented in the public schema and was not resolved (pairings matched different simple marks) — left blank/unverified and flagged (F-FC-03).
+- **Reader limitations:** the page-fetch reader caches repeated identical URLs (every fresh read used a unique cache-buster) and does not render non-2xx bodies, so a "Failed to fetch page" result is recorded as *closed to the unauthenticated reader* rather than a numeric HTTP status (F-FC-04, F-FC-05). Sandbox `curl` to Kalshi/Vercel/Supabase hosts returns HTTP 000, so in CI the probes run on a GitHub runner instead.
+- **Supabase identifiers:** secret values from the Supabase connector were returned hashed and were never decrypted or copied; only secret names were recorded. The connector's edge-function bodies were read to determine bundle refs (public repo content at a main commit).
+- **Open items (owner action, non-blocking):** F-01 demo key rotation; F-FC-02 `DESK_ACCESS_TOKEN` absent from Supabase function secrets (gate fails closed); F-FC-06 relay order routes armed for token holders; F-7A-05 KXBTCY fee contradiction; F-FC-09 no closed demo trades so no strategy inference is possible.
