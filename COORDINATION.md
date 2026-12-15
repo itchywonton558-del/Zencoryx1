@@ -2472,3 +2472,29 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 - **Local checks:** `node --test tests/session-1bd3b3e6-ws-probe.test.mjs` 8/8; `npm run check` exit 0 (research 24/24, terminal suite pass); `node scripts/check-links.js` 252 docs / 3,304 links / 0 broken at push time; `node scripts/check-js.js` 71 files / 0 failures.
 - **Rebase log:** four `COORDINATION.md` append-only conflicts against a fast-advancing `main` (collector commits + PRs #135/#140/#141/#145/#150); resolved by union (kept both sides) each time; no other file conflicted; no file owned by another active session edited.
 - **Still open / not claimed:** private WS channels (`fill`, `market_positions`, `user_orders`, `orderbook_delta`) not exercised; browser-direct WS unchanged (F-07); streams are 5–12 s single-location windows, not latency/throughput measurements; F-01 key-rotation advisory unchanged.
+## Arena Session `b9015610` — reviving the Supabase z7 scheduler, live alerting pipeline & demo execution surface (2026-12-15)
+
+- **Session ID:** `b9015610` · **Branch:** `arena/b9015610-zencoryx1` (Arena-fixed; based on `bfc03ef`, merged `origin/main` through `3b11d9e` at claim time).
+- **Claimed at:** 2026-12-15T18:37Z (UTC). Parallel claims read at claim time: `5f99f85b` (PR #126 merged; session page/nav), `597ed386` (PR #123 merged), `8962aa0e` (PR #122 merged), `13b6a958` (`docs/kalshi-live/connections.html` only), `5a3413a9` (session site), `b3b23663`/`a3e66859` (open PRs #120/#119, audit/connector pages). None overlap the scope below.
+- **Scope already in flight before this claim (applied via Supabase connector 18:34–18:35Z, recorded for audit):** `NOTIFY pgrst, 'reload schema'` on project `feaxzaenefobyfiuyyur` — see finding B-1. No schema/data/settings changed; no order submitted by this session.
+- **Claimed scope (non-overlapping, new files + additive docs only):**
+  - `COORDINATION.md` (this claim + completion record)
+  - `docs/kalshi-live/session-b9015610.html` (new: live scheduler/pipeline status page; every row source-linked)
+  - `data/live/session-b9015610.json` (new: connector-observed evidence snapshot, no secrets)
+  - Additive addendum in `docs/kalshi-live/flagged.html` (one new flag row) and `EXECUTIVE_SUMMARY.md` / `LIMITATIONS.md` (append-only)
+  - **Not touched:** `scripts/**`, `data/live/*.json` collector outputs, `data/strategy-lab/**`, `data/demo-trades/**`, `api/**`, `server/**`, `supabase/**`, `.github/workflows/**`, `docs/terminal/**`, `docs/kalshi-live/**` existing pages/nav (except the one appended flag row), other sessions' pages/branches. No Vercel setting changes, no secret writes, no duplicate executor.
+- **Security:** user-supplied demo Ed25519 key material remains treated as exposed (F-01/Z7-001); never written to any tracked file, log or URL; no signed Kalshi call from this sandbox (egress blocked).
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| B-1 Diagnose dead Supabase `z7` pipeline | done | b9015610 | (DB only) | `z7_jobs.discover` failed 227/227 runs: PostgREST schema-cache miss for `z7_events.market_count` (column exists). `NOTIFY pgrst, 'reload schema'` at 18:34Z; next `discover` run (228) succeeded 18:35:01Z (25 events / 653 markets / 69 quote tickers); `quotes` resumed inserting ticks at 18:35:04Z. |
+| B-2 Live pipeline & demo-execution surface verification | in progress | b9015610 | `data/live/session-b9015610.json` | Check `z7_demo_orders`, `z7_swings`, `z7_sim_trades`, `z7_backtests`, `z7_account_snapshots` growth; `DESK_DEMO_TRADING_ENABLED=true` on `desk-api/health` but `z7_jobs.account.execution.enabled=false` observed at 18:36Z — investigate. |
+| B-3 Publish status page + flags + addenda | pending | b9015610 | `docs/kalshi-live/session-b9015610.html`, flagged row | Every row links to Supabase/API/official doc source. |
+| B-4 `npm run check` + PR → merge → Pages verify | pending | b9015610 | this branch | Merge without waiting; record PR/merge/Pages below. |
+
+
+### Session `b9015610` — scope extension (2026-12-15T18:50Z): fix live `quotes` collector regression (PGRST102)
+
+- **Finding B-2b (live, reproduced offline):** after the z7 pipeline resumed at 18:35Z, the 15-second `quotes` job began failing at **18:39:49Z** with `Supabase POST z7_swing_state failed: All object keys must match` (PostgREST PGRST102). Cause: in `backend/edge/desk-api-entry.mjs` §collectQuotes, a pre-existing row is updated via `state = { ...state, ... }` (spreads the full DB row, which includes `updated_at`) while new rows are `{ ticker, anchor_price_ticks, anchor_at, last_seen_trade_ticks, last_alert_at }` — one batch mixes two key sets. Reproduced with a stubbed-fetch harness (2 rows → 2 distinct keysets → same error). Effect: ticks still insert, but `z7_swings` / `z7_sim_trades` are never written after the first run.
+- **Scope extension (non-overlapping, additive):** `backend/edge/desk-api-entry.mjs` (uniform `z7_swing_state` row shape), regenerated `supabase/functions/desk-api/index.ts` + `bundle.js`, new `tests/session-b9015610-swing-state.test.mjs`, and one Supabase connector `update_edge_function` on `desk-api` to point its launcher at the merged commit. No other session has an open claim on `backend/edge/**` or the `desk-api` bundle (session `81426333` PR #136 merged; session `5bd3d9b0` scope is F-30/F-31 gating, already live at v18). I will re-read the function's current version/body immediately before any update and will not overwrite a newer version.
+
