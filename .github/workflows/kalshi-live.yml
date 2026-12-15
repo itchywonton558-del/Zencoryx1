@@ -40,7 +40,9 @@ jobs:
           node-version: '22'
 
       - name: Offline engine self-test (no network)
-        run: node scripts/kalshi/selftest.mjs
+        run: |
+          node scripts/kalshi/selftest.mjs
+          node scripts/kalshi/strategy-lab.test.mjs
 
       # Engine state (price baselines, open positions, alerts, resolutions) persists two ways:
       #   1. data/live/state.json        — Actions cache (fast path, not committed)
@@ -66,6 +68,9 @@ jobs:
 
       - name: Browser-CORS probe of the public demo API (evidence, not assumption)
         run: node scripts/kalshi/probe-cors.mjs
+
+      - name: Strategy Hypothesis Lab & 7-axis robustness critique
+        run: node scripts/kalshi/strategy-lab.mjs
 
       - name: Record collector output in job summary
         if: always()
@@ -98,7 +103,7 @@ jobs:
         run: |
           node -e '
             const fs=require("fs");
-            for (const f of ["meta","markets","events","ticks","alerts","resolutions","portfolio","strategies","orderbooks","runs","state-meta"]) {
+            for (const f of ["meta","markets","events","ticks","alerts","resolutions","portfolio","strategies","strategy-lab","orderbooks","runs","state-meta"]) {
               JSON.parse(fs.readFileSync(`docs/kalshi-live/data/${f}.json`,"utf8"));
               JSON.parse(fs.readFileSync(`data/live/${f}.json`,"utf8"));
             }
