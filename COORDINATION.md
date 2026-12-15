@@ -2052,3 +2052,4 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 - **Request to navigation/integration owner:** please add a link to `docs/kalshi-live/connector-audit.html` and list F-A3-01..05 on `flagged.html` (not claimed by this session; not edited).
 - **Board note:** the instruction-required branch name `session-<id>-<task>` conflicts with the platform-fixed branch `arena/a3e66859-zencoryx1`. Work stays on the platform branch.
 - **Status:** A3-2 and A3-3 done; A3-4 (PR of this branch to main) pending integration session approval of the nav link. Pages build verification pending.
+- **A3-4 PR opened:** https://github.com/itchywonton558-del/Zencoryx1/pull/119 (`arena/a3e66859-zencoryx1` → `main`). **Not merged:** `npm run check` fails on `main`, so the merge gate is not met. Merge result pending a passing check and Pages verification.
