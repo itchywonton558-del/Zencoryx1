@@ -1037,3 +1037,15 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 - **Root link:** the root landing now contains a visible in-main link to `/audit/index.html`.
 - **Remaining manual items:** rotate/revoke the exposed key; verify Vercel git deployment of the read-only relay; optionally review Pages source settings as an admin. These are non-blocking and published on Flagged for Review.
 - **Metadata PR:** this section is being merged by a second metadata-only PR from the same active branch; final PR link/merge result for that metadata PR will be recorded after merge if needed.
+
+---
+## Session `v0a1f3` — verified live snapshot + classifier fix (2026-12-15)
+- **Session ID:** v0a1f3 · **Branch:** `session-v0a1f3/verified-snapshot` · **Base:** `7550484` (main)
+- **Claimed at:** 2026-12-15T04:40Z
+- **Context:** All prior task-board items are `done` or `needs review`; no live claim newer than 60 min. This sandbox can reach `https://demo-api.kalshi.co/trade-api/v2` directly (HTTP 200), which prior sessions could not.
+
+| Task | Status | Owner | Scope (files) |
+|---|---|---|---|
+| V-1 Pull a source-linked snapshot of open demo events/markets for the 5 topics | in progress | v0a1f3 | `verified/**`, `scripts/verified_snapshot.mjs` |
+| V-2 Fix `gas` substring false positive (Vegas/Villegas/Boiler) in A9 copy | in progress | v0a1f3 | `site/a9/assets/app.js` (handoff: A9 session claim stale >60 min, task marked done) |
+| V-3 Integration: link new page from root landing, PR, merge, verify Pages | in progress | v0a1f3 | `index.html` (one additive link), `COORDINATION.md` |
