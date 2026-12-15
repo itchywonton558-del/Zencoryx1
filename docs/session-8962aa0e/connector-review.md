@@ -6,7 +6,7 @@
 
 ## Executive conclusion
 
-The repository already has a substantial live-demo dashboard, an automated public market-data collector, paper strategies, a pre-registered research harness, and a bounded demo-account forward-test workflow. The newest committed market snapshot reports 10,063 events / 116,065 markets indexed, 895 watchlist markets, and 61 collector runs. Those figures are repository snapshot contents, not independent live-exchange measurements by this review. The current strategy-lab artifact explicitly reports no robust strategy; do not interpret heuristic “high ROI” as proven edge.
+The repository already has a substantial live-demo dashboard, an automated public market-data collector, paper strategies, a pre-registered research harness, and a bounded demo-account forward-test workflow. The repository snapshot reviewed reports 10,063 events / 116,065 markets indexed, 895 watchlist markets, and 61 collector runs. Those figures are repository snapshot contents, not independent live-exchange measurements by this review. The current strategy-lab artifact explicitly reports no robust strategy; do not interpret heuristic “high ROI” as proven edge.
 
 The deployment and app connectors responded successfully to read queries. That establishes connector reachability only, not that each integration is operational end-to-end. Public Kalshi endpoints and Kalshi documentation were not reachable from this sandbox (`curl` returned HTTP status `000` for both), so no fresh exchange response or official page body was independently verified in this turn. Existing signed demo trading remains contingent on authenticated secrets and is not confirmed by a dry-run ledger.
 
@@ -15,7 +15,7 @@ The deployment and app connectors responded successfully to read queries. That e
 | Check | Observed result | Verification source |
 |---|---|---|
 | Current branch | `arena/8962aa0e-zencoryx1` | `git branch --show-current` |
-| Baseline | `03dbcac` after rebasing on latest `origin/main` | `git log`, `git pull --rebase origin main` |
+| Baseline | Rebased onto `origin/main` during claim push; latest base at that time was `c80c5e9` | `git log`, `git pull --rebase origin main` |
 | Live snapshot metadata | Generated `2026-12-15T18:22:59Z`; environment `demo`; auth not used | `data/live/meta.json` |
 | Snapshot universe | 10,063 events, 116,065 markets, 895 watched markets (five topics) | `data/live/meta.json` |
 | Strategy lab | Current dataset summary and explicit no-robust-verdict statement; sample constraints remain | `data/live/strategy-lab.json` |
@@ -25,7 +25,10 @@ The deployment and app connectors responded successfully to read queries. That e
 | Strategy tests | 22/22 passed | `node --test tests/lab-strategy.test.mjs tests/lab-demo-trade.test.mjs` |
 | Link check | 236 HTML docs, 3,100 relative links, 0 broken | `node scripts/check-links.js` |
 | JS syntax | 71 files, 0 failures | `node scripts/check-js.js` |
-| Browser harness | Not run: local dependencies absent (`jsdom` module missing) | `node scripts/live-desk-harness.mjs` output |
+| Browser harness | 20 pages, 0 failures after `npm ci`; initial attempt before installing dependencies could not import `jsdom` | `node scripts/live-desk-harness.mjs` output |
+| Full project check | `npm run check` passed (security tests, terminal tests 39/39, research tests 24/24, links) | Local run on 2026-12-15 |
+| npm audit | 0 vulnerabilities reported | `npm ci` output |
+| Paper robustness snapshot | 9 simulated closed trades overall; 3 wins / 6 losses; +$4 simulated P&L, Wilson 95% win-rate CI 0.1206–0.6458; verdict `insufficient-sample` (N=9 vs N≥30 claim gate), and the interval does not clear break-even | `npm run robustness` / `data/live/robustness.json` |
 
 ## Connector audit (read-only)
 
