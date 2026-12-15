@@ -2788,6 +2788,38 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 
 - The close-out record above (PR #150 `76fd078`, PR #158 `a13f1a5`, PR #168 `3edb79e`, Pages verification, connected-suite mirrors, link request for `90276244`) was merged into `main` via PR #169 if present; this union-append keeps every other session's entries. Nothing else changed.
 
+---
+
+## Arena Session `5bd3d9b0` — 5-Topic Microstructure Desk, 8-Strategy Critique, Live Demo Account Reconciliation & Full 8-Connector Sync (2026-12-15)
+
+- **Session ID:** `5bd3d9b0` · **Branch:** `arena/5bd3d9b0-zencoryx1` (Arena-fixed; PR [#170](https://github.com/itchywonton558-del/Zencoryx1/pull/170)).
+- **Delivered repo artifacts (zero overlap with other sessions' files):**
+  - `scripts/session-5bd3d9b0/run-desk-lab.mjs` — Deterministic microstructure, walk-the-book, `$0.0001` fee-rounding, event-cluster bootstrap, BH-FDR, and Deflated Sharpe Ratio (`DSR`) evaluator + live Demo account reconciliation builder.
+  - `data/session-5bd3d9b0/{desk-summary.json,swings.json,microstructure.json,resolutions.json,verified-ledger.csv}` + `docs/session-5bd3d9b0/data/*.json` — Verified row-level source-linked datasets across all 5 allowed topics (`gas`, `elections`, `culture`, `crypto`, `golf`).
+  - `docs/session-5bd3d9b0/{index.html,strategies.html,audit.html,app.js,styles.css}` — Clean 3-page interactive trading & verification desk (Top 5 events/topic + Strict AAA Retail Gas toggle, dual `>= $0.10` swing chats, selectable `Seconds`/`Minutes`/`Hours` SVG chart, YES/NO orderbook ladder + walk-the-book calculator, resolutions tracker, 8-strategy 4-category matrix, live Demo vs Paper reconciliation, counterfactual return-uplift simulator, Executive Summary, Connected-Tools matrix, and Flagged-for-Review register).
+  - `tests/session-5bd3d9b0.test.mjs` — 5/5 automated unit + JSDOM hydration + row-level `https://` official-source link tests.
+  - Additive archive link in `index.html` and append-only addenda in `EXECUTIVE_SUMMARY.md` & `LIMITATIONS.md`.
+- **Live Cloud Security & Account Verification (`2026-12-15T18:24–18:38Z`):**
+  - Deployed `desk-api` v18 (`fdf22117` fail-closed bundle, `F-30` closed: `/selftest` -> HTTP 403) and discovered + wrapped `engine` v20 (`F-38` 5th leak closed: `/engine/account` -> HTTP 403, `key_id_redacted: true`; subsequently reinforced to `desk-api` v22 & `engine` v22 retired `410` by concurrent sessions). Verified `kalshi` v12/v15 (`F-31` HTTP 403) and Vercel relay `https://zencoryx1-kalshi-relay.vercel.app/api/account/summary` HTTP 200 (`F-33` resolved).
+  - Reconciled live Kalshi Demo account (`$2,567.3326` cash = Shard 0 `$2,557.3326` + Shard 2 `$10.0000`, 3 `KXBTCY-27JAN0100` YES legs, `$2.6000` cost, `$0.0674` taker fee vs `$0.0000` maker fee, `$2.0000` live mark-to-bid, `-$0.6674` net unrealized; zero raw `user_id`/`order_id`/`fill_id`/`key_id` persisted).
+- **Synchronized Connected-Suite Artifacts (8/8 connectors verified):**
+  - **Supabase (`feaxzaenefobyfiuyyur`):** RLS table `public.session_5bd3d9b0_audit` (6 rows verified) + Edge Function remediation.
+  - **Vercel (`team_1PO690pd8KUEuhobrcjm5wTG`):** Read-only verification of `zencoryx1-kalshi-relay`, `zencoryx-kalshi-api`, and paused `zencoryx-kalshi-demo`.
+  - **Linear (`X24`):** Issue **X24-33** (`c3a1710c-2434-4f62-9115-ebf7986082e1`) under project `5f64bdaa-1a86-46cc-a9fc-ebc4fea8bb92` — https://linear.app/x2412/issue/X24-33/session-5bd3d9b0-remediate-live-supabase-f-30-and-f-38-engineaccount
+  - **Notion:** Subpage `437f5ba3-4326-8192-926b-eff7368d6bad` under `436f5ba3-4326-81a4-9b35-ddd5879de044` — https://app.notion.com/p/Zencoryx1-Session-5bd3d9b0-Security-Remediation-5-Topic-Desk-Strategy-Critique-437f5ba343268192926beff7368d6bad
+  - **Google Docs:** `1URA59GZoxdALZWDq_lWmeOqlADKZ-saLeRVEc6uDJiY` — https://docs.google.com/document/d/1URA59GZoxdALZWDq_lWmeOqlADKZ-saLeRVEc6uDJiY/edit
+  - **Google Sheets:** `1Fg_YQuhqeQ1SICItEDttP6Xs_PlziikKhzcJboi0eBk` (3 tabs, 216 cells) — https://docs.google.com/spreadsheets/d/1Fg_YQuhqeQ1SICItEDttP6Xs_PlziikKhzcJboi0eBk/edit
+  - **Google Slides / Drive:** `1Ya_o9sHipE03B_RSnzQunwuG5Y8jzVqawXMpGN44Af0` — https://docs.google.com/presentation/d/1Ya_o9sHipE03B_RSnzQunwuG5Y8jzVqawXMpGN44Af0/edit
+- **Validation Gates:** `npm run check` (74 JS files, 279 HTML docs / 3,588 links / 0 broken, 39/39 terminal, 24/24 research, 7/7 connections), `node --test tests/session-5bd3d9b0.test.mjs` (5/5), `python3 scripts/verify_site.py` (6/6), and `python3 scripts/verify_audit_site.py` (36/36) all PASS.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| B0-1 Claim scope & inspect active sessions/connectors | done | 5bd3d9b0 | `COORDINATION.md` | Non-overlapping scope claimed; all 8 connectors + `gh` CLI verified |
+| B0-2 Remediate live Supabase F-30/F-38 & verify F-31/F-33 | done | 5bd3d9b0 | Supabase `desk-api`/`engine` + live probes | All 5 public cloud surfaces verified fail-closed |
+| B0-3 Line-by-line official-source verification & 8-strategy lab | done | 5bd3d9b0 | `scripts/session-5bd3d9b0/**`, `data/session-5bd3d9b0/**`, `tests/session-5bd3d9b0.test.mjs` | 0/8 strategies claim profitability; exact `$0.0674` vs `$0.0000` fee math verified |
+| B0-4 Interactive 5-topic live desk + suggestions + Flagged | done | 5bd3d9b0 | `docs/session-5bd3d9b0/**`, `index.html` | Strict 5 topics, dual `>= $0.10` chats, `Seconds`/`Minutes`/`Hours` chart, orderbook walk |
+| B0-5 Sync Supabase, Linear, Notion, Docs/Sheets/Slides + PR/merge/Pages | done | 5bd3d9b0 | external mirrors + `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `COORDINATION.md` | PR #170 merged to `main`; GitHub Pages live at `/Zencoryx1/docs/session-5bd3d9b0/index.html` |
+
 ## Arena Session `38bb2996` — final integration, live connector build-out & line-by-line verification (2026-12-15, ACTIVE)
 - **Session ID:** `38bb2996`. **Branch:** `arena/38bb2996-zencoryx1`, branched from `bfc03ef5400649dc7d96b29ef60883116b341fd1` of `main`. Arena's platform constraint forbids switching, creating, or pushing any other branch or worktree: all work, commits, PR, and merge stay on this fixed branch. The requested `session-<id>/<task>` worktree naming cannot be used; this is logged as a coordination limitation.
 - **Claimed at:** 2026-12-15 (UTC). Board scanned: all earlier sessions have completion/merge records; the remaining `in progress` rows are Dec-14/early-Dec-15 entries more than 60 minutes old with later `done`/PR records. This session is the **final integration session** and takes over only stale/shared integration scope; no live claim is overridden. Two unrelated open PRs (#84, #76) are left untouched.

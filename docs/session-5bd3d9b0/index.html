@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zencoryx1 · Live Kalshi Demo Trading &amp; Microstructure Desk (Session 5bd3d9b0)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <div class="brand-title">Zencoryx1 · Kalshi Demo Live Desk &amp; Verification Suite</div>
+          <div class="brand-sub">Strict 5-Topic Scope · Session 5bd3d9b0 · Official Kalshi Demo API (<span class="mono">external-api.demo.kalshi.co</span>)</div>
+        </div>
+      </div>
+      <nav class="nav-links" aria-label="Desk navigation">
+        <a href="./index.html" class="active">1. Live Markets, Swings &amp; Orderbook</a>
+        <a href="./strategies.html">2. Strategy Lab &amp; Live Demo Account</a>
+        <a href="./audit.html">3. Executive Summary, Tools &amp; Flagged</a>
+        <a href="../../index.html">&larr; Project Hub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="verdict-banner" aria-label="Executive status">
+      <div>
+        <h1>Verified Kalshi Demo Market Watch, Dual &ge; $0.10 Swing Feeds &amp; Orderbook Microstructure</h1>
+        <p>
+          Every contract, swing alert, candlestick/tick horizon, orderbook depth level, and YES/NO settlement below is strictly restricted to the five permitted topics
+          (<strong>Gas Prices, Elections, Culture, Crypto, Golf</strong>) and linked directly to its official Kalshi Demo REST endpoint.
+          No live strategy profitability claim is asserted (<span class="mono">0 / 8</span> strategies clear <span class="mono">N &ge; 30</span>, <span class="mono">N_clusters &ge; 15</span>, <span class="mono">BH-FDR q &le; 0.10</span>, and <span class="mono">DSR &ge; 0.95</span>).
+        </p>
+      </div>
+      <div>
+        <span class="badge badge-green">5 Cloud Security Surfaces Locked</span>
+        <div class="small muted" style="margin-top:4px">
+          <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Official Environments Doc</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Key metrics">
+      <div class="kpi-card">
+        <div class="kpi-label">Permitted Topics</div>
+        <div class="kpi-value mono">5 / 5 Strict</div>
+        <div class="kpi-sub">803 active / 895 open-scan contracts</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Swings &ge; $0.1000</div>
+        <div class="kpi-value mono">166 Total</div>
+        <div class="kpi-sub">36 pass calibrated spread+fee EV gate</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Verified Resolutions</div>
+        <div class="kpi-value mono">102 Settled</div>
+        <div class="kpi-sub">YES ($1.00) &amp; NO ($0.00) tracked</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Live Demo Account Cash</div>
+        <div class="kpi-value mono">$2,567.3326</div>
+        <div class="kpi-sub">3 KXBTCY legs ($2.00 mark-to-bid)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Cloud Security Gate</div>
+        <div class="kpi-value mono pos">F-30/31/33/38</div>
+        <div class="kpi-sub">All signed raw routes HTTP 403 locked</div>
+      </div>
+    </section>
+
+    <!-- 1. TOP 5 EVENTS PER ALLOWED TOPIC -->
+    <section class="section" id="market-watch">
+      <div class="section-header">
+        <div>
+          <h2>Top 5 Events by 24h Notional Volume (Strictly Permitted Topics Only)</h2>
+          <p class="section-sub" id="topicSummaryNote">
+            Ranked by 24h contract volume &times; $1.00 binary payout notional (with estimated price-weighted dollar turnover shown alongside). Click any row to inspect its multi-horizon chart and orderbook ladder.
+          </p>
+        </div>
+        <div class="controls-row">
+          <button type="button" class="pill-btn active" data-topic-tab="gas">Gas Prices</button>
+          <button type="button" class="pill-btn" data-topic-tab="elections">Elections</button>
+          <button type="button" class="pill-btn" data-topic-tab="culture">Culture</button>
+          <button type="button" class="pill-btn" data-topic-tab="crypto">Crypto</button>
+          <button type="button" class="pill-btn" data-topic-tab="golf">Golf</button>
+          <label id="strictGasToggleWrap" class="small" style="display:inline-flex; align-items:center; gap:5px; margin-left:6px; cursor:pointer;">
+            <input type="checkbox" id="strictRetailGasCheckbox" />
+            <span>Strict AAA Retail Gas (<span class="mono">KXAAAGAS*</span>) only</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Event &amp; Active Strikes</th>
+              <th>Lead Contract</th>
+              <th>YES Bid / Ask &amp; Spread</th>
+              <th>24h Notional Volume</th>
+              <th>Open Interest</th>
+              <th>Verification &amp; Official Sources</th>
+            </tr>
+          </thead>
+          <tbody id="topEventsBody">
+            <tr>
+              <td class="num">#1</td>
+              <td><strong>AAA US Regular Gas Prices — Dec 31, 2026</strong><div class="small muted mono">KXAAAGASM-26DEC31</div></td>
+              <td class="mono"><strong>KXAAAGASM-26DEC31-3.30</strong><div class="small muted">Above $3.30/gal</div></td>
+              <td class="num">$0.1300 / $0.1500<div class="small muted">Last $0.1500 · Spr $0.0200</div></td>
+              <td class="num"><strong>$7,366.98</strong></td>
+              <td class="num">4,303 sh</td>
+              <td>
+                <span class="badge badge-green">Live API Verified</span>
+                <div class="small"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASM-26DEC31-3.30" target="_blank" rel="noopener">Lead Market JSON</a></div>
+              </td>
+            </tr>
+            <tr>
+              <td class="num">#2</td>
+              <td><strong>2028 Democratic Presidential Nominee</strong><div class="small muted mono">KXPRESNOMD-28</div></td>
+              <td class="mono"><strong>KXPRESNOMD-28-KH</strong><div class="small muted">Kamala Harris (deci-cent $0.001)</div></td>
+              <td class="num">$0.0670 / $0.0690<div class="small muted">Last $0.0670 · Spr $0.0020</div></td>
+              <td class="num"><strong>$435,510.29</strong></td>
+              <td class="num">17,690,595 sh</td>
+              <td>
+                <span class="badge badge-green">Live API Verified</span>
+                <div class="small"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXPRESNOMD-28-KH" target="_blank" rel="noopener">Lead Market JSON</a></div>
+              </td>
+            </tr>
+            <tr>
+              <td class="num">#3</td>
+              <td><strong>Bitcoin Price on Jan 1, 2027 (CF Benchmarks BRTI)</strong><div class="small muted mono">KXBTCY-27JAN0100</div></td>
+              <td class="mono"><strong>KXBTCY-27JAN0100-B42500</strong><div class="small muted">$40,000 to $44,999.99</div></td>
+              <td class="num">$0.2500 / $0.2600<div class="small muted">Last $0.2500 · Spr $0.0100</div></td>
+              <td class="num"><strong>$413,248.92</strong></td>
+              <td class="num">25,313,116 sh</td>
+              <td>
+                <span class="badge badge-green">Live API Verified</span>
+                <div class="small"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCY-27JAN0100-B42500" target="_blank" rel="noopener">Lead Market JSON</a></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. DUAL >= $0.10 SWING CHATS -->
+    <section class="section" id="swing-chats">
+      <div class="section-header">
+        <div>
+          <h2>Dual Scrolling &ge; $0.10 Price-Swing Chats &amp; Candidate Catalyst Context</h2>
+          <p class="section-sub">
+            Left feed logs every <span class="mono">|&Delta;price| &ge; $0.1000</span> move across the 5 allowed topics, distinguishing verified <span class="mono">last_price</span> trade prints from untraded <span class="mono">quote_mid</span> book shifts.
+            Right feed applies an Empirical-Bayes damped reversion gate net of exact Kalshi <span class="mono">$0.0001</span> direct-member fees and quoted spread. Candidate news headlines carry explicit non-causal badges.
+          </p>
+        </div>
+        <div class="controls-row">
+          <label class="small muted" for="swingTopicSelect">Topic:</label>
+          <select id="swingTopicSelect" class="control-select">
+            <option value="all">All 5 Permitted Topics</option>
+            <option value="gas">Gas Prices</option>
+            <option value="elections">Elections</option>
+            <option value="culture">Culture</option>
+            <option value="crypto">Crypto</option>
+            <option value="golf">Golf</option>
+          </select>
+          <label class="small muted" for="selectiveModeSelect">Right Feed Gate:</label>
+          <select id="selectiveModeSelect" class="control-select">
+            <option value="calibrated">Calibrated Net-EV + Spread Gate (v2)</option>
+            <option value="legacy">Legacy Uncalibrated Gross-ROI Heuristic</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="dual-grid">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong>Feed 1 · All &ge; $0.10 Price Swings</strong>
+            <span class="badge badge-blue" id="allSwingsCountBadge">166 swings</span>
+          </div>
+          <div class="chat-feed" id="allSwingsFeed" aria-label="All price swings at least 10 cents">
+            <div class="chat-item">
+              <div class="chat-item-top">
+                <div><span class="badge badge-blue">GAS</span> <strong class="mono">KXAAAGASM-26DEC31-3.30</strong> <span class="badge badge-green">Trade Print</span></div>
+                <div class="mono chat-delta-down">$0.2700 &rarr; $0.1500 (-$0.1200)</div>
+              </div>
+              <div class="small">Will average gas prices be above $3.30? · <a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASM-26DEC31-3.30" target="_blank" rel="noopener">Official Market JSON</a></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong>Feed 2 · Model-Selected High-ROI / Executable Swings</strong>
+            <span class="badge badge-green" id="selSwingsCountBadge">36 selected</span>
+          </div>
+          <div class="chat-feed" id="selectiveSwingsFeed" aria-label="Selective model price swings">
+            <div class="chat-item">
+              <div class="chat-item-top">
+                <div><span class="badge badge-blue">CRYPTO</span> <strong class="mono">KXBTCD-26DEC1503-T44199.99</strong> <span class="badge badge-green">Trade Print</span></div>
+                <div class="mono chat-delta-up">$0.5700 &rarr; $0.7600 (+$0.1900)</div>
+              </div>
+              <div class="small">Fade NO @ $0.2500 · Net EV ROI +18.2% · <a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1503-T44199.99" target="_blank" rel="noopener">Official Market JSON</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE PRICE CHART (SECONDS / MINUTES / HOURS) + ORDERBOOK DEPTH & WALK-THE-BOOK -->
+    <section class="section" id="chart-and-orderbook">
+      <div class="section-header">
+        <div>
+          <h2>Multi-Horizon Price Chart (Seconds / Minutes / Hours) &amp; Orderbook Liquidity Simulator</h2>
+          <p class="section-sub">
+            Kalshi's orderbook returns active bids on both sides (<span class="mono">yes_dollars</span> and <span class="mono">no_dollars</span>); a resting NO bid at <span class="mono">p</span> is synthetically an implied YES ask at <span class="mono">1 - p</span>.
+          </p>
+        </div>
+        <div class="controls-row">
+          <select id="chartTickerSelect" class="control-select" aria-label="Select contract for chart and orderbook">
+            <option value="KXAAAGASM-26DEC31-3.30">[GAS] KXAAAGASM-26DEC31-3.30 — Above 3.30</option>
+          </select>
+          <button type="button" class="pill-btn" data-horizon-btn="seconds">Seconds (Ticks)</button>
+          <button type="button" class="pill-btn active" data-horizon-btn="minutes">Minutes (Polls)</button>
+          <button type="button" class="pill-btn" data-horizon-btn="hours">Hours (Candles)</button>
+          <button type="button" class="pill-btn" id="refreshLiveTickerBtn">Fetch Live Exchange Quote &amp; Book</button>
+        </div>
+      </div>
+      <div id="liveFetchStatus" class="small muted" style="margin-bottom:8px;">Ready — backed by verified Kalshi Demo snapshots + live read-only public proxy.</div>
+
+      <div class="dual-grid">
+        <div class="chart-box">
+          <div id="chartMetaLine" class="small" style="margin-bottom:8px;">
+            <strong>KXAAAGASM-26DEC31-3.30</strong> · <a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASM-26DEC31-3.30" target="_blank" rel="noopener">Official Market JSON</a>
+          </div>
+          <svg id="priceChartSvg" class="chart-svg" role="img" aria-label="Contract price history chart"></svg>
+          <div class="small muted" style="margin-top:6px;">
+            Shaded band shows observed YES bid–ask corridor; solid line tracks trade price. Hover points for exact ISO-8601 timestamp and source.
+          </div>
+        </div>
+
+        <div>
+          <div id="orderbookMetaLine" class="small" style="margin-bottom:8px;">
+            Best YES Bid <strong>$0.1300</strong> · Implied YES Ask <strong>$0.1500</strong> · <a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASM-26DEC31-3.30/orderbook" target="_blank" rel="noopener">Official Orderbook JSON</a>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Lvl</th>
+                  <th>YES Resting Bids</th>
+                  <th>Impl. YES Ask</th>
+                  <th>NO Resting Bids</th>
+                  <th>Source</th>
+                </tr>
+              </thead>
+              <tbody id="orderbookLadderBody">
+                <tr>
+                  <td class="num">L1</td>
+                  <td class="mono">Bid $0.1300 &times; 437.83</td>
+                  <td class="num">$0.1500</td>
+                  <td class="mono">Bid $0.8500 &times; 482.99</td>
+                  <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASM-26DEC31-3.30/orderbook" target="_blank" rel="noopener">Book L1</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="margin-top:14px;">
+            <div class="controls-row">
+              <strong class="small">Walk-the-Book Simulator:</strong>
+              <select id="calcActionSelect" class="control-select">
+                <option value="buy_yes">Buy YES (lift NO bids)</option>
+                <option value="buy_no">Buy NO (lift YES bids)</option>
+                <option value="sell_yes">Sell YES (hit YES bids)</option>
+                <option value="sell_no">Sell NO (hit NO bids)</option>
+              </select>
+              <input type="number" id="calcContractsInput" class="control-input mono" value="10" min="1" max="2000" style="width:82px" aria-label="Contract count" />
+              <select id="calcRoleSelect" class="control-select" aria-label="Execution role">
+                <option value="taker">Taker (7% M=1)</option>
+                <option value="maker">Maker (1.75% / 0% KXBTCY)</option>
+              </select>
+              <select id="calcFeeRegimeSelect" class="control-select" aria-label="Fee schedule">
+                <option value="demo_empirical">Demo Empirical Schedule</option>
+                <option value="pdf_july_2026">July 2026 PDF Schedule</option>
+                <option value="zero">Zero Fee (Gross)</option>
+              </select>
+            </div>
+            <div class="calc-result-box" id="walkBookResultBox">
+              <div><div class="kpi-label">Filled / Requested</div><div class="mono"><strong>10 / 10</strong> sh</div></div>
+              <div><div class="kpi-label">Top-of-Book / VWAP</div><div class="mono"><strong>$0.1500 / $0.1500</strong></div></div>
+              <div><div class="kpi-label">Direct Fee ($0.0001)</div><div class="mono"><strong>$0.0893</strong></div></div>
+              <div><div class="kpi-label">Net Cash Impact</div><div class="mono"><strong>$1.5893</strong></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. RESOLUTIONS TRACKER -->
+    <section class="section" id="resolutions">
+      <div class="section-header">
+        <div>
+          <h2>Market Resolutions Tracker (YES vs NO Terminal Settlements)</h2>
+          <p class="section-sub" id="resolutionsCountLabel">
+            102 verified Kalshi Demo settlements across permitted topics, linked to official market JSON and settlement lifecycle rules.
+          </p>
+        </div>
+        <div class="controls-row">
+          <select id="resTopicSelect" class="control-select" aria-label="Filter resolutions by topic">
+            <option value="all">All Permitted Topics</option>
+            <option value="crypto">Crypto</option>
+            <option value="gas">Gas Prices</option>
+            <option value="elections">Elections</option>
+            <option value="culture">Culture</option>
+            <option value="golf">Golf</option>
+          </select>
+          <select id="resOutcomeSelect" class="control-select" aria-label="Filter resolutions by outcome">
+            <option value="all">YES &amp; NO Outcomes</option>
+            <option value="yes">Resolved YES ($1.00)</option>
+            <option value="no">Resolved NO ($0.00)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Topic</th>
+              <th>Contract Ticker</th>
+              <th>Market Title</th>
+              <th>Outcome &amp; Payout</th>
+              <th>Settlement Timestamp</th>
+              <th>Official Sources</th>
+            </tr>
+          </thead>
+          <tbody id="resolutionsBody">
+            <tr>
+              <td><span class="badge badge-neutral">CRYPTO</span></td>
+              <td class="mono"><strong>KXBTCD-26DEC1503-T44099.99</strong></td>
+              <td>Bitcoin price on Dec 15, 2026?</td>
+              <td><span class="badge badge-red">NO ($0.00)</span></td>
+              <td class="mono small">2026-12-15 08:25:08Z</td>
+              <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1503-T44099.99" target="_blank" rel="noopener">Market JSON</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>Zencoryx1 · Session <span class="mono">5bd3d9b0</span> · Kalshi Demo Environment Only (Mock Funds · Zero Real-Money Execution)</div>
+      <div>
+        <a href="./strategies.html">Next: Strategy Lab &amp; Live Demo Account &rarr;</a> ·
+        <a href="./audit.html">Executive Summary &amp; Flagged Register</a>
+      </div>
+    </footer>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

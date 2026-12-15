@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zencoryx1 · Multi-Category Strategy Lab &amp; Live Demo Account Reconciliation (5bd3d9b0)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <div class="brand-title">Zencoryx1 · Strategy Hypothesis Lab &amp; Live Account Reconciliation</div>
+          <div class="brand-sub">4 Trading Categories · 8 Strategies · Cluster Bootstrap + BH-FDR + DSR · Live Kalshi Demo vs Paper</div>
+        </div>
+      </div>
+      <nav class="nav-links" aria-label="Desk navigation">
+        <a href="./index.html">1. Live Markets, Swings &amp; Orderbook</a>
+        <a href="./strategies.html" class="active">2. Strategy Lab &amp; Live Demo Account</a>
+        <a href="./audit.html">3. Executive Summary, Tools &amp; Flagged</a>
+        <a href="../../index.html">&larr; Project Hub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="verdict-banner">
+      <div>
+        <h1>Quantitative Strategy Critique: Why 0 of 8 Strategies Warrant a Live Profitability Claim Today</h1>
+        <p>
+          Across four distinct trading archetypes — <strong>Mean-Reversion (<span class="mono">CAT-MR</span>)</strong>,
+          <strong>Momentum (<span class="mono">CAT-MOM</span>)</strong>,
+          <strong>Value / Cross-Strike Arbitrage (<span class="mono">CAT-VAL</span>)</strong>, and
+          <strong>Carry / Convergence (<span class="mono">CAT-CARRY</span>)</strong> — filtering out untraded <span class="mono">quote_mid</span> phantoms turns momentum from
+          <span class="mono neg">-$10.15</span> (<span class="mono">S2</span>) to <span class="mono pos">+$11.72</span> (<span class="mono">C2</span>), and legacy high-ROI shows <span class="mono pos">+$10.81</span> net (<span class="mono">S3</span>).
+          However, closed sample sizes (<span class="mono">N = 0..5</span>, <span class="mono">N_clusters = 0..3</span>) remain far below the <span class="mono">N &ge; 30</span> / <span class="mono">N_clusters &ge; 15</span> / <span class="mono">DSR &ge; 0.95</span> promotion gate.
+        </p>
+      </div>
+      <div>
+        <span class="badge badge-amber">Strict No-Overclaiming Gate Active</span>
+        <div class="small muted" style="margin-top:4px">
+          <a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">Official Fee Rounding Spec</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. MULTI-CATEGORY STRATEGY LAB -->
+    <section class="section" id="strategy-matrix">
+      <div class="section-header">
+        <div>
+          <h2>Categorized Strategy Hypothesis Matrix (4 Paper Baselines + 4 Causal Challengers)</h2>
+          <p class="section-sub">
+            Evaluated with Kalshi's exact <span class="mono">$0.0001</span> direct-member fee rounding, 2,000-rep event-cluster block bootstrap, Benjamini-Hochberg FDR (<span class="mono">q</span>), and Bailey &amp; L&oacute;pez de Prado Deflated Sharpe Ratio (<span class="mono">DSR</span>).
+          </p>
+        </div>
+        <div class="controls-row">
+          <button type="button" class="pill-btn active" data-strat-cat="ALL">All Categories (8)</button>
+          <button type="button" class="pill-btn" data-strat-cat="CAT-MR">Mean-Reversion</button>
+          <button type="button" class="pill-btn" data-strat-cat="CAT-MOM">Momentum</button>
+          <button type="button" class="pill-btn" data-strat-cat="CAT-VAL">Value / Arb</button>
+          <button type="button" class="pill-btn" data-strat-cat="CAT-CARRY">Carry</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Strategy &amp; Execution Rule</th>
+              <th>Sample (N / Clusters)</th>
+              <th>Win Rate (Wilson 95%)</th>
+              <th>Gross P&amp;L &amp; Fee</th>
+              <th>Net Closed P&amp;L</th>
+              <th>Cluster 95% CI / q / DSR</th>
+              <th>Verdict &amp; Source</th>
+            </tr>
+          </thead>
+          <tbody id="strategyTableBody">
+            <tr>
+              <td><span class="badge badge-blue">CAT-MOM</span><div class="small muted">Momentum</div></td>
+              <td><strong>Trade-Confirmed Liquid Breakout (Challenger 2)</strong><div class="small muted">Verified last_price prints only ($0.12–$0.88)</div></td>
+              <td class="num"><strong>5</strong><div class="small muted">3 clusters</div></td>
+              <td class="num">60.0%<div class="small muted">[23%, 88%]</div></td>
+              <td class="num">+$12.70<div class="small muted">Fee -$0.7294</div></td>
+              <td class="num pos"><strong>+$11.7206</strong></td>
+              <td class="num mono small">q=1.00 · DSR=0.48</td>
+              <td><span class="badge badge-amber">UNDERPOWERED_POSITIVE_NO_CLAIM</span><div class="small"><a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">Fee Spec</a></div></td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-blue">CAT-VAL</span><div class="small muted">Value / Tail</div></td>
+              <td><strong>Legacy High-ROI Selector (Paper Baseline)</strong><div class="small muted">Heuristic gross payoff multiple &ge; 25%</div></td>
+              <td class="num"><strong>5</strong><div class="small muted">3 clusters · 12 open</div></td>
+              <td class="num">40.0%<div class="small muted">[12%, 77%]</div></td>
+              <td class="num">+$11.30<div class="small muted">Fee -$0.4929</div></td>
+              <td class="num pos"><strong>+$10.8071</strong></td>
+              <td class="num mono small">q=1.00 · DSR=0.39</td>
+              <td><span class="badge badge-amber">UNDERPOWERED_POSITIVE_NO_CLAIM</span><div class="small"><a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">Fee Spec</a></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. ACTUAL LIVE KALSHI DEMO ACCOUNT VS AUTOMATED PAPER PORTFOLIO -->
+    <section class="section" id="live-demo-account">
+      <div class="section-header">
+        <div>
+          <h2>Actual Live Kalshi Demo Account Reconciliation vs Automated Paper Ledgers</h2>
+          <p class="section-sub">
+            Live read-only verification via <span class="mono">zencoryx1-kalshi-relay.vercel.app/api/account/summary</span> (zero raw <span class="mono">user_id</span>, <span class="mono">order_id</span>, <span class="mono">fill_id</span>, or <span class="mono">key_id</span> exposed) cross-checked against live Kalshi Demo public orderbooks.
+          </p>
+        </div>
+        <div class="controls-row">
+          <span class="badge badge-green" id="liveRelayStatusBadge">Verified Live 2026-12-15T18:39Z</span>
+          <button type="button" class="pill-btn" id="pollRelayNowBtn">Poll Live Relay Summary</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Live Demo Cash Balance</div>
+          <div class="kpi-value mono" id="liveDemoCashVal">$2,567.3326</div>
+          <div class="kpi-sub">Shard 0: $2,557.3326 · Shard 2: $10.0000</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Live Entry Cost + Paid Fee</div>
+          <div class="kpi-value mono">$2.6674</div>
+          <div class="kpi-sub">$2.6000 cost + $0.0674 taker fee</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Live Mark-to-Bid Value</div>
+          <div class="kpi-value mono">$2.0000</div>
+          <div class="kpi-sub">Exchange last-print value: $2.00–$2.05</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Live Demo Net Unrealized</div>
+          <div class="kpi-value mono neg">-$0.6674</div>
+          <div class="kpi-sub">-$0.7809 if exited immediately as taker</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Paper 4-Strategy Ledger</div>
+          <div class="kpi-value mono">$39,973.20</div>
+          <div class="kpi-sub">+$2.88 net closed (N=9) / -$30.80 open</div>
+        </div>
+      </div>
+
+      <h3 style="font-size:14.5px; margin: 14px 0 8px 0;">Open Positions in Actual Kalshi Demo Account (All 3 Legs in Mutually Exclusive Event <span class="mono">KXBTCY-27JAN0100</span>)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Contract &amp; Strike Bracket</th>
+              <th>Side &amp; Qty</th>
+              <th>Execution &amp; Paid Fee</th>
+              <th>Entry Cost</th>
+              <th>Live Bid / Ask / Last</th>
+              <th>Mark-to-Bid &amp; Net Unrealized</th>
+              <th>Official Exchange Proof</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong class="mono">KXBTCY-27JAN0100-B32500</strong><div class="small muted">BTC $30,000 to $34,999.99 on Jan 1, 2027</div></td>
+              <td class="num">YES &times; 5.00</td>
+              <td><span class="badge badge-green">Maker (0.02 + 4.98)</span><div class="small mono">Paid fee: $0.0000</div></td>
+              <td class="num">$0.5000<div class="small muted">@ $0.1000</div></td>
+              <td class="num">$0.0400 / $0.0500<div class="small muted">Last $0.0300</div></td>
+              <td class="num">$0.2000<div class="small neg">-$0.3000 net</div></td>
+              <td>
+                <a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCY-27JAN0100-B32500" target="_blank" rel="noopener">Market JSON</a> ·
+                <a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCY-27JAN0100-B32500/orderbook?depth=5" target="_blank" rel="noopener">Book JSON</a>
+              </td>
+            </tr>
+            <tr>
+              <td><strong class="mono">KXBTCY-27JAN0100-B37500</strong><div class="small muted">BTC $35,000 to $39,999.99 on Jan 1, 2027</div></td>
+              <td class="num">YES &times; 5.00</td>
+              <td><span class="badge badge-green">Maker (0.01 + 4.99)</span><div class="small mono">Paid fee: $0.0000</div></td>
+              <td class="num">$0.8000<div class="small muted">@ $0.1600</div></td>
+              <td class="num">$0.1100 / $0.1200<div class="small muted">Last $0.1200</div></td>
+              <td class="num">$0.5500<div class="small neg">-$0.2500 net</div></td>
+              <td>
+                <a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCY-27JAN0100-B37500" target="_blank" rel="noopener">Market JSON</a> ·
+                <a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCY-27JAN0100-B37500/orderbook?depth=5" target="_blank" rel="noopener">Book JSON</a>
+              </td>
+            </tr>
+            <tr>
+              <td><strong class="mono">KXBTCY-27JAN0100-B42500</strong><div class="small muted">BTC $40,000 to $44,999.99 on Jan 1, 2027</div></td>
+              <td class="num">YES &times; 5.00</td>
+              <td><span class="badge badge-amber">Taker (5.00 at cross)</span><div class="small mono neg">Paid fee: $0.0674</div></td>
+              <td class="num">$1.3000<div class="small muted">@ $0.2600</div></td>
+              <td class="num">$0.2500 / $0.2600<div class="small muted">Last $0.2500</div></td>
+              <td class="num">$1.2500<div class="small neg">-$0.1174 net</div></td>
+              <td>
+                <a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCY-27JAN0100-B42500" target="_blank" rel="noopener">Market JSON</a> ·
+                <a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCY-27JAN0100-B42500/orderbook?depth=5" target="_blank" rel="noopener">Book JSON</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="font-size:14.5px; margin: 18px 0 8px 0;">Structural Discrepancies: Paper Simulator vs Live Kalshi Demo Execution</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Microstructure Dimension</th>
+              <th>Naive Paper Simulator Assumption</th>
+              <th>Verified Kalshi Demo Reality</th>
+              <th>Quantified P&amp;L Impact</th>
+              <th>Reference</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Fee Schedule &amp; Rounding</strong></td>
+              <td>Assumed $0.00 fees in legacy paper ledger; July 2026 PDF lists <span class="mono">KXBTCY</span> as 0/0 exempt.</td>
+              <td>Kalshi Demo charged exact <span class="mono">M=1</span> taker fee <span class="mono">$0.0674</span> (<span class="mono">ceil_4dp(0.07&times;5&times;0.26&times;0.74)</span>) on <span class="mono">B42500</span> and <span class="mono">$0.0000</span> on resting makers.</td>
+              <td class="neg">-$1.1209 fee drag on closed paper trades; +5.18% immediate cost on taker vs maker entry.</td>
+              <td><a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">Fee Rounding Doc</a></td>
+            </tr>
+            <tr>
+              <td><strong>Partial Fills &amp; Adverse Selection</strong></td>
+              <td>Assumed instant 100% fills at <span class="mono">last</span> or <span class="mono">quote_mid</span>.</td>
+              <td>Resting maker limits filled in split legs (<span class="mono">0.02+4.98</span> and <span class="mono">0.01+4.99</span>) as BTC drifted down; Shard 2 <span class="mono">KXBTC15M</span> ask went 0/3 unfilled &amp; canceled.</td>
+              <td class="neg">Filled legs drifted from $0.10/$0.16 to $0.04/$0.11 bids (-$0.5500 unrealized).</td>
+              <td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order V2</a></td>
+            </tr>
+            <tr>
+              <td><strong>Mutually Exclusive Brackets</strong></td>
+              <td>Counted multi-strike entries inside one event as independent trials.</td>
+              <td>All 3 Demo legs sit in <span class="mono">KXBTCY-27JAN0100</span>; at most ONE leg can pay $5.00, while at least TWO must settle at $0.00.</td>
+              <td>Max profit capped at +$2.3326 vs max loss -$2.6674; strip paid $0.52/sh vs $0.40 current bid sum.</td>
+              <td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets Doc</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. ACTIONABLE SUGGESTIONS TO IMPROVE EXPECTED RETURN -->
+    <section class="section" id="return-optimization">
+      <div class="section-header">
+        <div>
+          <h2>Actionable Quantitative Suggestions to Improve Expected Return &amp; Counterfactual Uplift Lab</h2>
+          <p class="section-sub">
+            Toggle the three highest-impact microstructure upgrades below to inspect their exact historical fee, adverse-selection, and whipsaw savings before forward testing (<span class="mono">N &ge; 30</span>).
+          </p>
+        </div>
+        <div class="controls-row">
+          <label class="small" style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+            <input type="checkbox" id="upliftMakerChk" checked /> <span>OPT-01 Post-Only Maker</span>
+          </label>
+          <label class="small" style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+            <input type="checkbox" id="upliftDecorrelateChk" checked /> <span>OPT-02 1-Leg-Per-Event Cap</span>
+          </label>
+          <label class="small" style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+            <input type="checkbox" id="upliftGateChk" checked /> <span>OPT-03 Reject Quote-Mid Phantoms</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="upliftSimBox">
+        <div><div class="kpi-label">Baseline Realized + Demo MTM</div><div class="kpi-value mono">+$2.2117</div></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Priority</th>
+              <th>Upgrade Recommendation</th>
+              <th>Target Category</th>
+              <th>Empirical Basis &amp; Expected Return Impact</th>
+              <th>Exact API Implementation Rule</th>
+              <th>Official Spec</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num"><strong>OPT-01</strong></td>
+              <td><strong>Post-Only Resting Maker Execution</strong></td>
+              <td><span class="badge badge-blue">CAT-MR / CAT-CARRY</span></td>
+              <td>Eliminates 7% quadratic taker fee (<span class="mono">$0.0674 &rarr; $0.0000</span> verified live on 5-lot <span class="mono">KXBTCY</span>) and captures 1–2&cent; half-spread.</td>
+              <td class="mono small">POST /portfolio/events/orders with "post_only": true, price = bestBid + step</td>
+              <td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order V2</a></td>
+            </tr>
+            <tr>
+              <td class="num"><strong>OPT-02</strong></td>
+              <td><strong>1-Position-Per-Event Decorrelation Cap</strong></td>
+              <td><span class="badge badge-blue">ALL CATEGORIES</span></td>
+              <td>Prevents guaranteed multi-bracket cannibalization in mutually exclusive series (<span class="mono">KXBTCY</span>, <span class="mono">KXPRESNOM</span>) and restores valid cross-sectional sample independence.</td>
+              <td class="mono small">Reject new order when count(openPositions.event_ticker == candidate.event_ticker) &ge; 1</td>
+              <td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a></td>
+            </tr>
+            <tr>
+              <td class="num"><strong>OPT-03</strong></td>
+              <td><strong>Trade-Print Confirmation &amp; Empirical-Bayes EV Gate</strong></td>
+              <td><span class="badge badge-blue">CAT-MOM / SELECTIVE FEED</span></td>
+              <td>Rejecting untraded <span class="mono">quote_mid</span> book shifts improved historical momentum from <span class="mono neg">-$10.15</span> to <span class="mono pos">+$11.72</span> and cut selective alert false positives from 76 to 36.</td>
+              <td class="mono small">Require basis == "last_price", spread &le; $0.06, ask &isin; [$0.08, $0.88], netEV_ROI &ge; +6%</td>
+              <td><a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">Fee Rounding</a></td>
+            </tr>
+            <tr>
+              <td class="num"><strong>OPT-04</strong></td>
+              <td><strong>Sub-Penny Tick-Step Router &amp; Early-Close Guard</strong></td>
+              <td><span class="badge badge-blue">ELECTIONS / GOLF / GAS</span></td>
+              <td>Prevents 0.9&cent; rounding overpayment on <span class="mono">deci_cent</span> (<span class="mono">$0.0010</span>) Elections books and blocks dead orders on early-closed WTI sub-strikes.</td>
+              <td class="mono small">Quantize order price to market.price_ranges[i].step and require close_time &gt; now + 5m</td>
+              <td><a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">Orderbook Spec</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>Zencoryx1 · Session <span class="mono">5bd3d9b0</span> · Statistical Power Gate: <span class="mono">N &ge; 30</span>, <span class="mono">N_clusters &ge; 15</span>, <span class="mono">BH-FDR q &le; 0.10</span>, <span class="mono">DSR &ge; 0.95</span></div>
+      <div>
+        <a href="./index.html">&larr; Live Markets &amp; Orderbook</a> ·
+        <a href="./audit.html">Next: Executive Summary, Connected Tools &amp; Flagged &rarr;</a>
+      </div>
+    </footer>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
