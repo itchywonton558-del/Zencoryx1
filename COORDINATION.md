@@ -2736,3 +2736,9 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 - **Live state at close (18:58:41Z, read-only SQL via Supabase connector):** `account` ok 18:58:01Z · `discover` ok 18:55:03Z · `quotes` ok 18:58:37Z (all `last_error` null); `z7_ticks` 3,762; `z7_swings` 3 (all `KXECCOMPACT-30`, 0/1 book → no executable entry → `z7_sim_trades` 0); `z7_backtests` 9; `z7_demo_orders` 0; `execution.enabled=false`.
 - **Not done / out of scope:** demo order execution stays disabled (owner decision + `DESK_DEMO_TRADING_ENABLED=false`); F-01 key rotation remains an owner action; no alerting on `z7_jobs.last_error` was added (recommended in F-B901-01); no strategy profitability claim (H1/H2 NOT SUPPORTED, H3 NOT TESTABLE unchanged).
 
+
+### Session `35d14f7a` — close-out (2026-12-15T19:05Z)
+
+- **PR #160 MERGED** 2026-12-15T18:57:17Z as merge commit `b811952d3c4eacb7c5218019a5471bf5a8a669c6` (source-link index fix in `scripts/integrations/build-pages.mjs`, regenerated `integrations.html` / `review-log.html`, record appended).
+- **Pages confirmed:** after a burst of transient `errored` (duration 0) builds on fast collector commits, `pages` API returned `built` for `e4b70cc` (19:01:24Z). Live `fetch_page` of `https://itchywonton558-del.github.io/Zencoryx1/docs/kalshi-live/integrations.html?v=2` shows all Balance/Positions/Orders/Fills source links on the correct official docs (`…/portfolio/get-balance`, `…/portfolio/get-positions`, `…/orders/get-orders`, `…/portfolio/get-fills`); `review-log.html` verified in the previous round.
+- **Session complete.** Not touched by this session at any point: `scripts/kalshi/**`, `server/**`, `api/**`, `data/live/**`, `docs/terminal/**`, existing workflows, other sessions' `docs/session-*/**`, any Vercel/Supabase/Linear/Notion/Google setting or secret.
