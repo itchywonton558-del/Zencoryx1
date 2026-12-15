@@ -1,0 +1,45 @@
+# Demo-execution loop validation (session 6c13b7ea).
+# Offline only: syntax-checks the Vercel function and client, and runs the
+# deterministic strategy tests against fixtures + the real snapshot schemas.
+# No credentials, no network, no orders.
+name: Demo exec validation
+
+on:
+  push:
+    branches: [main, 'arena/**']
+    paths:
+      - 'api/demo-exec.js'
+      - 'scripts/demo-trader/**'
+      - 'tools/demo_exec_client.mjs'
+      - 'data/live/markets.json'
+      - 'data/live/alerts.json'
+      - 'data/demo-trades/**'
+  pull_request:
+    paths:
+      - 'api/demo-exec.js'
+      - 'scripts/demo-trader/**'
+      - 'tools/demo_exec_client.mjs'
+      - 'data/demo-trades/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax check
+        run: |
+          node --check api/demo-exec.js
+          node --check tools/demo_exec_client.mjs
+          node --check scripts/demo-trader/strategies.mjs
+          node --check scripts/demo-trader/plan.mjs
+      - name: Strategy unit tests (fixtures)
+        run: node scripts/demo-trader/strategies.test.mjs
+      - name: Plan schema check against committed snapshots
+        run: node scripts/demo-trader/plan.mjs --check
