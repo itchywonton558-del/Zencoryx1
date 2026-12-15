@@ -1674,6 +1674,11 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 | T-2 Vercel live remediation: redeploy `main` to production, else pause | done (mitigated by pause; redeploy blocked) | 364b271b | Vercel `zencoryx-kalshi-demo`, `zencoryx-kalshi-api`, `zencoryx1-kalshi-relay` | `create_deployment` 429 flood then **402 Hobby 100/day quota**; project re-paused 07:21:38Z (`paused:true, live:false`); post-repause probes fail; full redeploy remains owner action after quota reset |
 | T-3 Post-change verification (live probes + Pages) | done | 364b271b | report page `docs/session-364b271b/index.html` | Probed every alias before/after each pause; relay consistent (no signing env), Supabase still open (connector disconnected), api project ERROR |
 | T-4 Session report + PR → merge → Pages confirm | done | 364b271b | `docs/session-364b271b/index.html`, `COORDINATION.md`, root `index.html` archive link | PR link + merge commit recorded below; Pages re-confirmed after merge |
+**PR & deploy record (session 364b271b)** — recorded 2026-12-15T07:30Z:
+- PR: https://github.com/itchywonton558-del/Zencoryx1/pull/88 (base `main`, head `arena/364b271b-zencoryx1`), merged with merge commit `fcb7ba18f898209f358a5af4bc4cedcca32e2b1e`.
+- `validate` (Validate Dashboard workflow) on head `3ece7c3`: **pass**. Vercel status checks on the PR: **fail** with link to https://vercel.com/docs/limits#rate-limits (Hobby deployment/build rate limit — same 402 quota that blocks production deploys; do not merge-blocking, no code defect).
+- Pages: `pages-build-deployment` for `fcb7ba1` succeeded and `https://itchywonton558-del.github.io/Zencoryx1/docs/session-364b271b/index.html` was fetched live after the merge (report content confirmed, §1–§3 visible).
+- Unresolved flags carried forward: F-364-01 (Vercel project paused; redeploy blocked by Hobby 100/day quota), F-364-02 (Supabase edge function still exposes signed demo data unauth), F-364-03 (Hobby quota + `zencoryx-kalshi-api` prod ERROR), F-364-04 (rotate demo key pasted in brief), F-364-05 (previews protected — verified).
 
 ---
 
