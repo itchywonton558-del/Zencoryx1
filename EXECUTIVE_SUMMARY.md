@@ -220,6 +220,8 @@ Current suite state: Vercel production deployment READY (static mirror), Supabas
 - **Overlap:** session `5bd3d9b0` (claimed 18:29:46Z) performed the F-30/F-31 redeploy (gated `desk-api` v18, `kalshi` v13, `DESK_ACCESS_TOKEN`, `DESK_DEMO_TRADING_ENABLED=false`); this session dropped that step and only recorded the post-deploy probe state.
 - **No strategy profitability claim.** `z7_sim_trades` and `z7_demo_orders` were 0 at 18:39Z; whether paper trades open on future model-liked swings is not yet observed. Report: [docs/kalshi-live/session-81426333.html](docs/kalshi-live/session-81426333.html). Flag row F-814-01 (Resolved) on [flagged.html](docs/kalshi-live/flagged.html).
 
+
+
 ## Addendum — Dashboard audit, event-level dollar leaders and trade-type breakdown (2026-12-15, session `b100b613`)
 
 - **Scope:** line-by-line audit of the live desk against the brief; added an event-level “highest-dollar live events” leaderboard to the dashboard and a trade-type breakdown to the portfolio page; re-verified the official Kalshi documentation and recomputed every snapshot count directly from the committed JSON (no hand-typed values).
@@ -240,6 +242,13 @@ Current suite state: Vercel production deployment READY (static mirror), Supabas
 - **Verdicts unchanged:** no strategy has demonstrated a profitable edge on recorded demo data (H1/H2 NOT SUPPORTED, H3 NOT TESTABLE; robustness n=9 < 30). This change only closes the exposure and records live account state; it proves no edge.
 - **Checks:** `npm run check` exit 0 (246 docs / 3,198 relative links / 0 broken; research 24/24; JS 72 files clean). Descoped from this session's original claim: a new Vercel `api/demo-loop.js` cron (live automation already exists via the Supabase `z7-account-60s` cron + gated `api/demo-exec.js`; Vercel Hobby quota is a recorded blocker).
 
+## Addendum — Session `b9015610` (2026-12-15): z7 live pipeline revived; `quotes` PGRST102 fixed live
+
+- **What was found (live, Supabase connector):** after session `81426333` added the missing `z7_events.market_count` column (18:31:37Z migration), the pipeline was *still* dead because PostgREST served a stale schema cache (`z7_jobs.discover` 227/227 failures). Session `b9015610` sent `NOTIFY pgrst, 'reload schema'` at 18:34Z; the next `discover` run succeeded at **18:35:01Z** (25 events, 653 markets, 69 quote tickers) and ticks began flowing at 18:35:04Z.
+- **Second defect, new at 18:39:49Z:** the 15-second `quotes` job began failing with PostgREST `PGRST102` — `Supabase POST z7_swing_state failed: All object keys must match`. Cause: `collectQuotes` mixed row shapes in one bulk upsert (a spread `{ ...state }` update row carried `updated_at`; insert rows did not). Fixed in `backend/edge/desk-api-entry.mjs` (all three branches now emit one 6-column shape); regression test `tests/session-b9015610-swing-state.test.mjs`; `index.ts` + `bundle.js` regenerated. PR [#153](https://github.com/itchywonton558-del/Zencoryx1/pull/153) merged as `0ef6564` (18:53:49Z); the `desk-api` Edge Function was updated to launcher v21 pinned to that commit (bundle SHA-256 `29790c07…b02b71`). First successful `quotes` run after the fix: **18:54:36Z**.
+- **State after fix (18:55:27Z):** `z7_ticks` 3,269 (64 tickers) · `z7_swings` 2 (`KXECCOMPACT-30` +$0.98 at 18:37:15Z, matched against the official demo trades API, then −$0.98) · `z7_backtests` 9 · `z7_sim_trades` 0 · `z7_demo_orders` 0 · `execution.enabled=false` · `private_routes_locked=true` · `demo_trading_enabled=false`. No paper trade opened because the only swing’s book is 0/1 (no executable entry) — the strategy layer refused a fantasy fill.
+- **Shared-doc fix:** removed leftover merge-conflict markers from `EXECUTIVE_SUMMARY.md` on `main` (from PR #138), preserving both addenda; flag **F-B901-02**. Flag **F-B901-01** records the ~19 h silent failure and recommends a `z7_jobs.last_error` alert.
+- **No profitability claim changes:** no strategy has demonstrated a positive edge; verdicts unchanged (H1/H2 NOT SUPPORTED, H3 NOT TESTABLE). Report: [docs/kalshi-live/session-b9015610.html](docs/kalshi-live/session-b9015610.html).
 
 ## Addendum — session `35d14f7a` (2026-12-15): read-only integration audit, generated Integrations + Review log pages
 
@@ -252,3 +261,4 @@ Current suite state: Vercel production deployment READY (static mirror), Supabas
 - **Pipeline defect found:** collector job `quotes` last_error `Supabase POST z7_swing_state failed: All object keys must match` (`z7_jobs`, observed 18:44Z) — owner action for `scripts/kalshi/**`.
 - **Checks on the rebased branch:** `npm run check` exit 0 (JS syntax 71 files, links 250 docs / 3,286 relative / 0 broken, terminal 39/39, research 24/24), `node scripts/integrations/build-pages.mjs --check` current, `node scripts/live-desk-harness.mjs` 24 pages / 0 failures, `python3 scripts/verify_site.py` 6/6, `python3 scripts/verify_audit_site.py` PASS (36 checks, 30 audit pages).
 - **Carried forward unchanged:** no strategy is shown profitable on recorded demo data; automated demo orders remain dry-run (F-01 rotation and owner Actions secrets are manual steps); F-32/F-33 stand.
+

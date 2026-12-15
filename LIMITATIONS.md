@@ -351,6 +351,14 @@ Re-validated the full connected-tools suite with live connector calls (supersede
 - **Mark-to-mid P&L is an inference.** The unrealized figures on the session page are labelled as an inference (the mid-mark sum coincidentally equals the reported portfolio value); Kalshi does not document a marking method in the references fetched.
 - **Official-source links used:** [Kalshi API environments](https://docs.kalshi.com/getting_started/api_environments) · [Authenticated request signing](https://docs.kalshi.com/getting_started/quick_start_authenticated_requests) · [Get Balance](https://docs.kalshi.com/api-reference/portfolio/get-balance) · [Get Positions](https://docs.kalshi.com/api-reference/portfolio/get-positions) · [Get Orders](https://docs.kalshi.com/api-reference/orders/get-orders) · [Create Order V2](https://docs.kalshi.com/api-reference/orders/create-order-v2) · [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) · [Supabase Functions secrets](https://supabase.com/docs/guides/functions/secrets) · [Supabase Cron](https://supabase.com/docs/guides/cron) · [GitHub Actions secrets](https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions).
 
+### Live z7 pipeline limitations (2026-12-15, session `b9015610`)
+
+- PostgREST's schema cache stayed stale ~19 h after the `z7_events.market_count` migration; a manual `NOTIFY pgrst, 'reload schema'` was required (F-B901-01). No alert exists on `z7_jobs.last_error`, so silent pipeline failures go unnoticed.
+- The live `quotes` collector failed for ~15 minutes (18:39:49–18:54:36Z) with PostgREST `PGRST102` because a bulk `z7_swing_state` upsert mixed row key sets. Fixed in PR #153 and deployed via the `desk-api` launcher v21; the regression test covers the mixed insert+update batch.
+- No paper trade or demo order has been opened by the z7 pipeline yet (`z7_sim_trades` 0, `z7_demo_orders` 0): the only detected swing hit a 0/1 quote book with no executable entry. Demo execution remains disabled (`DESK_DEMO_TRADING_ENABLED=false`).
+- The deployed Edge Function body is a launcher that imports `bundle.js` from a pinned GitHub commit; a new merge does not change the live function until the launcher is updated (done here to `0ef6564`).
+- `EXECUTIVE_SUMMARY.md` on `main` carried literal merge-conflict markers from PR #138 until this session removed them (F-B901-02).
+- The sandbox cannot reach `*.kalshi.co`; all live Supabase/Kalshi facts above were read through the Supabase connector (read-only SQL) or public endpoint probes, and the one Kalshi trade check used the public trades endpoint via the page fetcher. The exposed demo Ed25519 key still requires owner rotation (F-01); no key material was used, copied or written by this session.
 
 ## Addendum — session `35d14f7a` integration audit (2026-12-15 UTC)
 
@@ -361,3 +369,4 @@ Re-validated the full connected-tools suite with live connector calls (supersede
 - **Stale committed account snapshot:** `data/demo-account/summary.json` (07:31Z, 1 position) disagrees with the live demo account (3 positions, 4 orders) observed at 18:24–18:33Z; this session did not overwrite collector-owned data.
 - **Open pipeline defect reported, not fixed:** `z7_jobs` row `quotes` shows `last_error = Supabase POST z7_swing_state failed: All object keys must match`.
 - **Edge functions load code from `raw.githubusercontent.com` at pinned commits** (`kalshi` v14 → `a1a29194…`; `desk-api` v19 → `8479560…`); removing those paths from history would break the functions with 503 bootstrap errors.
+
