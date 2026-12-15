@@ -6,6 +6,7 @@ import analytics from '../../docs/session-94307ecf/analytics.js';
 import { runDemo, POLICY } from './demo.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+
 const args = process.argv.slice(2);
 const has = name => args.includes(name);
 const value = (name, fallback) => { const i = args.indexOf(name); return i >= 0 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : fallback; };
@@ -26,10 +27,9 @@ const fixtureMomentum = analytics.replay(undefined, { strategy: 'momentum', dela
 console.log(JSON.stringify({ paper: { generatedAt: paper.generatedAt || null, source: 'data/live/portfolio.json', trades: result.trades, events: result.events, topics: result.topics, days: result.days, gross: result.gross, net: result.net, leaveOneOut: result.leaveOneOut, status: result.status, rejected: result.rejected.length }, synthetic: { label: fixture.label, fade: fixture.net, momentum: fixtureMomentum.net }, policy: POLICY }, null, 2));
 
 if (has('--demo')) {
-  const execute = process.env.STRATEGY_LAB_DEMO_EXECUTION !== '0' && process.env.STRATEGY_LAB_DEMO_EXECUTION !== 'false';
-  const state = await runDemo({ keyId: process.env.KALSHI_DEMO_KEY_ID || '', pem: process.env.KALSHI_DEMO_PRIVATE_KEY || '', prior, alerts: alerts.alerts || [], markets, snapshotAt: alerts.generatedAt || null, execute, persist: write });
+  const state = await runDemo({ keyId: process.env.KALSHI_DEMO_KEY_ID || '', pem: process.env.KALSHI_DEMO_PRIVATE_KEY || '', prior, alerts: alerts.alerts || [], markets, snapshotAt: alerts.generatedAt || null, persist: write });
   const priorTime = prior && prior.checked_at ? Date.parse(prior.checked_at) : NaN;
-  if (['missing_credentials', 'exposed_key_blocked', 'invalid_credentials'].includes(state.status) && prior.status === state.status && Number.isFinite(priorTime) && Date.now() - priorTime < 3600000) state.checked_at = prior.checked_at;
+  if (['missing_credentials', 'exposed_key_blocked', 'invalid_credentials', 'rotation_unconfirmed'].includes(state.status) && prior.status === state.status && Number.isFinite(priorTime) && Date.now() - priorTime < 3600000) state.checked_at = prior.checked_at;
   write(state);
   console.log(JSON.stringify({ account: { status: state.status, checked_at: state.checked_at, attempts: state.attempts.length, errors: state.errors.length } }));
 } else if (has('--write-offline')) {

@@ -12,7 +12,14 @@ export function normalizePem(value) {
   if (typeof value !== 'string') return '';
   return value.trim().replace(/\\n/g, '\n');
 }
-export function credentialStatus({ keyId = '', pem = '' } = {}, { blockedFingerprint = EXPOSED_ID_FINGERPRINT } = {}) {
+export function demoExecutionConfig(env = process.env) {
+  const rotated = String(env.KALSHI_DEMO_ROTATED || '') === '1';
+  const requested = String(env.STRATEGY_LAB_DEMO_EXECUTION || '') === '1';
+  const manualDispatch = env.GITHUB_EVENT_NAME === 'workflow_dispatch';
+  const mainBranch = env.GITHUB_REF === 'refs/heads/main';
+  return { rotated, execute: rotated && requested && manualDispatch && mainBranch };
+}
+export function credentialStatus({ keyId = '', pem = '', rotated = false } = {}, { blockedFingerprint = EXPOSED_ID_FINGERPRINT } = {}) {
   const id = String(keyId || '').trim();
   if (!id || !pem) return { status: 'missing_credentials', message: 'Fresh GitHub-managed demo credentials are not available to this runner.' };
   if (crypto.createHash('sha256').update(id).digest('hex') === blockedFingerprint) return { status: 'exposed_key_blocked', message: 'The disclosed key ID is blocked. Revoke it and use a replacement; no account request was sent.' };
@@ -21,7 +28,8 @@ export function credentialStatus({ keyId = '', pem = '' } = {}, { blockedFingerp
     const key = crypto.createPrivateKey(normalizePem(pem));
     if (key.asymmetricKeyType !== 'ed25519') return { status: 'invalid_credentials', message: 'The GitHub demo private key is not Ed25519; no account request was sent.' };
   } catch { return { status: 'invalid_credentials', message: 'The GitHub demo private key could not be parsed; no account request was sent.' }; }
-  return { status: 'ready', message: 'Fresh-format GitHub demo credentials are present; the exchange has not yet authenticated them.' };
+  if (rotated !== true) return { status: 'rotation_unconfirmed', message: 'The owner-configured rotation marker is absent; no signed account request was sent. Set KALSHI_DEMO_KEY_ROTATED=1 only after revoking the disclosed key and configuring its replacement. The marker is an owner assertion, not independent proof of rotation.' };
+  return { status: 'ready', message: 'A format-valid demo key and owner assertion of rotation are present; the marker is not independent proof and the exchange has not yet authenticated the key.' };
 }
 export function validateBase(value) {
   if (!BASES.includes(value)) throw new Error('Only the two official Kalshi DEMO REST hosts are permitted.');
@@ -32,9 +40,14 @@ export function signature(pem, timestamp, method, pathname) {
   if (key.asymmetricKeyType !== 'ed25519') throw new Error('Expected an Ed25519 private key.');
   return crypto.sign(null, Buffer.from(`${timestamp}${method}${pathname.split('?')[0]}`, 'utf8'), key).toString('base64');
 }
-export function createClient({ keyId, pem, base = DEMO, fetchImpl = globalThis.fetch, now = Date.now } = {}) {
+export function createClient({ keyId = '', pem = '', rotated = false, execute = false, base = DEMO, fetchImpl = globalThis.fetch, now = Date.now } = {}) {
   validateBase(base);
+  if (keyId || pem) {
+    const credential = credentialStatus({ keyId, pem, rotated });
+    if (credential.status !== 'ready') throw new Error(`Authenticated client blocked: ${credential.message}`);
+  }
   return async function request(path, { method = 'GET', body } = {}) {
+    if (method !== 'GET' && execute !== true) throw new Error('Demo writes are disabled unless execution is explicitly armed.');
     if (!path.startsWith('/') || path.startsWith('//') || path.includes('://')) throw new Error('Invalid API path.');
     const url = new URL(base + path);
     if (url.origin !== new URL(base).origin || !url.pathname.startsWith('/trade-api/v2/')) throw new Error('Non-demo URL rejected.');
@@ -139,12 +152,13 @@ async function reconcileUncertain(state, signed, now) {
   return state.attempts.some(a => a && UNCERTAIN.has(a.status));
 }
 
-export async function runDemo({ keyId = '', pem = '', base = DEMO, fetchImpl = globalThis.fetch, now = Date.now, prior = {}, alerts = [], markets = [], snapshotAt = null, execute = true, persist = () => {} } = {}) {
+export async function runDemo({ keyId = '', pem = '', executionEnv = process.env, base = DEMO, fetchImpl = globalThis.fetch, now = Date.now, prior = {}, alerts = [], markets = [], snapshotAt = null, persist = () => {} } = {}) {
   const time = now();
-  const credential = credentialStatus({ keyId, pem });
-  const state = { schema: 1, status: credential.status === 'ready' ? 'read_only' : credential.status, checked_at: new Date(time).toISOString(), environment: 'demo', execution: execute ? 'automatic_when_safe' : 'disabled', credential: credential.status, message: credential.message, sources: { balance: SOURCES.balance, positions: SOURCES.positions, fills: SOURCES.fills, order: SOURCES.order, orderRead: SOURCES.orderRead, orderList: SOURCES.orderList, book: SOURCES.orderbook }, policy: POLICY, balance: null, positions: null, fills: null, attempts: Array.isArray(prior && prior.attempts) ? prior.attempts.slice(-100).map(a => a && typeof a === 'object' ? { ...a } : a) : [], errors: [], privacy: 'Only mock-demo account aggregates and ticker-level positions/fills; user IDs and raw order/fill IDs are not published.' };
+  const { rotated, execute } = demoExecutionConfig(executionEnv);
+  const credential = credentialStatus({ keyId, pem, rotated });
+  const state = { schema: 1, status: credential.status === 'ready' ? 'read_only' : credential.status, checked_at: new Date(time).toISOString(), environment: 'demo', execution: execute && credential.status === 'ready' ? 'explicitly_armed' : 'disabled', credential: credential.status, message: credential.message, sources: { balance: SOURCES.balance, positions: SOURCES.positions, fills: SOURCES.fills, order: SOURCES.order, orderRead: SOURCES.orderRead, orderList: SOURCES.orderList, book: SOURCES.orderbook }, policy: POLICY, balance: null, positions: null, fills: null, attempts: Array.isArray(prior && prior.attempts) ? prior.attempts.slice(-100).map(a => a && typeof a === 'object' ? { ...a } : a) : [], errors: [], privacy: 'Only mock-demo account aggregates and ticker-level positions/fills; user IDs and raw order/fill IDs are not published.' };
   if (credential.status !== 'ready') return state;
-  const client = createClient({ keyId, pem, base, fetchImpl, now });
+  const client = createClient({ keyId, pem, rotated, execute, base, fetchImpl, now });
   const signed = async (path, options) => client(path, options);
   const read = async (path, field) => { try { const data = await signed(path); return data; } catch (e) { state.errors.push({ field, ...safeError(e) }); return null; } };
   const balance = await read('/portfolio/balance', 'balance');

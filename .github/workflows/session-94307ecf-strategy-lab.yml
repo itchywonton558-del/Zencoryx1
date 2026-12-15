@@ -1,12 +1,16 @@
 name: Strategy lab 94307ecf (paper + demo)
 
+# Signed reads require the owner's KALSHI_DEMO_KEY_ROTATED repository-variable
+# assertion; it is not independent proof of key rotation. Schedules and
+# collector-triggered runs remain read-only. Order writes default off and are
+# only armed by an explicit main-branch manual dispatch.
 on:
   workflow_dispatch:
     inputs:
       execute_demo:
-        description: 'Allow bounded fresh-key demo order attempts (main only)'
+        description: 'Attempt one bounded demo order (main only; requires confirmed key rotation)'
         type: boolean
-        default: true
+        default: false
   schedule:
     - cron: '7,22,37,52 * * * *'
   workflow_run:
@@ -82,9 +86,10 @@ jobs:
           node-version: '22'
       - name: Account reads and bounded demo execution (fresh GitHub secrets only)
         env:
-          KALSHI_DEMO_KEY_ID: ${{ secrets.KALSHI_DEMO_KEY_ID }}
-          KALSHI_DEMO_PRIVATE_KEY: ${{ secrets.KALSHI_DEMO_PRIVATE_KEY }}
-          STRATEGY_LAB_DEMO_EXECUTION: ${{ (github.event_name == 'workflow_dispatch' && inputs.execute_demo == false && '0') || vars.STRATEGY_LAB_DEMO_EXECUTION || '1' }}
+          KALSHI_DEMO_KEY_ID: ${{ github.ref == 'refs/heads/main' && secrets.KALSHI_DEMO_KEY_ID || '' }}
+          KALSHI_DEMO_PRIVATE_KEY: ${{ github.ref == 'refs/heads/main' && secrets.KALSHI_DEMO_PRIVATE_KEY || '' }}
+          KALSHI_DEMO_ROTATED: ${{ github.ref == 'refs/heads/main' && vars.KALSHI_DEMO_KEY_ROTATED == '1' && '1' || '0' }}
+          STRATEGY_LAB_DEMO_EXECUTION: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.execute_demo == true && vars.KALSHI_DEMO_KEY_ROTATED == '1' && '1' || '0' }}
         run: node scripts/session-94307ecf/run.mjs --demo
       - name: Publish sanitized demo status if changed
         id: publish
