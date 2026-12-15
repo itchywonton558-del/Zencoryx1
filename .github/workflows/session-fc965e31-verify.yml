@@ -1,0 +1,73 @@
+name: Session fc965e31 tracker check
+
+# Offline validation of the session fc965e31 deliverables plus read-only public
+# HTTP probes of the demo-account gate state. No secrets, no signed requests, no
+# orders, no writes to any Kalshi/Supabase/Vercel resource.
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/session-fc965e31-verify.yml'
+      - 'scripts/session-fc965e31/**'
+      - 'tests/session-fc965e31-*.test.mjs'
+      - 'data/session-fc965e31/**'
+      - 'docs/session-fc965e31/**'
+  push:
+    branches: ['arena/fc965e31-zencoryx1']
+    paths:
+      - '.github/workflows/session-fc965e31-verify.yml'
+      - 'scripts/session-fc965e31/**'
+      - 'tests/session-fc965e31-*.test.mjs'
+      - 'data/session-fc965e31/**'
+      - 'docs/session-fc965e31/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: session-fc965e31-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Recompute tracker (offline) and fail if committed JSON is stale
+        run: |
+          node scripts/session-fc965e31/track.mjs --check
+      - name: Page is current (offline)
+        run: |
+          node scripts/session-fc965e31/build-site.mjs --check
+      - name: Run session fc965e31 tests
+        run: |
+          node --test tests/session-fc965e31-tracker.test.mjs
+      - name: Sanitization gate
+        run: |
+          if grep -n '"user_id"\|"subaccount_number"\|"order_id"\|"fill_id"\|"client_order_id"\|"trade_id"\|PRIVATE KEY' \
+               data/session-fc965e31/account-observations.json \
+               data/session-fc965e31/actual-performance.json \
+               data/session-fc965e31/probes.json \
+               docs/session-fc965e31/index.html; then
+            echo "sanitization check failed"; exit 1
+          fi
+          echo "sanitization ok"
+      - name: Read-only public probes (gate state only, no credentials)
+        continue-on-error: true
+        run: |
+          probe() {
+            local url="$1" code body
+            code=$(curl -sS -o /tmp/probe-body -w '%{http_code}' --max-time 20 "$url" 2>/dev/null || echo "000")
+            body=$(head -c 400 /tmp/probe-body 2>/dev/null | tr '\n' ' ')
+            echo "::notice title=probe ${code}::${url} → HTTP ${code} :: ${body}"
+          }
+          echo "### Session fc965e31 read-only probe — $(date -u +%FT%TZ)"
+          probe "https://zencoryx1-kalshi-relay.vercel.app/api/account/summary?cb=ci-$(date +%s)"
+          probe "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/health?cb=ci-$(date +%s)"
+          probe "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/health?cb=ci-$(date +%s)"
+          probe "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/portfolio?cb=ci-$(date +%s)"
+          probe "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/selftest?cb=ci-$(date +%s)"
