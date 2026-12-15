@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connections — Session 3bd8709b</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="connections">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Session 3bd8709b desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span><span class="badge live">LIVE DATA</span></div>
+  <nav class="main" id="nav">
+    <a href="index.html">Desk</a>
+    <a href="topics.html">Topics</a>
+    <a href="charts.html">Charts &amp; liquidity</a>
+    <a href="resolutions.html">Resolutions</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="strategies.html">Strategies &amp; robustness</a>
+    <a href="demo.html">Demo account</a>
+    <a href="connections.html" class="active">Connections</a>
+    <a href="flagged.html">Flagged</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<h1>Connected suite — evidence &amp; limitations (manual review log)</h1>
+<p class="lead">Every app in the brief was checked with <code>list_connector_tools</code> at the start of this session. This page records what was actually read or written, with the exact IDs returned by the tool, and what could <b>not</b> be verified. No value is inferred; everything unverified is listed on the <a href="flagged.html">Flagged</a> page.</p>
+
+<div class="notice info small"><b>State checked 2026-12-15 (this session):</b> <code>vercel</code>, <code>supabase</code>, <code>linear</code>, <code>notion</code>, <code>google_docs</code>, <code>google_sheets</code>, <code>google_slides</code>, <code>google_drive</code> = <b>enabled</b>; <code>github</code> connector = <b>unsupported</b> → <code>git</code>/<code>gh</code> CLI used. Details: <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/tools/connected-tools.json" target="_blank" rel="noopener">tools/connected-tools.json</a> (prior audit) and <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/CONNECTIONS.md" target="_blank" rel="noopener">docs/CONNECTIONS.md</a>.</div>
+
+<h2>Evidence recorded this session (write operations, verified by tool response)</h2>
+<div class="tblwrap"><table>
+<thead><tr><th>App</th><th>Action</th><th>Resource / ID returned by the tool</th><th>Verified by</th><th>Source</th></tr></thead>
+<tbody>
+<tr>
+  <td><b>Linear</b></td>
+  <td>Created issue (write)</td>
+  <td><b>X24-31</b> — "F-B3-1…4 fixed: demo-trader position cap, fail-closed reads, freshness+depth gates, one lane/ticker, opt-in orders + kill switch (session 3bd8709b)", priority 2, team X24 (<code>5d26d68c-5df6-40f8-98f9-c9831176fc76</code>), project "Zencoryx — Kalshi Demo Dashboard" (<code>81602790-3ff6-441f-9b6d-48e093e2ec8c</code>), issue id <code>8acae1fb-834e-4344-821c-57742933fc99</code>. URL: <a href="https://linear.app/x2412/issue/X24-31/f-b3-14-fixed-demo-trader-position-cap-fail-closed-reads" target="_blank" rel="noopener">linear.app/x2412/issue/X24-31</a></td>
+  <td>Tool returned <code>identifier: X24-31</code> + <code>url</code> + <code>created_at: 2026-12-15T18:44:11.147Z</code></td>
+  <td><a href="https://linear.app/x2412/issue/X24-31/f-b3-14-fixed-demo-trader-position-cap-fail-closed-reads" target="_blank" rel="noopener">X24-31</a></td>
+</tr>
+<tr>
+  <td><b>Google Sheets</b></td>
+  <td>Added a new tab + wrote rows (write), then read back (read)</td>
+  <td>Spreadsheet "Zencoryx Kalshi Demo — Trades &amp; Alerts Log" (<code>1kIqoPhUSoAeVDbPJT9j5pikEVqIZ3N8l0v_T6i1FZ1E</code>), new tab <b>"Session 3bd8709b Robustness Lab"</b> (sheet_id <code>1962676718</code>, index 4): 8 rows × 14 columns (112 cells) written. Read-back of A1:N3 returned the same header + R1/R2 rows.</td>
+  <td><code>updated_rows: 8, updated_columns: 14, updated_cells: 112</code>; <code>get_values</code> returned matching rows</td>
+  <td><a href="https://docs.google.com/spreadsheets/d/1kIqoPhUSoAeVDbPJT9j5pikEVqIZ3N8l0v_T6i1FZ1E/edit" target="_blank" rel="noopener">spreadsheet</a></td>
+</tr>
+<tr>
+  <td><b>Notion</b></td>
+  <td>Created a child page (write) under the existing "Zencoryx — Kalshi Demo" page</td>
+  <td>Page <b>"Zencoryx1 — Arena Session 3bd8709b (demo-trader safety fixes &amp; robustness lab, 2026-12-15)"</b>, id <code>437f5ba3-4326-810c-a0dd-d9065d057644</code>, parent <code>436f5ba3-4326-81a4-9b35-ddd5879de044</code>. URL: <a href="https://app.notion.com/p/Zencoryx1-Arena-Session-3bd8709b-demo-trader-safety-fixes-robustness-lab-2026-12-15-437f5ba34326810ca0ddd9065d057644" target="_blank" rel="noopener">notion page</a></td>
+  <td>Tool returned <code>created_time: 2026-12-15T18:44:00.000Z</code> + <code>url</code></td>
+  <td><a href="https://app.notion.com/p/Zencoryx1-Arena-Session-3bd8709b-demo-trader-safety-fixes-robustness-lab-2026-12-15-437f5ba34326810ca0ddd9065d057644" target="_blank" rel="noopener">Notion page</a></td>
+</tr>
+<tr>
+  <td><b>Google Docs</b></td>
+  <td>Created a doc + appended the executive summary (write), then read it back (read)</td>
+  <td>Doc <b>"Zencoryx1 — Session 3bd8709b executive summary (demo-trader safety fixes &amp; pre-registered robustness lab, 2026-12-15)"</b>, id <code>1xHWnN9SCQyBOFOZIsdzk82V4goU08DlY110bi65ZJLc</code>. <code>get_document_text</code> returned the appended sections (1–5) verbatim.</td>
+  <td>Append reply <code>writeControl.requiredRevisionId</code>; read-back text length &gt; 0 with all sections present</td>
+  <td><a href="https://docs.google.com/document/d/1xHWnN9SCQyBOFOZIsdzk82V4goU08DlY110bi65ZJLc/edit" target="_blank" rel="noopener">Google Doc</a></td>
+</tr>
+<tr>
+  <td><b>Google Slides</b></td>
+  <td>Created a deck + slide 2 with title/body populated (write)</td>
+  <td>Presentation <b>"Zencoryx1 — Session 3bd8709b: demo-trader safety fixes &amp; pre-registered robustness lab (2026-12-15)"</b>, id <code>1DNIeBhlsIp6ugtPRB973LPN6-8Psqo-Qv5MtK7aWIMY</code>; title/subtitle placeholders filled (<code>i0</code>, <code>i1</code>); second slide "Robustness Lab — pre-registered (commit 835b68e before first run)" created via <code>create_slide</code> (<code>createSlide.objectId: SLIDES_API1095902659_0</code>).</td>
+  <td>Tool returned <code>presentation_id</code> + <code>requiredRevisionId</code>; slide creation returned objectId</td>
+  <td><a href="https://docs.google.com/presentation/d/1DNIeBhlsIp6ugtPRB973LPN6-8Psqo-Qv5MtK7aWIMY/edit" target="_blank" rel="noopener">Google Slides</a></td>
+</tr>
+<tr>
+  <td><b>Supabase</b></td>
+  <td>Read-only checks: migration history listed; project health; public edge function health probe via <code>fetch_page</code></td>
+  <td>Project <code>zencoryx-kalshi-demo</code> ref <code>feaxzaenefobyfiuyyur</code>; 10 migrations listed (latest <code>20261215183247 arena_c7588391_connections_log</code>); edge function <code>kalshi/health</code> at <code>https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/health</code> returned <code>ok: true, keyConfigured: true, signingKeyImported: true, demoOrdersEnabled: false</code> (2026-12-15T18:24:43Z).</td>
+  <td>Connector responses + public fetch_page</td>
+  <td><a href="https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/health" target="_blank" rel="noopener">edge health</a> · <a href="https://supabase.com/dashboard/project/feaxzaenefobyfiuyyur" target="_blank" rel="noopener">project</a></td>
+</tr>
+<tr>
+  <td><b>Vercel</b></td>
+  <td>Read-only probes via <code>fetch_page</code> (no deployment/setting changed)</td>
+  <td>Relay <code>https://zencoryx1-kalshi-relay.vercel.app/api/health</code> → <code>ok: true, environment: "demo", authConfigured: true</code>; <code>/api/account/summary</code> → live demo-account summary generated 2026-12-15T18:24:32Z (cash $2,567.33, portfolio $2, 3 positions, 4 orders: 3 executed 1 canceled).</td>
+  <td>HTTP 200 JSON from both endpoints</td>
+  <td><a href="https://zencoryx1-kalshi-relay.vercel.app/api/health" target="_blank" rel="noopener">relay health</a> · <a href="https://zencoryx1-kalshi-relay.vercel.app/api/account/summary" target="_blank" rel="noopener">account summary</a></td>
+</tr>
+<tr>
+  <td><b>Google Drive</b></td>
+  <td>Enabled (checked). Files created this session via Sheets/Docs/Slides live in Drive automatically; no separate Drive tool call needed beyond that.</td>
+  <td>Spreadsheet/Doc/Slides IDs above (Drive file IDs are identical).</td>
+  <td>Connector enabled state + parent Drive folder <code>0AJNsyVvIfK95Uk9PVA</code> returned by Sheets search</td>
+  <td><a href="https://drive.google.com/drive/folders/0AJNsyVvIfK95Uk9PVA" target="_blank" rel="noopener">Drive folder</a></td>
+</tr>
+<tr>
+  <td><b>GitHub</b> (connector unsupported → <code>git</code>/<code>gh</code> CLI)</td>
+  <td>Branch, commits, PR, checks</td>
+  <td>Branch <code>arena/3bd8709b-zencoryx1</code>; commits <code>8b61d45</code> (claim) → <code>38ff653</code> (F-B3 fixes) → <code>835b68e</code> (pre-registration) → <code>54a14ee</code> (lab result); PR link recorded in <code>COORDINATION.md</code>.</td>
+  <td><code>git push</code> + <code>gh pr view</code> responses</td>
+  <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener">COORDINATION.md</a></td>
+</tr>
+</tbody></table></div>
+
+<h2>Limitations of connected tools (manual review)</h2>
+<ul class="tight">
+  <li><b>GitHub Actions secrets cannot be written by this session</b> (<code>gh secret list/set</code> → HTTP 403). The forward-test loop therefore remains <b>dry-run</b> until the owner adds <code>KALSHI_DEMO_KEY_ID</code> and <code>KALSHI_DEMO_PRIVATE_KEY</code> after rotating the key exposed in the brief (F-01). Nothing here can verify the secret's presence — <span class="unverified">unverified</span>.</li>
+  <li><b>No Kalshi API call from the sandbox</b>: the sandbox egress allowlist blocks <code>*.kalshi.co</code> (TLS reset). All Kalshi data shown is the committed collector snapshot or the Vercel relay response; no new market data was captured directly.</li>
+  <li><b>Vercel / Supabase settings not modified</b> — read-only probes only; deploy/pause ownership remains with sessions <code>f64126a0</code> / <code>364b271b</code> (F-21, F-33, F-45-01).</li>
+  <li><b>Google Slides</b> default template created the deck with the "simple-light-2" master; slide 2 was created with the TITLE_AND_BODY layout. No theming was applied.</li>
+  <li><b>Sheets API appended values as RAW strings</b> (including negative numbers as text <code>"-141.5"</code>) so numbers render exactly as in the JSON; charts/formulas not added.</li>
+  <li><b>Notion search only returns pages shared with the integration</b>; the session page was created as a child of the existing page so it is visible in the same tree.</li>
+  <li><b>No secrets or credentials were read, printed, or stored</b> in any connected app by this session; the demo private key from the brief is never written to a tracked file, log, or URL.</li>
+</ul>
+
+<h2>How this fits the data flow</h2>
+<div class="tblwrap"><table>
+<thead><tr><th>Stage</th><th>What happens</th><th>Where</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Collector</td><td>Public Kalshi DEMO REST → <code>data/live/*.json</code></td><td>kalshi-live.yml workflow (other sessions)</td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments</a></td></tr>
+<tr><td>Robustness lab</td><td>Committed candles → <code>data/session-3bd8709b/robustness-lab.json</code></td><td><code>scripts/robustness-lab/lab.mjs</code></td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Candlesticks</a></td></tr>
+<tr><td>Session desk</td><td>Snapshot → static page (no server)</td><td><code>docs/session-3bd8709b/</code></td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/session-3bd8709b/data/snapshot.json" target="_blank" rel="noopener">snapshot.json</a></td></tr>
+<tr><td>Mirror</td><td>Results mirrored to connected apps (IDs above)</td><td>Sheets tab, Notion page, Google Doc, Slides, Linear X24-31</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">Orderbook</a></td></tr>
+</tbody></table></div>
+
+<div class="foot">Session <code>3bd8709b</code> isolated desk. See also <a href="flagged.html">Flagged for Review</a>. Kalshi DEMO exchange data (mock funds) — not financial advice.</div>
+</main>
+<script src="data.js"></script>
+</body>
+</html>

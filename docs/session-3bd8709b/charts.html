@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Charts & liquidity — Session 3bd8709b</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="charts">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Session 3bd8709b desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span><span class="badge live">LIVE DATA</span></div>
+  <nav class="main" id="nav">
+    <a href="index.html">Desk</a>
+    <a href="topics.html">Topics</a>
+    <a href="charts.html" class="active">Charts &amp; liquidity</a>
+    <a href="resolutions.html">Resolutions</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="strategies.html">Strategies &amp; robustness</a>
+    <a href="demo.html">Demo account</a>
+    <a href="connections.html">Connections</a>
+    <a href="flagged.html">Flagged</a>
+  </nav>
+</div></header>
+<main class="wrap">
+
+<h1>Charts &amp; liquidity</h1>
+<p class="lead">Interactive contract-price graph: x = time (switch the axis unit), y = contract price in dollars. White line = last recorded price; blue lines = YES ask (upper) / YES bid (lower); dashed vertical lines = moments where the collector recorded a ≥ $0.10 alert on this market. Below: the order-book snapshot as a price ladder (bar width = contracts resting at that price).</p>
+<div class="card">
+  <div class="controls">
+    <label class="small muted">Market <select id="cTicker"></select></label>
+    <label class="small muted">Time axis <select id="cUnit"><option value="s">seconds</option><option value="m">minutes</option><option value="h">hours</option></select></label>
+    <button id="cRefresh" type="button">Refresh live book via relay</button>
+    <span class="small muted" id="cMeta"></span>
+  </div>
+  <canvas id="priceChart" width="1180" height="360"></canvas>
+  <div class="legend"><span><i style="background:#e6ebf5"></i>last price</span><span><i style="background:rgba(79,140,255,.7)"></i>YES ask</span><span><i style="background:rgba(79,140,255,.35)"></i>YES bid</span><span><i style="background:#1ec98a"></i>alert up</span><span><i style="background:#ff5c6c"></i>alert down</span></div>
+  <div class="small muted" id="cLatest"></div>
+  <div class="small muted" id="ladderMeta" style="margin-top:10px"></div>
+  <div id="ladder"></div>
+  <div id="cRefreshOut"></div>
+</div>
+<div class="notice small"><b>How jumping events are annotated:</b> the collector stores each ≥ $0.10 alert with the contract price before/after, basis (<code>last_price</code> or <code>quote_mid</code>), and up to three linked catalyst articles when a feed match existed. Alert chat messages on the <a href="index.html">desk</a> show those catalyst links; the chart marks the alert time and post-move price. Official data docs: <a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Get Market Candlesticks</a> · <a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">Get Market Orderbook</a> · <a href="https://docs.kalshi.com/api-reference/market/get-market" target="_blank" rel="noopener">Get Market</a>.</div>
+
+<div class="foot">Session <code>3bd8709b</code> isolated desk (branch <code>arena/3bd8709b-zencoryx1</code>). Kalshi <b>DEMO</b> exchange data (mock funds) — not financial advice. Values come only from the committed snapshots linked in each row; anything that could not be confirmed from a source is left blank and marked <span class="unverified">unverified</span>. Official docs: <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">demo environment</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a> · <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order V2</a>.</div>
+</main>
+<script src="data.js"></script>
+</body>
+</html>
