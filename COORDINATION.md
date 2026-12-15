@@ -1403,13 +1403,13 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 
 | Task | Status | Owner | Scope (files) | Notes |
 |---|---|---|---|---|
-| K-1 Claim + repo review | in progress | 479db988 | `COORDINATION.md` (append-only sections) | Small frequent commits; rebase before push. |
-| K-2 Connected-tools suite (github, vercel, supabase, linear, notion, google docs, google sheets): per-connector status, limitations for manual review, resolution attempts, maintained log | in progress | 479db988 | `docs/session-479db988/**` (new); ONE additive nav link in `docs/index.html` | `docs/index.html` had no active claim (>60 min, prior owners done) — additive link only, takeover noted here. |
-| K-3 Line-by-line verification: repo checks run + every brief requirement mapped to implementation with official source links; unverified ⇒ blank + flagged | in progress | 479db988 | `docs/session-479db988/verification.html`, `docs/session-479db988/checks/*` | Read-only use of others' scripts (no edits to `scripts/kalshi/**`, `scripts/check-links.js`). |
-| K-4 Executive summary (fresh, source-linked) | in progress | 479db988 | `docs/session-479db988/executive-summary.html` | |
-| K-5 Suggestions: more live/interactive, simplified charts, event/news links on ≥$0.10 jumps | in progress | 479db988 | `docs/session-479db988/suggestions.html` | |
-| K-6 Session Flagged for Review (incl. connector limits) | in progress | 479db988 | `docs/session-479db988/flagged.html` | |
-| K-7 Integration: PR → main → merge → verify Pages deploy | in progress | 479db988 | whole repo (integration) | Rebase before push; coordinate with `ce231922` C-6; record PR link + merge + Pages status here. |
+| K-1 Claim + repo review | done | 479db988 | `COORDINATION.md` (append-only sections) | Small frequent commits; rebase before push. |
+| K-2 Connected-tools suite (github, vercel, supabase, linear, notion, google docs, google sheets): per-connector status, limitations for manual review, resolution attempts, maintained log | done | 479db988 | `docs/session-479db988/**` (new); ONE additive nav link in `docs/index.html` | `docs/index.html` had no active claim (>60 min, prior owners done) — additive link only, takeover noted here. |
+| K-3 Line-by-line verification: repo checks run + every brief requirement mapped to implementation with official source links; unverified ⇒ blank + flagged | done | 479db988 | `docs/session-479db988/verification.html`, `docs/session-479db988/checks/*` | Read-only use of others' scripts (no edits to `scripts/kalshi/**`, `scripts/check-links.js`). |
+| K-4 Executive summary (fresh, source-linked) | done | 479db988 | `docs/session-479db988/executive-summary.html` | |
+| K-5 Suggestions: more live/interactive, simplified charts, event/news links on ≥$0.10 jumps | done | 479db988 | `docs/session-479db988/suggestions.html` | |
+| K-6 Session Flagged for Review (incl. connector limits) | done | 479db988 | `docs/session-479db988/flagged.html` | |
+| K-7 Integration: PR → main → merge → verify Pages deploy | done | 479db988 | whole repo (integration) | Rebase before push; coordinate with `ce231922` C-6; record PR link + merge + Pages status here. |
 
 ### Non-overlap rules for session 479db988
 - **Not touched (owned by active `ce231922`):** `docs/kalshi-live/**`, root `index.html`, `scripts/check-links.js`, `scripts/kalshi/**`, `data/live/**`.
