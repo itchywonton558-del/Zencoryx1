@@ -1,0 +1,52 @@
+# Session 479db988 verification run — 2026-12-15T04:59:09Z
+# Repo: itchywonton558-del/Zencoryx1 @ 1471323 (branch arena/479db988-zencoryx1)
+
+$ node scripts/check-js.js
+JavaScript syntax check: 54 files, 0 failure(s).
+exit=0
+
+$ node scripts/check-links.js
+HTML link check: 150 documents, 1785 relative links, 0 broken.
+exit=0
+
+$ node scripts/kalshi/selftest.mjs
+  ok - all four strategies are declared and initialised
+
+selftest: 21 checks passed
+exit=0
+
+$ node scripts/test-signers.mjs
+  ok - server/kalshi_client.py uses V2 /portfolio/events/orders and builds valid V2 payload
+
+test-signers: 5 checks passed
+exit=0
+
+$ python3 scripts/verify_site.py
+PASS | source register | 25 source rows, 18 requirements, 10 flags
+PASS | official public proxy | verified separately via page-fetch: Supabase function returned demo /markets JSON
+PASS | overall build check | 6 checks, 0 failures
+exit=0
+
+$ python3 scripts/verify_audit_site.py
+PASS: 35 checks; 29 audit HTML files; every table row has an official https source link; no broken local links; no private-key markers.
+exit=0
+
+$ node --check sweep (all *.js, *.mjs excluding node_modules)
+ALL_68_JS_MJS_SYNTAX_OK (68 files, 0 failures)
+$ json.load sweep (all *.json excluding node_modules)
+43 files checked, 0 invalid
+
+$ gh run list --branch main --limit 6
+2026-12-15T04:59:08Z | Kalshi demo live collector | pending/
+2026-12-15T04:59:08Z | Validate Dashboard | in_progress/
+2026-12-15T04:59:07Z | pages build and deployment | pending/
+2026-12-15T04:58:58Z | Kalshi demo live collector | in_progress/
+2026-12-15T04:58:58Z | Validate Dashboard | in_progress/
+2026-12-15T04:58:57Z | pages build and deployment | in_progress/
+
+$ gh api repos/itchywonton558-del/Zencoryx1/pages
+status=errored build_type=legacy source=main:/ url=https://itchywonton558-del.github.io/Zencoryx1/
+
+$ curl -s -o /dev/null -w '%{http_code}' https://demo-api.kalshi.co/trade-api/v2/events?status=open&limit=1
+000
+(000 = sandbox egress blocked; see flagged F-479-02)
