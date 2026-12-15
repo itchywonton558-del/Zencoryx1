@@ -1,0 +1,129 @@
+{
+  "schema": "zencoryx.integrations.vercel-status/1",
+  "session": "35d14f7a",
+  "observedWindow": "2026-12-15T18:24Z–18:45Z UTC",
+  "team": {
+    "name": "vercx",
+    "id": "team_1PO690pd8KUEuhobrcjm5wTG",
+    "plan": "hobby"
+  },
+  "writesThisSession": "none (list_projects only; no deployment, env or setting changed)",
+  "projects": [
+    {
+      "name": "zencoryx1-kalshi-relay",
+      "id": "prj_ut1316S7aFYpMF6b2HD1olMnaEVS",
+      "production": {
+        "deployment": "dpl_2RMLaVArp7TGPDHYEccZowVkjmby",
+        "state": "READY",
+        "substate": "PROMOTED",
+        "commit": "1c234434be2630cb7becccbe3ecf6401b447a949",
+        "branch": "main",
+        "message": "data(live): Kalshi demo snapshot 2026-12-15T18:23Z [skip ci]"
+      },
+      "previews": [
+        {
+          "deployment": "dpl_DPyo9cAyVMRuC5D6mzGqNKZKvC6C",
+          "state": "READY",
+          "substate": "STAGED",
+          "branch": "arena/efaa3d51-zencoryx1"
+        },
+        {
+          "deployment": "dpl_ABohz8jvsY7HthswUV26G4MCVAou",
+          "state": "READY",
+          "substate": "STAGED",
+          "branch": "arena/90276244-zencoryx1"
+        }
+      ],
+      "envNames": [
+        "KALSHI_BASE_URL (plain https://external-api.demo.kalshi.co)",
+        "KALSHI_DEMO_KEY_ID (sensitive)",
+        "KALSHI_DEMO_PRIVATE_KEY (sensitive)",
+        "DESK_ACCESS_TOKEN (sensitive)",
+        "ALLOW_DEMO_TRADES (plain true)"
+      ],
+      "liveProbe": "GET /api/health → ok:true, authConfigured:true, privateRoutesLocked:false; GET /api/account/summary → ok:true, cashDollars 2567.3326, portfolioValueDollars 2, positions 3, orders 4 (3 executed, 1 canceled)",
+      "limitation": "Project scoped to the team; preview deployments are for branch commits only. Secret values are not readable from the connector listing."
+    },
+    {
+      "name": "zencoryx-kalshi-demo",
+      "id": "prj_93Yj4VUtFFaewUarf72GsCJvTVgC",
+      "production": {
+        "deployment": "dpl_DLk2SwQKWRuwkpkhcSeFebtUWJNi",
+        "state": "READY",
+        "substate": "PROMOTED",
+        "commit": "49ec60fcf178b5a4128b927176448b0296b846c8",
+        "branch": "main"
+      },
+      "previews": [
+        {
+          "deployment": "dpl_6Qk6W84eGi8ZC3wNymCTEmrd7qvJ",
+          "state": "BLOCKED",
+          "branch": "arena/e0812464-zencoryx1"
+        },
+        {
+          "deployment": "dpl_58jRFmMYqjzX6AgfB3fdR77Kmg5L",
+          "state": "BLOCKED",
+          "branch": "arena/efaa3d51-zencoryx1"
+        }
+      ],
+      "paused": true,
+      "envNames": [
+        "KALSHI_KEY_ID (sensitive)",
+        "KALSHI_BASE_URL (plain https://external-api.demo.kalshi.co/trade-api/v2)",
+        "KALSHI_PRIVATE_KEY (sensitive)",
+        "KALSHI_PRIVATE_KEY_PEM (sensitive)",
+        "KALSHI_ALLOW_DEMO_ORDERS (plain 0)",
+        "ALLOWED_ORIGIN (plain https://itchywonton558-del.github.io)"
+      ],
+      "liveProbe": "GET /api/health did not return JSON during the observation window — consistent with the project pause",
+      "limitation": "Paused (503 DEPLOYMENT_PAUSED per prior sessions); production remains on 49ec60f."
+    },
+    {
+      "name": "zencoryx-kalshi-api",
+      "id": "prj_AjIfiW8neVxWwgKSBxqpcm34EXyR",
+      "production": {
+        "deployment": "dpl_AMdv5LBL85HEQfQJW9ahGEGNpMfs",
+        "state": "READY",
+        "substate": "PROMOTED",
+        "commit": "1c234434be2630cb7becccbe3ecf6401b447a949",
+        "branch": "main"
+      },
+      "previews": [
+        {
+          "deployment": "dpl_4cnzAVfQjGeSVvGZa6fyggGXnpPt",
+          "state": "READY",
+          "branch": "arena/e0812464-zencoryx1"
+        },
+        {
+          "deployment": "dpl_12AotCR8xbP7rN4F9jFzgLidFJck",
+          "state": "READY",
+          "branch": "arena/efaa3d51-zencoryx1"
+        }
+      ],
+      "rootDirectory": "backend",
+      "envNames": [],
+      "liveProbe": "GET /api/health → ok:true, service zencoryx-kalshi-demo-api, version 1, demo_only:true, auth_configured:false, persistence_configured:false, orders_enabled:false",
+      "limitation": "No environment variables listed; read-only public proxy surface."
+    },
+    {
+      "name": "zencoryx-demo-exec",
+      "id": "prj_Z48aDeShVlUomXdU7rHSSWxFWu1Y",
+      "production": null,
+      "previews": [],
+      "envNames": [
+        "KALSHI_DEMO_KEY_ID (sensitive)",
+        "KALSHI_DEMO_PRIVATE_KEY (sensitive)",
+        "DESK_ACCESS_TOKEN (sensitive)",
+        "ALLOW_DEMO_TRADES (plain true)",
+        "KALSHI_BASE_URL (plain https://external-api.demo.kalshi.co)"
+      ],
+      "liveProbe": "not probed — no deployments exist for this project",
+      "limitation": "Environment configured but project has zero deployments, so nothing is served."
+    }
+  ],
+  "sources": [
+    "https://vercel.com/docs/projects",
+    "https://vercel.com/docs/deployments",
+    "https://vercel.com/docs/environment-variables"
+  ]
+}
