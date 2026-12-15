@@ -153,10 +153,10 @@
               <tr>
                 <td>F-010</td>
                 <td>Snapshot field</td>
-                <td>Golf market <code>KXPGATOUR-MAST27-RMCI</code> total volume field was not captured in a truncated API chunk during this session; left null in snapshot.</td>
-                <td>One field blank on one row.</td>
-                <td>Refresh snapshot from API or open the market API endpoint.</td>
-                <td><span class="pill bad">Unverified field</span></td>
+                <td>Golf market <code>KXPGATOUR-MAST27-RMCI</code> total volume field was previously missing in a truncated Dec 14 API chunk; <strong>resolved 2026-12-15</strong> by direct re-fetch from the official demo API (<code>volume_fp: "4456.31"</code>, <code>open_interest_fp: "4124.41"</code>, <code>volume_24h_fp: "0.00"</code>).</td>
+                <td>Resolved — field populated in <code>data/markets_snapshot.json</code>.</td>
+                <td>Re-verify when refreshing the snapshot; see <a href="../review-2026-12-15.html">2026-12-15 Review</a>.</td>
+                <td><span class="pill ok">Resolved (2026-12-15)</span></td>
                 <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-RMCI" target="_blank" rel="noopener">API market endpoint</a></td>
               </tr>
               <tr>
@@ -176,6 +176,33 @@
                 <td>Confirm with Kalshi portfolio/market semantics for the specific contracts.</td>
                 <td><span class="pill warn">Assumption (transparent)</span></td>
                 <td><a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">Kalshi market data docs</a></td>
+              </tr>
+              <tr>
+                <td>F-013</td>
+                <td>Signing &amp; V2 order bugs (2026-12-15)</td>
+                <td>Four signers omitted <code>/trade-api/v2</code> when signing; <code>api/a9-order.js</code> validated <code>yes</code>/<code>no</code> for V2 orders; <code>server/kalshi_client.py</code> used removed V1 <code>POST /portfolio/orders</code> (<code>410 Gone</code>).</td>
+                <td>Every signed call from those helpers would fail with 401 or 400/410.</td>
+                <td>Fixed in session <code>2f3c8485</code>; verified offline by <code>node scripts/test-signers.mjs</code>.</td>
+                <td><span class="pill ok">Fixed in code</span></td>
+                <td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order (V2) docs</a></td>
+              </tr>
+              <tr>
+                <td>F-014</td>
+                <td>Broken docs URLs &amp; link check (2026-12-15)</td>
+                <td>17 <code>docs.kalshi.com</code> links returned errors (<code>get_started/</code>, plural <code>markets/</code>, <code>series/</code>, legacy <code>create-order</code>); <code>check-links.js</code> ignored <code>&lt;base href&gt;</code>.</td>
+                <td>Broken manual-review links and 26 false-positive failures in CI link check.</td>
+                <td>All 17 URLs updated and <code>scripts/check-links.js</code> updated in session <code>2f3c8485</code>.</td>
+                <td><span class="pill ok">Fixed</span></td>
+                <td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments docs</a></td>
+              </tr>
+              <tr>
+                <td>F-015</td>
+                <td>Session 2f3c8485 connectors &amp; key</td>
+                <td><code>github</code> connector unsupported (<code>git</code>/<code>gh</code> used); Vercel/Supabase/Linear/Notion/Google Docs/Sheets disconnected in this session. Private key absent (redacted Ed25519 key ID only).</td>
+                <td>No external-app mutations or authenticated demo API reads/orders executed in this session.</td>
+                <td>Rotate exposed key; set rotated secrets server-side only before enabling signed proxies.</td>
+                <td><span class="pill warn">Open (manual review)</span></td>
+                <td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Kalshi API Keys docs</a></td>
               </tr>
             </tbody>
           </table>

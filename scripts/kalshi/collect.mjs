@@ -10,7 +10,7 @@
  *   GET /markets?tickers=a,b,c      (refresh tracked tickers / catch settlements)
  *   GET /markets/{ticker}/orderbook?depth=10   (liquidity for markets that just alerted)
  * Official docs:
- *   https://docs.kalshi.com/get_started/api_environments
+ *   https://docs.kalshi.com/getting_started/api_environments
  *   https://docs.kalshi.com/api-reference/events/get-events
  *   https://docs.kalshi.com/api-reference/market/get-markets
  *   https://docs.kalshi.com/api-reference/market/get-market-orderbook
@@ -67,11 +67,11 @@ const MAX_NEWS = 6;
 const HISTORY_PUB_CAP = 168;
 const NO_NEWS = Boolean(flag('no-news', false));
 const UA = 'zencoryx1-kalshi-demo-collector/1.0 (public demo REST reads; github.com/itchywonton558-del/Zencoryx1)';
-/** Series swept explicitly so sparse topics (golf/crypto) are not missed by the open-events page cap. */
+/** Series swept explicitly so sparse topics (golf/crypto/gas) are not missed by the open-events page cap. */
 const SERIES_SWEEP = {
-  golf: ['KXPGATOUR', 'KXPGAPLAYOFF', 'KXPGAFUTURE', 'KXGOLFMAJOR'],
+  golf: ['KXPGATOUR', 'KXPGAPLAYOFF', 'KXPGAFUTURE', 'KXPGAR1LEAD', 'KXGOLFMAJOR'],
   crypto: ['KXBTCD', 'KXETHD', 'KXBTC', 'KXETH', 'KXSOL', 'KXXRP'],
-  gas: ['KXGASPRICES', 'KXGASPRICE', 'KXGASOLINE', 'KXAAA'],
+  gas: ['KXAAAGASD', 'KXAAAGASM', 'KXAAAGASW', 'KXAAAGASMINTX', 'KXAAAGASMINCA', 'KXDIESELMINY', 'KXDIESELMAXY', 'KXDIESELYE', 'KXDIESELMON', 'KXWHENWTIHIT', 'KXGASPRICES', 'KXGASPRICE', 'KXGASOLINE'],
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -622,7 +622,7 @@ async function main() {
     generatedAt: now, generatedIso: new Date(now * 1000).toISOString(),
     environment: /demo/i.test(API_BASE) ? 'demo' : 'custom',
     apiBase: API_BASE,
-    dataSource: 'Kalshi DEMO public REST API — unauthenticated market data (official: https://docs.kalshi.com/get_started/api_environments)',
+    dataSource: 'Kalshi DEMO public REST API — unauthenticated market data (official: https://docs.kalshi.com/getting_started/api_environments)',
     authUsed: false,
     exchange: exchange ? { exchange_active: exchange.exchange_active, trading_active: exchange.trading_active } : null,
     topics: TOPICS.map((t) => ({ topic: t, label: TOPIC_LABELS[t], ...topicBuckets[t].counts })),
