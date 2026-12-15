@@ -1,0 +1,53 @@
+name: Session 08196a3a demo-ledger reconciliation check
+
+# Offline check for the session 08196a3a deliverables: runs the reconciliation test,
+# re-runs the offline script and fails if the committed reconciliation.json is stale.
+# No secrets, no network calls, no schedule trigger (manual/pull_request only).
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/session-08196a3a-check.yml'
+      - 'scripts/session-08196a3a/**'
+      - 'tests/session-08196a3a-reconcile.test.mjs'
+      - 'data/session-08196a3a/**'
+      - 'docs/session-08196a3a/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: session-08196a3a-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Re-run reconciliation script (offline)
+        run: node scripts/session-08196a3a/reconcile.mjs
+      - name: Fail if committed reconciliation.json is stale (ignoring generatedAt)
+        run: |
+          node -e '
+          const fs = require("fs");
+          const git = require("child_process").execSync("git show HEAD:data/session-08196a3a/reconciliation.json", {encoding:"utf8"});
+          const a = JSON.parse(git); const b = JSON.parse(fs.readFileSync("data/session-08196a3a/reconciliation.json","utf8"));
+          delete a.generatedAt; delete b.generatedAt;
+          if (JSON.stringify(a) !== JSON.stringify(b)) { console.error("reconciliation.json is stale; commit the regenerated file"); process.exit(1); }
+          console.log("reconciliation.json matches a fresh run");
+          '
+      - name: Run session 08196a3a tests
+        run: node --test tests/session-08196a3a-reconcile.test.mjs
+      - name: Sanity-check snapshot has no credential or user_id fields
+        run: |
+          if grep -n '"user_id"\|"subaccount_number"\|PRIVATE KEY' data/session-08196a3a/snapshot.json data/session-08196a3a/reconciliation.json data/session-08196a3a/live-probes.json; then
+            echo "sanitization check failed"; exit 1
+          fi
+          echo "sanitization check passed"
+      - name: Check report page links
+        run: node scripts/check-links.js

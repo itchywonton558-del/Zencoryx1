@@ -1,0 +1,1220 @@
+{
+  "schema": "zencoryx-session-08196a3a-reconciliation-v1",
+  "generatedAt": "2026-12-15T07:45:36.009Z",
+  "inputs": {
+    "snapshotCapturedAt": "2026-12-15T07:36:05.957Z",
+    "snapshotFetchedAt": "2026-12-15T07:36:05.957Z",
+    "paperGeneratedAt": 1797320067,
+    "metaGeneratedIso": "2026-12-15T07:34:27.000Z",
+    "alertsLatestIso": "2026-12-15T07:33:29.000Z"
+  },
+  "feeModel": {
+    "scheduleVersion": "2026-07-07",
+    "scheduleWeb": "https://kalshi.com/fee-schedule",
+    "schedulePdf": "https://kalshi.com/docs/kalshi-fee-schedule.pdf",
+    "roundingDoc": "https://docs.kalshi.com/getting_started/fee_rounding",
+    "listedRuleForSeries": "KXBTCY — BTC price range EOY — taker multiplier 0, maker multiplier 0 (\"no fees\") on kalshi.com/fee-schedule (fetched 2026-12-15) and the July 7 2026 PDF non-standard fees table (KXBTCY 0 / 0).",
+    "repoLibOverride": {
+      "takerMult": 0,
+      "makerMult": 0,
+      "verified": true,
+      "note": "Fee-free series on kalshi.com/fee-schedule (2026-12-15 fetch)."
+    },
+    "repoLabOverride": {
+      "makerM": 0,
+      "takerM": 0,
+      "note": "BTC price range EOY — no fees (PDF p.4)"
+    },
+    "verdict": "OBSERVED_DEMO_TAKER_FEE_M1",
+    "verdictNote": "The demo exchange charged $0.067400 on a 5-contract taker buy at $0.26 on KXBTCY-27JAN0100-B42500 = ceil_centicent(0.07 × 5 × 0.26 × 0.74) = ceil_centicent(0.06734). That matches the standard taker formula at M=1, not the listed M=0.",
+    "possibleExplanations": [
+      "Demo environment fee schedule differs from the published production schedule (not verifiable from public docs).",
+      "The published KXBTCY \"no fees\" entry is stale, or the demo applies the standard taker fee regardless of series (not verifiable from public docs)."
+    ],
+    "officialSeriesFeeChanges": {
+      "source": "https://docs.kalshi.com/api-reference/exchange/get-series-fee-changes",
+      "demoApi": "https://external-api.demo.kalshi.co/trade-api/v2/series/fee_changes?series_ticker=KXBTCY&show_historical=true",
+      "demoApiResult": "{\"series_fee_change_arr\":[]} — no scheduled or historical fee change for KXBTCY in the demo environment",
+      "demoApiAll": "https://external-api.demo.kalshi.co/trade-api/v2/series/fee_changes?show_historical=true — returned test/KXMLB/KXCODINGMODEL etc., no KXBTCY entry",
+      "prodApi": "https://external-api.kalshi.com/trade-api/v2/series/fee_changes?show_historical=true",
+      "prodApiResult": "Returned list (fetched 2026-12-15T07:41Z) had no KXBTCY entry in the fetched prefix; the page tool truncates long responses, so absence there is not proof."
+    }
+  },
+  "fills": [
+    {
+      "fillId": "072bad59-ab39-a33d-cef8-eab620fd57cf",
+      "orderId": "01a276ec-14a8-77cf-9665-2446a8748ed0",
+      "tradeId": "072bad59-ab39-a33d-cef8-eab620fd57cf",
+      "createdAt": "2026-12-14T23:38:33.482496Z",
+      "ticker": "KXBTCY-27JAN0100-B42500",
+      "action": "buy",
+      "outcomeSide": "yes",
+      "contracts": 5,
+      "price": 0.26,
+      "isTaker": true,
+      "observedFee": 0.0674,
+      "standardTakerM1Raw": 0.06734,
+      "repoLibScheduledFee": 0,
+      "repoLabScheduledFee": 0,
+      "defaultTakerM1Centicent": 0.0674,
+      "defaultTakerM1Cent": 0.07,
+      "makerM1Centicent": 0.0169,
+      "classification": "default_taker_M1_centicent"
+    },
+    {
+      "fillId": "072b9ab5-04f9-8562-18c6-c182b3865cc4",
+      "orderId": "01a2788e-ef38-73d0-b88e-2b7e39f19950",
+      "tradeId": "072b9ab5-04f9-8562-18c6-c182b3865cc4",
+      "createdAt": "2026-12-15T07:16:06.989337Z",
+      "ticker": "KXBTCY-27JAN0100-B32500",
+      "action": "buy",
+      "outcomeSide": "yes",
+      "contracts": 0.02,
+      "price": 0.1,
+      "isTaker": false,
+      "observedFee": 0,
+      "standardTakerM1Raw": 0.000126,
+      "repoLibScheduledFee": 0,
+      "repoLabScheduledFee": 0,
+      "defaultTakerM1Centicent": 0.0002,
+      "defaultTakerM1Cent": 0.01,
+      "makerM1Centicent": 0.0001,
+      "classification": "zero_fee_maker"
+    },
+    {
+      "fillId": "072b9ab3-ea39-9602-742d-c5b41900e6a8",
+      "orderId": "01a2788e-ef38-73d0-b88e-2b7e39f19950",
+      "tradeId": "072b9ab3-ea39-9602-742d-c5b41900e6a8",
+      "createdAt": "2026-12-15T07:16:24.732233Z",
+      "ticker": "KXBTCY-27JAN0100-B32500",
+      "action": "buy",
+      "outcomeSide": "yes",
+      "contracts": 4.98,
+      "price": 0.1,
+      "isTaker": false,
+      "observedFee": 0,
+      "standardTakerM1Raw": 0.031374,
+      "repoLibScheduledFee": 0,
+      "repoLabScheduledFee": 0,
+      "defaultTakerM1Centicent": 0.0314,
+      "defaultTakerM1Cent": 0.04,
+      "makerM1Centicent": 0.0079,
+      "classification": "zero_fee_maker"
+    },
+    {
+      "fillId": "072b9ab0-a219-90d8-fdff-fc66e00530ab",
+      "orderId": "01a2788e-ef38-7122-8c46-a06f70b1fa2f",
+      "tradeId": "072b9ab0-a219-90d8-fdff-fc66e00530ab",
+      "createdAt": "2026-12-15T07:16:45.885803Z",
+      "ticker": "KXBTCY-27JAN0100-B37500",
+      "action": "buy",
+      "outcomeSide": "yes",
+      "contracts": 0.01,
+      "price": 0.16,
+      "isTaker": false,
+      "observedFee": 0,
+      "standardTakerM1Raw": 0.00009408,
+      "repoLibScheduledFee": 0,
+      "repoLabScheduledFee": 0,
+      "defaultTakerM1Centicent": 0.0001,
+      "defaultTakerM1Cent": 0.01,
+      "makerM1Centicent": 0.0001,
+      "classification": "zero_fee_maker"
+    },
+    {
+      "fillId": "072b9ab0-2519-84c4-ada3-b45b5176b9af",
+      "orderId": "01a2788e-ef38-7122-8c46-a06f70b1fa2f",
+      "tradeId": "072b9ab0-2519-84c4-ada3-b45b5176b9af",
+      "createdAt": "2026-12-15T07:16:53.48628Z",
+      "ticker": "KXBTCY-27JAN0100-B37500",
+      "action": "buy",
+      "outcomeSide": "yes",
+      "contracts": 4.99,
+      "price": 0.16,
+      "isTaker": false,
+      "observedFee": 0,
+      "standardTakerM1Raw": 0.04694592,
+      "repoLibScheduledFee": 0,
+      "repoLabScheduledFee": 0,
+      "defaultTakerM1Centicent": 0.047,
+      "defaultTakerM1Cent": 0.05,
+      "makerM1Centicent": 0.0118,
+      "classification": "zero_fee_maker"
+    }
+  ],
+  "feeTotals": {
+    "observedFeesCharged": 0.0674,
+    "repoLibScheduledTotal": 0,
+    "repoLabScheduledTotal": 0,
+    "defaultTakerM1TotalIfAllTaker": 0.0674
+  },
+  "balance": {
+    "capturedAt": "2026-12-15T07:36:05.957Z",
+    "balanceDollars": "2567.3326",
+    "portfolioValueDollars": "2.5000",
+    "updatedTs": 1797320166,
+    "balanceBreakdown": [
+      {
+        "balance": "2557.3326",
+        "exchange_index": 0
+      },
+      {
+        "balance": "0.0000",
+        "exchange_index": 1
+      },
+      {
+        "balance": "10.0000",
+        "exchange_index": 2
+      },
+      {
+        "balance": "0.0000",
+        "exchange_index": 3
+      },
+      {
+        "balance": "0.0000",
+        "exchange_index": 4
+      }
+    ],
+    "balanceBeforeMakerFills": 2568.6326,
+    "balanceBeforeCapturedAt": "2026-12-15T07:31:00Z",
+    "balanceBeforeSnapshot": "data/demo-account/snapshot.json (session 7a26779a; scrubbed; 1 position at capture)",
+    "derivedOpeningBalance": 2570,
+    "openingShard0": 2560,
+    "shard2BalanceUntouched": 10,
+    "cashLedger": [
+      {
+        "seq": 0,
+        "iso": null,
+        "event": "derived opening balance (no deposits/withdrawals observed; all 5 fills are buys)",
+        "amount": -2570,
+        "balanceAfter": 2570
+      },
+      {
+        "seq": 1,
+        "iso": "2026-12-14T23:38:33.482496Z",
+        "event": "taker buy 5.00 @ 0.26 on KXBTCY-27JAN0100-B42500",
+        "amount": -1.3674,
+        "fee": 0.0674,
+        "balanceAfter": 2568.6326
+      },
+      {
+        "seq": 2,
+        "iso": "2026-12-15T07:16:06.989337Z",
+        "event": "maker buy 0.02 @ 0.1 on KXBTCY-27JAN0100-B32500",
+        "amount": -0.002,
+        "fee": 0,
+        "balanceAfter": 2568.6306
+      },
+      {
+        "seq": 3,
+        "iso": "2026-12-15T07:16:24.732233Z",
+        "event": "maker buy 4.98 @ 0.1 on KXBTCY-27JAN0100-B32500",
+        "amount": -0.498,
+        "fee": 0,
+        "balanceAfter": 2568.1326
+      },
+      {
+        "seq": 4,
+        "iso": "2026-12-15T07:16:45.885803Z",
+        "event": "maker buy 0.01 @ 0.16 on KXBTCY-27JAN0100-B37500",
+        "amount": -0.0016,
+        "fee": 0,
+        "balanceAfter": 2568.131
+      },
+      {
+        "seq": 5,
+        "iso": "2026-12-15T07:16:53.48628Z",
+        "event": "maker buy 4.99 @ 0.16 on KXBTCY-27JAN0100-B37500",
+        "amount": -0.7984,
+        "fee": 0,
+        "balanceAfter": 2567.3326
+      }
+    ],
+    "cashLedgerEndsAtBalance": true,
+    "cashNote": "Opening $2,570.00 (implied: $2,560.00 on exchange_index 0 + $10.0000 on exchange_index 2, which the canceled KXBTC15M order referenced). Replaying the 5 fills with observed fees lands on $2,567.3326 exactly:",
+    "deltaSinceBefore": 1.3,
+    "makerOutflow": 1.3,
+    "makerOrderFillCost": 1.3,
+    "makerOrderFees": 0,
+    "cashExplainedByMakerFillsNoFees": true,
+    "costBasisDollars": 2.6,
+    "feesPaidDollars": 0.0674,
+    "positionQtyMatchesFills": true,
+    "qtyByTicker": {
+      "KXBTCY-27JAN0100-B37500": 5,
+      "KXBTCY-27JAN0100-B32500": 5,
+      "KXBTCY-27JAN0100-B42500": 5
+    },
+    "note": "portfolio_value_dollars is an account field; the mark cross-check below compares it to quantity × last_price_dollars from the public demo market read at 07:38Z."
+  },
+  "markCrossCheck": {
+    "source": "https://external-api.demo.kalshi.co/trade-api/v2/markets?tickers=KXBTCY-27JAN0100-B42500,KXBTCY-27JAN0100-B37500,KXBTCY-27JAN0100-B32500,KXBTCY-27JAN0100-B97500 (fetched 2026-12-15T07:38–07:40Z, after the 07:36:05.957Z snapshot)",
+    "marks": {
+      "KXBTCY-27JAN0100-B42500": {
+        "last": 0.22,
+        "prev": 0.19,
+        "bid": 0.22,
+        "ask": 0.23,
+        "oi": 25314746.17,
+        "volume": 93863911.37
+      },
+      "KXBTCY-27JAN0100-B37500": {
+        "last": 0.16,
+        "prev": 0.07,
+        "bid": 0.16,
+        "ask": 0.17,
+        "oi": 7182109.24,
+        "volume": 57274454.93
+      },
+      "KXBTCY-27JAN0100-B32500": {
+        "last": 0.12,
+        "prev": 0.02,
+        "bid": 0.1,
+        "ask": 0.12,
+        "oi": 6389165.52,
+        "volume": 40462754.23
+      },
+      "KXBTCY-27JAN0100-B97500": {
+        "last": 0.01,
+        "prev": 0.01,
+        "bid": 0,
+        "ask": 0.01,
+        "oi": 8609402.18,
+        "volume": 75253648.24
+      }
+    },
+    "sumLastTimesQty": 2.5,
+    "reportedPortfolioValue": 2.5,
+    "matches": true,
+    "derivedUnrealizedAtLast": -0.1674,
+    "note": "5×0.22 + 5×0.16 + 5×0.12 = 2.50 = portfolio_value_dollars. Marked-to-last unrealized = 2.50 − 2.60 cost − 0.0674 fees = −0.1674 (derived here, not an account field)."
+  },
+  "positions": [
+    {
+      "ticker": "KXBTCY-27JAN0100-B32500",
+      "quantity": 5,
+      "totalTradedDollars": 0.5,
+      "feesPaidDollars": 0,
+      "marketExposureDollars": 0.5,
+      "lastUpdatedTs": "2026-12-15T07:16:24.732279Z",
+      "nettingEnabled": false,
+      "lastPricePublic": 0.12,
+      "markedValue": 0.6
+    },
+    {
+      "ticker": "KXBTCY-27JAN0100-B37500",
+      "quantity": 5,
+      "totalTradedDollars": 0.8,
+      "feesPaidDollars": 0,
+      "marketExposureDollars": 0.8,
+      "lastUpdatedTs": "2026-12-15T07:16:53.486321Z",
+      "nettingEnabled": false,
+      "lastPricePublic": 0.16,
+      "markedValue": 0.8
+    },
+    {
+      "ticker": "KXBTCY-27JAN0100-B42500",
+      "quantity": 5,
+      "totalTradedDollars": 1.3,
+      "feesPaidDollars": 0.0674,
+      "marketExposureDollars": 1.3,
+      "lastUpdatedTs": "2026-12-14T23:38:33.482531Z",
+      "nettingEnabled": false,
+      "lastPricePublic": 0.22,
+      "markedValue": 1.1
+    }
+  ],
+  "eventPositions": [
+    {
+      "eventTicker": "KXBTCY-27JAN0100",
+      "shares": 15,
+      "totalCostDollars": 2.6,
+      "feesPaidDollars": 0.0674,
+      "eventExposureDollars": 2.6
+    }
+  ],
+  "reconciliation": {
+    "demoPositionCount": 3,
+    "demoFillCount": 5,
+    "demoOrderCount": 4,
+    "paperOpenCount": 45,
+    "paperClosedCount": 6,
+    "tickerMatches": [],
+    "eventOverlap": [
+      {
+        "event": "KXBTCY-27JAN0100",
+        "demoTickers": [
+          "KXBTCY-27JAN0100-B32500",
+          "KXBTCY-27JAN0100-B37500",
+          "KXBTCY-27JAN0100-B42500"
+        ],
+        "paperOpenTickers": [
+          "KXBTCY-27JAN0100-B97500"
+        ],
+        "paperClosedTickers": []
+      }
+    ],
+    "paperOnKXBTCY": [
+      {
+        "ticker": "KXBTCY-27JAN0100-B97500",
+        "strategy": "model-high-roi",
+        "side": "yes",
+        "contracts": 10,
+        "entryPrice": 0.02,
+        "cost": 0.2,
+        "openedIso": "2026-12-15T07:27:06.000Z",
+        "basis": "last_price",
+        "from": 0.97,
+        "to": 0.02,
+        "delta": -0.95,
+        "modelEdge": 0.3325,
+        "modelRoi": 16.625,
+        "markSide": 0.01,
+        "unrealized": -0.1
+      }
+    ],
+    "orderOrigins": [
+      {
+        "clientOrderId": "v0-7e3a-maker-1797318963252-1",
+        "ticker": "KXBTCY-27JAN0100-B37500",
+        "action": "buy",
+        "status": "executed",
+        "stpType": "maker",
+        "createdAt": "2026-12-15T07:16:03.340809Z",
+        "fillCount": 5,
+        "initialCount": 5,
+        "makerFeesDollars": 0,
+        "takerFeesDollars": 0,
+        "origin": "scripts/v0/maker-test.mjs (PR #84 head branch session-v0-7e3a/account-ledger; not merged to main at capture time)"
+      },
+      {
+        "clientOrderId": "v0-7e3a-maker-1797318963252-0",
+        "ticker": "KXBTCY-27JAN0100-B32500",
+        "action": "buy",
+        "status": "executed",
+        "stpType": "maker",
+        "createdAt": "2026-12-15T07:16:03.27273Z",
+        "fillCount": 5,
+        "initialCount": 5,
+        "makerFeesDollars": 0,
+        "takerFeesDollars": 0,
+        "origin": "scripts/v0/maker-test.mjs (PR #84 head branch session-v0-7e3a/account-ledger; not merged to main at capture time)"
+      },
+      {
+        "clientOrderId": "zc-man-mxnx55nj",
+        "ticker": "KXBTC15M-26DEC141845-45",
+        "action": "sell",
+        "status": "canceled",
+        "stpType": "taker_at_cross",
+        "createdAt": "2026-12-14T23:43:37.318118Z",
+        "fillCount": 0,
+        "initialCount": 3,
+        "makerFeesDollars": 0,
+        "takerFeesDollars": 0,
+        "origin": "unverified — prefix not present in repo code on main; first exposed publicly via open routes (session 7a26779a F-7A-03)"
+      },
+      {
+        "clientOrderId": "zc-man-mxnwynah",
+        "ticker": "KXBTCY-27JAN0100-B42500",
+        "action": "buy",
+        "status": "executed",
+        "stpType": "taker_at_cross",
+        "createdAt": "2026-12-14T23:38:33.482496Z",
+        "fillCount": 5,
+        "initialCount": 5,
+        "makerFeesDollars": 0,
+        "takerFeesDollars": 0.0674,
+        "origin": "unverified — prefix not present in repo code on main; first exposed publicly via open routes (session 7a26779a F-7A-03)"
+      }
+    ],
+    "paperSummary": {
+      "equity": 39952.1,
+      "realizedPnl": -10.9,
+      "unrealizedPnl": -37,
+      "openPositions": 45,
+      "closedTrades": 6
+    },
+    "note": "The demo account holds 3 KXBTCY strikes (35k–45k band). The paper desk holds none of those three; its only KXBTCY position is the far-OTM 95k–99,999.99 strike at $0.02. Overlap is at the event level only (KXBTCY-27JAN0100)."
+  },
+  "alerts": {
+    "total": 79,
+    "highRoi": 42,
+    "fetch": "data/live/alerts.json at meta.generatedIso",
+    "kbticyTotal": 19,
+    "kbticyTickers": [
+      "KXBTCY-27JAN0100-B97500"
+    ],
+    "kbticyBasisBreakdown": {
+      "last_price": 1,
+      "hourly candlestick close": 18
+    },
+    "kbticyHighRoi": 19,
+    "shareOfHighRoi": 0.4524,
+    "kbticyFirstIso": "2026-12-09T14:00:00.000Z",
+    "kbticyLastIso": "2026-12-15T07:27:06.000Z",
+    "kbticyLastAlert": {
+      "id": "KXBTCY-27JAN0100-B97500|last_price|1797319626",
+      "ticker": "KXBTCY-27JAN0100-B97500",
+      "iso": "2026-12-15T07:27:06.000Z",
+      "from": 0.97,
+      "to": 0.02,
+      "delta": -0.95,
+      "basis": "last_price",
+      "model": {
+        "side": "yes",
+        "modelProb": 0.3525,
+        "price": 0.02,
+        "edge": 0.3325,
+        "roi": 16.625,
+        "highRoi": true
+      },
+      "orderbook": {
+        "fetchedAt": 1797319626,
+        "fetchedIso": "2026-12-15T07:27:06.000Z",
+        "yesBids": [],
+        "noBids": [
+          {
+            "price": 0.99,
+            "count": 171
+          },
+          {
+            "price": 0.98,
+            "count": 286.03
+          },
+          {
+            "price": 0.97,
+            "count": 286.03
+          },
+          {
+            "price": 0.03,
+            "count": 1862207.67
+          }
+        ],
+        "bestYesBid": null,
+        "bestNoBid": 0.99,
+        "impliedYesAsk": 0.01,
+        "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCY-27JAN0100-B97500/orderbook"
+      }
+    },
+    "hypotheticalTakerCostPer10": 0.2808,
+    "note": "An alert counts as high-ROI when alert.model.highRoi is true. All 19 KXBTCY alerts sit on the same ticker (B97500) — the 95k–99,999.99 strike, far from both spot and the demo account holdings."
+  },
+  "backtestScenario": {
+    "description": "runFullAnalysis() twice on the committed datasets: baseline uses the repo fee table (KXBTCY takerM 0); scenario uses KXBTCY takerM 1 to mirror what the demo exchange actually charged.",
+    "baselineVerdicts": [
+      {
+        "id": "H1-fade-raw",
+        "verdict": "FAIL",
+        "checksPassed": 1,
+        "checksTotal": 6
+      },
+      {
+        "id": "H2-momentum-raw",
+        "verdict": "FAIL",
+        "checksPassed": 1,
+        "checksTotal": 6
+      },
+      {
+        "id": "H3-model-high-roi",
+        "verdict": "FAIL",
+        "checksPassed": 1,
+        "checksTotal": 6
+      },
+      {
+        "id": "H4-fade-tight-spread",
+        "verdict": "FAIL",
+        "checksPassed": 1,
+        "checksTotal": 6
+      },
+      {
+        "id": "H5-fade-extreme-tail",
+        "verdict": "FAIL",
+        "checksPassed": 1,
+        "checksTotal": 6
+      },
+      {
+        "id": "H6-favorite-carry",
+        "verdict": "FAIL",
+        "checksPassed": 1,
+        "checksTotal": 6
+      }
+    ],
+    "scenarioVerdicts": [
+      {
+        "id": "H1-fade-raw",
+        "verdict": "FAIL",
+        "checksPassed": 1,
+        "checksTotal": 6
+      },
+      {
+        "id": "H2-momentum-raw",
+        "verdict": "FAIL",
+        "checksPassed": 1,
+        "checksTotal": 6
+      },
+      {
+        "id": "H3-model-high-roi",
+        "verdict": "FAIL",
+        "checksPassed": 1,
+        "checksTotal": 6
+      },
+      {
+        "id": "H4-fade-tight-spread",
+        "verdict": "FAIL",
+        "checksPassed": 1,
+        "checksTotal": 6
+      },
+      {
+        "id": "H5-fade-extreme-tail",
+        "verdict": "FAIL",
+        "checksPassed": 1,
+        "checksTotal": 6
+      },
+      {
+        "id": "H6-favorite-carry",
+        "verdict": "FAIL",
+        "checksPassed": 1,
+        "checksTotal": 6
+      }
+    ],
+    "verdictsUnchanged": true,
+    "feeTierCountsBaseline": {
+      "zeroFee": 14,
+      "makerAndTakerM1": 11,
+      "defaultTakerOnly": 87
+    },
+    "feeTierCountsScenario": {
+      "zeroFee": 6,
+      "makerAndTakerM1": 11,
+      "defaultTakerOnly": 95
+    },
+    "tickMarkets": 112,
+    "swingsGe10c": 54,
+    "maxAbsDeltaNetPnl": 0,
+    "kbtcyTradesBySeries": {
+      "H0-random-matched|naive_signal_close": 14,
+      "H0-random-matched|next_bar_mid": 0,
+      "H0-random-matched|next_bar_ask": 0,
+      "H1-fade-raw|naive_signal_close": 14,
+      "H1-fade-raw|next_bar_mid": 0,
+      "H1-fade-raw|next_bar_ask": 0,
+      "H2-momentum-raw|naive_signal_close": 14,
+      "H2-momentum-raw|next_bar_mid": 0,
+      "H2-momentum-raw|next_bar_ask": 0,
+      "H3-model-high-roi|naive_signal_close": 14,
+      "H3-model-high-roi|next_bar_mid": 0,
+      "H3-model-high-roi|next_bar_ask": 0,
+      "H4-fade-tight-spread|naive_signal_close": 0,
+      "H4-fade-tight-spread|next_bar_mid": 0,
+      "H4-fade-tight-spread|next_bar_ask": 0,
+      "H5-fade-extreme-tail|naive_signal_close": 0,
+      "H5-fade-extreme-tail|next_bar_mid": 0,
+      "H5-fade-extreme-tail|next_bar_ask": 0,
+      "H6-favorite-carry|naive_signal_close": 0,
+      "H6-favorite-carry|next_bar_mid": 0,
+      "H6-favorite-carry|next_bar_ask": 0
+    },
+    "kbtcyTradesNote": "naive_signal_close is the only fill model with any KXBTCY trades (14 per signal-following strategy H0–H3, all on B97500). That model has fees:false, so it is unchanged by construction. Fee-charging models need two-sided entry and exit bars; B97500’s 90 tick bars are all one-sided (bid 0 / ask = last), so every candidate skips with missing_two_sided_entry (see kbtcySimulationByFillModel). The other 7 KXBTCY tickers are two-sided on most bars (see kbtcyTickBars) but have zero |Δ|≥$0.10 swings, so H0–H5 emit no signals there, and no bar has last ≥ $0.70 two-sided with spread ≤ $0.08 so H6 emits none either.",
+    "kbtcyTradeCountFeeChargingModels": 0,
+    "kbtcyTradeCountNaiveModel": 56,
+    "kbtcyTickSwings": {
+      "KXBTCY-27JAN0100-B42500": {
+        "points": 168,
+        "swingsGe10c": 0,
+        "nextBarTwoSidedAfterSwing": 0
+      },
+      "KXBTCY-27JAN0100-B47500": {
+        "points": 168,
+        "swingsGe10c": 0,
+        "nextBarTwoSidedAfterSwing": 0
+      },
+      "KXBTCY-27JAN0100-B37500": {
+        "points": 25,
+        "swingsGe10c": 0,
+        "nextBarTwoSidedAfterSwing": 0
+      },
+      "KXBTCY-27JAN0100-B52500": {
+        "points": 19,
+        "swingsGe10c": 0,
+        "nextBarTwoSidedAfterSwing": 0
+      },
+      "KXBTCY-27JAN0100-B32500": {
+        "points": 16,
+        "swingsGe10c": 0,
+        "nextBarTwoSidedAfterSwing": 0
+      },
+      "KXBTCY-27JAN0100-B27500": {
+        "points": 2,
+        "swingsGe10c": 0,
+        "nextBarTwoSidedAfterSwing": 0
+      },
+      "KXBTCY-27JAN0100-B122500": {
+        "points": 1,
+        "swingsGe10c": 0,
+        "nextBarTwoSidedAfterSwing": 0
+      },
+      "KXBTCY-27JAN0100-B97500": {
+        "points": 90,
+        "swingsGe10c": 14,
+        "nextBarTwoSidedAfterSwing": 0
+      }
+    },
+    "kbtcyTickBars": {
+      "KXBTCY-27JAN0100-B42500": {
+        "points": 168,
+        "twoSided": 168,
+        "maxLast": 0.28
+      },
+      "KXBTCY-27JAN0100-B47500": {
+        "points": 168,
+        "twoSided": 168,
+        "maxLast": 0.37
+      },
+      "KXBTCY-27JAN0100-B37500": {
+        "points": 25,
+        "twoSided": 24,
+        "maxLast": 0.18
+      },
+      "KXBTCY-27JAN0100-B52500": {
+        "points": 19,
+        "twoSided": 19,
+        "maxLast": 0.16
+      },
+      "KXBTCY-27JAN0100-B32500": {
+        "points": 16,
+        "twoSided": 16,
+        "maxLast": 0.13
+      },
+      "KXBTCY-27JAN0100-B27500": {
+        "points": 2,
+        "twoSided": 2,
+        "maxLast": 0.05
+      },
+      "KXBTCY-27JAN0100-B122500": {
+        "points": 1,
+        "twoSided": 0,
+        "maxLast": 0.02
+      },
+      "KXBTCY-27JAN0100-B97500": {
+        "points": 90,
+        "twoSided": 0,
+        "maxLast": 0.97
+      }
+    },
+    "kbtcySimulationByFillModel": {
+      "naive_signal_close": {
+        "candidates": 14,
+        "entered": 14,
+        "skips": {}
+      },
+      "next_bar_mid": {
+        "candidates": 14,
+        "entered": 0,
+        "skips": {
+          "missing_two_sided_entry": 14
+        }
+      },
+      "next_bar_ask": {
+        "candidates": 14,
+        "entered": 0,
+        "skips": {
+          "missing_two_sided_entry": 14
+        }
+      },
+      "next_bar_ask_plus_2c": {
+        "candidates": 14,
+        "entered": 0,
+        "skips": {
+          "missing_two_sided_entry": 14
+        }
+      },
+      "next_bar_ask_plus_5c": {
+        "candidates": 14,
+        "entered": 0,
+        "skips": {
+          "missing_two_sided_entry": 14
+        }
+      }
+    },
+    "rows": [
+      {
+        "strategy": "H0-random-matched",
+        "fillModel": "naive_signal_close",
+        "trades": 47,
+        "baseFees": 0,
+        "baseNetPnl": -13.9,
+        "altFees": 0,
+        "altNetPnl": -13.9,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H0-random-matched",
+        "fillModel": "next_bar_mid",
+        "trades": 28,
+        "baseFees": 0.34,
+        "baseNetPnl": -2.84,
+        "altFees": 0.34,
+        "altNetPnl": -2.84,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H0-random-matched",
+        "fillModel": "next_bar_ask",
+        "trades": 28,
+        "baseFees": 7.55,
+        "baseNetPnl": -23.35,
+        "altFees": 7.55,
+        "altNetPnl": -23.35,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H0-random-matched",
+        "fillModel": "next_bar_ask_plus_2c",
+        "trades": 28,
+        "baseFees": 7.46,
+        "baseNetPnl": -34.46,
+        "altFees": 7.46,
+        "altNetPnl": -34.46,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H0-random-matched",
+        "fillModel": "next_bar_ask_plus_5c",
+        "trades": 28,
+        "baseFees": 7.33,
+        "baseNetPnl": -51.13,
+        "altFees": 7.33,
+        "altNetPnl": -51.13,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H1-fade-raw",
+        "fillModel": "naive_signal_close",
+        "trades": 47,
+        "baseFees": 0,
+        "baseNetPnl": 62.1,
+        "altFees": 0,
+        "altNetPnl": 62.1,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H1-fade-raw",
+        "fillModel": "next_bar_mid",
+        "trades": 28,
+        "baseFees": 0.34,
+        "baseNetPnl": 2.76,
+        "altFees": 0.34,
+        "altNetPnl": 2.76,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H1-fade-raw",
+        "fillModel": "next_bar_ask",
+        "trades": 28,
+        "baseFees": 7.51,
+        "baseNetPnl": -17.71,
+        "altFees": 7.51,
+        "altNetPnl": -17.71,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H1-fade-raw",
+        "fillModel": "next_bar_ask_plus_2c",
+        "trades": 28,
+        "baseFees": 7.44,
+        "baseNetPnl": -28.84,
+        "altFees": 7.44,
+        "altNetPnl": -28.84,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H1-fade-raw",
+        "fillModel": "next_bar_ask_plus_5c",
+        "trades": 28,
+        "baseFees": 7.35,
+        "baseNetPnl": -45.55,
+        "altFees": 7.35,
+        "altNetPnl": -45.55,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H2-momentum-raw",
+        "fillModel": "naive_signal_close",
+        "trades": 47,
+        "baseFees": 0,
+        "baseNetPnl": -62.1,
+        "altFees": 0,
+        "altNetPnl": -62.1,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H2-momentum-raw",
+        "fillModel": "next_bar_mid",
+        "trades": 28,
+        "baseFees": 0.34,
+        "baseNetPnl": -3.44,
+        "altFees": 0.34,
+        "altNetPnl": -3.44,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H2-momentum-raw",
+        "fillModel": "next_bar_ask",
+        "trades": 28,
+        "baseFees": 7.54,
+        "baseNetPnl": -23.94,
+        "altFees": 7.54,
+        "altNetPnl": -23.94,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H2-momentum-raw",
+        "fillModel": "next_bar_ask_plus_2c",
+        "trades": 28,
+        "baseFees": 7.45,
+        "baseNetPnl": -35.05,
+        "altFees": 7.45,
+        "altNetPnl": -35.05,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H2-momentum-raw",
+        "fillModel": "next_bar_ask_plus_5c",
+        "trades": 28,
+        "baseFees": 7.34,
+        "baseNetPnl": -51.74,
+        "altFees": 7.34,
+        "altNetPnl": -51.74,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H3-model-high-roi",
+        "fillModel": "naive_signal_close",
+        "trades": 23,
+        "baseFees": 0,
+        "baseNetPnl": 48.6,
+        "altFees": 0,
+        "altNetPnl": 48.6,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H3-model-high-roi",
+        "fillModel": "next_bar_mid",
+        "trades": 7,
+        "baseFees": 0.16,
+        "baseNetPnl": 0.09,
+        "altFees": 0.16,
+        "altNetPnl": 0.09,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H3-model-high-roi",
+        "fillModel": "next_bar_ask",
+        "trades": 7,
+        "baseFees": 1.82,
+        "baseNetPnl": -3.62,
+        "altFees": 1.82,
+        "altNetPnl": -3.62,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H3-model-high-roi",
+        "fillModel": "next_bar_ask_plus_2c",
+        "trades": 7,
+        "baseFees": 1.81,
+        "baseNetPnl": -6.41,
+        "altFees": 1.81,
+        "altNetPnl": -6.41,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H3-model-high-roi",
+        "fillModel": "next_bar_ask_plus_5c",
+        "trades": 7,
+        "baseFees": 1.79,
+        "baseNetPnl": -10.59,
+        "altFees": 1.79,
+        "altNetPnl": -10.59,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H4-fade-tight-spread",
+        "fillModel": "naive_signal_close",
+        "trades": 21,
+        "baseFees": 0,
+        "baseNetPnl": 15.5,
+        "altFees": 0,
+        "altNetPnl": 15.5,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H4-fade-tight-spread",
+        "fillModel": "next_bar_mid",
+        "trades": 19,
+        "baseFees": 0.34,
+        "baseNetPnl": 2.71,
+        "altFees": 0.34,
+        "altNetPnl": 2.71,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H4-fade-tight-spread",
+        "fillModel": "next_bar_ask",
+        "trades": 19,
+        "baseFees": 5.2,
+        "baseNetPnl": -8.2,
+        "altFees": 5.2,
+        "altNetPnl": -8.2,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H4-fade-tight-spread",
+        "fillModel": "next_bar_ask_plus_2c",
+        "trades": 19,
+        "baseFees": 5.17,
+        "baseNetPnl": -15.77,
+        "altFees": 5.17,
+        "altNetPnl": -15.77,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H4-fade-tight-spread",
+        "fillModel": "next_bar_ask_plus_5c",
+        "trades": 19,
+        "baseFees": 5.14,
+        "baseNetPnl": -27.14,
+        "altFees": 5.14,
+        "altNetPnl": -27.14,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H5-fade-extreme-tail",
+        "fillModel": "naive_signal_close",
+        "trades": 7,
+        "baseFees": 0,
+        "baseNetPnl": 8.3,
+        "altFees": 0,
+        "altNetPnl": 8.3,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H5-fade-extreme-tail",
+        "fillModel": "next_bar_mid",
+        "trades": 6,
+        "baseFees": 0.16,
+        "baseNetPnl": -0.61,
+        "altFees": 0.16,
+        "altNetPnl": -0.61,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H5-fade-extreme-tail",
+        "fillModel": "next_bar_ask",
+        "trades": 6,
+        "baseFees": 1.47,
+        "baseNetPnl": -3.67,
+        "altFees": 1.47,
+        "altNetPnl": -3.67,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H5-fade-extreme-tail",
+        "fillModel": "next_bar_ask_plus_2c",
+        "trades": 6,
+        "baseFees": 1.45,
+        "baseNetPnl": -6.05,
+        "altFees": 1.45,
+        "altNetPnl": -6.05,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H5-fade-extreme-tail",
+        "fillModel": "next_bar_ask_plus_5c",
+        "trades": 6,
+        "baseFees": 1.44,
+        "baseNetPnl": -9.64,
+        "altFees": 1.44,
+        "altNetPnl": -9.64,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H6-favorite-carry",
+        "fillModel": "naive_signal_close",
+        "trades": 33,
+        "baseFees": 0,
+        "baseNetPnl": -3.4,
+        "altFees": 0,
+        "altNetPnl": -3.4,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H6-favorite-carry",
+        "fillModel": "next_bar_mid",
+        "trades": 33,
+        "baseFees": 0.18,
+        "baseNetPnl": -4.83,
+        "altFees": 0.18,
+        "altNetPnl": -4.83,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H6-favorite-carry",
+        "fillModel": "next_bar_ask",
+        "trades": 33,
+        "baseFees": 4.68,
+        "baseNetPnl": -17.88,
+        "altFees": 4.68,
+        "altNetPnl": -17.88,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H6-favorite-carry",
+        "fillModel": "next_bar_ask_plus_2c",
+        "trades": 33,
+        "baseFees": 4.72,
+        "baseNetPnl": -29.62,
+        "altFees": 4.72,
+        "altNetPnl": -29.62,
+        "deltaNetPnl": 0
+      },
+      {
+        "strategy": "H6-favorite-carry",
+        "fillModel": "next_bar_ask_plus_5c",
+        "trades": 33,
+        "baseFees": 4.86,
+        "baseNetPnl": -45.16,
+        "altFees": 4.86,
+        "altNetPnl": -45.16,
+        "deltaNetPnl": 0
+      }
+    ],
+    "conclusion": "Zero P&L impact today: no fee-charging fill-model trade lands on a KXBTCY ticker. The only KXBTCY market with ≥$0.10 tick swings is KXBTCY-27JAN0100-B97500 (0.97 ↔ 0.01/0.02 prints) and all 90 of its tick bars are one-sided (bid 0 / ask = last), so next_bar_mid / next_bar_ask / +2c / +5c skip every candidate at entry. The other 7 KXBTCY tickers are mostly two-sided but have no ≥$0.10 swings, and H4–H6 emit no KXBTCY signals. The 14 naive_signal_close KXBTCY trades per signal-following strategy carry no fee in that model by construction, so the fee-table swap cannot move them. The fee contradiction therefore does not change any current backtest verdict, but it invalidates the KXBTCY \"fee-free\" assumption for any future taker fill on that series — including the paper position opened at 07:27:06Z."
+  },
+  "paperPositionFeeGap": {
+    "ticker": "KXBTCY-27JAN0100-B97500",
+    "strategy": "model-high-roi",
+    "contracts": 10,
+    "entryPrice": 0.02,
+    "cost": 0.2,
+    "hypotheticalTakerM1Centicent": 0.0138,
+    "hypotheticalTakerM1Cent": 0.02,
+    "note": "The paper ledger deliberately excludes fees (backtest uses trade-level fee estimates only; see portfolio.note). If this simulated 10-contract entry at $0.02 were a demo taker fill, the demo-observed M=1 rule would charge the amount shown. The demo account itself never held B97500."
+  },
+  "liveProbes": {
+    "schema": "zencoryx-session-08196a3a-live-probes-v1",
+    "session": "08196a3a",
+    "note": "Read-only, unauthenticated probes captured during this session through the page-fetch tool (the sandbox shell has no outbound network). Each entry records what was requested, the observed time, and the response facts used in the analysis. No key id, private key, signature, token, or Authorization header was captured or stored. user_id / subaccount_number were scrubbed where the upstream payload included them.",
+    "probes": [
+      {
+        "id": "P-01",
+        "observedAt": "2026-12-15T07:14:47Z",
+        "method": "GET (page fetch)",
+        "url": "https://<project>.supabase.co/functions/v1/kalshi/portfolio",
+        "auth": "none",
+        "httpStatus": 200,
+        "summary": "Pre-maker-fill demo ledger state: 1 market position (KXBTCY-27JAN0100-B42500, 5 contracts, total_traded $0.50, fees_paid $0.0674), 2 fills, 1 order, balance_dollars 2568.6326. Also first revealed an orphan fill pattern later tracked as session 7a26779a F-7A-03.",
+        "usedFor": "baseline for the cash-delta reconciliation (2568.6326 -> 2567.3326 across the two maker fills)"
+      },
+      {
+        "id": "P-02",
+        "observedAt": "2026-12-15T07:25:12Z",
+        "method": "GET (page fetch)",
+        "url": "https://<project>.supabase.co/functions/v1/kalshi/portfolio",
+        "auth": "none",
+        "httpStatus": 200,
+        "summary": "Post-maker-fill: 3 market positions (B42500 $0.50, B37500 $0.80, B32500 $1.30), balance_dollars 2567.3326, 5 fills, 4 orders. Same position/fill state as the final 07:36:05.957Z snapshot.",
+        "usedFor": "confirmed maker fills landed before the final snapshot; identical numbers to snapshot.json"
+      },
+      {
+        "id": "P-03",
+        "observedAt": "2026-12-15T07:26:00Z",
+        "method": "GET (page fetch)",
+        "url": "https://external-api.demo.kalshi.co/trade-api/v2/markets?tickers=KXBTCY-27JAN0100-B42500,KXBTCY-27JAN0100-B37500,KXBTCY-27JAN0100-B32500",
+        "auth": "none",
+        "httpStatus": 200,
+        "summary": "Public demo market read (session capture): yes bid/ask, last_price and open interest for the three strikes held by the demo account.",
+        "usedFor": "market-reference section on the report page"
+      },
+      {
+        "id": "P-04",
+        "observedAt": "2026-12-15T07:27:06Z",
+        "method": "derived from data/live/portfolio.json (paper collector run)",
+        "url": "local: data/live/portfolio.json openPositions[].openedIso",
+        "auth": "n/a",
+        "httpStatus": null,
+        "summary": "Paper desk opened KXBTCY-27JAN0100-B97500 YES x10 @ $0.02 (strategy model-high-roi, basis last_price, source page price move 0.97 -> 0.02, delta -0.95, modelEdge 0.3325, modelRoi 16.625, markSide 0.01, unrealized -$0.10).",
+        "usedFor": "demo-vs-paper contrast: the paper desk went long the far OTM strike at 2c, not any of the three strikes the demo account owns"
+      },
+      {
+        "id": "P-05",
+        "observedAt": "2026-12-15T07:29:49Z",
+        "method": "GET (page fetch)",
+        "url": "https://<project>.supabase.co/functions/v1/kalshi/health",
+        "auth": "none",
+        "httpStatus": 200,
+        "summary": "Health response omits privateRoutesLocked, i.e. the deployed edge function predates the desk-gate hardening (F-45-01 still open; see also P-10).",
+        "usedFor": "security posture note on the report page"
+      },
+      {
+        "id": "P-06",
+        "observedAt": "2026-12-15T07:34:28Z",
+        "method": "GET (page fetch)",
+        "url": "https://external-api.demo.kalshi.co/trade-api/v2/markets?tickers=KXBTCY-27JAN0100-B42500,KXBTCY-27JAN0100-B37500,KXBTCY-27JAN0100-B32500",
+        "auth": "none",
+        "httpStatus": 200,
+        "summary": "B42500 last 0.22 (prev 0.19) 0.22/0.23; B37500 last 0.16 (prev 0.07) 0.16/0.17; B32500 last 0.12 (prev 0.02) 0.10/0.12.",
+        "usedFor": "first of two market reads confirming quotes were unchanged across the capture window"
+      },
+      {
+        "id": "P-07",
+        "observedAt": "2026-12-15T07:38–07:39Z",
+        "method": "GET (page fetch)",
+        "url": "https://external-api.demo.kalshi.co/trade-api/v2/series/fee_changes?series_ticker=KXBTCY&show_historical=true",
+        "auth": "none",
+        "httpStatus": 200,
+        "summary": "{\"series_fee_change_arr\":[]} — the demo API reports no scheduled or historical fee change for KXBTCY, i.e. no listing change that would explain the observed M=1 taker fee.",
+        "usedFor": "fee contradiction evidence (rules out a scheduled multiplier change as the explanation)"
+      },
+      {
+        "id": "P-08",
+        "observedAt": "2026-12-15T07:38:24Z",
+        "method": "GET (page fetch)",
+        "url": "https://external-api.demo.kalshi.co/trade-api/v2/markets?tickers=KXBTCY-27JAN0100-B42500,KXBTCY-27JAN0100-B37500,KXBTCY-27JAN0100-B32500,KXBTCY-27JAN0100-B97500",
+        "auth": "none",
+        "httpStatus": 200,
+        "summary": "B42500 last .22 (prev .19) .22/.23, OI 25,314,746.17, vol 93,863,911.37; B37500 last .16 (prev .07) .16/.17, OI 7,182,109.24; B32500 last .12 (prev .02) .10/.12, OI 6,389,165.52; B97500 last .01 (prev .01) 0.00/.01, OI 8,609,402.18. Event closes 2027-01-01T05:00Z, expected expiration 05:05Z; strike_type between, linear_cent step $0.01; rules = 60s average of CF Benchmarks BRTI before 12 AM EST.",
+        "usedFor": "mark cross-check: 5 each at .22/.16/.12 = $2.50 = portfolio_value_dollars"
+      },
+      {
+        "id": "P-09",
+        "observedAt": "2026-12-15T07:38:02Z",
+        "method": "GET (page fetch)",
+        "url": "https://<project>.supabase.co/functions/v1/desk-api/selftest",
+        "auth": "none",
+        "httpStatus": 200,
+        "summary": "{\"ok\":true,\"environment\":\"demo\",\"key_type\":\"ed25519\",\"signed_exchange_status\":200,\"signed_balance\":200,\"balance_dollars\":2567.3326} — unauthenticated signed-route self-test still succeeds, so the private_routes_locked gate is not deployed.",
+        "usedFor": "security posture note (F-45-01 remains open)"
+      },
+      {
+        "id": "P-10",
+        "observedAt": "2026-12-15T07:40:00Z",
+        "method": "GET (page fetch)",
+        "url": "https://external-api.demo.kalshi.co/trade-api/v2/markets?tickers=KXBTCY-27JAN0100-B42500,KXBTCY-27JAN0100-B37500,KXBTCY-27JAN0100-B32500,KXBTCY-27JAN0100-B97500",
+        "auth": "none",
+        "httpStatus": 200,
+        "summary": "Repeat of P-08: quotes unchanged (B42500 .22/.23 last .22; B37500 .16/.17 last .16; B32500 .10/.12 last .12; B97500 0.00/.01 last .01).",
+        "usedFor": "confirms the mark cross-check is stable over the snapshot window"
+      },
+      {
+        "id": "P-11",
+        "observedAt": "2026-12-15T07:40–07:41Z",
+        "method": "GET (page fetch)",
+        "url": "https://external-api.demo.kalshi.co/trade-api/v2/series/fee_changes?show_historical=true",
+        "auth": "none",
+        "httpStatus": 200,
+        "summary": "Demo-wide fee-change history contains test series (KXHARRISONFEE3211, KXARJUNTEST, KXMLB*), KXGRAMMYNOMROTY, KXDOED, KXCODINGMODEL — no KXBTCY entry. Also fetched the production equivalent (external-api.kalshi.com) which returned many series, no KXBTCY in the fetched prefix.",
+        "usedFor": "fee contradiction evidence — no exchange-side scheduled change found in either environment's returned list"
+      }
+    ]
+  }
+}
