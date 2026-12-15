@@ -38,6 +38,9 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Install dependencies (esbuild for the bundle currency check)
+        run: npm ci --silent
+
       - name: Syntax check and offline artifact tests
         run: |
           node --check scripts/session-6820540e/edge-closure-probe.mjs
