@@ -39,6 +39,12 @@ def main():
     new_ob = load("docs/kalshi-live/data/orderbooks.json")
     old_meta = show("docs/kalshi-live/data/meta.json") or {}
     new_meta = load("docs/kalshi-live/data/meta.json")
+    # Durable engine state: commit it when git has no copy yet, or at least every 3 runs,
+    # so alert baselines survive an Actions-cache miss without committing every 15 minutes.
+    old_state = show("data/live/engine-state.json")
+    new_state = load("data/live/engine-state.json")
+    old_runs = (old_state or {}).get("runCount")
+    new_runs = (new_state or {}).get("runCount")
 
     why = []
     if len(new_alerts.get("alerts", [])) != len(old_alerts.get("alerts", [])):
@@ -51,6 +57,10 @@ def main():
         why.append("closed-trades")
     if set((new_ob.get("orderbooks") or {}).keys()) != set((old_ob.get("orderbooks") or {}).keys()):
         why.append("orderbooks")
+    if old_state is None and new_runs:
+        why.append("state-first-commit")
+    elif isinstance(old_runs, int) and isinstance(new_runs, int) and new_runs - old_runs >= 3:
+        why.append("state-checkpoint")
 
     try:
         old_t = datetime.datetime.fromisoformat(old_meta.get("generatedIso", "").replace("Z", "+00:00"))
