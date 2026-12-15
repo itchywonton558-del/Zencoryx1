@@ -5,7 +5,7 @@
 <p>Executive summary · Test whether fading a 10¢ swing beats following it after costs. Compare settled simulations only. A positive total that disappears without the best event is fragile. Even a pass needs independent forward samples across dates and topics.</p>
 <section><label>Extra cost per contract <input id="cost" type="range" min="0" max="10" value="2"> <output></output></label><p id="stamp"></p>
 <table><thead><tr><th>Strategy</th><th>Events</th><th>Gross</th><th>After cost</th><th>Without best</th><th>Demo sources</th></tr></thead><tbody></tbody></table></section>
-<p>USD · Each event groups all its strikes. Remove the largest after-cost group once. Blank means insufficient events. Links identify underlying markets, not confirmed fills. <a href="../../data/live/portfolio.json">Simulation ledger</a></p>
+<p>USD · Each event groups all its strikes. Remove the largest after-cost group once. Blank means insufficient events. The checker validates local ledger arithmetic only; it does not independently verify Kalshi settlement, fills, or account performance. Links identify underlying markets, not confirmed fills. <a href="../../data/live/portfolio.json">Simulation ledger</a></p>
 <h2 id="flags">Flagged for Review</h2><p>Unverified against live API. Quotes may not fill; cost slider is hypothetical, not a fee schedule. Related Bitcoin events may share risk. Next: show quote age and suppress stale signals. GitHub only; external integrations not tested. Exposed signing material must be replaced before account use. <a href="../../flagged.html">Review log</a></p>
 <script type="module">
 import {stress} from './stress.mjs'
