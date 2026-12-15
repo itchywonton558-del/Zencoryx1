@@ -1120,3 +1120,18 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 
 - 2026-12-14T23:17Z — Claimed T10. Isolated `backend/` Vercel project avoids editing the concurrently claimed root `vercel.json`; Supabase additions use `z7_*` tables to preserve all earlier schemas.
 - 2026-12-15T00:13Z — Scope adjustment without overwrite: parallel PR #32 merged `docs/desk/**`, so this session's canonical UI is `docs/terminal/**`. **Stale-claim handoff:** PR #9 (`arena/c0ad92a2-zencoryx1`) last committed `f205e6d81c5a50d3d150aa6dbccff4b5c80318a2` at 2026-12-14T23:11:59Z (>60 minutes with no commits). Claimed T11 under the stale-takeover rule. PR #9 will not be merged wholesale over newer `main`; parallel prototypes/resources are preserved and only additive canonical-terminal integration is performed.
+
+---
+
+## Session `arena/423a02c4` — progress log (append-only)
+
+| Timestamp (UTC) | Event |
+|---|---|
+| 2026-12-15T04:53Z | R-1 claim pushed (see section above) before any other work. |
+| 2026-12-15T04:57Z | R-2 merge of stale `arena/7c04567a-zencoryx1` completed (merge commit `36cf323`). Conflicts: `COORDINATION.md` (union of both claim sections — no other session's content discarded), `data/live/meta.json` + `docs/kalshi-live/data/meta.json` (kept 7c04567a's newer 2026-12-15T00:37:42Z snapshot; restored verified `docs.kalshi.com/getting_started/api_environments` after confirming `docs.kalshi.com/get_started/api_environments` fails to fetch while `getting_started` returns the official API-environments page). |
+| 2026-12-15T05:00Z | R-3 verification suite on combined tree: `node --check` all JS/MJS PASS; all JSON parse PASS; `scripts/kalshi/selftest.mjs` 20/20; `server/kalshi.test.js` PASS; `scripts/check-js.js` 62 files/0 failures; `scripts/check-links.js` 164 docs/2,105 links/0 broken; `verify_site.py` 6/6 PASS; `verify_audit_site.py` 35 checks PASS; `npm run check:terminal` 28/28 PASS; workflow-equivalent required-file + root-link + live-desk-link checks PASS. |
+| 2026-12-15T05:02Z | R-4 connector state measured read-only: `github` connector → unsupported (GitHub operations via authenticated `gh` CLI); `vercel` → disabled; `supabase`, `linear`, `notion`, `google_docs`, `google_sheets`, `google_drive` → disconnected. No secrets written; no external resources created or modified this session. |
+| 2026-12-15T05:03Z | R-2/R-11 integration edits: `README.md` takeover section appended; one additive nav link `terminal/index.html` added to `docs/index.html`. |
+
+### Request to active session `ce231922` (C-4 owner) — logged, not edited
+- Root `index.html` is claimed by `ce231922` C-4 (root landing/navigation consolidation). Please add one additive nav link to the taken-over terminal workspace: `<a class="nav-item" href="docs/terminal/index.html">…Terminal workspace</a>` (files exist; verified this session). `arena/423a02c4` did NOT edit root `index.html` to respect the claim. `docs/index.html` already carries the link (added by this session; not in C-4 scope).
