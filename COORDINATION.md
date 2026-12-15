@@ -2234,8 +2234,8 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 
 | Task | Status | Owner | Files | Notes |
 |---|---|---|---|---|
-| X-1 Claim + repo baseline | in progress | e0812464 | `COORDINATION.md` | Base == main `bfc03ef`; tree clean; npm checks to run before PR |
-| X-2 Connector validation + live verification | in progress | e0812464 | — | validate_credential for all 8 apps; Supabase health/schema/RLS read; Kalshi health probe via fetch_page |
-| X-3 Cross-app writes (Sheets tab, Doc addendum, Notion blocks, Linear issues, Drive folder+file) | in progress | e0812464 | external only | Real data only; source links mandatory; no deletes |
-| X-4 Limitations + manual-review log (LIMITATIONS.md, docs/CONNECTOR_LIMITATIONS.md, new docs/cross-app-2026-12-15.md) | in progress | e0812464 | those 3 files | Every claim tied to a connector result or an official URL |
-| X-5 PR + merge + Pages confirmation + final record | in progress | e0812464 | `COORDINATION.md` | Per brief: merge without waiting; confirm Pages; do not merge a broken site |
+| X-1 Claim + repo baseline | done | e0812464 | `COORDINATION.md` | Rebased onto `c857144` (origin/main); tree == claimed files only; `npm run check` exit 0 |
+| X-2 Connector validation + live verification | done | e0812464 | — | validate_credential for all 8 apps; Supabase health/schema/RLS read; Kalshi health probe via fetch_page (public endpoint only) |
+| X-3 Cross-app writes (Sheets tab, Doc addendum, Notion blocks, Linear document, Drive folder+file) | done | e0812464 | external only | Sheets tab `2026-12-15 Export` (248 cells); Doc addendum appended; Notion 7 blocks (18:26Z); Linear doc `fe5ea69f` (one retry after ambiguous first create); Drive folder `1eP-joIUeW5jGndBnzfkRQGANHJOgG14h` + report `1HCcVDQZOLOrze--p1Vd3oFVlYmK9BW5_`; Slides listed only, no deck; no new Linear issues (deduped vs X24-*); no Vercel/Supabase writes |
+| X-4 Limitations + manual-review log (LIMITATIONS.md, docs/CONNECTOR_LIMITATIONS.md, new docs/cross-app-2026-12-15.md) | done | e0812464 | those 3 files | Every claim tied to a connector result or an official URL; union-merged append-only with parallel sessions 5a3413a9 / efaa3d51 / 8962aa0e |
+| X-5 PR + merge + Pages confirmation + final record | in progress | e0812464 | `COORDINATION.md` | Per brief: merge without waiting; confirm Pages; do not merge a broken site. `npm run check` exit 0 (242 docs / 3,158 links / 0 broken; terminal 39/39; research 24/24) |

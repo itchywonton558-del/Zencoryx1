@@ -47,3 +47,28 @@ This log records what was attempted across the requested systems (GitHub, Vercel
 - `google-sheets` (`google_sheets`): `disconnected`.
 
 Earlier 2026-12-14 connector results above are preserved as historical logs; none of those external systems were re-verified or written to in session `arena-b16a898d`. See [`../review-2026-12-15.html`](../review-2026-12-15.html) and [`../LIMITATIONS.md`](../LIMITATIONS.md).
+
+## 2026-12-15 Re-verification — session `arena/e0812464`
+
+`list_connector_tools` results observed on **2026-12-15**:
+- `github`: `unsupported` (`git`/`gh` CLI used instead).
+- `vercel`: `enabled` (team `vercx`, Hobby).
+- `supabase`: `enabled`.
+- `linear`: `enabled`.
+- `notion`: `enabled`.
+- `google_docs`: `enabled`.
+- `google_sheets`: `enabled`.
+- `google_drive`: `enabled`.
+- `google_slides`: `enabled`.
+
+This supersedes the stale `arena-b16a898d` "disconnected" rows above for current sessions. Bounded live writes made this session: Sheets tab "2026-12-15 Export" in `1kIqoPhUSoAeVDbPJT9j5pikEVqIZ3N8l0v_T6i1FZ1E`; Doc addendum in `1PxJQVc5HxjmCRTS1ZQlCEIeQQVHXYhHaHTUl9GcqzXI`; Notion blocks on `436f5ba3-4326-81a4-9b35-ddd5879de044`; Linear document `fe5ea69f-a3c8-48b3-82a0-136f389a21d7` (project `81602790-3ff6-441f-9b6d-48e093e2ec8c`); Drive folder `1eP-joIUeW5jGndBnzfkRQGANHJOgG14h` + report file `1HCcVDQZOLOrze--p1Vd3oFVlYmK9BW5_`. No issue created (open flags already tracked: X24-2/X24-4 F-01, X24-14 metrics, X24-3 T1-T4). No Slides deck created. No Vercel settings changed; no deploy attempted; no secrets handled.
+
+Known connector quirks (learned this session):
+- `google_sheets` `update_values` requires all cell values to be strings and the range must span every written column (out-of-range column H vs range A1:G* → HTTP 400).
+- `google_docs` `append_text` accepts a `text` field; `google_sheets` tab creation tool is `add_sheet` (not `add_tab`).
+- `google_drive` `search_files` with `include_all_drives:true` → HTTP 400; `list_files` works.
+- `linear` `create_document` may report partial failure on first attempt; retry after `get_documents` confirms nothing was created.
+- `vercel` `list_projects` output is ~100 KB and gets middle-truncated; do not parse it as exhaustive.
+- Supabase `execute_query` is read/write-capable as configured — this session used only SELECT.
+
+Detailed cross-app record: [`cross-app-2026-12-15.md`](./cross-app-2026-12-15.md). See [`../LIMITATIONS.md`](../LIMITATIONS.md) (2026-12-15 `arena/e0812464` section).
