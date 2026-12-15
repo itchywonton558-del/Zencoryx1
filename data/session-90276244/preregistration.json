@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "experiment_id": "Z902-H1A-2026-12-15",
+  "preregistered_at": "2026-12-15T18:38:36Z",
+  "status_before_registration": "no Z902 order submitted; legacy desk executor disabled",
+  "environment": "Kalshi Demo only (external-api.demo.kalshi.co); mock funds; never production",
+  "owner_session": "90276244",
+  "primary_question": "After a confirmed traded hourly jump of at least $0.10 in a strictly scoped market, does spread- and fee-filtered 35% swing reversion earn positive resolution-hold P&L after executable spread and conservative taker costs?",
+  "historical_evidence_not_validated": {
+    "events": 54,
+    "net_pnl_dollars": 46.74,
+    "oos_net_pnl_dollars": 26.75,
+    "cluster_bootstrap_95_ci_dollars": [-25.28, 115.92],
+    "bh_fdr_q": 0.572,
+    "interpretation": "Unvalidated motivation only; not evidence of profitability and not a production gate pass."
+  },
+  "universe_and_coverage": {
+    "topics": ["gas", "elections", "culture", "crypto", "golf"],
+    "classifier": "scripts/research/collect.mjs scopeTopic semantics; crude oil, natural-gas lookalikes, economic decoys, combos and RFQ excluded",
+    "discovery": "Latest complete-scan GitHub Actions live-markets/live-contracts artifact, at most 10 minutes old; top five in-scope events per topic and all their active binary contracts",
+    "scan_schedule": "Every minute: each event's highest-24h-dollar active leader plus the next 35 rotating contracts; exchange-complete coverage is not claimed",
+    "coverage_caveat": "REST polling can miss intra-hour moves and rotating contracts can be first observed up to roughly 19 minutes after bar close. Signals older than 20 minutes expire without entry."
+  },
+  "signal_rule": {
+    "strategy_id": "H1a-reversion-spread-taker",
+    "canonical_source": "scripts/strategy-lab/strategies.mjs",
+    "bar": "Official Kalshi candlesticks, period_interval=60 minutes; only bars whose end_period_ts <= observation time; no unfinished candles",
+    "previous_trade": "Last traded close strictly before the signal bar within 12 hourly bars",
+    "minimum_absolute_delta_dollars": 0.10,
+    "signal_bar_volume_strictly_positive": true,
+    "maximum_signal_spread_dollars": 0.06,
+    "retrace_fraction": 0.35,
+    "fair_yes": "clamp(last_trade - 0.35 * delta, 0.01, 0.99)",
+    "side": "Buy YES after a down jump; buy NO after an up jump",
+    "minimum_hours_to_close_at_signal_and_entry": 1,
+    "maximum_minutes_after_bar_close": 20,
+    "max_events_per_event_ticker": 1
+  },
+  "entry_rule": {
+    "contracts_requested": "1.00",
+    "order_type": "Create Order V2 IOC limit at the freshly observed executable ask; no market orders and no price padding",
+    "book": "Fresh Get Market plus fixed-point orderbook; YES ask = 1 - best NO bid and NO ask = 1 - best YES bid; market and book top must agree within $0.0001",
+    "maximum_observation_to_reservation_ms": 10000,
+    "minimum_top_level_depth_contracts": 1,
+    "maximum_entry_spread_dollars": 0.06,
+    "executable_side_ask_exclusive_bounds_dollars": [0.02, 0.98],
+    "minimum_model_edge_after_conservative_taker_fee_dollars": 0.03,
+    "price_grid": "Validate the V2 YES fixed-point price against the market's dynamic price_ranges; missing/off-grid prices fail closed",
+    "fractional_fills": "Accept actual filled quantity >= 0.01; hold that quantity to official resolution; never assume the requested contract filled"
+  },
+  "fee_policy": {
+    "gate_reserve": "General taker formula 0.07 * C * P * (1-P), conservative cent-aligned total-cost rounding, multiplier=1 even for published zero-fee series",
+    "actual_accounting": "Sum actual per-fill six-decimal fee_cost (trade fee + rounding fee - rebate), gross fill cost, and separately observed account-balance delta",
+    "known_discrepancy": "KXBTCY is published no-fee at https://kalshi.com/fee-schedule, but demo fill history charged $0.067400 on 5 taker contracts at $0.26, consistent with general taker fee plus direct-member $0.0001 alignment. Flagged; no exemption assumed.",
+    "settlement_fee_assumption_dollars": 0
+  },
+  "real_demo_execution_pilot": {
+    "purpose": "Execution, reconciliation and fee-attribution pilot only; not a powered efficacy test",
+    "enablement": "Requires isolated SQL control execute_enabled=true, kill_switch=false, a merged 40-character preregistration commit, and server-only Z902_ENABLE_ORDERS=true",
+    "max_new_orders_per_run": 1,
+    "max_attempts_per_utc_day": 2,
+    "max_reserved_cost_per_order_dollars": 1.00,
+    "max_reserved_cost_per_utc_day_dollars": 2.00,
+    "max_lifetime_reserved_cost_dollars": 20.00,
+    "max_lifetime_attempts": 20,
+    "max_concurrently_open_pilot_positions": 3,
+    "daily_realized_loss_stop_dollars": 2.00,
+    "lifetime_realized_loss_stop_dollars": 10.00,
+    "pilot_end": "2026-12-29T18:38:36Z or earlier risk stop",
+    "account_exposure_exclusions": "No existing nonzero position or working order in the same ticker or event; no prior Z902 reservation in the event",
+    "uncertain_submission": "Reserve atomically before upstream POST. Any timeout/network ambiguity enters reconcile_required and globally halts new pilot orders; never resubmit blindly. Match by client_order_id and order_id against recent account orders and fills.",
+    "legacy_executor": "DESK_DEMO_TRADING_ENABLED=false during this experiment"
+  },
+  "matched_paper_controls": {
+    "entry": "Same confirmed raw swing and fresh observed book; one hypothetical contract at each arm's executable ask; conservative general taker fee; hold to official resolution",
+    "arms": [
+      "h1a_filtered_fade: all H1a signal and fresh-entry model gates, before account/cap exclusions",
+      "unfiltered_fade: opposite the jump without spread or model-edge filters; still requires strict scope, positive traded volume, >=1h to close, fresh two-sided depth and side ask strictly inside $0.02-$0.98",
+      "unfiltered_momentum: with the jump under the same minimal execution requirements"
+    ],
+    "separation": "Paper P&L is model accounting, never account cash or a claimed Kalshi fill. Unresolved rows remain open/censored; missing values stay null."
+  },
+  "evaluation_plan": {
+    "minimum_duration_days": 14,
+    "minimum_independent_event_clusters": 200,
+    "unit_of_independence": "event_ticker; first eligible observation per arm per event; sibling strikes clustered",
+    "primary_endpoint": "Mean resolution-hold net P&L per independent event for h1a_filtered_fade",
+    "primary_contrast": "Paired event-cluster difference: h1a_filtered_fade minus unfiltered_fade",
+    "secondary_contrast": "Paired event-cluster difference: h1a_filtered_fade minus unfiltered_momentum",
+    "inference": "Event-cluster bootstrap 95% intervals and one-sided sign-flip tests; Benjamini-Hochberg across the two contrasts; report censoring and coverage",
+    "efficacy_threshold": "Only after BOTH >=14 days and >=200 resolved independent event clusters: positive mean net P&L, bootstrap lower bound >0, and adjusted q<0.05. Otherwise insufficient/not established.",
+    "reporting": "Real pilot orders/fills/fees/cash/resolutions, paper controls, and historical backtests are always separate tables and labels. Any parameter change requires a new preregistration version; no silent overwrite."
+  },
+  "official_sources": [
+    "https://docs.kalshi.com/getting_started/api_environments",
+    "https://docs.kalshi.com/getting_started/quick_start_authenticated_requests",
+    "https://docs.kalshi.com/api-reference/orders/create-order-v2",
+    "https://docs.kalshi.com/getting_started/orderbook_responses",
+    "https://docs.kalshi.com/getting_started/fixed_point_migration",
+    "https://docs.kalshi.com/getting_started/fee_rounding",
+    "https://docs.kalshi.com/api-reference/market/get-market-candlesticks",
+    "https://kalshi.com/fee-schedule"
+  ]
+}
