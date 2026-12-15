@@ -133,3 +133,15 @@ jobs:
         run: |
           python3 scripts/verify_site.py
           python3 scripts/verify_audit_site.py
+
+      - name: Validate signing, V2 order normalization, and full repo HTML links
+        run: |
+          set -e
+          node server/kalshi.test.js
+          node scripts/check-links.js
+          python3 -m py_compile server/kalshi_client.py
+          if git grep -n -E "docs\.kalshi\.com/(get_started/|api-reference/markets/|api-reference/series/|api-reference/orders/create-order([^A-Za-z0-9_-]|$))" -- ':!.github/workflows/pages.yml'; then
+            echo "Found broken docs.kalshi.com URL pattern" >&2
+            exit 1
+          fi
+          echo "Signing, link check, and official URL guard passed."
