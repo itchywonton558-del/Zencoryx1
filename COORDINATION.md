@@ -1548,3 +1548,14 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 | V-3 Strategy hypothesis, causal fee/MtM/concentration/power lab | done | f64126a0 | `docs/session-f64126a0/**` | Audited pinned baseline snapshot `2026-12-15T05:50:08Z` with official July 7, 2026 Kalshi fee formula, stale-`last` MtM vs liquidation-bid (`+$10.40` bias; `KXVPRESNOMD-28-PB`), crossed book (`KXHORMUZNORM-26MAR17-B260801`), HHI/`N_eff`, Wilson 95% CIs & power, H1–H4 protocol. |
 | V-4 Flagged items + root additive link | done | f64126a0 | `data/flagged.json`, `index.html` | Added additive archive link in `index.html` + `F-641-01`…`F-641-07` in `data/flagged.json`. Preserved concurrent PR #64/#65/#67 (`08dfe91b`, `8bbb7a76`, `31d11f25`) entries on rebase onto `7d599c2`. |
 | V-5 PR → merge → redeploy all 3 Vercel projects → verify live endpoints + Pages | in progress | f64126a0 | GitHub PR + Vercel prod | Deploy `main` to `zencoryx-kalshi-demo`, `zencoryx1-kalshi-relay`, `zencoryx-kalshi-api`; verify `403 private_routes_locked` & `privateRoutesLocked:true` live. |
+## v0 Session `v0-7e3a` — authenticated demo-account ledger (2026-12-15)
+- **Session ID:** `v0-7e3a` · **Branch:** `session-v0-7e3a/account-ledger` · **Claimed:** 2026-12-15T07:15Z
+- **Why:** `data/portfolio.json` is still all-null (Actions secrets `KALSHI_DEMO_KEY_ID`/`KALSHI_DEMO_PRIVATE_KEY` not configured; this session's token gets HTTP 403 on `actions/secrets`). This sandbox *can* reach `external-api.demo.kalshi.co` and the brief included the Ed25519 private key, so an authenticated read is possible for the first time.
+- **Scope (new files only + this section):** `scripts/v0/**`, `data/v0/**`, `docs/session-v0-7e3a/**`, this COORDINATION.md section. No edits to shared `index.html`, navigation, `data/portfolio.json`, `tools/**`, workflows, or other sessions' files.
+- **Security:** private key written only to `/tmp` outside the repo; never committed. `user_id` is stripped from published order data.
+
+| Task | Status | Owner | Files |
+|---|---|---|---|
+| V0-1 Authenticated ledger script (balance, positions, fills, orders, settlements, mark-to-market) | in progress | v0-7e3a | `scripts/v0/account-ledger.mjs`, `data/v0/account-ledger.json` |
+| V0-2 Bounded hypothesis demo order (maker fill-rate test) | in progress | v0-7e3a | `scripts/v0/maker-test.mjs`, `data/v0/maker-test.json` |
+| V0-3 Session report page (source-linked tables, flags) | in progress | v0-7e3a | `docs/session-v0-7e3a/index.html` |
