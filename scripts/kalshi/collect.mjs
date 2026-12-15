@@ -46,6 +46,13 @@ const flag = (name, def = null) => {
 const API_BASE = String(flag('base', process.env.KALSHI_API_BASE || 'https://external-api.demo.kalshi.co/trade-api/v2')).replace(/\/+$/, '');
 const OUT_DIR = path.resolve(ROOT, String(flag('out', 'data/live')));
 const STATE_FILE = path.resolve(ROOT, String(flag('state', 'data/live/state.json')));
+/**
+ * Durable copy of the engine state that IS committed to git (see .github/workflows/kalshi-live.yml).
+ * The Actions cache alone is not enough: a cache miss (new branch, eviction, first run) resets the
+ * price baselines, so no swing can ever be detected. Committing the state keeps alert history,
+ * tick history and paper positions continuous across runs, branches and manual dispatches.
+ */
+const GIT_STATE_FILE = path.resolve(ROOT, String(flag('git-state', 'data/live/engine-state.json')));
 const DOCS_DATA_DIR = path.resolve(ROOT, String(flag('docs-dir', 'docs/kalshi-live/data')));
 const DEFAULT_OUT_DIR = path.resolve(ROOT, 'data/live');
 const WRITE_DOCS_COPY = OUT_DIR === DEFAULT_OUT_DIR || args.includes('--docs-dir');
@@ -102,14 +109,61 @@ async function newsFor(title) {
   }
 }
 
-function readState() {
+function readStateFrom(file) {
   try {
-    const raw = fs.readFileSync(STATE_FILE, 'utf8');
-    const s = JSON.parse(raw);
+    const s = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (s && s.version === 1 && s.sim && s.sim.strategies) return s;
-  } catch { /* first run */ }
+  } catch { /* missing / unreadable */ }
   return null;
 }
+
+/**
+ * Pick the freshest valid state between the Actions-cache copy and the git-committed copy.
+ * "Freshest" = highest runCount, then highest updatedAt. Never merges, never invents data.
+ */
+function readState() {
+  const cached = readStateFrom(STATE_FILE);
+  const committed = readStateFrom(GIT_STATE_FILE);
+  if (cached && committed) {
+    const a = [cached.runCount || 0, cached.updatedAt || 0];
+    const b = [committed.runCount || 0, committed.updatedAt || 0];
+    const cachedWins = a[0] > b[0] || (a[0] === b[0] && a[1] >= b[1]);
+    return cachedWins ? cached : committed;
+  }
+  return cached || committed || null;
+}
+
+/**
+ * Slim, deterministic state for git: keeps every field the engine needs (baselines,
+ * tick history, alerts, positions, resolutions, run log) and drops nothing silently —
+ * `tracked` metadata is trimmed to the fields alert/portfolio rendering reads.
+ */
+function stateForGit(s, keepHistory = null) {
+  const tracked = {};
+  for (const [ticker, tr] of Object.entries(s.tracked || {})) {
+    tracked[ticker] = {
+      ticker, topic: tr.topic || null, event_ticker: tr.event_ticker || null,
+      event_title: tr.event_title || '', title: tr.title || '', kalshi_url: tr.kalshi_url || '',
+      firstSeen: tr.firstSeen || null, lastSeen: tr.lastSeen || null, watch: Boolean(tr.watch),
+    };
+  }
+  // History is only needed for markets the site can chart; keep those (cap 40 like ticks.json)
+  // and drop the rest so the committed state stays small.
+  const history = {};
+  for (const [ticker, h] of Object.entries(s.history || {})) {
+    if (keepHistory && !keepHistory.has(ticker)) continue;
+    if (Array.isArray(h) && h.length) history[ticker] = h.slice(-40);
+  }
+  return { ...s, tracked, history };
+}
+
+function writeState(next, keepHistory) {
+  fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true });
+  fs.writeFileSync(STATE_FILE, JSON.stringify(next));
+  fs.mkdirSync(path.dirname(GIT_STATE_FILE), { recursive: true });
+  fs.writeFileSync(GIT_STATE_FILE, JSON.stringify(stateForGit(next, keepHistory)));
+}
+
 
 async function supabaseSync({ state, now, newAlerts, newTicks, openedTrades, closedUpdates, newResolutions }) {
   const url = process.env.SUPABASE_URL;
@@ -525,8 +579,7 @@ async function main() {
   };
 
   if (!DRY) {
-    fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true });
-    fs.writeFileSync(STATE_FILE, JSON.stringify(next));
+    writeState(next, new Set([...chartSet, ...pinned]));
     for (const dir of [OUT_DIR, ...(WRITE_DOCS_COPY ? [DOCS_DATA_DIR] : [])]) {
       fs.mkdirSync(dir, { recursive: true });
       for (const [name, data] of Object.entries(staticFiles)) {
@@ -561,7 +614,7 @@ async function main() {
   const lastRunIdx = next.runs.length - 1;
   if (lastRunIdx >= 0) next.runs[lastRunIdx] = { ...next.runs[lastRunIdx], warnings: log.warnings.length, supabase: sync.synced };
   if (!DRY) {
-    fs.writeFileSync(STATE_FILE, JSON.stringify(next));
+    writeState(next, new Set([...chartSet, ...pinned]));
     fs.writeFileSync(path.join(OUT_DIR, 'run-last.json'), JSON.stringify(runRecord, null, 2));
     for (const dir of [OUT_DIR, ...(WRITE_DOCS_COPY ? [DOCS_DATA_DIR] : [])]) {
       fs.writeFileSync(path.join(dir, 'runs.json'), JSON.stringify({ generatedAt: now, runs: next.runs.slice(-40) }));
