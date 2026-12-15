@@ -2038,3 +2038,6 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or other sessions’ scopes.
 
 - Scope extension: `tests/research-dashboard.test.mjs` only, to repair a reproducible acceptance-test failure in the completed Z-4 scope. The test expected an empty paper ledger even after the collector populated it. No production research files changed.
+
+- **Done — acceptance audit:** `docs/acceptance-efaa3d51/index.html` publishes the executive readout and flags, with official Kalshi and vendor references. Reran lab at `bfc03ef` with seed 42 / 1,000 reps: H1 −$28.41 over 19; H2 −$72.79 over 36; H3 no qualifying trades. No shared data regenerated in the commit. All six non-GitHub requested connectors passed credential validation; operational synchronization not verified. Existing saved account was dry-run; no order submitted and no credentials persisted.
+- **Verification:** `npm run check` passed after making the unauthenticated/empty portfolio test deterministic; 236 HTML documents, 3,100 relative links, zero broken. This is not a full re-verification of every historical market row against the exchange.
