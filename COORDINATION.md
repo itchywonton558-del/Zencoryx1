@@ -1061,3 +1061,24 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 - **Broken links fixed:** `reports/a9a54808/a9_landing.html` had 26 broken relative links (written as if served from repo root). Added `<base href="../../">`; local crawl of 149 HTML files now reports 0 broken internal links.
 - **Flag (needs review):** Vercel check `zencoryx-kalshi-api` fails with "Deployment rate limited — retry in 24 hours" on both `main` (7550484) and PR #41. Not a code failure; GitHub Pages (legacy build) is the publish target and the `validate` workflow passes.
 - **Flag (needs review):** Trading/portfolio features need the Ed25519 private key, which is not in this repo or the env (only the key ID was provided). Authenticated demo trading remains unexecuted; public market data only. The key ID was posted in plain text in the brief; consider rotating it at https://demo.kalshi.co/account/profile.
+
+---
+
+## Session `ce231922` — final consolidation, live alert continuity, Pages verification (2026-12-15)
+- **Session ID:** `ce231922` · **Branch:** `arena/ce231922-zencoryx1` (Arena-fixed; not renamed/switched) · **Base:** `49ec60f` (main, merge of PR #41)
+- **Claimed at:** 2026-12-15T05:05Z (UTC)
+- **Why this session:** every earlier board item is `done` or `needs review`; no claim newer than 60 minutes. Remaining gap observed at claim time: the canonical live desk (`docs/kalshi-live/`) had a snapshot from 2026-12-14T23:46Z, an **empty alert feed** (`alerts: []`), and the root landing page still exposes parallel-session variants in navigation. This session consolidates navigation, keeps the live data fresh, and re-verifies the published site.
+
+| Task | Status | Owner | Scope (files) | Notes |
+|---|---|---|---|---|
+| C-1 Claim + repo review | in progress | ce231922 | `COORDINATION.md` | Append-only claim/log section. |
+| C-2 Re-verify Kalshi official docs (endpoints, auth, market/event/orderbook schema, WS) | in progress | ce231922 | `docs/verification-ce231922.md`, source register | docs.kalshi.com only; each claim gets a link or is marked unverified. |
+| C-3 Live-data continuity: collector run + alert history | in progress | ce231922 | `scripts/kalshi/**`, `data/live/**`, `docs/kalshi-live/data/**` | Alerts must come from measured price changes only. |
+| C-4 Root landing/navigation consolidation | in progress | ce231922 | `index.html` (additive links + nav labels), `docs/kalshi-live/**` | No deletion of other sessions' files; archive links stay reachable. |
+| C-5 Broken-link fix in root link checker | in progress | ce231922 | `scripts/check-links.js` | Honour `<base href>`; do not edit others' report pages. |
+| C-6 Integration PR → main, merge, verify Pages deploy | in progress | ce231922 | whole repo (integration) | Record PR link + merge commit + Pages status here. |
+
+### Rules this session follows
+- No private key, API key ID, or signing secret is written to any tracked file; public, unauthenticated market data only.
+- No value is inferred. If the demo API does not return a field, it stays blank and is listed on the Flagged for Review page.
+- Other sessions' files are preserved; only additive edits and clearly-owned files are changed.
