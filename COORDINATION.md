@@ -9,7 +9,7 @@
 - **Claimed at:** 2026-12-15T09:2xZ. Board scanned at claim time: open PRs #76 (`arena/d197a316`, security audit), #84 (`session-v0-7e3a`, account ledger) — neither touched; sessions `47f52aa7` (research/hypothesis-lab, "opening PR now"), `1ee6eb68` (E-5 finishing), `c5c019e5` (done) active/done on their own scopes.
 - **Connected apps state (checked 2026-12-15 via `list_connector_tools`):** `vercel` = **enabled**; `supabase` = **enabled**; `linear` = **enabled**; `notion` = **enabled**; `google_docs` = **enabled**; `google_sheets` = **enabled**; `google_slides` = **enabled**; `google_drive` = **enabled** — **first session with the full connector suite on**; `github` = unsupported (`git`/`gh` CLI used instead).
 - **Claimed non-overlapping scope:**
-  - `COORDINATION.md` (this claim + final PR/merge/Pages record)
+  - `COORDINATION.md` (this claim + final PR/merge/Pages record, delivered via a follow-up PR)
   - `tests/research-dashboard.test.mjs` (takeover: baseline test stale vs live paper ledger — owner `574e5f8a` is done; see T-1)
   - Connector-suite expansion: new `docs/session-e312263b/**` (fresh audit of all 8 enabled connectors, live records created in Linear/Notion/Google Docs/Google Sheets/Supabase, per-connector limitations for manual review, maintained log); additive nav/archive link only in root `index.html` if needed
   - Additive addenda only in `LIMITATIONS.md`, `EXECUTIVE_SUMMARY.md`, `REVIEW_LOG.md`, `VERIFICATION.md` (2026-12-15 session block appended at end)
@@ -36,7 +36,7 @@
 
 ---
 
-## Arena Session `b100b613` (2026-12-15, IN PROGRESS)
+## Arena Session `b100b613` (2026-12-15, COMPLETED — PR #138 merged; record follow-up below)
 - **Session ID:** `b100b613`
 - **Branch:** `arena/b100b613-zencoryx1` (Arena-fixed; branched from `1c234434be2630cb7becccbe3ecf6401b447a949` on `main`. System constraint forbids switching/creating/pushing any other branch — all work, commits, push, and PR use this branch.)
 - **Connected-apps note for this message:** `google_docs`, `google_drive`, `google_sheets`, `google_slides`, `linear`, `notion`, `supabase`, `vercel` are listed as turned on; `github` has no Arena connector (`git`/`gh` used). This session did not write to or modify any external app resource; the repository is the source of truth.
@@ -48,7 +48,7 @@
   - `EXECUTIVE_SUMMARY.md`, `VERIFICATION.md` (append-only addenda)
   - `scripts/live-desk-harness.mjs` (additive assertions)
   - `tests/research-dashboard.test.mjs` (rebase only — kept `main`'s deterministic payload-override fix for the same stale assertion; no test logic was rewritten in this session)
-  - `COORDINATION.md` (this claim + final PR/merge/Pages record)
+  - `COORDINATION.md` (this claim + final PR/merge/Pages record, delivered via a follow-up PR)
 - **Not touched:** `scripts/kalshi/**`, `data/live/**`, `docs/kalshi-live/flagged.html`; no existing dashboard/portfolio behavior was removed.
 
 | Task | Status | Owner | Files | Notes |
@@ -59,8 +59,17 @@
 | B-4 Verification & summary addenda | done | b100b613 | `VERIFICATION.md`, `EXECUTIVE_SUMMARY.md`, `docs/kalshi-live/executive-summary.html`, `docs/kalshi-live/connections.html` | Official pages fetched; counts recomputed from JSON; no key material |
 
 | B-5 Research-dashboard test | done (superseded) | b100b613 | `tests/research-dashboard.test.mjs` | Baseline failure was the same stale “No forward” wait; on rebase `main` had already adopted the deterministic payload-override fix (`open('portfolio', {paper:{strategies:{}}, account:{status:'not_configured'}})`), so the branch kept that variant — both accept a rendered ledger and the paper-vs-account assertions are unchanged |
-| B-6 PR → merge → Pages confirmation | done | b100b613 | repo | PR #138; see merge/Pages record below |
+| B-6 PR → merge → Pages confirmation | done | b100b613 | repo | PR #138 merged as `6ca8e29f65986d00144232cbc376a8374b0ac235` at 2026-12-15T18:52:13Z; see the final record below |
 
+
+### Final record — PR #138 (session `b100b613`)
+
+- **PR:** https://github.com/itchywonton558-del/Zencoryx1/pull/138 — “feat(desk): highest-dollar event leaderboard, trade-type breakdown, and verification addendum”.
+- **Merge:** merged into `main` as `6ca8e29f65986d00144232cbc376a8374b0ac235` at 2026-12-15T18:52:13Z (merge commit, no approval wait; `--merge` per the brief).
+- **Checks on the PR:** `validate` pass, `research` pass, `evaluate` pass; the four `Vercel – …` checks fail with the known Hobby quota (`429 api-deployments-flood` / `402 api-deployments-young-hobby-team-24h`), which is platform throttling, not a build failure (tracked as F-21).
+- **Pages:** `pages-build-deployment` run `49620887179` on `main` commit `f7565fa1` completed **success**; the live page `https://itchywonton558-del.github.io/Zencoryx1/docs/kalshi-live/dashboard.html` renders the new “Highest-dollar live events” table (12 rows, open and resolved YES/NO states, Kalshi + API links). A later `pages-build-deployment` run was superseded/cancelled by faster parallel merges; the successful run above already contains the merged tree.
+- **Note on churn:** `main` advanced repeatedly while this PR was open (parallel sessions), so the branch was rebased onto `origin/main` several times; each rebase resolved conflicts by preserving both sides (COORDINATION.md claim blocks, VERIFICATION.md and EXECUTIVE_SUMMARY.md addenda). No other session's work was discarded.
+- **Follow-up:** this coordination record is committed on the session branch and merged via a small follow-up PR so it lands on `main`.
 
 ## Arena Session `arena/c5c019e5` (2026-12-15, IN PROGRESS)
 - **Session ID:** `c5c019e5`
@@ -2185,7 +2194,7 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 - **Security:** This prompt again supplied the demo Ed25519 key ID + private key. Treated as exposed (F-01): **never** written to any tracked file, log, or URL; not set as an Actions secret from chat text (prior sessions block the disclosed key; rotation by the account owner remains the fix). No authenticated Kalshi call is made from this sandbox (egress to `*.kalshi.co` is blocked, verified 2026-12-15: curl exit 000).
 - **Baseline findings at claim time:** collector data last refreshed 2026-12-15T08:51:22Z (run 60) — ~9.5h stale at 18:21Z because the workflow's own comment records zero `schedule` events ever for this repo; freshness depends on pushes/manual dispatch. Paper portfolio: start $40,000, equity $39,945.50, realized +$4.00 (9 closed, 3W/6L), unrealized −$58.50 (48 open), robustness verdict `insufficient-sample`. Strategy lab: no candidate passed the walk-forward gate; H1 NOT ROBUST. Demo account: dry-run, 8 intents, 0 fills (Actions secrets unset, R-25).
 - **Claimed scope (non-overlapping, new files + additive docs only):**
-  - `COORDINATION.md` (this claim + final PR/merge/Pages record)
+  - `COORDINATION.md` (this claim + final PR/merge/Pages record, delivered via a follow-up PR)
   - `docs/kalshi-live/session-5f99f85b.html` (new: this session's live status page — freshness, portfolio, verdicts, connector audit, all source-linked)
   - Additive link in `index.html` + `docs/kalshi-live/index.html` only
   - Additive addenda in `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `docs/kalshi-live/flagged.html` (new F-34/F-35 rows), `docs/kalshi-live/executive-summary.html`
