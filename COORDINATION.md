@@ -1061,3 +1061,23 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 - **Broken links fixed:** `reports/a9a54808/a9_landing.html` had 26 broken relative links (written as if served from repo root). Added `<base href="../../">`; local crawl of 149 HTML files now reports 0 broken internal links.
 - **Flag (needs review):** Vercel check `zencoryx-kalshi-api` fails with "Deployment rate limited — retry in 24 hours" on both `main` (7550484) and PR #41. Not a code failure; GitHub Pages (legacy build) is the publish target and the `validate` workflow passes.
 - **Flag (needs review):** Trading/portfolio features need the Ed25519 private key, which is not in this repo or the env (only the key ID was provided). Authenticated demo trading remains unexecuted; public market data only. The key ID was posted in plain text in the brief; consider rotating it at https://demo.kalshi.co/account/profile.
+
+---
+
+## Session `45ae56dd` — connected-tools & limitations manual-review section (2026-12-15)
+- **Session ID:** `45ae56dd` · **Branch:** `arena/45ae56dd-zencoryx1` (Arena-fixed; not renamed/switched) · **Base:** `7550484` (main at start); fast-forwarded to `49ec60f` (merge of PR #41) before claiming.
+- **Claimed at:** 2026-12-15T04:55Z (UTC)
+- **Non-overlap check:** at claim time the only other active session was `ce231922` (branch `arena/ce231922-zencoryx1`, claim 528a42b at 04:47Z), scoped to `docs/verification-ce231922.md`, `scripts/kalshi/**`, `data/live/**`, `docs/kalshi-live/**`, `docs/kalshi-live/data/**`, root `index.html`, `scripts/check-links.js`, and final integration. This session does **not** touch any of those paths. All connector apps are disconnected/unsupported in this session (checked before claiming), so no external app is written.
+
+| Task | Status | Owner | Scope (files) | Notes |
+|---|---|---|---|---|
+| S-1 Claim + connector state audit | in progress | 45ae56dd | `COORDINATION.md` (append only) | Record connector results (github/google docs/google sheets unsupported; vercel/supabase/linear/notion/google_drive disconnected). |
+| S-2 Independent official-source verification (Kalshi docs + live demo API reads via out-of-sandbox fetch) | in progress | 45ae56dd | `tools/connected-tools.html`, `tools/connected-tools.json` | Public unauthenticated GETs only; no keys. |
+| S-3 "Connected Tools & Limitations — Manual Review" section (table format, official source link per row, unverified values blank + flagged) | in progress | 45ae56dd | `tools/connected-tools.html`, `tools/connected-tools.json`, `tools/README.md`, `docs/connected-tools-45ae56dd.md` | Additive only; links added from `a9.html` and `verified/index.html` (own-new link only). |
+| S-4 Issue/limitations log for further review | in progress | 45ae56dd | `tools/connected-tools.json` (`flagged` array), `docs/connected-tools-45ae56dd.md` | Logged, non-blocking. |
+| S-5 PR → main, merge, verify Pages deploy | in progress | 45ae56dd | whole repo (integration of own scope only) | Record PR link + merge result here. |
+
+### Rules this session follows
+- No private key, API key ID, or signing secret is written to any tracked file; public, unauthenticated market data only. The key ID from the brief is not stored anywhere in the repo.
+- No value is inferred. If a value cannot be confirmed from an official source it is left blank and listed on the Flagged for Review page.
+- Other sessions' files are preserved; edits are additive and limited to the scope above.
