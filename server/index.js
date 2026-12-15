@@ -15,6 +15,7 @@
  */
 const express = require('express');
 const crypto = require('crypto');
+const { privateRouteDecision, tokenConfigured } = require('./desk-gate.js');
 
 const app = express();
 app.use(express.json({ limit: '64kb' }));
@@ -72,6 +73,7 @@ app.get('/api/health', (req, res) => {
   res.json({
     ok: true, service: 'zencoryx1-kalshi-backend', demo: true,
     base: BASE_URL, authConfigured: Boolean(KEY_ID && privateKey),
+    privateRoutesLocked: !tokenConfigured(),
     ordersEnabled: process.env.KALSHI_ALLOW_DEMO_ORDERS === '1',
     time: new Date().toISOString(),
   });
@@ -109,7 +111,6 @@ app.get('/api/series/:seriesTicker/markets/:ticker/candlesticks', async (req, re
 // (x-desk-token header or Authorization: Bearer). Without a token they return 403.
 // See server/desk-gate.js. Public market-data routes above need no auth (official docs:
 // https://docs.kalshi.com/getting_started/quick_start_market_data).
-const { privateRouteDecision } = require('./desk-gate.js');
 function requireAuth(req, res) {
   if (!KEY_ID || !privateKey) { res.status(401).json({ error: 'auth_not_configured', detail: 'Set KALSHI_KEY_ID and KALSHI_PRIVATE_KEY on the server (Vercel env vars). Never expose the private key in the browser.' }); return false; }
   const gate = privateRouteDecision(req);

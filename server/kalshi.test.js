@@ -8,6 +8,7 @@ const crypto = require('crypto');
 const { signRequest } = require('./kalshi');
 const { signedPathFor, signedHeaders } = require('../api/a9-signing');
 const { buildV2OrderPayload } = require('../api/a9-order');
+const { privateRouteDecision, tokenConfigured } = require('./desk-gate');
 
 const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519');
 const timestamp = String(Date.now());
@@ -53,5 +54,26 @@ assert.strictEqual(buildV2OrderPayload({ ticker: 'KXTEST-1', side: 'yes', count:
 assert.strictEqual(buildV2OrderPayload({ ticker: 'KXTEST-1', side: 'no', count: 3, price: 0.35 }), null);
 assert.strictEqual(buildV2OrderPayload({ ticker: 'KXTEST-1', side: 'invalid', count: 1, price: 0.5 }), null);
 console.log('PASS: api/a9-order V2 single-book validation verified');
+
+// server/desk-gate: fail-closed DESK_ACCESS_TOKEN behavior (F-45-01 regression guard).
+const prevDeskToken = process.env.DESK_ACCESS_TOKEN;
+try {
+  delete process.env.DESK_ACCESS_TOKEN;
+  assert.strictEqual(tokenConfigured(), false, 'tokenConfigured must be false when unset');
+  const locked = privateRouteDecision({ headers: {} });
+  assert.strictEqual(locked.status, 403, 'private routes must fail closed with 403 when token unset');
+  assert.strictEqual(locked.body.error, 'private_routes_locked');
+
+  process.env.DESK_ACCESS_TOKEN = 'throwaway-desk-token-test';
+  assert.strictEqual(tokenConfigured(), true, 'tokenConfigured must be true when set');
+  assert.strictEqual(privateRouteDecision({ headers: {} }).status, 401);
+  assert.strictEqual(privateRouteDecision({ headers: { 'x-desk-token': 'wrong-token' } }).status, 401);
+  assert.strictEqual(privateRouteDecision({ headers: { 'x-desk-token': 'throwaway-desk-token-test' } }).status, 0);
+  assert.strictEqual(privateRouteDecision({ headers: { authorization: 'Bearer throwaway-desk-token-test' } }).status, 0);
+  console.log('PASS: server/desk-gate fail-closed auth verified');
+} finally {
+  if (prevDeskToken === undefined) delete process.env.DESK_ACCESS_TOKEN;
+  else process.env.DESK_ACCESS_TOKEN = prevDeskToken;
+}
 
 console.log('All kalshi signing tests passed.');
