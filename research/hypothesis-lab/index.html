@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strategy Hypothesis &amp; Robustness Lab · Zencoryx1 Kalshi Demo</title>
+<style>
+:root{
+  --bg:#08101a;--panel:#101b2b;--panel-2:#142236;--border:#24354c;
+  --text:#e9f1fb;--muted:#93a7c0;--teal:#5eead4;--blue:#60a5fa;
+  --amber:#fbbf24;--red:#f87171;--green:#4ade80;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 18px 64px}
+header{border-bottom:1px solid var(--border);padding-bottom:18px;margin-bottom:22px}
+.crumbs{font-size:.86rem;color:var(--muted);margin-bottom:10px}
+h1{font-size:clamp(1.6rem,3vw,2.3rem);margin:0 0 8px;letter-spacing:-.02em}
+h2{font-size:1.25rem;margin:0 0 10px;letter-spacing:-.01em}
+h3{font-size:1rem;margin:14px 0 8px;color:var(--muted);font-weight:600}
+p{margin:0 0 10px;color:#cbd8e8}
+.lead{max-width:84ch;font-size:1.02rem;color:#c5d5e9}
+.banner{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0}
+.kpi{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px}
+.kpi .label{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .val{font-size:1.45rem;font-weight:700;font-variant-numeric:tabular-nums;margin-top:4px}
+.kpi .sub{font-size:.8rem;color:var(--muted);margin-top:2px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;margin:18px 0;overflow:hidden}
+.card.alert{border-color:#5c2d31;background:linear-gradient(180deg,#1a141d,var(--panel))}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0 16px}
+label.ctrl{display:inline-flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted);background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:6px 10px}
+select,button{background:#0c1623;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:5px 9px;font:inherit;font-size:.86rem}
+button{cursor:pointer}button.active{border-color:var(--teal);color:var(--teal);background:#0f282a}
+.table-wrap{overflow-x:auto;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;white-space:nowrap;background:var(--panel-2)}
+td.num,th.num{text-align:right;white-space:nowrap}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.75rem;font-weight:700;letter-spacing:.03em;white-space:nowrap}
+.pill.fail{background:#3b161b;color:var(--red)}
+.pill.inc{background:#3a2b0d;color:var(--amber)}
+.pill.pass{background:#123524;color:var(--green)}
+.pill.info{background:#152942;color:var(--blue)}
+.pos{color:var(--green)}.neg{color:var(--red)}.warn{color:var(--amber)}.muted{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px}
+svg.chart{width:100%;height:auto;display:block;background:#0b1522;border:1px solid var(--border);border-radius:10px;padding:6px}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem}
+pre{background:#09111c;border:1px solid var(--border);border-radius:10px;padding:12px;overflow:auto;color:#d6e4f5;max-height:320px}
+.small{font-size:.82rem;color:var(--muted)}
+.topic-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--border);font-size:.82rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="crumbs">
+    <a href="../../index.html">← Root Landing</a> ·
+    <a href="../../docs/kalshi-live/index.html">Live Desk</a> ·
+    <a href="../../docs/session-8bbb7a76/strategy-lab.html">Pre-Registered Protocol</a> ·
+    <a href="../stress/index.html">Event Stress Tool</a> ·
+    <a href="../delay/index.html">Execution Delay Replay</a> ·
+    <a href="../../flagged.html">Flagged for Review</a>
+  </div>
+  <h1>Strategy Hypothesis &amp; Robustness Lab</h1>
+  <p class="lead">End-to-end, reproducible quantitative backtest and robustness audit of Kalshi demo trading hypotheses using real captured 7-day hourly candlesticks, official July 7, 2026 Kalshi fees, live orderbook depth, alert deduplication, event-cluster bootstrap confidence intervals, and an offline Ed25519 Create Order (V2) dry-run harness. <b>No fabricated prices. No strategy is promoted without clearing all 6 robustness gates.</b></p>
+  <div class="banner" id="kpis">
+    <div class="kpi"><div class="label">Loading…</div><div class="val">—</div><div class="sub">Reading ./results.json</div></div>
+  </div>
+</header>
+
+<section class="card alert" id="exec-summary">
+  <h2>Executive Summary &amp; Bottom-Line Verdict</h2>
+  <p id="verdict-line">Loading verified results…</p>
+  <ul style="margin:8px 0 0 18px;color:#d0ddec;font-size:.92rem" id="exec-bullets"></ul>
+</section>
+
+<section class="card">
+  <h2>1. Strategy Hypothesis &amp; Robustness Matrix (3-Bar Horizon)</h2>
+  <p class="small">Switch between <b>Matched Cohort</b> (apples-to-apples exact same <code>(ticker, signalTs)</code> entries across all fill models — eliminates missing-quote survivorship bias) and <b>Full Available Sample</b> (all bars where each fill model can price entry &amp; exit). Walk-forward split divides signals chronologically at the median timestamp (<code id="split-iso">—</code>). Reproduce with <code>node research/hypothesis-lab/backtest.mjs</code>.</p>
+  <div class="controls">
+    <label class="ctrl">Cohort
+      <select id="cohort-mode">
+        <option value="matched">Matched Cohort (Apples-to-Apples)</option>
+        <option value="full">Full Available Sample</option>
+      </select>
+    </label>
+    <label class="ctrl">Fill Model
+      <select id="fill-model">
+        <option value="next_bar_ask" selected>Next-Bar Ask/Bid (Taker + Fees)</option>
+        <option value="next_bar_mid">Next-Bar Mid (Maker + Fees)</option>
+        <option value="naive_signal_close">Naive Signal Close (Biased, No Fees)</option>
+        <option value="next_bar_ask_plus_2c">Next-Bar Ask/Bid + 2¢ Slip (Taker)</option>
+        <option value="next_bar_ask_plus_5c">Next-Bar Ask/Bid + 5¢ Slip (Taker)</option>
+      </select>
+    </label>
+    <label class="ctrl">Split
+      <select id="split-mode">
+        <option value="full" selected>Full Period</option>
+        <option value="inSample">In-Sample (First 50%)</option>
+        <option value="outOfSample">Out-of-Sample (Last 50%)</option>
+      </select>
+    </label>
+  </div>
+  <div class="table-wrap">
+    <table id="strategy-table">
+      <thead>
+        <tr>
+          <th>Strategy</th>
+          <th class="num">Trades</th>
+          <th class="num">Events</th>
+          <th class="num">Gross $</th>
+          <th class="num">Fees $</th>
+          <th class="num">Net $</th>
+          <th class="num">Win %</th>
+          <th class="num">Cluster 95% CI ($)</th>
+          <th class="num">Holm p</th>
+          <th class="num">Ex-Best Event $</th>
+          <th>Verdict</th>
+          <th>Source</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="small" style="margin-top:8px">Sample gate: <span class="pill warn">200 independent events required</span> per strategy before any profitability claim. Bootstrap: 2,000 deterministic event-clustered resamples (<code>seed=20261215</code>) preserving within-event strike correlation. Holm-Bonferroni corrects across the 6 non-baseline hypotheses.</p>
+</section>
+
+<section class="grid2">
+  <div class="card" style="margin:0">
+    <h2>2. Execution Drag Chart (Matched Cohort)</h2>
+    <p class="small">Compares exact same signal timestamps under Naive Close (0 fee, look-ahead) vs Next-Bar Mid (Maker) vs Next-Bar Ask/Bid (Taker) vs +2¢ Slippage (Taker).</p>
+    <svg id="chart-drag" class="chart" viewBox="0 0 600 290" aria-label="Matched cohort execution drag chart"></svg>
+  </div>
+  <div class="card" style="margin:0">
+    <h2>3. Official Kalshi Fee Curve (10 Contracts)</h2>
+    <p class="small">Effective July 7, 2026 (<a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">PDF ↗</a>). Taker M=1 (<code>0.07·C·P·(1-P)</code>), Maker M=1 (<code>0.0175·C·P·(1-P)</code>, e.g. <code>KXAAAGASM</code>, <code>KXPGATOUR</code>), and 0-fee series (<code>KXBTCY</code>, <code>KXETHY</code>).</p>
+    <svg id="chart-fees" class="chart" viewBox="0 0 600 290" aria-label="Kalshi fee curve chart"></svg>
+  </div>
+</section>
+
+<section class="card">
+  <h2>4. Holding Horizon Decay Curve (1, 2, 3, 6, 12 Bars &amp; Settlement)</h2>
+  <p class="small">Tests whether fade/momentum/carry net P&amp;L survives longer holding windows or is pure bid-ask bounce. Settlement exits incur $0 exit fee per official fee schedule.</p>
+  <div class="controls">
+    <label class="ctrl">Horizon Fill Model
+      <select id="horizon-fill">
+        <option value="next_bar_ask" selected>Next-Bar Ask/Bid (Taker)</option>
+        <option value="next_bar_mid">Next-Bar Mid (Maker)</option>
+      </select>
+    </label>
+  </div>
+  <div class="grid2">
+    <svg id="chart-horizon" class="chart" viewBox="0 0 600 260" aria-label="Holding horizon decay chart"></svg>
+    <div class="table-wrap"><table id="horizon-table"><thead><tr><th>Horizon</th><th class="num">H1 Fade $</th><th class="num">H2 Mom $</th><th class="num">H4 Tight $</th><th class="num">H6 Carry $</th><th>Source</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>5. Topic Regime Breakdown (5 In-Scope Topics Kept Separate)</h2>
+  <p class="small">Gas prices, elections, culture, crypto, and golf are never pooled silently. Select a topic tab to filter the market &amp; resolution summary.</p>
+  <div class="topic-tabs" id="topic-tabs"></div>
+  <div class="table-wrap">
+    <table id="topic-table">
+      <thead><tr><th>Topic</th><th class="num">Tick Markets</th><th class="num">H1 Naive $</th><th class="num">H1 Mid $</th><th class="num">H1 Taker $</th><th class="num">H6 Taker $</th><th class="num">Resolved (NO/YES)</th><th>Official Source</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="grid2">
+  <div class="card" style="margin:0">
+    <h2>6. Orderbook Liquidity &amp; Capacity Audit</h2>
+    <p class="small" id="ob-summary">Loading…</p>
+    <div class="table-wrap">
+      <table id="ob-table">
+        <thead><tr><th>Ticker</th><th>State</th><th class="num">Spread</th><th class="num">Ask Depth</th><th class="num">10-ct Fill</th><th class="num">100-ct Fill</th><th>API</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card" style="margin:0">
+    <h2>7. Alert Deduplication &amp; Live Paper Ledger Audit</h2>
+    <p class="small" id="alert-audit-summary">Loading…</p>
+    <div class="controls" style="margin:8px 0">
+      <label class="ctrl">Fee Rounding
+        <select id="fee-rounding">
+          <option value="cent" selected>Cent-Up (PDF Table — Conservative)</option>
+          <option value="centicent">Centicent-Up (PDF Prose)</option>
+        </select>
+      </label>
+    </div>
+    <div class="table-wrap">
+      <table id="ledger-table">
+        <thead><tr><th>Strategy</th><th>Ticker</th><th>Side/Res</th><th class="num">Gross $</th><th class="num">Taker Fee $</th><th class="num">Net $</th><th>API</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <h3>Top Open Event Concentration (44 Open Positions)</h3>
+    <div class="table-wrap">
+      <table id="conc-table">
+        <thead><tr><th>Event</th><th>Topic</th><th class="num">Positions</th><th class="num">Cost $</th><th class="num">Share</th><th>Source</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>8. End-to-End Create Order (V2) Ed25519 Dry-Run Harness</h2>
+  <p class="small"><code>research/hypothesis-lab/v2-dryrun.mjs</code> builds a validated V2 <code>POST /portfolio/events/orders</code> payload, enforces demo-only host allowlists and notional caps, signs with an ephemeral throwaway Ed25519 keypair, and verifies the signature offline. <b>No live order executed.</b> To test against a rotated demo key on an unrestricted host, export <code>KALSHI_KEY_ID</code>, <code>KALSHI_PRIVATE_KEY</code>, and <code>KALSHI_ALLOW_DEMO_ORDERS=1</code> (never commit keys).</p>
+  <pre id="v2-receipt">Loading dry-run receipt…</pre>
+</section>
+
+<section class="card">
+  <h2>9. Connected Tools Suite &amp; Limitations Log (Live Audit 2026-12-15)</h2>
+  <p class="small">Reflects actual <code>list_connector_tools</code> responses and live probes observed in session <code>arena-47f52aa7</code>.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Tool / Service</th><th>Status (2026-12-15)</th><th>Verified Observation &amp; Limitation</th><th>Resolution / Next Step</th><th>Official Docs</th></tr></thead>
+      <tbody>
+        <tr><td><b>Vercel</b></td><td><span class="pill pass">ENABLED</span></td><td>Team <code>vercx</code> (3 projects). <code>zencoryx-kalshi-demo</code> prod serves live public Kalshi reads but is stuck at commit <code>49ec60f</code> (pre-<code>desk-gate.js</code> F-45-01; <code>/api/health</code> hardcodes <code>authConfigured:false</code> even though <code>KALSHI_KEY_ID</code> &amp; <code>KALSHI_PRIVATE_KEY</code> env vars are set). <code>zencoryx-kalshi-api</code> prod is <code>ERROR</code> (<code>backend/</code> did not exist at <code>49ec60f</code>). Calling <code>create_deployment</code> returned <b>429 Too Many Requests (<code>api-deployments-flood</code>)</b> due to parallel pushes triggering 3 builds/push.</td><td>Disable preview auto-deploys on redundant projects (or set Ignored Build Step) to stop flood limits; redeploy <code>zencoryx-kalshi-demo</code> from <code>main</code> once cooldown clears to lock signed routes with <code>DESK_ACCESS_TOKEN</code> fail-closed 403.</td><td><a href="https://vercel.com/docs/limits/overview" target="_blank" rel="noopener">Vercel limits ↗</a></td></tr>
+        <tr><td><b>GitHub</b></td><td><span class="pill info">CLI OK</span></td><td>Connector returned <code>unsupported</code>; pre-authenticated <code>git</code>/<code>gh</code> CLI works for commits, PRs, merges, and Actions. Repo is <b>public</b> (<code>isPrivate:false</code>). Pages legacy source <code>main:/</code> remains live.</td><td>Keep private keys strictly out of Git; Arena fixes active branch to <code>arena/47f52aa7-zencoryx1</code> (logged in <code>COORDINATION.md</code>).</td><td><a href="https://docs.github.com/en/pages" target="_blank" rel="noopener">GitHub Pages ↗</a></td></tr>
+        <tr><td><b>Supabase</b></td><td><span class="pill fail">DISCONNECTED</span></td><td>Connector returned <code>disconnected</code>. Cannot verify live tables, RLS, or Edge Function logs in this session; historical IDs preserved in <code>COORDINATION.md</code>.</td><td>Reconnect in Arena to enable persistent server-side ticks, alerts, and trade ledger writes.</td><td><a href="https://supabase.com/docs/guides/database/postgres/row-level-security" target="_blank" rel="noopener">Supabase RLS ↗</a></td></tr>
+        <tr><td><b>Linear</b></td><td><span class="pill fail">DISCONNECTED</span></td><td>Connector returned <code>disconnected</code>. Cannot update team <code>X24</code> issues (e.g. key rotation <code>X24-2</code>) today.</td><td>Reconnect in Arena; repo <code>COORDINATION.md</code> serves as canonical board.</td><td><a href="https://linear.app/developers/graphql" target="_blank" rel="noopener">Linear API ↗</a></td></tr>
+        <tr><td><b>Notion</b></td><td><span class="pill fail">DISCONNECTED</span></td><td>Connector returned <code>disconnected</code>. Cannot sync documentation mirrors today.</td><td>Reconnect in Arena; HTML/Markdown files in repo are canonical.</td><td><a href="https://developers.notion.com/reference/intro" target="_blank" rel="noopener">Notion API ↗</a></td></tr>
+        <tr><td><b>Google Docs</b></td><td><span class="pill fail">DISCONNECTED</span></td><td>Connector returned <code>disconnected</code>. Cannot append executive summary mirror today.</td><td>Reconnect in Arena; <code>EXECUTIVE_SUMMARY.md</code> &amp; this report are canonical.</td><td><a href="https://developers.google.com/workspace/docs/api/how-tos/overview" target="_blank" rel="noopener">Docs API ↗</a></td></tr>
+        <tr><td><b>Google Sheets</b></td><td><span class="pill fail">DISCONNECTED</span></td><td>Connector returned <code>disconnected</code>. Cannot append trade/alert tables today.</td><td>Reconnect in Arena; <code>results.json</code> &amp; <code>data/*.csv</code> are canonical.</td><td><a href="https://developers.google.com/workspace/sheets/api/guides/concepts" target="_blank" rel="noopener">Sheets API ↗</a></td></tr>
+        <tr><td><b>Kalshi Demo API (Sandbox Egress)</b></td><td><span class="pill inc">RESTRICTED</span></td><td>Bash egress allowlist blocks <code>*.kalshi.co</code>; live unauthenticated read verified via web fetch (<code>exchange/status</code> + Vercel relay <code>/api/markets</code> active 2026-12-15T07:09:50Z). No authenticated calls run from sandbox.</td><td>Run live collector via GitHub Actions; run signed tests only on Vercel/Node host with a rotated key.</td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Kalshi envs ↗</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>10. Suggestions to Make the Site More Live &amp; Interactive</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Priority</th><th>Upgrade</th><th>Impact on Trading Decisions</th><th>Official Basis</th></tr></thead>
+      <tbody>
+        <tr><td><span class="pill fail">P0</span></td><td><b>Deduplicate alerts on <code>(ticker, ts)</code></b> in <code>scripts/kalshi/engine.mjs</code></td><td>Removes 19%–24% inflation (13 duplicate pairs out of 67 alerts) by merging simultaneous <code>last_price</code> + <code>quote_mid</code> fires into one alert with both tags.</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets ↗</a></td></tr>
+        <tr><td><span class="pill fail">P0</span></td><td><b>Add official fee &amp; spread-cap gates to live paper engine</b></td><td>Tracks true net expectancy (not zero-fee gross) and refuses wide-spread or empty-book paper fills (52.4% of captured orderbooks cannot fill 10 YES buys).</td><td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Fee Schedule ↗</a></td></tr>
+        <tr><td><span class="pill inc">P1</span></td><td><b>WebSocket relay worker (Fly/Railway/VPS)</b></td><td>Replaces 15-min REST polling with sub-second <code>ticker</code> + <code>trade</code> + <code>orderbook_delta</code> streams so charts truly support seconds / minutes / hours tabs and catch fleeting swings.</td><td><a href="https://docs.kalshi.com/websockets/websocket-connection" target="_blank" rel="noopener">Kalshi WS ↗</a></td></tr>
+        <tr><td><span class="pill inc">P1</span></td><td><b>Per-event risk cap (max 2 open positions/event)</b></td><td>Eliminates 68.2% top-3 event concentration (<code>KXRT-AVE</code> alone holds 15/44 open positions = 34.1%) and enables genuine Golf exposure.</td><td><a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener">Get Events ↗</a></td></tr>
+        <tr><td><span class="pill info">P2</span></td><td><b>Timestamp-aligned catalyst overlay pins on live SVG chart</b></td><td>Plot clickable official release / news timestamps (EIA Wed 10:30 ET gas report, FOMC, PGA leaderboards, SEC/CPI) directly on ≥$0.10 jump markers with explicit <i>candidate / unverified causality</i> badges.</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Candlesticks ↗</a></td></tr>
+        <tr><td><span class="pill info">P2</span></td><td><b>Single consolidated Vercel project + Ignored Build Step</b></td><td>Consolidating 3 redundant projects stops <code>429 api-deployments-flood</code> and deploys security patch <code>F-45-01</code> reliably on every <code>main</code> merge.</td><td><a href="https://vercel.com/docs/projects/overview" target="_blank" rel="noopener">Vercel projects ↗</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card" id="flagged">
+  <h2>11. Flagged for Manual Review</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Severity</th><th>Finding</th><th>Source / Reference</th></tr></thead>
+      <tbody>
+        <tr><td><b>HL-01</b></td><td><span class="pill fail">CRITICAL</span></td><td>Full Ed25519 demo private key was pasted in chat while GitHub repo is public (<code>isPrivate:false</code>). Key is <b>NOT</b> committed anywhere in this repo; revoke/rotate immediately at Kalshi.</td><td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Kalshi API Keys ↗</a></td></tr>
+        <tr><td><b>HL-02</b></td><td><span class="pill fail">CRITICAL</span></td><td><code>zencoryx-kalshi-demo</code> production deployment is stale at commit <code>49ec60f</code> (pre-<code>server/desk-gate.js</code> F-45-01) while env vars are set. Immediate redeploy blocked temporarily by Vercel <code>429 api-deployments-flood</code>.</td><td><a href="https://zencoryx-kalshi-demo.vercel.app/api/health" target="_blank" rel="noopener">Live /api/health ↗</a></td></tr>
+        <tr><td><b>HL-03</b></td><td><span class="pill inc">HIGH</span></td><td>Kalshi July 7, 2026 fee PDF prose says "rounded to a centicent" ($0.0001) while its printed General Trading Fees Table rounds UP to the nearest cent ($0.01). Toggle above exposes exact $0.0254 gap on the 6 closed trades.</td><td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Fee Schedule PDF ↗</a></td></tr>
+        <tr><td><b>HL-04</b></td><td><span class="pill inc">HIGH</span></td><td>All 6 strategies fail the 200-independent-events gate (max 6 event clusters with valid 3-bar taker quotes) and crypto had 0/20 swings with valid <code>t+1</code> two-sided quotes in the snapshot. Do <b>not</b> deploy live capital on this sample.</td><td><a href="./results.json" target="_blank" rel="noopener">results.json ↗</a></td></tr>
+        <tr><td><b>HL-05</b></td><td><span class="pill inc">MEDIUM</span></td><td><code>alerts.json</code> has 67 rows for 54 unique <code>(ticker, ts)</code> pairs (13 multi-basis duplicates inflating alert counts by 24.1%).</td><td><a href="../../data/live/alerts.json" target="_blank" rel="noopener">alerts.json ↗</a></td></tr>
+        <tr><td><b>HL-06</b></td><td><span class="pill inc">MEDIUM</span></td><td>Open paper book has extreme correlation: top 3 events = 30/44 positions (68.2%), zero Golf positions. Resolved sample is heavily skewed (67 NO / 32 YES; crypto 18/19 NO, gas 11/11 YES).</td><td><a href="../../data/live/portfolio.json" target="_blank" rel="noopener">portfolio.json ↗</a></td></tr>
+        <tr><td><b>HL-07</b></td><td><span class="pill info">INFO</span></td><td><code>vercel.json</code> rewrites <code>/api/(.*)</code> to <code>/api/index.js</code>, but Vercel prioritizes existing files (<code>api/health.js</code>), shadowing <code>server/index.js</code>'s health route. Documented without breaking parallel owners.</td><td><a href="https://vercel.com/docs/projects/project-configuration" target="_blank" rel="noopener">Vercel routing ↗</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  Session <code>arena-47f52aa7</code> · Branch <code>arena/47f52aa7-zencoryx1</code> · Generated from real repo snapshots (no synthetic prices, no live orders). Every number is reproducible via <code>node research/hypothesis-lab/backtest.mjs</code> and tested via <code>node --test research/hypothesis-lab/lab.test.mjs</code>.
+</footer>
+</div>
+
+<script>
+const TOPICS = [
+  { id: 'all', label: 'All 5 Topics', url: 'https://docs.kalshi.com/api-reference/events/get-events' },
+  { id: 'gas', label: 'Gas prices', url: 'https://www.eia.gov/petroleum/gasdiesel/' },
+  { id: 'elections', label: 'Elections', url: 'https://www.fec.gov/data/' },
+  { id: 'culture', label: 'Culture', url: 'https://www.billboard.com/charts/' },
+  { id: 'crypto', label: 'Crypto', url: 'https://docs.kalshi.com/getting_started/api_environments' },
+  { id: 'golf', label: 'Golf', url: 'https://www.pgatour.com/leaderboard' },
+];
+const fmtUsd = (n) => (n == null ? '—' : (n < 0 ? '-$' : '$') + Math.abs(Number(n)).toFixed(2));
+const fmtPct = (n) => (n == null ? '—' : (Number(n) * 100).toFixed(1) + '%');
+const cls = (n) => (n > 0 ? 'pos' : n < 0 ? 'neg' : 'muted');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+let DATA = null;
+let ACTIVE_TOPIC = 'all';
+
+function drawDragChart(d) {
+  const svg = document.getElementById('chart-drag');
+  const W = 600, H = 290, padL = 128, padR = 24, padT = 26, padB = 40;
+  const rows = d.strategies.map((s) => ({
+    name: s.id.replace('-raw', '').replace('-matched', '').replace('-high-roi', '').replace('-tight-spread', '').replace('-extreme-tail', '').replace('-carry', ''),
+    naive: d.matchedCohort[s.id].naive_signal_close.netPnl,
+    mid: d.matchedCohort[s.id].next_bar_mid.netPnl,
+    ask: d.matchedCohort[s.id].next_bar_ask.netPnl,
+    slip2: d.matchedCohort[s.id].next_bar_ask_plus_2c.netPnl,
+  }));
+  const vals = rows.flatMap((r) => [r.naive, r.mid, r.ask, r.slip2, 0]);
+  const minV = Math.min(...vals, -5), maxV = Math.max(...vals, 5);
+  const span = maxV - minV || 1;
+  const x = (v) => padL + ((v - minV) / span) * (W - padL - padR);
+  const x0 = x(0);
+  const rowH = (H - padT - padB) / rows.length;
+  const barH = Math.max(4, (rowH - 8) / 4);
+  const series = [
+    { k: 'naive', label: 'Naive Close', color: '#93a7c0' },
+    { k: 'mid', label: 'Mid (Maker)', color: '#60a5fa' },
+    { k: 'ask', label: 'Ask/Bid (Taker)', color: '#fbbf24' },
+    { k: 'slip2', label: '+2¢ Slip', color: '#f87171' },
+  ];
+  let out = '';
+  // Grid lines
+  for (let i = 0; i <= 4; i++) {
+    const v = minV + (span * i) / 4;
+    const gx = x(v);
+    out += `<line x1="${gx}" y1="${padT}" x2="${gx}" y2="${H - padB}" stroke="#1c2c42" stroke-width="1"/>`;
+    out += `<text x="${gx}" y="${H - padB + 14}" fill="#7f95b0" font-size="10" text-anchor="middle">${fmtUsd(v)}</text>`;
+  }
+  out += `<line x1="${x0}" y1="${padT - 4}" x2="${x0}" y2="${H - padB}" stroke="#5eead4" stroke-width="1.2"/>`;
+  rows.forEach((r, idx) => {
+    const yBase = padT + idx * rowH + 4;
+    out += `<text x="${padL - 8}" y="${yBase + rowH * 0.42}" fill="#dce7f5" font-size="11" text-anchor="end">${esc(r.name)}</text>`;
+    series.forEach((s, si) => {
+      const v = r[s.k];
+      const bx = Math.min(x0, x(v));
+      const bw = Math.max(1, Math.abs(x(v) - x0));
+      out += `<rect x="${bx}" y="${yBase + si * barH}" width="${bw}" height="${barH - 1}" fill="${s.color}" rx="1"><title>${esc(r.name)} · ${s.label}: ${fmtUsd(v)}</title></rect>`;
+    });
+  });
+  // Legend
+  let lx = padL;
+  series.forEach((s) => {
+    out += `<rect x="${lx}" y="8" width="9" height="9" fill="${s.color}" rx="2"/>`;
+    out += `<text x="${lx + 13}" y="16" fill="#cbd8e8" font-size="10">${s.label}</text>`;
+    lx += s.label.length * 6.3 + 28;
+  });
+  svg.innerHTML = out;
+}
+
+function drawFeeChart(d) {
+  const svg = document.getElementById('chart-fees');
+  const W = 600, H = 290, padL = 48, padR = 20, padT = 28, padB = 38;
+  const pts = d.feeCurve;
+  const maxY = Math.max(...pts.map((p) => p.takerFee10), 0.2) * 1.1;
+  const x = (p) => padL + p * (W - padL - padR);
+  const y = (v) => H - padB - (v / maxY) * (H - padT - padB);
+  const pathOf = (k) => pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(p.price).toFixed(1)},${y(p[k]).toFixed(1)}`).join(' ');
+  let out = '';
+  for (let i = 0; i <= 4; i++) {
+    const v = (maxY * i) / 4;
+    out += `<line x1="${padL}" y1="${y(v)}" x2="${W - padR}" y2="${y(v)}" stroke="#1c2c42"/>`;
+    out += `<text x="${padL - 6}" y="${y(v) + 4}" fill="#7f95b0" font-size="10" text-anchor="end">$${v.toFixed(2)}</text>`;
+  }
+  [0, 0.25, 0.5, 0.75, 1].forEach((p) => {
+    out += `<text x="${x(p)}" y="${H - padB + 15}" fill="#7f95b0" font-size="10" text-anchor="middle">${Math.round(p * 100)}¢</text>`;
+  });
+  out += `<text x="${(padL + W - padR) / 2}" y="${H - 8}" fill="#93a7c0" font-size="10" text-anchor="middle">Contract Price (10 contracts, single leg)</text>`;
+  out += `<path d="${pathOf('takerFee10')}" fill="none" stroke="#f87171" stroke-width="2.4"/>`;
+  out += `<path d="${pathOf('makerFee10_M1')}" fill="none" stroke="#fbbf24" stroke-width="2.2"/>`;
+  out += `<path d="${pathOf('zeroFeeSeries10')}" fill="none" stroke="#4ade80" stroke-width="2" stroke-dasharray="5 4"/>`;
+  const leg = [
+    ['Taker M=1 ($0.18 peak)', '#f87171'],
+    ['Maker M=1 ($0.05 peak)', '#fbbf24'],
+    ['0-Fee KXBTCY / Maker M=0', '#4ade80'],
+  ];
+  let lx = padL;
+  leg.forEach(([lbl, col]) => {
+    out += `<rect x="${lx}" y="11" width="10" height="4" fill="${col}"/>`;
+    out += `<text x="${lx + 14}" y="16" fill="#cbd8e8" font-size="10">${lbl}</text>`;
+    lx += lbl.length * 5.8 + 30;
+  });
+  svg.innerHTML = out;
+}
+
+function drawHorizon(d) {
+  const fm = document.getElementById('horizon-fill').value;
+  const ids = [
+    { id: 'H1-fade-raw', label: 'H1 Fade', color: '#5eead4' },
+    { id: 'H2-momentum-raw', label: 'H2 Mom', color: '#60a5fa' },
+    { id: 'H4-fade-tight-spread', label: 'H4 Tight', color: '#4ade80' },
+    { id: 'H6-favorite-carry', label: 'H6 Carry', color: '#f87171' },
+  ];
+  const labels = d.horizonCurves['H1-fade-raw'][fm].map((r) => (r.horizon === 'settlement' ? 'Settle' : `${r.horizon}h`));
+  const vals = ids.flatMap((s) => d.horizonCurves[s.id][fm].map((r) => r.netPnl)).concat([0]);
+  const minV = Math.min(...vals, -2), maxV = Math.max(...vals, 2), span = maxV - minV || 1;
+  const W = 600, H = 260, padL = 52, padR = 20, padT = 28, padB = 34;
+  const x = (i) => padL + (i / Math.max(1, labels.length - 1)) * (W - padL - padR);
+  const y = (v) => H - padB - ((v - minV) / span) * (H - padT - padB);
+  let out = '';
+  for (let i = 0; i <= 4; i++) {
+    const v = minV + (span * i) / 4;
+    out += `<line x1="${padL}" y1="${y(v)}" x2="${W - padR}" y2="${y(v)}" stroke="#1c2c42"/>`;
+    out += `<text x="${padL - 6}" y="${y(v) + 4}" fill="#7f95b0" font-size="10" text-anchor="end">${fmtUsd(v)}</text>`;
+  }
+  out += `<line x1="${padL}" y1="${y(0)}" x2="${W - padR}" y2="${y(0)}" stroke="#5eead4" stroke-dasharray="3 3" stroke-width="1"/>`;
+  labels.forEach((lbl, i) => {
+    out += `<text x="${x(i)}" y="${H - padB + 15}" fill="#93a7c0" font-size="10" text-anchor="middle">${lbl}</text>`;
+  });
+  let lx = padL;
+  ids.forEach((s) => {
+    const pts = d.horizonCurves[s.id][fm];
+    const path = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(p.netPnl).toFixed(1)}`).join(' ');
+    out += `<path d="${path}" fill="none" stroke="${s.color}" stroke-width="2.2"/>`;
+    pts.forEach((p, i) => {
+      out += `<circle cx="${x(i)}" cy="${y(p.netPnl)}" r="3" fill="${s.color}"><title>${s.label} @ ${labels[i]}: ${fmtUsd(p.netPnl)} (n=${p.trades})</title></circle>`;
+    });
+    out += `<rect x="${lx}" y="10" width="9" height="4" fill="${s.color}"/>`;
+    out += `<text x="${lx + 13}" y="16" fill="#cbd8e8" font-size="10">${s.label}</text>`;
+    lx += s.label.length * 6.5 + 34;
+  });
+  document.getElementById('chart-horizon').innerHTML = out;
+  const tb = document.querySelector('#horizon-table tbody');
+  tb.innerHTML = labels.map((lbl, i) => {
+    const h1 = d.horizonCurves['H1-fade-raw'][fm][i];
+    const h2 = d.horizonCurves['H2-momentum-raw'][fm][i];
+    const h4 = d.horizonCurves['H4-fade-tight-spread'][fm][i];
+    const h6 = d.horizonCurves['H6-favorite-carry'][fm][i];
+    return `<tr><td>${lbl}</td><td class="num ${cls(h1.netPnl)}">${fmtUsd(h1.netPnl)} <span class="muted">(${h1.trades})</span></td><td class="num ${cls(h2.netPnl)}">${fmtUsd(h2.netPnl)}</td><td class="num ${cls(h4.netPnl)}">${fmtUsd(h4.netPnl)}</td><td class="num ${cls(h6.netPnl)}">${fmtUsd(h6.netPnl)}</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Candles ↗</a></td></tr>`;
+  }).join('');
+}
+
+function renderStrategyTable(d) {
+  const cohort = document.getElementById('cohort-mode').value;
+  const fm = document.getElementById('fill-model').value;
+  const split = document.getElementById('split-mode').value;
+  const vMap = new Map(d.verdicts.map((v) => [v.id, v]));
+  const tb = document.querySelector('#strategy-table tbody');
+  tb.innerHTML = d.strategies.map((s) => {
+    const row = cohort === 'matched' ? d.matchedCohort[s.id][fm] : d.matrix[s.id][fm][split];
+    const v = vMap.get(s.id);
+    const badge = !v
+      ? '<span class="pill info">NULL</span>'
+      : v.verdict === 'PASS'
+        ? `<span class="pill pass">PASS ${v.checksPassed}/6</span>`
+        : v.verdict === 'FAIL'
+          ? `<span class="pill fail">FAIL ${v.checksPassed}/6</span>`
+          : `<span class="pill inc">INC ${v.checksPassed}/6</span>`;
+    const ci = row.bootstrap.ci95Low == null ? '—' : `[${fmtUsd(row.bootstrap.ci95Low)}, ${fmtUsd(row.bootstrap.ci95High)}]`;
+    const holm = (!s.isBaseline && d.matrix[s.id][fm]?.full?.bootstrap?.holmPValue != null)
+      ? d.matrix[s.id][fm].full.bootstrap.holmPValue.toFixed(3)
+      : (row.bootstrap.rawPValue != null ? row.bootstrap.rawPValue.toFixed(3) : '—');
+    return `<tr>
+      <td><b>${esc(s.name)}</b><div class="small">${esc(s.hypothesis)}</div></td>
+      <td class="num">${row.trades}</td>
+      <td class="num">${row.eventClusters}</td>
+      <td class="num ${cls(row.grossPnl)}">${fmtUsd(row.grossPnl)}</td>
+      <td class="num muted">${fmtUsd(row.fees)}</td>
+      <td class="num ${cls(row.netPnl)}"><b>${fmtUsd(row.netPnl)}</b></td>
+      <td class="num">${fmtPct(row.winRate)}</td>
+      <td class="num">${ci}</td>
+      <td class="num">${holm}</td>
+      <td class="num ${cls(row.withoutBestEvent)}">${row.withoutBestEvent == null ? '—' : fmtUsd(row.withoutBestEvent)}</td>
+      <td>${badge}</td>
+      <td><a href="./results.json" target="_blank" rel="noopener">JSON ↗</a></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderTopics(d) {
+  const tabs = document.getElementById('topic-tabs');
+  tabs.innerHTML = TOPICS.map((t) => `<button class="${ACTIVE_TOPIC === t.id ? 'active' : ''}" data-topic="${t.id}">${t.label}</button>`).join('');
+  tabs.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { ACTIVE_TOPIC = b.dataset.topic; renderTopics(d); }));
+  const show = TOPICS.filter((t) => t.id !== 'all' && (ACTIVE_TOPIC === 'all' || ACTIVE_TOPIC === t.id));
+  const tb = document.querySelector('#topic-table tbody');
+  tb.innerHTML = show.map((t) => {
+    const mkts = d.dataset.marketsByTopic[t.id] || 0;
+    const n1 = d.matrix['H1-fade-raw'].naive_signal_close.full.byTopic[t.id];
+    const m1 = d.matrix['H1-fade-raw'].next_bar_mid.full.byTopic[t.id];
+    const a1 = d.matrix['H1-fade-raw'].next_bar_ask.full.byTopic[t.id];
+    const a6 = d.matrix['H6-favorite-carry'].next_bar_ask.full.byTopic[t.id];
+    const res = d.audits.resolutions.byTopic[t.id];
+    const cell = (x) => (x ? `<span class="${cls(x.netPnl)}">${fmtUsd(x.netPnl)}</span> <span class="muted">(${x.trades})</span>` : '<span class="muted">—</span>');
+    return `<tr>
+      <td><b>${t.label}</b></td>
+      <td class="num">${mkts}</td>
+      <td class="num">${cell(n1)}</td>
+      <td class="num">${cell(m1)}</td>
+      <td class="num">${cell(a1)}</td>
+      <td class="num">${cell(a6)}</td>
+      <td class="num">${res ? `${res.no} NO / ${res.yes} YES (${fmtPct(res.noRate)} NO)` : '—'}</td>
+      <td><a href="${t.url}" target="_blank" rel="noopener">Source ↗</a></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderLedger(d) {
+  const rnd = document.getElementById('fee-rounding').value;
+  const lp = d.audits.livePortfolio;
+  const rows = lp.closedRows.map((r) => {
+    const fee = rnd === 'cent' ? r.takerFeeCent : r.takerFeeCenticent;
+    const net = r.grossPnl - fee;
+    return `<tr>
+      <td>${esc(r.strategy)}</td>
+      <td><code>${esc(r.ticker)}</code></td>
+      <td>${esc(r.side)} / <b>${esc(r.resolution)}</b></td>
+      <td class="num ${cls(r.grossPnl)}">${fmtUsd(r.grossPnl)}</td>
+      <td class="num muted">$${fee.toFixed(rnd === 'cent' ? 2 : 4)}</td>
+      <td class="num ${cls(net)}">${fmtUsd(net)}</td>
+      <td><a href="${esc(r.sourceUrl)}" target="_blank" rel="noopener">API ↗</a></td>
+    </tr>`;
+  }).join('');
+  document.querySelector('#ledger-table tbody').innerHTML = rows;
+  document.getElementById('alert-audit-summary').innerHTML =
+    `Alerts: <b>${d.audits.alerts.totalAlerts}</b> raw vs <b>${d.audits.alerts.uniqueTickerTs}</b> unique <code>(ticker, ts)</code> — <b>${d.audits.alerts.duplicatePairs} multi-basis duplicates</b> (+${d.audits.alerts.inflationPct}% count inflation). ` +
+    `Closed trades gross: <b>${fmtUsd(lp.grossRealizedPnl)}</b>; official taker fees: <b>$${(rnd === 'cent' ? lp.takerFeesCent : lp.takerFeesCenticent).toFixed(rnd === 'cent' ? 2 : 4)}</b>; net: <b>${fmtUsd(lp.grossRealizedPnl - (rnd === 'cent' ? lp.takerFeesCent : lp.takerFeesCenticent))}</b>. Top-3 events = <b>${fmtPct(lp.top3EventShareOfOpenPositions)}</b> of open book.`;
+}
+
+(async () => {
+  try {
+    const resp = await fetch('./results.json', { cache: 'no-store' });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    DATA = await resp.json();
+    const d = DATA;
+    document.getElementById('split-iso').textContent = d.parameters.walkForwardSplitIso;
+    const ob = d.audits.orderbooks;
+    const lp = d.audits.livePortfolio;
+    const passCount = d.verdicts.filter((v) => v.verdict === 'PASS').length;
+    const h1m = d.matchedCohort['H1-fade-raw'];
+    document.getElementById('kpis').innerHTML = [
+      ['Strategies Passing 6/6 Gates', `${passCount} / ${d.verdicts.length}`, 'Zero promoted on current sample', passCount ? 'pos' : 'neg'],
+      ['Real Data Analyzed', `${d.dataset.tickMarkets} mkts`, `${d.dataset.totalPoints} pts · ${d.dataset.uniqueEventClusters} events`, ''],
+      ['H1 Matched Illusion Gap', `${fmtUsd(h1m.naive_signal_close.netPnl)} → ${fmtUsd(h1m.next_bar_ask.netPnl)}`, `n=${h1m.next_bar_ask.trades} same timestamps (taker)`, 'neg'],
+      ['Two-Sided Orderbooks', `${ob.twoSided} / ${ob.total}`, `${ob.empty} empty · median spread $${ob.medianSpread.toFixed(2)}`, 'warn'],
+      ['Duplicate Multi-Basis Alerts', `${d.audits.alerts.duplicatePairs} pairs`, `${d.audits.alerts.totalAlerts} raw → ${d.audits.alerts.uniqueTickerTs} unique`, 'warn'],
+      ['Top-3 Event Concentration', fmtPct(lp.top3EventShareOfOpenPositions), `${lp.openCount} open sim positions · 0 golf`, 'neg'],
+    ].map(([l, v, s, c]) => `<div class="kpi"><div class="label">${l}</div><div class="val ${c}">${v}</div><div class="sub">${s}</div></div>`).join('');
+
+    document.getElementById('verdict-line').innerHTML =
+      `<b>NO strategy is currently demonstrated profitable.</b> Under apples-to-apples next-bar execution with official July 7, 2026 Kalshi fees, <b>0 of ${d.verdicts.length}</b> strategies pass the 6-gate robustness bar (OOS net &gt; 0, +2¢ slip OOS &gt; 0, cluster-bootstrap 95% CI &gt; 0, Holm p &lt; 0.05, survives leave-one-event-out, ≥200 independent events).`;
+    document.getElementById('exec-bullets').innerHTML = [
+      `<b>Look-ahead &amp; spread mirage quantified:</b> H1 Fade drops from <b>${fmtUsd(d.matrix['H1-fade-raw'].naive_signal_close.full.netPnl)}</b> (unmatched naive, 32 trades incl. 20 illiquid crypto bars) and <b>${fmtUsd(h1m.naive_signal_close.netPnl)}</b> (matched naive, n=9) to <b>${fmtUsd(h1m.next_bar_mid.netPnl)}</b> at midpoint and <b>${fmtUsd(h1m.next_bar_ask.netPnl)}</b> crossing the spread with official fees.`,
+      `<b>Favorite Carry (H6) loses 0/30 trades as a taker</b> (net <b>${fmtUsd(d.matrix['H6-favorite-carry'].next_bar_ask.full.netPnl)}</b> incl. ${fmtUsd(d.matrix['H6-favorite-carry'].next_bar_ask.full.fees)} fees) at the 3-bar horizon due to spread + double taker fees.`,
+      `<b>Fee-tier optimization discovered:</b> ${d.dataset.feeTierCounts.zeroFee} tracked tick markets (<code>KXBTCY</code>, <code>KXETHY</code>) carry <b>0 maker &amp; 0 taker fees</b>; ${d.dataset.feeTierCounts.makerAndTakerM1} (<code>KXAAAGASM</code>, <code>KXPGATOUR</code>) charge <b>M=1 maker fees</b>; ${d.dataset.feeTierCounts.defaultTakerOnly} default to taker-only fees.`,
+      `<b>Live Vercel security finding (2026-12-15):</b> <code>zencoryx-kalshi-demo</code> production is stuck at commit <code>49ec60f</code> (pre-<code>desk-gate.js</code> F-45-01); redeploy hit Vercel <code>429 api-deployments-flood</code>. Key rotation remains mandatory.`,
+    ].map((x) => `<li>${x}</li>`).join('');
+
+    document.getElementById('ob-summary').innerHTML =
+      `<b>${ob.twoSided}</b> two-sided (${fmtPct(ob.twoSidedRate)}), <b>${ob.oneSided}</b> one-sided, <b>${ob.empty}</b> empty out of <b>${ob.total}</b> captured books. Spread median <b>$${ob.medianSpread.toFixed(2)}</b> (p75 $${ob.p75Spread.toFixed(2)}, p90 $${ob.p90Spread.toFixed(2)}). Fill rate buying YES: <b>${ob.capacity[10].fillable}/${ob.total}</b> @ 10 ct (0.000¢ walk slip), <b>${ob.capacity[100].fillable}/${ob.total}</b> @ 100 ct (${ob.capacity[100].avgWalkSlipCents.toFixed(3)}¢ avg walk slip).`;
+    document.querySelector('#ob-table tbody').innerHTML = ob.books.slice(0, 14).map((b) => `<tr>
+      <td><code>${esc(b.ticker)}</code></td>
+      <td>${b.state === 'two_sided' ? '<span class="pill pass">2-sided</span>' : b.state === 'one_sided' ? '<span class="pill inc">1-sided</span>' : '<span class="pill fail">empty</span>'}</td>
+      <td class="num">${b.spread == null ? '—' : '$' + b.spread.toFixed(3)}</td>
+      <td class="num">${b.yesAskDepth.toFixed(1)}</td>
+      <td class="num">${b.fill10.filled ? '$' + b.fill10.vwap.toFixed(3) : '<span class="neg">NO</span>'}</td>
+      <td class="num">${b.fill100.filled ? '$' + b.fill100.vwap.toFixed(3) : '<span class="neg">NO</span>'}</td>
+      <td><a href="${esc(b.sourceUrl)}" target="_blank" rel="noopener">OB ↗</a></td>
+    </tr>`).join('');
+
+    document.querySelector('#conc-table tbody').innerHTML = lp.topOpenEvents.map((e) => `<tr>
+      <td><code>${esc(e.eventTicker)}</code></td>
+      <td>${esc(e.topic)}</td>
+      <td class="num">${e.positions}</td>
+      <td class="num">${fmtUsd(e.cost)}</td>
+      <td class="num">${fmtPct(e.shareOfPositions)}</td>
+      <td><a href="https://kalshi.com/events/${encodeURIComponent(e.eventTicker)}" target="_blank" rel="noopener">Event ↗</a></td>
+    </tr>`).join('');
+
+    document.getElementById('v2-receipt').textContent = JSON.stringify(d.v2DryRun, null, 2);
+    renderStrategyTable(d);
+    drawDragChart(d);
+    drawFeeChart(d);
+    drawHorizon(d);
+    renderTopics(d);
+    renderLedger(d);
+    ['cohort-mode', 'fill-model', 'split-mode'].forEach((id) => document.getElementById(id).addEventListener('change', () => renderStrategyTable(d)));
+    document.getElementById('horizon-fill').addEventListener('change', () => drawHorizon(d));
+    document.getElementById('fee-rounding').addEventListener('change', () => renderLedger(d));
+  } catch (e) {
+    document.getElementById('verdict-line').textContent = 'Unverified / unavailable: failed to load ./results.json (' + String(e.message || e) + '). No values inferred.';
+  }
+})();
+</script>
+</body>
+</html>
