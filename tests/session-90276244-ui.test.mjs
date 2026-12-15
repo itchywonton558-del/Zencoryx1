@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { boot, buildViewModel, money, privacyViolation, renderPage } from '../docs/session-90276244/app.mjs';
+import { runProbes } from '../scripts/session-90276244/probe-public.mjs';
 
 const NOW = Date.parse('2026-12-15T19:10:00Z');
 const html = fs.readFileSync(new URL('../docs/session-90276244/index.html', import.meta.url), 'utf8');
@@ -107,4 +108,31 @@ test('release evidence and SQL self-test are machine-readable and privacy-safe',
   assert.equal(sql.assertions.length, 6); assert.ok(sql.assertions.every((r) => r.pass));
   assert.equal(evidence.connected_evidence.linear.forward_gate.identifier, 'X24-35');
   assert.ok(html.includes('../../data/session-90276244/verification.json'));
+});
+
+
+test('public probe tolerates the Pages publish window and still returns a sanitized artifact', async () => {
+  let pagesCalls = 0;
+  const fetcher = async (input) => {
+    const url = String(input);
+    if (url.includes('github.io')) { pagesCalls++; return pagesCalls < 3 ? new Response('not yet', { status: 404 }) : new Response('<title>Z902 forward experiment</title><script src="app.mjs"></script>', { status: 200, headers: { 'Content-Type': 'text/html' } }); }
+    if (url.endsWith('/health')) return Response.json({ demo_only: true, public_order_endpoint: false, preregistration_sha256: '586b343547e38555ae374112dc8344019acfa1280f6be3ab6c061b27b86bc572' });
+    if (url.endsWith('/demo-autopilot/snapshot')) return Response.json({ meta: { demo: true }, paper_summary: [], pilot: { orders: [] } });
+    if (url.includes('/kalshi/portfolio') || url.includes('/desk-api/selftest')) return Response.json({ error: url.includes('desk-api') ? { code: 'private_routes_locked' } : 'private_routes_locked' }, { status: 403 });
+    if (url.includes('/desk-api/snapshot')) return Response.json({ meta: { account_gated: false }, account: { connected: false }, demo_orders: [] });
+    return Response.json({ environment: 'demo', balance: { cashDollars: 2567.3326 }, positions: [] });
+  };
+  const output = await runProbes({ fetcher, requirePages: true, pageAttempts: 4, pause: async () => {}, cacheBust: 'test' });
+  assert.equal(output.all_ok, true); assert.equal(pagesCalls, 3);
+  assert.equal(output.checks.find((r) => r.name === 'github_pages_operator').attempts, 3);
+  assert.equal(privacyViolation(output), null);
+});
+
+test('public probe fails closed on a nested raw ID without printing the body', async () => {
+  const fetcher = async (input) => String(input).endsWith('/health') ? Response.json({ demo_only: true, public_order_endpoint: false, preregistration_sha256: '586b343547e38555ae374112dc8344019acfa1280f6be3ab6c061b27b86bc572' }) :
+    String(input).endsWith('/demo-autopilot/snapshot') ? Response.json({ meta: { demo: true }, paper_summary: [], pilot: { orders: [{ order_id: 'RAW_SECRET_ID' }] } }) : Response.json({} , { status: 500 });
+  const output = await runProbes({ fetcher, pause: async () => {} });
+  assert.equal(output.all_ok, false);
+  assert.equal(output.checks.find((r) => r.name === 'autopilot_public_snapshot').error, 'privacy_schema_rejected');
+  assert.ok(!JSON.stringify(output).includes('RAW_SECRET_ID'));
 });

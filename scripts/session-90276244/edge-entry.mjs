@@ -318,7 +318,7 @@ export async function runAutopilot({ env, fetcher = fetch, store, mode = 'auto',
     const knownSignals = new Set((await store.all('demo_autopilot_signals', `detected_at=gte.${encodeURIComponent(new Date(now() - 3 * 3600_000).toISOString())}&select=signal_key&limit=1000`)).map((r) => r.signal_key));
     const h1aEvents = new Set((await store.all('demo_autopilot_paper_trades', 'arm=eq.h1a_filtered_fade&select=event_ticker&limit=2000')).map((r) => r.event_ticker));
     const signals = [], papers = [], candidates = new Map(), candleBySignal = new Map(), errors = [];
-    await mapLimit(batch.markets, 2, async (meta) => {
+    await mapLimit(batch.markets, 4, async (meta) => {
       if (now() - started > 45_000) return;
       const series = seriesOf(meta), end = Math.floor(now() / 1000) + 60, start = end - 36 * 3600;
       const candles = await kalshi(fetcher, `/series/${encodeURIComponent(series)}/markets/${encodeURIComponent(meta.ticker)}/candlesticks?start_ts=${start}&end_ts=${end}&period_interval=60`);

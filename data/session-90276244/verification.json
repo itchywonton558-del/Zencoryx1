@@ -36,18 +36,23 @@
     "broken_links": 0,
     "terminal_tests": "39/39",
     "research_tests": "24/24",
-    "z902_tests": "28/28 (14 core, 7 signed handler/lifecycle, 7 JSDOM/evidence UI)",
+    "z902_tests": "30/30 (14 core, 7 signed handler/lifecycle, 9 JSDOM/evidence/public-probe)",
     "strategy_and_robustness_combined_run": "50/50 before UI suite was added",
     "verify_site_py": "PASS \u2014 6 checks including credential hygiene and source register",
     "verify_audit_site_py": "PASS \u2014 36 checks / 30 audit HTML files / every static table row source-linked",
     "live_desk_harness": "PASS \u2014 25 pages / 0 failures",
     "edge_bundle_check": "PASS \u2014 deterministic esbuild output current",
-    "workflow_yaml": "PASS \u2014 parsed with js-yaml"
+    "workflow_yaml": "PASS \u2014 parsed with js-yaml",
+    "stage2_rebased_tree": {
+      "html_documents": 285,
+      "relative_links": 3654,
+      "broken_links": 0
+    }
   },
   "supabase": {
     "project_ref": "feaxzaenefobyfiuyyur",
     "isolated_migration": "session_90276244_demo_autopilot",
-    "isolated_function": "demo-autopilot ACTIVE; created v1, secret update exposed v2; concurrency-2 bundle ships in stage 2",
+    "isolated_function": "demo-autopilot ACTIVE v2; optional concurrency-2 Management API update returned 502 and state check confirmed no change; concurrency knob reverted so current generated bundle is byte-identical to deployed stage-1 body",
     "schedule": "demo_autopilot_90276244_60s (* * * * *)",
     "execution_locks": {
       "sql_execute_enabled": true,
@@ -185,5 +190,42 @@
     "Vercel Hobby build-rate-limit status contexts are separate from green GitHub tests and GitHub Pages builds.",
     "Real pilot is execution/fee-attribution evidence only; paper cohort must satisfy 14 days AND 200 resolved independent event clusters before efficacy inference."
   ],
-  "privacy": "No private keys, key IDs, user/subaccount IDs, raw order/fill/trade/client IDs, or raw signed payloads are included in this file."
+  "privacy": "No private keys, key IDs, user/subaccount IDs, raw order/fill/trade/client IDs, or raw signed payloads are included in this file.",
+  "release_updates": [
+    {
+      "recorded_at": "2026-12-15T19:24:55Z",
+      "stage2_pr": 172,
+      "stage2_head": "1bb2f6d80bb18d146329f1869a5c746695fcee26",
+      "stage2_merge_commit": "56dd98837192e1bc26933753675b6f75dd51d378",
+      "stage2_merged_at": "2026-12-15T19:20:09Z",
+      "stage2_checks": "ALL GITHUB CHECKS PASS on 1bb2f6d, including isolated-tests and live public-release-probe (runs 49625745108, 49625745049, 49625745007, 49625745067, 49625736760, 49625737177); Vercel contexts remain Hobby rate-limit only",
+      "pages": {
+        "merge_run_49625918454": "cancelled \u2014 superseded by collector push, not a site failure",
+        "successor_runs": [
+          {
+            "run": 49625947557,
+            "head": "272143a3e0c679d9509688f00904b2ddb4a2ac2b",
+            "conclusion": "success"
+          },
+          {
+            "run": 49626220803,
+            "head": "6713a1cc8ac90dd0f65a53fc02b5502c6de0c730",
+            "conclusion": "success"
+          }
+        ],
+        "api_status": "built",
+        "operator_url": "https://itchywonton558-del.github.io/Zencoryx1/docs/session-90276244/",
+        "operator_http_fetch": 200,
+        "fetched_at": "2026-12-15T19:23Z"
+      },
+      "post_merge_probe_hardening": {
+        "initial_run": 49625923408,
+        "isolated_tests": "success",
+        "public_probe": "failed during expected Pages publish window (run began before successor Pages build completed; Actions log blob EOF prevented direct log download)",
+        "fix": "runProbes now polls only Pages up to 24\u00d710s with cache bust, continues sanitized checks after failures, and workflow uploads artifact with if:always(); regression tests cover 404\u2192404\u2192200 and raw-ID non-disclosure",
+        "tests": "30/30"
+      },
+      "edge_deploy_note": "Supabase Management PATCH returned provider 502; list_edge_functions confirmed demo-autopilot remained ACTIVE v2 at original updated_at. No blind retry. Optional concurrency knob reverted; byte equality with deployed stage-1 bundle asserted locally. All H1a rules, SQL locks and pre-registration hash unchanged."
+    }
+  ]
 }
