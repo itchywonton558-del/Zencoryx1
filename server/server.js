@@ -87,7 +87,7 @@ function errPayload(e) { return { error: { code: e.code || 'error', message: e.m
 const cache = new Map();
 async function cached(key, ttlMs, fn) {
   const hit = cache.get(key);
-  if (hit && Date.now() - hit.tServeTime !== undefined && Date.now() - hit.t < ttlMs) return hit.v;
+  if (hit && Date.now() - hit.t < ttlMs) return hit.v;
   const v = await fn(); cache.set(key, { v, t: Date.now() }); return v;
 }
 

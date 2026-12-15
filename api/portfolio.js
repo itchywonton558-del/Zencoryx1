@@ -8,13 +8,25 @@
 // https://docs.kalshi.com/getting_started/quick_start_create_order
 import crypto from 'node:crypto';
 import gate from '../server/desk-gate.js';
-const BASE = (process.env.KALSHI_API_BASE || 'https://external-api.demo.kalshi.co/trade-api/v2').replace(/\/+$/, '');
-function configured() { return !!(process.env.KALSHI_API_KEY_ID && process.env.KALSHI_PRIVATE_KEY_PEM); }
+const BASE = (process.env.KALSHI_API_BASE || process.env.KALSHI_BASE_URL || 'https://external-api.demo.kalshi.co/trade-api/v2').replace(/\/+$/, '');
+function getKeyId() { return process.env.KALSHI_API_KEY_ID || process.env.KALSHI_KEY_ID || ''; }
+function getPem() {
+  const raw = process.env.KALSHI_PRIVATE_KEY_PEM || process.env.KALSHI_PRIVATE_KEY || '';
+  return raw.includes('\\n') ? raw.replace(/\\n/g, '\n') : raw;
+}
+function configured() { return !!(getKeyId() && getPem()); }
 function sign(method, path) {
   const ts = String(Date.now());
-  const key = crypto.createPrivateKey(process.env.KALSHI_PRIVATE_KEY_PEM);
-  const sig = crypto.sign(null, Buffer.from(ts + method + path), key).toString('base64');
-  return { 'KALSHI-ACCESS-KEY': process.env.KALSHI_API_KEY_ID, 'KALSHI-ACCESS-SIGNATURE': sig, 'KALSHI-ACCESS-TIMESTAMP': ts };
+  // Official spec: sign full URL path from API root (e.g. /trade-api/v2/portfolio/balance), without query string.
+  const rel = String(path || '').startsWith('/') ? path : '/' + path;
+  const signPath = rel.startsWith('/trade-api/') ? rel.split('?')[0] : new URL(BASE + rel).pathname;
+  const key = crypto.createPrivateKey(getPem());
+  const msg = Buffer.from(ts + method.toUpperCase() + signPath, 'utf8');
+  const sig = (key.asymmetricKeyType === 'ed25519'
+    ? crypto.sign(null, msg, key)
+    : crypto.sign('sha256', msg, { key, padding: crypto.constants.RSA_PKCS1_PSS_PADDING, saltLength: crypto.constants.RSA_PSS_SALTLEN_DIGEST })
+  ).toString('base64');
+  return { 'KALSHI-ACCESS-KEY': getKeyId(), 'KALSHI-ACCESS-SIGNATURE': sig, 'KALSHI-ACCESS-TIMESTAMP': ts };
 }
 async function call(method, path, jsonBody) {
   const headers = Object.assign({ Accept: 'application/json' }, sign(method, path));

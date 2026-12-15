@@ -169,3 +169,7 @@ Additive final pass on the newer multi-dashboard `main` tree. [`findings.html`](
 ## Final integration audit site (`arena/60f8c973-zencoryx1`)
 
 A clean, source-linked static audit site is published at [`audit/index.html`](audit/index.html). It contains the canonical landing page, dashboard, five category subpages, executive summary, official source register, connected-tool limitations, line-by-line verification log, and a clearly labeled Flagged for Review page. It uses `data/verified-snapshot.json` and is checked by `python3 scripts/verify_audit_site.py`. The latest live desk remains available under `docs/kalshi-live/`.
+
+## 2026-12-15 verification & bugfix pass (`arena/b16a898d-zencoryx1`)
+
+See [`review-2026-12-15.html`](review-2026-12-15.html) for the latest line-by-line repository review: fixed `scripts/check-links.js` `<base href>` handling (0 broken links across all 149+ HTML documents), replaced 6 broken 404 `docs.kalshi.com` URL patterns across 12 files, fixed an unclosed `</code>` tag in `flagged.html`, resolved the `F-02` vs `F-10` contradiction in `data/flagged.json`, recovered `KXPGATOUR-MAST27-RMCI` volume (`4456.31`, resolving `F-010`), recorded finalized `yes` settlements for `KXBTC15M-26DEC141830-30` and `KXDEMOFUTHOURLY-26DEC15H00-UP`, and logged the 2026-12-15 disconnected connector states (`vercel`, `supabase`, `linear`, `notion`, `google_docs`, `google_sheets`) and missing Ed25519 private key.

@@ -1,6 +1,6 @@
 {
-  "now": 1797291999,
-  "iso": "2026-12-14T23:46:39.000Z",
+  "now": 1797310488,
+  "iso": "2026-12-15T04:54:48.000Z",
   "apiBase": "https://external-api.demo.kalshi.co/trade-api/v2",
   "dryRun": false,
   "steps": [
@@ -20,21 +20,21 @@
     },
     {
       "step": "series_sweep",
-      "ok": 8,
-      "requested": 14,
-      "empty": 6,
+      "ok": 19,
+      "requested": 24,
+      "empty": 5,
       "missing": 0
     },
     {
       "step": "classify",
       "ok": true,
-      "classifiedEvents": 7912,
-      "classifiedMarkets": 39590
+      "classifiedEvents": 7911,
+      "classifiedMarkets": 37847
     },
     {
       "step": "refresh_watch",
       "ok": true,
-      "watch": 573,
+      "watch": 671,
       "missing": 0,
       "requested": 0,
       "found": 0,
@@ -48,26 +48,63 @@
   ],
   "warnings": [],
   "stats": {
-    "seen": 573,
-    "newAlerts": 0,
-    "highRoiAlerts": 0,
-    "newTicks": 573,
-    "newResolutions": 31,
+    "seen": 671,
+    "newAlerts": 2,
+    "highRoiAlerts": 2,
+    "newTicks": 56,
+    "newResolutions": 1,
     "opened": 3,
     "settled": 0,
-    "skipped": []
+    "skipped": [
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXAAAGASD-26DEC15-3.3950",
+        "reason": "no_ask",
+        "side": "yes"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXBTCD-26DEC1500-T44699.99",
+        "reason": "no_ask",
+        "side": "yes"
+      },
+      {
+        "strategy": "model-high-roi",
+        "ticker": "KXAAAGASD-26DEC15-3.3950",
+        "reason": "no_ask",
+        "side": "yes"
+      },
+      {
+        "strategy": "model-high-roi",
+        "ticker": "KXBTCD-26DEC1500-T44699.99",
+        "reason": "no_ask",
+        "side": "yes"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXAAAGASD-26DEC15-3.3950",
+        "reason": "no_ask",
+        "side": "no"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXBTCD-26DEC1500-T44699.99",
+        "reason": "no_ask",
+        "side": "no"
+      }
+    ]
   },
-  "equity": 40000.2,
+  "equity": 39989.1,
   "counts": {
-    "events": 7912,
-    "markets": 39590,
-    "watch": 573,
-    "alerts": 0,
-    "highRoiAlerts": 0,
-    "resolutions": 31,
-    "openPositions": 3,
+    "events": 7911,
+    "markets": 37847,
+    "watch": 671,
+    "alerts": 6,
+    "highRoiAlerts": 2,
+    "resolutions": 34,
+    "openPositions": 16,
     "closedTrades": 0,
-    "runs": 1
+    "runs": 4
   },
   "supabase": false
 }
