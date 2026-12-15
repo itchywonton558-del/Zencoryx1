@@ -1651,6 +1651,7 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 - **Live refresh:** `gh workflow run kalshi-live.yml` (dispatch on this branch, run `49485531520`) SUCCEEDED and refreshed the snapshot; the workflow now also regenerates and validates `robustness.json` on every run.
 
 
+
 ### Session `1e572744` — final Pages + follow-up record
 
 - **PR [#85](https://github.com/itchywonton558-del/Zencoryx1/pull/85)** (desk-UI currency-sign fix in `docs/kalshi-live/app.js`) — MERGED 2026-12-15T07:22:21Z, merge commit `3d57250a297545ed3f8305635a1b687b5c388187`, `validate` PASS.
@@ -1746,3 +1747,34 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 | F-2 V2 order-body field fix + offline test | in progress | 5f837eba | `tools/demo_smoke_trade.mjs`, `tests/demo-smoke-order.test.mjs`, `.github/workflows/pages.yml` | Official docs: body uses `count`/`price` strings, not `count_fp`/`price_dollars`. |
 | F-3 Flagged items + session report | in progress | 5f837eba | `data/flagged.json`, `flagged.html`, `docs/session-5f837eba/index.html`, `index.html` | Source-linked, non-blocking manual-review items. |
 | F-4 PR → merge → Pages verification → record | in progress | 5f837eba | `COORDINATION.md`, PR metadata | Rebase before every push. Rebased over `364b271b` (PR #88): `COORDINATION.md` append conflict resolved keeping both sections; added an additive archive link next to `364b271b`'s in `index.html`. |
+
+## Session `f71b6e8b` — live F-45-01 exposure closure check via Vercel connector, demo-account evidence page (2026-12-15)
+- **Session ID:** `f71b6e8b` · **Branch:** `arena/f71b6e8b-zencoryx1` (Arena-fixed; stay on this branch) · **Base:** `54058f2` (`main`, 2026-12-15T07:17Z).
+- **Claimed at:** 2026-12-15T07:15Z (UTC), when no open PR touched the files in this scope.
+- **Connected apps (checked this session via `list_connector_tools`):** **`vercel` = `enabled`** (team `vercx`, 3 projects, 2 with production deployments); `github` = `unsupported` (using `git`/`gh` CLI); `supabase`, `linear`, `notion`, `google_docs`, `google_sheets` = `disconnected`.
+- **Live evidence re-confirmed 2026-12-15T07:14Z (before any change):** `https://zencoryx-kalshi-demo.vercel.app/api/balance` returned HTTP 200 with signed demo-account balances; `https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/portfolio` returned HTTP 200 with signed demo-account balance/positions/orders/fills; both **unauthenticated**. This is finding F-45-01 still live.
+- **Claimed scope (non-overlapping):**
+  - `COORDINATION.md` (this append-only section)
+  - `docs/session-f71b6e8b/**` (NEW self-contained evidence + demo-account performance page, raw redacted JSON)
+  - `index.html` (ONE additive archive-grid link to the new page)
+  - Vercel connector: read-only inspection + quota-safe remediation attempt on the two leaking hosts (no Kalshi credential values are read, copied, or used; no order is placed)
+- **Not touched:** `docs/kalshi-live/**` (open PR #75 touches `connections.html`/`flagged.html`), `data/live/**`, `scripts/kalshi/**`, `api/**`, `server/**`, `research/**`, `docs/session-d197a316/**` (open PR #76), `docs/session-1e572744*/**`.
+
+| Task | Status | Owner | Files |
+|---|---|---|---|
+| F71-1 Claim + live re-confirmation of F-45-01 on Vercel + Supabase | in progress | f71b6e8b | `COORDINATION.md` |
+| F71-2 Attempt live closure without a redeploy (Vercel quota-safe path) + verify | unclaimed | f71b6e8b | Vercel env (read/remove only) or project pause |
+| F71-3 Demo-account performance evidence page (redacted) + additive landing link | unclaimed | f71b6e8b | `docs/session-f71b6e8b/**`, `index.html` |
+| F71-4 PR → merge → Pages verification → record | unclaimed | f71b6e8b | repo |
+
+### Session `f71b6e8b` — claim extension (2026-12-15T07:28Z)
+- **New finding (live, 07:23Z):** the fourth F-45-01 surface is Supabase Edge Function `desk-api` (v10 = repo HEAD `backend/edge/desk-api-entry.mjs` → `supabase/functions/desk-api/index.ts` + `bundle.js`): `GET /functions/v1/desk-api/selftest` returns `balance_dollars` and `GET /functions/v1/desk-api/snapshot` returns the full `account` object (balance, positions, orders, fills, settlements) plus `jobs[].metadata.balance_dollars` to **unauthenticated** callers. No other open PR touches this code.
+- **Also re-confirmed 07:20:24Z:** the `kalshi` function is a stale deployment — its live `/health` omits `privateRoutesLocked` and `/portfolio` still returns fresh signed demo data (200).
+- **Extended claim (non-overlapping, nobody else on these files):**
+  - `backend/edge/desk-api-entry.mjs` — fail-closed gate: `DESK_ACCESS_TOKEN` env + `x-desk-token` / `Authorization: Bearer`; `/selftest` locked; `/snapshot` strips `account`, account-derived `jobs` metadata and `demo_orders` when ungated; `/health` reports `private_routes_locked`
+  - `supabase/functions/desk-api/index.ts`, `supabase/functions/desk-api/bundle.js` (regenerated via `npm run build:desk`)
+  - `tests/desk-edge.test.mjs` (new gate tests)
+  - `docs/kalshi-live/flagged.html` (new rows F-30, F-31 only; PR #75 merged)
+  - `docs/session-f71b6e8b/**`, `index.html` (one additive archive link), `COORDINATION.md`
+- **Not touched:** `docs/kalshi-live/connections.html` (PR #89), `docs/session-364b271b/**` + its `index.html` line (PR #88), `docs/session-v0-7e3a/**` + `scripts/v0/**` + `data/v0/**` (PR #84), `docs/session-d197a316/**` (PR #76), `docs/terminal/assets/**`, `lib/**`, `api/**`, `server/**`.
+- **Vercel state (07:24Z):** `zencoryx-kalshi-demo` is `paused: true` (paused 07:18:43Z by session 364b271b via REST API per Vercel user events); relay prod is the pre-gate read-only build; no further Vercel action needed from this session.
