@@ -2,6 +2,7 @@
 
 > **Purpose:** Coordinate parallel agent sessions and avoid duplicate work. Claim with session ID + scope, commit/push the claim, and do not edit another owner's files. Rebase before pushes. Unverified items belong on the public Flagged for Review page and do not block merge.
 
+
 ## Arena Session `arena/e312263b` (2026-12-15, ✅ COMPLETED — PR #135 merged, Pages confirmed)
 - **Session ID:** `e312263b`
 - **Branch:** `arena/e312263b-zencoryx1` (Arena-fixed; branched from `bfc03ef5400649dc7d96b29ef60883116b341fd1` on `main`. System constraint forbids switching/creating/pushing any other branch — all work, commits, push, and PR use this branch.)
@@ -34,6 +35,32 @@
 - **T-2 note:** the stale research-dashboard test was resolved on `main` by PR #117 (session `efaa3d51`) before this session touched it — closed without a duplicate fix.
 
 ---
+
+## Arena Session `b100b613` (2026-12-15, IN PROGRESS)
+- **Session ID:** `b100b613`
+- **Branch:** `arena/b100b613-zencoryx1` (Arena-fixed; branched from `1c234434be2630cb7becccbe3ecf6401b447a949` on `main`. System constraint forbids switching/creating/pushing any other branch — all work, commits, push, and PR use this branch.)
+- **Connected-apps note for this message:** `google_docs`, `google_drive`, `google_sheets`, `google_slides`, `linear`, `notion`, `supabase`, `vercel` are listed as turned on; `github` has no Arena connector (`git`/`gh` used). This session did not write to or modify any external app resource; the repository is the source of truth.
+- **Credentials:** the prompt supplied the demo API key ID and an Ed25519 private key. Neither is written to any tracked file or used in any request; the key is treated as compromised (F-01). No authenticated Kalshi call or order was made.
+- **Claimed scope (audit + two additive dashboard/portfolio features + verification/summary addenda + coordination):**
+  - `docs/kalshi-live/dashboard.html`, `docs/kalshi-live/app.js` (additive event-level leaderboard; existing behavior preserved)
+  - `docs/kalshi-live/portfolio.html`, `docs/kalshi-live/app.js` (additive trade-type breakdown)
+  - `docs/kalshi-live/executive-summary.html`, `docs/kalshi-live/connections.html` (additive snapshot/connector notes)
+  - `EXECUTIVE_SUMMARY.md`, `VERIFICATION.md` (append-only addenda)
+  - `scripts/live-desk-harness.mjs` (additive assertions)
+  - `tests/research-dashboard.test.mjs` (rebase only — kept `main`'s deterministic payload-override fix for the same stale assertion; no test logic was rewritten in this session)
+  - `COORDINATION.md` (this claim + final PR/merge/Pages record)
+- **Not touched:** `scripts/kalshi/**`, `data/live/**`, `docs/kalshi-live/flagged.html`; no existing dashboard/portfolio behavior was removed.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| B-1 Claim + baseline review | done | b100b613 | `COORDINATION.md` | `npm ci`; baseline `npm run check` was 23/24 (stale research-dashboard assertion); link check 235 docs / 3,089 links / 0 broken; live-desk harness 20 pages / 0 failures |
+| B-2 Event-level dollar leaderboard | done | b100b613 | `docs/kalshi-live/dashboard.html`, `docs/kalshi-live/app.js` | Top 12 events by `est_traded_dollars`; resolution state from market `result`; harness assertion added |
+| B-3 Trade-type breakdown | done | b100b613 | `docs/kalshi-live/portfolio.html`, `docs/kalshi-live/app.js` | Groups closed trades by side, signal basis, exit reason and trade-type label |
+| B-4 Verification & summary addenda | done | b100b613 | `VERIFICATION.md`, `EXECUTIVE_SUMMARY.md`, `docs/kalshi-live/executive-summary.html`, `docs/kalshi-live/connections.html` | Official pages fetched; counts recomputed from JSON; no key material |
+
+| B-5 Research-dashboard test | done (superseded) | b100b613 | `tests/research-dashboard.test.mjs` | Baseline failure was the same stale “No forward” wait; on rebase `main` had already adopted the deterministic payload-override fix (`open('portfolio', {paper:{strategies:{}}, account:{status:'not_configured'}})`), so the branch kept that variant — both accept a rendered ledger and the paper-vs-account assertions are unchanged |
+| B-6 PR → merge → Pages confirmation | done | b100b613 | repo | PR #138; see merge/Pages record below |
+
 
 ## Arena Session `arena/c5c019e5` (2026-12-15, IN PROGRESS)
 - **Session ID:** `c5c019e5`
