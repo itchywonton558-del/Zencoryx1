@@ -1024,3 +1024,16 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 - Combined local checks passed: `node --check` on every JS/MJS file; all 39 JSON files parse; `node scripts/kalshi/selftest.mjs` 20/20; root/docs/pages local-link check 0 missing; `python3 scripts/verify_site.py` 35 checks across 29 audit HTML files; `git diff --check`.
 - Secret review: the exposed private key was never stored. The API key ID prefix was redacted from `COORDINATION.md`. Remaining literal PEM header strings are only documentation text or server-side code templates that wrap an environment variable; no private key body, key ID, or signing secret is present. The audit verifier scans the `audit/` subtree and reports no private-key material.
 - PR creation, merge without approval, public Pages fetch, and final deployment confirmation remain pending and will be recorded below.
+
+
+---
+## Final PR / merge / Pages record — `arena/60f8c973-zencoryx1` (2026-12-15)
+
+- **PR #39:** https://github.com/itchywonton558-del/Zencoryx1/pull/39 — final integration of the source-linked audit site, latest `main` work, connected-tool reconciliation, and verification checks.
+- **Merge:** `gh pr merge 39 --merge` succeeded without waiting for approval. State MERGED at 2026-12-15T00:10:03Z; merge commit `02d45088ca223c8b5b511f2f0cfb3da010b338fe`.
+- **Checks:** `validate` (GitHub Actions run 49426360997 on the PR and 49426484181 on main) SUCCESS. It ran both main's A9 verifier and this session's `scripts/verify_audit_site.py`. The three Vercel statuses failed because of the pre-existing Hobby build-rate-limit, not a static-site build failure; recorded in PR comment https://github.com/itchywonton558-del/Zencoryx1/pull/39#issuecomment-7718330490 .
+- **Pages deployment:** dynamic run 49426481673 SUCCESS; Pages API `status:built`, `build_type:legacy`, source `main:/`; latest build commit `02d45088ca223c8b5b511f2f0cfb3da010b338fe` updated 2026-12-15T00:10:30Z.
+- **Public fetch verification:** root landing, `/audit/`, `/audit/pages/flagged-review.html`, and `/docs/kalshi-live/index.html` all served successfully after deployment. The audit Flagged for Review table rendered all F-ID rows with official source links.
+- **Root link:** the root landing now contains a visible in-main link to `/audit/index.html`.
+- **Remaining manual items:** rotate/revoke the exposed key; verify Vercel git deployment of the read-only relay; optionally review Pages source settings as an admin. These are non-blocking and published on Flagged for Review.
+- **Metadata PR:** this section is being merged by a second metadata-only PR from the same active branch; final PR link/merge result for that metadata PR will be recorded after merge if needed.
