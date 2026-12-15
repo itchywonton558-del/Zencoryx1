@@ -1,0 +1,134 @@
+{
+  "generatedAt": "2026-12-15T18:34:56Z",
+  "session": "c7588391",
+  "branch": "arena/c7588391-zencoryx1",
+  "method": "Live connector calls from this session: list_connector_tools for every app; read/write calls per connector as recorded below. No credential values, tokens, or private keys are stored in this file.",
+  "connectors": [
+    {
+      "connector": "github",
+      "status": "enabled",
+      "mechanism": "git + gh CLI (pre-authenticated in sandbox); no GitHub connector tool exists in this environment",
+      "verifiedBy": "git push of claim commit, gh auth status, gh pr list, gh run list (2026-12-15)",
+      "artifact": "itchywonton558-del/Zencoryx1",
+      "url": "https://github.com/itchywonton558-del/Zencoryx1",
+      "limitation": "Repository secrets API returns HTTP 403 for the integration token, so Actions secrets must be set by a repo owner (flag F-33 / R-25)."
+    },
+    {
+      "connector": "vercel",
+      "status": "enabled",
+      "mechanism": "list_projects (read-only; zero env/deploy writes this session)",
+      "verifiedBy": "list_projects 2026-12-15T18:33-18:34Z",
+      "team": "vercx (team_1PO690pd8KUEuhobrcjm5wTG, Hobby)",
+      "projects": [
+        { "name": "zencoryx1-kalshi-relay", "id": "prj_ut1316S7aFYpMF6b2HD1olMnaEVS", "production": "READY (PROMOTED, main 1c23443)", "envKeysObserved": ["KALSHI_BASE_URL (plain)", "KALSHI_DEMO_KEY_ID (sensitive, value redacted)", "KALSHI_DEMO_PRIVATE_KEY (sensitive, value redacted)", "DESK_ACCESS_TOKEN (sensitive, value redacted)", "ALLOW_DEMO_TRADES=true (plain)"], "gitAutoDeploy": "createDeployments=disabled" },
+        { "name": "zencoryx-kalshi-api", "id": "prj_AjIfiW8neVxWwgKSBxqpcm34EXyR", "production": "READY (PROMOTED, main 1c23443)", "rootDirectory": "backend", "crons": "enabled", "gitAutoDeploy": "createDeployments=disabled" },
+        { "name": "zencoryx-kalshi-demo", "id": "prj_93Yj4VUtFFaewUarf72GsCJvTVgC", "production": "READY (PROMOTED)", "note": "one preview deployment BLOCKED; project was paused earlier as F-45-01 mitigation and unpaused since", "gitAutoDeploy": "createDeployments=disabled" },
+        { "name": "zencoryx-demo-exec", "id": "prj_Z48aDeShVlUomXdU7rHSSWxFWu1Y", "production": "no deployments yet (latestDeployments empty)", "envKeysObserved": ["KALSHI_DEMO_KEY_ID (sensitive, value redacted)", "KALSHI_DEMO_PRIVATE_KEY (sensitive, value redacted)", "DESK_ACCESS_TOKEN (sensitive, value redacted)", "ALLOW_DEMO_TRADES=true", "KALSHI_BASE_URL"], "gitAutoDeploy": "createDeployments=disabled" },
+        { "name": "server", "id": "prj_I34zETmHbDjFZz7pPJP6UBtis1rq", "framework": "python", "rootDirectory": "server", "production": "ERROR (build failing on main 1c23443)", "gitAutoDeploy": "createDeployments=disabled" }
+      ],
+      "limitation": "Hobby plan deploy quotas (402/429) previously blocked connector deploys; git-triggered createDeployments is disabled on all projects; the `server` project production build is in ERROR and needs owner review. No environment variable values were read beyond the plain KALSHI_BASE_URL."
+    },
+    {
+      "connector": "supabase",
+      "status": "enabled",
+      "mechanism": "list_projects, list_migrations, execute_query, create_migration",
+      "verifiedBy": "list_projects 2026-12-15 (ACTIVE_HEALTHY); information_schema query returned 49 public tables; create_migration + insert + SELECT round-trip 2026-12-15T18:32Z",
+      "project": "zencoryx-kalshi-demo",
+      "projectRef": "feaxzaenefobyfiuyyur",
+      "writeEvidence": {
+        "table": "public.arena_c7588391_connections",
+        "rowsInserted": 9,
+        "readBack": "SELECT returned 9 rows (github, google_docs, google_drive, google_sheets, google_slides, linear, notion, supabase, vercel)",
+        "rls": "enabled with no policies (fail-closed; service-role only)",
+        "migrationNote": "create_migration returned version=null but the table, index, and RLS were verified present via information_schema/SELECT afterwards"
+      },
+      "limitation": "Connector execute_query runs with powerful privileges; the new table is fail-closed RLS and is not yet wired into any dashboard read path. Supabase is a persistence mirror, not the live engine."
+    },
+    {
+      "connector": "linear",
+      "status": "enabled",
+      "mechanism": "get_teams/get_issues/get_projects/create_comment",
+      "verifiedBy": "get_issues(team_key=X24, open) 2026-12-15T18:32Z returned X24-18..X24-30 plus older issues",
+      "team": "X24 (5d26d68c-5df6-40f8-98f9-c9831176fc76)",
+      "project": "Zencoryx Kalshi Demo (5f64bdaa-1a86-46cc-a9fc-ebc4fea8bb92)",
+      "artifacts": [
+        "X24-18..X24-22 connector-limitation issue log (session a3e66859)",
+        "X24-23 F-34, X24-24 F-35, X24-25 F-01, X24-26 gas-topic mapping, X24-27 F-01 rotation, X24-28 F-33 secrets, X24-29 Vercel quota, X24-30 connector-suite audit (session e312263b)"
+      ],
+      "writesThisSession": ["comment a795b28d on X24-24 reporting F-35 fixed by PR #117"],
+      "limitation": "Tracking mirror only; no duplicate issues created this session (open flags already covered by X24-23..30)."
+    },
+    {
+      "connector": "notion",
+      "status": "enabled",
+      "mechanism": "search, get_page",
+      "verifiedBy": "search(query=Zencoryx) + get_page 2026-12-15T18:31Z",
+      "artifacts": [
+        { "title": "Zencoryx — Kalshi Demo (parent)", "id": "436f5ba3-4326-81a4-9b35-ddd5879de044", "url": "https://app.notion.com/p/Zencoryx-Kalshi-Demo-436f5ba3432681a49b35ddd5879de044" },
+        { "title": "Zencoryx Kalshi Demo — Executive Summary", "id": "436f5ba3-4326-814a-a064-c6627d66767d", "url": "https://app.notion.com/p/Zencoryx-Kalshi-Demo-Executive-Summary-436f5ba34326814aa064c6627d66767d" },
+        { "title": "Zencoryx1 — Arena Session 5a3413a9 (full-suite audit)", "id": "437f5ba3-4326-81be-ae9a-df2c846c6864", "url": "https://app.notion.com/p/Zencoryx1-Arena-Session-5a3413a9-full-suite-audit-437f5ba3432681beae9adf2c846c6864" },
+        { "title": "Zencoryx Kalshi Demo — Connector Suite Audit (session e312263b)", "id": "437f5ba3-4326-8120-b2f5-c7df38ad4858", "url": "https://app.notion.com/p/Zencoryx-Kalshi-Demo-Connector-Suite-Audit-session-e312263b-2026-12-15-437f5ba343268120b2f5c7df38ad4858" }
+      ],
+      "writesThisSession": "none (executive-summary and session-audit pages already existed; no duplicates created)",
+      "limitation": "Internal integration only sees pages shared with it; public_url is null (not published to the web). Documentation mirror only — no live data."
+    },
+    {
+      "connector": "google_docs",
+      "status": "enabled",
+      "mechanism": "get_document_text (read-back verification)",
+      "verifiedBy": "get_document_text 2026-12-15T18:31Z returned the full session 5a3413a9 report text",
+      "artifacts": [
+        { "title": "Zencoryx1 — Arena Session 5a3413a9 Report", "id": "17gZrAmL9eaYMZodDPsyLHKCLVQTdWdgIOm8wcOLusjk", "url": "https://docs.google.com/document/d/17gZrAmL9eaYMZodDPsyLHKCLVQTdWdgIOm8wcOLusjk/edit" }
+      ],
+      "writesThisSession": "none (doc already existed; no duplicate created)",
+      "limitation": "Docs connector has no search/list tool — inventory relies on Drive search. Docs are snapshots, not live feeds."
+    },
+    {
+      "connector": "google_sheets",
+      "status": "enabled",
+      "mechanism": "search_spreadsheets, get_spreadsheet (read-back verification)",
+      "verifiedBy": "search_spreadsheets(name=Zencoryx) 2026-12-15T18:31Z returned 6 spreadsheets; get_spreadsheet confirmed session-audit sheet structure (tab 'Audit')",
+      "artifacts": [
+        { "title": "Zencoryx Kalshi Demo — Verification & Connector Audit (session e312263b, 2026-12-15)", "id": "1bfrrFPKQGKjfhVMZwTTNDSJK22BFoSZh0UzojUFQmRo", "url": "https://docs.google.com/spreadsheets/d/1bfrrFPKQGKjfhVMZwTTNDSJK22BFoSZh0UzojUFQmRo/edit" },
+        { "title": "Zencoryx Kalshi Demo — Trades & Strategies Log", "id": "1H3TVotpu3ciXXw7vUGMbwI3FNK_SPKVknZRLbv0TDCI", "url": "https://docs.google.com/spreadsheets/d/1H3TVotpu3ciXXw7vUGMbwI3FNK_SPKVknZRLbv0TDCI/edit" },
+        { "title": "Zencoryx1 — Session 5a3413a9 Audit", "id": "13gQIarHF7dFD_qQHHsdzbtvS512QhKgO6dPA20KiWX0", "url": "https://docs.google.com/spreadsheets/d/13gQIarHF7dFD_qQHHsdzbtvS512QhKgO6dPA20KiWX0/edit" },
+        { "title": "Zencoryx Kalshi Demo — Trades & Alerts Log", "id": "1kIqoPhUSoAeVDbPJT9j5pikEVqIZ3N8l0v_T6i1FZ1E", "url": "https://docs.google.com/spreadsheets/d/1kIqoPhUSoAeVDbPJT9j5pikEVqIZ3N8l0v_T6i1FZ1E/edit" },
+        { "title": "Zencoryx Kalshi Demo — A9 Source Register", "id": "1-sZcZMY6Z-0t7Tgx4gUz5WmWkWm3dxqucuvQ7lDhELg", "url": "https://docs.google.com/spreadsheets/d/1-sZcZMY6Z-0t7Tgx4gUz5WmWkWm3dxqucuvQ7lDhELg/edit" },
+        { "title": "Zencoryx live desk verification — 2026-12-14", "id": "1YuCuTTfAhpDsVWjlg69NslbsfP_xPUJnxUly4UUXoOM", "url": "https://docs.google.com/spreadsheets/d/1YuCuTTfAhpDsVWjlg69NslbsfP_xPUJnxUly4UUXoOM/edit" }
+      ],
+      "writesThisSession": "none (six Zencoryx spreadsheets already exist; no duplicate workbook created)",
+      "limitation": "Sheets cannot stream WebSocket data; they are manually refreshed mirrors. The canonical verification log remains VERIFICATION.md in the repo."
+    },
+    {
+      "connector": "google_drive",
+      "status": "enabled",
+      "mechanism": "folder id observed as parent of all Zencoryx spreadsheets via search_spreadsheets",
+      "verifiedBy": "search_spreadsheets 2026-12-15 (parents field = 0AJNsyVvIfK95Uk9PVA)",
+      "artifact": "Zencoryx artifacts folder 0AJNsyVvIfK95Uk9PVA",
+      "writesThisSession": "none",
+      "limitation": "Sharing/permissions not changed; artifacts are private to the account unless manually shared."
+    },
+    {
+      "connector": "google_slides",
+      "status": "enabled",
+      "mechanism": "list_connector_tools status only",
+      "verifiedBy": "list_connector_tools(google_slides) 2026-12-15",
+      "artifact": null,
+      "writesThisSession": "none",
+      "limitation": "Enabled but not exercised: the brief requires Docs/Sheets mirrors, not Slides. No Slides deliverable exists; treat as untested."
+    }
+  ],
+  "kalshiDemoApi": {
+    "status": "endpoints and auth verified against official docs; direct sandbox egress to kalshi hosts blocked (TLS allowlist)",
+    "sources": [
+      "https://docs.kalshi.com/getting_started/api_environments",
+      "https://docs.kalshi.com/getting_started/quick_start_authenticated_requests",
+      "https://docs.kalshi.com/api-reference/orders/create-order-v2"
+    ]
+  },
+  "flagsCarried": [
+    "F-01 rotate exposed demo key (owner action; tracked as Linear X24-25/X24-27)",
+    "F-33 Actions secrets 403 keeps trading loop dry-run (owner action; Linear X24-28)",
+    "Vercel Hobby deploy quota + `server` project ERROR build (owner review; Linear X24-29)"
+  ]
+}

@@ -277,7 +277,6 @@ Observed live on **2026-12-15** via `list_connector_tools`:
 The `gh` workflow inventory showed multiple active collectors, portfolio syncers, paper labs, and strategy runners. YAML inspection confirmed that the 30-minute `Kalshi demo forward-test trader` has an order-capable path, and a separate 15-minute/collector-triggered strategy runner has an order-capable path when its settings/secrets permit it. Another 15-minute lab defaults its manual order/account-read inputs to false, while a six-hour lab defaults to paper mode. This is a **configuration-level overlap risk**, not evidence that duplicate orders were actually sent: the required Actions secrets could not be listed (HTTP 403), and run history alone does not establish fills. Keep promotion/order execution gated until an owner verifies the rotated key, removes duplicate submitters or defines shared idempotency/portfolio locks, and reconciles actual fills against one append-only ledger.
 
 **Scope:** This is a connector/resource audit, not a fresh line-by-line re-verification of every historical market row, every external document, or every deployed endpoint. Unread content and unverified values remain blank/flagged rather than inferred. The key pasted into chat remains an owner rotation action; this session did not use it.
-=======
 ## Cross-app suite verification & limitations (2026-12-15, session `arena/e0812464`)
 
 Supersedes the stale 2026-12-15 "connectors disconnected" rows above for the apps listed as VALID here; earlier session notes preserved as history.
@@ -291,10 +290,9 @@ Supersedes the stale 2026-12-15 "connectors disconnected" rows above for the app
 | Google Docs | `append_text` OK (doc `1PxJQVc5HxjmCRTS1ZQlCEIeQQVHXYhHaHTUl9GcqzXI`). | Executive Summary addendum; no content deleted. |
 | Google Sheets | `add_sheet` + `update_values` OK (sheet `1kIqoPhUSoAeVDbPJT9j5pikEVqIZ3N8l0v_T6i1FZ1E`, tab "2026-12-15 Export" `820402632`, 248 cells). | Connector rejects non-string cell values; ranges must cover every written column. Register sheet `1JAAD-L6xcT95jYWuhbNqym8oftUR2yqoakd6cL9EbCw` read-only, not edited. |
 | Google Drive | `create_file` (folder `1eP-joIUeW5jGndBnzfkRQGANHJOgG14h`) + `upload_file` (`1HCcVDQZOLOrze--p1Vd3oFVlYmK9BW5_`) OK. | `search_files` with `include_all_drives:true` → 400 (do not re-add). No deletions, no permission/sharing changes. |
-| Google Slides | `list_presentations` (or equivalent list) credentials VALID. | **No deck created** — no artifact requested; avoids clutter. |
+| Google Slides | Credentials VALID (re-validated 2026-12-15 post-merge). Connector has no list-presentations tool; only create/read by ID. | **No deck created** — no artifact requested; avoids clutter. |
 | GitHub | `list_connector_tools("github")` → `unsupported` | `git`/`gh` CLI only. `gh secret set` → 403 (R-25): 30-min demo-trading loop stays dry-run; Actions secrets not writable. GitHub Pages build type not editable via connector. |
 | Data honesty | `data/live/*.json` regenerated 2026-12-15T08:51:22Z from demo public REST. | No strategy profitable (swing-reversion +2.50, model-high-roi +11.30, momentum −9.80, resolution-hold 0.00; portfolio −0.14%). Model ROI ≠ validated edge. Prices are DEMO, not real markets; not financial advice. |
-=======
 ## Addendum — connector-suite limitations after full enablement (2026-12-15, session `e312263b`)
 
 With all eight apps now enabled, the previously "disconnected" limitations are superseded as follows; the table below is the current per-connector limitation register for manual review.
@@ -310,3 +308,27 @@ With all eight apps now enabled, the previously "disconnected" limitations are s
 | `github` | unsupported connector | All GitHub work via authenticated `git`/`gh` CLI (Arena does not offer the connector). | F-E312-02 |
 
 Prior sessions' disconnected-connector rows (F-10 Supabase desk-api, F-19, F-30/F-31) are superseded by this table for connector *availability*; their server-side gate behavior is unchanged. Session detail + maintained log: `docs/session-e312263b/connectors.html`.
+---
+
+## Connected-suite addendum (session c7588391, 2026-12-15)
+
+Re-validated the full connected-tools suite with live connector calls (supersedes the "disconnected" rows from earlier sessions). Machine-readable inventory: `data/connections/snapshot.json`; rendered matrix: `docs/connections.html`.
+
+- **All 9 connectors opened this session:** `github` (via `git`/`gh` CLI — connector unsupported), `vercel`, `supabase`, `linear`, `notion`, `google_docs`, `google_sheets`, `google_drive`, `google_slides` = enabled. Every artifact row below was read back, not assumed.
+- **Supabase write evidence (only suite write besides a Linear comment):** created `public.arena_c7588391_connections` in project `zencoryx-kalshi-demo` (ref `feaxzaenefobyfiuyyur`, ACTIVE_HEALTHY) via `create_migration`; RLS enabled with zero policies (fail-closed, service-role only); 9 connector rows inserted and confirmed with SELECT. `create_migration` returned `version=null` but the table/index/RLS were verified present afterwards. Not yet wired to any dashboard read path. Source: https://supabase.com/docs/guides/database/postgres/row-level-security
+- **Vercel read-only inventory (zero writes):** team `vercx` (Hobby) holds 5 projects — `zencoryx1-kalshi-relay` (prod READY), `zencoryx-kalshi-api` (prod READY), `zencoryx-kalshi-demo` (prod READY), `zencoryx-demo-exec` (no deployments yet), `server` (prod **ERROR** build on `main`). All have `gitProviderOptions.createDeployments=disabled`. Sensitive env values came back redacted; only the plain base URL was visible. Owner actions: fix/park `server` (ERROR), deploy-quota decision (X24-29). Source: https://vercel.com/docs/deployments
+- **No duplicate mirrors created on purpose:** Notion already has the Executive Summary + parent + 2 session-audit pages; Google Docs has the session report; Google Sheets already holds 6 Zencoryx workbooks (including e312263b's Verification & Connector Audit); Linear already tracks every open flag as X24-18..30. This session's only external writes: the Supabase table above and one factual comment on **X24-24** (F-35 no longer reproduces after PR #117 — evidence: `33f7983`, 4/4 tests green locally).
+- **Google Slides = enabled but untested** (no Slides call made; the brief requires Docs/Sheets only). Treat as unverified until smoke-tested.
+- **Google Drive:** all Zencoryx artifacts share parent folder `0AJNsyVvIfK95Uk9PVA` (observed as sheet parent); permissions untouched (private to the owning account).
+- **Notion sharing:** pages report `public_url: null` — internal-integration visibility only, not web-published. Source: https://developers.notion.com
+- **Carried owner actions unchanged:** F-01 key rotation (X24-25/27), F-33 Actions secrets 403 (X24-28), Vercel Hobby quota (X24-29), F-34 demo-account auth (X24-23). Flagged items are non-blocking per repo policy.
+
+
+### Live-desk persistence limitations (2026-12-15, session `81426333`)
+
+- The Supabase z7 live pipeline depends on the published Actions artifacts `docs/terminal/data/live-markets.json` and `live-contracts.json` being fresh (≤2 h, enforced by `validateActionsSnapshot`); if the collector does not run, discovery rejects the stale snapshot rather than serving it.
+- Discovery failed silently in practice from deployment until 18:35Z because a schema drift (missing `z7_events.market_count`) surfaced only in `z7_jobs.last_error`. No alerting on job failure exists; the `desk-api/health` endpoint does not report `last_success_at`. Manual review suggested.
+- `z7_sim_trades`, `z7_demo_orders` and `z7_backtests` were still 0 rows at 18:40Z; paper-trade and demo-order behaviour on live swings has not been observed yet (demo order execution is disabled: `DESK_DEMO_TRADING_ENABLED=false`).
+- The rebuilt edge bundle (`eventRow` now emits `market_count`) is committed but the live fix was achieved by the additive migration alone; the next function deploy by the owner/another session will pick up the code change.
+- Kalshi demo REST hosts are unreachable from the build sandbox (HTTP 000); all live Supabase reads used the Supabase connector, and Kalshi endpoint links are provided for manual verification.
+- The disclosed demo Ed25519 key still requires rotation by the account owner (F-01). No key material was used, copied or written by this session.
