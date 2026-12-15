@@ -14,7 +14,8 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const OUT_DIR = path.join(ROOT, 'data/session-eed557b7');
+// EED_LAB_OUT redirects outputs (tests use a temp dir); site copy is skipped then.
+const OUT_DIR = process.env.EED_LAB_OUT ? path.resolve(process.env.EED_LAB_OUT) : path.join(ROOT, 'data/session-eed557b7');
 const SITE_DIR = path.join(ROOT, 'docs/session-eed557b7/data');
 const NOW_MS = process.env.EED_LAB_NOW ? Number(process.env.EED_LAB_NOW) : Date.now();
 
@@ -576,13 +577,15 @@ function main() {
   };
 
   mkdirSync(OUT_DIR, { recursive: true });
-  mkdirSync(SITE_DIR, { recursive: true });
   const json = JSON.stringify(results, null, 2);
   writeFileSync(path.join(OUT_DIR, 'results.json'), json);
-  writeFileSync(path.join(SITE_DIR, 'results.json'), json);
   const md = renderReport(results);
   writeFileSync(path.join(OUT_DIR, 'report.md'), md);
-  writeFileSync(path.join(SITE_DIR, 'report.md'), md);
+  if (!process.env.EED_LAB_OUT) {
+    mkdirSync(SITE_DIR, { recursive: true });
+    writeFileSync(path.join(SITE_DIR, 'results.json'), json);
+    writeFileSync(path.join(SITE_DIR, 'report.md'), md);
+  }
 
   for (const h of results.hypotheses) {
     console.log(`[${h.id}] ${h.name}: verdict=${h.verdict} n=${h.base.n} net=$${h.base.net} mean=$${h.base.meanPerTrade}`);
