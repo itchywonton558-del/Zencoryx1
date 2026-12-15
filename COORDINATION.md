@@ -32,7 +32,7 @@
 - **Session ID:** `af5f208c`
 - **Branch:** `arena/af5f208c-zencoryx1` (Arena-fixed; stay on this branch)
 - **Base:** `49ec60fcf178b5a4128b927176448b0296b846c8` (`main` at session start)
-- **Status:** AF-1—AF-3 done; AF-4 in progress (navigation follow-through; PR pending)
+- **Status:** AF-1—AF-4 done; connected-tools page is linked and Pages deployment verified.
 - **Initial scope (AF-1—AF-3):** `docs/session-af5f208c/**` plus this board entry only. No edits to root landing/navigation, `docs/kalshi-live/**`, `scripts/check-links.js`, `scripts/kalshi/**`, or live data.
 - **Parallel coordination / scope extension:** PR #48 from `arena/ce231922-zencoryx1` merged at `6ccdae2`; its work record marks root landing/navigation (C-4) done. At AF-4 claim time there were no open PRs and the root archive omitted this report. AF-4 claimed exactly one additive link in `index.html` plus this board update; dashboard logic, collector, data, and other page content remained excluded.
 
@@ -41,7 +41,7 @@
 | AF-1 Current connector availability audit and manual-review page | done | af5f208c | `docs/session-af5f208c/connected-tools-review.html`, `README.md` |
 | AF-2 Verify cited capabilities against official vendor documentation | done | af5f208c | `docs/session-af5f208c/README.md` |
 | AF-3 Hand off shared integration requests | done | af5f208c | `COORDINATION.md` | Request recorded; PR #48 merged. |
-| AF-4 Add connected-tools report link after integration owner completed | in_progress | af5f208c | `index.html` (one archive-grid link), `COORDINATION.md` | Link added and locally verified; PR/merge/Pages check pending. |
+| AF-4 Add connected-tools report link after integration owner completed | done | af5f208c | `index.html` (one archive-grid link), `COORDINATION.md` | PR #51 merged; validation and Pages build passed; live root/report fetch confirmed. |
 
 ### Sources, verification, and handoff — session af5f208c
 - **Current connector observations:** `list_connector_tools` returned GitHub `unsupported`; Vercel, Supabase, Linear, Notion, Google Docs, Google Sheets, and Google Drive returned `disconnected`. `git`/`gh` were usable; `gh api repos/itchywonton558-del/Zencoryx1/pages` reported `status=built`, `public=true`, legacy source `main:/`.
@@ -52,7 +52,7 @@
 - **Flag AF-06:** `scripts/verify_site.py` prints a historical “official public proxy” PASS without making a current request. Treat as unverified until a fresh probe runs.
 - **Flag AF-07 / resolution:** Before rebasing on current `main`, `node scripts/check-links.js` reported 26 missing relative paths on `reports/a9a54808/a9_landing.html`; an independent `<base href="../../">`-aware check found 27 links and 0 missing. After rebasing onto current `main` (`c19daec`), the merged base-aware checker passes 151 documents / 1,789 relative links / 0 broken. No checker code was edited in this session.
 - **Security/operations:** No connector resources were modified and no Kalshi authenticated request or order was submitted. Current brief contains only an API key ID/type; no private key was copied or used. Historical notes report an earlier key exposure, so rotate/revoke any exposed key.
-- **AF-4 implementation:** Added one link from the root landing-page archive grid to `docs/session-af5f208c/connected-tools-review.html` after PR #48’s navigation work was complete. Current local checks: `node scripts/check-links.js` passes 152 documents / 1,804 relative links / 0 broken; all 44 JSON files parse. PR/merge/Pages verification remains pending; no dashboard or collector logic was changed.
+- **AF-4 completion:** Added one link from the root landing-page archive grid to `docs/session-af5f208c/connected-tools-review.html` after PR #48’s navigation work was complete. PR #51 merged at `2026-12-15T05:02:12Z` as `5ea690172dd09379d2f2883c1e3d14cdffa54089`; `Validate Dashboard` runs `49467626701` and `49467639972` passed. Pages build `49467734368` succeeded; Pages API reports `status=built`, public legacy source `main:/`. Post-deploy `fetch_page` confirmed the root archive link and report page. Current local links: 152 documents / 1,804 relative links / 0 broken; all 44 JSON files parse. No dashboard or collector logic was changed.
 
 ---
 
