@@ -3,23 +3,40 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Zencoryx — Kalshi Demo Dashboard</title>
-  <meta name="description" content="Kalshi demo market dashboard for gas prices, elections, culture, crypto, and golf. Live tracking, swing alerts, paper trading, and verified sources." />
+  <title>Zencoryx — Kalshi demo dashboard</title>
+  <meta name="description" content="Kalshi demo market desk for gas prices, elections, culture, crypto and golf: live swing alerts (at least $0.10), price charts, order-book liquidity, paper-trade portfolio and resolution tracking — every row links to its official source." />
   <link rel="stylesheet" href="assets/css/styles.css" />
   <style>
-    .landing-hero { padding: 28px 0 10px; }
-    .landing-hero h1 { font-size: 34px; line-height: 1.15; margin: 0 0 10px; letter-spacing: -0.02em; }
-    .landing-hero p { font-size: 16px; color: var(--muted); max-width: 860px; margin: 0; }
-    .landing-grid { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:16px; margin-top: 22px; }
-    .landing-card { display:block; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px; box-shadow:var(--shadow); transition: transform .12s ease, box-shadow .12s ease; }
-    .landing-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(16,24,40,.08); }
-    .landing-card .kicker { font-size:12px; font-weight:700; color:var(--primary); text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px; }
-    .landing-card h2 { margin:0 0 8px; font-size:20px; }
-    .landing-card p { margin:0; color:var(--muted); font-size:14px; }
-    .landing-card .go { margin-top:14px; display:inline-block; font-weight:600; font-size:14px; }
-    .topic-pills { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
-    .section-title { margin: 28px 0 10px; font-size: 18px; }
-    @media (max-width: 1000px){ .landing-grid{ grid-template-columns: 1fr; } .landing-hero h1{font-size:28px;} }
+    .hero { padding: 26px 0 6px; }
+    .hero h1 { font-size: 33px; line-height: 1.15; margin: 0 0 10px; letter-spacing: -0.02em; }
+    .hero p { font-size: 15px; color: var(--muted); max-width: 900px; margin: 0; }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .grid-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+    .link-card { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); color: inherit; transition: transform .12s ease, box-shadow .12s ease; }
+    .link-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(16,24,40,.08); text-decoration: none; }
+    .link-card .kicker { font-size: 11px; font-weight: 700; color: var(--brand); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+    .link-card h2 { margin: 0 0 6px; font-size: 18px; }
+    .link-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .link-card .go { margin-top: 12px; display: inline-block; font-weight: 600; font-size: 13px; color: var(--brand); }
+    .topic-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    .topic-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
+    .topic-card h3 { margin: 0; font-size: 15px; }
+    .topic-card .metric { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .topic-card ul { margin: 0; padding-left: 16px; font-size: 12px; line-height: 1.55; }
+    .topic-card ul li { margin-bottom: 5px; }
+    .section-title { margin: 30px 0 8px; font-size: 18px; }
+    .section-sub { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+    .status-line { margin-top: 14px; }
+    .kv { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .kv .card { padding: 14px 16px; }
+    .kv .stat-value { font-size: 24px; }
+    .small-note { font-size: 12px; color: var(--muted); line-height: 1.6; }
+    .archive-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+    .archive-grid a { display: block; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: inherit; font-size: 13px; }
+    .archive-grid a:hover { background: #f7f9fc; text-decoration: none; }
+    .archive-grid small { display: block; color: var(--muted); margin-top: 3px; }
+    @media (max-width: 1180px) { .topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid-cards { grid-template-columns: 1fr; } .kv { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+    @media (max-width: 900px) { .app { grid-template-columns: 1fr; } .sidebar { position: static; height: auto; } .archive-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -29,187 +46,327 @@
         <div class="brand-mark">Z</div>
         <div>
           <div class="brand-name">Zencoryx</div>
-          <div class="brand-sub">Kalshi Demo Dashboard</div>
+          <div class="brand-sub">Kalshi demo desk</div>
         </div>
       </div>
 
-      <nav class="nav-group">
-        <div class="nav-label">Dashboard</div>
+      <nav class="nav-group" aria-label="Live desk">
+        <div class="nav-label">Live desk</div>
         <a class="nav-item active" href="index.html"><span class="nav-dot"></span>Landing</a>
-        <a class="nav-item" href="overview.html"><span class="nav-dot"></span>Live Overview</a>
-        <a class="nav-item" href="pages/events.html"><span class="nav-dot"></span>Events &amp; Markets</a>
-        <a class="nav-item" href="pages/alerts.html"><span class="nav-dot"></span>Swing Alerts</a>
-        <a class="nav-item" href="pages/portfolio.html"><span class="nav-dot"></span>Paper Portfolio</a>
-        <a class="nav-item" href="pages/analytics.html"><span class="nav-dot"></span>Strategy Analytics</a>
+        <a class="nav-item" href="docs/kalshi-live/index.html"><span class="nav-dot"></span>Desk home</a>
+        <a class="nav-item" href="docs/kalshi-live/dashboard.html"><span class="nav-dot"></span>Live dashboard</a>
+        <a class="nav-item" href="docs/kalshi-live/topics.html"><span class="nav-dot"></span>Topics</a>
+        <a class="nav-item" href="docs/kalshi-live/portfolio.html"><span class="nav-dot"></span>Portfolio</a>
+        <a class="nav-item" href="docs/kalshi-live/strategies.html"><span class="nav-dot"></span>Strategies</a>
+        <a class="nav-item" href="docs/kalshi-live/resolutions.html"><span class="nav-dot"></span>Resolutions</a>
       </nav>
 
-      <nav class="nav-group">
+      <nav class="nav-group" aria-label="Topics">
+        <div class="nav-label">Topics</div>
+        <a class="nav-item" href="docs/kalshi-live/gas-prices.html"><span class="nav-dot"></span>Gas prices</a>
+        <a class="nav-item" href="docs/kalshi-live/elections.html"><span class="nav-dot"></span>Elections</a>
+        <a class="nav-item" href="docs/kalshi-live/culture.html"><span class="nav-dot"></span>Culture</a>
+        <a class="nav-item" href="docs/kalshi-live/crypto.html"><span class="nav-dot"></span>Crypto</a>
+        <a class="nav-item" href="docs/kalshi-live/golf.html"><span class="nav-dot"></span>Golf</a>
+      </nav>
+
+      <nav class="nav-group" aria-label="Verification">
         <div class="nav-label">Verification</div>
-        <a class="nav-item" href="pages/sources.html"><span class="nav-dot"></span>Sources &amp; Verification</a>
-        <a class="nav-item" href="pages/flagged.html"><span class="nav-dot"></span>Flagged for Review</a>
-        <a class="nav-item" href="pages/about.html"><span class="nav-dot"></span>Executive Summary</a>
-        <a class="nav-item" href="findings.html"><span class="nav-dot"></span>Source-linked Findings</a>
-      </nav>
-
-      <nav class="nav-group">
-        <div class="nav-label">Live Dashboard (session-1ce6e992)</div>
-        <a class="nav-item" href="dashboard.html"><span class="nav-dot"></span>Live Dashboard · dual chats</a>
-        <a class="nav-item" href="analysis.html"><span class="nav-dot"></span>Analysis &amp; Findings</a>
-        <a class="nav-item" href="verification.html"><span class="nav-dot"></span>Verification (row sources)</a>
-        <a class="nav-item" href="flagged.html"><span class="nav-dot"></span>Flagged F-01…F-10</a>
-      </nav>
-
-      <nav class="nav-group">
-        <div class="nav-label">Other Views (repo)</div>
-        <a class="nav-item" href="gas.html"><span class="nav-dot"></span>⛽ Category: Gas</a>
-        <a class="nav-item" href="elections.html"><span class="nav-dot"></span>🗳 Category: Elections</a>
-        <a class="nav-item" href="culture.html"><span class="nav-dot"></span>🎭 Category: Culture</a>
-        <a class="nav-item" href="crypto.html"><span class="nav-dot"></span>₿ Category: Crypto</a>
-        <a class="nav-item" href="golf.html"><span class="nav-dot"></span>⛳ Category: Golf</a>
-        <a class="nav-item" href="docs/index.html"><span class="nav-dot"></span>Docs Site</a>
-        <a class="nav-item" href="a9.html"><span class="nav-dot"></span>A9 Source-Verified View</a>
-        <a class="nav-item" href="docs/kalshi-live/index.html"><span class="nav-dot"></span>🟢 Live Desk · live demo data (collector)</a>
+        <a class="nav-item" href="docs/kalshi-live/executive-summary.html"><span class="nav-dot"></span>Executive summary</a>
+        <a class="nav-item" href="docs/kalshi-live/sources.html"><span class="nav-dot"></span>Sources &amp; verification</a>
+        <a class="nav-item" href="docs/kalshi-live/flagged.html"><span class="nav-dot"></span>Flagged for review</a>
+        <a class="nav-item" href="docs/kalshi-live/connections.html"><span class="nav-dot"></span>Connected tools</a>
+        <a class="nav-item" href="docs/kalshi-live/suggestions.html"><span class="nav-dot"></span>Make it more live</a>
       </nav>
 
       <div class="sidebar-foot">
-        <div><strong>Environment:</strong> Kalshi Demo (mock funds)</div>
-        <div style="margin-top:6px;"><strong>Topics:</strong> Gas, Elections, Culture, Crypto, Golf</div>
-        <div style="margin-top:6px;">No API keys/private keys stored in this repo.</div>
+        <div><strong>Environment:</strong> Kalshi demo (mock funds)</div>
+        <div style="margin-top:6px;"><strong>Topics:</strong> gas prices, elections, culture, crypto, golf</div>
+        <div style="margin-top:6px;">Public market data only. No key, no signing, no orders.</div>
       </div>
     </aside>
 
     <main class="main">
-      <div class="landing-hero">
-        <div class="pill demo" style="margin-bottom:12px;">Kalshi Demo · Public Market Data · Verified Sources</div>
-        <h1>Track the markets that matter.<br/>See swings before they surprise you.</h1>
+      <div class="hero">
+        <div class="pill demo" id="envPill">Kalshi demo · public market data</div>
+        <h1>Five topics. Every swing of at least $0.10. One clean desk.</h1>
         <p>
-          Zencoryx is a clean Kalshi demo dashboard focused on the highest-dollar-amount live events in five topics:
-          <strong>gas prices, elections, culture, crypto, and golf</strong>. It monitors price swings (≥ $0.10), shows
-          real-time alert feeds, tracks resolution outcomes, and supports paper-trade strategy testing — with official source links on every table row.
+          Zencoryx tracks the highest-dollar live events on the Kalshi <strong>demo</strong> exchange in exactly five
+          topics — <strong>gas prices, elections, culture, crypto and golf</strong>. Two scrolling chats flag every
+          contract move of <strong>≥ $0.10</strong> in either direction (one shows everything, one shows only what the
+          transparent high-ROI rule likes), a price chart runs on a time axis you choose, order-book depth shows how
+          many contracts sit at each price, and simulated trades test four strategies until each event resolves YES or NO.
         </p>
-        <div class="topic-pills">
-          <span class="pill">⛽ Gas prices</span>
-          <span class="pill">🗳️ Elections</span>
-          <span class="pill">🎬 Culture</span>
-          <span class="pill">₿ Crypto</span>
-          <span class="pill">⛳ Golf</span>
+        <div class="hero-actions">
+          <a class="btn primary" href="docs/kalshi-live/dashboard.html">Open the live dashboard →</a>
+          <a class="btn" href="docs/kalshi-live/flagged.html">Flagged for review</a>
+          <a class="btn" href="docs/kalshi-live/executive-summary.html">Executive summary</a>
+        </div>
+        <div class="status-line" id="statusLine">
+          <span class="pill demo">… reading the latest collector snapshot</span>
+        </div>
+
+        <div class="kv" id="kpis">
+          <div class="card"><div class="stat-label">Open events in the five topics</div><div class="stat-value">—</div><div class="stat-meta">from the official demo API</div></div>
+          <div class="card"><div class="stat-label">Watched markets</div><div class="stat-value">—</div><div class="stat-meta">highest-dollar live markets</div></div>
+          <div class="card"><div class="stat-label">Swing alerts ≥ $0.10</div><div class="stat-value">—</div><div class="stat-meta">collector + candlestick history</div></div>
+          <div class="card"><div class="stat-label">Resolutions tracked</div><div class="stat-value">—</div><div class="stat-meta">YES / NO settlements</div></div>
+        </div>
+        <p class="small-note" id="dataSourceNote" style="margin-top:10px;">
+          Data source: public, unauthenticated Kalshi demo REST endpoints
+          (<a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">official environments</a>).
+          This page reads the committed snapshot; the dashboard additionally polls the demo API from your browser every 15&nbsp;seconds.
+        </p>
+      </div>
+
+      <h2 class="section-title">The five topic desks</h2>
+      <p class="section-sub">Topics stay separate; every event inside a topic is grouped by its official Kalshi event ticker. Each card shows the live top events by traded dollars.</p>
+      <div class="topic-grid" id="topicGrid">
+        <div class="topic-card"><h3>Gas prices</h3><div class="metric">Loading…</div></div>
+        <div class="topic-card"><h3>Elections</h3><div class="metric">Loading…</div></div>
+        <div class="topic-card"><h3>Culture</h3><div class="metric">Loading…</div></div>
+        <div class="topic-card"><h3>Crypto</h3><div class="metric">Loading…</div></div>
+        <div class="topic-card"><h3>Golf</h3><div class="metric">Loading…</div></div>
+      </div>
+
+      <h2 class="section-title">Latest swing alerts (≥ $0.10 either direction)</h2>
+      <p class="section-sub">Every row is a measured move with its official API link. The dashboard shows the full scrolling chats; this is the most recent slice of the same feed.</p>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Alert tape</h3>
+            <p class="card-sub" id="alertSub">Loading the alert feed…</p>
+          </div>
+          <a class="btn sm" href="docs/kalshi-live/dashboard.html">Full chats →</a>
+        </div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+            <thead>
+              <tr style="text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em;">
+                <th style="padding:10px 14px;">When (UTC)</th>
+                <th style="padding:10px 14px;">Topic</th>
+                <th style="padding:10px 14px;">Market</th>
+                <th style="padding:10px 14px;">Move</th>
+                <th style="padding:10px 14px;">Basis</th>
+                <th style="padding:10px 14px;">Source</th>
+              </tr>
+            </thead>
+            <tbody id="alertRows">
+              <tr><td colspan="6" style="padding:14px;color:var(--muted);">Loading…</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
-      <div class="landing-grid">
-        <a class="landing-card" href="overview.html">
-          <div class="kicker">Start here</div>
-          <h2>Live Overview</h2>
-          <p>Top markets by 24h dollar-volume proxy, live status, swing alerts, and a price chart. Polls the official Kalshi demo API in your browser.</p>
-          <span class="go">Open live overview →</span>
-        </a>
-        <a class="landing-card" href="pages/events.html">
-          <div class="kicker">Markets</div>
-          <h2>Events &amp; Markets</h2>
-          <p>Topic-filtered events and markets with bid/ask, volume, open interest, liquidity/orderbook snapshot, and official source links.</p>
-          <span class="go">Browse markets →</span>
-        </a>
-        <a class="landing-card" href="pages/alerts.html">
-          <div class="kicker">Signals</div>
-          <h2>Swing Alerts</h2>
-          <p>Two scrolling feeds: all tracked swings ≥ $0.10 and a selective “model-liked high ROI” rule-based filter for higher-liquidity moves.</p>
-          <span class="go">View alerts →</span>
-        </a>
-      </div>
-
-      <div class="landing-grid" style="margin-top:16px;">
-        <a class="landing-card" href="pages/portfolio.html">
+      <div class="grid-cards">
+        <a class="link-card" href="docs/kalshi-live/portfolio.html">
           <div class="kicker">Simulation</div>
-          <h2>Paper Portfolio</h2>
-          <p>Simulate trades on live/snapshot prices, track P&amp;L, and follow markets until resolution (yes/no). No real orders placed.</p>
-          <span class="go">Open portfolio →</span>
+          <h2>Paper portfolio</h2>
+          <p>Four strategies trade a simulated $40,000 bankroll at quoted asks. Equity, open and closed trades, P&amp;L by strategy and by topic. No order is ever sent.</p>
+          <span class="go">Open the portfolio →</span>
         </a>
-        <a class="landing-card" href="pages/analytics.html">
-          <div class="kicker">Analysis</div>
-          <h2>Strategy Analytics</h2>
-          <p>Compare momentum, mean-reversion, and liquidity-filter strategies by win rate and realized P&amp;L. Transparent rules, no hidden model.</p>
-          <span class="go">See analytics →</span>
+        <a class="link-card" href="docs/kalshi-live/strategies.html">
+          <div class="kicker">Rules</div>
+          <h2>Strategies &amp; categories</h2>
+          <p>Swing reversion, model-selected high ROI, momentum and resolution carry — each with its exact rule, and trades categorised by type for analysis.</p>
+          <span class="go">Read the rules →</span>
         </a>
-        <a class="landing-card" href="pages/sources.html">
-          <div class="kicker">Trust</div>
-          <h2>Sources &amp; Verification</h2>
-          <p>Every market row links to an official Kalshi API/page source. Unverified values are left blank and listed on the Flagged for Review page.</p>
-          <span class="go">Review sources →</span>
-        </a>
-      </div>
-
-      <h2 class="section-title">Category subpages — one desk per topic</h2>
-      <div class="landing-grid">
-        <a class="landing-card" href="gas.html">
-          <div class="kicker">Category</div><h2>⛽ Gas Prices</h2>
-          <p>Per-topic desk preset to gas markets — gasoline, diesel, US average price headlines.</p>
-          <span class="go">Open gas desk →</span>
-        </a>
-        <a class="landing-card" href="elections.html">
-          <div class="kicker">Category</div><h2>🗳 Elections</h2>
-          <p>Per-topic desk preset to election and political markets.</p>
-          <span class="go">Open elections desk →</span>
-        </a>
-        <a class="landing-card" href="culture.html">
-          <div class="kicker">Category</div><h2>🎭 Culture</h2>
-          <p>Per-topic desk preset to culture, entertainment and pop-culture markets.</p>
-          <span class="go">Open culture desk →</span>
-        </a>
-        <a class="landing-card" href="crypto.html">
-          <div class="kicker">Category</div><h2>₿ Crypto</h2>
-          <p>Per-topic desk preset to cryptocurrency price markets.</p>
-          <span class="go">Open crypto desk →</span>
-        </a>
-        <a class="landing-card" href="golf.html">
-          <div class="kicker">Category</div><h2>⛳ Golf</h2>
-          <p>Per-topic desk preset to golf tournament and player markets.</p>
-          <span class="go">Open golf desk →</span>
-        </a>
-        <a class="landing-card" href="dashboard.html">
-          <div class="kicker">All topics</div><h2>📡 Live Dashboard</h2>
-          <p>Dual scrolling chats (≥$0.10 swings), price chart with sec/min/hour ranges, liquidity depth, resolutions, paper trading.</p>
-          <span class="go">Open live dashboard →</span>
+        <a class="link-card" href="docs/kalshi-live/resolutions.html">
+          <div class="kicker">Follow-through</div>
+          <h2>Resolutions</h2>
+          <p>Events are followed until Kalshi settles them, with the YES/NO result, settlement value and the official market record linked on every row.</p>
+          <span class="go">See resolutions →</span>
         </a>
       </div>
 
-      <h2 class="section-title">Important notes (honest)</h2>
+      <h2 class="section-title">How it stays honest</h2>
       <div class="grid-2">
         <div class="card card-pad">
-          <h3 style="margin:0 0 8px;font-size:15px;">Demo + safety</h3>
-          <ul class="note-list">
-            <li>Uses Kalshi <strong>demo</strong> environment/public market data. Demo markets may not reflect real prices.</li>
-            <li>No private keys or API secrets are stored in this repo. The provided demo key was not embedded.</li>
-            <li>Paper trades are simulated locally in your browser; no real orders are sent.</li>
+          <h3 style="margin:0 0 8px;font-size:15px;">Verification rules used here</h3>
+          <ul class="small-note" style="margin:0;padding-left:18px;">
+            <li>Every external value links to the official Kalshi API response or the docs page that defines it.</li>
+            <li>If a field is absent from the API, it is left blank and listed on <a href="docs/kalshi-live/flagged.html">Flagged for review</a> — never inferred.</li>
+            <li>Demo prices are demo liquidity; they are not production Kalshi prices.</li>
+            <li>Candlestick-derived alerts are labelled <em>official candle history</em>; live alerts say <em>session-live</em>.</li>
           </ul>
         </div>
         <div class="card card-pad">
-          <h3 style="margin:0 0 8px;font-size:15px;">Verification</h3>
-          <ul class="note-list">
-            <li>Official docs: <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments</a>, <a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">market data quick start</a>, <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">API keys</a>.</li>
-            <li>If a value cannot be confirmed from an official source, it is left blank and flagged.</li>
-            <li>See <a href="pages/flagged.html">Flagged for Review</a> for limitations (CORS/fallback, auth not executed, topic mapping notes).</li>
+          <h3 style="margin:0 0 8px;font-size:15px;">Known limits (non-blocking, documented)</h3>
+          <ul class="small-note" style="margin:0;padding-left:18px;">
+            <li>Trading is <strong>simulated</strong>: no authenticated demo-account orders are placed (no private key is stored).</li>
+            <li>GitHub dropped no scheduled collector runs so far, so snapshots refresh on push and on manual dispatch, plus live browser polling.</li>
+            <li>Topic mapping for gas and golf is a documented keyword rule, not an official Kalshi category.</li>
+            <li>Full list with source links: <a href="docs/kalshi-live/flagged.html">Flagged for review</a> · <a href="docs/kalshi-live/connections.html">Connected tools</a>.</li>
           </ul>
         </div>
       </div>
 
-      <div class="footer-note">
-        Not financial advice. For research/demo use only. 
-        Official Kalshi docs: <a href="https://docs.kalshi.com" target="_blank" rel="noopener">docs.kalshi.com</a> · 
-        Demo API: <a href="https://external-api.demo.kalshi.co/trade-api/v2" target="_blank" rel="noopener">external-api.demo.kalshi.co/trade-api/v2</a>
-      </div>
-      <h2 class="section-title">A9 source-verified view</h2>
-      <div class="landing-grid" style="grid-template-columns:1fr;">
-        <a class="landing-card" href="a9.html">
-          <div class="kicker">Additive verification</div><h2>Source-linked A9 dashboard</h2>
-          <p>Clean landing page, category subpages, official-source table rows, flagged review, live public-data proxy, and simulated strategy analysis. Unverified values remain blank.</p>
-          <span class="go">Open A9 view →</span>
-        </a>
+      <h2 class="section-title">Archive — earlier views kept reachable</h2>
+      <p class="section-sub">These pages were produced by earlier sessions. They are preserved unchanged so nothing is lost; the live desk above is the maintained path.</p>
+      <div class="archive-grid">
+        <a href="overview.html">Live overview <small>root · browser poll of the demo API</small></a>
+        <a href="dashboard.html">Earlier live dashboard <small>root · dual chats, charts</small></a>
+        <a href="pages/events.html">Events &amp; markets table <small>root · topic filter</small></a>
+        <a href="pages/alerts.html">Swing alerts view <small>root</small></a>
+        <a href="pages/portfolio.html">Paper portfolio (older) <small>root</small></a>
+        <a href="pages/analytics.html">Strategy analytics (older) <small>root</small></a>
+        <a href="verification.html">Verification (row sources) <small>root</small></a>
+        <a href="findings.html">Source-linked findings <small>root</small></a>
+        <a href="a9.html">A9 source-verified view <small>site/a9</small></a>
+        <a href="docs/index.html">docs/ dashboard <small>earlier static build</small></a>
+        <a href="audit/index.html">Final integration audit site <small>source-linked tables</small></a>
+        <a href="verified/index.html">Verified API snapshot <small>one request per row</small></a>
+        <a href="review-2026-12-15.html">2026-12-15 line-by-line review <small>defect fixes &amp; live re-checks</small></a>
       </div>
 
-    <p class="final-audit-link"><a href="audit/index.html"><strong>Open the source-linked final integration audit site →</strong></a></p>
-    <p class="final-audit-link"><a href="verified/index.html"><strong>Open the verified API snapshot (every row links to the official demo API) →</strong></a></p>
-    <p class="final-audit-link"><a href="review-2026-12-15.html"><strong>Open the 2026-12-15 line-by-line review, defect fixes &amp; live re-checks →</strong></a></p>
-</main>
+      <div class="footer-note" style="margin-top:24px;">
+        Research and demo use only — not financial advice. Official docs:
+        <a href="https://docs.kalshi.com" target="_blank" rel="noopener">docs.kalshi.com</a> ·
+        Demo REST base:
+        <a href="https://external-api.demo.kalshi.co/trade-api/v2" target="_blank" rel="noopener">external-api.demo.kalshi.co/trade-api/v2</a>
+        · <a href="docs/kalshi-live/sources.html">source register</a>
+      </div>
+    </main>
   </div>
+
+  <script>
+    (function () {
+      'use strict';
+      var DATA = 'docs/kalshi-live/data/';
+      var TOPIC_PAGES = {
+        gas: 'docs/kalshi-live/gas-prices.html',
+        elections: 'docs/kalshi-live/elections.html',
+        culture: 'docs/kalshi-live/culture.html',
+        crypto: 'docs/kalshi-live/crypto.html',
+        golf: 'docs/kalshi-live/golf.html'
+      };
+      var TOPIC_LABELS = { gas: 'Gas prices', elections: 'Elections', culture: 'Culture', crypto: 'Crypto', golf: 'Golf' };
+
+      function esc(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+      function safeUrl(u) {
+        var s = String(u || '');
+        return /^https?:\/\//i.test(s) ? s : '';
+      }
+      function money(v) {
+        var n = Number(v);
+        if (!isFinite(n)) return '—';
+        if (n >= 1e9) return '$' + (n / 1e9).toFixed(2) + 'B';
+        if (n >= 1e6) return '$' + (n / 1e6).toFixed(2) + 'M';
+        if (n >= 1e3) return '$' + (n / 1e3).toFixed(1) + 'K';
+        return '$' + n.toFixed(2);
+      }
+      function cents(v) {
+        var n = Number(v);
+        return isFinite(n) ? '$' + n.toFixed(2) : '—';
+      }
+      function ago(iso) {
+        var t = Date.parse(iso);
+        if (!isFinite(t)) return 'unknown time';
+        var s = Math.max(0, Math.round((Date.now() - t) / 1000));
+        if (s < 90) return s + ' s ago';
+        if (s < 5400) return Math.round(s / 60) + ' min ago';
+        if (s < 172800) return Math.round(s / 3600) + ' h ago';
+        return Math.round(s / 86400) + ' d ago';
+      }
+      function getJson(name) {
+        return fetch(DATA + name + '.json', { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .catch(function () { return null; });
+      }
+
+      function renderStatus(meta) {
+        var line = document.getElementById('statusLine');
+        if (!line) return;
+        if (!meta || !meta.generatedIso) {
+          line.innerHTML = '<span class="pill warn">snapshot unavailable</span> <span class="small-note">Could not read the committed snapshot. The dashboard still polls the demo API live from your browser.</span>';
+          return;
+        }
+        line.innerHTML = '<span class="pill live"><span class="dot"></span>collector snapshot ' + esc(ago(meta.generatedIso)) + '</span>' +
+          ' <span class="small-note">' + esc(meta.dataSource || '') + ' · generated ' + esc(meta.generatedIso) + '</span>';
+      }
+
+      function renderKpis(meta) {
+        var host = document.getElementById('kpis');
+        if (!host || !meta || !meta.counts) return;
+        var c = meta.counts;
+        var cells = [
+          ['Open events in the five topics', c.events, 'from the official demo API'],
+          ['Watched markets', c.watch, 'highest-dollar live markets'],
+          ['Swing alerts ≥ $0.10', c.alerts, 'collector + candle history'],
+          ['Resolutions tracked', c.resolutions, 'YES / NO settlements']
+        ];
+        host.innerHTML = cells.map(function (row) {
+          return '<div class="card"><div class="stat-label">' + esc(row[0]) + '</div><div class="stat-value">' +
+            esc(Number(row[1] || 0).toLocaleString()) + '</div><div class="stat-meta">' + esc(row[2]) + '</div></div>';
+        }).join('');
+      }
+
+      function renderTopics(events) {
+        var host = document.getElementById('topicGrid');
+        if (!host) return;
+        var topics = (events && events.topics) || null;
+        if (!topics) {
+          host.innerHTML = '<div class="topic-card"><h3>Topics</h3><div class="metric">Snapshot unavailable — open the <a href="docs/kalshi-live/topics.html">topics page</a>.</div></div>';
+          return;
+        }
+        var order = ['gas', 'elections', 'culture', 'crypto', 'golf'];
+        host.innerHTML = order.map(function (t) {
+          var d = topics[t] || {};
+          var list = (d.events || []).slice(0, 3).map(function (ev) {
+            var link = safeUrl(ev.kalshi_url) || safeUrl(ev.api_url);
+            var label = esc(ev.title || ev.event_ticker || 'event');
+            return '<li>' + (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener">' + label + '</a>' : label) + '</li>';
+          }).join('');
+          return '<div class="topic-card">' +
+            '<h3>' + esc(TOPIC_LABELS[t] || t) + '</h3>' +
+            '<div class="metric">' + esc(((d.counts || {}).events || 0).toLocaleString()) + ' open events · ' +
+            esc(money(((d.counts || {}).est_traded_dollars))) + ' est. traded</div>' +
+            '<ul>' + (list || '<li>No open events returned for this topic.</li>') + '</ul>' +
+            '<a class="go" href="' + esc(TOPIC_PAGES[t] || '#') + '">Open desk →</a>' +
+            '</div>';
+        }).join('');
+      }
+
+      function renderAlerts(alerts) {
+        var rows = document.getElementById('alertRows');
+        var sub = document.getElementById('alertSub');
+        if (!rows) return;
+        var list = (alerts && alerts.alerts) || [];
+        if (!list.length) {
+          rows.innerHTML = '<tr><td colspan="6" style="padding:14px;color:var(--muted);">No move of $0.10 or more has been recorded in the committed snapshot yet. The collector checks on every push/dispatch and the dashboard checks live every 15 s while open — new swings appear the moment a watched market moves.</td></tr>';
+          if (sub) sub.textContent = 'The feed is empty in this snapshot — thresholds are never lowered to fill it.';
+          return;
+        }
+        if (sub) sub.textContent = list.length + ' alerts recorded · newest first · every row links to the official API record';
+        var sorted = list.slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }).slice(0, 6);
+        rows.innerHTML = sorted.map(function (a) {
+          var delta = Number(a.delta) || 0;
+          var col = delta >= 0 ? 'var(--green)' : 'var(--red)';
+          var src = safeUrl(a.source_url) || safeUrl(a.api_url);
+          var kal = safeUrl(a.kalshi_url);
+          var title = a.live ? esc(a.title || a.ticker) : (kal ? '<a href="' + esc(kal) + '" target="_blank" rel="noopener">' + esc(a.title || a.ticker) + '</a>' : esc(a.title || a.ticker));
+          return '<tr style="border-top:1px solid var(--line);">' +
+            '<td style="padding:10px 14px;white-space:nowrap;">' + esc((a.iso || '').replace('T', ' ').replace('.000Z', 'Z') || '—') + '</td>' +
+            '<td style="padding:10px 14px;">' + esc(TOPIC_LABELS[a.topic] || a.topic || '—') + '</td>' +
+            '<td style="padding:10px 14px;">' + title + (a.origin === 'candlestick' ? ' <span class="pill demo" style="font-size:10px;">candle history</span>' : '') + '</td>' +
+            '<td style="padding:10px 14px;color:' + col + ';font-weight:700;white-space:nowrap;">' + esc((delta >= 0 ? '+' : '−') + '$' + Math.abs(delta).toFixed(2)) + ' (' + esc(cents(a.from)) + ' → ' + esc(cents(a.to)) + ')</td>' +
+            '<td style="padding:10px 14px;">' + esc(a.basis || '—') + '</td>' +
+            '<td style="padding:10px 14px;">' + (src ? '<a href="' + esc(src) + '" target="_blank" rel="noopener">official API</a>' : '—') + '</td>' +
+            '</tr>';
+        }).join('');
+      }
+
+      Promise.all([getJson('meta'), getJson('events'), getJson('alerts')]).then(function (res) {
+        renderStatus(res[0]);
+        renderKpis(res[0]);
+        renderTopics(res[1]);
+        renderAlerts(res[2]);
+      });
+    })();
+  </script>
 </body>
 </html>

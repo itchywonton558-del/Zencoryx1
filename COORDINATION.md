@@ -28,6 +28,33 @@
 
 ---
 
+## Arena Session af5f208c — current connector availability review (2026-12-15)
+- **Session ID:** `af5f208c`
+- **Branch:** `arena/af5f208c-zencoryx1` (Arena-fixed; stay on this branch)
+- **Base:** `49ec60fcf178b5a4128b927176448b0296b846c8` (`main` at session start)
+- **Status:** AF-1/AF-2 done; AF-3 needs review (shared navigation link request)
+- **Claimed scope:** `docs/session-af5f208c/**` plus this board entry only. This is a non-overlapping connected-tool availability and manual-review audit; no edits to root landing/navigation, `docs/kalshi-live/**`, `scripts/check-links.js`, `scripts/kalshi/**`, or live data.
+- **Parallel coordination:** The remote `arena/ce231922-zencoryx1` board entry claims landing/navigation, live desk, collector, and link-checker work. Those files are excluded from this scope. Requests for final integration are listed below; this session will not edit shared navigation or collector files.
+
+| Task | Status | Owner | Files |
+|---|---|---|---|
+| AF-1 Current connector availability audit and manual-review page | done | af5f208c | `docs/session-af5f208c/connected-tools-review.html`, `README.md` |
+| AF-2 Verify cited capabilities against official vendor documentation | done | af5f208c | `docs/session-af5f208c/README.md` |
+| AF-3 Hand off shared integration requests | needs_review | af5f208c | `COORDINATION.md` (request only; no shared navigation/code edits) |
+
+### Sources, verification, and handoff — session af5f208c
+- **Current connector observations:** `list_connector_tools` returned GitHub `unsupported`; Vercel, Supabase, Linear, Notion, Google Docs, Google Sheets, and Google Drive returned `disconnected`. `git`/`gh` were usable; `gh api repos/itchywonton558-del/Zencoryx1/pages` reported `status=built`, `public=true`, legacy source `main:/`.
+- **Official sources fetched:** [GitHub Pages API](https://docs.github.com/en/rest/pages/pages), [GitHub Pages publishing sources](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site), [Vercel deployments](https://vercel.com/docs/deployments), [Supabase API keys](https://supabase.com/docs/guides/getting-started/api-keys), [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [Linear GraphQL](https://linear.app/developers/graphql), [Notion API](https://developers.notion.com/reference/intro), [Google Docs API](https://developers.google.com/workspace/docs/api/how-tos/overview), [Google Sheets API](https://developers.google.com/workspace/sheets/api/guides/concepts), [Google Drive API](https://developers.google.com/workspace/drive/api/guides/about-sdk), and Kalshi [API environments](https://docs.kalshi.com/getting_started/api_environments), [authenticated requests](https://docs.kalshi.com/getting_started/quick_start_authenticated_requests), [API keys](https://docs.kalshi.com/getting_started/api_keys), and [balance endpoint](https://docs.kalshi.com/api-reference/portfolio/get-balance). Product docs do not prove user-account connection status.
+- **Checks:** `node scripts/check-js.js` (54 files, 0 failures); all 43 JSON files parse; `python3 scripts/verify_audit_site.py` (35 checks passed); `node scripts/kalshi/selftest.mjs` (21 checks passed on rebased tree); new page check (9 table rows all with official HTTPS sources; 3 local links resolved); `git diff --check` passed.
+- **Collector status rechecked:** public-data runs `49465843836` (ce branch, 04:48 UTC), `49466431915` (ce branch, 04:53 UTC), and `49466753637` (main, 04:55 UTC) completed successfully; main snapshot commit `0717af4` was present. These runs do not prove authenticated account access, fills, or orders.
+- **Flag AF-05:** `SUPABASE_SERVICE_ROLE_KEY` is the workflow variable name; its secret value/type is not inspectable because the connector is disconnected. Supabase docs say the legacy `service_role` key is planned for deprecation in early 2027; verify type/SDK compatibility before relying on the mirror.
+- **Flag AF-06:** `scripts/verify_site.py` prints a historical “official public proxy” PASS without making a current request. Treat as unverified until a fresh probe runs.
+- **Flag AF-07 / resolution:** Before rebasing on current `main`, `node scripts/check-links.js` reported 26 missing relative paths on `reports/a9a54808/a9_landing.html`; an independent `<base href="../../">`-aware check found 27 links and 0 missing. After rebasing onto current `main` (`c19daec`), the merged base-aware checker passes 151 documents / 1,789 relative links / 0 broken. No checker code was edited in this session.
+- **Security/operations:** No connector resources were modified and no Kalshi authenticated request or order was submitted. Current brief contains only an API key ID/type; no private key was copied or used. Historical notes report an earlier key exposure, so rotate/revoke any exposed key.
+- **Request to integration owner:** Link `docs/session-af5f208c/connected-tools-review.html` from the canonical landing or Flagged for Review page. Do not treat historical Vercel/Supabase/Linear/Notion/Google resource notes as current connection checks.
+
+---
+
 ## Arena Session e14d2f5e6cc7 (this session, 2026-12-14)
 - **Session ID:** e14d2f5e6cc7
 - **Branch:** `arena/72788aad-zencoryx1` (Arena-fixed; do not rename/switch)
@@ -1157,3 +1184,84 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 - Needs manual review (non-blocking): Vercel Hobby build rate-limit (`https://vercel.com/vercx?upgradeToPro=build-rate-limit`), disconnected connectors in this session (`vercel/supabase/linear/notion/google_docs/google_sheets`; `github=unsupported`), missing private key for authenticated demo trading, and Kalshi demo data irregularities (`KXMAXSHARDINGTEST` in `Crypto`, non-standard categories, >500M demo election volumes).
 - **Merge conflict log (2026-12-15):** while PR #43 was open, `origin/main` advanced to PR #42 (`8be50fa`, `arena-b16a898d`). Merged `origin/main` into `arena/db71dd17-zencoryx1`; resolved 4 conflicts (`EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `docs/dashboard.html`, `scripts/check-links.js`) preserving all of PR #42's work (`review-2026-12-15.html`, updated `data/markets_snapshot.json`, `data/flagged.json`, `flagged.html`, `pages/flagged.html`, `docs/CONNECTOR_LIMITATIONS.md`, `VERIFICATION.md`, `README.md`, `index.html`) alongside all of `arena-db71dd17`'s signing, V2 order, topic-regex, series-sweep, and CI guard fixes. PR #43 Vercel checks also confirmed Hobby build rate-limit (`https://vercel.com/vercx?upgradeToPro=build-rate-limit`). Merged PR #44 (`4e058da`) and PR #45 (`d6645eb`) preserving live snapshot `f81136c`, `tools/sync_portfolio.mjs`, `scripts/test-signers.mjs`, `docs/api-verification.html`, and reconciling strict V2 `bid`/`ask` in `api/a9-order.js` and `server/kalshi_client.py` plus union of gas/golf sweep series and anchored ticker regexes; `kalshi-live.yml` resumed with `f81136c` (`2026-12-15T04:51Z`).
 - **PR & Pages deploy verification:** PR #43 (`https://github.com/itchywonton558-del/Zencoryx1/pull/43`) passed `Validate Dashboard` (`49466697621`) and merged cleanly to `main` at `594722020dab2228ca230fc11f8cceef357a6424` (`2026-12-15T04:54:37Z`). Post-merge `main` runs succeeded: `Validate Dashboard` (`49466753700`), `Desk live verification` (`49466753630`), `pages-build-deployment` (`49466751647`), and `Kalshi demo live collector` (`49466753637`, pushing snapshot `0717af4` with Pages deploy `49466819640` `success`, API status `built`). Live pages verified via `fetch_page`: `https://itchywonton558-del.github.io/Zencoryx1/` and `https://itchywonton558-del.github.io/Zencoryx1/review-2026-12-15.html`. Final coordination record submitted via follow-up PR from `arena/db71dd17-zencoryx1`.
+
+---
+## Session `ce231922` — final consolidation, live alert continuity, Pages verification (2026-12-15)
+- **Session ID:** `ce231922` · **Branch:** `arena/ce231922-zencoryx1` (Arena-fixed; not renamed/switched) · **Base:** `49ec60f` (main, merge of PR #41)
+- **Claimed at:** 2026-12-15T05:05Z (UTC)
+- **Why this session:** every earlier board item is `done` or `needs review`; no claim newer than 60 minutes. Remaining gap observed at claim time: the canonical live desk (`docs/kalshi-live/`) had a snapshot from 2026-12-14T23:46Z, an **empty alert feed** (`alerts: []`), and the root landing page still exposes parallel-session variants in navigation. This session consolidates navigation, keeps the live data fresh, and re-verifies the published site.
+
+| Task | Status | Owner | Scope (files) | Notes |
+|---|---|---|---|---|
+| C-1 Claim + repo review | in progress | ce231922 | `COORDINATION.md` | Append-only claim/log section. |
+| C-2 Re-verify Kalshi official docs (endpoints, auth, market/event/orderbook schema, WS) | in progress | ce231922 | `docs/verification-ce231922.md`, source register | docs.kalshi.com only; each claim gets a link or is marked unverified. |
+| C-3 Live-data continuity: collector run + alert history | in progress | ce231922 | `scripts/kalshi/**`, `data/live/**`, `docs/kalshi-live/data/**` | Alerts must come from measured price changes only. |
+| C-4 Root landing/navigation consolidation | in progress | ce231922 | `index.html` (additive links + nav labels), `docs/kalshi-live/**` | No deletion of other sessions' files; archive links stay reachable. |
+| C-5 Broken-link fix in root link checker | in progress | ce231922 | `scripts/check-links.js` | Honour `<base href>`; do not edit others' report pages. |
+| C-6 Integration PR → main, merge, verify Pages deploy | in progress | ce231922 | whole repo (integration) | Record PR link + merge commit + Pages status here. |
+
+### Rules this session follows
+- No private key, API key ID, or signing secret is written to any tracked file; public, unauthenticated market data only.
+- No value is inferred. If the demo API does not return a field, it stays blank and is listed on the Flagged for Review page.
+- Other sessions' files are preserved; only additive edits and clearly-owned files are changed.
+
+### Session `ce231922` — work record (2026-12-15)
+
+**Status of the claimed tasks**
+
+| Task | Status | Result |
+|---|---|---|
+| C-1 Claim + repo review | done | Claim committed and pushed before any other edit (`528a42b`). Repo reviewed file by file for the files in scope; other sessions' files untouched. |
+| C-2 Re-verify Kalshi official docs | done | Every row below re-fetched from docs.kalshi.com on 2026-12-15; nothing quoted from memory. |
+| C-3 Live-data continuity | done | Durable engine state in git + official candlestick history; alert feed is no longer empty (see counts). |
+| C-4 Root landing/navigation consolidation | done | `index.html` rebuilt as one data-driven hub; `docs/kalshi-live/suggestions.html` added; archive links preserved. |
+| C-5 Broken-link fix | done | `scripts/check-links.js` honours `<base href>` (merged with the equivalent fix from session 2f3c8485); 151 docs, 0 broken. |
+| C-6 Integration PR → main, merge, Pages | in progress | Recorded below once merged. |
+
+**Official sources re-verified this session (2026-12-15)**
+
+| Fact used by the site | Official source |
+|---|---|
+| Demo REST base `https://external-api.demo.kalshi.co/trade-api/v2` (also `demo-api.kalshi.co`); demo WS `wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2` | https://docs.kalshi.com/getting_started/api_environments · https://docs.kalshi.com/getting_started/demo_env |
+| Auth headers `KALSHI-ACCESS-KEY` / `-TIMESTAMP` (ms) / `-SIGNATURE`; sign `timestamp + METHOD + path` without query string; Ed25519 signs directly, RSA-PSS/SHA-256; timestamp within 30 s | https://docs.kalshi.com/getting_started/quick_start_authenticated_requests |
+| `GET /events`: `limit` default and maximum 200, `status`, `series_ticker`, `with_nested_markets`, cursor paging | https://docs.kalshi.com/api-reference/events/get-events |
+| `GET /markets`: fixed-point `_dollars`/`_fp` fields, `status`/`tickers`/`series_ticker`/`event_ticker` filters, responses cached for a short time, historical cutoff | https://docs.kalshi.com/api-reference/market/get-markets |
+| `GET /markets/{ticker}/orderbook`: bids only (`orderbook_fp.yes_dollars`/`no_dollars` as [price, count] ascending, best bid last), `depth` 0–100, 200 with empty arrays when there is no book | https://docs.kalshi.com/api-reference/market/get-market-orderbook |
+| `GET /series/{series}/markets/{ticker}/candlesticks`: `period_interval` 1/60/1440 minutes, `start_ts`/`end_ts` in seconds, at most 5,000 periods per request, OHLC in `_dollars` | https://docs.kalshi.com/api-reference/market/get-market-candlesticks |
+| Rate limits: token buckets (Read/Write), default cost 10 tokens, `429 too_many_requests`, `X-RateLimit-*` headers, unauthenticated public requests have separate limits | https://docs.kalshi.com/getting_started/rate_limits |
+
+**Changes made (all within the claimed scope)**
+
+- `scripts/kalshi/collect.mjs` — (1) durable engine state: writes `data/live/engine-state.json` (committed) and reads whichever of cache/git has the higher `runCount`, so an Actions-cache miss can no longer reset swing baselines (root cause of the permanently empty alert feed); (2) official candlestick ingestion for the top watch markets (hourly, 7 days) feeding both chart history and candle-derived ≥ $0.10 alerts; (3) merged the parallel session's expanded gas series sweep.
+- `.github/workflows/kalshi-live.yml` — collector also refreshes on any push to `main`; comments document that GitHub has produced **0** `schedule` events for this repo.
+- `scripts/kalshi/commit-gate.py` — commits the durable state on first run and at least every 3 runs.
+- `scripts/check-links.js` — `<base href>` aware.
+- `scripts/live-desk-harness.mjs` — new jsdom render harness for all 16 live-desk pages (stubbed network; asserts no runtime errors, nothing stuck on "Loading…", and that both alert chats render from the committed snapshot). Wired into the `Validate Dashboard` workflow.
+- `index.html` — rebuilt as a data-driven landing hub: live collector status, KPIs, the five topic desks with top events, the newest swing-alert tape, links to every subpage, honest limits, and an archive of earlier sessions' views (including the 2026-12-15 review page added on `main`).
+- `docs/kalshi-live/suggestions.html` — new "Make it more live and interactive" page (implemented / possible / blocked-by-official-constraint, each with a source link).
+- `docs/kalshi-live/flagged.html` — F-15…F-19 added (cron, candle-alert provenance, demo noise, state persistence, unverifiable connector claims); F-12…F-14 from session 2f3c8485 preserved.
+- `docs/kalshi-live/executive-summary.html`, `sources.html`, `connections.html`, `dashboard.html`, `app.js`, `README.md` — accuracy updates; `sources.html` now carries an explicit 2026-12-15 re-verification note.
+
+**Verification performed**
+
+- `node scripts/kalshi/selftest.mjs` → 21/21 checks.
+- `node scripts/live-desk-harness.mjs` → 16 pages, 0 failures; dashboard renders 9 alerts (5 high-ROI) from the committed snapshot. Root landing renders 5 topic cards and the alert tape (checked separately in jsdom).
+- `node scripts/desk-harness.mjs` → 14/14 checks.
+- `node scripts/check-links.js` → 151 documents, 0 broken relative links.
+- `node scripts/check-js.js` → 54 files, 0 failures.
+- `python3 scripts/verify_site.py` → 6/6 PASS; `python3 scripts/verify_audit_site.py` → 35 checks PASS.
+- Collector (GitHub Actions, run 49466866450) → success: 45 event pages, 9,000 events, series sweep 19/24, candlesticks 19 ok / 0 failed / 889 points / 8 candle swings, `supabase_sync:false` (no secrets).
+
+**Latest measured snapshot (collector run 4, 2026-12-15T04:55:50Z)**
+
+| Topic | Open events | Markets |
+|---|---|---|
+| Gas prices | 13 | 134 |
+| Elections | 7,499 | 21,131 |
+| Culture | 211 | 3,280 |
+| Crypto | 170 | 13,021 |
+| Golf | 18 | 281 |
+
+Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 open simulated positions, equity ≈ $40,000 (paper).
+
+**Merge note:** `origin/main` had advanced to `5947220` (PRs #42, #43, #46) while this session worked. Conflict resolution kept the newer live snapshot (`docs/kalshi-live/data/*`, 04:52:50Z at merge time and refreshed afterwards), the union of flagged items (F-01…F-19), the 2026-12-15 review link from `main`, and both coordination sections. No other session's work was discarded.

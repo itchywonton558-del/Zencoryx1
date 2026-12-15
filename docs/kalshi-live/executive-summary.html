@@ -26,6 +26,8 @@
     <li><b>Liquidity</b> — order-book bids (price · contracts available) for the selected market, from <code>GET /markets/{ticker}/orderbook</code>.</li>
     <li><b>Simulated trading</b> — four strategies (swing reversion, high-ROI model picks, momentum, resolution hold) open paper trades automatically; portfolio shows equity, open/closed positions, P&amp;L by strategy &amp; topic.</li>
     <li><b>Resolutions</b> — markets followed until settled YES/NO on the demo exchange, with settlement value and links.</li>
+    <li><b>Alert continuity</b> — the engine state (price baselines, tick history, alerts, paper positions, resolutions) is committed as <code>data/live/engine-state.json</code> and read back on every run, so a cache miss or a fresh branch can no longer reset the baselines and silence the alert feed.</li>
+    <li><b>Official candle history</b> — hourly candlesticks for the top watch markets (last 7 days, <code>period_interval=60</code>) fill the chart with real history and produce candle-derived ≥ $0.10 swing alerts, each tagged <i>official candle history</i> and linked to the exact API call.</li>
     <li><b>Persistent storage</b> — Supabase tables <code>live_*</code> receive alerts, ticks, trades, resolutions and portfolio snapshots when the workflow's service-role secret is present (server-side only; RLS on, no anon policies).</li>
   </ul></article>
   <h2>What the live data shows (latest collector snapshot)</h2>

@@ -10,14 +10,14 @@ name: Kalshi demo live collector
 # Schedule runs on the default branch (main) only, per GitHub Actions rules.
 
 on:
+  # Every 15 minutes. NOTE: GitHub has produced zero `schedule` events for this
+  # repository so far (verified via the Actions API, 2026-12-15), so freshness must
+  # not depend on cron alone: every push to main and every manual dispatch refresh it.
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
   push:
-    branches: [main, arena/1293bff5-zencoryx1]
-    paths:
-      - 'scripts/kalshi/**'
-      - '.github/workflows/kalshi-live.yml'
+    branches: [main]
 
 permissions:
   contents: write
@@ -42,9 +42,12 @@ jobs:
       - name: Offline engine self-test (no network)
         run: node scripts/kalshi/selftest.mjs
 
-      # Engine state (price baselines, open positions, alerts, resolutions) persists between
-      # runs through the Actions cache — not through git — so history is not truncated by
-      # commit-size limits. Falls back to the last committed state on a cache miss.
+      # Engine state (price baselines, open positions, alerts, resolutions) persists two ways:
+      #   1. data/live/state.json        — Actions cache (fast path, not committed)
+      #   2. data/live/engine-state.json — committed to git (durable, survives cache misses
+      #      and lets a fresh branch or manual dispatch continue the same price baselines).
+      # collect.mjs reads whichever copy has the higher runCount, so a cache miss can never
+      # silently reset the alert baselines again.
       - name: Restore collector state (actions cache)
         uses: actions/cache/restore@v4
         with:

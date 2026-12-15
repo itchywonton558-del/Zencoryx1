@@ -31,6 +31,8 @@ npm-debug.log*
 # Live collector engine state (persisted in GitHub Actions cache, not git)
 data/live/state.json
 data/live/ticks.json
+# ...but the compact durable engine state IS committed so alert baselines survive
+# cache misses: data/live/engine-state.json (see scripts/kalshi/collect.mjs writeState)
 
 data/live/tracked.json
 docs/kalshi-live/data/tracked.json
