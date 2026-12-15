@@ -2173,3 +2173,25 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 - **Open for owner (not blocking):** F-01 key rotation; F-33 `KALSHI_DEMO_*` secrets; F-S5-04 collector cron; F-S5-07 connector mirrors; Vercel build-rate-limit quota.
 
 - **PR / merge / Pages close-out:** PR [#124](https://github.com/itchywonton558-del/Zencoryx1/pull/124) merged at `2026-12-15T18:33:13Z` as `be046274fa1f445f6953cad72ad48668eb6fec5d`. Final `validate` and `evaluate` checks passed; the GitHub Pages build/deploy run `49616276354` succeeded. Public page fetch verified the live `docs/kalshi-live/connections.html` contains the current audit. Vercel checks for server + three projects failed with Vercel build-rate-limit responses; they do not block or represent GitHub Pages failures. Initial PR merge conflict was resolved by rebasing over concurrently merged PR #125 and preserving the append-only board entries from both sessions.
+
+---
+
+## Arena Session `b9015610` — reviving the Supabase z7 scheduler, live alerting pipeline & demo execution surface (2026-12-15)
+
+- **Session ID:** `b9015610` · **Branch:** `arena/b9015610-zencoryx1` (Arena-fixed; based on `bfc03ef`, merged `origin/main` through `3b11d9e` at claim time).
+- **Claimed at:** 2026-12-15T18:37Z (UTC). Parallel claims read at claim time: `5f99f85b` (PR #126 merged; session page/nav), `597ed386` (PR #123 merged), `8962aa0e` (PR #122 merged), `13b6a958` (`docs/kalshi-live/connections.html` only), `5a3413a9` (session site), `b3b23663`/`a3e66859` (open PRs #120/#119, audit/connector pages). None overlap the scope below.
+- **Scope already in flight before this claim (applied via Supabase connector 18:34–18:35Z, recorded for audit):** `NOTIFY pgrst, 'reload schema'` on project `feaxzaenefobyfiuyyur` — see finding B-1. No schema/data/settings changed; no order submitted by this session.
+- **Claimed scope (non-overlapping, new files + additive docs only):**
+  - `COORDINATION.md` (this claim + completion record)
+  - `docs/kalshi-live/session-b9015610.html` (new: live scheduler/pipeline status page; every row source-linked)
+  - `data/live/session-b9015610.json` (new: connector-observed evidence snapshot, no secrets)
+  - Additive addendum in `docs/kalshi-live/flagged.html` (one new flag row) and `EXECUTIVE_SUMMARY.md` / `LIMITATIONS.md` (append-only)
+  - **Not touched:** `scripts/**`, `data/live/*.json` collector outputs, `data/strategy-lab/**`, `data/demo-trades/**`, `api/**`, `server/**`, `supabase/**`, `.github/workflows/**`, `docs/terminal/**`, `docs/kalshi-live/**` existing pages/nav (except the one appended flag row), other sessions' pages/branches. No Vercel setting changes, no secret writes, no duplicate executor.
+- **Security:** user-supplied demo Ed25519 key material remains treated as exposed (F-01/Z7-001); never written to any tracked file, log or URL; no signed Kalshi call from this sandbox (egress blocked).
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| B-1 Diagnose dead Supabase `z7` pipeline | done | b9015610 | (DB only) | `z7_jobs.discover` failed 227/227 runs: PostgREST schema-cache miss for `z7_events.market_count` (column exists). `NOTIFY pgrst, 'reload schema'` at 18:34Z; next `discover` run (228) succeeded 18:35:01Z (25 events / 653 markets / 69 quote tickers); `quotes` resumed inserting ticks at 18:35:04Z. |
+| B-2 Live pipeline & demo-execution surface verification | in progress | b9015610 | `data/live/session-b9015610.json` | Check `z7_demo_orders`, `z7_swings`, `z7_sim_trades`, `z7_backtests`, `z7_account_snapshots` growth; `DESK_DEMO_TRADING_ENABLED=true` on `desk-api/health` but `z7_jobs.account.execution.enabled=false` observed at 18:36Z — investigate. |
+| B-3 Publish status page + flags + addenda | pending | b9015610 | `docs/kalshi-live/session-b9015610.html`, flagged row | Every row links to Supabase/API/official doc source. |
+| B-4 `npm run check` + PR → merge → Pages verify | pending | b9015610 | this branch | Merge without waiting; record PR/merge/Pages below. |
