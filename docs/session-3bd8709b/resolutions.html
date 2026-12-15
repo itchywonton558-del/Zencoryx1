@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resolutions — Session 3bd8709b</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="resolutions">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Session 3bd8709b desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span><span class="badge live">LIVE DATA</span></div>
+  <nav class="main" id="nav">
+    <a href="index.html">Desk</a>
+    <a href="topics.html">Topics</a>
+    <a href="charts.html">Charts &amp; liquidity</a>
+    <a href="resolutions.html" class="active">Resolutions</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="strategies.html">Strategies &amp; robustness</a>
+    <a href="demo.html">Demo account</a>
+    <a href="connections.html">Connections</a>
+    <a href="flagged.html">Flagged</a>
+  </nav>
+</div></header>
+<main class="wrap">
+
+<h1>Resolutions — tracked until YES/NO</h1>
+<p class="lead">Every market the collector recorded as resolved, with the YES/NO result, settlement value, settlement timestamp, the first time the collector knew the result (<code>resolvedAt</code>) and when it first tracked the market. Result values are copied from the snapshot, never inferred.</p>
+<div class="controls">
+  <label class="small muted">Result <select id="resFilter"><option value="all">all</option><option value="yes">yes</option><option value="no">no</option></select></label>
+  <input id="resSearch" type="search" placeholder="filter ticker / title / topic…">
+  <span class="small muted" id="resCount"></span>
+</div>
+<div class="tblwrap"><table><thead><tr><th>Market</th><th>Topic</th><th>Result</th><th class="num">Settlement value</th><th>Settlement ts</th><th>Resolved at</th><th>First tracked</th><th>Source</th></tr></thead><tbody id="resRows"></tbody></table></div>
+<div class="notice small" style="margin-top:12px">Source: <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/resolutions.json" target="_blank" rel="noopener">data/live/resolutions.json</a> · official docs: <a href="https://docs.kalshi.com/api-reference/market/get-market" target="_blank" rel="noopener">Get Market</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a>. Settlement value is whatever the collector stored (0/1 style); blank where absent and flagged on the <a href="flagged.html">Flagged</a> page.</div>
+
+<div class="foot">Session <code>3bd8709b</code> isolated desk (branch <code>arena/3bd8709b-zencoryx1</code>). Kalshi <b>DEMO</b> exchange data (mock funds) — not financial advice. Values come only from the committed snapshots linked in each row; anything that could not be confirmed from a source is left blank and marked <span class="unverified">unverified</span>. Official docs: <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">demo environment</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a> · <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order V2</a>.</div>
+</main>
+<script src="data.js"></script>
+</body>
+</html>
