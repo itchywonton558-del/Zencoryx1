@@ -8,10 +8,10 @@
   const DOCS_ORDERBOOK = 'https://docs.kalshi.com/api-reference/market/get-market-orderbook';
   const MARKET_PATH = '/markets?limit=200&status=open&mve_filter=exclude';
   const TOPICS = {
-    'gas-prices': /gas|gasoline|fuel|oil|eia|energy|petroleum/i,
+    'gas-prices': /\b(gas prices?|gasoline|diesel|fuel|crude oil|oil prices?|eia|petroleum)\b/i,
     'elections': /election|politic|president|senate|governor|congress|vote|primary|nato|pope/i,
     'culture': /movie|music|album|billboard|oscar|emmy|grammy|celebrity|culture|box office|entertainment|rotten|wuthering/i,
-    'crypto': /bitcoin|btc|ethereum|eth|crypto|solana|doge|coinbase/i,
+    'crypto': /\b(bitcoin|btc|ethereum|eth|crypto(currency)?|solana|doge(coin)?|coinbase)\b/i,
     'golf': /golf|pga|masters|ryder cup|lpga/i
   };
   const TOPIC_LABEL = {
