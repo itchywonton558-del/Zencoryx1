@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "status": "missing_credentials",
+  "checked_at": "2026-12-15T07:56:36.336Z",
+  "environment": "demo",
+  "execution": "automatic_when_safe",
+  "credential": "missing_credentials",
+  "message": "Fresh GitHub-managed demo credentials are not available to this runner.",
+  "sources": {
+    "balance": "https://docs.kalshi.com/api-reference/portfolio/get-balance",
+    "positions": "https://docs.kalshi.com/api-reference/portfolio/get-positions",
+    "fills": "https://docs.kalshi.com/api-reference/portfolio/get-fills",
+    "order": "https://docs.kalshi.com/api-reference/orders/create-order-v2",
+    "orderRead": "https://docs.kalshi.com/api-reference/orders/get-order",
+    "orderList": "https://docs.kalshi.com/api-reference/orders/get-orders",
+    "book": "https://docs.kalshi.com/api-reference/market/get-market-orderbook"
+  },
+  "policy": {
+    "maxOrdersPerDay": 3,
+    "maxOrdersPerRun": 1,
+    "contracts": 1,
+    "maxPrice": 0.5,
+    "minPrice": 0.05,
+    "maxSpread": 0.1,
+    "maxOrderDollars": 1,
+    "feeReserve": 0.1,
+    "maxAlertAgeMs": 300000,
+    "maxHorizonDays": 7
+  },
+  "balance": null,
+  "positions": null,
+  "fills": null,
+  "attempts": [],
+  "errors": [],
+  "privacy": "Only mock-demo account aggregates and ticker-level positions/fills; user IDs and raw order/fill IDs are not published."
+}

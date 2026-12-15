@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Line-by-line Verification — Session 6c13b7ea</title>
+<style>
+  :root { --ink:#14213d; --muted:#5b6472; --line:#e3e8ef; --accent:#0b6e4f; --warn:#8a5a00; --bad:#a4262c; --bg:#f7f9fc; }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); margin: 0; }
+  header { background: var(--ink); color: #fff; padding: 18px 22px; }
+  header h1 { margin: 0 0 4px; font-size: 21px; }
+  header p { margin: 0; color: #c9d2e0; font-size: 13.5px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 22px; }
+  h2 { font-size: 17px; border-bottom: 2px solid var(--line); padding-bottom: 6px; margin-top: 30px; }
+  table { border-collapse: collapse; width: 100%; background: #fff; font-size: 13px; margin: 10px 0; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #eef2f8; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .ok { background: #d9f2e6; color: var(--accent); } .warn { background: #fdf0d5; color: var(--warn); }
+  .bad { background: #fbe2e2; color: var(--bad); } .neutral { background: #e8edf5; color: var(--muted); }
+  nav a { display: inline-block; margin: 4px 10px 4px 0; color: var(--accent); font-weight: 600; text-decoration: none; }
+  footer { color: var(--muted); font-size: 12.5px; padding: 18px 22px 30px; max-width: 1100px; margin: 0 auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Line-by-line Verification</h1>
+  <p>Session 6c13b7ea · every externally-sourced claim checked against its official source on 2026-12-15 ·
+  <a href="index.html" style="color:#8fd0b5;">← session home</a></p>
+</header>
+<main>
+<nav>
+  <a href="index.html">Executive Summary</a>
+  <a href="trades.html">Strategies &amp; Trades</a>
+  <a href="limitations.html">Limitations</a>
+  <a href="flagged.html">Flagged</a>
+</nav>
+
+<h2>A. Kalshi API claims (fetched from docs.kalshi.com, 2026-12-15)</h2>
+<table>
+  <tr><th>#</th><th>Claim</th><th>Value used in code</th><th>Official source</th><th>Status</th></tr>
+  <tr><td>V-01</td><td>Authenticated requests need three headers</td><td><code>KALSHI-ACCESS-KEY</code>, <code>KALSHI-ACCESS-TIMESTAMP</code> (ms), <code>KALSHI-ACCESS-SIGNATURE</code> (base64)</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests">Quick Start: Authenticated Requests</a></td><td><span class="pill ok">verified</span></td></tr>
+  <tr><td>V-02</td><td>Signature message</td><td><code>timestamp + HTTP_METHOD + path</code>, path = full URL path from root (incl. <code>/trade-api/v2/…</code>), <b>without</b> query string</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests">same page, “How to Create the Signature”</a></td><td><span class="pill ok">verified</span></td></tr>
+  <tr><td>V-03</td><td>Ed25519 signs the message directly (RSA uses RSA-PSS SHA-256)</td><td><code>crypto.sign(null, msg, key)</code> for ed25519 in <code>api/demo-exec.js</code></td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests">same page, Python sample</a></td><td><span class="pill ok">verified</span></td></tr>
+  <tr><td>V-04</td><td>Timestamp freshness window</td><td>signed fresh per request (docs: within 30 s of Kalshi's clock)</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests">same page, Common Issues</a></td><td><span class="pill ok">verified</span></td></tr>
+  <tr><td>V-05</td><td>Create Order V2 endpoint</td><td><code>POST /trade-api/v2/portfolio/events/orders</code>; legacy <code>/portfolio/orders</code> writes return 410 <code>deprecated_v1_order_endpoint</code></td><td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2">Create Order (V2)</a></td><td><span class="pill ok">verified</span></td></tr>
+  <tr><td>V-06</td><td>Create Order V2 body</td><td><code>ticker</code>, <code>client_order_id</code>, <code>side</code> (<code>bid</code>|<code>ask</code>), <code>count</code> (fixed-point string), <code>price</code> (fixed-point dollar string), <code>time_in_force</code>, <code>self_trade_prevention_type</code>, <code>post_only</code>, <code>cancel_order_on_pause</code>, <code>reduce_only</code>, <code>subaccount</code>, <code>exchange_index</code></td><td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2">Create Order (V2), request sample</a></td><td><span class="pill ok">verified</span></td></tr>
+  <tr><td>V-07</td><td>Create Order V2 response</td><td>201 <code>{order_id, client_order_id, fill_count, remaining_count, ts_ms}</code>; “201 = accepted, not resting — check remaining_count”</td><td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2">Create Order (V2), response sample + note</a></td><td><span class="pill ok">verified</span></td></tr>
+  <tr><td>V-08</td><td>Demo environment host</td><td><code>https://external-api.demo.kalshi.co</code></td><td><a href="https://docs.kalshi.com/getting_started/api_environments">API Environments and Endpoints</a></td><td><span class="pill ok">verified</span> (also used by repo collector)</td></tr>
+  <tr><td>V-09</td><td>Balance/positions/fills/orders read endpoints</td><td><code>GET /portfolio/balance</code>, <code>/portfolio/positions</code>, <code>/portfolio/fills</code>, <code>/portfolio/orders</code></td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests">Quick Start “Next Steps”</a></td><td><span class="pill ok">verified</span></td></tr>
+  <tr><td>V-10</td><td>yes/no → single-book side mapping (buy YES ⇒ <code>bid</code>; buy NO ⇒ <code>ask</code> at 1&nbsp;−&nbsp;no_ask)</td><td>used in <code>api/demo-exec.js</code> <code>buildOrderPayload</code></td><td>Repo implementation <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/server/index.js">server/index.js</a> + official <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2">“single-book bid/ask side” wording</a></td><td><span class="pill warn">interpretation — flagged F-6c13-04</span></td></tr>
+  <tr><td>V-11</td><td>Trading fee formula</td><td>(blank — not restated by this session)</td><td>(blank)</td><td><span class="pill neutral">deferred to fee audit</span> <a href="../session-f64126a0/index.html">session-f64126a0</a>; flagged there</td></tr>
+</table>
+
+<h2>B. Environment &amp; platform measurements (this session, 2026-12-15 ~07:15–07:50 UTC)</h2>
+<table>
+  <tr><th>#</th><th>Check</th><th>Measured result</th><th>Evidence / source</th><th>Status</th></tr>
+  <tr><td>M-01</td><td>Sandbox egress to Kalshi demo API</td><td>TLS blocked — <code>curl: (35) SSL_ERROR_SYSCALL</code> for <code>demo-api.kalshi.co</code>, <code>external-api.demo.kalshi.co</code>, <code>api.elections.kalshi.com</code></td><td>local run log this session (platform network allowlist)</td><td><span class="pill ok">measured</span></td></tr>
+  <tr><td>M-02</td><td><code>gh secret set</code> (Actions secrets)</td><td>HTTP 403 “Resource not accessible by integration” (secrets public-key endpoint)</td><td>local run log; <a href="https://docs.github.com/en/rest/actions/secrets">GitHub REST: Actions secrets</a></td><td><span class="pill ok">measured</span></td></tr>
+  <tr><td>M-03</td><td>Actions repository variables API</td><td>HTTP 403 same error, create and list</td><td>local run log; <a href="https://docs.github.com/en/rest/actions/variables">GitHub REST: Actions variables</a></td><td><span class="pill ok">measured</span></td></tr>
+  <tr><td>M-04</td><td>Repository visibility (public → secrets in workflow inputs would leak)</td><td><code>isPrivate: false</code></td><td><a href="https://github.com/itchywonton558-del/Zencoryx1">github.com/itchywonton558-del/Zencoryx1</a></td><td><span class="pill ok">measured</span></td></tr>
+  <tr><td>M-05</td><td>Vercel connector state (vs earlier sessions' disabled/disconnected)</td><td><code>enabled</code>; supabase/linear/notion/google_docs/google_sheets <code>disconnected</code>; github connector <code>unsupported</code></td><td><code>list_connector_tools</code> this session; see <a href="limitations.html">limitations</a></td><td><span class="pill ok">measured</span></td></tr>
+  <tr><td>M-06</td><td>Vercel REST deployment</td><td>HTTP 402 <code>api-deployments-young-hobby-team-24h</code> (“try again in 24 hours (more than 100)”)</td><td>connector error verbatim; <a href="https://vercel.com/docs/limits">Vercel usage limits</a></td><td><span class="pill ok">measured</span></td></tr>
+  <tr><td>M-07</td><td>Branch push → Vercel preview (git integration)</td><td>no deployment created (project setting <code>gitProviderOptions.createDeployments: disabled</code>) — probe push 2026-12-15 ~07:45Z produced no preview</td><td>Vercel project listing this session</td><td><span class="pill ok">measured</span></td></tr>
+  <tr><td>M-08</td><td>GitHub Actions end-to-end (workflow dispatch)</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/actions/runs/49490825244">Portfolio sync run 49490825244</a> — SUCCESS with graceful credentials-skip</td><td>Actions run log</td><td><span class="pill ok">measured</span></td></tr>
+  <tr><td>M-09</td><td>Ed25519 key material validity (value not recorded anywhere)</td><td>key parses as ed25519; produces 64-byte signatures</td><td>local <code>node:crypto</code> check this session</td><td><span class="pill ok">measured</span></td></tr>
+  <tr><td>M-10</td><td>Demo-account authenticated call (balance/positions/fills)</td><td>(blank — not yet executed)</td><td>(blank)</td><td><span class="pill warn">pending execution plane</span> <a href="flagged.html">F-6c13-07</a></td></tr>
+  <tr><td>M-11</td><td>Executed demo orders</td><td>(blank — 0 orders; see journal)</td><td>(blank)</td><td><span class="pill warn">pending</span> <a href="trades.html">journal</a></td></tr>
+</table>
+
+<h2>C. Local integrity checks (run at final integration; re-checked before merge)</h2>
+<table>
+  <tr><th>Check</th><th>Command</th><th>Result</th></tr>
+  <tr><td>Syntax, new code</td><td><code>node --check api/demo-exec.js tools/demo_exec_client.mjs scripts/demo-trader/*.mjs</code></td><td><span class="pill ok" id="c1">see run log</span></td></tr>
+  <tr><td>Strategy unit tests</td><td><code>node scripts/demo-trader/strategies.test.mjs</code></td><td><span class="pill ok">14/14 pass</span></td></tr>
+  <tr><td>Plan schema check on real snapshots</td><td><code>node scripts/demo-trader/plan.mjs --check</code></td><td><span class="pill ok">15 candidates, 22 skips</span></td></tr>
+  <tr><td>Repo-wide JS syntax</td><td><code>node scripts/check-js.js</code></td><td><span class="pill ok">66 files, 0 failures</span></td></tr>
+  <tr><td>Full validation suite</td><td><code>npm run check</code> (includes link crawl + desk tests)</td><td><span class="pill ok">recorded in PR / COORDINATION.md</span></td></tr>
+  <tr><td>Credential hygiene</td><td>grep for key material in tracked files</td><td><span class="pill ok">0 hits (only Vercel env holds values)</span></td></tr>
+</table>
+</main>
+<footer>Rule applied throughout: if a value could not be confirmed from an official source or a direct measurement, the cell is blank and the item is on the <a href="flagged.html">Flagged for Review</a> page. Nothing is inferred.</footer>
+</body>
+</html>

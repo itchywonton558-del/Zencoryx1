@@ -21,6 +21,7 @@ Static GitHub Pages dashboard for tracking **Kalshi demo** markets across five t
 | Demo account | [`docs/kalshi-live/demo-account.html`](docs/kalshi-live/demo-account.html) | Actual demo-account sync + forward-test order ledger, paper-vs-actual comparison |
 | Sources & verification | [`docs/kalshi-live/sources.html`](docs/kalshi-live/sources.html) | The official page behind every field used |
 | Flagged for review | [`docs/kalshi-live/flagged.html`](docs/kalshi-live/flagged.html) | Every unverified value, limitation and irregularity, with source links |
+| Strategy lab & account audit (94307ecf) | [`docs/session-94307ecf/index.html`](docs/session-94307ecf/index.html) | Source-linked paper evidence, strategy robustness, separate demo-account tracking and flagged review |
 | Make it more live | [`docs/kalshi-live/suggestions.html`](docs/kalshi-live/suggestions.html) | Prioritised interactivity proposals, labelled implemented / possible / blocked |
 
 ## How the live data is produced
@@ -34,6 +35,12 @@ Static GitHub Pages dashboard for tracking **Kalshi demo** markets across five t
 - Current verdicts are **negative / not testable** — no strategy is shown to be profitable on recorded demo data, and nothing is promoted to live trading on in-sample strength (walk-forward gate only).
 - `scripts/kalshi/demo-trade.mjs` + `.github/workflows/kalshi-demo-trading.yml` run the automated forward test on the Kalshi **demo** account (mock funds) via Create Order (V2) with strict risk caps and a redacted append-only ledger (`data/live/demo-trades.json`, `data/live/demo-account.json`). It runs dry-run until the two `KALSHI_DEMO_*` Actions secrets are configured (see `LIMITATIONS.md`).
 - Tests: `node --test tests/lab-strategy.test.mjs tests/lab-demo-trade.test.mjs`.
+
+### Separate strategy lab and optional demo-account workflow
+- Offline paper reconciliation and artificial fixtures: `node scripts/session-94307ecf/run.mjs --offline`. The fixture is synthetic, not market evidence.
+- Rebuild and check the seven-page site: `node scripts/session-94307ecf/build-site.mjs` and `node scripts/session-94307ecf/check-site.mjs`. Unit tests: `node --test tests/session-94307ecf-strategy-lab.test.mjs`.
+- The main-branch GitHub workflow reads fresh `KALSHI_DEMO_KEY_ID` and `KALSHI_DEMO_PRIVATE_KEY` secrets only; the disclosed key is blocked. The workflow can be forced read-only with `STRATEGY_LAB_DEMO_EXECUTION=0`. It uses one-contract IOC orders, at most three attempts per UTC day, and blocks new writes while an uncertain order remains unresolved. No credential is stored in the repository or browser.
+- Account balance, positions and fills are separate from paper P&L. Missing account evidence is left blank; no profitability claim is made.
 
 ## What it includes
 - Live browser polling of Kalshi demo public market data (`https://external-api.demo.kalshi.co/trade-api/v2`)
