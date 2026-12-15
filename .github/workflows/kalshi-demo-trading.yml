@@ -1,11 +1,22 @@
 name: Kalshi demo forward-test trader
 
-# Authenticated DEMO-account loop (mock funds): places tiny forward-test orders
-# for the pre-registered Strategy Lab rules and records actual account state so
-# the site can compare paper simulation vs real demo fills.
+# Authenticated DEMO-account loop (mock funds): records READ-ONLY demo account
+# state every run, and submits tiny forward-test orders ONLY when a human
+# explicitly opts in via workflow_dispatch `place_orders: 'true'`.
+#
+# Safety gates (session 3bd8709b, fixing audit F-B3-1…F-B3-4 in
+# audit/b3b23663/index.html):
+#   - schedule / push runs NEVER submit orders (read-only sync + paper intents).
+#   - placing orders requires a manual workflow_dispatch with place_orders=true
+#     AND repository secrets KALSHI_DEMO_KEY_ID + KALSHI_DEMO_PRIVATE_KEY.
+#   - emergency stop: set repository variable KALSHI_DEMO_KILL_SWITCH=1, or pass
+#     workflow_dispatch input emergency_stop=true, or commit data/live/KILL_SWITCH.
+#   - the script itself enforces the position cap, fail-closed account reads,
+#     alert/quote/book freshness, executable depth and one lane per ticker
+#     (see scripts/kalshi/demo-trade.mjs header).
 #
 # Secrets (Actions secrets only — never committed, never logged):
-#   KALSHI_DEMO_KEY_ID      — demo API key id
+#   KALSHI_DEMO_KEY_ID      — demo API key id (use a ROTATED key; F-01)
 #   KALSHI_DEMO_PRIVATE_KEY — demo Ed25519 private key (PEM)
 # Without secrets the job degrades to a local dry-run (intents only, zero HTTP).
 # The trading script hard-codes the DEMO base URL — production is unreachable.
@@ -25,11 +36,15 @@ on:
   workflow_dispatch:
     inputs:
       place_orders:
-        description: 'Submit real DEMO orders (true) or read-only sync (false)'
+        description: 'Opt in to submit real DEMO orders (explicit "true" only). Default false = read-only sync.'
         required: false
-        default: 'true'
+        default: 'false'
+      emergency_stop:
+        description: 'Emergency stop: set "true" to block every order POST this run'
+        required: false
+        default: 'false'
       max_orders:
-        description: 'Max new orders this run (1-4)'
+        description: 'Max new orders this run (1-2; can only lower the script cap)'
         required: false
         default: '2'
   push:
@@ -61,7 +76,7 @@ jobs:
           node-version: '22'
 
       - name: Self-tests (offline, no credentials)
-        run: node --test tests/lab-demo-trade.test.mjs tests/lab-strategy.test.mjs
+        run: node --test tests/lab-demo-trade.test.mjs tests/lab-strategy.test.mjs tests/session-3bd8709b-demo-trading-safety.test.mjs
 
       - name: Refresh Strategy Lab report from current engine state
         run: node scripts/strategy/run-lab.mjs --quiet
@@ -70,7 +85,11 @@ jobs:
         env:
           KALSHI_DEMO_KEY_ID: ${{ secrets.KALSHI_DEMO_KEY_ID }}
           KALSHI_DEMO_PRIVATE_KEY: ${{ secrets.KALSHI_DEMO_PRIVATE_KEY }}
-          KALSHI_ALLOW_DEMO_ORDERS: ${{ (github.event.inputs.place_orders == 'false') && '0' || '1' }}
+          # Opt-in only: schedule/push events have empty inputs, so this is '0'
+          # unless a human dispatched with place_orders == 'true'. (F-B3-3)
+          KALSHI_ALLOW_DEMO_ORDERS: ${{ (github.event_name == 'workflow_dispatch' && github.event.inputs.place_orders == 'true') && '1' || '0' }}
+          # Emergency stop: input, repository variable, or committed data/live/KILL_SWITCH.
+          KALSHI_DEMO_KILL_SWITCH: ${{ (github.event.inputs.emergency_stop == 'true' || vars.KALSHI_DEMO_KILL_SWITCH == '1') && '1' || '0' }}
         run: node scripts/kalshi/demo-trade.mjs --max-orders "${{ github.event.inputs.max_orders || '2' }}"
 
       - name: Credential hygiene gate (fail if any key material is staged)

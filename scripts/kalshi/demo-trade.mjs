@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Kalshi DEMO forward-test trader (session c5c019e5).
+ * Kalshi DEMO forward-test trader (session c5c019e5; safety fixes session 3bd8709b).
  *
  * Places small authenticated orders on the Kalshi DEMO exchange (mock funds) for
  * the pre-registered Strategy Lab rules, and records actual account state so the
@@ -22,14 +22,35 @@
  *      https://docs.kalshi.com/api-reference/portfolio/get-positions
  *  - Get Orders:     GET /trade-api/v2/portfolio/orders?limit=…
  *      https://docs.kalshi.com/api-reference/orders/get-orders
+ *  - Get Market Orderbook: GET /trade-api/v2/markets/{ticker}/orderbook
+ *      https://docs.kalshi.com/api-reference/market/get-market-orderbook
+ *      (yes bids + no bids only; yes ask = 1 - best no bid)
  *
- * Safety rails:
+ * Safety rails (session 3bd8709b hardens these in response to audit F-B3-1…F-B3-4,
+ * published at audit/b3b23663/index.html):
  *  - HARD-CODED demo base URL (contains ".demo."); production is unreachable from
  *    this script even with a production key.
  *  - No key material is ever written to any output (redaction pass + tests).
  *  - Tiny risk limits (default: 2 orders/run, 2 contracts/order, max 6 open demo
  *    positions, price bounds). `KALSHI_ALLOW_DEMO_ORDERS=1` (or --place) required
  *    for POSTs; otherwise the run is read-only.
+ *  - F-B3-1: the declared `maxOpenDemoPositions` cap is now ENFORCED. Orders are
+ *    only placed when the balance/positions/orders reads all succeeded (fail
+ *    closed), the account is below the cap, and the ticker has no open position
+ *    or resting order.
+ *  - F-B3-2: an alert must be fresh (<= maxAlertAgeMinutes), the market must be
+ *    active and still before close, the engine's last observation and the order
+ *    book snapshot must both be fresh, and the book must have at least
+ *    `contractsPerOrder` contracts executable at the limit price. Rejections are
+ *    recorded with a reason (no silent trades on stale signals).
+ *  - F-B3-3: the workflow never places orders on `schedule` or `push`; placement
+ *    is an explicit manual `workflow_dispatch` opt-in (`place_orders: 'true'`)
+ *    and is killed by `KALSHI_DEMO_KILL_SWITCH=1` (or a `data/live/KILL_SWITCH`
+ *    file).
+ *  - F-B3-4: exactly ONE strategy lane per ticker per run (deterministic seeded
+ *    50/50 assignment by ticker + alert id), so fade and momentum never hold
+ *    opposite sides of the same netted position from the same ticker. The
+ *    assignment is recorded in the ledger (`lane_assignment`).
  *  - No credentials → pure local dry-run (intents recorded, zero HTTP).
  *
  * Usage: node scripts/kalshi/demo-trade.mjs [--place] [--dry-run] [--max-orders N]
@@ -40,6 +61,9 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+// CLI tests may point input/output reads at a temp copy (DEMO_TRADE_ROOT). The
+// workflow never sets it; the demo host below is hard-coded regardless.
+const DATA_ROOT = process.env.DEMO_TRADE_ROOT ? path.resolve(process.env.DEMO_TRADE_ROOT) : ROOT;
 const DEMO_BASE = 'https://external-api.demo.kalshi.co/trade-api/v2'; // demo ONLY
 
 // ---------------------------------------------------------------- credential env
@@ -116,6 +140,12 @@ export const LIMITS = {
   maxYesPrice: 0.95,
   maxSpread: 0.08,
   cooldownHoursPerTickerStrategy: 24,
+  // F-B3-2 freshness gates (collector cadence is 15 min; 60 min tolerates ~4 missed cycles)
+  maxAlertAgeMinutes: 60,
+  maxQuoteAgeMinutes: 60,
+  maxBookAgeMinutes: 60,
+  minBookDepthContracts: 2, // must be >= contractsPerOrder to be executable
+  lanePolicy: 'hash-1-per-ticker',
 };
 
 // -------------------------------------------------------------------- signal lanes
@@ -127,6 +157,10 @@ export const LIMITS = {
  *   demo-candidate       — walk-forward-promoted cell (candidate.json), if any
  * Economic side 'yes' maps to bookSide 'bid' at the YES ask; 'no' maps to 'ask'
  * at (1 - NO ask) = the YES price a NO buyer effectively pays.
+ *
+ * NOTE (F-B3-4): callers that place real orders must pass a SINGLE lane (see
+ * `pickLane` + `planRun`) so the two hypotheses never take opposite sides of the
+ * same ticker in one netted demo account.
  */
 export function intentsFromAlert(alert, market, opts = {}) {
   const limits = { ...LIMITS, ...opts.limits };
@@ -145,7 +179,8 @@ export function intentsFromAlert(alert, market, opts = {}) {
 
   const mk = (strategy, economicSide) => {
     // YES-leg quoting per official docs: buy YES = bid @ yes_ask; buy NO = ask @ (1 - no_ask).
-    const yesPrice = economicSide === 'yes' ? yesAsk : (Number.isFinite(noAsk) && noAsk > 0 ? 1 - noAsk : yesBid);
+    const rawPrice = economicSide === 'yes' ? yesAsk : (Number.isFinite(noAsk) && noAsk > 0 ? Math.round((1 - noAsk) * 1e4) / 1e4 : yesBid);
+    const yesPrice = rawPrice;
     if (!Number.isFinite(yesPrice)) return;
     if (yesPrice < limits.minYesPrice || yesPrice > limits.maxYesPrice) return;
     out.push({
@@ -174,6 +209,222 @@ export function intentsFromAlert(alert, market, opts = {}) {
     }
   }
   return out;
+}
+
+/**
+ * F-B3-4: deterministic 50/50 lane assignment per ticker+alert. The same ticker
+ * always maps to the same lane for the same alert, so the head-to-head between
+ * H1 (fade) and H2 (momentum) is a seeded coin flip that cannot be cherry-picked
+ * after the fact, and both lanes never trade the same signal.
+ */
+export function pickLane(ticker, alertId, salt = 'zcx-lane-v1') {
+  const h = crypto.createHash('sha256').update(`${salt}|${ticker}|${alertId || ''}`).digest();
+  return (h[0] & 1) === 0 ? 'demo-swing-fade' : 'demo-swing-momentum';
+}
+
+/**
+ * F-B3-2: executable contracts available in the book at the limit price.
+ *  - bookSide 'bid' (buy YES at yesPrice): resting NO bids with (1 - noPrice) <= yesPrice,
+ *    i.e. noPrice >= 1 - yesPrice, are offers we can lift.
+ *  - bookSide 'ask' (sell YES at yesPrice): resting YES bids with price >= yesPrice.
+ * Returns 0 when the book is missing (treated as no liquidity — fail closed).
+ */
+export function executableContracts(orderbook, bookSide, yesPrice) {
+  if (!orderbook) return 0;
+  const limit = Number(yesPrice);
+  if (!Number.isFinite(limit)) return 0;
+  const eps = 1e-9;
+  const total = (rows) => (rows || []).reduce((a, r) => a + (Number(r.count) || 0), 0);
+  if (bookSide === 'bid') {
+    const minNo = 1 - limit;
+    return total((orderbook.noBids || []).filter((b) => Number(b.price) >= minNo - eps));
+  }
+  if (bookSide === 'ask') {
+    return total((orderbook.yesBids || []).filter((b) => Number(b.price) >= limit - eps));
+  }
+  return 0;
+}
+
+/**
+ * F-B3-2: per-alert freshness / status gate. Pure; returns {ok:true} or
+ * {ok:false, reason}. Reasons are stable strings used in the no-trade log.
+ */
+export function alertGate({ alert, market, lastObs, nowMs, limits = LIMITS }) {
+  const L = { ...LIMITS, ...limits };
+  const nowSec = Math.floor(nowMs / 1000);
+  if (!alert || !alert.ticker) return { ok: false, reason: 'alert_invalid' };
+  if (!Number.isFinite(Number(alert.ts))) return { ok: false, reason: 'alert_ts_missing' };
+  const ageSec = nowSec - Number(alert.ts);
+  if (ageSec > L.maxAlertAgeMinutes * 60) return { ok: false, reason: 'alert_stale', detail: `${Math.round(ageSec / 60)}m old` };
+  if (ageSec < -300) return { ok: false, reason: 'alert_ts_future' };
+  if (!market) return { ok: false, reason: 'market_missing' };
+  if (market.status !== 'active') return { ok: false, reason: 'market_not_active', detail: String(market.status) };
+  const closeMs = Date.parse(market.close_time || '');
+  if (!Number.isFinite(closeMs)) return { ok: false, reason: 'close_time_missing' };
+  if (closeMs <= nowMs) return { ok: false, reason: 'market_closed' };
+  if (!lastObs || !Number.isFinite(Number(lastObs.t))) return { ok: false, reason: 'quote_missing' };
+  const quoteAgeSec = nowSec - Number(lastObs.t);
+  if (quoteAgeSec > L.maxQuoteAgeMinutes * 60) return { ok: false, reason: 'quote_stale', detail: `${Math.round(quoteAgeSec / 60)}m old` };
+  return { ok: true };
+}
+
+/** Pick the order book snapshot for a ticker: shared orderbooks.json first, then embedded. */
+export function orderbookFor(orderbooksDoc, alert) {
+  const books = (orderbooksDoc && orderbooksDoc.orderbooks) || {};
+  return books[alert.ticker] || (alert && alert.orderbook) || null;
+}
+
+/**
+ * F-B3-1: entries that count toward the daily order cap. Dry-run and read-only
+ * entries never consumed a real order, so they must not burn the daily budget.
+ */
+export function isSubmittedEntry(e) {
+  if (!e) return false;
+  if (e.http_status !== undefined && e.http_status !== null) return true;
+  return ['submitted', 'resting', 'filled', 'partial', 'canceled'].includes(e.status);
+}
+
+/**
+ * F-B3-1: what the demo account currently holds. Positions with a non-zero
+ * position_fp and resting orders (or orders with remaining count and a
+ * non-terminal status) occupy a ticker; unknown shapes fail OPEN for occupancy
+ * (i.e. counted as occupied) to stay conservative.
+ */
+export function occupancyFromAccount(account) {
+  const positions = new Set();
+  const orders = new Set();
+  for (const p of (account && account.positions) || []) {
+    if (!p || !p.ticker) continue;
+    const fp = Number(p.position_fp);
+    if (Number.isFinite(fp) && fp !== 0) positions.add(p.ticker);
+  }
+  for (const o of (account && account.orders) || []) {
+    if (!o || !o.ticker) continue;
+    const status = String(o.status || '');
+    if (status === 'resting') { orders.add(o.ticker); continue; }
+    if (status === 'executed' || status === 'canceled') continue;
+    const rem = Number(o.remaining_count_fp);
+    if (Number.isFinite(rem) && rem > 0) orders.add(o.ticker);
+  }
+  const occupied = new Set([...positions, ...orders]);
+  return {
+    position_tickers: [...positions].sort(),
+    order_tickers: [...orders].sort(),
+    occupied_tickers: [...occupied].sort(),
+    open_positions: positions.size,
+    resting_order_tickers: orders.size,
+  };
+}
+
+/**
+ * F-B3-1 / F-B3-3: decide whether this run may submit orders at all. Pure.
+ * Fail closed: any balance/positions/orders read error, a missing account
+ * snapshot, a full position book, or a kill switch blocks every POST.
+ */
+export function executionGate({ placeRequested, credsConfigured, killSwitch, account, accountErrors, limits = LIMITS }) {
+  const L = { ...LIMITS, ...limits };
+  if (killSwitch) return { canPlace: false, reason: 'kill_switch' };
+  if (!credsConfigured) return { canPlace: false, reason: 'no_credentials' };
+  if (!placeRequested) return { canPlace: false, reason: 'read_only_run' };
+  const errs = (accountErrors || []).filter((e) => e && ['balance', 'positions', 'orders'].includes(e.step));
+  if (errs.length) return { canPlace: false, reason: 'account_read_failed', detail: errs.map((e) => e.step) };
+  if (!account || !Array.isArray(account.positions) || !Array.isArray(account.orders) || !account.balance) {
+    return { canPlace: false, reason: 'account_missing' };
+  }
+  const occupancy = occupancyFromAccount(account);
+  const slots = Math.max(0, L.maxOpenDemoPositions - occupancy.occupied_tickers.length);
+  if (slots <= 0) return { canPlace: false, reason: 'position_cap', occupancy, slots };
+  return { canPlace: true, reason: 'ok', occupancy, slots };
+}
+
+/**
+ * Select this run's order intents with every pre-trade gate applied:
+ *   freshness (alert / quote / book), market active + before close,
+ *   one lane per ticker (seeded), one alert per ticker (newest),
+ *   executable depth >= contractsPerOrder, per ticker|strategy cooldown,
+ *   max orders per run and max daily (really submitted) orders.
+ * Pure + deterministic given `nowMs`, so the tests pin every gate.
+ */
+export function planRun({
+  alerts,
+  markets,
+  orderbooks,
+  lastObs,
+  ledger = [],
+  candidate = null,
+  nowMs,
+  limits = LIMITS,
+  maxOrders = LIMITS.maxOrdersPerRun,
+  laneSalt,
+}) {
+  const L = { ...LIMITS, ...limits };
+  const nowSec = Math.floor(nowMs / 1000);
+  const today = new Date(nowMs).toISOString().slice(0, 10);
+  const marketByTicker = new Map((Array.isArray(markets) ? markets : []).map((m) => [m.ticker, m]));
+  const maxOrdersCap = Math.max(1, Math.min(Number(maxOrders) || L.maxOrdersPerRun, L.maxOrdersPerRun));
+  const submittedToday = (ledger || []).filter((e) => e && String(e.iso || '').slice(0, 10) === today && isSubmittedEntry(e)).length;
+  const dailyLeft = Math.max(0, L.maxDailyOrders - submittedToday);
+
+  const recentKeys = new Set(
+    (ledger || [])
+      .filter((e) => e && nowMs - Date.parse(e.iso) < L.cooldownHoursPerTickerStrategy * 3_600_000)
+      .map((e) => `${e.ticker}|${e.strategy}`),
+  );
+
+  const intents = [];
+  const rejected = [];
+  const counts = {};
+  const reject = (alert, reason, extra = {}) => {
+    counts[reason] = (counts[reason] || 0) + 1;
+    if (rejected.length < 25) rejected.push({ ticker: alert.ticker, alert_id: alert.id || null, alert_iso: alert.iso || null, reason, ...extra });
+  };
+
+  const sorted = [...(alerts || [])].sort((a, b) => (Number(b && b.ts) || 0) - (Number(a && a.ts) || 0));
+  const considered = new Set();
+  for (const alert of sorted) {
+    if (!alert || !alert.ticker) continue;
+    if (intents.length >= maxOrdersCap || intents.length >= dailyLeft) break;
+    if (considered.has(alert.ticker)) continue;
+    const ageSec = nowSec - Number(alert.ts);
+    if (Number.isFinite(ageSec) && ageSec > L.maxAlertAgeMinutes * 60) {
+      // sorted newest-first: everything after this is at least as old
+      reject(alert, 'alert_stale', { detail: `${Math.round(ageSec / 60)}m old` });
+      break;
+    }
+    considered.add(alert.ticker);
+    const market = marketByTicker.get(alert.ticker);
+    const last = lastObs ? lastObs[alert.ticker] : null;
+    const gate = alertGate({ alert, market, lastObs: last, nowMs, limits: L });
+    if (!gate.ok) { reject(alert, gate.reason, gate.detail ? { detail: gate.detail } : {}); continue; }
+
+    const lane = pickLane(alert.ticker, alert.id, laneSalt);
+    const laneIntents = intentsFromAlert(alert, market, { candidate, limits: L, lanes: [lane] });
+    if (!laneIntents.length) { reject(alert, 'lane_ineligible', { lane }); continue; }
+
+    const book = orderbookFor(orderbooks, alert);
+    if (!book) { reject(alert, 'book_missing', { lane }); continue; }
+    const bookAgeSec = nowSec - Number(book.fetchedAt);
+    if (!Number.isFinite(bookAgeSec) || bookAgeSec > L.maxBookAgeMinutes * 60) {
+      reject(alert, 'book_stale', { lane, detail: Number.isFinite(bookAgeSec) ? `${Math.round(bookAgeSec / 60)}m old` : 'no fetchedAt' });
+      continue;
+    }
+
+    for (const intent of laneIntents) {
+      if (intents.length >= maxOrdersCap || intents.length >= dailyLeft) break;
+      if (recentKeys.has(`${intent.ticker}|${intent.strategy}`)) { reject(alert, 'cooldown', { lane }); continue; }
+      const depth = executableContracts(book, intent.book_side, intent.yes_price);
+      const need = Math.max(intent.count, L.minBookDepthContracts);
+      if (depth + 1e-9 < need) { reject(alert, 'insufficient_depth', { lane, detail: `depth=${depth} need=${need}` }); continue; }
+      if (candidate && intent.strategy === 'demo-candidate') intent.params = candidate.params;
+      intent.lane_policy = L.lanePolicy;
+      intent.lane_assignment = lane;
+      intent.executable_depth = depth;
+      intent.book_fetched_at = book.fetchedAt ?? null;
+      intents.push(intent);
+    }
+  }
+
+  return { intents, rejected, rejected_counts: counts, max_orders: maxOrdersCap, daily_left: dailyLeft, submitted_today: submittedToday, now_iso: new Date(nowMs).toISOString() };
 }
 
 // ------------------------------------------------------------------ redaction pass
@@ -214,62 +465,48 @@ function attributionFromLedger(ledger) {
 async function main() {
   const args = process.argv.slice(2);
   const forceDry = args.includes('--dry-run');
-  const place = (args.includes('--place') || process.env.KALSHI_ALLOW_DEMO_ORDERS === '1') && !forceDry;
+  const placeRequested = (args.includes('--place') || process.env.KALSHI_ALLOW_DEMO_ORDERS === '1') && !forceDry;
+  const killSwitch = process.env.KALSHI_DEMO_KILL_SWITCH === '1' || existsSync(path.join(DATA_ROOT, 'data/live/KILL_SWITCH'));
   const maxOrdersArg = args.indexOf('--max-orders');
-  const maxOrders = maxOrdersArg >= 0 ? parseInt(args[maxOrdersArg + 1], 10) || LIMITS.maxOrdersPerRun : LIMITS.maxOrdersPerRun;
+  const requestedMax = maxOrdersArg >= 0 ? parseInt(args[maxOrdersArg + 1], 10) || LIMITS.maxOrdersPerRun : LIMITS.maxOrdersPerRun;
+  const maxOrders = Math.max(1, Math.min(requestedMax, LIMITS.maxOrdersPerRun)); // --max-orders can only lower the cap
 
   const creds = credentials();
-  const mode = creds.configured ? (place ? 'live' : 'read-only') : 'dry-run';
   const now = Date.now();
   const iso = new Date(now).toISOString();
-  const ledgerPath = path.join(ROOT, 'data/live/demo-trades.json');
-  const accountPath = path.join(ROOT, 'data/live/demo-account.json');
+  const ledgerPath = path.join(DATA_ROOT, 'data/live/demo-trades.json');
+  const accountPath = path.join(DATA_ROOT, 'data/live/demo-account.json');
   mkdirSync(path.dirname(ledgerPath), { recursive: true });
 
   const prevLedger = loadJson(ledgerPath, { ledger: [] });
   const ledger = Array.isArray(prevLedger.ledger) ? prevLedger.ledger : [];
 
   // ---- signal intake (alerts produced by the collector's deterministic engine)
-  const alertsDoc = loadJson(path.join(ROOT, 'data/live/alerts.json'), { alerts: [] });
-  const marketsDoc = loadJson(path.join(ROOT, 'data/live/markets.json'), []);
-  const marketByTicker = new Map((Array.isArray(marketsDoc) ? marketsDoc : []).map((m) => [m.ticker, m]));
-  const candidateDoc = loadJson(path.join(ROOT, 'data/strategy-lab/candidate.json'), { candidates: [] });
+  const alertsDoc = loadJson(path.join(DATA_ROOT, 'data/live/alerts.json'), { alerts: [] });
+  const marketsDoc = loadJson(path.join(DATA_ROOT, 'data/live/markets.json'), []);
+  const orderbooksDoc = loadJson(path.join(DATA_ROOT, 'data/live/orderbooks.json'), { orderbooks: {} });
+  const stateDoc = loadJson(path.join(DATA_ROOT, 'data/live/engine-state.json'), { lastObs: {} });
+  const candidateDoc = loadJson(path.join(DATA_ROOT, 'data/strategy-lab/candidate.json'), { candidates: [] });
   const candidate = (candidateDoc.candidates || [])[0] || null;
 
-  const recentKeys = new Set(
-    ledger
-      .filter((e) => now - Date.parse(e.iso) < LIMITS.cooldownHoursPerTickerStrategy * 3_600_000)
-      .map((e) => `${e.ticker}|${e.strategy}`),
-  );
-  const todayCount = ledger.filter((e) => String(e.iso).slice(0, 10) === iso.slice(0, 10) && e.status !== 'error').length;
+  const plan = planRun({
+    alerts: alertsDoc.alerts || [],
+    markets: Array.isArray(marketsDoc) ? marketsDoc : [],
+    orderbooks: orderbooksDoc,
+    lastObs: stateDoc.lastObs || {},
+    ledger,
+    candidate,
+    nowMs: now,
+    limits: LIMITS,
+    maxOrders,
+  });
+  let intents = plan.intents;
 
-  const intents = [];
-  const seenTicker = new Set();
-  const alerts = [...(alertsDoc.alerts || [])].sort((a, b) => (b.ts || 0) - (a.ts || 0));
-  for (const alert of alerts) {
-    if (intents.length >= maxOrders) break;
-    if (todayCount + intents.length >= LIMITS.maxDailyOrders) break;
-    const market = marketByTicker.get(alert.ticker);
-    if (!market || market.status === 'finalized' || market.status === 'settled') continue;
-    if (seenTicker.has(alert.ticker)) continue;
-    const fresh = intentsFromAlert(alert, market, {
-      candidate,
-      limits: { ...LIMITS, maxOrdersPerRun: maxOrders },
-    });
-    for (const intent of fresh) {
-      if (intents.length >= maxOrders) break;
-      if (recentKeys.has(`${intent.ticker}|${intent.strategy}`)) continue;
-      if (candidate && intent.strategy === 'demo-candidate') intent.params = candidate.params;
-      intents.push(intent);
-      seenTicker.add(intent.ticker);
-    }
-  }
-
-  // ---- optional authenticated account sync (read-only; works in 'read-only' mode too)
+  // ---- authenticated account sync (read-only GETs; also reconciles fills)
   const account = {
     generated_at: iso,
     generated_at_unix: Math.floor(now / 1000),
-    mode,
+    mode: 'dry-run',
     environment: 'Kalshi DEMO (mock funds) — https://docs.kalshi.com/getting_started/demo_env',
     auth: { configured: creds.configured, key_id: '<redacted-key-id>' },
     balance: null,
@@ -280,6 +517,7 @@ async function main() {
       positions: 'https://docs.kalshi.com/api-reference/portfolio/get-positions',
       orders: 'https://docs.kalshi.com/api-reference/orders/get-orders',
       create_order_v2: 'https://docs.kalshi.com/api-reference/orders/create-order-v2',
+      orderbook: 'https://docs.kalshi.com/api-reference/market/get-market-orderbook',
       signing: 'https://docs.kalshi.com/getting_started/quick_start_authenticated_requests',
     },
     errors: [],
@@ -345,19 +583,58 @@ async function main() {
     } catch (e) { account.errors.push({ step: 'orders', error: String(e.message || e).slice(0, 200) }); }
   }
 
+  // ---- F-B3-1: fail-closed execution gate (position cap, account read errors, kill switch)
+  const gate = executionGate({
+    placeRequested,
+    credsConfigured: creds.configured,
+    killSwitch,
+    account,
+    accountErrors: account.errors,
+    limits: LIMITS,
+  });
+  let slotBlocked = 0;
+  let occupiedBlocked = 0;
+  if (gate.canPlace) {
+    const occupied = new Set(gate.occupancy.occupied_tickers);
+    const allowed = [];
+    for (const intent of intents) {
+      if (occupied.has(intent.ticker)) { occupiedBlocked++; continue; }
+      if (allowed.length >= gate.slots) { slotBlocked++; continue; }
+      allowed.push(intent);
+    }
+    intents = allowed;
+  }
+  const mode = creds.configured ? (gate.canPlace ? 'live' : 'read-only') : 'dry-run';
+  account.mode = mode;
+  account.gates = {
+    place_requested: placeRequested,
+    kill_switch: killSwitch,
+    can_place: gate.canPlace,
+    reason: gate.reason,
+    ...(gate.detail ? { detail: gate.detail } : {}),
+    position_cap: LIMITS.maxOpenDemoPositions,
+    ...(gate.occupancy ? { occupancy: gate.occupancy } : {}),
+    ...(gate.slots !== undefined ? { slots: gate.slots } : {}),
+    max_orders_this_run: maxOrders,
+    contract_limits: LIMITS,
+  };
+
   // ---- place (or simulate) the intent orders
+  // Deterministic per-run identifiers so an unchanged snapshot re-run produces an
+  // identical ledger (the workflow commits only when data/live changes).
   const placed = [];
+  const gateNote = gate.canPlace ? null : `gate=${gate.reason}`;
   for (const intent of intents) {
     const entry = {
       id: `${intent.ticker}|${intent.strategy}|${iso}`,
       ts: now,
       iso,
       ...intent,
-      client_order_id: newClientOrderId('zcx1'),
+      client_order_id: `zcx1-${crypto.createHash('sha256').update(`${intent.ticker}|${intent.strategy}|${plan.now_iso.slice(0, 16)}|${now}`).digest('hex').slice(0, 12)}`,
       order_id: null,
       fill_count: null,
       remaining_count: null,
-      status: creds.configured ? (place ? 'submitted' : 'not-submitted-read-only') : 'dry-run',
+      status: creds.configured ? (gate.canPlace ? 'submitted' : 'not-submitted-read-only') : 'dry-run',
       response: null,
       sources: {
         market: `https://external-api.demo.kalshi.co/trade-api/v2/markets/${intent.ticker}`,
@@ -365,7 +642,7 @@ async function main() {
         kalshi_event: `https://kalshi.com/events/${intent.event_ticker || ''}`,
       },
     };
-    if (creds.configured && place) {
+    if (creds.configured && gate.canPlace) {
       try {
         const payload = buildOrderPayload({
           ticker: intent.ticker,
@@ -384,7 +661,6 @@ async function main() {
           entry.order_id = json.order_id ?? null;
           entry.fill_count = json.fill_count ?? null;
           entry.remaining_count = json.remaining_count ?? null;
-          const remaining = Number(json.remaining_count);
           const filled = Number(json.fill_count);
           entry.status = Number.isFinite(filled) && filled >= intent.count ? 'filled'
             : Number.isFinite(filled) && filled > 0 ? 'partial'
@@ -399,7 +675,13 @@ async function main() {
         entry.response = { error: String(e.message || e).slice(0, 300) };
       }
     } else {
-      entry.response = { note: creds.configured ? 'read-only run: order not submitted (use --place or KALSHI_ALLOW_DEMO_ORDERS=1)' : 'dry-run: no credentials configured; order not submitted' };
+      entry.response = {
+        note: creds.configured
+          ? `read-only run: order not submitted (use --place or KALSHI_ALLOW_DEMO_ORDERS=1${gateNote ? `; ${gateNote}` : ''})`
+          : 'dry-run: no credentials configured; order not submitted',
+        ...(gateNote ? { gate: gate.reason } : {}),
+        ...(killSwitch ? { kill_switch: true } : {}),
+      };
     }
     ledger.push(entry);
     placed.push(entry);
@@ -421,15 +703,26 @@ async function main() {
   }
 
   account.attribution = { by_strategy: attributionFromLedger(ledger) };
+  account.no_trade = {
+    selected: placed.length,
+    rejected_counts: plan.rejected_counts,
+    rejected_sample: plan.rejected,
+    blocked_by_gate: slotBlocked + occupiedBlocked,
+    blocked_occupied_ticker: occupiedBlocked,
+    blocked_position_cap: slotBlocked,
+  };
   const outLedger = {
     generated_at: iso,
     generated_at_unix: Math.floor(now / 1000),
     mode,
     limits: LIMITS,
+    lane_policy: LIMITS.lanePolicy,
+    gates: account.gates,
     note: 'Forward-test ledger for the Kalshi DEMO account (mock funds). Paper simulation lives in data/live/portfolio.json; this file records actual demo-order activity and intents.',
     sources: {
       create_order_v2: 'https://docs.kalshi.com/api-reference/orders/create-order-v2',
       get_orders: 'https://docs.kalshi.com/api-reference/orders/get-orders',
+      orderbook: 'https://docs.kalshi.com/api-reference/market/get-market-orderbook',
       hypothesis: 'https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/HYPOTHESIS.md',
     },
     ledger,
@@ -437,8 +730,9 @@ async function main() {
 
   writeFileSync(ledgerPath, JSON.stringify(redact(outLedger), null, 2));
   writeFileSync(accountPath, JSON.stringify(redact(account), null, 2));
-  console.log(`[demo-trade] mode=${mode} intents=${intents.length} placed=${placed.length} ledger=${ledger.length} positions=${account.positions.length} errors=${account.errors.length}`);
-  for (const p of placed) console.log(`  ${p.status.padEnd(12)} ${p.strategy.padEnd(20)} ${p.ticker} ${p.book_side} @ ${p.yes_price} x${p.count}`);
+  console.log(`[demo-trade] mode=${mode} gate=${gate.reason} intents=${intents.length} placed=${placed.length} ledger=${ledger.length} positions=${account.positions.length} errors=${account.errors.length}`);
+  for (const p of placed) console.log(`  ${p.status.padEnd(22)} ${p.strategy.padEnd(20)} ${p.ticker} ${p.book_side} @ ${p.yes_price} x${p.count}`);
+  if (Object.keys(plan.rejected_counts).length) console.log(`  no-trade reasons: ${JSON.stringify(plan.rejected_counts)}`);
 }
 
 // Run as CLI (not when imported by tests).
