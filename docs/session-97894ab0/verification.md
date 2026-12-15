@@ -59,13 +59,15 @@ Create Order (V2), WebSocket handshake. Listed as **prior-verified**, not claime
   table). Values are injected by JS from the measured `cors-probe.json` artifact; row 3 renders the
   GitHub Actions run URL when available. Informational only; static-row audit is otherwise clean
   (303 + 5 = 308/313 linked).
-- **C — F-16 (new): scheduled collector never ran.** Zero `event=schedule` runs repo-wide across
-  ~25 due cron windows; committed snapshot was ~5 h stale at audit. Full evidence, official sources
-  and remediation: `docs/session-97894ab0/schedule-audit.md`. Needs review.
-- **D — F-10 confirmed: authenticated demo trading unavailable.** `Portfolio sync (demo)` run shows
-  `Fetch demo portfolio (signed, server-side)` = **skipped** after `Check credentials` → repo
-  secrets for the Ed25519 key are not set; the brief supplied only the key ID (never the private
-  key). No private-key material exists in the repo (`verify_site.py` credential-hygiene PASS).
+- **C — Desk F-15 (existing) — this session's audit supplement: scheduled collector never ran.**
+  Zero `event=schedule` runs repo-wide across ~25 due cron windows; committed snapshot was ~5 h
+  stale at audit start. Full evidence, official sources and remediation:
+  `docs/session-97894ab0/schedule-audit.md`. Needs review.
+- **D — Authenticated demo trading unavailable (supports desk F-01 / audit F-09).**
+  `Portfolio sync (demo)` run shows `Fetch demo portfolio (signed, server-side)` = **skipped**
+  after `Check credentials` → repo secrets for the Ed25519 key are not set; the brief supplied only
+  the key ID (never the private key). No private-key material exists in the repo
+  (`verify_site.py` credential-hygiene PASS).
 - **E — Pre-existing, unchanged:** Vercel `zencoryx-*` checks fail with Hobby build-rate-limit
   (retry in 24 h); GitHub connector unsupported in Arena; this session's connectors (Vercel,
   Supabase, Linear, Notion, Google Docs/Sheets) all disconnected — `docs/session-97894ab0/connections.md`.

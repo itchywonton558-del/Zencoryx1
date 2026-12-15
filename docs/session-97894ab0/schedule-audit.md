@@ -1,10 +1,12 @@
 # Scheduled-workflow reliability audit — session `97894ab0` (2026-12-15)
 
-**Irregularity F-16 (needs review):** the repository has **three workflows with `on.schedule` crons,
-and none of them has ever produced a scheduled run** (`event=schedule` count = 0 repo-wide), even
-though all three report `state: active` and manual `workflow_dispatch`/`push` runs succeed. The
-committed site snapshot was ~5 h stale at audit time. Evidence, official sources, remediation
-attempt, and follow-up below.
+**Deep-dive audit supplement for desk Flagged item F-15 (needs review):** `docs/kalshi-live/flagged.html`
+F-15 records that GitHub scheduled runs have not fired. This document supplies the full evidence,
+official sources, remediation attempts and follow-up for that item (session `97894ab0`). The
+repository has **three workflows with `on.schedule` crons, and none of them has ever produced a
+scheduled run** (`event=schedule` count = 0 repo-wide), even though all three report `state: active`
+and manual `workflow_dispatch`/`push` runs succeed. The committed site snapshot was ~5 h stale at
+audit start (2026-12-15T05:10Z).
 
 ## 1. Facts (measured 2026-12-15 ~05:00Z, via GitHub REST API)
 
@@ -45,6 +47,13 @@ attempt, and follow-up below.
    `docs/kalshi-live/data/**` and the collector workflow are within session `ce231922`'s C-3
    continuity scope. This audit is read-only + API actions; findings were logged for C-3 in
    `COORDINATION.md`.
+4. **Workaround already on `main` (added by a parallel session, verified this session):**
+   `kalshi-live.yml` now carries a `push: branches: [main]` trigger plus the explanatory comment
+   ("GitHub has produced zero `schedule` events… freshness must not depend on cron alone"), and the
+   page states snapshot age — so the collector refreshes on every push/dispatch/browser-poll path.
+   **Still schedule-dependent with no workaround:** `sync.yml` (`43 */2 * * *`) and `cors-probe.yml`
+   (`17 */6 * * *`) remain `schedule` + `workflow_dispatch` only — both have never run on schedule
+   either (evidence §1). Flagged here for the owner of those workflows.
 
 ## 4. Impact and fallbacks already in place
 
