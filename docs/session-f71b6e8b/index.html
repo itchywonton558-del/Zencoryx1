@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Session f71b6e8b — F-45-01 fourth surface: Supabase desk-api gate, live demo-account evidence</title>
+<style>
+  :root { --bg:#f6f8fb; --panel:#fff; --line:#d9e2ec; --ink:#10233b; --muted:#5a6b80; --ok:#0b7a4b; --bad:#b42318; --warn:#a15c00; --brand:#1d4ed8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:#0f1f33; color:#eaf2fb; padding:18px 24px; }
+  header h1 { margin:0 0 4px; font-size:22px; }
+  header p { margin:0; color:#a9c0da; font-size:13px; }
+  main { max-width:1150px; margin:0 auto; padding:24px; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin-bottom:18px; }
+  h2 { margin:0 0 10px; font-size:18px; }
+  h3 { margin:14px 0 6px; font-size:15px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { padding:7px 9px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  th { background:#eef3f9; font-weight:600; }
+  code { background:#eef2f7; padding:1px 5px; border-radius:4px; font-size:12px; word-break:break-all; }
+  .pill { display:inline-block; font-size:11.5px; font-weight:700; padding:2px 9px; border-radius:999px; margin-right:6px; }
+  .pill.ok { background:#e3f7ec; color:var(--ok); }
+  .pill.bad { background:#fde8e6; color:var(--bad); }
+  .pill.warn { background:#fff4e0; color:var(--warn); }
+  .pill.info { background:#e8efff; color:var(--brand); }
+  .notice { border-radius:10px; padding:12px 14px; margin:10px 0; font-size:13.5px; }
+  .notice.ok { background:#e9f8f0; border:1px solid #b6e3cc; }
+  .notice.bad { background:#fdecea; border:1px solid #f5c2bd; }
+  .notice.warn { background:#fff6e5; border:1px solid #f1d39b; }
+  a { color:var(--brand); }
+  .small { font-size:12.5px; color:var(--muted); }
+  .scroll { overflow-x:auto; }
+  ul { margin:6px 0 0 18px; padding:0; }
+  li { margin-bottom:4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Session f71b6e8b — F-45-01 fourth surface: Supabase <code>desk-api</code> gate &amp; live demo-account evidence</h1>
+  <p>Kalshi DEMO only · no real money · no order placed · demo key never copied or used · report generated 2026-12-15 UTC · branch <code>arena/f71b6e8b-zencoryx1</code></p>
+</header>
+<main>
+
+<section>
+  <h2>1. Executive summary</h2>
+  <p>
+    Finding <b>F-45-01</b> (signed Kalshi <i>demo</i>-account data served to unauthenticated callers) had three known surfaces
+    entering this session: the Vercel <code>zencoryx-kalshi-demo</code> proxies, the Vercel relay, and Supabase Edge Function
+    <code>kalshi</code>. This session confirmed live at <b>2026-12-15T07:14–07:23Z</b> that:
+  </p>
+  <ul>
+    <li>the Vercel <code>zencoryx-kalshi-demo</code> project was <b>paused at 07:18:43Z</b> by a parallel session (<code>364b271b</code>, via REST API — recorded in the Vercel user-event log); its production deploy was the pre-gate build <code>dpl_DLk2SwQKWRuwkpkhcSeFebtUWJNi</code> (commit <code>49ec60f</code>). Probes of <code>/api/balance</code> went from HTTP 200 at 07:20Z to unreachable minutes later;</li>
+    <li>Supabase Edge Function <b><code>kalshi</code></b> is a <b>stale deployment</b>: its live <code>/health</code> omits <code>privateRoutesLocked</code> (present in repo HEAD) and <code>/portfolio</code> still returned fresh signed demo data at <b>07:20:24Z</b> with no caller token;</li>
+    <li>Supabase Edge Function <b><code>desk-api</code></b> (v10 = repo HEAD) is a <b>fourth, previously unrecorded surface</b>: <code>GET /selftest</code> returned <code>balance_dollars: 2567.3326</code> and <code>GET /snapshot</code> returned the full <code>account</code> object (balance, 3 positions, 4 orders, 5 fills) plus <code>jobs[account].metadata.balance_dollars</code> to anonymous callers. Unlike <code>kalshi</code>, <b>the repo code had no gate at all</b> on these routes.</li>
+  </ul>
+  <div class="notice bad">
+    <strong>Still open at report time (requires the project owner):</strong> both Supabase functions need a redeploy of the gated code
+    from <code>main</code> plus a <code>DESK_ACCESS_TOKEN</code> function secret. The Supabase connector is <code>disconnected</code> for this
+    session, so no deployment was attempted. The demo Ed25519 key quoted in the brief remains exposed and must be rotated.
+  </div>
+  <div class="notice ok">
+    <strong>Delivered in this branch:</strong> a fail-closed gate in <code>backend/edge/desk-api-entry.mjs</code> (+ regenerated
+    <code>supabase/functions/desk-api/index.ts</code> and <code>bundle.js</code>): <code>/selftest</code> now answers only with
+    <code>DESK_ACCESS_TOKEN</code> set <i>and</i> a matching <code>x-desk-token</code> / <code>Authorization: Bearer</code>; an ungated
+    <code>/snapshot</code> omits <code>account</code>, the <code>account</code> job row and <code>demo_orders</code>; <code>/health</code>
+    reports <code>private_routes_locked</code>. 11/11 desk-edge tests (5 new), 33/33 terminal tests, 0 broken links.
+  </div>
+</section>
+
+<section>
+  <h2>2. Live evidence (out-of-sandbox page fetcher, GET only, no credential sent)</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>UTC time</th><th>Endpoint</th><th>Observed</th><th>Interpretation</th><th>Official source</th></tr></thead>
+    <tbody>
+      <tr><td>07:14:47Z</td><td><code>supabase…/functions/v1/kalshi/portfolio</code></td><td>HTTP 200, fresh signed demo data: balance 2568.6326, portfolio_value 1.1000, 1 event position, 1 market position, 1 fill, 2 orders</td><td>Third surface open, stale deployment</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener noreferrer">Get Balance</a></td></tr>
+      <tr><td>07:16:28Z</td><td><code>supabase…/functions/v1/kalshi/health</code></td><td>HTTP 200; <code>keyConfigured:true</code>, <code>signingKeyImported:true</code>, <code>privateRoutesLocked</code> <b>absent</b></td><td>Deployed code predates repo HEAD's gate</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener noreferrer">Authenticated requests</a></td></tr>
+      <tr><td>07:20:24Z</td><td><code>supabase…/functions/v1/kalshi/portfolio</code></td><td>HTTP 200; <code>fetchedAt 07:20:24.851Z</code>; 3 market positions (B32500, B37500, B42500), 5 fills, 4 orders, balance 2567.3326, portfolio_value 2.5000</td><td>Surface still live and <b>fresh</b> at this time</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener noreferrer">Get Positions</a></td></tr>
+      <tr><td>07:23:14Z</td><td><code>supabase…/functions/v1/desk-api/health</code></td><td>HTTP 200; <code>version:10</code>, <code>auth_configured:true</code>, <code>demo_trading_enabled:true</code>, <code>public_order_endpoint:false</code></td><td>Deployed build matches repo HEAD (v10)</td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener noreferrer">API environments</a></td></tr>
+      <tr><td>07:23:35Z</td><td><code>supabase…/functions/v1/desk-api/selftest</code></td><td>HTTP 200; <code>signed_balance</code> 2567.3326; signed upstream status 200 (name only)</td><td><b>Fourth surface open</b> — no caller token</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener noreferrer">Get Balance</a></td></tr>
+      <tr><td>07:23:35Z</td><td><code>supabase…/functions/v1/desk-api/snapshot</code></td><td>HTTP 200; <code>account</code> object with <code>balance_dollars</code> 2567.3326, 3 positions, 4 orders, 5 fills; <code>jobs[account].metadata.balance_dollars</code></td><td><b>Fourth surface open</b> — account object to anonymous caller</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-fills" target="_blank" rel="noopener noreferrer">Get Fills</a></td></tr>
+      <tr><td>07:20Z / 07:22Z</td><td><code>zencoryx-kalshi-demo.vercel.app/api/balance</code></td><td>HTTP 200 at first probe (stale 07:07Z payload, balance 2568.6326); later probes unreachable</td><td>Surface closed by parallel session's 07:18:43Z project pause</td><td><a href="https://vercel.com/docs/projects/managing-projects#pausing-a-project" target="_blank" rel="noopener noreferrer">Vercel project pause</a></td></tr>
+      <tr><td>07:20Z</td><td><code>zencoryx1-kalshi-relay.vercel.app/api/health</code></td><td>HTTP 200; <code>service:zencoryx1-readonly-kalshi-relay</code>, <code>authConfigured:false</code></td><td>Read-only relay; no signing env (matches prior sessions)</td><td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener noreferrer">API keys</a></td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Probes were unauthenticated GETs of public URLs. No Kalshi credential, token or key value was read, copied or used. Values shown are those the endpoints themselves returned; any value not directly returned is left out.</p>
+</section>
+
+<section>
+  <h2>3. What the repo code now does (gate design)</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Route</th><th>Before (deployed v10)</th><th>After (this branch)</th><th>Test</th></tr></thead>
+    <tbody>
+      <tr><td><code>GET /desk-api/selftest</code></td><td>200 + signed <code>balance_dollars</code>, no token</td><td><b>403 <code>private_routes_locked</code></b> when <code>DESK_ACCESS_TOKEN</code> unset; <b>401 <code>invalid_desk_token</code></b> for a wrong token; 200 only with the configured token. Upstream is not called when locked.</td><td><code>tests/desk-edge.test.mjs</code> (3 new)</td></tr>
+      <tr><td><code>GET /desk-api/snapshot</code></td><td>200 + <code>account</code> object, account job metadata, <code>demo_orders</code></td><td>Ungated: <code>account = {connected:false, locked:true}</code>, the <code>account</code> job row is omitted, <code>demo_orders = []</code>, and the account tables are not even queried. Gated: unchanged payload.</td><td><code>tests/desk-edge.test.mjs</code> (2 new)</td></tr>
+      <tr><td><code>GET /desk-api/health</code></td><td>no lock field</td><td>adds <code>private_routes_locked: true|false</code> (env-derived, no secret values)</td><td><code>tests/desk-edge.test.mjs</code> (1 new)</td></tr>
+      <tr><td>CORS preflight</td><td><code>access-control-allow-headers: content-type,x-desk-collector-key</code></td><td>adds <code>authorization</code> and <code>x-desk-token</code></td><td>existing origin test still passes</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">
+    Header shape matches the existing gate code in <code>server/desk-gate.js</code>, <code>api/[...route].js</code> and
+    <code>supabase/functions/kalshi/index.ts</code> (<code>private_routes_locked</code> / <code>invalid_desk_token</code>). The terminal UI
+    (<code>docs/terminal/assets/terminal.js</code>) now shows “Demo account locked (server token required)” instead of “not connected” when the
+    server reports <code>account.locked</code>; locked fields are never rendered as zero.
+  </p>
+</section>
+
+<section>
+  <h2>4. Sanitized demo-account snapshot (from the live probe, demo environment only)</h2>
+  <p class="small">Returned by the <code>desk-api</code> snapshot / <code>kalshi</code> portfolio probes at 07:20–07:23Z. Order/fill IDs are shown because the API returned them to an unauthenticated caller; <code>user_id</code> is not reproduced. This is <b>demo</b> money only and is not a performance claim.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Field</th><th>Value</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>balance_dollars</td><td>2567.3326</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/portfolio/balance" target="_blank" rel="noopener noreferrer">demo /portfolio/balance</a></td></tr>
+      <tr><td>portfolio_value_dollars</td><td>2.45</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener noreferrer">Get Balance</a></td></tr>
+      <tr><td>Positions</td><td>KXBTCY-27JAN0100-B32500 (5 @ 0.10), B37500 (5 @ 0.16), B42500 (5 @ 0.26); total cost 2.60; fees paid 0.0674</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener noreferrer">Get Positions</a></td></tr>
+      <tr><td>Newest orders</td><td><code>v0-7e3a-maker-…-0</code> (buy yes 5 @ 0.10, executed), <code>v0-7e3a-maker-…-1</code> (buy yes 5 @ 0.16, executed) — placed by session <code>v0-7e3a</code>'s bounded maker test (PR #84); earlier <code>zc-man-…</code> buy 5 @ 0.26 taker, fee 0.0674</td><td><a href="https://docs.kalshi.com/api-reference/orders/get-orders" target="_blank" rel="noopener noreferrer">Get Orders</a></td></tr>
+      <tr><td>Fills</td><td>5 fills total; newest 2026-12-15T07:16:53Z (4.99 @ 0.16) and 07:16:24Z (4.98 @ 0.10), both maker</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-fills" target="_blank" rel="noopener noreferrer">Get Fills</a></td></tr>
+      <tr><td>collector job</td><td><code>account</code> last_success 07:23:02Z, run_count 455; <code>discover</code> last_error “Could not find the 'market_count' column of 'z7_events' in the schema cache” (07:20Z)</td><td><a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener noreferrer">Supabase functions</a></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>5. Flagged for manual review</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>ID</th><th>Item</th><th>Status</th><th>Action required / source</th></tr></thead>
+    <tbody>
+      <tr><td>F-30</td><td>Supabase <code>desk-api</code> serves signed demo-account data unauthenticated (<code>/selftest</code>, <code>/snapshot</code> account object + account job metadata + <code>demo_orders</code>)</td><td>Code fixed here; <b>deploy pending</b></td><td><code>supabase functions deploy desk-api</code> from <code>main</code> + set <code>DESK_ACCESS_TOKEN</code> — <a href="https://supabase.com/docs/guides/functions/secrets" target="_blank" rel="noopener noreferrer">Supabase secrets</a></td></tr>
+      <tr><td>F-31</td><td>Supabase <code>kalshi</code> function is a stale deployment: gate in repo HEAD is not live (<code>/health</code> lacks <code>privateRoutesLocked</code>, <code>/portfolio</code> still 200)</td><td><b>Open</b></td><td>Redeploy <code>supabase/functions/kalshi</code> from <code>main</code> + <code>DESK_ACCESS_TOKEN</code> — <a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener noreferrer">Authenticated requests</a></td></tr>
+      <tr><td>F-45-01 (Vercel)</td><td><code>zencoryx-kalshi-demo</code> produces signed demo data on old prod deploy</td><td>Mitigated by pause 07:18:43Z (session 364b271b)</td><td>Redeploy <code>main</code> with <code>DESK_ACCESS_TOKEN</code> then unpause — <a href="https://vercel.com/docs/projects/managing-projects#pausing-a-project" target="_blank" rel="noopener noreferrer">Vercel pause</a></td></tr>
+      <tr><td>F-01 / F-45-03</td><td>Demo Ed25519 key disclosed in the brief remains unrotated</td><td><b>Open</b></td><td>Revoke/rotate in Kalshi Demo Account &amp; security — <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener noreferrer">API keys</a></td></tr>
+      <tr><td>OBS-1</td><td><code>discover</code> job failing on missing <code>z7_events.market_count</code> column; <code>quotes</code> job tracked=0 (warming up)</td><td>Observation (schema drift), not fixed here</td><td>Owner: re-run migration / re-ingest — <a href="https://supabase.com/docs/guides/functions" target="_blank" rel="noopener noreferrer">Supabase functions</a></td></tr>
+      <tr><td>OBS-2</td><td>New <code>server</code> Vercel project (python, root <code>server/</code>) created 07:16:36Z by a parallel session; no deployments</td><td>Informational</td><td>— <a href="https://vercel.com/docs/projects" target="_blank" rel="noopener noreferrer">Vercel projects</a></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>6. Verification run in this session</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Check</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td><code>npm ci</code></td><td>completed (esbuild 0.25.12, jsdom 26.1.0)</td></tr>
+      <tr><td><code>npm run check</code></td><td>exit 0 — 33/33 tests, HTML link check 0 broken, terminal audit 14 pages passed, desk release artifacts current</td></tr>
+      <tr><td><code>node --test tests/desk-edge.test.mjs</code></td><td>11/11 pass (5 new gate tests)</td></tr>
+      <tr><td><code>node scripts/live-desk-harness.mjs</code></td><td>18 pages, 0 failures (after adding F-30/F-31 rows)</td></tr>
+      <tr><td><code>npm run build:desk</code></td><td>regenerated <code>supabase/functions/desk-api/index.ts</code> + <code>bundle.js</code> (SHA-256 6ad05af6…258117)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>7. Connected tools &amp; limitations (this session)</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Tool</th><th>State</th><th>What was done</th><th>Limitation / source</th></tr></thead>
+    <tbody>
+      <tr><td>Vercel</td><td><code>enabled</code></td><td>read-only: projects, deployments, env-var <i>names</i>, user events (saw the 07:18:43Z pause and the new <code>server</code> project)</td><td>No redeploy attempted; 24h Hobby deploy quota (402) documented by prior sessions — <a href="https://vercel.com/docs/limits" target="_blank" rel="noopener noreferrer">Vercel limits</a></td></tr>
+      <tr><td>GitHub</td><td>CLI (<code>git</code>/<code>gh</code>)</td><td>branch, PR, merge, checks</td><td>connector slug is <code>unsupported</code> — <a href="https://docs.github.com/en/rest" target="_blank" rel="noopener noreferrer">GitHub REST</a></td></tr>
+      <tr><td>Supabase</td><td><code>disconnected</code></td><td>none (live probes only)</td><td>Cannot deploy functions or set secrets from this session — <a href="https://supabase.com/docs/guides/functions/deploy" target="_blank" rel="noopener noreferrer">Deploy functions</a></td></tr>
+      <tr><td>Linear, Notion, Google Docs, Google Sheets</td><td><code>disconnected</code></td><td>none</td><td>Not used; no data verified — <a href="https://docs.kalshi.com/welcome" target="_blank" rel="noopener noreferrer">Kalshi docs</a></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<p class="small">Sources: <a href="https://docs.kalshi.com/getting_started/api_environments">API environments</a> ·
+<a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests">Authenticated requests</a> ·
+<a href="https://docs.kalshi.com/getting_started/api_keys">API keys</a> ·
+<a href="https://docs.kalshi.com/api-reference/portfolio/get-balance">Get Balance</a> ·
+<a href="https://docs.kalshi.com/api-reference/portfolio/get-positions">Get Positions</a> ·
+<a href="https://docs.kalshi.com/api-reference/orders/get-orders">Get Orders</a> ·
+<a href="https://docs.kalshi.com/api-reference/portfolio/get-fills">Get Fills</a> ·
+<a href="../kalshi-live/flagged.html">Live-desk flagged page (F-30/F-31)</a></p>
+
+</main>
+</body>
+</html>
