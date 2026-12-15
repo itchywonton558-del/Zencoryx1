@@ -2783,3 +2783,7 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 - **Deliverables merged:** `docs/session-fc965e31/index.html`, `data/session-fc965e31/{account-observations,actual-performance,probes}.json`, `scripts/session-fc965e31/{track,build-site}.mjs`, `tests/session-fc965e31-tracker.test.mjs`, `.github/workflows/session-fc965e31-verify.yml`, addenda in `EXECUTIVE_SUMMARY.md` + `LIMITATIONS.md`.
 - **Checks at merge:** `npm run check` exit 0 — JS 73 files 0 failures; HTML link check 276 documents / 3,563 relative links / 0 broken; terminal 39/39; research 24/24; generated 7/7; `python3 scripts/verify_site.py` 6/6; session tests 12/12; `track.mjs --check` and `build-site.mjs --check` current.
 - **Post-merge confirmation:** no shared file, data feed, workflow or external resource was modified; docs-only follow-up commit records this close-out.
+
+### Session `3bd8709b` — close-out record appended post-merge (2026-12-15T19:07Z)
+
+- The close-out record above (PR #150 `76fd078`, PR #158 `a13f1a5`, PR #168 `3edb79e`, Pages verification, connected-suite mirrors, link request for `90276244`) was merged into `main` via PR #169 if present; this union-append keeps every other session's entries. Nothing else changed.
