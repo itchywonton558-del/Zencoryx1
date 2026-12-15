@@ -2787,3 +2787,25 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 ### Session `3bd8709b` — close-out record appended post-merge (2026-12-15T19:07Z)
 
 - The close-out record above (PR #150 `76fd078`, PR #158 `a13f1a5`, PR #168 `3edb79e`, Pages verification, connected-suite mirrors, link request for `90276244`) was merged into `main` via PR #169 if present; this union-append keeps every other session's entries. Nothing else changed.
+
+## Arena Session `38bb2996` — final integration, live connector build-out & line-by-line verification (2026-12-15, ACTIVE)
+- **Session ID:** `38bb2996`. **Branch:** `arena/38bb2996-zencoryx1`, branched from `bfc03ef5400649dc7d96b29ef60883116b341fd1` of `main`. Arena's platform constraint forbids switching, creating, or pushing any other branch or worktree: all work, commits, PR, and merge stay on this fixed branch. The requested `session-<id>/<task>` worktree naming cannot be used; this is logged as a coordination limitation.
+- **Claimed at:** 2026-12-15 (UTC). Board scanned: all earlier sessions have completion/merge records; the remaining `in progress` rows are Dec-14/early-Dec-15 entries more than 60 minutes old with later `done`/PR records. This session is the **final integration session** and takes over only stale/shared integration scope; no live claim is overridden. Two unrelated open PRs (#84, #76) are left untouched.
+- **Connected-app states checked 2026-12-15 via `list_connector_tools`:** `github` = `unsupported` (use `git`/`gh` CLI); `vercel`, `supabase`, `linear`, `notion`, `google_docs`, `google_drive`, `google_sheets`, `google_slides` = **enabled**. This is materially different from earlier sessions' `disconnected` audits and enables the external-mirror work that was previously flagged.
+- **Claimed scope (non-overlapping; additive where shared):**
+  - `COORDINATION.md` (this append-only claim, verification/sources, conflict log, final PR/merge/Pages record)
+  - new `scripts/session-38bb2996/**` (connector-inventory + official-source link verifier + site report builder), new `tests/session-38bb2996-*.test.mjs`, new `data/session-38bb2996/**` (generated evidence)
+  - new `docs/kalshi-live/connections-audit.html` and additive links/rows in `docs/kalshi-live/index.html`, `docs/kalshi-live/flagged.html`, `docs/kalshi-live/executive-summary.html`, `docs/kalshi-live/suggestions.html`
+  - concise 2026-12-15 addenda only in `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `VERIFICATION.md`, `REVIEW_LOG.md`, `README.md`
+  - external app artifacts created by this session only: one Linear project/issue, one Notion page, one Google Doc, one Google Sheet, one Google Slides deck, one Supabase table (read-only schema + evidence rows), and read-only Vercel project/deployment evidence
+  - **Not touched:** `scripts/kalshi/**`, `server/**`, `api/**`, existing workflows, `docs/terminal/**`, `docs/research/**`, `site/**`, other sessions' `docs/session-*/**`, collector-owned `data/live/**`, or any Vercel project setting / env var / paused-project state.
+- **Task board:**
+  | Task | Status | Owner | Files | Notes |
+  |---|---|---|---|---|
+  | I-1 Claim + repo/board/connector review | in progress | 38bb2996 | `COORDINATION.md` | Claim committed and pushed before other edits. |
+  | I-2 Live connector inventory + external mirrors | unclaimed→claimed | 38bb2996 | external apps + `data/session-38bb2996/connector-inventory.json` | Validate each enabled connector; create only missing artifacts; record exact IDs/URLs and limitations; no secrets written. |
+  | I-3 Official-source line-by-line verification | unclaimed→claimed | 38bb2996 | `scripts/session-38bb2996/**`, `data/session-38bb2996/verification.json` | Fetch official docs/Pages URLs, flag dead links/unverifiable values, leave unverified cells blank on public page. |
+  | I-4 Site integration: connections-audit page, clean nav, Flagged for Review additions, suggestions | unclaimed→claimed | 38bb2996 | `docs/kalshi-live/*.html`, root docs addenda | Source-linked tables, simplified layout, no duplicate navigation. |
+  | I-5 Full build/link/test verification, PR → merge → Pages | unclaimed→claimed | 38bb2996 | repo | `npm run check`, custom verifier, `gh pr create` / `gh pr merge <n> --merge`, confirm `pages-build-deployment` success, record links here. |
+- **Verification rules:** every externally-sourced table row must link to an official page fetched in this session; if a value cannot be confirmed it is left blank and published on the Flagged for Review page. No inferred values, no fabricated URLs, no key material in tracked files, URLs, or logs (F-01 rotation advisory remains open).
+- **Credentials/security:** the demo Ed25519 key supplied in chat is treated as exposed and used only from environment/secret storage, never committed. This session performs read-only Vercel/Supabase probes and does not place live orders from the sandbox.
