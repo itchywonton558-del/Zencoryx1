@@ -1444,3 +1444,5 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 ### Security / credentials note (this session)
 - This session has NO apps connected (github connector unsupported by Arena; vercel disabled; supabase/linear/notion/google docs/google sheets disconnected — verified via `list_connector_tools` 2026-12-15T05:00Z). Recorded in `docs/session-97894ab0/connections.md`.
 - Ed25519 private key was never provided in this session; `gh secret list` is 403 for the integration token; the `Portfolio sync (demo)` run of 2026-12-14T23:37:56Z shows step `Fetch demo portfolio (signed, server-side)` **skipped** after `Check credentials` → repo secrets `KALSHI_DEMO_KEY_ID`/`KALSHI_DEMO_PRIVATE_KEY` are NOT configured (supports desk F-01 / audit F-09). Authenticated demo trading remains unexecuted; public market data only.
+
+### aaabce45 — in progress | independent event concentration stress test | research/stress/** + this section only; integration link requested from root owner.
