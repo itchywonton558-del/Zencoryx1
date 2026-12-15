@@ -2154,3 +2154,29 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 - **Official-source review:** fetched official GitHub Actions/Pages, Vercel REST API, Supabase Management API, Linear developer, Notion API, Google Drive/Docs/Sheets/Slides API, and Kalshi API-key documentation. Kalshi confirms private keys sign requests and are not recoverable from its service once generated; rotation is therefore a human account action, not an automated connector test.
 - **Checks:** first `npm run check` could not load `express` because dependencies were not installed; ran `npm ci` (111 packages, zero reported vulnerabilities), then full `npm run check` passed: syntax checks, signing/security tests, 39 terminal tests, 24 research tests, generated pages and 236 HTML documents / 3,100 relative links / zero broken. `python3 scripts/verify_site.py` passed six checks including canonical links, source-row links, syntax and credential hygiene.
 - **Irregularities / unresolved:** the existing page retains multiple older session notices with inconsistent connector claims; they are not removed because they are historical records, but are now explicitly subordinated to the timestamped audit. The current Pages job was still building at the checked timestamp, so publication is not yet confirmed. Vercel project/deployment health and all mirrored document bodies/permissions remain unverified. No connected app was modified.
+
+---
+
+## Arena Session `3bd8709b` — demo-trader safety fixes, robustness lab, isolated live desk & connected-suite evidence (2026-12-15)
+
+- **Session ID:** `3bd8709b` · **Branch:** `arena/3bd8709b-zencoryx1` (Arena-fixed; branched from `1c23443`, rebased onto `origin/main` `c668210` at claim time). Platform constraint: all work, commits, push and the PR use this branch only.
+- **Claimed at:** 2026-12-15T18:40Z. Claim checked against open PRs (#119 a3e66859, #120 b3b23663, #123, #124, #125, #126) and active/complete scopes on this board: `90276244` (final integration: `index.html`, `docs/kalshi-live/*`, `supabase/functions/demo-autopilot/**`, `docs/session-90276244/**`), `5f99f85b` (session page + additive links + connector audit, PR #122 merged), `13b6a958`/`8962aa0e` (connector audits, read-only), `5a3413a9` (acceptance audit, `docs/session-5a3413a9/**`), `597ed386` (live-collector audit, `scripts/kalshi/audit-live.mjs` + `docs/kalshi-live/session-597ed386.html`). None claimed any path below.
+- **Connected apps this session (checked via `list_connector_tools`):** `linear`, `notion`, `supabase`, `google_docs`, `google_drive`, `google_sheets`, `google_slides`, `vercel` = **enabled**; GitHub connector = `unsupported` → `git`/`gh` CLI.
+- **Credential boundary:** the demo Ed25519 key material from the brief is never written to any tracked file, log, or URL; no secret value is read or printed. No new Vercel/Supabase setting changes are made (owners: F-21/F-33/F-45-01).
+- **Claimed scope (non-overlapping, additive/new files):**
+  - `COORDINATION.md` (this section only)
+  - `scripts/kalshi/demo-trade.mjs`, `.github/workflows/kalshi-demo-trading.yml`, `tests/lab-demo-trade.test.mjs` — fix safety findings **F-B3-1…F-B3-4** raised by session `b3b23663` (that review explicitly asked "the owner of `scripts/kalshi/demo-trade.mjs` and `.github/workflows/kalshi-demo-trading.yml`" to fix the gates; the paths were unclaimed and unmodified on `main` at claim time)
+  - `data/live/demo-trades.json`, `data/live/demo-account.json` — written **only** by running the fixed trader locally in dry-run (deterministic, no credentials, zero HTTP)
+  - New `scripts/robustness-lab/**`, `data/session-3bd8709b/**`, `tests/session-3bd8709b-*.test.mjs`
+  - New `docs/session-3bd8709b/**` (isolated live desk page, findings, connections/limitations log, flagged page). Shared nav (`docs/kalshi-live/app.js`, `index.html`) NOT touched — integration link request logged for `90276244`
+  - Append-only session addenda at the end of `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `REVIEW_LOG.md`
+- **Not touched:** `index.html`, `docs/kalshi-live/**`, `docs/research/**`, `docs/terminal/**`, `api/**`, `server/**`, `supabase/**`, `scripts/kalshi/collect.mjs|engine.mjs|lib.mjs|audit-live.mjs`, `scripts/strategy/**`, `scripts/strategy-lab/**`, `docs/strategy-lab/**`, `data/strategy-lab/**`, other `data/live/*.json`, other sessions' `docs/session-*/**`.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| S-1 Claim + baseline | in progress | 3bd8709b | `COORDINATION.md` | `npm ci && npm run check` exit 0 on base `c80c5e9` (236 docs, 3100 links, 0 broken) |
+| S-2 Fix F-B3-1…4 in demo trader + workflow, tests | in progress | 3bd8709b | `scripts/kalshi/demo-trade.mjs`, `.github/workflows/kalshi-demo-trading.yml`, `tests/lab-demo-trade.test.mjs` | Enforce open-position cap + fail-closed account reads; alert/quote/book freshness + executable depth gate; one lane per ticker per run (fresh ticker head-to-head); opt-in ordering (no auto-orders on schedule/push) |
+| S-3 Pre-registered robustness lab on settled demo candles | in progress | 3bd8709b | `scripts/robustness-lab/**`, `data/session-3bd8709b/**` | Hypothesis frozen before first run; fees, slippage, event-clustered bootstrap, permutation, time folds |
+| S-4 Isolated live desk page (alerts ×2, charts, orderbook, resolutions, demo-account) | in progress | 3bd8709b | `docs/session-3bd8709b/**` | Reads committed `data/live/*.json` + relay `/api/account/summary` when reachable; blank/flagged when not |
+| S-5 Connected-suite evidence + limitations log | in progress | 3bd8709b | external apps + `docs/session-3bd8709b/connections.md` | Read/write evidence per enabled app; limitations section for manual review |
+| S-6 QA, PR → merge, Pages verify, record | in progress | 3bd8709b | repo | Must not merge a broken site |
