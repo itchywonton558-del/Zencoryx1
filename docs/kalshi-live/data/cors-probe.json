@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T07:30:08.902Z",
+  "generatedAt": "2026-12-15T07:31:10.065Z",
   "apiBase": "https://external-api.demo.kalshi.co/trade-api/v2",
   "method": "GET with Origin header from a GitHub Actions runner (open internet); raw headers recorded verbatim.",
   "originsTested": [
@@ -8,7 +8,7 @@
   ],
   "browserReadable": true,
   "summary": {
-    "reads": "6/6 returned HTTP 200 with an access-control-allow-origin header",
+    "reads": "4/6 returned HTTP 200 with an access-control-allow-origin header",
     "allowOriginValue": "https://itchywonton558-del.github.io",
     "preflightSigned": [
       "204 allow-headers=Origin,Content-Length,Content-Type,Idempotency-Key,X-Csrf-Token,X-Aws-Waf-Token,Traceparent,Tracestate,X-Gclid,X-Msclkid,X-Gbraid,X-Fbclid,X-Fbp,X-Fbc,X-Rdt-Cid,X-Ttclid,X-Ttp,X-Twclid,X-Sc-Cid,X-Idfa,X-Device-Idfv,X-Advertising-Id,X-Firebase-App-Instance-Id,X-Appsflyer-Web-Id,X-Af-Channel,X-Af-Media-Source,X-Appsflyer-Device-Id,X-Att-Status,X-Signature",
@@ -75,29 +75,29 @@
     {
       "origin": "https://zencoryx-kalshi-demo.vercel.app",
       "path": "/markets?status=open&limit=1",
-      "status": 200,
+      "status": 429,
       "headers": {
         "access-control-allow-origin": "https://zencoryx-kalshi-demo.vercel.app",
         "access-control-allow-credentials": "true",
         "access-control-allow-headers": null,
         "access-control-expose-headers": "X-Csrf-Token,X-Retry-After,X-Ratelimit-Limit,X-Ratelimit-Remaining,X-Ratelimit-Reset,X-Ratelimit-Cost",
         "vary": "Origin, Accept-Encoding, Accept-Language",
-        "content-type": "application/json",
-        "cache-control": "public, max-age=5"
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store"
       }
     },
     {
       "origin": "https://zencoryx-kalshi-demo.vercel.app",
       "path": "/events?status=open&limit=1",
-      "status": 200,
+      "status": 429,
       "headers": {
         "access-control-allow-origin": "https://zencoryx-kalshi-demo.vercel.app",
         "access-control-allow-credentials": "true",
         "access-control-allow-headers": null,
         "access-control-expose-headers": "X-Csrf-Token,X-Retry-After,X-Ratelimit-Limit,X-Ratelimit-Remaining,X-Ratelimit-Reset,X-Ratelimit-Cost",
-        "vary": "Origin, Accept-Encoding",
-        "content-type": "application/json",
-        "cache-control": null
+        "vary": "Origin, Accept-Encoding, Accept-Language",
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store"
       }
     }
   ],
