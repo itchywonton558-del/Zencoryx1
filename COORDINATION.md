@@ -1452,3 +1452,10 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 | Task | Status | Owner | Files |
 |---|---|---|---|
 | Strategy hypothesis, robustness and security review | in progress | 0dd0d82d | `docs/session-0dd0d82d/**`, this entry |
+
+### Results and integration handoff — `0dd0d82d`
+- Status: **needs review**. Added `docs/session-0dd0d82d/index.html` and three deterministic characterization tests in `docs/session-0dd0d82d/replay-audit.test.mjs`. The review is scoped; full-brief completion, profitability and authenticated trading are not verified. No credential stored or used. The key disclosed in this session should be revoked and replaced securely.
+- Found replay same-tick entries despite later-observation description, observed resolutions discarded, and multiplier omitted on exits. Additional fill/depth and data freshness limitations are documented. Request the owner/integration session to fix `lib/desk-backtest.mjs`, `lib/desk-core.mjs` and associated tests, and add a link to the review page in shared navigation. Those files were not changed here.
+- Verification: `npm ci --no-audit --no-fund`; `npm run check` passed (28 terminal tests; 173 documents/2300 links before adding review); new characterization tests 3/3; post-addition link check 174 documents/2301 links/0 broken. These are local checks, not proof of live trading, exhaustive verification or profitability.
+- Official sources inspected: [Kalshi keys](https://docs.kalshi.com/getting_started/api_keys), [orderbook](https://docs.kalshi.com/api-reference/market/get-market-orderbook), [market](https://docs.kalshi.com/api-reference/market/get-market), [fee schedule](https://kalshi.com/fee-schedule), [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). Other services were not inspected because the request specifies GitHub-only work.
+- No final integration or merge claimed: the strategy and end-to-end requirements remain incomplete, so their success must not be represented as verified. Existing Pages API reported built for main, not this branch.
