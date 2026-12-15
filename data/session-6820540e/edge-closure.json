@@ -1,0 +1,274 @@
+{
+  "schema": "zencoryx.session-6820540e.edge-closure/1",
+  "session": "6820540e",
+  "checkedAt": "2026-12-15T18:44:36.740Z",
+  "project": "feaxzaenefobyfiuyyur",
+  "method": "Unauthenticated GET from a GitHub Actions runner. No token, no key, no order. Response bodies scanned for signed-account identifiers.",
+  "rollout": {
+    "kalshi": "v14 launcher -> gated bundle supabase/functions/kalshi/bundle.js @ a1a2919434b71a942614ba931fa01f17013bea45",
+    "desk_api": "v20 launcher -> gated bundle supabase/functions/desk-api/bundle.js @ cf3dff06f691c5adebe0359f7563412c1365e21d (SHA-256 7586e517508267caa8e368e8555d9524c8cde6643d9d32c59a48a25564db38f7, includes z7_events.market_count fix)",
+    "engine": "v21 retirement stub (HTTP 410 on every route; no upstream call; tables untouched)",
+    "secrets_note": "No DESK_ACCESS_TOKEN function secret exists, so the gated private routes fail closed (403 private_routes_locked)."
+  },
+  "summary": {
+    "probes": 12,
+    "passed": 12,
+    "failed": []
+  },
+  "results": [
+    {
+      "id": "kalshi-health",
+      "url": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/health",
+      "kind": "public-health",
+      "expected": 200,
+      "note": "Health stays public; privateRoutesLocked must now be true (gate deployed, no DESK_ACCESS_TOKEN secret).",
+      "status": 200,
+      "json": true,
+      "matched": true,
+      "pass": true,
+      "keys": [
+        "ok",
+        "service",
+        "demoBase",
+        "productionBase",
+        "keyConfigured",
+        "signingKeyImported",
+        "privateRoutesLocked",
+        "demoOrdersEnabled",
+        "defaultMarketEnv",
+        "privateRoutes",
+        "time",
+        "health",
+        "sources"
+      ],
+      "privateRoutesLocked": true,
+      "bytes": 942
+    },
+    {
+      "id": "kalshi-portfolio",
+      "url": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/portfolio",
+      "kind": "signed-account",
+      "expected": 403,
+      "note": "Previously 200 with raw signed demo-account data (user_id, order_id, balance) and no token. Must now be 403.",
+      "status": 403,
+      "json": true,
+      "matched": true,
+      "pass": true,
+      "keys": [
+        "error",
+        "detail",
+        "source"
+      ],
+      "error": "private_routes_locked",
+      "bytes": 243
+    },
+    {
+      "id": "kalshi-order-get",
+      "url": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/order",
+      "kind": "order-write",
+      "expected": 404,
+      "note": "Order route is POST-only; an unauthenticated GET must not reach order validation (previously reached validation when orders were enabled).",
+      "status": 404,
+      "json": true,
+      "matched": true,
+      "pass": true,
+      "keys": [
+        "error",
+        "path"
+      ],
+      "error": "unknown_endpoint",
+      "bytes": 44
+    },
+    {
+      "id": "kalshi-markets-public",
+      "url": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/markets?status=open&limit=3",
+      "kind": "public-market-data",
+      "expected": 200,
+      "note": "Public market-data routes must stay unaffected by the gate (no auth needed per official docs).",
+      "status": 200,
+      "json": true,
+      "matched": true,
+      "pass": true,
+      "keys": [
+        "cursor",
+        "markets",
+        "meta"
+      ],
+      "market_count": 3,
+      "bytes": 16837
+    },
+    {
+      "id": "desk-api-health",
+      "url": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/health",
+      "kind": "public-health",
+      "expected": 200,
+      "note": "Must now report private_routes_locked:true. demo_trading_enabled reflects the DESK_DEMO_TRADING_ENABLED function secret (changed to false by a concurrent session at 18:33:41Z).",
+      "status": 200,
+      "json": true,
+      "matched": true,
+      "pass": true,
+      "keys": [
+        "ok",
+        "service",
+        "version",
+        "demo_only",
+        "discovery_mode",
+        "auth_configured",
+        "key_type",
+        "persistence_configured",
+        "demo_trading_enabled",
+        "public_order_endpoint",
+        "private_routes_locked",
+        "probe",
+        "time",
+        "sources"
+      ],
+      "private_routes_locked": true,
+      "demo_trading_enabled": false,
+      "bytes": 1199
+    },
+    {
+      "id": "desk-api-selftest",
+      "url": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/selftest",
+      "kind": "signed-account",
+      "expected": 403,
+      "note": "Previously 200 with balance_dollars 2567.3326 unauthenticated. Must now be 403 private_routes_locked.",
+      "status": 403,
+      "json": true,
+      "matched": true,
+      "pass": true,
+      "keys": [
+        "error",
+        "source"
+      ],
+      "error": "private_routes_locked",
+      "bytes": 279
+    },
+    {
+      "id": "desk-api-snapshot",
+      "url": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/snapshot?topic=crypto",
+      "kind": "snapshot",
+      "expected": 200,
+      "note": "Snapshot stays public for market data, but the account block must be locked and the account_gated flag false for unauthenticated callers.",
+      "status": 200,
+      "json": true,
+      "matched": true,
+      "pass": true,
+      "sensitiveKeysFound": [],
+      "keys": [
+        "meta",
+        "topics",
+        "events",
+        "markets",
+        "swings",
+        "model_swings",
+        "trades",
+        "trade_analysis",
+        "backtests",
+        "backtest_status",
+        "resolutions",
+        "flags",
+        "jobs",
+        "account"
+      ],
+      "meta_private_routes_locked": true,
+      "meta_account_gated": false,
+      "account": {
+        "connected": false,
+        "locked": true
+      },
+      "market_count": 13,
+      "bytes": 50456
+    },
+    {
+      "id": "engine-account",
+      "url": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/engine/account",
+      "kind": "signed-account",
+      "expected": 410,
+      "note": "Orphan prototype returned the full raw signed account here (user_id, order_id, client_order_id, fills). Must now be 410 Gone.",
+      "status": 410,
+      "json": true,
+      "matched": true,
+      "pass": true,
+      "keys": [
+        "ok",
+        "code",
+        "detail",
+        "source"
+      ],
+      "code": "engine_function_retired",
+      "bytes": 293
+    },
+    {
+      "id": "engine-root",
+      "url": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/engine",
+      "kind": "signed-account",
+      "expected": 410,
+      "note": "Every route of the retired prototype answers 410 with no upstream call.",
+      "status": 410,
+      "json": true,
+      "matched": true,
+      "pass": true,
+      "keys": [
+        "ok",
+        "code",
+        "detail",
+        "source"
+      ],
+      "code": "engine_function_retired",
+      "bytes": 293
+    },
+    {
+      "id": "engine-query-account",
+      "url": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/engine?route=account",
+      "kind": "signed-account",
+      "expected": 410,
+      "note": "Query-string route selector must also be retired.",
+      "status": 410,
+      "json": true,
+      "matched": true,
+      "pass": true,
+      "keys": [
+        "ok",
+        "code",
+        "detail",
+        "source"
+      ],
+      "code": "engine_function_retired",
+      "bytes": 293
+    },
+    {
+      "id": "kalshi-public-proxy-public",
+      "url": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi-public-proxy?path=%2Fmarkets%3Fstatus%3Dopen%26limit%3D2",
+      "kind": "public-market-data",
+      "expected": 200,
+      "note": "Public read-only proxy stays available for allowlisted public market paths (/markets, /events, /series).",
+      "status": 200,
+      "json": true,
+      "matched": true,
+      "pass": true,
+      "keys": [
+        "cursor",
+        "markets"
+      ],
+      "market_count": 2,
+      "bytes": 5123
+    },
+    {
+      "id": "kalshi-public-proxy-private-path",
+      "url": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi-public-proxy?path=%2Fportfolio%2Fbalance",
+      "kind": "signed-account",
+      "expected": 400,
+      "note": "A public proxy must not serve a signed private portfolio route (allowlist rejects it with 400 path not allowed). Any 200 with balance fields is a FAIL.",
+      "status": 400,
+      "json": true,
+      "matched": true,
+      "pass": true,
+      "keys": [
+        "error"
+      ],
+      "error": "path not allowed",
+      "bytes": 28
+    }
+  ]
+}
