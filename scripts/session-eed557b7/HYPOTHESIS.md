@@ -134,6 +134,35 @@ verdict here would still require prospective confirmation via the paper-run
 loop before anyone treats it as deployable — deployment is explicitly out of
 scope for this session.
 
+## Pre-run erratum (2026-12-15, BEFORE the first lab run; rules otherwise unchanged)
+
+Transparency notes issued after the freeze above but **before any lab code was
+executed**. Sample-size counts (no outcomes, no P&L) had been inspected while
+designing the universe: 33 deduped alerted tickers, 5 of them resolved, all 33
+carrying `model.side`/`model.price`. Nothing else was peeked at.
+
+1. **Control B1 pricing basis.** The alert record carries the model's ask only
+   for `model.side`. B1 (fade-only) therefore prices its entries at the alert's
+   recorded last trade price, side-transformed (YES last `to`; NO last
+   `1 − to` — a definitional identity on a binary book, not an inference).
+   B2 (model-only) prices at `model.price` like H-EED-1, on the full deduped
+   resolved universe. Because the two controls use different price bases, they
+   are reported descriptively and only H-EED-1's own row is scored against the
+   battery gates.
+2. **Topic-breadth gate (battery item 6), revised for both hypotheses:** the
+   gate is satisfied when **at least 3 topics contribute ≥ 3 resolved trades
+   each and no single topic contributes > 60% of trades**. The original
+   "each of the 5 topics" wording is unachievable by construction for
+   H-EED-2 (the candlestick dataset contains 0 golf markets — recorded as a
+   data limitation) and would silently cap H-EED-1 forever on the current
+   alert stream. The anti-concentration intent is preserved.
+3. **Fee note.** The frozen formula is the standard taker formula for every
+   trade. The verified fee-free override for series `KXBTCY`
+   (`SERIES_FEE_OVERRIDES` in `scripts/kalshi/lib.mjs`) is NOT applied by the
+   frozen formula; if any universe ticker belongs to a fee-free series the
+   frozen formula overstates costs, which is the conservative direction. Any
+   such tickers are listed in the run report.
+
 ## Outcomes (appended after runs; never affects the rules above)
 
 - _(filled by `lab.mjs` output; summary recorded in COORDINATION.md)_
