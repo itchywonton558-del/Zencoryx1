@@ -1646,3 +1646,10 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 - **Irregularities logged:** F-27 (fees/slippage excluded; fee sensitivity is hypothetical, **not** a Kalshi schedule), F-28 (no profitable strategy proven), F-29 (demo-account reconciliation gated/unexecuted). Renumbered from F-23…F-25 during rebase to avoid clobbering the concurrent `arena-86e6862d` rows; both sets preserved.
 - **Rebase conflicts resolved without discarding work:** `COORDINATION.md` conflicted three times against concurrent `08dfe91b` / `8bbb7a76` / `31d11f25` / `aaed1c96` / `86e6862d` appends — both blocks kept in every case. `docs/kalshi-live/app.js`, `index.html`, `strategies.html` nav/notice conflicts resolved by keeping **both** sessions' entries (`strategy-lab.html` + `hypothesis.html`). `flagged.html` conflict resolved by keeping main's F-20…F-26 and appending F-27…F-29. `kalshi-live.yml` JSON key list and `package.json` scripts merged as a union.
 - **Live refresh:** `gh workflow run kalshi-live.yml` (dispatch on this branch, run `49485531520`) SUCCEEDED and refreshed the snapshot; the workflow now also regenerates and validates `robustness.json` on every run.
+## Session `d197a316` — security and reproducibility audit (2026-12-15)
+
+| Task | Status | Owner | Scope (files) | Notes |
+|---|---|---|---|---|
+| D-1 Claim + review current repository state | in progress | d197a316 | `COORDINATION.md` (append-only claim); `docs/session-d197a316/**` | Focused, non-overlapping manual-review report for secret hygiene, demo-trading safety gates, CI reproducibility, and current official GitHub evidence. No credentials copied into the repository or report. |
+| D-2 Inspect code/config and run scoped reproducibility/security checks | in progress | d197a316 | `docs/session-d197a316/**` | Read-only inspection outside claimed report scope; findings are report-only. |
+| D-3 Publish report and verification results | in progress | d197a316 | `docs/session-d197a316/**`, this append-only section | Additive link request for shared landing/nav recorded here if needed; do not edit shared pages owned by other sessions. |
