@@ -1,0 +1,491 @@
+{
+  "schema": "zencoryx.demo-trade-plan/1",
+  "generatedIso": "2026-12-15T07:34:01.577Z",
+  "generator": "scripts/demo-trader/plan.mjs",
+  "sources": {
+    "markets": "data/live/markets.json",
+    "alerts": "data/live/alerts.json",
+    "alertsGeneratedAt": 1797319153,
+    "journal": "none-yet"
+  },
+  "parameters": {
+    "swingThreshold": 0.1,
+    "alertMaxAgeSec": 28800,
+    "s1": {
+      "count": 2,
+      "minAsk": 0.05,
+      "maxAsk": 0.6
+    },
+    "s2": {
+      "count": 2,
+      "minEdge": 0.05,
+      "minAsk": 0.03,
+      "maxAsk": 0.5
+    },
+    "s3": {
+      "count": 1,
+      "minAsk": 0.2,
+      "maxAsk": 0.9
+    },
+    "maxPerStrategy": 5
+  },
+  "candidates": [
+    {
+      "topic": "culture",
+      "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+      "eventTicker": "KXROLEINPRODUCTIONDOOMSDAY",
+      "title": "Will Mark Ruffalo perform as Hulk in Avengers: Doomsday?",
+      "kalshiUrl": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY",
+      "apiUrl": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-MAR",
+      "evidence": {
+        "alertId": "KXROLEINPRODUCTIONDOOMSDAY-MAR|quote_mid|1797318453",
+        "basis": "quote_mid",
+        "from": 0.545,
+        "to": 0.855,
+        "delta": 0.31,
+        "direction": "up",
+        "iso": "2026-12-15T07:07:33.000Z"
+      },
+      "strategy": "model-high-roi",
+      "hypothesis": "H2",
+      "side": "no",
+      "price": 0.24,
+      "count": 2,
+      "reason": "Model edge 0.108 (prob 0.7465 vs price 0.145): buy NO at ask 0.24."
+    },
+    {
+      "topic": "culture",
+      "ticker": "KXROLEINPRODUCTIONDOOMSDAY-TOM",
+      "eventTicker": "KXROLEINPRODUCTIONDOOMSDAY",
+      "title": "Will Tom Holland perform as Spider-Man in Avengers: Doomsday?",
+      "kalshiUrl": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY",
+      "apiUrl": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-TOM",
+      "evidence": {
+        "alertId": "KXROLEINPRODUCTIONDOOMSDAY-TOM|quote_mid|1797318453",
+        "basis": "quote_mid",
+        "from": 0.63,
+        "to": 0.46,
+        "delta": -0.17,
+        "direction": "down",
+        "iso": "2026-12-15T07:07:33.000Z"
+      },
+      "strategy": "model-high-roi",
+      "hypothesis": "H2",
+      "side": "yes",
+      "price": 0.47,
+      "count": 2,
+      "reason": "Model edge 0.059 (prob 0.5195 vs price 0.46): buy YES at ask 0.47."
+    },
+    {
+      "topic": "culture",
+      "ticker": "KXRT-AVE-70",
+      "eventTicker": "KXRT-AVE",
+      "title": "Avengers: Doomsday Rotten Tomatoes score?",
+      "kalshiUrl": "https://kalshi.com/events/KXRT-AVE",
+      "apiUrl": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-AVE-70",
+      "evidence": {
+        "alertId": "KXRT-AVE-70|quote_mid|1797318453",
+        "basis": "quote_mid",
+        "from": 0.655,
+        "to": 0.35,
+        "delta": -0.305,
+        "direction": "down",
+        "iso": "2026-12-15T07:07:33.000Z"
+      },
+      "strategy": "model-high-roi",
+      "hypothesis": "H2",
+      "side": "yes",
+      "price": 0.38,
+      "count": 2,
+      "reason": "Model edge 0.107 (prob 0.4568 vs price 0.35): buy YES at ask 0.38."
+    },
+    {
+      "topic": "culture",
+      "ticker": "KXRT-AVE-75",
+      "eventTicker": "KXRT-AVE",
+      "title": "Avengers: Doomsday Rotten Tomatoes score?",
+      "kalshiUrl": "https://kalshi.com/events/KXRT-AVE",
+      "apiUrl": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-AVE-75",
+      "evidence": {
+        "alertId": "KXRT-AVE-75|quote_mid|1797318453",
+        "basis": "quote_mid",
+        "from": 0.535,
+        "to": 0.165,
+        "delta": -0.37,
+        "direction": "down",
+        "iso": "2026-12-15T07:07:33.000Z"
+      },
+      "strategy": "model-high-roi",
+      "hypothesis": "H2",
+      "side": "yes",
+      "price": 0.18,
+      "count": 2,
+      "reason": "Model edge 0.130 (prob 0.2945 vs price 0.165): buy YES at ask 0.18."
+    },
+    {
+      "topic": "culture",
+      "ticker": "KXRT-AVE-80",
+      "eventTicker": "KXRT-AVE",
+      "title": "Avengers: Doomsday Rotten Tomatoes score?",
+      "kalshiUrl": "https://kalshi.com/events/KXRT-AVE",
+      "apiUrl": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-AVE-80",
+      "evidence": {
+        "alertId": "KXRT-AVE-80|quote_mid|1797318453",
+        "basis": "quote_mid",
+        "from": 0.345,
+        "to": 0.075,
+        "delta": -0.27,
+        "direction": "down",
+        "iso": "2026-12-15T07:07:33.000Z"
+      },
+      "strategy": "model-high-roi",
+      "hypothesis": "H2",
+      "side": "yes",
+      "price": 0.09,
+      "count": 2,
+      "reason": "Model edge 0.095 (prob 0.1695 vs price 0.075): buy YES at ask 0.09."
+    },
+    {
+      "topic": "crypto",
+      "ticker": "KXBTCD-26DEC1517-T42499.99",
+      "eventTicker": "KXBTCD-26DEC1517",
+      "title": "Bitcoin price on Dec 15, 2026?",
+      "kalshiUrl": "https://kalshi.com/events/KXBTCD-26DEC1517",
+      "apiUrl": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1517-T42499.99",
+      "evidence": {
+        "alertId": "KXBTCD-26DEC1517-T42499.99|quote_mid|1797318453",
+        "basis": "quote_mid",
+        "from": 0.855,
+        "to": 0.745,
+        "delta": -0.11,
+        "direction": "down",
+        "iso": "2026-12-15T07:07:33.000Z"
+      },
+      "strategy": "momentum-confirm",
+      "hypothesis": "H3",
+      "side": "no",
+      "price": 0.2,
+      "count": 1,
+      "reason": "Contrast arm: follow downswing of $-0.11 — buy NO at ask 0.2."
+    },
+    {
+      "topic": "culture",
+      "ticker": "KXROLEINPRODUCTIONDOOMSDAY-BEN",
+      "eventTicker": "KXROLEINPRODUCTIONDOOMSDAY",
+      "title": "Will Benedict Cumberbatch perform as Doctor Strange in Avengers: Doomsday?",
+      "kalshiUrl": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY",
+      "apiUrl": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-BEN",
+      "evidence": {
+        "alertId": "KXROLEINPRODUCTIONDOOMSDAY-BEN|last_price|1797318906",
+        "basis": "last_price",
+        "from": 0.81,
+        "to": 0.92,
+        "delta": 0.11,
+        "direction": "up",
+        "iso": "2026-12-15T07:15:06.000Z"
+      },
+      "strategy": "momentum-confirm",
+      "hypothesis": "H3",
+      "side": "yes",
+      "price": 0.85,
+      "count": 1,
+      "reason": "Contrast arm: follow upswing of $0.11 — buy YES at ask 0.85."
+    },
+    {
+      "topic": "culture",
+      "ticker": "KXROLEINPRODUCTIONDOOMSDAY-BENE",
+      "eventTicker": "KXROLEINPRODUCTIONDOOMSDAY",
+      "title": "Will Benedict Wong perform as Wong in Avengers: Doomsday?",
+      "kalshiUrl": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY",
+      "apiUrl": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-BENE",
+      "evidence": {
+        "alertId": "KXROLEINPRODUCTIONDOOMSDAY-BENE|last_price|1797318849",
+        "basis": "last_price",
+        "from": 0.82,
+        "to": 0.72,
+        "delta": -0.1,
+        "direction": "down",
+        "iso": "2026-12-15T07:14:09.000Z"
+      },
+      "strategy": "momentum-confirm",
+      "hypothesis": "H3",
+      "side": "no",
+      "price": 0.24,
+      "count": 1,
+      "reason": "Contrast arm: follow downswing of $-0.10 — buy NO at ask 0.24."
+    },
+    {
+      "topic": "culture",
+      "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+      "eventTicker": "KXROLEINPRODUCTIONDOOMSDAY",
+      "title": "Will Mark Ruffalo perform as Hulk in Avengers: Doomsday?",
+      "kalshiUrl": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY",
+      "apiUrl": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-MAR",
+      "evidence": {
+        "alertId": "KXROLEINPRODUCTIONDOOMSDAY-MAR|quote_mid|1797318453",
+        "basis": "quote_mid",
+        "from": 0.545,
+        "to": 0.855,
+        "delta": 0.31,
+        "direction": "up",
+        "iso": "2026-12-15T07:07:33.000Z"
+      },
+      "strategy": "momentum-confirm",
+      "hypothesis": "H3",
+      "side": "yes",
+      "price": 0.87,
+      "count": 1,
+      "reason": "Contrast arm: follow upswing of $0.31 — buy YES at ask 0.87."
+    },
+    {
+      "topic": "culture",
+      "ticker": "KXROLEINPRODUCTIONDOOMSDAY-TOM",
+      "eventTicker": "KXROLEINPRODUCTIONDOOMSDAY",
+      "title": "Will Tom Holland perform as Spider-Man in Avengers: Doomsday?",
+      "kalshiUrl": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY",
+      "apiUrl": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-TOM",
+      "evidence": {
+        "alertId": "KXROLEINPRODUCTIONDOOMSDAY-TOM|last_price|1797318782",
+        "basis": "last_price",
+        "from": 0.32,
+        "to": 0.45,
+        "delta": 0.13,
+        "direction": "up",
+        "iso": "2026-12-15T07:13:02.000Z"
+      },
+      "strategy": "momentum-confirm",
+      "hypothesis": "H3",
+      "side": "yes",
+      "price": 0.47,
+      "count": 1,
+      "reason": "Contrast arm: follow upswing of $0.13 — buy YES at ask 0.47."
+    },
+    {
+      "topic": "culture",
+      "ticker": "KXROLEINPRODUCTIONDOOMSDAY-BEN",
+      "eventTicker": "KXROLEINPRODUCTIONDOOMSDAY",
+      "title": "Will Benedict Cumberbatch perform as Doctor Strange in Avengers: Doomsday?",
+      "kalshiUrl": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY",
+      "apiUrl": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-BEN",
+      "evidence": {
+        "alertId": "KXROLEINPRODUCTIONDOOMSDAY-BEN|last_price|1797318906",
+        "basis": "last_price",
+        "from": 0.81,
+        "to": 0.92,
+        "delta": 0.11,
+        "direction": "up",
+        "iso": "2026-12-15T07:15:06.000Z"
+      },
+      "strategy": "swing-reversion",
+      "hypothesis": "H1",
+      "side": "no",
+      "price": 0.21,
+      "count": 2,
+      "reason": "Fade upswing of $0.11 (0.81→0.92): buy NO at ask 0.21."
+    },
+    {
+      "topic": "culture",
+      "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+      "eventTicker": "KXROLEINPRODUCTIONDOOMSDAY",
+      "title": "Will Mark Ruffalo perform as Hulk in Avengers: Doomsday?",
+      "kalshiUrl": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY",
+      "apiUrl": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-MAR",
+      "evidence": {
+        "alertId": "KXROLEINPRODUCTIONDOOMSDAY-MAR|quote_mid|1797318453",
+        "basis": "quote_mid",
+        "from": 0.545,
+        "to": 0.855,
+        "delta": 0.31,
+        "direction": "up",
+        "iso": "2026-12-15T07:07:33.000Z"
+      },
+      "strategy": "swing-reversion",
+      "hypothesis": "H1",
+      "side": "no",
+      "price": 0.24,
+      "count": 2,
+      "reason": "Fade upswing of $0.31 (0.545→0.855): buy NO at ask 0.24."
+    },
+    {
+      "topic": "culture",
+      "ticker": "KXROLEINPRODUCTIONDOOMSDAY-TOM",
+      "eventTicker": "KXROLEINPRODUCTIONDOOMSDAY",
+      "title": "Will Tom Holland perform as Spider-Man in Avengers: Doomsday?",
+      "kalshiUrl": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY",
+      "apiUrl": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-TOM",
+      "evidence": {
+        "alertId": "KXROLEINPRODUCTIONDOOMSDAY-TOM|last_price|1797318782",
+        "basis": "last_price",
+        "from": 0.32,
+        "to": 0.45,
+        "delta": 0.13,
+        "direction": "up",
+        "iso": "2026-12-15T07:13:02.000Z"
+      },
+      "strategy": "swing-reversion",
+      "hypothesis": "H1",
+      "side": "no",
+      "price": 0.59,
+      "count": 2,
+      "reason": "Fade upswing of $0.13 (0.32→0.45): buy NO at ask 0.59."
+    },
+    {
+      "topic": "culture",
+      "ticker": "KXRT-AVE-80",
+      "eventTicker": "KXRT-AVE",
+      "title": "Avengers: Doomsday Rotten Tomatoes score?",
+      "kalshiUrl": "https://kalshi.com/events/KXRT-AVE",
+      "apiUrl": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-AVE-80",
+      "evidence": {
+        "alertId": "KXRT-AVE-80|quote_mid|1797318453",
+        "basis": "quote_mid",
+        "from": 0.345,
+        "to": 0.075,
+        "delta": -0.27,
+        "direction": "down",
+        "iso": "2026-12-15T07:07:33.000Z"
+      },
+      "strategy": "swing-reversion",
+      "hypothesis": "H1",
+      "side": "yes",
+      "price": 0.09,
+      "count": 2,
+      "reason": "Fade downswing of $-0.27 (0.345→0.075): buy YES at ask 0.09."
+    },
+    {
+      "topic": "culture",
+      "ticker": "KXRT-DUNE-80",
+      "eventTicker": "KXRT-DUNE",
+      "title": "Dune: Part Three Rotten Tomatoes score?",
+      "kalshiUrl": "https://kalshi.com/events/KXRT-DUNE",
+      "apiUrl": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-DUNE-80",
+      "evidence": {
+        "alertId": "KXRT-DUNE-80|quote_mid|1797318453",
+        "basis": "quote_mid",
+        "from": 0.225,
+        "to": 0.11,
+        "delta": -0.115,
+        "direction": "down",
+        "iso": "2026-12-15T07:07:33.000Z"
+      },
+      "strategy": "swing-reversion",
+      "hypothesis": "H1",
+      "side": "yes",
+      "price": 0.12,
+      "count": 2,
+      "reason": "Fade downswing of $-0.12 (0.225→0.11): buy YES at ask 0.12."
+    }
+  ],
+  "skips": [
+    {
+      "strategy": "swing-reversion",
+      "ticker": "KXROLEINPRODUCTIONDOOMSDAY-BENE",
+      "reason": "no_tradeable_yes_ask"
+    },
+    {
+      "strategy": "swing-reversion",
+      "ticker": "KXBTCD-26DEC1517-T42499.99",
+      "reason": "no_tradeable_yes_ask"
+    },
+    {
+      "strategy": "swing-reversion",
+      "ticker": "KXBTCD-26DEC1517-T42499.99",
+      "reason": "no_tradeable_yes_ask"
+    },
+    {
+      "strategy": "swing-reversion",
+      "ticker": "KXNEWSCOTUSCONF-29JAN20-7",
+      "reason": "no_tradeable_no_ask"
+    },
+    {
+      "strategy": "model-high-roi",
+      "ticker": "KXNEWSCOTUSCONF-29JAN20-7",
+      "reason": "no_tradeable_no_ask"
+    },
+    {
+      "strategy": "momentum-confirm",
+      "ticker": "KXNEWSCOTUSCONF-29JAN20-7",
+      "reason": "no_tradeable_yes_ask"
+    },
+    {
+      "strategy": "swing-reversion",
+      "ticker": "KXBTCD-26DEC1517-T41999.99",
+      "reason": "no_tradeable_yes_ask"
+    },
+    {
+      "strategy": "momentum-confirm",
+      "ticker": "KXBTCD-26DEC1517-T41999.99",
+      "reason": "no_tradeable_no_ask"
+    },
+    {
+      "strategy": "swing-reversion",
+      "ticker": "KXPERFORMSUPERBOWL-26-MIL",
+      "reason": "no_tradeable_no_ask"
+    },
+    {
+      "strategy": "model-high-roi",
+      "ticker": "KXPERFORMSUPERBOWL-26-MIL",
+      "reason": "no_tradeable_no_ask"
+    },
+    {
+      "strategy": "momentum-confirm",
+      "ticker": "KXPERFORMSUPERBOWL-26-MIL",
+      "reason": "no_tradeable_yes_ask"
+    },
+    {
+      "strategy": "swing-reversion",
+      "ticker": "KXSBHEADLINE-26-DUA",
+      "reason": "no_tradeable_no_ask"
+    },
+    {
+      "strategy": "model-high-roi",
+      "ticker": "KXSBHEADLINE-26-DUA",
+      "reason": "no_tradeable_no_ask"
+    },
+    {
+      "strategy": "momentum-confirm",
+      "ticker": "KXSBHEADLINE-26-DUA",
+      "reason": "no_tradeable_yes_ask"
+    },
+    {
+      "strategy": "all",
+      "ticker": "KXBTC15M-26DEC150015-15",
+      "reason": "market_not_in_snapshot"
+    },
+    {
+      "strategy": "all",
+      "ticker": "KXBTC15M-26DEC150015-15",
+      "reason": "market_not_in_snapshot"
+    },
+    {
+      "strategy": "all",
+      "ticker": "KXBTC15M-26DEC150015-15",
+      "reason": "market_not_in_snapshot"
+    },
+    {
+      "strategy": "all",
+      "ticker": "KXBTC15M-26DEC150015-15",
+      "reason": "market_not_in_snapshot"
+    },
+    {
+      "strategy": "all",
+      "ticker": "KXBTC15M-26DEC150015-15",
+      "reason": "market_not_in_snapshot"
+    },
+    {
+      "strategy": "all",
+      "ticker": "KXBTC15M-26DEC150015-15",
+      "reason": "market_not_in_snapshot"
+    },
+    {
+      "strategy": "all",
+      "ticker": "KXBTCD-26DEC1500-T44699.99",
+      "reason": "market_not_in_snapshot"
+    },
+    {
+      "strategy": "all",
+      "ticker": "KXBTCD-26DEC1500-T44699.99",
+      "reason": "market_not_in_snapshot"
+    }
+  ]
+}
