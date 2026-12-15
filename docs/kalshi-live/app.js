@@ -82,7 +82,8 @@
   // ---------- shared chrome ----------
   const NAV = [
     ['index.html', 'Home'], ['dashboard.html', 'Live dashboard'], ['topics.html', 'Topics'],
-    ['portfolio.html', 'Portfolio'], ['strategies.html', 'Strategies'], ['resolutions.html', 'Resolutions'],
+    ['portfolio.html', 'Portfolio'], ['strategies.html', 'Strategies'], ['strategy-lab.html', 'Strategy lab'],
+    ['demo-account.html', 'Demo account'], ['resolutions.html', 'Resolutions'],
     ['executive-summary.html', 'Executive summary'], ['flagged.html', 'Flagged for review'],
     ['sources.html', 'Sources & verification'], ['connections.html', 'Connections'],
     ['suggestions.html', 'Make it more live'],

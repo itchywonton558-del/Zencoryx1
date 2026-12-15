@@ -149,7 +149,7 @@ for (const hyp of HYPOTHESES) {
   // Verdict: the pre-registered falsification criteria (HYPOTHESIS.md).
   const passes = {
     permutation_p_lt_0_05: perm.p_value < 0.05,
-    bootstrap_ci_excludes_zero: boot.ci95[0] !== null && (boot.ci95[0] > 0 || boot.ci95[1] < 0),
+    bootstrap_ci_excludes_zero: boot.ci95[0] !== null && boot.ci95[0] > 0,
     positive_in_2_of_4_folds: foldsPositive >= 2,
     survives_2tick_slip: (stress.find((s) => s.slip_dollars === 0.02)?.realized_pnl ?? -Infinity) > 0,
     survives_1_5x_fees: (feeStress.find((s) => s.fee_multiplier === 1.5)?.realized_pnl ?? -Infinity) > 0,
@@ -186,6 +186,7 @@ for (const hyp of HYPOTHESES) {
     closed_trades: base.closed_trades.map((t) => ({
       ticker: t.ticker,
       topic: t.topic,
+      event_ticker: t.event_ticker || null,
       side: t.side,
       entry_price: t.entry_price,
       quantity: t.quantity,
@@ -194,14 +195,18 @@ for (const hyp of HYPOTHESES) {
       exit_reason: t.reason,
       closed_at: t.at,
       realized_pnl: t.realized_pnl,
+      kalshi_url: `https://kalshi.com/events/${t.event_ticker || ''}`,
+      context_search_url: `https://news.google.com/search?q=${encodeURIComponent((metaByTicker.get(t.ticker)?.title || t.ticker).replace(/[*?]/g, ''))}`,
     })),
     open_trades: base.open_trades.map((t) => ({
       ticker: t.ticker,
       topic: t.topic,
+      event_ticker: t.event_ticker || null,
       side: t.side,
       entry_price: t.entry_price,
       quantity: t.quantity,
       opened_at: t.opened_at,
+      kalshi_url: `https://kalshi.com/events/${t.event_ticker || ''}`,
     })),
     sources: {
       ticks: 'https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/engine-state.json',
