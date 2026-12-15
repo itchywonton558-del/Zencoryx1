@@ -18,6 +18,7 @@ Static GitHub Pages dashboard for tracking **Kalshi demo** markets across five t
 | Resolutions | [`docs/kalshi-live/resolutions.html`](docs/kalshi-live/resolutions.html) | Events followed until they settle YES / NO |
 | Sources & verification | [`docs/kalshi-live/sources.html`](docs/kalshi-live/sources.html) | The official page behind every field used |
 | Flagged for review | [`docs/kalshi-live/flagged.html`](docs/kalshi-live/flagged.html) | Every unverified value, limitation and irregularity, with source links |
+| Strategy lab & account audit (94307ecf) | [`docs/session-94307ecf/index.html`](docs/session-94307ecf/index.html) | Source-linked paper evidence, strategy robustness, separate demo-account tracking and flagged review |
 | Make it more live | [`docs/kalshi-live/suggestions.html`](docs/kalshi-live/suggestions.html) | Prioritised interactivity proposals, labelled implemented / possible / blocked |
 
 ## How the live data is produced
@@ -25,6 +26,12 @@ Static GitHub Pages dashboard for tracking **Kalshi demo** markets across five t
 - Engine state (price baselines, tick history, alerts, paper positions, resolutions) is committed as `data/live/engine-state.json`, so a cache miss or a new branch cannot reset the swing baselines and silence the alert feed.
 - Hourly **official candlesticks** (7 days) for the top watch markets give the chart real history and produce candle-derived ≥ $0.10 alerts, tagged `official candle history`.
 - Refresh on demand: `gh workflow run kalshi-live.yml` · Render check: `node scripts/live-desk-harness.mjs` · Link check: `node scripts/check-links.js`.
+
+### Separate strategy lab and optional demo-account workflow
+- Offline paper reconciliation and artificial fixtures: `node scripts/session-94307ecf/run.mjs --offline`. The fixture is synthetic, not market evidence.
+- Rebuild and check the seven-page site: `node scripts/session-94307ecf/build-site.mjs` and `node scripts/session-94307ecf/check-site.mjs`. Unit tests: `node --test tests/session-94307ecf-strategy-lab.test.mjs`.
+- The main-branch GitHub workflow reads fresh `KALSHI_DEMO_KEY_ID` and `KALSHI_DEMO_PRIVATE_KEY` secrets only; the disclosed key is blocked. The workflow can be forced read-only with `STRATEGY_LAB_DEMO_EXECUTION=0`. It uses one-contract IOC orders, at most three attempts per UTC day, and blocks new writes while an uncertain order remains unresolved. No credential is stored in the repository or browser.
+- Account balance, positions and fills are separate from paper P&L. Missing account evidence is left blank; no profitability claim is made.
 
 ## What it includes
 - Live browser polling of Kalshi demo public market data (`https://external-api.demo.kalshi.co/trade-api/v2`)
