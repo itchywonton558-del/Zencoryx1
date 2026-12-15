@@ -47,7 +47,7 @@
   - `docs/kalshi-live/executive-summary.html`, `docs/kalshi-live/connections.html` (additive snapshot/connector notes)
   - `EXECUTIVE_SUMMARY.md`, `VERIFICATION.md` (append-only addenda)
   - `scripts/live-desk-harness.mjs` (additive assertions)
-  - `tests/research-dashboard.test.mjs` (one stale, snapshot-dependent assertion made state-agnostic; no production behavior change)
+  - `tests/research-dashboard.test.mjs` (rebase only — kept `main`'s deterministic payload-override fix for the same stale assertion; no test logic was rewritten in this session)
   - `COORDINATION.md` (this claim + final PR/merge/Pages record)
 - **Not touched:** `scripts/kalshi/**`, `data/live/**`, `docs/kalshi-live/flagged.html`; no existing dashboard/portfolio behavior was removed.
 
@@ -57,9 +57,9 @@
 | B-2 Event-level dollar leaderboard | done | b100b613 | `docs/kalshi-live/dashboard.html`, `docs/kalshi-live/app.js` | Top 12 events by `est_traded_dollars`; resolution state from market `result`; harness assertion added |
 | B-3 Trade-type breakdown | done | b100b613 | `docs/kalshi-live/portfolio.html`, `docs/kalshi-live/app.js` | Groups closed trades by side, signal basis, exit reason and trade-type label |
 | B-4 Verification & summary addenda | done | b100b613 | `VERIFICATION.md`, `EXECUTIVE_SUMMARY.md`, `docs/kalshi-live/executive-summary.html`, `docs/kalshi-live/connections.html` | Official pages fetched; counts recomputed from JSON; no key material |
-| B-5 Stale research-dashboard assertion | done | b100b613 | `tests/research-dashboard.test.mjs` | Assertion accepts either the empty ledger (“No forward”) or a populated `paper /` row |
-| B-6 PR → merge → Pages confirmation | pending | b100b613 | repo | To be completed after checks pass |
->>>>>>> 26f28d7 (coordination: claim session b100b613 (audit scope))
+
+| B-5 Research-dashboard test | done (superseded) | b100b613 | `tests/research-dashboard.test.mjs` | Baseline failure was the same stale “No forward” wait; on rebase `main` had already adopted the deterministic payload-override fix (`open('portfolio', {paper:{strategies:{}}, account:{status:'not_configured'}})`), so the branch kept that variant — both accept a rendered ledger and the paper-vs-account assertions are unchanged |
+| B-6 PR → merge → Pages confirmation | done | b100b613 | repo | PR #138; see merge/Pages record below |
 
 
 ## Arena Session `arena/c5c019e5` (2026-12-15, IN PROGRESS)

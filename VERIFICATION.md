@@ -198,6 +198,7 @@ No value on the desk is typed in by hand: every number is a field from a Kalshi 
 
 Every table row on `docs/kalshi-live/strategy-testing.html` and `docs/kalshi-live/demo-account.html` carries a source link (official Kalshi docs, the official API endpoint, or the exact repo data file); unverifiable values render blank and flagged. Context links on swing rows are labeled "possible context, not a verified cause" (R-10 stands).
 
+
 ---
 
 ## Session 5a3413a9 verification rows (2026-12-15)
@@ -213,6 +214,7 @@ Every table row on `docs/kalshi-live/strategy-testing.html` and `docs/kalshi-liv
 | V-12 | Demo-account balance | — (blank) | unverified (F-34) | https://docs.kalshi.com/api-reference/portfolio/get-balance |
 | V-14 | Link integrity | 241 docs; 3,147 links; 0 broken | verified | https://docs.github.com/en/pages |
 | V-16 | Research tests | 23/24 PASS; 1 pre-existing failure | flagged (F-35) | https://github.com/itchywonton558-del/Zencoryx1/blob/main/tests/research-dashboard.test.mjs |
+
 ## Addendum — session `e312263b` (2026-12-15 UTC)
 
 | Check | Result | Evidence |
@@ -228,6 +230,7 @@ Every table row on `docs/kalshi-live/strategy-testing.html` and `docs/kalshi-liv
 
 Session verification desk (source-linked requirement matrix): `docs/session-e312263b/verification.html`.
 
+
 ## Session 81426333 verification (2026-12-15)
 
 | ID | Claim | Value | Status | Source |
@@ -242,3 +245,22 @@ Session verification desk (source-linked requirement matrix): `docs/session-e312
 | V-814-08 | F-30/F-31 redeploy (other session) | `/desk-api/health` `private_routes_locked: true`; `/kalshi/health` `privateRoutesLocked: true`; `desk-api` v18, `kalshi` v13 | verified | function URLs · Supabase `list_edge_functions` 18:37Z |
 | V-814-09 | Paper/demo orders on live swings | — (blank) | unverified | `z7_sim_trades` 0, `z7_demo_orders` 0 at 18:39Z |
 | V-814-10 | Regression test | 3/3 pass | verified | tests/session-81426333-market-count.test.mjs |
+
+## Verification addendum — dashboard audit & recomputation (2026-12-15, session `b100b613`)
+
+| Item | Verified against | Method | Result |
+|---|---|---|---|
+| Demo REST base and WebSocket base | <https://docs.kalshi.com/getting_started/api_environments> (fetched 2026-12-15) | `fetch_page` official reference | Verified — demo REST `https://external-api.demo.kalshi.co/trade-api/v2` (also `https://demo-api.kalshi.co/trade-api/v2`); demo WS `wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2` (also `wss://demo-api.kalshi.co/trade-api/ws/v2`); demo and production credentials are not shared |
+| Market fields and filters | <https://docs.kalshi.com/api-reference/market/get-markets> (fetched 2026-12-15) | `fetch_page`; field names cross-checked against `data/live/markets.json` | Verified — `ticker`, `event_ticker`, `title`, `status`, `result`, `yes_bid_dollars`, `yes_ask_dollars`, `last_price_dollars`, `volume_fp`, `open_interest_fp`, `notional_value_dollars`, `close_time`; `status` filter values `unopened/open/paused/closed/settled`; responses cached briefly |
+| Order-book shape | <https://docs.kalshi.com/api-reference/market/get-market-orderbook> (fetched 2026-12-15) | `fetch_page`; `data/live/orderbooks.json` sample | Verified — `orderbook_fp.yes_dollars` / `no_dollars` as `[price, quantity]` pairs ascending, best bid last, no asks returned; YES ask = 1 − best NO bid; empty arrays return HTTP 200 |
+| Candlestick endpoint and limits | <https://docs.kalshi.com/api-reference/market/get-market-candlesticks> (fetched 2026-12-15) | `fetch_page`; `scripts/kalshi/collect.mjs` candlestick step | Verified — `/series/{series_ticker}/markets/{ticker}/candlesticks`; `period_interval` ∈ {1, 60, 1440}; `start_ts`/`end_ts` in seconds; at most 5,000 periods per request (1-minute data ≈ 3.5 days); latest candles can lag trades by seconds |
+| Snapshot counts | `data/live/meta.json` (generatedAt 1797358979, 2026-12-15T18:22:59Z) | Independent Python recomputation from the JSON arrays | Verified — 10,063 events / 116,065 markets / 895 watched / 160 alerts / 74 high-ROI / 102 resolutions / 48 open positions / 9 closed trades all match the stored counts |
+| Paper portfolio arithmetic | `data/live/portfolio.json` | Recomputed sums of `openPositions`, `closedTrades`, and `byStrategy` | Verified — cash $39,694.30 + open mark $279.00 = equity $39,973.30; realized +$4.00; unrealized −$30.70; 3W/6L over 9 closed trades |
+| Event leaderboard | `data/live/events.json` (8 events per topic, sorted by `est_traded_dollars`) | Recomputed top-12 ranking and per-topic maxima | Verified — top overall `KXBTCY-27JAN0100` $233,006,745.95; per-topic maxima: gas `KXWTIMAX-26DEC31` $3,028,497.97; culture `KXRT-WER` $5,905,180.89; crypto `KXBTCY-27JAN0100` $233,006,745.95; elections `KXPRESNOMD-28` $227,826,467.76; golf `KXPGATOUR-MAST27` $50,719.91 |
+| Trade-type breakdown | `data/live/portfolio.json` → `closedTrades` | Recomputed groups by `side`, `basis`, `exitReason`, `base`; rendered in jsdom | Verified — 9 closed trades; side YES 5 / NO 4; basis and exit-reason groups render without gaps; no value is inferred beyond the stored fields |
+| Internal links | Whole repository | `node scripts/check-links.js` | 235 documents, 3,089 relative links, **0 broken** |
+| Live-desk rendering | All 20 `docs/kalshi-live/*.html` pages | `node scripts/live-desk-harness.mjs` (jsdom, stubbed fetch) | **20 pages, 0 failures**; dashboard event leaderboard renders 12 rows; portfolio trade-type breakdown renders rows |
+| Full check suite | `npm run check` | Local run after `npm ci` | **24/24 tests pass**; includes signing tests, desk-gate tests, JS syntax, link check, terminal audit and research tests |
+| Credential hygiene | Repository tree | Search for the supplied key identifier and private-key PEM body | **No key material in tracked files**; the supplied key is treated as exposed and is not used for any request |
+| Research-dashboard test | `tests/research-dashboard.test.mjs` | `node --test` | The baseline assertion waited for the empty-state string “No forward”, but `docs/research/data/paper.json` now contains open forward positions. `main` had already fixed it with a deterministic payload override (`open('portfolio', {paper:{strategies:{}}, account:{status:'not_configured'}})`); the branch kept that variant instead of duplicating the fix. `node --test tests/research-dashboard.test.mjs` → 4/4 pass; no production code changed |
+ 72b93c4 (feat(desk): event-level dollar leaderboard and trade-type breakdown)

@@ -15,6 +15,7 @@
 <main class="wrap">
   <h1>Executive summary</h1>
   <p class="lead">One page: what this desk does, what the live demo data shows right now, what was verified against official sources, and what is flagged.</p>
+  <div class="notice small"><b>Latest collector snapshot: 2026-12-15T18:22:59Z</b> — 10,063 open events / 116,065 open markets scanned; 895 watched markets; 160 swing alerts ≥ $0.10 (74 high-ROI heuristic picks); 102 resolved markets; 48 open paper positions; 9 closed paper trades (3W/6L); paper equity <b>$39,973.30</b> against a $40,000 start (<b>−0.07%</b>).</div>
   <div class="kpi" id="homeKpis"></div>
   <h2>What was built</h2>
   <article class="card"><ul class="small" style="line-height:1.9;margin:0">
@@ -24,6 +25,8 @@
     <li><b>Two scrolling alert chats</b> — All events, and High-ROI model picks (heuristic edge ≥ $0.05, ROI ≥ 25%).</li>
     <li><b>Price chart</b> — X = time with selectable windows (60s · 5m · 15m · 1h · 4h · 24h · 7d), Y = YES contract price in cents. Alert markers show the dollar move.</li>
     <li><b>Liquidity</b> — order-book bids (price · contracts available) for the selected market, from <code>GET /markets/{ticker}/orderbook</code>.</li>
+    <li><b>Highest-dollar event leaderboard</b> — the dashboard ranks the top 12 events across all five topics by estimated traded dollars (<code>volume_fp × last_price_dollars</code>) and shows each event’s resolution state (open / resolved YES/NO) with direct links to the Kalshi event and the official market endpoint.</li>
+    <li><b>Trade-type breakdown</b> — the portfolio page groups the same closed trades by side, signal basis (last-price vs quote-midpoint move), exit reason and trade-type label, so a strategy can be compared on the kind of setup it actually takes.</li>
     <li><b>Simulated trading</b> — four strategies (swing reversion, high-ROI model picks, momentum, resolution hold) open paper trades automatically; portfolio shows equity, open/closed positions, P&amp;L by strategy &amp; topic.</li>
     <li><b>Resolutions</b> — markets followed until settled YES/NO on the demo exchange, with settlement value and links.</li>
     <li><b>Alert continuity</b> — the engine state (price baselines, tick history, alerts, paper positions, resolutions) is committed as <code>data/live/engine-state.json</code> and read back on every run, so a cache miss or a fresh branch can no longer reset the baselines and silence the alert feed.</li>
