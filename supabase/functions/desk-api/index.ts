@@ -1008,7 +1008,7 @@ async function canonicalWebsite(event) {
   }
 }
 
-function eventRow(event, markets, rank, tracked, existing, observedAt) {
+export function eventRow(event, markets, rank, tracked, existing, observedAt) {
   const activity = eventActivity(markets);
   const allFinal = markets.length > 0 && markets.every((market) => market.status === 'finalized');
   const wasTracked = tracked || Boolean(existing?.is_tracked && !existing?.all_finalized_at);
