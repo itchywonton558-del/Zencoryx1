@@ -34,11 +34,12 @@ const KEYWORD_RULES = [
   ['culture', /(oscar|academy award|grammy|emmy|tony award|box office|\bmovie\b|\bfilm\b|\balbum\b|billboard|song of the year|celebrity|taylor swift|person of the year|coachella|eurovision|netflix|streaming|tv series|series finale|award show|festival|pop culture|rotten tomatoes|spotify|season \d.*release)/i],
 ];
 
-/** Series-ticker prefixes that identify a topic regardless of title text. */
+/** Series-ticker prefixes that identify a topic regardless of title text.
+ *  Word/suffix boundaries prevent false positives like KXETHIOPIA (Ethiopia) or KXSOLO (Solo). */
 const TICKER_RULES = [
-  ['golf', /^KX(PGATOUR|PGAPLAYOFF|PGAFUTURE|GOLF|MASTERS|LPGA|RYDER|USOPEN|OPENCHAMP)/i],
-  ['crypto', /^KX(BTC|ETH|SOL|XRP|DOGE|CRYPTO|BITCOIN|ETHEREUM)/i],
-  ['gas', /^KX(GAS|GASOLINE|GASPRICE|GASPRICES|AAA|PETROL|DIESEL)/i],
+  ['golf', /^KX(PGATOUR|PGAPLAYOFF|PGAFUTURE|PGAR\d*LEAD|GOLF|MASTERS|LPGA|RYDER|USOPEN|OPENCHAMP)/i],
+  ['crypto', /^KX(CRYPTO|BITCOIN|ETHEREUM)(?:$|[0-9_-]|PRICE|MAX|MIN|[DMWHQY](?:$|[0-9_-]))|^KX(BTC|ETH|SOL|XRP|DOGE)(?:$|[0-9_-]|PRICE|MAX|MIN|[DMWHQY](?:$|[0-9_-]))/i],
+  ['gas', /^KX(AAAGAS|GASOLINE|GASPRICE|GASPRICES|DIESEL|PETROL)(?:$|[A-Z0-9_-]*)|^KXGAS(?:$|[0-9_-]|[DMWHQY](?:$|[0-9_-]))/i],
 ];
 
 /** Official Kalshi event `category` strings mapped to our five topics (checked first). */

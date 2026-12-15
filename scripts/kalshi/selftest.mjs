@@ -30,6 +30,18 @@ test('classifyTopic: unrelated events return null (never force a topic)', () => 
   assert.equal(classifyTopic({ category: 'Science and Technology', title: 'Will a supervolcano erupt before 2050?' }), null);
   assert.equal(classifyTopic({ category: 'World', title: 'Will Elon Musk visit Mars in his lifetime?' }), null);
 });
+test('classifyTopic: ticker false positives rejected and verified series accepted', () => {
+  assert.equal(classifyTopic({ title: 'Ethiopia inflation rate above 20%?', seriesTicker: 'KXETHIOPIA' }), null);
+  assert.equal(classifyTopic({ title: 'Ethics committee inquiry?', seriesTicker: 'KXETHICS' }), null);
+  assert.equal(classifyTopic({ title: 'Solo traveler record?', seriesTicker: 'KXSOLO' }), null);
+  assert.equal(classifyTopic({ title: 'Las Vegas Raiders win?', seriesTicker: 'KXNFLVEGAS' }), null);
+  assert.equal(classifyTopic({ title: 'Texas gas low?', seriesTicker: 'KXAAAGASMINTX' }), 'gas');
+  assert.equal(classifyTopic({ title: 'US diesel low?', seriesTicker: 'KXDIESELMINY' }), 'gas');
+  assert.equal(classifyTopic({ title: 'BTC 40k vs 50k?', seriesTicker: 'KXBTC40VS50' }), 'crypto');
+  assert.equal(classifyTopic({ title: 'BTC price?', seriesTicker: 'KXBTCPRICE' }), 'crypto');
+  assert.equal(classifyTopic({ title: 'ETH daily?', seriesTicker: 'KXETHD' }), 'crypto');
+  assert.equal(classifyTopic({ title: 'PGA Round 1 Leader?', seriesTicker: 'KXPGAR1LEAD' }), 'golf');
+});
 
 // ---------- market parsing / dollars ----------
 const mk = (over = {}) => ({ ...{

@@ -18,11 +18,11 @@ var BASES=[
 ];
 var LS_KEY='zc_kalshi_desk_v1';
 var TOPICS=[
- {slug:'gas',label:'Gas prices',icon:'⛽',kw:[/gasoline/i,/diesel/i,/\bgas prices?\b/i,/unleaded/i,/regular gas/i,/premium gas/i,/avg gas/i,/gas price/i],tick:/GAS/},
+ {slug:'gas',label:'Gas prices',icon:'⛽',kw:[/gasoline/i,/diesel/i,/\bgas prices?\b/i,/unleaded/i,/regular gas/i,/premium gas/i,/avg gas/i,/gas price/i],tick:/(?:^|[-_])(?:KX)?(?:AAAGAS|GASOLINE|GASPRICE|GASPRICES|DIESEL|PETROL)(?:[A-Z0-9]|$)|(?:^|[-_])(?:KX)?GAS(?:$|[-_0-9]|[DMWHQY](?:$|[-_0-9]))/},
  {slug:'elections',label:'Elections',icon:'🗳',kw:[/election/i,/president/i,/senate/i,/governor/i,/congress/i,/midterm/i,/ballot/i,/democrat/i,/republican/i,/electoral/i,/impeach/i,/speaker of the house/i,/house control/i,/primary election/i],tick:/ELECT|SENATE|GOV|PRES|CONGRESS|MIDTERM|PRIMARY|HOUSE/},
  {slug:'culture',label:'Culture',icon:'🎭',kw:[/oscar/i,/academy award/i,/grammy/i,/box office/i,/celebrity/i,/entertainment/i,/super ?bowl/i,/halftime/i,/award show/i,/\bemmy/i,/golden globe/i,/album/i,/streaming/i,/movie/i,/film festival/i],tick:/OSCAR|GRAMMY|MOVIE|ENTERTAIN|POPCULTURE|CELEB|SUPERBOWL/},
- {slug:'crypto',label:'Crypto',icon:'₿',kw:[/bitcoin/i,/ethereum/i,/crypto/i,/\bbtc\b/i,/\beth\b/i,/solana/i,/dogecoin/i,/\bxrp\b/i,/coinbase/i],tick:/BTC|ETH|CRYPTO|SOL|DOGE|XRP/},
- {slug:'golf',label:'Golf',icon:'⛳',kw:[/\bgolf\b/i,/pga/i,/masters tournament/i,/ryder cup/i,/augusta/i,/golf championship/i],tick:/GOLF|PGA|MASTERS|RYDER/}
+ {slug:'crypto',label:'Crypto',icon:'₿',kw:[/bitcoin/i,/ethereum/i,/crypto/i,/\bbtc\b/i,/\beth\b/i,/solana/i,/dogecoin/i,/\bxrp\b/i,/coinbase/i],tick:/(?:^|[-_])(?:KX)?(?:CRYPTO|BITCOIN|ETHEREUM)(?:$|[-_0-9]|[DMWHQY](?:$|[-_0-9]))|(?:^|[-_])(?:KX)?(?:BTC|ETH|SOL|XRP|DOGE)(?:$|[-_0-9]|PRICE|MAX|MIN|[DMWHQY](?:$|[-_0-9]))/},
+ {slug:'golf',label:'Golf',icon:'⛳',kw:[/\bgolf\b/i,/pga/i,/masters tournament/i,/ryder cup/i,/augusta/i,/golf championship/i],tick:/(?:^|[-_])(?:KX)?(?:GOLF|PGATOUR|PGAPLAYOFF|PGAFUTURE|PGAR\d*LEAD|PGA|MASTERS|RYDER|LPGA)/}
 ];
 var PRECEDENCE=['golf','crypto','gas','elections','culture']; // tie-break only, documented in UI/docs
 var DEFAULTS={proxy:'',pollSec:10,stake:10,watch:60,autoSim:true,sound:false,sync:false,sbUrl:'',sbKey:'',maxPages:5};
