@@ -1706,3 +1706,22 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
   - **Conflicts resolved:** merged `origin/main` (`026e226`) cleanly; only `COORDINATION.md` had an append-only tail conflict, resolved by preserving 100% of both blocks (zero other-session work discarded). Updated `F-SYNC-01` to note PR #71 already fixed `api/sync.js` on `main`.
   - **Official sources used:** [Kalshi Fee Schedule PDF (2026-07-07)](https://kalshi.com/docs/kalshi-fee-schedule.pdf), [Fee Schedule](https://kalshi.com/fee-schedule), [API Environments](https://docs.kalshi.com/getting_started/api_environments), [Get Markets](https://docs.kalshi.com/api-reference/market/get-markets), [Get Market Candlesticks](https://docs.kalshi.com/api-reference/market/get-market-candlesticks), [Create Order V2](https://docs.kalshi.com/api-reference/orders/create-order-v2), [Authenticated Requests](https://docs.kalshi.com/getting_started/quick_start_authenticated_requests).
   - **Integration request:** navigation owner may add a link to `docs/strategy-lab/index.html` from root `index.html` and `docs/kalshi-live/index.html` (left untouched here to respect non-overlapping parallel-session scope).
+
+
+---
+
+## Session `7a26779a` — live demo-account verification, Vercel production-state audit & closure attempt (2026-12-15)
+- **Session ID:** `7a26779a` · **Branch:** `arena/7a26779a-zencoryx1` (Arena-fixed; not renamed/switched) · **Base:** `6707bc9` (main at session start; rebased onto `origin/main` as parallel PRs #63–#82 merged while working).
+- **Claimed at:** 2026-12-15T07:18Z (UTC). Other open PRs at claim time: #83 (`1e572744`, coord record), #76 (`d197a316`, security audit doc), #73 (`c730540f`, stress tests) — none overlap this scope.
+- **Connected apps (checked 2026-12-15T07:06Z via `list_connector_tools`):** **`vercel` = enabled** (team `vercx`, 3 projects); `github` connector = `unsupported` (`git`/`gh` CLI active); `supabase`, `linear`, `notion`, `google_docs`, `google_sheets` = `disconnected`.
+- **Claimed scope (non-overlapping, additive only):** `docs/session-7a26779a/**` (new), `data/demo-account/**` (new), ONE additive archive-grid line in root `index.html`, this append-only section of `COORDINATION.md`, and — uniquely for this session — **read/attempt via the enabled Vercel connector** on the three `vercx` projects.
+- **Not touched:** `scripts/kalshi/**`, `data/live/**`, `docs/kalshi-live/**` (pages + data), `server/**`, `api/**`, any other session's `docs/session-*/**` or `research/**`.
+- **Credentials:** The brief re-supplied the same Kalshi demo key id + Ed25519 private key. It is treated as compromised (existing F-01), is **not** written to any tracked file, and is not used for signing. No secrets are recorded in this section or any new file.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| Z-1 Claim + repo review | done | 7a26779a | this section | Claim pushed before other work. |
+| Z-2 Live production verification of the Vercel relays | in progress | 7a26779a | `docs/session-7a26779a/**` | Re-confirmed unauthenticated signed demo-account reads on the stale production deployments (F-45-01 still open live). |
+| Z-3 Vercel deploy closure attempt + project/env inventory (names/types only) | in progress | 7a26779a | `docs/session-7a26779a/**` | Connector read of 3 projects; production deploy attempt recorded with exact connector result. |
+| Z-4 Verified demo-account snapshot + performance page | in progress | 7a26779a | `data/demo-account/**`, `docs/session-7a26779a/**` | Sanitized (no user_id, no key material), timestamped, source-linked. |
+| Z-5 Root archive link + PR → merge → Pages verify + record | in progress | 7a26779a | `index.html` (one line), this section | Record PR number, merge commit, Pages status after merge. |
