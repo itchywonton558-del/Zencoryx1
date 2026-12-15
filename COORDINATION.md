@@ -1453,7 +1453,7 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 
 | Task | Status | Owner | Scope | Notes |
 |---|---|---|---|---|
-| S-08 Claim + credential disclosure review | done | `08dfe91b` | `COORDINATION.md`, `docs/kalshi-live/flagged.html` | Refreshed F-01; no credential material, key identifier, or API request copied into repository files. All checks passed after installing locked dev dependencies. PR/Pages result follows below. |
+| S-08 Claim + credential disclosure review | done | `08dfe91b` | `COORDINATION.md`, `docs/kalshi-live/flagged.html` | Refreshed F-01; no credential material, key identifier, or API request copied into repository files. All checks passed after installing locked dev dependencies. **PR #64** merged and GitHub Pages build verified below. |
 
 
 ### Session `08dfe91b` — completion notes
@@ -1464,6 +1464,7 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 - Connector handling: honored the request to use GitHub only; no Vercel/Supabase/Linear/Notion/Google connectors or Kalshi authenticated endpoints were used. Pages API was already reporting `status=built` before this change.
 - Coordination note: `main` advanced to `cbbaf83` during work (preserved concurrent `aaabce45` claim); before PR review it advanced again to `5068f13` (PR #65). The coordination append conflicted with the concurrent `8bbb7a76` strategy-review record; both sections were preserved without editing that session's files.
 - Manual follow-up remains open: account owner must revoke the disclosed demo key and create/provision a replacement in secret storage. This is already published as high-severity F-01 and blocks safe authenticated demo-account activity; public-market dashboard and paper simulations remain separate.
+- **PR #64:** https://github.com/itchywonton558-del/Zencoryx1/pull/64 — merged 2026-12-15T07:09:33Z as `7d599c21d53ef7faa03ec4f92a49f41aadc7fdfb`. GitHub `Validate Dashboard` passed on the merged commit (run `49485476929`); Pages build/deployment passed (run `49485474892`). Pages API reported `status=built`, updated 2026-12-15T07:09:53Z. Deployment source remains `main:/`; public URL https://itchywonton558-del.github.io/Zencoryx1/docs/kalshi-live/flagged.html . The three Vercel checks failed with the Hobby build-rate-limit response (external to this GitHub Pages-only docs change); they are not treated as a GitHub Pages build failure. No fresh external-page fetch was possible under this session's network/connector restrictions.
 
 ## Session `8bbb7a76` — strategy robustness critique (2026-12-15)
 - **Session ID:** `8bbb7a76` · **Branch:** `arena/8bbb7a76-zencoryx1` (Arena-fixed; remain on this branch) · **Base:** `6707bc9`.
