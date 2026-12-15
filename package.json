@@ -2,14 +2,22 @@
   "name": "zencoryx-kalshi-demo",
   "version": "1.0.0",
   "private": true,
-  "description": "Kalshi demo dashboard: live swing alerts (>= $0.10), topic-filtered markets, paper + demo trading analytics. Static site in docs/ (GitHub Pages), optional Node proxy in server/.",
+  "description": "Kalshi demo-only market terminal: scoped live event ranking, >=$0.10 trade alerts, liquidity charts, causal paper strategies and bounded V2 demo-account reconciliation.",
   "scripts": {
     "start": "node server/index.js",
-    "check": "node --check server/index.js && node --check docs/assets/app.js && node --check docs/assets/sim.js && node server/kalshi.test.js && node scripts/check-js.js && node scripts/check-links.js"
+    "build:desk": "node scripts/build-desk-release.mjs",
+    "check:terminal": "node scripts/build-desk-release.mjs --check && node --check docs/terminal/assets/terminal.js && node --check docs/terminal/config.js && python3 scripts/check-terminal.py && node --test tests/desk-*.test.mjs",
+    "check": "node --check server/index.js && node --check docs/assets/app.js && node --check docs/assets/sim.js && node server/kalshi.test.js && node scripts/check-js.js && node scripts/check-links.js && npm run check:terminal"
   },
   "dependencies": {
     "express": "^4.19.2"
   },
-  "engines": { "node": ">=18" },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "jsdom": "26.1.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
   "license": "UNLICENSED"
 }
