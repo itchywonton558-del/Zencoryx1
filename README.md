@@ -18,7 +18,7 @@ Static GitHub Pages dashboard for tracking **Kalshi demo** markets across five t
 | Resolutions | [`docs/kalshi-live/resolutions.html`](docs/kalshi-live/resolutions.html) | Events followed until they settle YES / NO |
 | Sources & verification | [`docs/kalshi-live/sources.html`](docs/kalshi-live/sources.html) | The official page behind every field used |
 | Flagged for review | [`docs/kalshi-live/flagged.html`](docs/kalshi-live/flagged.html) | Every unverified value, limitation and irregularity, with source links |
-| Strategy lab | [`docs/session-94307ecf/index.html`](docs/session-94307ecf/index.html) | Source-linked paper evidence, strategy robustness, separate demo-account tracking and flagged review |
+| Strategy lab & account audit (94307ecf) | [`docs/session-94307ecf/index.html`](docs/session-94307ecf/index.html) | Source-linked paper evidence, strategy robustness, separate demo-account tracking and flagged review |
 | Make it more live | [`docs/kalshi-live/suggestions.html`](docs/kalshi-live/suggestions.html) | Prioritised interactivity proposals, labelled implemented / possible / blocked |
 
 ## How the live data is produced
