@@ -40,7 +40,10 @@
   const fmtUsd = (v, digits) => {
     const x = n(v);
     if (!isFinite(x)) return '—';
-    return '$' + x.toLocaleString('en-US', { minimumFractionDigits: digits == null ? 2 : digits, maximumFractionDigits: digits == null ? 2 : digits });
+    const d = digits == null ? 2 : digits;
+    // Sign before the dollar sign: -$1.82, not $-1.82.
+    const body = Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    return (x < 0 ? '-$' : '$') + body;
   };
   const fmtInt = (v) => { const x = n(v); return isFinite(x) ? x.toLocaleString('en-US', { maximumFractionDigits: 0 }) : '—'; };
   const fmtNum = (v, d) => { const x = n(v); return isFinite(x) ? x.toLocaleString('en-US', { maximumFractionDigits: d == null ? 1 : d }) : '—'; };
@@ -709,7 +712,7 @@
     setTxt('c1Body', `Overall win rate ${o.winRate == null ? '—' : Math.round(o.winRate * 100) + '%'} (${fmtInt(o.wins)}W/${fmtInt(o.losses)}L); Wilson 95% CI spans ${o.wilson95 && o.wilson95.lo != null ? Math.round(o.wilson95.lo * 100) + '%–' + Math.round(o.wilson95.hi * 100) + '%' : '—'}; breakeven rate ${o.breakevenWinRate == null ? '—' : Math.round(o.breakevenWinRate * 100) + '%'}.`);
     setTxt('c2Body', `By-topic breakdown: ${topicTxt}.`);
     setTxt('c3Body', posIds.length
-      ? `${posIds.map((id) => `${id} the only positive strategy (${fmtUsd(bySTmp[id].totalPnl, 2)} on n=${fmtInt(bySTmp[id].n)})`).join('; ')}.`
+      ? `${posIds.map((id) => `${id} is the only positive strategy (${fmtUsd(bySTmp[id].totalPnl, 2)} on n=${fmtInt(bySTmp[id].n)})`).join('; ')}.`
       : 'No strategy is positive on closed trades yet.');
 
     if (kpis) {
