@@ -56,6 +56,14 @@
     <li><b>Simulated only</b> — no orders are placed on any Kalshi account; live-account order placement is out of scope until the key is rotated and a server-side signer is configured.</li>
     <li><b>F-32 / F-33 — live account read, by design and by blocker.</b> The public summary route is a deliberate minimal projection for review (F-32); the authenticated trading loop stays dry-run because Actions secrets are unwritable, and the paused <code>zencoryx-kalshi-demo</code> host plus relay route availability were probed with exact HTTP evidence (F-33). <a href="flagged.html">Details →</a></li>
   </ul></article>
+  <h2>Session 5f99f85b addendum (2026-12-15)</h2>
+  <ul>
+    <li><b>Refresh:</b> collector run <a href="https://github.com/itchywonton558-del/Zencoryx1/actions/runs/49614112682" target="_blank" rel="noopener">49614112682</a> succeeded; snapshot 2026-12-15T18:22:59Z committed as <a href="https://github.com/itchywonton558-del/Zencoryx1/commit/1c23443" target="_blank" rel="noopener">1c23443</a>. 10,063 events, 116,065 markets, 895 watch, 160 alerts.</li>
+    <li><b>Paper result:</b> equity $39,973.30; realized +$4.00; 9 closed trades (3 wins / 6 losses). Robustness verdict <b>insufficient-sample</b> (n = 9; minimum 30 for any claim). No profitability claim.</li>
+    <li><b>Strategy lab re-run:</b> H1 and H2 NOT SUPPORTED, H3 NOT TESTABLE, zero promotion candidates.</li>
+    <li><b>Checks:</b> <code>npm run check</code> passes on the refreshed snapshot; the research-dashboard test is stable on main (see F-S5-02). Kalshi demo REST is unreachable from the build sandbox; live reads run only in Actions.</li>
+    <li><b>Details and sources:</b> <a href="session-5f99f85b.html">Session status page →</a></li>
+  </ul>
   <h2>Open the live pages</h2>
   <div class="grid k3">
     <a class="card" style="display:block;color:inherit" href="dashboard.html"><h3>Live dashboard</h3><div class="small muted">Chart, order book, alerts, live market table.</div></a>
@@ -65,6 +73,7 @@
     <a class="card" style="display:block;color:inherit" href="flagged.html"><h3>Flagged for review</h3><div class="small muted">Known limits and unverified items.</div></a>
   </div>
   <footer id="foot"></footer>
+  <div class="notice info"><b>Session 597ed386 addendum (2026-12-15):</b> integrity audit of the 18:22:59Z snapshot — <b>17 pass / 1 flag / 0 fail</b> (160 alerts ≥ $0.10 inclusive, 74 high-ROI exact, 102 resolutions 32 yes / 70 no, 895 watch markets in-topic, paper equity $39,973.30 on $40,000). Flag <b>F-597-01</b>: crude-oil series inside kalshi-live gas topic (<code>scripts/kalshi/lib.mjs:32</code>) vs strict research desk. Fixed baseline <code>npm run check</code> failure (stale paper-ledger assertion). Connectors this session: Linear update + issues X24-25/X24-26, Google Sheets trades appended (A3:H13), Google Docs exec-summary doc <code>1u6zfX1OnomyNESax75-zTpuSB_2Ng8m2n-rrQuAbnKM</code>, Notion addendum appended, Supabase ACTIVE_HEALTHY read-only, Vercel relay prod READY on <code>1c23443</code>. Full table: <a href="session-597ed386.html">Snapshot audit</a>.</div>
 </main>
 <script src="app.js"></script>
 </body>

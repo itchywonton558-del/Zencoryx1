@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Session e312263b — full connector suite audit &amp; final integration</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Session e312263b · connector suite</small></div></div>
+    <div class="badges"><span class="badge demo">Kalshi DEMO</span><span class="badge sim">SIMULATED TRADING</span><span class="badge live">GitHub Pages</span></div>
+  </div>
+  <nav class="main">
+    <a href="index.html" class="active">Overview</a>
+    <a href="connectors.html">Connected tools</a>
+    <a href="verification.html">Verification</a>
+    <a href="executive-summary.html">Executive summary</a>
+    <a href="flagged.html">Flagged for review</a>
+    <a href="../kalshi-live/index.html">🟢 Live desk</a>
+    <a href="../../index.html">Repo landing</a>
+  </nav>
+</header>
+<main class="wrap">
+  <h1>Session e312263b — full connector-suite audit &amp; final integration</h1>
+  <p class="lead">First session with <strong>all eight connected apps enabled</strong> (Vercel, Supabase, Linear, Notion, Google Docs, Google Sheets, Google Slides, Google Drive). This desk records live probes against each connector, creates actual records in Linear / Notion / Google Docs / Google Sheets, documents per-connector limitations for manual review, resolves the baseline test red found at claim time, and runs the final QA → PR → merge → Pages integration. The canonical live dashboard remains the <a href="../kalshi-live/index.html">Kalshi demo live desk</a>.</p>
+
+  <div class="kpi">
+    <div class="card"><div class="k">Connectors enabled</div><div class="v">8 / 8</div><div class="s">github via git/gh CLI</div></div>
+    <div class="card"><div class="k">Records created</div><div class="v">4</div><div class="s">Linear · Notion · Docs · Sheets</div></div>
+    <div class="card"><div class="k">Baseline check</div><div class="v">PASS</div><div class="s">npm run check exit 0</div></div>
+    <div class="card"><div class="k">Strategy verdict</div><div class="v">Not yet profitable</div><div class="s">3 independent labs converge</div></div>
+  </div>
+
+  <h2>This session's deliverables</h2>
+  <div class="grid k3">
+    <a class="card" href="connectors.html"><h3>Connected tools &amp; limitations</h3><div class="small muted">Live probe results for all eight connectors, records created with their URLs, per-connector limitations for manual review, resolution attempts, and the maintained log.</div></a>
+    <a class="card" href="verification.html"><h3>Line-by-line verification</h3><div class="small muted">Every check run this session with results and official source links. Unverifiable values are left blank and flagged — nothing is inferred.</div></a>
+    <a class="card" href="executive-summary.html"><h3>Executive summary</h3><div class="small muted">What exists, what is verified, what is simulated, what is flagged, and what to do next — one page.</div></a>
+    <a class="card" href="flagged.html"><h3>Flagged for review</h3><div class="small muted">Session flags (F-E312-xx): Supabase 502, stale-test takeover note, carried-forward R-25/F-33, F-01 rotation advisory.</div></a>
+  </div>
+
+  <h2>Records created in connected apps this session</h2>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>App</th><th>Record</th><th>Link</th><th>When (UTC)</th></tr></thead>
+      <tbody>
+        <tr><td>Linear</td><td>Issue X24-30 — connector-suite audit + open flags</td><td><a href="https://linear.app/x2412/issue/X24-30" target="_blank" rel="noopener">X24-30 ↗</a></td><td>2026-12-15 18:29</td></tr>
+        <tr><td>Notion</td><td>Page — Connector Suite Audit (session e312263b)</td><td><a href="https://app.notion.com/p/Zencoryx-Kalshi-Demo-Connector-Suite-Audit-session-e312263b-2026-12-15-437f5ba343268120b2f5c7df38ad4858" target="_blank" rel="noopener">Notion page ↗</a></td><td>2026-12-15 18:29</td></tr>
+        <tr><td>Google Docs</td><td>Executive Summary &amp; Connector Audit document</td><td><a href="https://docs.google.com/document/d/1S2PXfxZ8NPDhoIxTSOZupX7TlRFDSw18Du5hs3fPumE/edit" target="_blank" rel="noopener">Doc ↗</a></td><td>2026-12-15 18:29</td></tr>
+        <tr><td>Google Sheets</td><td>Verification &amp; Connector Audit workbook (3 tabs, 26 rows)</td><td><a href="https://docs.google.com/spreadsheets/d/1bfrrFPKQGKjfhVMZwTTNDSJK22BFoSZh0UzojUFQmRo/edit" target="_blank" rel="noopener">Sheet ↗</a></td><td>2026-12-15 18:30</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Where the project's requirements live</h2>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>Requirement (brief)</th><th>Implementation</th><th>Status</th><th>Official source</th></tr></thead>
+      <tbody>
+        <tr><td>Live dashboard: highest-dollar events in gas / elections / culture / crypto / golf</td><td><a href="../kalshi-live/dashboard.html">Live desk → Dashboard</a> · <a href="../kalshi-live/topics.html">Topics</a></td><td><span class="pill ok">live</span></td><td><a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener">Get Events</a></td></tr>
+        <tr><td>Alerts ≥ $0.10 in either direction as two scrolling chats (all + high-ROI)</td><td><a href="../kalshi-live/index.html">Live desk chats</a> · <a href="../research/index.html">Research desk chats</a></td><td><span class="pill ok">live</span></td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a></td></tr>
+        <tr><td>Price chart X = time (seconds/minutes/hours), Y = contract price; liquidity per price</td><td><a href="../kalshi-live/dashboard.html">Dashboard chart + order book</a></td><td><span class="pill ok">live</span></td><td><a href="https://docs.kalshi.com/api-reference/orderbook/get-orderbook" target="_blank" rel="noopener">Get Orderbook</a></td></tr>
+        <tr><td>Track events until resolution (YES / NO)</td><td><a href="../kalshi-live/resolutions.html">Resolutions</a></td><td><span class="pill ok">live</span></td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets (settlement)</a></td></tr>
+        <tr><td>Automated simulated trades testing strategies; portfolio &amp; categorization</td><td><a href="../kalshi-live/portfolio.html">Portfolio</a> · <a href="../kalshi-live/strategies.html">Strategies</a> · <a href="../kalshi-live/strategy-testing.html">Strategy lab</a></td><td><span class="pill warn">simulated</span></td><td><a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">Fee rounding</a></td></tr>
+        <tr><td>Authenticated demo-account execution &amp; performance tracking</td><td><a href="../kalshi-live/demo-account.html">Demo account</a> · dry-run loop in <code>.github/workflows/kalshi-demo-trading.yml</code></td><td><span class="pill flag">dry-run (R-25)</span></td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated requests</a></td></tr>
+        <tr><td>Executive summary / verification / flagged review / limitations</td><td><a href="executive-summary.html">This desk</a> · <a href="../kalshi-live/executive-summary.html">Live desk</a> · <a href="../../EXECUTIVE_SUMMARY.md">repo</a></td><td><span class="pill ok">live</span></td><td><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">Repository</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="notice">Kalshi demo only — mock funds, not financial advice. The demo Ed25519 key from the brief is never written to any tracked file (credential-hygiene gate passes); rotation advisory F-01 stands.</div>
+
+  <footer class="foot">Session e312263b · branch <code>arena/e312263b-zencoryx1</code> · <a href="../../COORDINATION.md">COORDINATION.md</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">GitHub</a></footer>
+</main>
+</body>
+</html>

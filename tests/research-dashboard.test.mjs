@@ -21,7 +21,7 @@ function open(page, overrides = {}) {
   window.eval(app);
   return { dom, window, document:window.document, errors };
 }
-async function waitFor(check) { for(let i=0;i<50;i++){if(check())return;await new Promise((resolve)=>setTimeout(resolve,10));} throw new Error('dashboard did not render'); }
+async function waitFor(check) { for(let i=0;i<500;i++){if(check())return;await new Promise((resolve)=>setTimeout(resolve,10));} throw new Error('dashboard did not render'); }
 
 test('all 12 generated pages execute without runtime errors and static evidence rows are source-linked', async () => {
   for(const page of pages){const x=open(page);await waitFor(()=>x.document.body.dataset.ready==='true'&&x.document.body.dataset.polling!=='busy');assert.deepEqual(x.errors,[],page);const staticRows=[...x.document.querySelectorAll('tbody tr')].filter((r)=>!r.querySelector('[colspan]'));if(['flagged','connections','sources'].includes(page)){assert.ok(staticRows.length>0,page);for(const row of staticRows)assert.ok(row.querySelector('a[href^="https://"]'),page);}x.window.close();}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flagged for review — session e312263b</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Session e312263b · connector suite</small></div></div>
+    <div class="badges"><span class="badge demo">Kalshi DEMO</span><span class="badge live">GitHub Pages</span></div>
+  </div>
+  <nav class="main">
+    <a href="index.html">Overview</a>
+    <a href="connectors.html">Connected tools</a>
+    <a href="verification.html">Verification</a>
+    <a href="executive-summary.html">Executive summary</a>
+    <a href="flagged.html" class="active">Flagged for review</a>
+    <a href="../kalshi-live/index.html">🟢 Live desk</a>
+    <a href="../../index.html">Repo landing</a>
+  </nav>
+</header>
+<main class="wrap">
+  <h1>Flagged for review — session e312263b</h1>
+  <p class="lead">Per the project brief, flagged items are published with source links and <strong>do not block merge</strong>. Nothing on this page was inferred — each row is a directly observed result.</p>
+
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>ID</th><th>Flag</th><th>Evidence (observed)</th><th>Source / link</th><th>Blocks merge?</th></tr></thead>
+      <tbody>
+        <tr><td><strong>F-E312-01</strong></td><td>Supabase <code>list_projects</code> → HTTP 502 from <code>api.supabase.com</code> (2026-12-15 18:28Z). Project inventory left <strong>blank</strong> — not inferred.</td><td>Connector error: "The service is currently unavailable" HTML from <code>https://api.supabase.com/v1/projects</code>; <code>validate_credential</code> and <code>list_organizations</code> succeeded immediately after (org <code>itchywonton558-del's Org</code>)</td><td><a href="https://supabase.com/docs" target="_blank" rel="noopener">supabase.com/docs</a> · <a href="https://linear.app/x2412/issue/X24-30" target="_blank" rel="noopener">X24-30</a></td><td>No</td></tr>
+        <tr><td><strong>F-E312-02</strong></td><td>Arena GitHub connector unsupported — all GitHub work goes through <code>git</code>/<code>gh</code> CLI instead.</td><td><code>list_connector_tools</code> returns "unsupported" for github; <code>gh auth status</code> authenticated as <code>itchywonton558-del</code></td><td>—</td><td>No</td></tr>
+        <tr><td><strong>F-E312-03</strong></td><td>Notion audit page is workspace-level: no public URL, openable only inside the connected account's Notion app.</td><td>Create response returned <code>public_url: null</code></td><td>Page ID <code>437f5ba3-4326-8120-b2f5-c7df38ad4858</code></td><td>No</td></tr>
+        <tr><td><strong>F-E312-04</strong></td><td>Vercel: relay project has git-provider auto-deployments <strong>disabled</strong> and sits on Hobby plan; prior sessions recorded 402/429 deploy-quota blocks. This session changed no Vercel settings.</td><td><code>list_projects</code>: <code>gitProviderOptions.createDeployments: false</code>, production READY at <code>1c23443</code></td><td><a href="https://vercel.com/docs" target="_blank" rel="noopener">vercel.com/docs</a> · <a href="https://itchywonton558-del.github.io/Zencoryx1/docs/kalshi-live/flagged.html" target="_blank" rel="noopener">live desk flagged page</a></td><td>No</td></tr>
+        <tr><td><strong>F-E312-05</strong></td><td>Google Slides + Google Drive are enabled but were <strong>not exercised</strong> beyond tool listing this session — no write-coverage claim.</td><td><code>list_connector_tools</code> only</td><td>—</td><td>No</td></tr>
+        <tr><td><strong>T-2 note</strong></td><td>The stale <code>#paperRows</code> empty-state failure found at claim time was fixed on <code>main</code> by PR #117 (session efaa3d51, commit <code>33f7983</code>) <em>before</em> this session touched it. No duplicate fix was made.</td><td><code>node --test tests/research-dashboard.test.mjs</code> → 4/4 pass post-rebase</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/pull/117" target="_blank" rel="noopener">PR #117</a></td><td>No</td></tr>
+        <tr><td><strong>R-25 / F-33</strong> (carried)</td><td>Automated demo trading loop remains <strong>dry-run</strong> — Actions secrets API returns 403 for the token.</td><td>Prior sessions' verification; no live demo orders placed by any session</td><td><a href="https://itchywonton558-del.github.io/Zencoryx1/docs/kalshi-live/flagged.html" target="_blank" rel="noopener">live desk flagged</a></td><td>No</td></tr>
+        <tr><td><strong>F-01</strong> (carried)</td><td>Rotate the demo Ed25519 key — it appeared in chat transcripts during the project. It is never written to tracked files (hygiene gate passes).</td><td><code>verify_site.py</code>: "no private-key marker or Kalshi key ID found in tracked text files"</td><td><a href="https://itchywonton558-del.github.io/Zencoryx1/docs/kalshi-live/flagged.html" target="_blank" rel="noopener">live desk flagged</a></td><td>No</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="notice">None of the above blocks merge. The canonical project-wide flag register remains the <a href="../kalshi-live/flagged.html">live desk Flagged for Review page</a>; this page adds only session e312263b's flags.</div>
+
+  <footer class="foot">Session e312263b · <a href="index.html">Overview</a> · <a href="../../COORDINATION.md">COORDINATION.md</a></footer>
+</main>
+</body>
+</html>
