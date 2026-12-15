@@ -291,7 +291,7 @@ Supersedes the stale 2026-12-15 "connectors disconnected" rows above for the app
 | Google Docs | `append_text` OK (doc `1PxJQVc5HxjmCRTS1ZQlCEIeQQVHXYhHaHTUl9GcqzXI`). | Executive Summary addendum; no content deleted. |
 | Google Sheets | `add_sheet` + `update_values` OK (sheet `1kIqoPhUSoAeVDbPJT9j5pikEVqIZ3N8l0v_T6i1FZ1E`, tab "2026-12-15 Export" `820402632`, 248 cells). | Connector rejects non-string cell values; ranges must cover every written column. Register sheet `1JAAD-L6xcT95jYWuhbNqym8oftUR2yqoakd6cL9EbCw` read-only, not edited. |
 | Google Drive | `create_file` (folder `1eP-joIUeW5jGndBnzfkRQGANHJOgG14h`) + `upload_file` (`1HCcVDQZOLOrze--p1Vd3oFVlYmK9BW5_`) OK. | `search_files` with `include_all_drives:true` → 400 (do not re-add). No deletions, no permission/sharing changes. |
-| Google Slides | `list_presentations` (or equivalent list) credentials VALID. | **No deck created** — no artifact requested; avoids clutter. |
+| Google Slides | Credentials VALID (re-validated 2026-12-15 post-merge). Connector has no list-presentations tool; only create/read by ID. | **No deck created** — no artifact requested; avoids clutter. |
 | GitHub | `list_connector_tools("github")` → `unsupported` | `git`/`gh` CLI only. `gh secret set` → 403 (R-25): 30-min demo-trading loop stays dry-run; Actions secrets not writable. GitHub Pages build type not editable via connector. |
 | Data honesty | `data/live/*.json` regenerated 2026-12-15T08:51:22Z from demo public REST. | No strategy profitable (swing-reversion +2.50, model-high-roi +11.30, momentum −9.80, resolution-hold 0.00; portfolio −0.14%). Model ROI ≠ validated edge. Prices are DEMO, not real markets; not financial advice. |
 =======
