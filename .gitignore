@@ -1,20 +1,25 @@
-# Secrets — NEVER commit keys
-*.key
-*.pem
 .env
 .env.local
+.env.*
+*.pem
+*.key
+!*.pub
+.DS_Store
+node_modules/
+__pycache__/
+*.pyc
+# Secrets — NEVER commit keys
 kalshi*.key
 kalshi*.pem
+id_ed25519*
 
 # Deps / build
-node_modules/
 dist/
 build/
 .vercel/
 .next/
 
 # OS / editor
-.DS_Store
 Thumbs.db
 .vscode/
 .idea/
@@ -22,3 +27,10 @@ Thumbs.db
 # Logs
 *.log
 npm-debug.log*
+
+# Live collector engine state (persisted in GitHub Actions cache, not git)
+data/live/state.json
+data/live/ticks.json
+
+data/live/tracked.json
+docs/kalshi-live/data/tracked.json

@@ -1,29 +1,325 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Source-linked Kalshi demo market monitor for gas prices, elections, culture, crypto and golf.">
-<title>Sources — Kalshi Demo Desk</title>
-<link rel="stylesheet" href="../assets/site.css">
-
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sources & Verification · Zencoryx Kalshi Dashboard</title>
+  <link rel="stylesheet" href="../assets/css/styles.css" />
 </head>
 <body>
-<a class="skip" href="#content">Skip to content</a>
-<header class="site-header"><div class="wrap">
-<div class="brand"><span>K</span> KALSHI / DEMO DESK</div>
-<nav class="primary" aria-label="Primary navigation"><a href="../index.html">Overview</a><a href="../dashboard.html">Dashboard</a><a href="../pages/gas-prices.html">Gas</a><a href="../pages/elections.html">Elections</a><a href="../pages/culture.html">Culture</a><a href="../pages/crypto.html">Crypto</a><a href="../pages/golf.html">Golf</a><a href="../pages/executive-summary.html">Summary</a><a class="active" href="../pages/sources.html">Sources</a><a href="../pages/connections.html">Connections</a><a href="../pages/verification.html">Verification</a><a href="../pages/flagged-review.html">Flagged</a></nav>
-</div></header>
-<main id="content">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">Z</div>
+        <div>
+          <div class="brand-name">Zencoryx</div>
+          <div class="brand-sub">Kalshi Demo Dashboard</div>
+        </div>
+      </div>
+      <nav class="nav-group">
+        <div class="nav-label">Dashboard</div>
+        <a class="nav-item" href="../index.html"><span class="nav-dot"></span>Live Overview</a>
+        <a class="nav-item" href="events.html"><span class="nav-dot"></span>Events &amp; Markets</a>
+        <a class="nav-item" href="alerts.html"><span class="nav-dot"></span>Swing Alerts</a>
+        <a class="nav-item" href="portfolio.html"><span class="nav-dot"></span>Paper Portfolio</a>
+        <a class="nav-item" href="analytics.html"><span class="nav-dot"></span>Strategy Analytics</a>
+      </nav>
+      <nav class="nav-group">
+        <div class="nav-label">Verification</div>
+        <a class="nav-item active" href="sources.html"><span class="nav-dot"></span>Sources &amp; Verification</a>
+        <a class="nav-item" href="flagged.html"><span class="nav-dot"></span>Flagged for Review</a>
+        <a class="nav-item" href="about.html"><span class="nav-dot"></span>Executive Summary</a>
+      </nav>
+      <div class="sidebar-foot">
+        <div><strong>Rule:</strong> Every row needs an official source link. Unconfirmed = blank + flagged.</div>
+      </div>
+    </aside>
 
-<section class="hero"><div class="hero-main"><div class="eyebrow">Official source register</div><h1>Sources used for verification</h1><p class="lead">Only first-party documentation and official Kalshi demo API responses are used to substantiate site values. Connected-app resource IDs are recorded on the Connections page.</p></div><aside class="hero-side"><h2>Rule</h2><p>If a value cannot be confirmed from an official source, the cell is blank and the item appears on Flagged for Review. No value is inferred.</p><a class="source-link" href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">Official data guide</a></aside></section>
-<section class="section"><h2>Official documentation and API endpoints</h2><p class="muted">Every row links to the official source that supports the claim.</p><div class="table-wrap"><table><thead><tr><th>Area</th><th>What it verifies</th><th>Official source</th></tr></thead><tbody><tr><td>API environments</td><td>Demo and production REST / WebSocket URLs; demo credentials are separate.</td><td><a class="source-link" href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Open official source</a></td></tr><tr><td>Demo environment</td><td>Mock funds; demo prices and behavior may differ from real markets.</td><td><a class="source-link" href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">Open official source</a></td></tr><tr><td>Public market data</td><td>Unauthenticated series, events, markets, and orderbook reads.</td><td><a class="source-link" href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">Open official source</a></td></tr><tr><td>Authenticated requests</td><td>Three auth headers, millisecond timestamp, signed path without query.</td><td><a class="source-link" href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Open official source</a></td></tr><tr><td>API keys</td><td>Ed25519 recommended, private key not retrievable, key management URL.</td><td><a class="source-link" href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Open official source</a></td></tr><tr><td>WebSocket quick start</td><td>Authenticated handshake, public/private channels, subscription shape.</td><td><a class="source-link" href="https://docs.kalshi.com/getting_started/quick_start_websockets" target="_blank" rel="noopener">Open official source</a></td></tr><tr><td>Orderbook responses</td><td>Bids-only fixed-point arrays; best bid last; reciprocal asks.</td><td><a class="source-link" href="https://docs.kalshi.com/getting_started/orderbook_responses" target="_blank" rel="noopener">Open official source</a></td></tr><tr><td>Get Markets</td><td>Market fields, status filters, pagination, cached response warning.</td><td><a class="source-link" href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Open official source</a></td></tr><tr><td>Get Market</td><td>Single market fields including result and price data.</td><td><a class="source-link" href="https://docs.kalshi.com/api-reference/market/get-market" target="_blank" rel="noopener">Open official source</a></td></tr><tr><td>Get Market Orderbook</td><td>Depth parameter, no auth, empty arrays for empty book.</td><td><a class="source-link" href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">Open official source</a></td></tr><tr><td>Get Market Candlesticks</td><td>1, 60, and 1440 minute intervals; Unix-second bounds.</td><td><a class="source-link" href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Open official source</a></td></tr><tr><td>Get Events</td><td>Event metadata, nested markets, status and series filters.</td><td><a class="source-link" href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener">Open official source</a></td></tr><tr><td>GitHub Pages publishing source</td><td>Branch/folder or Actions workflow source; /docs option.</td><td><a class="source-link" href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">Open official source</a></td></tr><tr><td>GitHub Pages REST API</td><td>build_type legacy/workflow and source branch/path fields.</td><td><a class="source-link" href="https://docs.github.com/en/rest/pages/pages" target="_blank" rel="noopener">Open official source</a></td></tr><tr><td>Vercel projects</td><td>Projects group deployments, domains, environment variables, and settings.</td><td><a class="source-link" href="https://vercel.com/docs/projects" target="_blank" rel="noopener">Open official source</a></td></tr><tr><td>Vercel environment variables</td><td>Values configured outside source code; secrets remain write-only.</td><td><a class="source-link" href="https://vercel.com/docs/environment-variables" target="_blank" rel="noopener">Open official source</a></td></tr><tr><td>Supabase RLS</td><td>Enable RLS on exposed tables; service role bypasses RLS and stays server-side.</td><td><a class="source-link" href="https://supabase.com/docs/guides/database/postgres/row-level-security" target="_blank" rel="noopener">Open official source</a></td></tr><tr><td>Supabase API security</td><td>Grants and RLS policies work together; publishable key only reaches allowed rows.</td><td><a class="source-link" href="https://supabase.com/docs/guides/api/securing-your-api" target="_blank" rel="noopener">Open official source</a></td></tr><tr><td>Linear projects / API</td><td>Projects group issues; GraphQL API supports queries and mutations.</td><td><a class="source-link" href="https://linear.app/docs/projects" target="_blank" rel="noopener">Open official source</a></td></tr><tr><td>Notion API</td><td>Pages and blocks can be read and written through the REST API.</td><td><a class="source-link" href="https://developers.notion.com/guides/get-started/quick-start" target="_blank" rel="noopener">Open official source</a></td></tr><tr><td>Google Docs API</td><td>Text insertion uses batchUpdate InsertTextRequest.</td><td><a class="source-link" href="https://developers.google.com/docs/api/how-tos/move-text" target="_blank" rel="noopener">Open official source</a></td></tr><tr><td>Google Sheets API</td><td>Values can be read and written with spreadsheets.values methods.</td><td><a class="source-link" href="https://developers.google.com/sheets/api/guides/values" target="_blank" rel="noopener">Open official source</a></td></tr><tr><td>Google Slides API</td><td>Presentations and pages are modified with batchUpdate requests.</td><td><a class="source-link" href="https://developers.google.com/slides/api/guides/overview" target="_blank" rel="noopener">Open official source</a></td></tr><tr><td>Google Drive API</td><td>Files and folders can be searched and managed through the Drive API.</td><td><a class="source-link" href="https://developers.google.com/drive/api/guides/search-files" target="_blank" rel="noopener">Open official source</a></td></tr><tr><td>Repository</td><td>Canonical source code and coordination board.</td><td><a class="source-link" href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">Open official source</a></td></tr></tbody></table></div></section>
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Sources &amp; verification log</h1>
+          <p class="page-sub">Line-by-line verification register for the data, endpoints, mappings, and connector actions used in this project. Every row includes an official source link. Unconfirmed values are left blank and flagged.</p>
+        </div>
+      </div>
 
-</main>
-<footer class="footer">
-<span>Demo environment · verified snapshots · not investment advice · no private key stored</span>
-<span><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">Repository</a> · <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">GitHub Pages docs</a> · <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Key security</a></span>
-</footer>
+      <div class="callout info mb-16">
+        <strong>Verification method (honest):</strong> Market data rows were verified by reading the official Kalshi demo public API responses (JSON) during this session. Documentation claims were verified against official Kalshi docs pages. Connector status was verified by calling the actual connector tools in this session (read-only probes). 
+        Where the sandbox could not directly reach Kalshi (outbound allowlist), the <code>fetch_page</code> tool was used to retrieve the official API JSON; this is noted per row. 
+        No value was invented. If a field was not observed, it is left blank and marked <span class="pill bad">Unverified</span>.
+      </div>
 
+      <div class="card mb-16">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">A) Official Kalshi endpoints / docs (verified)</h2>
+            <p class="card-sub">Environment and API references used by the dashboard.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Value (verified)</th>
+                <th>Verification note</th>
+                <th>Status</th>
+                <th>Official source</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Demo REST base URL</td>
+                <td class="td-mono">https://external-api.demo.kalshi.co/trade-api/v2</td>
+                <td>Matches Kalshi docs "API Environments" and "Demo Environment". Also observed serving live JSON in this session.</td>
+                <td><span class="pill live">Verified</span></td>
+                <td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Kalshi docs: API Environments</a></td>
+              </tr>
+              <tr>
+                <td>Demo REST base URL (alt)</td>
+                <td class="td-mono">https://demo-api.kalshi.co/trade-api/v2</td>
+                <td>Listed in project prompt; Kalshi docs also list demo host patterns. Alt host not separately fetched in this session.</td>
+                <td><span class="pill warn">Partially verified</span></td>
+                <td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Kalshi docs: API Environments</a></td>
+              </tr>
+              <tr>
+                <td>Demo WebSocket URL</td>
+                <td class="td-mono">wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2</td>
+                <td>Documented by Kalshi. WebSocket connection not exercised in this sandbox session (no WS client test run).</td>
+                <td><span class="pill warn">Doc-verified only</span></td>
+                <td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Kalshi docs: API Environments</a></td>
+              </tr>
+              <tr>
+                <td>Demo WebSocket URL (alt)</td>
+                <td class="td-mono">wss://demo-api.kalshi.co/trade-api/ws/v2</td>
+                <td>Provided in prompt / docs ecosystem; not connection-tested.</td>
+                <td><span class="pill warn">Doc-verified only</span></td>
+                <td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Kalshi docs: API Environments</a></td>
+              </tr>
+              <tr>
+                <td>Market data auth requirement</td>
+                <td>Public market data endpoints can be read without authentication (per quick start).</td>
+                <td>Confirmed by successful unauthenticated GETs to /exchange/status, /markets, /events, /series, /search/tags_by_categories.</td>
+                <td><span class="pill live">Verified</span></td>
+                <td><a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">Kalshi docs: Quick start market data</a></td>
+              </tr>
+              <tr>
+                <td>Auth headers for signed requests</td>
+                <td class="td-mono">KALSHI-ACCESS-KEY, KALSHI-ACCESS-TIMESTAMP, KALSHI-ACCESS-SIGNATURE</td>
+                <td>Confirmed in Kalshi API Keys / authenticated requests docs. Signing scheme must match key type; private key was not used/stored in this project.</td>
+                <td><span class="pill live">Verified</span></td>
+                <td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Kalshi docs: API keys</a></td>
+              </tr>
+              <tr>
+                <td>Orderbook meaning</td>
+                <td>Bids only (YES bids and NO bids); a NO bid implies YES ask at 1-price.</td>
+                <td>Confirmed in market data quick start; orderbook endpoint available at <code>/markets/{ticker}/orderbook</code>.</td>
+                <td><span class="pill live">Verified</span></td>
+                <td><a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">Kalshi docs: Quick start market data</a></td>
+              </tr>
+              <tr>
+                <td>Demo environment purpose</td>
+                <td>Demo uses mock funds; not real money; separate from prod.</td>
+                <td>Confirmed in demo environment docs.</td>
+                <td><span class="pill live">Verified</span></td>
+                <td><a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">Kalshi docs: Demo environment</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card mb-16">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">B) Market data rows included in snapshot (verified from official demo API)</h2>
+            <p class="card-sub">Each row corresponds to a market captured from the Kalshi demo API. Values are the observed API values. Missing/unobserved values are left blank.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Topic</th>
+                <th>Ticker</th>
+                <th>Observed last price</th>
+                <th>Observed 24h vol</th>
+                <th>Observed OI</th>
+                <th>Status</th>
+                <th>Verification</th>
+                <th>Official source</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Gas</td><td class="td-mono">KXAAAGASM-26DEC31-2.50</td><td>$0.01</td><td>0.00</td><td>0.02</td><td>active</td><td><span class="pill live">Verified (API observed)</span></td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASM-26DEC31-2.50" target="_blank" rel="noopener">API market endpoint</a></td></tr>
+              <tr><td>Gas</td><td class="td-mono">KXAAAGASM-26DEC31-2.70</td><td>$0.01</td><td>0.00</td><td>0.02</td><td>active</td><td><span class="pill live">Verified (API observed)</span></td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASM-26DEC31-2.70" target="_blank" rel="noopener">API market endpoint</a></td></tr>
+              <tr><td>Gas</td><td class="td-mono">KXAAAGASM-26DEC31-2.90</td><td>$0.99</td><td>0.00</td><td>1432.11</td><td>active</td><td><span class="pill live">Verified (API observed)</span></td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASM-26DEC31-2.90" target="_blank" rel="noopener">API market endpoint</a></td></tr>
+              <tr><td>Gas</td><td class="td-mono">KXAAAGASM-26DEC31-3.10</td><td>$0.99</td><td>0.00</td><td>5309.38</td><td>active</td><td><span class="pill live">Verified (API observed)</span></td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASM-26DEC31-3.10" target="_blank" rel="noopener">API market endpoint</a></td></tr>
+              <tr><td>Gas</td><td class="td-mono">KXAAAGASM-26DEC31-3.30</td><td>$0.27</td><td>121028.76</td><td>4009.45</td><td>active</td><td><span class="pill live">Verified (API observed)</span></td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASM-26DEC31-3.30" target="_blank" rel="noopener">API market endpoint</a></td></tr>
+              <tr><td>Crypto</td><td class="td-mono">KXBTC15M-26DEC141830-30</td><td>$0.69</td><td>7.00</td><td>686.54</td><td>active</td><td><span class="pill live">Verified (API observed)</span></td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC141830-30" target="_blank" rel="noopener">API market endpoint</a></td></tr>
+              <tr><td>Golf</td><td class="td-mono">KXPGATOUR-MAST27-SSCH</td><td>$0.18</td><td>40.00</td><td>47658.59</td><td>active</td><td><span class="pill live">Verified (API observed)</span></td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-SSCH" target="_blank" rel="noopener">API market endpoint</a></td></tr>
+              <tr><td>Golf</td><td class="td-mono">KXPGATOUR-MAST27-RMCI</td><td>$0.09</td><td>0.00</td><td>4124.41</td><td>active</td><td><span class="pill warn">Partial</span> (total volume field not captured in truncated chunk; left null in snapshot)</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-RMCI" target="_blank" rel="noopener">API market endpoint</a></td></tr>
+              <tr><td>Golf</td><td class="td-mono">KXPGATOUR-MAST27-SBUR</td><td>$0.032</td><td>0.00</td><td>514.37</td><td>active</td><td><span class="pill live">Verified (API observed)</span></td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-SBUR" target="_blank" rel="noopener">API market endpoint</a></td></tr>
+              <tr><td>Golf</td><td class="td-mono">KXPGATOUR-MAST27-TFLE</td><td>$0.023</td><td>0.00</td><td>490.29</td><td>active</td><td><span class="pill live">Verified (API observed)</span></td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-TFLE" target="_blank" rel="noopener">API market endpoint</a></td></tr>
+              <tr><td>Elections</td><td class="td-mono">KXNEWPOPE-70-PPIZ</td><td>$0.10</td><td>0.00</td><td>11065.33</td><td>active</td><td><span class="pill live">Verified (API observed)</span></td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXNEWPOPE-70-PPIZ" target="_blank" rel="noopener">API market endpoint</a></td></tr>
+              <tr><td>Elections</td><td class="td-mono">KXNEWPOPE-70-LANT</td><td>$0.13</td><td>0.00</td><td>3692.00</td><td>active</td><td><span class="pill live">Verified (API observed)</span></td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXNEWPOPE-70-LANT" target="_blank" rel="noopener">API market endpoint</a></td></tr>
+              <tr><td>Elections</td><td class="td-mono">KXNEWPOPE-70-PPAR</td><td>$0.54</td><td>0.00</td><td>5113.00</td><td>active</td><td><span class="pill live">Verified (API observed)</span></td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXNEWPOPE-70-PPAR" target="_blank" rel="noopener">API market endpoint</a></td></tr>
+              <tr><td>Elections</td><td class="td-mono">KXNEWPOPE-70-FAMB</td><td>$0.11</td><td>0.00</td><td>1833.00</td><td>active</td><td><span class="pill live">Verified (API observed)</span></td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXNEWPOPE-70-FAMB" target="_blank" rel="noopener">API market endpoint</a></td></tr>
+              <tr><td>Elections</td><td class="td-mono">KXNEXTNATOSECGEN-99-ULEY</td><td>$0.01</td><td>0.00</td><td>11240.00</td><td>active</td><td><span class="pill live">Verified (API observed)</span></td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXNEXTNATOSECGEN-99-ULEY" target="_blank" rel="noopener">API market endpoint</a></td></tr>
+              <tr><td>Culture (Entertainment)</td><td class="td-mono">KXCRITICSSCORE-27-ODY</td><td>$0.00</td><td>0.00</td><td>0.00</td><td>active</td><td><span class="pill warn">Verified but illiquid</span> (zero bids/asks/volume/OI)</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXCRITICSSCORE-27-ODY" target="_blank" rel="noopener">API market endpoint</a></td></tr>
+              <tr><td>Culture (Entertainment)</td><td class="td-mono">KXCRITICSSCORE-27-DUN</td><td>$0.00</td><td>0.00</td><td>0.00</td><td>active</td><td><span class="pill warn">Verified but illiquid</span> (zero bids/asks/volume/OI)</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXCRITICSSCORE-27-DUN" target="_blank" rel="noopener">API market endpoint</a></td></tr>
+              <tr><td>Culture (Entertainment)</td><td class="td-mono">KXCRITICSSCORE-27-WIL</td><td>$0.00</td><td>0.00</td><td>0.00</td><td>active</td><td><span class="pill warn">Verified but illiquid</span> (zero bids/asks/volume/OI)</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXCRITICSSCORE-27-WIL" target="_blank" rel="noopener">API market endpoint</a></td></tr>
+              <tr><td>Culture (Entertainment)</td><td class="td-mono">KXCRITICSSCORE-27-PRO</td><td>$0.00</td><td>0.00</td><td>0.00</td><td>active</td><td><span class="pill warn">Verified but illiquid</span> (zero bids/asks/volume/OI)</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXCRITICSSCORE-27-PRO" target="_blank" rel="noopener">API market endpoint</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card mb-16">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">C) Topic mapping / classification (transparent)</h2>
+            <p class="card-sub">How the dashboard maps Kalshi markets to the five required topics. This is a UI classification rule, not a Kalshi-native field (except category/tags where noted).</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Dashboard topic</th><th>Mapping rule</th><th>Evidence from official API</th><th>Status</th><th>Official source</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Gas prices</td>
+                <td>Match series/event/market text containing "gas" and series tickers like KXAAAGASM (gas month average). Also uses Economics category context.</td>
+                <td>KXAAAGASM event observed in demo API with category "Economics" and title "Gas prices in the US in Dec 2026?". Settlement source AAA.</td>
+                <td><span class="pill live">Verified</span></td>
+                <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/events?status=open&with_nested_markets=true&series_ticker=KXAAAGASM" target="_blank" rel="noopener">Demo API (KXAAAGASM)</a></td>
+              </tr>
+              <tr>
+                <td>Elections</td>
+                <td>Kalshi category "Elections" OR "Politics" with election keywords (election, president, senate, house, governor, vote, ballot, pope, nato secgen etc.).</td>
+                <td>Categories/tags observed via /search/tags_by_categories and series categories. Elections-category events (KXNEWPOPE-70, KXNEXTNATOSECGEN-99) observed.</td>
+                <td><span class="pill live">Verified</span></td>
+                <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/search/tags_by_categories" target="_blank" rel="noopener">Demo API (tags_by_categories)</a></td>
+              </tr>
+              <tr>
+                <td>Culture</td>
+                <td>Mapped to Kalshi "Entertainment" category + culture keywords (oscars, emmys, grammys, box office, album, movie, critics choice, etc.). "Culture" is a dashboard label.</td>
+                <td>Entertainment category exists in taxonomy; KXCRITICSSCORE series observed with category "Entertainment". No "Culture" category name in Kalshi taxonomy.</td>
+                <td><span class="pill warn">Transparent mapping</span></td>
+                <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/search/tags_by_categories" target="_blank" rel="noopener">Demo API (tags_by_categories)</a></td>
+              </tr>
+              <tr>
+                <td>Crypto</td>
+                <td>Kalshi category "Crypto" OR crypto keywords/series (BTC, ETH, SOL, KXBTC*, etc.).</td>
+                <td>Crypto category observed in taxonomy; KXBTC15M and KXBTCD events observed with category "Crypto".</td>
+                <td><span class="pill live">Verified</span></td>
+                <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/events?status=open&with_nested_markets=true&series_ticker=KXBTC15M" target="_blank" rel="noopener">Demo API (KXBTC15M)</a></td>
+              </tr>
+              <tr>
+                <td>Golf</td>
+                <td>Golf keywords/series (PGA, Masters, LIV, KXPGATOUR, KXMASTERS, KXPGA).</td>
+                <td>KXPGATOUR event KXPGATOUR-MAST27 observed (category Sports) with active liquid markets.</td>
+                <td><span class="pill live">Verified</span></td>
+                <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/events?status=open&with_nested_markets=true&series_ticker=KXPGATOUR" target="_blank" rel="noopener">Demo API (KXPGATOUR)</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card mb-16">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">D) Connector / integration verification</h2>
+            <p class="card-sub">What was actually tested in this session. Read-only probes unless noted.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>System</th><th>Action attempted</th><th>Observed result</th><th>Status</th><th>Evidence / source</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>GitHub (connector tool)</td>
+                <td>list_connector_tools("github")</td>
+                <td>Connector reported unsupported in Arena connector list.</td>
+                <td><span class="pill bad">Unsupported (connector)</span></td>
+                <td><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">GitHub repo (git/gh used instead)</a></td>
+              </tr>
+              <tr>
+                <td>GitHub (git/gh CLI)</td>
+                <td>git status/log/remote; gh auth available per environment</td>
+                <td>Local git repo available; push/PR to be performed via git/gh.</td>
+                <td><span class="pill live">Available</span></td>
+                <td><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">GitHub repo</a></td>
+              </tr>
+              <tr>
+                <td>Vercel</td>
+                <td>get_authenticated_user</td>
+                <td>Authenticated as itchywonton558@gmail.com (user id Dtjq47stui7trJAyrLf84MpI, team team_1PO690pd8KUEuhobrcjm5wTG).</td>
+                <td><span class="pill live">Verified</span></td>
+                <td><a href="https://vercel.com/docs" target="_blank" rel="noopener">Vercel docs (official)</a></td>
+              </tr>
+              <tr>
+                <td>Supabase</td>
+                <td>list_organizations</td>
+                <td>Organization visible: "itchywonton558-del's Org" (koqgajiriljkkvbqjgmc).</td>
+                <td><span class="pill live">Verified</span></td>
+                <td><a href="https://supabase.com/docs" target="_blank" rel="noopener">Supabase docs (official)</a></td>
+              </tr>
+              <tr>
+                <td>Linear</td>
+                <td>get_users (is_me)</td>
+                <td>Authenticated as Colby M (itchywonton558@gmail.com), admin, active.</td>
+                <td><span class="pill live">Verified</span></td>
+                <td><a href="https://linear.app/docs" target="_blank" rel="noopener">Linear docs (official)</a></td>
+              </tr>
+              <tr>
+                <td>Notion</td>
+                <td>get_bot_user</td>
+                <td>Bot "Merge" connected; workspace "Colby M’s Space" (owner Colby M).</td>
+                <td><span class="pill live">Verified</span></td>
+                <td><a href="https://developers.notion.com/" target="_blank" rel="noopener">Notion API docs (official)</a></td>
+              </tr>
+              <tr>
+                <td>Google Drive</td>
+                <td>list_files (page_size=5)</td>
+                <td>Connector authenticated; returned 3 shared files (not owned by user). No project file created by this session at time of probe.</td>
+                <td><span class="pill live">Verified (read)</span></td>
+                <td><a href="https://developers.google.com/drive/api/guides/about-sdk" target="_blank" rel="noopener">Google Drive API docs (official)</a></td>
+              </tr>
+              <tr>
+                <td>Google Sheets</td>
+                <td>list_spreadsheets (page_size=5)</td>
+                <td>Connector authenticated; 0 spreadsheets returned.</td>
+                <td><span class="pill live">Verified (read)</span></td>
+                <td><a href="https://developers.google.com/sheets/api/guides/concepts" target="_blank" rel="noopener">Google Sheets API docs (official)</a></td>
+              </tr>
+              <tr>
+                <td>Google Docs</td>
+                <td>Connector listed as enabled (schema available)</td>
+                <td>Tool schema available in session; document creation attempted during build (see logs).</td>
+                <td><span class="pill warn">See limitations/log</span></td>
+                <td><a href="https://developers.google.com/docs/api" target="_blank" rel="noopener">Google Docs API docs (official)</a></td>
+              </tr>
+              <tr>
+                <td>Google Slides</td>
+                <td>Connector listed as enabled (not required by prompt)</td>
+                <td>Not used (out of scope). No artifact created.</td>
+                <td><span class="pill warn">Not used</span></td>
+                <td><a href="https://developers.google.com/slides/api" target="_blank" rel="noopener">Google Slides API docs (official)</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        This page is a manual-review aid. For the full limitations list see <a href="flagged.html">Flagged for Review</a> and <a href="../docs/CONNECTOR_LIMITATIONS.md">docs/CONNECTOR_LIMITATIONS.md</a>.
+      </div>
+    </main>
+  </div>
 </body>
 </html>

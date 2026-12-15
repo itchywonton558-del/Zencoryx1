@@ -1,35 +1,128 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Source-linked Kalshi demo market monitor for gas prices, elections, culture, crypto and golf.">
-<title>Dashboard (legacy) — Kalshi Demo Desk</title>
-<link rel="stylesheet" href="../assets/site.css">
-
-</head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Dashboard — Zencoryx1</title><link rel="stylesheet" href="assets/style.css"></head>
 <body>
-<a class="skip" href="#content">Skip to content</a>
-<header class="site-header"><div class="wrap">
-<div class="brand"><span>K</span> KALSHI / DEMO DESK</div>
-<nav class="primary" aria-label="Primary navigation"><a href="../index.html">Overview</a><a href="../dashboard.html">Dashboard</a><a href="../pages/gas-prices.html">Gas</a><a href="../pages/elections.html">Elections</a><a href="../pages/culture.html">Culture</a><a href="../pages/crypto.html">Crypto</a><a href="../pages/golf.html">Golf</a><a href="../pages/executive-summary.html">Summary</a><a href="../pages/sources.html">Sources</a><a href="../pages/connections.html">Connections</a><a href="../pages/verification.html">Verification</a><a href="../pages/flagged-review.html">Flagged</a></nav>
-</div></header>
-<main id="content" class="alias">
+<header class="top"><div class="brand">Zencoryx1 <small>Live Dashboard · <span id="modeBadge" class="badge sim">SIMULATED</span> · <span id="clock"></span></small></div>
+<nav class="main">
+<a href="index.html">Home</a><a class="active" href="dashboard.html">Live Dashboard</a><a href="topics.html">Topics</a>
+<a href="portfolio.html">Portfolio</a><a href="strategies.html">Strategies</a><a href="connections.html">Connections</a>
+<a href="verification.html">Verification</a><a href="flagged.html">Flagged for Review</a><a href="executive-summary.html">Executive Summary</a>
+</nav></header>
+<main class="wrap">
+<h1>Live Dashboard</h1>
+<p id="liveNote" class="muted">Starting…</p>
+<p style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+  <button class="secondary" id="connectApi">Connect live Kalshi demo</button>
+  <button class="secondary" id="refreshLive">Refresh live data</button>
+  <button class="secondary" id="backToSim">Back to SIMULATED</button>
+  <label class="small muted">Backend API (optional): <input id="apiUrl" placeholder="https://your-backend.vercel.app/api" size="34"></label>
+</p>
+<p class="small muted">Live mode fetches public demo markets from Kalshi (<code>GET /markets?status=open</code>) and filters to the 5 topics only: Gas Prices, Elections, Culture, Crypto, Golf. If CORS blocks direct browser fetch, deploy <code>server/</code> and pass <code>?api=&lt;backend&gt;/api</code> (e.g. <code>?api=https://zencoryx1-kalshi-relay.vercel.app/api</code>). All real values shown come from API responses; missing values stay blank. "Highest dollar amount" is interpreted as highest 24h contract volume (<code>volume_24h_fp</code>, official market field) because Kalshi's public market response exposes contract volume/notional fields; no dollar-volume field is fabricated.</p>
 
-<section class="card">
-<div class="eyebrow">Legacy mirror</div><h1>Dashboard</h1>
-<p class="lead">This page is retained so old links do not break. It is not the canonical dashboard. The final integration combined all parallel-session work into one clean, source-linked site.</p>
-<div class="notice"><strong>Canonical destination:</strong> <a href="../dashboard.html" target="_blank" rel="noopener">Canonical dashboard</a></div>
-<p>Use the navigation above for the landing page, dashboard, five category subpages, executive summary, source register, connected-tool limitations, verification log, and Flagged for Review.</p>
-<p class="muted">Legacy implementations remain in the repository for audit, but they may contain stale claims about live data. Only the canonical pages are used for final verification.</p>
-<a class="source-link" href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">GitHub Pages docs</a>
-</section>
+<div class="kpi">
+  <div class="k"><span class="muted small">Selected event</span><br><b id="selTitle">—</b><br><span class="small muted"><a id="selLink" href="#" target="_blank" rel="noopener">—</a> · <span id="selStatus">—</span></span></div>
+  <div class="k"><span class="muted small">Price (YES)</span><br><b id="selPrice">—</b></div>
+  <div class="k"><span class="muted small">Model prob</span><br><b id="selModel">—</b><br><span class="small muted">Sim only (live = no model)</span></div>
+  <div class="k"><span class="muted small">Bankroll (sim paper)</span><br><b id="bankroll">$10,000.00</b></div>
+  <div class="k"><span class="muted small">Alerts (≥ $0.10)</span><br><b id="alertCount">0</b></div>
+  <div class="k"><span class="muted small">Paper trades</span><br><b id="tradeCount">0</b></div>
+</div>
+
+<div class="tabs" role="tablist" aria-label="Topic filter">
+  <button class="active" data-topic="all">All topics</button>
+  <button data-topic="gas">Gas Prices</button>
+  <button data-topic="elections">Elections</button>
+  <button data-topic="culture">Culture</button>
+  <button data-topic="crypto">Crypto</button>
+  <button data-topic="golf">Golf</button>
+</div>
+
+<div id="topicSummary" class="kpi" style="margin-bottom:12px"></div>
+
+<div class="card">
+  <h2>Events (highest 24h volume first)</h2>
+  <p class="small muted">Sorted by reported 24h volume (contracts), then total volume. Topic classification is keyword-based and reviewed in <a href="flagged.html">Flagged</a>. Only the 5 requested topics are shown.</p>
+  <div id="eventList" class="event-list"></div>
+</div>
+
+<div class="grid cols-2" style="margin-top:14px">
+  <div class="card">
+    <h2>Price chart</h2>
+    <p class="small muted">X = time · Y = contract price ($0–$1) · <span style="color:var(--warn)">●</span> = swing ≥ $0.10 · <span style="color:var(--accent2)">●</span> = latest price</p>
+    <label>Window:
+      <select id="windowSel">
+        <option value="30">30 seconds</option>
+        <option value="300">5 minutes</option>
+        <option value="3600">1 hour</option>
+      </select>
+    </label>
+    <canvas id="priceChart" class="chart" height="280"></canvas>
+    <p style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px">
+      <button class="secondary" id="resolveSel">Resolve selected now (sim only)</button>
+      <label><input type="checkbox" id="autoTrade"> Auto paper trading (4 strategies)</label>
+      <span class="small muted">Paper trades use simulated fills on current prices; not real exchange fills.</span>
+    </p>
+  </div>
+  <div class="card">
+    <h2>Order book / liquidity</h2>
+    <p class="small muted">Contracts available at each price. Live mode shows YES/NO bids from Kalshi orderbook (bids only per API; asks implied). Sim mode shows simulated depth.</p>
+    <p><button class="secondary" id="refreshBook">Refresh order book</button></p>
+    <table id="bookTable"></table>
+  </div>
+</div>
+
+<div class="grid cols-2" style="margin-top:14px">
+  <div class="card"><h2>🔔 All-events alert chat <span class="small muted">(swings ≥ $0.10)</span></h2><ul id="allChat" class="chat"></ul></div>
+  <div class="card"><h2>⭐ High-ROI alert chat <span class="small muted">(model filter)</span></h2><ul id="roiChat" class="chat"></ul>
+  <p class="small muted">High-ROI filter: ROI ≥ 25% and edge ≥ $0.05 where edge = model − price, ROI = edge / price. In LIVE mode there is no model (model = —), so only SIMULATED alerts can qualify as “High ROI”. This is intentional to avoid fabricated signals.</p></div>
+</div>
+<p><button class="secondary" id="clearChats">Clear chats</button></p>
+
+<div class="card"><h2>Recent swing alerts (table)</h2><table id="alertsTable"></table></div>
+
+<div class="grid cols-2" style="margin-top:14px">
+  <div class="card">
+    <h2>Execute DEMO trade (via backend)</h2>
+    <p class="small muted">Places a real order on the <b>Kalshi demo</b> API through your configured signed backend. Requires backend env vars <code>KALSHI_KEY_ID</code> + <code>KALSHI_PRIVATE_KEY</code> (or <code>KALSHI_PRIVATE_KEY_PEM</code>). Never paste keys into the browser. Demo environment only.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:end">
+      <label>Side<br><select id="orderSide"><option value="yes">YES</option><option value="no">NO</option></select></label>
+      <label>Action<br><select id="orderAction"><option value="buy">Buy</option><option value="sell">Sell</option></select></label>
+      <label>Count<br><input id="orderCount" type="number" min="1" value="1" style="width:90px"></label>
+      <label>Limit price ($)<br><input id="orderPrice" type="number" min="0.01" max="0.99" step="0.01" value="0.50" style="width:110px"></label>
+      <button id="placeOrderBtn">Place demo order</button>
+    </div>
+    <p id="orderMsg" class="small muted" style="margin-top:8px"></p>
+    <p class="small muted">Safety: the backend should enforce demo base URL and order gating. Review <code>server/</code> before enabling. See <a href="https://docs.kalshi.com/api-reference/orders/create-order" target="_blank" rel="noopener">Kalshi Create Order docs</a> (official).</p>
+  </div>
+  <div class="card">
+    <h2>Kalshi demo account (live, via backend)</h2>
+    <p class="small muted">Reads <code>/portfolio/balance</code>, <code>/portfolio/positions</code>, <code>/portfolio/orders</code> through the signed backend.</p>
+    <p><button class="secondary" id="refreshAccount">Refresh account</button></p>
+    <div id="accountPanel" class="small"></div>
+  </div>
+</div>
+
+<div class="grid cols-2" style="margin-top:14px">
+  <div class="card"><h2>Simulated/paper trades</h2><table id="tradesTable"></table></div>
+  <div class="card"><h2>Resolutions (Yes / No)</h2><table id="resolutionsTable"></table></div>
+</div>
+
+<div class="card" style="margin-top:14px"><h2>Portfolio equity (paper, simulated fills)</h2><canvas id="equityChart" class="mini" height="120"></canvas>
+<table id="pnlByTopic" style="margin-top:10px"></table></div>
+
+<div class="card" style="margin-top:14px"><h2>How to make this more live &amp; interactive (suggestions)</h2>
+<ol>
+  <li><b>WebSocket streaming:</b> relay Kalshi <code>ticker</code>/<code>trade</code> channels through the backend for sub-second ticks; keep the 10s poll as fallback. (Official WS: <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments</a>.)</li>
+  <li><b>Catalyst timeline:</b> align swing markers with timestamped news/RSS (EIA releases, FEC filings, PGA leaderboards). Current links are topic-level official sources; per-article causality is <i>unverified</i> until timestamp-matched.</li>
+  <li><b>Multi-event overlay:</b> plot top-5 events per topic on one chart with toggleable series.</li>
+  <li><b>Depth chart:</b> cumulative contracts vs price (extends the order-book table) using orderbook snapshots.</li>
+  <li><b>Sound + desktop notifications</b> on ≥ $0.10 swings; pause/resume per topic.</li>
+  <li><b>Supabase persistence:</b> save ticks/alerts/trades so history survives reloads (schema in <code>supabase/schema.sql</code>).</li>
+  <li><b>Backtest mode:</b> replay resolved history through each strategy before trusting ROI signals.</li>
+  <li><b>Signed backend on Vercel:</b> set <code>KALSHI_KEY_ID</code> + <code>KALSHI_PRIVATE_KEY</code> env vars and open <code>dashboard.html?api=&lt;backend&gt;/api</code>.</li>
+</ol></div>
 
 </main>
-<footer class="footer">
-<span>Demo environment · verified snapshots · not investment advice · no private key stored</span>
-<span><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">Repository</a> · <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">GitHub Pages docs</a> · <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Key security</a></span>
-</footer>
-
-</body>
-</html>
+<footer>Zencoryx1 · Kalshi <b>demo</b> only · <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">Official API environments</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a> · <a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">Get Orderbook</a> · Simulated/paper data labeled SIMULATED</footer>
+<script src="assets/sim.js"></script><script src="assets/app.js"></script>
+</body></html>

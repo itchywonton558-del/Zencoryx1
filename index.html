@@ -1,75 +1,202 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Source-linked Kalshi demo market monitor for gas prices, elections, culture, crypto and golf.">
-<title>Overview — Kalshi Demo Desk</title>
-<link rel="stylesheet" href="assets/site.css">
-
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zencoryx — Kalshi Demo Dashboard</title>
+  <meta name="description" content="Kalshi demo market dashboard for gas prices, elections, culture, crypto, and golf. Live tracking, swing alerts, paper trading, and verified sources." />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    .landing-hero { padding: 28px 0 10px; }
+    .landing-hero h1 { font-size: 34px; line-height: 1.15; margin: 0 0 10px; letter-spacing: -0.02em; }
+    .landing-hero p { font-size: 16px; color: var(--muted); max-width: 860px; margin: 0; }
+    .landing-grid { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:16px; margin-top: 22px; }
+    .landing-card { display:block; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px; box-shadow:var(--shadow); transition: transform .12s ease, box-shadow .12s ease; }
+    .landing-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(16,24,40,.08); }
+    .landing-card .kicker { font-size:12px; font-weight:700; color:var(--primary); text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px; }
+    .landing-card h2 { margin:0 0 8px; font-size:20px; }
+    .landing-card p { margin:0; color:var(--muted); font-size:14px; }
+    .landing-card .go { margin-top:14px; display:inline-block; font-weight:600; font-size:14px; }
+    .topic-pills { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+    .section-title { margin: 28px 0 10px; font-size: 18px; }
+    @media (max-width: 1000px){ .landing-grid{ grid-template-columns: 1fr; } .landing-hero h1{font-size:28px;} }
+  </style>
 </head>
 <body>
-<a class="skip" href="#content">Skip to content</a>
-<header class="site-header"><div class="wrap">
-<div class="brand"><span>K</span> KALSHI / DEMO DESK</div>
-<nav class="primary" aria-label="Primary navigation"><a class="active" href="index.html">Overview</a><a href="dashboard.html">Dashboard</a><a href="pages/gas-prices.html">Gas</a><a href="pages/elections.html">Elections</a><a href="pages/culture.html">Culture</a><a href="pages/crypto.html">Crypto</a><a href="pages/golf.html">Golf</a><a href="pages/executive-summary.html">Summary</a><a href="pages/sources.html">Sources</a><a href="pages/connections.html">Connections</a><a href="pages/verification.html">Verification</a><a href="pages/flagged-review.html">Flagged</a></nav>
-</div></header>
-<main id="content">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">Z</div>
+        <div>
+          <div class="brand-name">Zencoryx</div>
+          <div class="brand-sub">Kalshi Demo Dashboard</div>
+        </div>
+      </div>
 
-<section class="hero">
-<div class="hero-main">
-<div class="eyebrow">Kalshi demo · source-linked market monitor</div>
-<h1>See the move. Verify the source.</h1>
-<p class="lead">A clean dashboard for gas prices, elections, culture, crypto, and golf. It tracks observed contract prices, ≥ $0.10 swings, order-book depth, resolution state, and deterministic simulated strategy backtests—without inventing market data or exposing a private key.</p>
-<div class="badges"><span class="badge">Demo only</span><span class="badge">Verified REST snapshot</span><span class="badge warn">No authenticated WebSocket</span><span class="badge danger">Private key flagged</span></div>
-<div class="button-row"><a class="btn" href="dashboard.html">Open dashboard</a><a class="btn secondary" href="pages/flagged-review.html">Flagged for Review</a></div>
-</div>
-<aside class="hero-side">
-<h2>Data honesty</h2>
-<p>Every value shown in a table comes from an official Kalshi demo API response or official documentation. Dollar volume, account balance, positions, second-level prices, ROI model scores, and causal news attribution are left blank when they cannot be verified.</p>
-<p class="small muted">Snapshot: <span class="mono">2026-12-14T23:19:00Z</span></p>
-<a class="source-link" href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">Public market-data docs</a>
-</aside>
-</section>
-<section class="section"><h2>Five focused topics</h2><p class="muted">Topics stay separate; events within a topic remain grouped.</p><div class="grid five"><a class="card topic-card" href="pages/gas-prices.html">
-<div class="icon">⛽</div><h3>Gas Prices</h3>
-<p>Verified series, active market snapshot, source links, and clearly blank unverified fields.</p>
-<span class="source-link">Open category →</span></a><a class="card topic-card" href="pages/elections.html">
-<div class="icon">▤</div><h3>Elections</h3>
-<p>Verified series, active market snapshot, source links, and clearly blank unverified fields.</p>
-<span class="source-link">Open category →</span></a><a class="card topic-card" href="pages/culture.html">
-<div class="icon">✦</div><h3>Culture</h3>
-<p>Verified series, active market snapshot, source links, and clearly blank unverified fields.</p>
-<span class="source-link">Open category →</span></a><a class="card topic-card" href="pages/crypto.html">
-<div class="icon">₿</div><h3>Crypto</h3>
-<p>Verified series, active market snapshot, source links, and clearly blank unverified fields.</p>
-<span class="source-link">Open category →</span></a><a class="card topic-card" href="pages/golf.html">
-<div class="icon">⛳</div><h3>Golf</h3>
-<p>Verified series, active market snapshot, source links, and clearly blank unverified fields.</p>
-<span class="source-link">Open category →</span></a></div></section>
-<section class="section grid two">
-<div class="card"><h2>What is included</h2><ul class="clean">
-<li>Simplified price chart with time on X and YES contract price on Y.</li>
-<li>Two scrolling streams: all ≥ $0.10 swings and a transparent heuristic watchlist.</li>
-<li>Order-book snapshot with contracts available at each verified price level.</li>
-<li>Resolution tracker with YES / NO outcomes and blank outcomes for active markets.</li>
-<li>Deterministic simulated trades categorized by strategy; no real orders are sent.</li>
-</ul><a class="source-link" href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Candlestick docs</a></div>
-<div class="card"><h2>What is not claimed</h2><ul class="clean">
-<li>No live WebSocket connection or second-level tick stream.</li>
-<li>No demo-account balance, positions, fills, or order execution.</li>
-<li>No validated high-ROI model or causal explanation for a price jump.</li>
-<li>No dollar-volume ranking; only reported contract volume is available.</li>
-<li>No private key in browser code, repository, connected apps, or deployment.</li>
-</ul><a class="source-link" href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Kalshi key guidance</a></div>
-</section>
-<div class="notice warn"><strong>Flagged items do not block the site.</strong> See the <a href="pages/flagged-review.html" target="_blank" rel="noopener">Flagged for Review page</a> for security, data, deployment, and connected-tool limitations.</div>
+      <nav class="nav-group">
+        <div class="nav-label">Dashboard</div>
+        <a class="nav-item active" href="index.html"><span class="nav-dot"></span>Landing</a>
+        <a class="nav-item" href="overview.html"><span class="nav-dot"></span>Live Overview</a>
+        <a class="nav-item" href="pages/events.html"><span class="nav-dot"></span>Events &amp; Markets</a>
+        <a class="nav-item" href="pages/alerts.html"><span class="nav-dot"></span>Swing Alerts</a>
+        <a class="nav-item" href="pages/portfolio.html"><span class="nav-dot"></span>Paper Portfolio</a>
+        <a class="nav-item" href="pages/analytics.html"><span class="nav-dot"></span>Strategy Analytics</a>
+      </nav>
 
-</main>
-<footer class="footer">
-<span>Demo environment · verified snapshots · not investment advice · no private key stored</span>
-<span><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">Repository</a> · <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">GitHub Pages docs</a> · <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Key security</a></span>
-</footer>
+      <nav class="nav-group">
+        <div class="nav-label">Verification</div>
+        <a class="nav-item" href="pages/sources.html"><span class="nav-dot"></span>Sources &amp; Verification</a>
+        <a class="nav-item" href="pages/flagged.html"><span class="nav-dot"></span>Flagged for Review</a>
+        <a class="nav-item" href="pages/about.html"><span class="nav-dot"></span>Executive Summary</a>
+      </nav>
 
+      <nav class="nav-group">
+        <div class="nav-label">Live Dashboard (session-1ce6e992)</div>
+        <a class="nav-item" href="dashboard.html"><span class="nav-dot"></span>Live Dashboard · dual chats</a>
+        <a class="nav-item" href="analysis.html"><span class="nav-dot"></span>Analysis &amp; Findings</a>
+        <a class="nav-item" href="verification.html"><span class="nav-dot"></span>Verification (row sources)</a>
+        <a class="nav-item" href="flagged.html"><span class="nav-dot"></span>Flagged F-01…F-10</a>
+      </nav>
+
+      <nav class="nav-group">
+        <div class="nav-label">Other Views (repo)</div>
+        <a class="nav-item" href="gas.html"><span class="nav-dot"></span>⛽ Category: Gas</a>
+        <a class="nav-item" href="elections.html"><span class="nav-dot"></span>🗳 Category: Elections</a>
+        <a class="nav-item" href="culture.html"><span class="nav-dot"></span>🎭 Category: Culture</a>
+        <a class="nav-item" href="crypto.html"><span class="nav-dot"></span>₿ Category: Crypto</a>
+        <a class="nav-item" href="golf.html"><span class="nav-dot"></span>⛳ Category: Golf</a>
+        <a class="nav-item" href="docs/index.html"><span class="nav-dot"></span>Docs Site</a>
+        <a class="nav-item" href="docs/kalshi-live/index.html"><span class="nav-dot"></span>🟢 Live Desk · live demo data (collector)</a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div><strong>Environment:</strong> Kalshi Demo (mock funds)</div>
+        <div style="margin-top:6px;"><strong>Topics:</strong> Gas, Elections, Culture, Crypto, Golf</div>
+        <div style="margin-top:6px;">No API keys/private keys stored in this repo.</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="landing-hero">
+        <div class="pill demo" style="margin-bottom:12px;">Kalshi Demo · Public Market Data · Verified Sources</div>
+        <h1>Track the markets that matter.<br/>See swings before they surprise you.</h1>
+        <p>
+          Zencoryx is a clean Kalshi demo dashboard focused on the highest-dollar-amount live events in five topics:
+          <strong>gas prices, elections, culture, crypto, and golf</strong>. It monitors price swings (≥ $0.10), shows
+          real-time alert feeds, tracks resolution outcomes, and supports paper-trade strategy testing — with official source links on every table row.
+        </p>
+        <div class="topic-pills">
+          <span class="pill">⛽ Gas prices</span>
+          <span class="pill">🗳️ Elections</span>
+          <span class="pill">🎬 Culture</span>
+          <span class="pill">₿ Crypto</span>
+          <span class="pill">⛳ Golf</span>
+        </div>
+      </div>
+
+      <div class="landing-grid">
+        <a class="landing-card" href="overview.html">
+          <div class="kicker">Start here</div>
+          <h2>Live Overview</h2>
+          <p>Top markets by 24h dollar-volume proxy, live status, swing alerts, and a price chart. Polls the official Kalshi demo API in your browser.</p>
+          <span class="go">Open live overview →</span>
+        </a>
+        <a class="landing-card" href="pages/events.html">
+          <div class="kicker">Markets</div>
+          <h2>Events &amp; Markets</h2>
+          <p>Topic-filtered events and markets with bid/ask, volume, open interest, liquidity/orderbook snapshot, and official source links.</p>
+          <span class="go">Browse markets →</span>
+        </a>
+        <a class="landing-card" href="pages/alerts.html">
+          <div class="kicker">Signals</div>
+          <h2>Swing Alerts</h2>
+          <p>Two scrolling feeds: all tracked swings ≥ $0.10 and a selective “model-liked high ROI” rule-based filter for higher-liquidity moves.</p>
+          <span class="go">View alerts →</span>
+        </a>
+      </div>
+
+      <div class="landing-grid" style="margin-top:16px;">
+        <a class="landing-card" href="pages/portfolio.html">
+          <div class="kicker">Simulation</div>
+          <h2>Paper Portfolio</h2>
+          <p>Simulate trades on live/snapshot prices, track P&amp;L, and follow markets until resolution (yes/no). No real orders placed.</p>
+          <span class="go">Open portfolio →</span>
+        </a>
+        <a class="landing-card" href="pages/analytics.html">
+          <div class="kicker">Analysis</div>
+          <h2>Strategy Analytics</h2>
+          <p>Compare momentum, mean-reversion, and liquidity-filter strategies by win rate and realized P&amp;L. Transparent rules, no hidden model.</p>
+          <span class="go">See analytics →</span>
+        </a>
+        <a class="landing-card" href="pages/sources.html">
+          <div class="kicker">Trust</div>
+          <h2>Sources &amp; Verification</h2>
+          <p>Every market row links to an official Kalshi API/page source. Unverified values are left blank and listed on the Flagged for Review page.</p>
+          <span class="go">Review sources →</span>
+        </a>
+      </div>
+
+      <h2 class="section-title">Category subpages — one desk per topic</h2>
+      <div class="landing-grid">
+        <a class="landing-card" href="gas.html">
+          <div class="kicker">Category</div><h2>⛽ Gas Prices</h2>
+          <p>Per-topic desk preset to gas markets — gasoline, diesel, US average price headlines.</p>
+          <span class="go">Open gas desk →</span>
+        </a>
+        <a class="landing-card" href="elections.html">
+          <div class="kicker">Category</div><h2>🗳 Elections</h2>
+          <p>Per-topic desk preset to election and political markets.</p>
+          <span class="go">Open elections desk →</span>
+        </a>
+        <a class="landing-card" href="culture.html">
+          <div class="kicker">Category</div><h2>🎭 Culture</h2>
+          <p>Per-topic desk preset to culture, entertainment and pop-culture markets.</p>
+          <span class="go">Open culture desk →</span>
+        </a>
+        <a class="landing-card" href="crypto.html">
+          <div class="kicker">Category</div><h2>₿ Crypto</h2>
+          <p>Per-topic desk preset to cryptocurrency price markets.</p>
+          <span class="go">Open crypto desk →</span>
+        </a>
+        <a class="landing-card" href="golf.html">
+          <div class="kicker">Category</div><h2>⛳ Golf</h2>
+          <p>Per-topic desk preset to golf tournament and player markets.</p>
+          <span class="go">Open golf desk →</span>
+        </a>
+        <a class="landing-card" href="dashboard.html">
+          <div class="kicker">All topics</div><h2>📡 Live Dashboard</h2>
+          <p>Dual scrolling chats (≥$0.10 swings), price chart with sec/min/hour ranges, liquidity depth, resolutions, paper trading.</p>
+          <span class="go">Open live dashboard →</span>
+        </a>
+      </div>
+
+      <h2 class="section-title">Important notes (honest)</h2>
+      <div class="grid-2">
+        <div class="card card-pad">
+          <h3 style="margin:0 0 8px;font-size:15px;">Demo + safety</h3>
+          <ul class="note-list">
+            <li>Uses Kalshi <strong>demo</strong> environment/public market data. Demo markets may not reflect real prices.</li>
+            <li>No private keys or API secrets are stored in this repo. The provided demo key was not embedded.</li>
+            <li>Paper trades are simulated locally in your browser; no real orders are sent.</li>
+          </ul>
+        </div>
+        <div class="card card-pad">
+          <h3 style="margin:0 0 8px;font-size:15px;">Verification</h3>
+          <ul class="note-list">
+            <li>Official docs: <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments</a>, <a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">market data quick start</a>, <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">API keys</a>.</li>
+            <li>If a value cannot be confirmed from an official source, it is left blank and flagged.</li>
+            <li>See <a href="pages/flagged.html">Flagged for Review</a> for limitations (CORS/fallback, auth not executed, topic mapping notes).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        Not financial advice. For research/demo use only. 
+        Official Kalshi docs: <a href="https://docs.kalshi.com" target="_blank" rel="noopener">docs.kalshi.com</a> · 
+        Demo API: <a href="https://external-api.demo.kalshi.co/trade-api/v2" target="_blank" rel="noopener">external-api.demo.kalshi.co/trade-api/v2</a>
+      </div>
+    </main>
+  </div>
+<p class="final-audit-link"><a href="audit/index.html"><strong>Open the source-linked final integration audit site →</strong></a></p>
 </body>
 </html>

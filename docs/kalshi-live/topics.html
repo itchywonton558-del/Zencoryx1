@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topics — Kalshi Demo live desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="topics">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Kalshi DEMO live desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span></div>
+  <nav class="main" id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <h1>Topics</h1>
+  <p class="lead">Five topics only — gas prices, elections, culture, crypto, golf. Each topic has its own page; events inside a topic are grouped together. Topics are kept separate so a trader can scan one subject at a time without mixing markets.</p>
+  <div class="grid k3">
+    <a class="card" style="display:block;color:inherit" href="gas-prices.html"><h3>⛽ Gas prices</h3><div class="small muted">National average gas prices, gasoline, diesel, crude oil price markets.</div></a>
+    <a class="card" style="display:block;color:inherit" href="elections.html"><h3>🗳 Elections</h3><div class="small muted">Federal, state and foreign elections, nominations, votes, parliaments.</div></a>
+    <a class="card" style="display:block;color:inherit" href="culture.html"><h3>🎭 Culture</h3><div class="small muted">Film, TV, music, awards, box office, celebrity and pop-culture events.</div></a>
+    <a class="card" style="display:block;color:inherit" href="crypto.html"><h3>₿ Crypto</h3><div class="small muted">Bitcoin, Ethereum, Solana, XRP, Dogecoin and other crypto price markets.</div></a>
+    <a class="card" style="display:block;color:inherit" href="golf.html"><h3>⛳ Golf</h3><div class="small muted">PGA Tour, majors, LPGA, Ryder Cup and golf specials.</div></a>
+  </div>
+  <h2>Coverage at the latest snapshot</h2>
+  <div class="tblwrap short"><table>
+    <thead><tr><th>Topic</th><th class="num">Open events</th><th class="num">Open markets</th><th class="num">Est. traded $</th><th class="num">Vol × $1 notional</th><th class="num">Open interest $</th><th>Source</th></tr></thead>
+    <tbody id="topicSummary"></tbody>
+  </table></div>
+  <div class="notice small" style="margin-top:12px"><b>Coverage note:</b> gas prices is the sparsest demo topic — the demo exchange lists only a handful of gas/oil events (found by the deeper open-event sweep). Each topic page shows exactly what the latest collector sweep classified for that topic, or an honest empty state when nothing was found. See <a href="flagged.html">Flagged for review</a>.</div>
+  <footer id="foot"></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Executive Summary — Kalshi Demo</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">Kalshi<span>Demo</span></div>
+  <nav class="nav">
+    <a href="index.html">Home</a>
+    <a href="dashboard.html">Live Dashboard</a>
+    <a href="analysis.html">Analysis</a>
+    <a href="executive-summary.html" class="active">Executive Summary</a>
+    <a href="verification.html">Verification</a>
+    <a href="flagged.html">Flagged for Review</a>
+  </nav>
+</div>
+
+<main>
+  <h1>Executive Summary</h1>
+  <p class="sub">Important details of the Kalshi demo dashboard project — every factual row links to an official source.</p>
+
+  <div class="grid c3" style="margin-bottom:16px">
+    <div class="card"><h3>Scope</h3><div class="stat small">5 topics</div><div class="muted">Gas · Elections · Culture · Crypto · Golf — classified live from API titles</div></div>
+    <div class="card"><h3>Alert threshold</h3><div class="stat small">≥ $0.10</div><div class="muted">Either direction, two scrolling chats (all + high-ROI)</div></div>
+    <div class="card"><h3>Environment</h3><div class="stat small">Demo</div><div class="muted">Mock funds; prices may not reflect real markets <a href="flagged.html">F-05</a></div></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Key facts</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Item</th><th>Value</th><th>Official source</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Recommended demo REST root</td>
+            <td class="mono">https://external-api.demo.kalshi.co/trade-api/v2</td>
+            <td><a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">docs · Demo environment</a></td>
+          </tr>
+          <tr>
+            <td>Alternate demo REST (supported)</td>
+            <td class="mono">https://demo-api.kalshi.co/trade-api/v2</td>
+            <td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">docs · API environments</a></td>
+          </tr>
+          <tr>
+            <td>Recommended demo WebSocket</td>
+            <td class="mono">wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2</td>
+            <td><a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">docs · Demo environment</a></td>
+          </tr>
+          <tr>
+            <td>Alternate demo WebSocket (supported)</td>
+            <td class="mono">wss://demo-api.kalshi.co/trade-api/ws/v2</td>
+            <td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">docs · API environments</a></td>
+          </tr>
+          <tr>
+            <td>Key type supplied for demo account</td>
+            <td>Ed25519 (PKCS#8 PEM)</td>
+            <td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">docs · API keys</a></td>
+          </tr>
+          <tr>
+            <td>Signature payload</td>
+            <td class="mono">timestamp + METHOD + path <b>without query string</b></td>
+            <td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">docs · API keys</a></td>
+          </tr>
+          <tr>
+            <td>Timestamp tolerance</td>
+            <td>±30 seconds of Kalshi's clock (else 401 <code>header_timestamp_expired</code>)</td>
+            <td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">docs · API keys</a></td>
+          </tr>
+          <tr>
+            <td>Credentials shared prod↔demo?</td>
+            <td>No — separate credentials per environment</td>
+            <td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">docs · API environments</a></td>
+          </tr>
+          <tr>
+            <td>Public reads from a browser (markets, orderbook, trades)</td>
+            <td id="es-cors-public">Measured in CI → see <code>data/cors-probe.json</code> <a href="flagged.html">F-01</a></td>
+            <td><a href="verification.html">Verification table V-CORS</a></td>
+          </tr>
+          <tr>
+            <td>Signed requests from a browser (portfolio, orders)</td>
+            <td id="es-cors-signed">Measured in CI → preflight risk <a href="flagged.html">F-03</a></td>
+            <td><a href="verification.html">Verification table V-CORS</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid c2" style="margin-top:14px">
+    <div class="card">
+      <h2 style="margin-top:0">What the dashboard does</h2>
+      <ul>
+        <li>Discovers live open markets and classifies them into the five required topics (keyword match on live titles — no hardcoded ticker list).</li>
+        <li>Streams prices via WebSocket with REST polling fallback; charts price (Y) over time (X) with 5m/15m/1h/6h/24h ranges.</li>
+        <li>Raises alerts on any swing <b>≥ $0.10</b> either direction into <b>two scrolling chats</b>: all events, and a high-ROI model filter.</li>
+        <li>Shows order-book liquidity (contracts available at each price) for the selected market.</li>
+        <li>Tracks events until they resolve and records the official <code>result</code> (Yes/No) — blank if not yet set.</li>
+        <li>Runs automated <b>paper</b> trades under three strategies and categorizes performance by strategy.</li>
+        <li>Displays demo-account portfolio synced by GitHub Actions (signed calls are server-side).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">Limitations for manual review</h2>
+      <ul>
+        <li><b>Sandbox egress:</b> this build environment cannot reach <code>*.kalshi.co</code> (TLS fails) — live verification runs in GitHub Actions and the end-user browser. <a href="flagged.html">F-01</a></li>
+        <li><b>Private key handling:</b> demo key stored only as a GitHub Actions secret, never committed. <a href="flagged.html">F-02</a></li>
+        <li><b>CORS preflight:</b> signed browser requests may be blocked; portfolio sync is server-side. <a href="flagged.html">F-03</a></li>
+        <li><b>GitHub connector:</b> unavailable in-session; <code>gh</code> CLI used instead. <a href="flagged.html">F-04</a></li>
+        <li><b>Demo fidelity:</b> demo prices/behavior may not match production. <a href="flagged.html">F-05</a></li>
+        <li><b>News links on jumps:</b> generated search links — causation not verified. <a href="flagged.html">F-06</a></li>
+        <li>Full list with sources: <a href="flagged.html">Flagged for Review</a>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2 style="margin-top:0">Architecture (one glance)</h2>
+    <pre class="mono" style="overflow-x:auto;background:var(--panel2);padding:12px;border-radius:8px;border:1px solid var(--border)">
+Browser (GitHub Pages / Vercel)
+ ├─ REST  GET  /trade-api/v2/markets|orderbook|trades   ← public, CORS-echo
+ ├─ WS    wss://external-api-ws.demo.kalshi.co/...      ← trade + orderbook ticks
+ └─ reads data/portfolio.json, data/trades.json         ← written by CI
+GitHub Actions (server-side, secret key)
+ ├─ cors-probe.yml   → data/cors-probe.json             ← evidence for F-01/F-03
+ └─ sync.yml         → signs Ed25519 requests → portfolio/trades JSON → Supabase log
+    </pre>
+  </div>
+</main>
+
+<footer>Sources: <a href="https://docs.kalshi.com" target="_blank" rel="noopener">docs.kalshi.com</a> · <a href="verification.html">Verification</a> · <a href="flagged.html">Flagged</a></footer>
+<script src="js/config.js"></script>
+<script>
+// Fill CORS verdicts from measured evidence if present (never guessed)
+fetch("data/cors-probe.json", {cache:"no-store"}).then(r => r.ok ? r.json() : null).then(j => {
+  if (!j) return;
+  const pub = document.getElementById("es-cors-public");
+  const sig = document.getElementById("es-cors-signed");
+  if (pub && j.publicReads) pub.innerHTML = j.publicReads + ' <span class="pill ok">measured</span>';
+  if (sig && j.signedRequests) sig.innerHTML = j.signedRequests + ' <span class="pill warn">measured</span>';
+}).catch(()=>{});
+</script>
+</body>
+</html>

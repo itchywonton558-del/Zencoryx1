@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zencoryx1 — Kalshi Demo live desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="index">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Kalshi DEMO live desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span></div>
+  <nav class="main" id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <h1>Kalshi demo market desk — five topics, live data, paper trading</h1>
+  <p class="lead">This site tracks the highest-dollar live events on the <b>Kalshi demo exchange</b> in five topics only — <b>Gas prices, Elections, Culture, Crypto, Golf</b> — flags every price swing of <b>≥ $0.10</b> either direction, scores a transparent high-ROI filter, runs <b>simulated</b> trades across four strategies, and follows events until they resolve <b>YES / NO</b>. No real money, no live-account orders.</p>
+  <div class="notice info" id="homeStatus">Loading collector status…</div>
+  <div class="kpi" id="homeKpis"></div>
+  <h2>The five topic pages</h2>
+  <div class="grid k3" id="topicCards"></div>
+  <h2>Latest collector snapshot by topic</h2>
+  <div class="tblwrap short"><table>
+    <thead><tr><th>Topic</th><th class="num">Open events</th><th class="num">Open markets</th><th class="num">Est. traded $</th><th class="num">Vol × $1 notional</th><th class="num">Open interest $</th><th>Source</th></tr></thead>
+    <tbody id="topicSummary"></tbody>
+  </table></div>
+  <div class="grid k2" style="margin-top:14px">
+    <article class="card">
+      <h3>What is live right now</h3>
+      <ul class="small" style="margin:0;padding-left:18px;line-height:1.8">
+        <li><b>Collector:</b> a GitHub Actions job calls the public Kalshi demo REST API every 15 minutes (no API key — public market data only) and publishes the snapshot this site reads.</li>
+        <li><b>Live browser poll:</b> the <a href="dashboard.html">dashboard</a> also polls the demo API directly from your browser every 15 s for the watched tickers. The <a href="sources.html">CORS probe</a> records the measured headers showing public reads are allowed.</li>
+        <li><b>Alerts:</b> any move ≥ $0.10 (last price, or two-sided quote midpoint) lands in two scrolling chats — <b>All events</b> and <b>High-ROI model picks</b>.</li>
+        <li><b>Simulated trades:</b> four strategies open paper positions at the quoted ask and hold to resolution. <a href="portfolio.html">Portfolio →</a></li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3>Honest limits (read these)</h3>
+      <ul class="small" style="margin:0;padding-left:18px;line-height:1.8">
+        <li><b>Demo exchange only.</b> Prices are demo liquidity and do not represent production Kalshi markets.</li>
+        <li><b>Paper trading only.</b> No order is sent to any Kalshi account. The API key pasted in the original request is treated as exposed — rotate it (see <a href="flagged.html">Flagged for review</a>).</li>
+        <li><b>Heuristic filter.</b> The "high-ROI" score is a transparent reversion rule (edge ≥ $0.05, ROI ≥ 25%), not a trained model and not financial advice.</li>
+        <li><b>Thin topics:</b> gas prices is the sparsest demo topic (a handful of events — e.g. AAA national average gas price and WTI $90 markets — few with active quotes). Each topic page shows exactly what the demo exchange lists, or an honest empty state when it lists none.</li>
+        <li>Every number links to the official Kalshi API response or docs page it came from. Unverifiable values are left blank and flagged.</li>
+      </ul>
+    </article>
+  </div>
+  <h2>Go deeper</h2>
+  <div class="grid k4">
+    <a class="card" style="display:block;color:inherit" href="dashboard.html"><h3>Live dashboard</h3><div class="small muted">Price chart (X = time window, Y = contract price), order book liquidity, two scrolling alert chats, live market table.</div></a>
+    <a class="card" style="display:block;color:inherit" href="portfolio.html"><h3>Portfolio</h3><div class="small muted">Paper equity, open/closed simulated trades, P&amp;L by strategy and topic.</div></a>
+    <a class="card" style="display:block;color:inherit" href="executive-summary.html"><h3>Executive summary</h3><div class="small muted">One-page summary of what was built, found, fixed and flagged.</div></a>
+    <a class="card" style="display:block;color:inherit" href="flagged.html"><h3>Flagged for review</h3><div class="small muted">Unverified items, known limits, and the key-exposure warning.</div></a>
+  </div>
+  <div class="notice" style="margin-top:14px">Looking for the older dashboards from parallel sessions? They remain in the repository under <a href="../index.html">docs/index.html</a> and the earlier root pages — this live desk lives entirely under <a href="index.html">/docs/kalshi-live/</a> and does not touch them.</div>
+  <footer id="foot"></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

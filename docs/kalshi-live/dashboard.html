@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live dashboard — Kalshi Demo live desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="dashboard">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Kalshi DEMO live desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span></div>
+  <nav class="main" id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <h1>Live dashboard</h1>
+  <p class="lead">Demo-exchange prices for the five topics only (gas prices, elections, culture, crypto, golf). Swing alerts fire at <b>≥ $0.10</b> in either direction. X axis = time (pick a window below), Y axis = YES contract price in cents ($0–$1).</p>
+  <div id="liveStatus" class="notice" style="margin:8px 0">… loading</div>
+  <div class="kpi" id="kpis"></div>
+  <div class="grid k2">
+    <article class="card" id="chartCard" style="grid-column:1 / -1">
+      <div class="row" style="justify-content:space-between">
+        <div><h3 id="chartTitle" style="margin-bottom:2px">Contract price</h3><div class="small muted" id="chartSub">Loading…</div></div>
+        <div class="controls">
+          <select id="chartMarket" aria-label="Market to chart"></select>
+          <span id="chartWindows" class="controls" role="group" aria-label="Chart time window">
+            <button data-sec="60" title="Last 60 seconds">60s</button>
+            <button data-sec="300" title="Last 5 minutes">5m</button>
+            <button data-sec="900" title="Last 15 minutes">15m</button>
+            <button data-sec="3600" class="active" title="Last hour">1h</button>
+            <button data-sec="14400" title="Last 4 hours">4h</button>
+            <button data-sec="86400" title="Last 24 hours">24h</button>
+            <button data-sec="604800" title="Last 7 days">7d</button>
+          </span>
+        </div>
+      </div>
+      <div class="chartbox tall" style="margin-top:8px"><canvas id="priceChart" aria-label="YES contract price over time"></canvas></div>
+      <div class="small muted" style="margin-top:4px">Solid blue = last traded price · dashed green = YES bid · dashed red = YES ask · vertical marks = swing alerts ≥ $0.10 inside the window (with dollar move). Source points: collector snapshots (15 min) + live browser polls (15 s while this page is open).</div>
+    </article>
+    <article class="card">
+      <h3>Order book · liquidity (contracts available at each price)</h3>
+      <div id="orderbook"><div class="muted small">Loading…</div></div>
+    </article>
+    <article class="card">
+      <h3>Live tape — biggest moves since this page opened</h3>
+      <div id="liveTape" class="tblwrap short"><div class="muted small">Loading…</div></div>
+      <div class="small muted" style="margin-top:6px">Δ compares the latest live poll to the first live poll of this browser session (not the collector baseline).</div>
+    </article>
+  </div>
+
+  <h2>Alert chats</h2>
+  <p class="lead" style="margin-bottom:8px">Two simplified real-time scrolling chats. Every message is a price swing <b>≥ $0.10 either direction</b> — detected by the collector (stored in the snapshot) and live in this browser while the page is open — with the market link, the API source link, and any candidate headlines that surfaced near the alert time (candidate links only: causality is <b>not</b> established).</p>
+  <div class="grid k2">
+    <article class="card">
+      <h3>💬 All events <span class="pill" id="countAll">0</span></h3>
+      <div class="small muted" style="margin-bottom:6px">Every swing alert across gas prices, elections, culture, crypto and golf.</div>
+      <div id="chatAll" class="chat"><div class="empty">Loading…</div></div>
+    </article>
+    <article class="card">
+      <h3>💬 High-ROI model picks <span class="pill" id="countRoi">0</span></h3>
+      <div class="small muted" style="margin-bottom:6px">Filtered chat: only alerts where the transparent reversion heuristic gives edge ≥ $0.05 and ROI ≥ 25% (not a trained model; not financial advice).</div>
+      <div id="chatRoi" class="chat"><div class="empty">Loading…</div></div>
+    </article>
+  </div>
+
+  <h2>Watched markets — highest-dollar live events per topic</h2>
+  <div class="row" style="margin-bottom:8px">
+    <input type="text" id="marketSearch" placeholder="Filter markets by title / ticker…" style="min-width:260px">
+    <label class="small muted">Sort by
+      <select id="marketSort">
+        <option value="est_traded_dollars">estimated traded $ (volume × last)</option>
+        <option value="volume_notional">volume × $1 notional</option>
+        <option value="oi_notional">open interest $</option>
+        <option value="volume">contracts volume</option>
+        <option value="open_interest">open interest (contracts)</option>
+      </select>
+    </label>
+    <span class="small muted" id="marketCount"></span>
+  </div>
+  <div class="tblwrap" id="marketTable"><div class="muted small" style="padding:10px">Loading…</div></div>
+  <div class="small muted" id="runInfo" style="margin-top:8px"></div>
+  <div class="notice" style="margin-top:10px">Dollar figures are derived from official API fields: <b>Est. traded $</b> = <code>volume_fp × last_price_dollars</code>; <b>Vol × $1 notional</b> = <code>volume_fp × notional_value_dollars</code> (1.0000 for binaries); <b>Open interest $</b> = <code>open_interest_fp × notional_value_dollars</code>. Raw fields: <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener noreferrer">Get Markets docs ↗</a>.</div>
+  <footer id="foot"></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

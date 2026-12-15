@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verification Tables — Kalshi Demo</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">Kalshi<span>Demo</span></div>
+  <nav class="nav">
+    <a href="index.html">Home</a>
+    <a href="dashboard.html">Live Dashboard</a>
+    <a href="analysis.html">Analysis</a>
+    <a href="executive-summary.html">Executive Summary</a>
+    <a href="verification.html" class="active">Verification</a>
+    <a href="flagged.html">Flagged for Review</a>
+  </nav>
+</div>
+
+<main>
+  <h1>Verification Tables</h1>
+  <p class="sub">
+    Line-by-line verification against official sources. <b>Every row has a source link.</b>
+    If a value cannot be confirmed from an official source it is left <span class="unverified">blank / UNVERIFIED</span>
+    and flagged — never inferred or filled in. Data file: <code>data/sources.json</code>.
+  </p>
+
+  <div class="controls">
+    <label class="ctl">Filter
+      <select id="v-filter">
+        <option value="all">All rows</option>
+        <option value="verified">Verified only</option>
+        <option value="unverified">Unverified / flagged only</option>
+      </select>
+    </label>
+    <span class="muted" id="v-count"></span>
+  </div>
+
+  <div class="card table-wrap">
+    <table>
+      <thead><tr>
+        <th>ID</th><th>Claim</th><th>Value</th><th>Status</th><th>Official source</th><th>Verified on</th>
+      </tr></thead>
+      <tbody id="v-rows"><tr><td colspan="6" class="muted">Loading data/sources.json…</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2 style="margin-top:0">CORS measurement evidence (V-CORS)</h2>
+    <p class="muted">Measured by <code>tools/cors_probe.mjs</code> in GitHub Actions (the build sandbox has no egress to Kalshi — F-01).
+    Raw result: <code>data/cors-probe.json</code> · workflow: <code>.github/workflows/cors-probe.yml</code>.</p>
+    <div id="cors-box" class="muted">Loading…</div>
+  </div>
+</main>
+
+<footer>Verification policy: official sources only · <a href="flagged.html">unverified items are flagged here</a></footer>
+<script>
+fetch("data/sources.json", {cache:"no-store"}).then(r => r.json()).then(data => {
+  const rows = data.rows || [];
+  const tbody = document.getElementById("v-rows");
+  function render(filter) {
+    const filtered = rows.filter(r =>
+      filter === "all" ||
+      (filter === "verified" && r.status === "verified") ||
+      (filter === "unverified" && r.status !== "verified")
+    );
+    tbody.innerHTML = filtered.map(r => {
+      const pill = r.status === "verified"
+        ? '<span class="pill ok">verified</span>'
+        : '<span class="pill warn">unverified — flagged</span>';
+      const val = r.value === "" || r.value == null
+        ? '<span class="unverified">— (left blank)</span>'
+        : escapeHtml(String(r.value));
+      const src = r.sourceUrl
+        ? `<a href="${escapeHtml(r.sourceUrl)}" target="_blank" rel="noopener">${escapeHtml(r.sourceLabel || r.sourceUrl)}</a>`
+        : '<span class="unverified">no official source — flagged</span>';
+      return `<tr>
+        <td class="mono">${escapeHtml(r.id)}</td>
+        <td>${escapeHtml(r.claim)}</td>
+        <td>${val}</td>
+        <td>${pill}</td>
+        <td>${src}</td>
+        <td class="muted">${escapeHtml(r.verifiedOn || "—")}</td>
+      </tr>`;
+    }).join("");
+    document.getElementById("v-count").textContent = filtered.length + " of " + rows.length + " rows shown";
+  }
+  document.getElementById("v-filter").addEventListener("change", e => render(e.target.value));
+  render("all");
+}).catch(e => {
+  document.getElementById("v-rows").innerHTML =
+    `<tr><td colspan="6" class="unverified">Failed to load data/sources.json: ${escapeHtml(e.message)}</td></tr>`;
+});
+
+fetch("data/cors-probe.json", {cache:"no-store"}).then(r => r.ok ? r.json() : null).then(j => {
+  const box = document.getElementById("cors-box");
+  if (!j) { box.innerHTML = 'No probe result yet — run the <code>cors-probe</code> workflow.'; return; }
+  box.innerHTML = `
+    <div class="table-wrap"><table>
+      <thead><tr><th>Question</th><th>Answer (measured)</th></tr></thead>
+      <tbody>
+        <tr><td>Public reads from a browser</td><td>${escapeHtml(j.publicReads || "—")}</td></tr>
+        <tr><td>Signed requests from a browser</td><td>${escapeHtml(j.signedRequests || "—")}</td></tr>
+        <tr><td>Preflight allow-headers (verbatim)</td><td class="mono">${escapeHtml(j.allowHeaders || "—")}</td></tr>
+        <tr><td>Run</td><td>${j.runUrl ? `<a href="${escapeHtml(j.runUrl)}" target="_blank" rel="noopener">${escapeHtml(j.runUrl)}</a>` : escapeHtml(j.runId || "—")}</td></tr>
+        <tr><td>Probed at</td><td>${escapeHtml(j.probedAt || "—")}</td></tr>
+      </tbody>
+    </table></div>`;
+}).catch(()=>{});
+
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+</script>
+</body>
+</html>

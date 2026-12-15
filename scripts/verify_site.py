@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[1]
+SITE_ROOT = ROOT / 'audit'
 SKIP_DIRS = {'.git', 'node_modules', '.cache', '.venv', '__pycache__'}
 errors: list[str] = []
 checks = 0
@@ -73,7 +74,7 @@ class LocalLinkChecker(HTMLParser):
 
 
 def html_files() -> list[Path]:
-    return sorted(p for p in ROOT.rglob('*.html') if not any(part in SKIP_DIRS for part in p.parts))
+    return sorted(p for p in SITE_ROOT.rglob('*.html') if not any(part in SKIP_DIRS for part in p.parts))
 
 
 def check_html() -> None:
@@ -91,7 +92,7 @@ def check_html() -> None:
 
 def check_data() -> None:
     global checks
-    path = ROOT / 'data' / 'verified-snapshot.json'
+    path = SITE_ROOT / 'data' / 'verified-snapshot.json'
     data = json.loads(path.read_text())
 
     def walk(value, location: str):
@@ -115,8 +116,8 @@ def check_data() -> None:
 
 def check_dynamic_rows() -> None:
     global checks
-    js = (ROOT / 'assets' / 'dashboard.js').read_text()
-    html = (ROOT / 'dashboard.html').read_text()
+    js = (SITE_ROOT / 'assets' / 'dashboard.js').read_text()
+    html = (SITE_ROOT / 'dashboard.html').read_text()
     if 'sourceLink(' not in js:
         errors.append('assets/dashboard.js: sourceLink helper missing')
     tbody_ids = re.findall(r'<tbody id="([^"]+)"', html)
@@ -130,7 +131,7 @@ def check_dynamic_rows() -> None:
 
 def check_js_syntax() -> None:
     global checks
-    files = [ROOT / 'assets' / 'dashboard.js', ROOT / 'api' / 'health.js', ROOT / 'api' / 'kalshi.js']
+    files = [SITE_ROOT / 'assets' / 'dashboard.js', SITE_ROOT / 'api' / 'health.js', SITE_ROOT / 'api' / 'kalshi-readonly.js']
     for path in files:
         result = subprocess.run(['node', '--check', str(path)], capture_output=True, text=True)
         if result.returncode != 0:
@@ -144,7 +145,7 @@ def check_secret_markers() -> None:
         re.compile(r'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----'),
         re.compile(r'KALSHI_PRIVATE_KEY_PEM\s*=\s*[^"\'\s]', re.I),
     ]
-    for path in ROOT.rglob('*'):
+    for path in SITE_ROOT.rglob('*'):
         if not path.is_file() or any(part in SKIP_DIRS for part in path.parts):
             continue
         if path.suffix.lower() in {'.png', '.jpg', '.jpeg', '.gif', '.webp', '.pdf', '.zip', '.gz'}:
@@ -170,7 +171,7 @@ def main() -> None:
         for error in errors:
             print(' -', error)
         sys.exit(1)
-    print(f'PASS: {checks} checks; {len(html_files())} HTML files; every table row has an official https source link; no broken local links; no private-key markers.')
+    print(f'PASS: {checks} checks; {len(html_files())} audit HTML files; every table row has an official https source link; no broken local links; no private-key markers.')
 
 
 if __name__ == '__main__':

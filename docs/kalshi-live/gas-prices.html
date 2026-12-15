@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gas prices — Kalshi Demo live desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="topic" data-topic="gas">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Kalshi DEMO live desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span></div>
+  <nav class="main" id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <h1 id="topicTitle">⛽ Gas prices</h1>
+  <p class="lead" id="topicDesc">Highest-dollar live Kalshi demo events and markets classified under Gas prices. Events are grouped first, then their markets; every row links to the Kalshi event page and the API endpoint it came from.</p>
+  <div id="liveStatus" class="notice" style="margin:8px 0">… loading</div>
+  <div class="kpi" id="topicKpis"></div>
+  <h2>Events in Gas prices — grouped, highest dollar first</h2>
+  <p class="small muted" style="margin-top:-4px">Grouped by event (each row is one open Kalshi demo event). Expand a row to see its markets. <b>Est. traded $</b> = volume × last price. <b>Vol × $1 notional</b> = volume × $1.00 notional value. <b>OI $</b> = open interest × $1.00 notional value. All derived from <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener noreferrer">Get Markets</a> fields.</p>
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>Event</th><th class="num">Volume</th><th class="num">Est. traded $</th><th class="num">Vol × $1 notional</th><th class="num">OI $</th><th>Source</th><th>Markets</th></tr></thead>
+    <tbody id="topicEvents"><tr><td colspan="8" class="muted">Loading…</td></tr></tbody>
+  </table></div>
+  <h2>Alert chat — Gas prices swings ≥ $0.10</h2>
+  <div class="grid k2">
+    <article class="card">
+      <h3>💬 All events <span class="pill" id="countAll">0</span></h3>
+      <div id="chatAll" class="chat"><div class="empty">Loading…</div></div>
+    </article>
+    <article class="card">
+      <h3>💬 High-ROI model picks <span class="pill" id="countRoi">0</span></h3>
+      <div id="chatRoi" class="chat"><div class="empty">Loading…</div></div>
+    </article>
+  </div>
+  <h2>Watched markets in Gas prices</h2>
+  <div class="row" style="margin-bottom:8px">
+    <input type="text" id="marketSearch" placeholder="Filter markets…" style="min-width:240px">
+    <label class="small muted">Sort by
+      <select id="marketSort">
+        <option value="est_traded_dollars">estimated traded $</option>
+        <option value="volume_notional">volume × $1 notional</option>
+        <option value="oi_notional">open interest $</option>
+        <option value="volume">volume</option>
+      </select>
+    </label>
+    <span class="small muted" id="marketCount"></span>
+  </div>
+  <div class="tblwrap" id="marketTable"><div class="muted small" style="padding:10px">Loading…</div></div>
+  <div class="notice small" style="margin-top:10px">Classification is rule-based (official Kalshi category first, then word rules, then series ticker prefix). Prices poll live in this browser every 15 s when the demo API is reachable; otherwise the last collector snapshot is shown. Sources: <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener noreferrer">API Environments</a> · <a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener noreferrer">Get Events</a> · <a href="sources.html">Sources &amp; verification</a>.</div>
+  <footer id="foot"></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

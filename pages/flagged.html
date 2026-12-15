@@ -1,35 +1,191 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Source-linked Kalshi demo market monitor for gas prices, elections, culture, crypto and golf.">
-<title>Flagged for Review (legacy) — Kalshi Demo Desk</title>
-<link rel="stylesheet" href="../assets/site.css">
-
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flagged for Review · Zencoryx Kalshi Dashboard</title>
+  <link rel="stylesheet" href="../assets/css/styles.css" />
 </head>
 <body>
-<a class="skip" href="#content">Skip to content</a>
-<header class="site-header"><div class="wrap">
-<div class="brand"><span>K</span> KALSHI / DEMO DESK</div>
-<nav class="primary" aria-label="Primary navigation"><a href="../index.html">Overview</a><a href="../dashboard.html">Dashboard</a><a href="../pages/gas-prices.html">Gas</a><a href="../pages/elections.html">Elections</a><a href="../pages/culture.html">Culture</a><a href="../pages/crypto.html">Crypto</a><a href="../pages/golf.html">Golf</a><a href="../pages/executive-summary.html">Summary</a><a href="../pages/sources.html">Sources</a><a href="../pages/connections.html">Connections</a><a href="../pages/verification.html">Verification</a><a href="../pages/flagged-review.html">Flagged</a></nav>
-</div></header>
-<main id="content" class="alias">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">Z</div>
+        <div>
+          <div class="brand-name">Zencoryx</div>
+          <div class="brand-sub">Kalshi Demo Dashboard</div>
+        </div>
+      </div>
+      <nav class="nav-group">
+        <div class="nav-label">Dashboard</div>
+        <a class="nav-item" href="../index.html"><span class="nav-dot"></span>Live Overview</a>
+        <a class="nav-item" href="events.html"><span class="nav-dot"></span>Events &amp; Markets</a>
+        <a class="nav-item" href="alerts.html"><span class="nav-dot"></span>Swing Alerts</a>
+        <a class="nav-item" href="portfolio.html"><span class="nav-dot"></span>Paper Portfolio</a>
+        <a class="nav-item" href="analytics.html"><span class="nav-dot"></span>Strategy Analytics</a>
+      </nav>
+      <nav class="nav-group">
+        <div class="nav-label">Verification</div>
+        <a class="nav-item" href="sources.html"><span class="nav-dot"></span>Sources &amp; Verification</a>
+        <a class="nav-item active" href="flagged.html"><span class="nav-dot"></span>Flagged for Review</a>
+        <a class="nav-item" href="about.html"><span class="nav-dot"></span>Executive Summary</a>
+      </nav>
+      <div class="sidebar-foot">
+        <div><strong>Status:</strong> Items here do NOT block merge/deploy.</div>
+        <div style="margin-top:6px;">They require manual review.</div>
+      </div>
+    </aside>
 
-<section class="card">
-<div class="eyebrow">Legacy mirror</div><h1>Flagged for Review</h1>
-<p class="lead">This page is retained so old links do not break. It is not the canonical dashboard. The final integration combined all parallel-session work into one clean, source-linked site.</p>
-<div class="notice"><strong>Canonical destination:</strong> <a href="../pages/flagged-review.html" target="_blank" rel="noopener">Canonical Flagged for Review</a></div>
-<p>Use the navigation above for the landing page, dashboard, five category subpages, executive summary, source register, connected-tool limitations, verification log, and Flagged for Review.</p>
-<p class="muted">Legacy implementations remain in the repository for audit, but they may contain stale claims about live data. Only the canonical pages are used for final verification.</p>
-<a class="source-link" href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">GitHub Pages docs</a>
-</section>
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Flagged for Review</h1>
+          <p class="page-sub">Clearly labeled unverified items, limitations, and irregularities. These do not block merge/deploy but must be reviewed before relying on the dashboard for decisions.</p>
+        </div>
+      </div>
 
-</main>
-<footer class="footer">
-<span>Demo environment · verified snapshots · not investment advice · no private key stored</span>
-<span><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">Repository</a> · <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">GitHub Pages docs</a> · <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Key security</a></span>
-</footer>
+      <div class="callout bad mb-16">
+        <strong>Do not treat this dashboard as financial advice or as a fully verified trading system.</strong> It is a demo/research tool built against Kalshi's demo environment. Paper trades are simulated. Live data depends on browser access to the demo API and may fall back to a static snapshot.
+      </div>
 
+      <div class="card mb-16">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Flagged items (manual review required)</h2>
+            <p class="card-sub">Every item includes an official source link for review.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Area</th>
+                <th>Issue / unverified item</th>
+                <th>Impact</th>
+                <th>Recommended manual action</th>
+                <th>Status</th>
+                <th>Official source</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>F-001</td>
+                <td>Auth / trading</td>
+                <td>Demo API key ID and Ed25519 private key were provided in the prompt, but the private key was <strong>not</strong> stored, committed, or used. Authenticated demo trading was not executed.</td>
+                <td>No real demo orders placed; portfolio is paper-simulated only.</td>
+                <td>If real demo execution is desired, run a local script with env vars and confirm the signing scheme for the key type. Never commit keys.</td>
+                <td><span class="pill bad">Unverified / not executed</span></td>
+                <td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Kalshi API keys docs</a></td>
+              </tr>
+              <tr>
+                <td>F-002</td>
+                <td>Auth / signing</td>
+                <td>Signing scheme must be confirmed against the actual key type. Docs describe request signing headers (KALSHI-ACCESS-KEY/TIMESTAMP/SIGNATURE) and RSA-PSS examples in some quick-start materials; the provided key was labeled Ed25519. No assumption made.</td>
+                <td>Authenticated calls could fail or be insecure if wrong scheme is assumed.</td>
+                <td>Confirm current Kalshi signing requirements for Ed25519 keys in official docs before using.</td>
+                <td><span class="pill bad">Unverified</span></td>
+                <td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Kalshi API keys docs</a></td>
+              </tr>
+              <tr>
+                <td>F-003</td>
+                <td>Data completeness</td>
+                <td>Snapshot contains a small verified subset of markets (captured during this session). It is not a complete list of all open demo markets in the five topics at every moment.</td>
+                <td>Dashboard may show fewer markets in fallback mode than live API mode.</td>
+                <td>Use live mode (browser access to demo API) or refresh snapshot with <code>scripts/fetch_snapshot.py</code> from a network that can reach Kalshi.</td>
+                <td><span class="pill warn">Partial</span></td>
+                <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/events?status=open&with_nested_markets=true&limit=200" target="_blank" rel="noopener">Demo API events endpoint</a></td>
+              </tr>
+              <tr>
+                <td>F-004</td>
+                <td>Topic: Elections</td>
+                <td>At snapshot time, common US election series sampled (e.g. KXPRESPERSON-28, KXHOUSECONTROL28, KXSENATECONTROL28) returned no open events in demo. Elections coverage in snapshot uses open Elections-category markets observed (KXNEWPOPE-70, KXNEXTNATOSECGEN-99).</td>
+                <td>May not match user's expectation of "US election" markets; still within "elections" topic and verified as open in demo.</td>
+                <td>Review live dashboard for current election markets; adjust topic mapping/series list if specific elections are required.</td>
+                <td><span class="pill warn">Needs review</span></td>
+                <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/search/tags_by_categories" target="_blank" rel="noopener">Demo API categories/tags</a></td>
+              </tr>
+              <tr>
+                <td>F-005</td>
+                <td>Topic: Culture</td>
+                <td>"Culture" is not a Kalshi-native category name. Dashboard maps Culture to Kalshi Entertainment-category markets (awards/movies/music/TV). Snapshot culture markets (KXCRITICSSCORE-27) were observed as open but illiquid (zero volume/OI/bids/asks).</td>
+                <td>Culture topic may appear sparse or illiquid depending on demo environment.</td>
+                <td>Confirm preferred culture series; use live API to discover higher-volume Entertainment markets.</td>
+                <td><span class="pill warn">Transparent mapping / illiquid</span></td>
+                <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/events?status=open&with_nested_markets=true&series_ticker=KXCRITICSSCORE" target="_blank" rel="noopener">Demo API (KXCRITICSSCORE)</a></td>
+              </tr>
+              <tr>
+                <td>F-006</td>
+                <td>Network / CORS</td>
+                <td>The sandbox used for this build cannot directly reach Kalshi demo API due to outbound allowlist; data was collected via fetch_page. Also, browser-side live polling from GitHub Pages may be blocked by CORS depending on Kalshi API headers.</td>
+                <td>Live mode may fall back to snapshot on GitHub Pages. This is handled gracefully.</td>
+                <td>Test live mode in browser; if CORS blocks, deploy a small same-origin proxy (Vercel/serverless) or use scheduled snapshot updates.</td>
+                <td><span class="pill warn">Environment limitation</span></td>
+                <td><a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">Kalshi market data docs</a></td>
+              </tr>
+              <tr>
+                <td>F-007</td>
+                <td>Catalyst attribution</td>
+                <td>"What moved the market" is not automatically verified from news sources. The dashboard links the market/rules/API and suggests checking the settlement source; it does not claim a causal news event unless a verified link is present.</td>
+                <td>No fabricated causal claims, but less automation than ideal.</td>
+                <td>Add a verified RSS/news ingestion step with source URLs (AAA gas prices, PGA, official election sources, CF Benchmarks).</td>
+                <td><span class="pill warn">Intentional limitation</span></td>
+                <td><a href="https://gasprices.aaa.com/" target="_blank" rel="noopener">AAA Gas Prices (official)</a></td>
+              </tr>
+              <tr>
+                <td>F-008</td>
+                <td>GitHub connector</td>
+                <td>The Arena GitHub connector tool was reported unsupported. Git/gh CLI in sandbox was used instead for repo operations.</td>
+                <td>No impact if git/gh works; connector-level audit trail differs.</td>
+                <td>Reconnect GitHub connector in Arena if connector-based actions are needed.</td>
+                <td><span class="pill warn">Connector limitation</span></td>
+                <td><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">Repository</a></td>
+              </tr>
+              <tr>
+                <td>F-009</td>
+                <td>Google Docs/Sheets/Notion/Linear/Vercel/Supabase</td>
+                <td>Connectors were probed (read-only) and authenticated where possible. Creation of artifacts may be limited by permissions/scopes or by not wanting to create junk in user accounts. See <code>docs/CONNECTOR_LIMITATIONS.md</code> for exact outcomes.</td>
+                <td>Some requested cross-platform artifacts may be partial.</td>
+                <td>Review connector log and create/approve missing artifacts manually if needed.</td>
+                <td><span class="pill warn">Partial / see log</span></td>
+                <td><a href="../docs/CONNECTOR_LIMITATIONS.md" target="_blank" rel="noopener">Connector limitations log</a></td>
+              </tr>
+              <tr>
+                <td>F-010</td>
+                <td>Snapshot field</td>
+                <td>Golf market <code>KXPGATOUR-MAST27-RMCI</code> total volume field was not captured in a truncated API chunk during this session; left null in snapshot.</td>
+                <td>One field blank on one row.</td>
+                <td>Refresh snapshot from API or open the market API endpoint.</td>
+                <td><span class="pill bad">Unverified field</span></td>
+                <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-RMCI" target="_blank" rel="noopener">API market endpoint</a></td>
+              </tr>
+              <tr>
+                <td>F-011</td>
+                <td>Strategy "model"</td>
+                <td>The "model likes as high ROI" feed is a transparent rule-based filter (swing >= threshold + liquidity/spread checks), not a statistical/ML model.</td>
+                <td>May be misread as predictive.</td>
+                <td>Treat as a noise filter only; backtest before use.</td>
+                <td><span class="pill warn">Simplified heuristic</span></td>
+                <td><a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">Kalshi market data docs</a></td>
+              </tr>
+              <tr>
+                <td>F-012</td>
+                <td>Dollar-amount proxy</td>
+                <td>"Highest dollar amount" is interpreted as highest 24h contract volume / open interest (proxy) because binary contracts settle at $1 and Kalshi exposes volume/OI. Exact notional can vary by contract type.</td>
+                <td>Ranking may differ from a true USD-notional ranking.</td>
+                <td>Confirm with Kalshi portfolio/market semantics for the specific contracts.</td>
+                <td><span class="pill warn">Assumption (transparent)</span></td>
+                <td><a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">Kalshi market data docs</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        This page is intentionally explicit. Unverified does not mean wrong — it means not confirmed from an official source in this session.
+      </div>
+    </main>
+  </div>
 </body>
 </html>

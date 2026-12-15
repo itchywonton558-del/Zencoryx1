@@ -1,35 +1,65 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Source-linked Kalshi demo market monitor for gas prices, elections, culture, crypto and golf.">
-<title>Executive Summary (legacy) — Kalshi Demo Desk</title>
-<link rel="stylesheet" href="../assets/site.css">
-
-</head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Executive Summary — Zencoryx1</title><link rel="stylesheet" href="assets/style.css"></head>
 <body>
-<a class="skip" href="#content">Skip to content</a>
-<header class="site-header"><div class="wrap">
-<div class="brand"><span>K</span> KALSHI / DEMO DESK</div>
-<nav class="primary" aria-label="Primary navigation"><a href="../index.html">Overview</a><a href="../dashboard.html">Dashboard</a><a href="../pages/gas-prices.html">Gas</a><a href="../pages/elections.html">Elections</a><a href="../pages/culture.html">Culture</a><a href="../pages/crypto.html">Crypto</a><a href="../pages/golf.html">Golf</a><a href="../pages/executive-summary.html">Summary</a><a href="../pages/sources.html">Sources</a><a href="../pages/connections.html">Connections</a><a href="../pages/verification.html">Verification</a><a href="../pages/flagged-review.html">Flagged</a></nav>
-</div></header>
-<main id="content" class="alias">
+<header class="top"><div class="brand">Zencoryx1 <small>Executive Summary</small></div>
+<nav class="main"><a href="index.html">Home</a><a href="dashboard.html">Live Dashboard</a><a href="topics.html">Topics</a><a href="portfolio.html">Portfolio</a><a href="strategies.html">Strategies</a><a href="connections.html">Connections</a><a href="verification.html">Verification</a><a href="flagged.html">Flagged for Review</a><a class="active" href="executive-summary.html">Executive Summary</a></nav></header>
+<main class="wrap"><h1>Executive Summary</h1>
+<p><b>Date:</b> 2026-12-14 · <b>Environment:</b> Kalshi <b>Demo</b> only · <b>Active branch:</b> <code>arena/95bbe5e6-zencoryx1</code></p>
 
-<section class="card">
-<div class="eyebrow">Legacy mirror</div><h1>Executive Summary</h1>
-<p class="lead">This page is retained so old links do not break. It is not the canonical dashboard. The final integration combined all parallel-session work into one clean, source-linked site.</p>
-<div class="notice"><strong>Canonical destination:</strong> <a href="../pages/executive-summary.html" target="_blank" rel="noopener">Canonical executive summary</a></div>
-<p>Use the navigation above for the landing page, dashboard, five category subpages, executive summary, source register, connected-tool limitations, verification log, and Flagged for Review.</p>
-<p class="muted">Legacy implementations remain in the repository for audit, but they may contain stale claims about live data. Only the canonical pages are used for final verification.</p>
-<a class="source-link" href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">GitHub Pages docs</a>
-</section>
+<h2>What this is</h2>
+<p>Zencoryx1 is a GitHub Pages static site + optional signed backend for a Kalshi <b>demo</b> trading desk. The dashboard tracks Kalshi markets in the 5 requested topics only (<b>Gas Prices, Elections, Culture, Crypto, Golf</b>), organized by topic and sorted by 24h contract volume (official <code>volume_24h_fp</code> field). It supports two modes:</p>
+<ul>
+  <li><b>SIMULATED (default, always works):</b> deterministic seeded market/pricing engine. All simulated values are labeled SIMULATED and are not Kalshi data.</li>
+  <li><b>LIVE (demo API):</b> fetches real Kalshi demo market data via <code>GET /markets?status=open&amp;limit=200</code> (direct CORS-permitting endpoint or configured backend <code>?api=...</code>) and renders real market fields (price/volume/open interest/orderbook/status). Missing values stay blank. Live mode was <b>coded this session but not executed against real Kalshi from the sandbox</b> (egress allowlist blocks kalshi.co/vercel.app); browser/Vercel runtime verification is required (F-10).</li>
+</ul>
 
+<h2>Features delivered (in repo)</h2>
+<table>
+<tr><th>Requirement</th><th>Implementation</th><th>Status / caveat</th></tr>
+<tr><td>Highest dollar-amount live events in 5 topics</td><td>Topic keyword filter (gas/elections/culture/crypto/golf only) + sort by 24h volume (<code>volume_24h_fp</code>)</td><td>Implemented. "Dollar amount" interpreted as 24h contract volume (F-09). Keyword classifier may miss/misclassify (F-11).</td></tr>
+<tr><td>Live alerting for swings ≥ $0.10 either direction</td><td>Alert generation on observed price deltas; two scrolling chats: <b>All events</b> and <b>High-ROI watchlist</b></td><td>Implemented. High-ROI model is SIM-only (no fabricated live model). ROI heuristic is unbacktested (F-04/X24-7 context in prior notes).</td></tr>
+<tr><td>Track until resolved; record resolution yes/no</td><td>Resolution table renders resolved markets (SIMULATED engine resolves sim events; LIVE mode shows Kalshi <code>result</code>/status when fetched)</td><td>Implemented. Live resolution verification requires live API access.</td></tr>
+<tr><td>Automated simulated trades / strategy testing</td><td>4 strategies (momentum, mean-reversion, value/edge, liquidity-fade) in <code>docs/assets/sim.js</code>; paper trades recorded with P&amp;L on settlement</td><td>SIMULATED paper fills (not exchange fills, F-04). Live-price paper mode runs only for momentum/fade without model.</td></tr>
+<tr><td>Portfolio performance / categorize / analyze</td><td>Portfolio page + dashboard equity/P&amp;L by topic/strategy/trade tables</td><td>SIMULATED bankroll/P&amp;L. Real demo balance/positions/orders available via signed backend when configured.</td></tr>
+<tr><td>Execute trades on demo account</td><td>Demo order form posts through signed backend; server maps to Kalshi Create Order V2 (<code>POST /portfolio/events/orders</code>)</td><td><b>Not executed from sandbox.</b> Requires rotated demo key + backend env vars + <code>KALSHI_ALLOW_DEMO_ORDERS=1</code> (F-13). Demo only.</td></tr>
+<tr><td>Live interactive chart (X=time sec/min/hr, Y=price)</td><td>Canvas chart with 30s/5m/1h window; swing markers; latest point</td><td>Implemented. Uses observed/live-or-sim tick history in-session.</td></tr>
+<tr><td>Liquidity / contracts available at price</td><td>Orderbook table from <code>GET /markets/{ticker}/orderbook</code> (YES/NO bids; implied YES ask shown)</td><td>Implemented. Live requires API/backend access.</td></tr>
+<tr><td>Swing chart includes event + website links</td><td>Alert rows include event link + topic-level official source links</td><td>Links are context, <b>not verified causation</b> (F-05/F-14).</td></tr>
+</table>
+
+<h2>Verified official Kalshi references (docs fetched 2026-12-14)</h2>
+<table>
+<tr><th>Item</th><th>Value</th><th>Official source</th></tr>
+<tr><td>Demo REST base</td><td><code>https://external-api.demo.kalshi.co/trade-api/v2</code></td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments</a></td></tr>
+<tr><td>Demo WS</td><td><code>wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2</code></td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments</a></td></tr>
+<tr><td>Auth/signing</td><td>Sign <code>timestamp + METHOD + path</code> (path without query); RSA-PSS or Ed25519; headers <code>KALSHI-ACCESS-KEY/TIMESTAMP/SIGNATURE</code></td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Authenticated Requests</a></td></tr>
+<tr><td>Markets</td><td><code>GET /markets</code> (status filter, cursor pagination, volume_24h_fp/open_interest_fp/etc.)</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a></td></tr>
+<tr><td>Orderbook</td><td><code>GET /markets/{ticker}/orderbook</code> (yes/no bid levels; asks implied)</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">Get Market Orderbook</a></td></tr>
+<tr><td>Create order</td><td><code>POST /portfolio/events/orders</code> (V2: bid/ask, count, price, time_in_force, self_trade_prevention_type)</td><td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order V2</a></td></tr>
+<tr><td>Balance</td><td><code>GET /portfolio/balance</code> (authenticated)</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance</a></td></tr>
+</table>
+
+<h2>Connected tools (validated / used this session)</h2>
+<table>
+<tr><th>Tool</th><th>Status</th><th>Use</th><th>Limitation</th></tr>
+<tr><td>GitHub</td><td>✅ used</td><td>Repo, commits, PR/merge, Pages workflow</td><td>Pages source-setting API returned 403 in prior sessions; manual Settings check may be needed (I-01).</td></tr>
+<tr><td>Vercel</td><td>✅ connected (read)</td><td>Projects exist (relay/demo/api). Can host signed backend.</td><td>Runtime secrets/routes not verified from sandbox (F-06/F-12).</td></tr>
+<tr><td>Supabase</td><td>✅ connected (read)</td><td>Project + migrations exist.</td><td>Sync/auth policy decision pending (F-07/X24-10); not wired to dashboard.</td></tr>
+<tr><td>Linear</td><td>✅ connected (read)</td><td>Existing X24 project/issues for tracking.</td><td>Tracking only; no runtime effect.</td></tr>
+<tr><td>Notion</td><td>✅ connected (read)</td><td>Existing Zencoryx pages.</td><td>Docs only.</td></tr>
+<tr><td>Google Docs/Sheets/Drive</td><td>✅ connected (read)</td><td>Existing mirror docs/sheets.</td><td>Docs only; no live data feed.</td></tr>
+</table>
+
+<h2>Manual review required (does not block deploy)</h2>
+<ul>
+  <li><b>Rotate exposed demo API key</b> (F-01). The pasted private key was not committed but must be treated as exposed.</li>
+  <li>Verify LIVE mode in browser/Vercel (F-10) and confirm which Vercel project serves <code>/api/*</code> (F-12).</li>
+  <li>Confirm "dollar amount" metric interpretation (F-09) and topic-classifier coverage (F-11).</li>
+  <li>Test demo order placement only with rotated key in demo env (F-13).</li>
+  <li>Treat swing "cause" links as context only (F-14/F-05).</li>
+</ul>
+<p class="muted">Full logs: <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/arena/95bbe5e6-zencoryx1/COORDINATION.md" target="_blank" rel="noopener">COORDINATION.md</a> · <a href="verification.html">Verification</a> · <a href="flagged.html">Flagged for Review</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/arena/95bbe5e6-zencoryx1/LIMITATIONS.md" target="_blank" rel="noopener">LIMITATIONS.md</a></p>
 </main>
-<footer class="footer">
-<span>Demo environment · verified snapshots · not investment advice · no private key stored</span>
-<span><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">Repository</a> · <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">GitHub Pages docs</a> · <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Key security</a></span>
-</footer>
-
-</body>
-</html>
+<footer>Zencoryx1 · Kalshi demo · no fabricated live values</footer>
+</body></html>

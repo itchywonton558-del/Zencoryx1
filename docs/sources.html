@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sources · Zencoryx Kalshi Demo</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><header class="top"><div class="top-in"><a class="brand" href="index.html">Zencoryx <span>Kalshi Demo</span></a>
+<nav class="main" aria-label="Main"><a href="index.html">Home</a><a href="dashboard.html">Dashboard</a><a href="topics/gas-prices.html">Gas Prices</a><a href="topics/elections.html">Elections</a><a href="topics/culture.html">Culture</a><a href="topics/crypto.html">Crypto</a><a href="topics/golf.html">Golf</a><a href="portfolio.html">Portfolio</a><a href="executive-summary.html">Executive Summary</a><a href="limitations.html">Limitations</a><a href="flagged.html">🚩 Flagged for Review</a><a href="sources.html" class="active">Sources</a></nav></div></header>
+<main>
+<h1>Sources &amp; verification</h1>
+<p class="lead">Rule for this site: every factual market/API row links an official source. Anything unconfirmable stays blank and is flagged. Verified 2026-12-14 against official Kalshi documentation.</p>
+<div class="panel"><table><thead><tr><th>Claim / field used in app</th><th>Official source</th><th>How verified</th></tr></thead><tbody>
+<tr><td>Demo REST hosts (recommended + also-supported), demo WS hosts</td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments ↗</a> · <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">Demo Environment ↗</a></td><td>Fetched/read official pages 2026-12-14</td></tr>
+<tr><td>Demo = mock funds; credentials separate from production; prices may not reflect real markets</td><td><a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">Demo Environment ↗</a></td><td>Read official page</td></tr>
+<tr><td><code>GET /markets</code> params (status=open/settled…), fields incl. <code>yes_bid_dollars, last_price_dollars, volume_24h_fp, notional_value_dollars, result, settlement_sources (via events)</code>, paging/cursor</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets ↗</a></td><td>Full response schema read</td></tr>
+<tr><td><code>GET /events</code> fields incl. <code>settlement_sources[{name,url}], category, series_ticker</code></td><td><a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener">Get Events ↗</a></td><td>Full response schema read</td></tr>
+<tr><td><code>GET /markets/{ticker}/orderbook</code> → <code>orderbook_fp.{yes,no}_dollars</code> [price,qty], bids-only semantics</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">Get Market Orderbook ↗</a></td><td>Schema + description read</td></tr>
+<tr><td>Candlesticks <code>GET /series/{s}/markets/{t}/candlesticks</code>, periods 1/60/1440 min, ts in seconds, ≤5000 periods</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Get Market Candlesticks ↗</a></td><td>Official search excerpt + docs</td></tr>
+<tr><td>Signing: Ed25519 over <code>ts+METHOD+path</code> (no query), base64; RSA-PSS alt; 30s ts tolerance; headers</td><td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">API Keys ↗</a></td><td>Full page read incl. JS sample</td></tr>
+<tr><td><code>GET /portfolio/balance</code> → <code>balance_dollars, portfolio_value_dollars</code>; own rate bucket</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">Get Balance ↗</a></td><td>Schema + description read</td></tr>
+<tr><td><code>POST /portfolio/events/orders</code> V2 body (<code>ticker, client_order_id, side bid|ask, count, price</code>)</td><td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order V2 ↗</a></td><td>Official docs search result (docs.kalshi.com)</td></tr>
+<tr><td>WS: single connection, subscribe commands, auth required in handshake</td><td><a href="https://docs.kalshi.com/websockets/websocket-connection" target="_blank" rel="noopener">WebSocket Connection ↗</a></td><td>Read connection page</td></tr>
+<tr><td>REST responses may lag seconds; use WS for current state</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets ↗</a> (caching note)</td><td>Read on page</td></tr>
+<tr><td>Historical cutoff for settled markets/candlesticks</td><td><a href="https://docs.kalshi.com/getting_started/historical_data" target="_blank" rel="noopener">Historical Data ↗</a></td><td>Official docs search excerpt</td></tr>
+<tr><td>Topic buckets (gas/elections/culture/crypto/golf) &amp; ROI score</td><td><span class="unverified">No official source — project-defined</span></td><td>Formula + keywords documented on Dashboard; flagged F-03/F-04</td></tr>
+<tr><td>Cause of a price spike (news/events)</td><td><span class="unverified">Unverified</span> — only settlement-source/rule links shown</td><td>Flagged F-09</td></tr>
+<tr><td>Live demo prices at build time</td><td>— <span class="unverified">blank/unverified (sandbox network block)</span></td><td>Flagged F-02; browser live test required</td></tr>
+</tbody></table></div>
+<p class="small">Third-party articles were used only to locate official pages, never as evidence. All evidence links above point to docs.kalshi.com.</p>
+</main>
+<footer><p>Zencoryx Kalshi Demo — Kalshi <strong>demo</strong> environment (mock funds). Unverified items are flagged on the <a href="flagged.html">Flagged for Review</a> page. No private keys in this repo.</p></footer>
+</body></html>

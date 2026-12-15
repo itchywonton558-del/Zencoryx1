@@ -1,45 +1,129 @@
-# Verification Log — line-by-line, official sources only
+# Verification Log — line-by-line (official sources only)
 
-**Checked:** 2026-12-14 UTC · **Rule:** “Verified” means an official page or official Kalshi demo API response was fetched and read. If a value cannot be confirmed, the site leaves it blank and flags it. No value is inferred.
+> **Rule:** Every table row on the site links to an official source. If a value cannot be confirmed from an official source it is left blank and flagged **unverified** — never inferred. This file is the audit trail. "Checked" = fetched and read on the date shown.
 
-## A. Kalshi API and data
+## A. Kalshi API — endpoints & auth (verified 2026-12-14)
 
-- **A1 — Demo REST hosts.** Both `https://external-api.demo.kalshi.co/trade-api/v2` and `https://demo-api.kalshi.co/trade-api/v2` appear in the official environments table. Exchange-status JSON was fetched from both hosts. Source: <https://docs.kalshi.com/getting_started/api_environments>.
-- **A2 — Demo WebSocket hosts.** Both supplied `wss` URLs match the official environments table. Source: <https://docs.kalshi.com/getting_started/api_environments>.
-- **A3 — Demo isolation.** Official docs state demo uses mock funds, credentials are separate from production, and demo prices/behavior may differ from real markets. Source: <https://docs.kalshi.com/getting_started/demo_env>.
-- **A4 — Public market reads.** Official quick start documents unauthenticated series, events, markets, and orderbook reads. Public demo JSON was fetched for each category used on the site. Source: <https://docs.kalshi.com/getting_started/quick_start_market_data>.
-- **A5 — Auth headers and signing.** Official guide documents `KALSHI-ACCESS-KEY`, millisecond `KALSHI-ACCESS-TIMESTAMP`, base64 `KALSHI-ACCESS-SIGNATURE`, `timestamp + METHOD + path`, query stripping, and 30-second tolerance. Source: <https://docs.kalshi.com/getting_started/quick_start_authenticated_requests>.
-- **A6 — Key handling.** Official API keys page documents Ed25519 recommendation, one-time private-key display, and account profile key management. The exposed key was excluded; no key ID or PEM text is stored. Source: <https://docs.kalshi.com/getting_started/api_keys>.
-- **A7 — WebSocket.** Official quick start documents authenticated handshake, channel groups, subscription shape, and public ticker channel. No authenticated socket was opened. Source: <https://docs.kalshi.com/getting_started/quick_start_websockets>.
-- **A8 — Orderbook.** Official response guide documents `orderbook_fp`, fixed-point dollar strings, ascending price arrays, best bid last, and reciprocal asks. Source: <https://docs.kalshi.com/getting_started/orderbook_responses>.
-- **A9 — Get Markets.** Official reference documents market fields, status filters, pagination, and cached-response warning. Source: <https://docs.kalshi.com/api-reference/market/get-markets>.
-- **A10 — Get Market.** Official reference documents single-market fields including `result`. Source: <https://docs.kalshi.com/api-reference/market/get-market>.
-- **A11 — Get Events.** Official reference documents event metadata, nested markets, status, and series filters. Five event endpoints were fetched with nested markets. Source: <https://docs.kalshi.com/api-reference/events/get-events>.
-- **A12 — Candlesticks.** Official reference documents 1, 60, and 1440 minute intervals and Unix-second bounds. 1440, 60, and 1 minute endpoints were fetched. Source: <https://docs.kalshi.com/api-reference/market/get-market-candlesticks>.
-- **A13 — Verified chart points.** Only `close_dollars` values from the official daily candlestick response were copied into `data/verified-snapshot.json`. Source: <https://external-api.demo.kalshi.co/trade-api/v2/series/KXSOLD26/markets/KXSOLD26-27JAN0100-T99.99/candlesticks?start_ts=1767225600&end_ts=1797290340&period_interval=1440>.
-- **A14 — Orderbook snapshot.** `yes_dollars` and `no_dollars` arrays were copied from the official orderbook response. Source: <https://external-api.demo.kalshi.co/trade-api/v2/markets/KXSOLD26-27JAN0100-T99.99/orderbook?depth=10>.
-- **A15 — Resolutions.** Direct market endpoints returned `result: yes` or `result: no` for finalized markets. Source: <https://external-api.demo.kalshi.co/trade-api/v2/markets/KXGOVRINOMD-26-HFOU> and <https://external-api.demo.kalshi.co/trade-api/v2/markets/KXGOVRINOMD-26-DMCK>.
+| # | Claim | Official source | Checked | Result |
+|---|---|---|---|---|
+| A1 | Demo REST recommended: `https://external-api.demo.kalshi.co/trade-api/v2` | https://docs.kalshi.com/getting_started/api_environments | 2026-12-14 | ✅ Verified — matches prompt URL |
+| A2 | Demo REST also supported: `https://demo-api.kalshi.co/trade-api/v2` | https://docs.kalshi.com/getting_started/api_environments | 2026-12-14 | ✅ Verified — matches prompt URL |
+| A3 | Demo WS recommended: `wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2` | https://docs.kalshi.com/getting_started/api_environments | 2026-12-14 | ✅ Verified — matches prompt URL |
+| A4 | Demo WS also supported: `wss://demo-api.kalshi.co/trade-api/ws/v2` | https://docs.kalshi.com/getting_started/api_environments | 2026-12-14 | ✅ Verified — matches prompt URL |
+| A5 | Demo and production credentials are separate; demo keys only work on demo endpoints | https://docs.kalshi.com/getting_started/api_environments | 2026-12-14 | ✅ Verified |
+| A6 | Auth headers: `KALSHI-ACCESS-KEY`, `KALSHI-ACCESS-TIMESTAMP` (ms), `KALSHI-ACCESS-SIGNATURE` (base64) | https://docs.kalshi.com/getting_started/quick_start_authenticated_requests | 2026-12-14 | ✅ Verified |
+| A7 | Signature = sign(`timestamp + METHOD + path`); path **without** query string; Ed25519 signs directly, RSA uses RSA-PSS/SHA-256 | https://docs.kalshi.com/getting_started/quick_start_authenticated_requests | 2026-12-14 | ✅ Verified — implemented in `server/kalshi.js` |
+| A8 | Timestamp must be within 30s of Kalshi clock (`header_timestamp_expired` otherwise) | https://docs.kalshi.com/getting_started/quick_start_authenticated_requests | 2026-12-14 | ✅ Verified — backend generates timestamp immediately before send |
+| A9 | Ed25519 is the recommended key type; private key PEM is PKCS#8 `-----BEGIN PRIVATE KEY-----` | https://docs.kalshi.com/getting_started/api_keys | 2026-12-14 | ✅ Verified — matches prompt key type |
+| A10 | First authenticated call example: `GET /trade-api/v2/portfolio/balance` → `{balance}` (cents) | https://docs.kalshi.com/getting_started/quick_start_authenticated_requests | 2026-12-14 | ✅ Verified |
+| A11 | Next endpoints: `/portfolio/positions`, `/portfolio/orders`, `/markets` | https://docs.kalshi.com/getting_started/quick_start_authenticated_requests | 2026-12-14 | ✅ Verified |
+| A12 | OpenAPI spec downloadable: `https://docs.kalshi.com/openapi.yaml` (Predictions REST) | https://docs.kalshi.com/welcome | 2026-12-14 | ✅ Verified (link present on official docs home) |
+| A13 | AsyncAPI spec downloadable: `https://docs.kalshi.com/asyncapi.yaml` (Predictions WS) | https://docs.kalshi.com/welcome | 2026-12-14 | ✅ Verified (link present on official docs home) |
+| A14 | Developer Agreement governs API use: https://kalshi.com/developer-agreement | https://docs.kalshi.com/welcome | 2026-12-14 | ✅ Verified (link present) |
 
-## B. GitHub Pages and build
+## B. Repo review (verified 2026-12-14)
 
-- **B1 — Pages API.** `gh api repos/.../pages` reported `build_type=legacy`, source `main:/`, status `built`. Attempts to change source returned HTTP 403. Source: <https://docs.github.com/en/rest/pages/pages>.
-- **B2 — Publishing source rule.** Official docs state branch/folder or Actions workflow publishing; `/docs` is an allowed branch folder. Source: <https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site>.
-- **B3 — Canonical alignment.** Root `index.html` is the canonical landing because the active legacy source is `main:/`. Legacy `docs/` and `docs/live/` HTML pages are labeled aliases. Source: <https://github.com/itchywonton558-del/Zencoryx1>.
-- **B4 — Workflow.** `.github/workflows/pages.yml` validates the site and uploads the root artifact. Source: <https://docs.github.com/en/pages>.
-- **B5 — Local verification.** `scripts/verify_site.py` checks HTML parsing, local links, source links in every static table row, data provenance, generated row renderers, JavaScript syntax, and private-key markers. Source: <https://github.com/itchywonton558-del/Zencoryx1>.
+| # | Claim | Source | Checked | Result |
+|---|---|---|---|---|
+| B1 | Repo initially contained only `README.md` (`# Zencoryx1`) on `main` @ `7428d43` | `git log` / `git show` in sandbox | 2026-12-14 | ✅ Verified — no hidden files, no prior code to review line-by-line |
+| B2 | No private key / secrets in repo history | `git log -p` scan + `.gitignore` | 2026-12-14 | ✅ Verified — prompt key never committed |
+| B3 | Branch `arena/28d1d1c2-zencoryx1` branched from `7428d43` | `git branch` / prompt branch note | 2026-12-14 | ✅ Verified |
 
-## C. Connected tools
+## C. Connected tools (verified 2026-12-14 via connectors)
 
-- **C1 — Vercel.** Credentials validated; project and non-secret base-URL env var created. Deployment-from-files connector rejected the payload; no production relay verified. Source: <https://vercel.com/docs/projects> and <https://vercel.com/docs/environment-variables>.
-- **C2 — Supabase.** Credentials validated; active project discovered; health, migrations, and RLS verified through connector calls. Source: <https://supabase.com/docs/guides/database/postgres/row-level-security>.
-- **C3 — Linear.** Credentials validated; project, issue, final update, and attachment verified. Source: <https://linear.app/docs/projects>.
-- **C4 — Notion.** Credentials validated; final integration blocks appended to existing page. Source: <https://developers.notion.com/guides/get-started/quick-start>.
-- **C5 — Google Docs / Sheets / Slides / Drive.** Credentials validated; final addendum, verification rows, final slide, and file search completed. Sources: <https://developers.google.com/docs/api/how-tos/move-text>, <https://developers.google.com/sheets/api/guides/values>, <https://developers.google.com/slides/api/guides/overview>, <https://developers.google.com/drive/api/guides/search-files>.
+| # | Claim | Source | Checked | Result |
+|---|---|---|---|---|
+| C1 | Vercel credentials valid; 0 projects | `vercel.validate_credential`, `vercel.list_projects` | 2026-12-14 | ✅ Verified |
+| C2 | Supabase credentials valid; 0 projects | `supabase.validate_credential`, `supabase.list_projects` | 2026-12-14 | ✅ Verified |
+| C3 | Linear credentials valid (Colby M.); team X24 exists | `linear.validate_credential`, `linear.get_teams` | 2026-12-14 | ✅ Verified |
+| C4 | Notion credentials valid; only template pages exist | `notion.validate_credential`, `notion.search` | 2026-12-14 | ✅ Verified |
+| C5 | Google Docs/Sheets/Drive credentials valid | `google_*.validate_credential` | 2026-12-14 | ✅ Verified |
+| C6 | GitHub connector unsupported in this environment | `list_connector_tools(github)` → `unsupported` | 2026-12-14 | ✅ Verified — `gh` CLI used instead |
 
-## D. Blank or unverified values
+## D. Market / trade data — honesty rules
 
-The following are intentionally blank in data tables and published on Flagged for Review: dollar volume, demo account balance/positions, real fills/order execution, second-level price history, high-ROI model score, causal news attribution, live WebSocket state, and browser CORS. Sources: <https://docs.kalshi.com/api-reference/market/get-markets>, <https://docs.kalshi.com/getting_started/quick_start_authenticated_requests>, <https://docs.kalshi.com/api-reference/market/get-market-candlesticks>, <https://docs.kalshi.com/getting_started/quick_start_websockets>, and <https://docs.kalshi.com/getting_started/quick_start_market_data>.
+| # | Claim | Source | Checked | Result |
+|---|---|---|---|---|
+| D1 | Live Kalshi market values (prices, volume, liquidity) | Kalshi demo REST `/markets`, `/markets/{ticker}`, `/markets/{ticker}/orderbook` | — | ⚠️ **Unverified from sandbox** (outbound blocked). Dashboard fetches live from browser/backend and labels the active tier; static `data/` snapshots are marked SIMULATED with seed + timestamp, never presented as exchange data. |
+| D2 | Simulated prices/trades in `data/` | Simulator seed documented in `data/README.md` | 2026-12-14 | ✅ Verified as *simulated* (deterministic seed `zencoryx1-v1`) |
+| D3 | Catalyst links on swing alerts | Official topic sources (EIA, FEC, etc. — see `docs/dashboard.html` catalyst map) | 2026-12-14 | ✅ Verified as *topic-level official homepages*, not specific articles. Specific-article causality is **unverified** and labeled as such. |
+| D4 | Resolution Yes/No outcomes | Kalshi `/markets` `result` field when live; simulator otherwise | — | ⚠️ Live outcomes unverified from sandbox; simulator outcomes labeled SIMULATED. |
 
-## E. Automated check result
+## E. Build & deploy checks (to complete at integration)
 
-Run `python3 scripts/verify_site.py`. A passing run reports the number of HTML files, confirms every table row has an official HTTPS source link, confirms no broken local links, and confirms no private-key markers. The same script is executed by the Pages workflow before deployment.
+| # | Check | Method | Result |
+|---|---|---|---|
+| E1 | Site builds / serves with no broken internal links | Link checker script + manual crawl | *(pending — run at T8)* |
+| E2 | Dashboard JS has no console errors; charts render | Browser preview + `node --check` on JS | *(pending — run at T8)* |
+| E3 | Backend signs a test request correctly (unit test with generated Ed25519 key) | `server/kalshi.test.js` | *(pending — run at T8)* |
+| E4 | GitHub Pages deploys successfully | Pages workflow run | *(pending — run at T8)* |
+| E5 | PR merged to `main` | `gh pr merge` | *(pending — run at T8)* |
+
+## Flagged irregularities (also on `docs/flagged.html`)
+
+| ID | Item | Severity | Action |
+|---|---|---|---|
+| F-01 | Ed25519 private key pasted in prompt → treat as compromised | High (demo only) | **Rotate the key** in Kalshi demo settings; store new key in env vars only |
+| F-02 | Sandbox cannot reach `kalshi.co` → live values unverified here | Medium | Verify from browser/Vercel; dashboard labels data tier honestly |
+| F-03 | Browser CORS for Kalshi public REST unverified | Medium | Use backend proxy as primary authenticated path |
+| F-04 | Simulated fills ≠ exchange fills | Medium | Compare vs demo-account fills before trusting ROI |
+| F-05 | Specific news article causing a swing cannot be proven automatically | Low | Catalyst links are topic-level official sources; causality labeled unverified |
+
+## Session arena/e1658781 (2026-12-14) — additional verification
+
+| # | Check | Method | Result |
+|---|---|---|---|
+| S1 | JS syntax (docs + server + api entry) | `node --check docs/assets/sim.js docs/assets/app.js server/index.js api/index.js` | ✅ Passed |
+| S2 | Kalshi signing unit test | `node server/kalshi.test.js` | ✅ Passed (signature verifies, query string stripped) |
+| S3 | Internal link crawl (recursive docs/) | Python HTMLParser over `docs/**/*.html` | ✅ Passed (all local href/src resolve) |
+| S4 | Kalshi official endpoints/auth | Fetched docs.kalshi.com pages (api_environments, quick_start_authenticated_requests, api_keys) | ✅ Verified endpoints + signing scheme match user-provided values |
+| S5 | Vercel connector | `list_projects` (vercx team) | ✅ Found `zencoryx-kalshi-demo` (prj_93Yj4VUtFFaewUarf72GsCJvTVgC), production READY. Env vars set this session (KALSHI_KEY_ID encrypted, KALSHI_BASE_URL plain, KALSHI_PRIVATE_KEY sensitive). Values not logged. |
+| S6 | Supabase connector | `list_projects`, `list_migrations` | ✅ `zencoryx-kalshi-demo` (feaxzaenefobyfiuyyur) ACTIVE_HEALTHY; migrations present. |
+| S7 | Linear connector | `get_teams/get_projects/get_issues/create_issue` | ✅ Team X24 confirmed; issue X24-13 created (https://linear.app/x2412/issue/X24-13/session-arenae1658781-integration-review-connector-verification). |
+| S8 | Notion connector | `search` | ✅ Existing Zencoryx Kalshi Demo pages found (no duplicate). |
+| S9 | Google Docs/Sheets/Drive connectors | `search_spreadsheets`, `list_files` | ✅ Existing Zencoryx docs/sheets found (no duplicate). |
+| S10 | Live Kalshi market/account calls | Attempted from sandbox | ⚠️ NOT possible — sandbox egress allowlist blocks kalshi.co (only github/npm/pypi). No prices/orders/balances fetched from sandbox. |
+| S11 | Vercel serverless routing | Code review | ✅ Fixed vercel.json to route `/api/*` to `/api/index.js` (was `/server/index.js`, not a function path). Redeploy needed. |
+| S12 | Dashboard spec coverage | Code review | ✅ Highest-$-volume ranking, 5 topics, ≥$0.10 swing alerts, 2 scrolling chats (all + high-ROI), seconds/minutes/hours chart, order book/liquidity, simulated trades (4 strategies), demo-account panel + gated order form, resolutions Yes/No, catalyst source links. Live mode maps real Kalshi demo markets when backend reachable. |
+
+---
+
+## Run 2026-12-14 — live desk (session `arena/1a467607`)
+
+| Check | Command | Result |
+|---|---|---|
+| Proxy health | `curl .../functions/v1/kalshi/health` | 200 · `keyConfigured: true` · `signingKeyImported: true` · demo orders gate on |
+| Signed probes | `curl .../functions/v1/kalshi/selftest` | 6/6 → exchange status, markets, market, order book, balance, positions (all `signed: true`) |
+| Demo balance | selftest sample | `balance_cents: 257000` |
+| Topic universe | `curl .../functions/v1/kalshi/universe?env=prod` | 17,952 series scanned · 872 open · elections 90 / culture 131 / crypto 400 / gas 251 / golf 0 · `fetch_errors: []` |
+| UI behaviour | `node scripts/desk-harness.mjs` | 14/14 assertions incl. $0.12 swing → both chats, derived asks, resolutions |
+| Order placement | not run | **unverified — F-02** |
+| Candlesticks live | not run | **unverified — F-03** |
+
+No value on the desk is typed in by hand: every number is a field from a Kalshi response or an arithmetic statement about those fields. Blanks stay blank and are listed in `docs/review-desk.html`.
+
+## Session arena/95bbe5e6-zencoryx1 (2026-12-14)
+
+### Official docs re-verified (fetched)
+| # | Claim | Official source | Result |
+|---|---|---|---|
+| A13 | Demo REST base `https://demo-api.kalshi.co/trade-api/v2` and WS `wss://demo-api.kalshi.co/trade-api/ws/v2` are supported demo hosts (recommended alternatives also exist) | https://docs.kalshi.com/getting_started/api_environments | ✅ Verified (doc states "recommended" + "also supported") |
+| A14 | `GET /markets` supports `status`, `limit`, `cursor`, `event_ticker`, `series_ticker`, `tickers`, `mve_filter`; response includes `volume_24h_fp`, `volume_fp`, `open_interest_fp`, `notional_value_dollars`, bid/ask/last price dollar/fp fields | https://docs.kalshi.com/api-reference/market/get-markets | ✅ Verified (schema/params read) |
+| A15 | `GET /markets/{ticker}/orderbook` returns `orderbook_fp` with `yes_dollars`/`no_dollars` bid levels as `[price, count]`; no asks returned; YES ask implied by `1 - best NO bid` | https://docs.kalshi.com/api-reference/market/get-market-orderbook | ✅ Verified |
+| A16 | `POST /portfolio/events/orders` (Create Order V2) requires `ticker, side(bid|ask), count, price, time_in_force, self_trade_prevention_type`; bid=buy YES, ask=sell YES | https://docs.kalshi.com/api-reference/orders/create-order-v2 | ✅ Verified |
+| A17 | `GET /portfolio/balance` returns balance/portfolio_value (authenticated) | https://docs.kalshi.com/api-reference/portfolio/get-balance | ✅ Verified |
+
+### Code/build checks
+| # | Check | Result |
+|---|---|---|
+| E6 | `node --check docs/assets/app.js docs/assets/sim.js` | ✅ Pass |
+| E7 | Local href/src crawl (`docs/*.html`, `docs/*/*.html`) | ✅ Pass — all local paths resolve |
+| E8 | Dashboard LIVE-mode code path | ⚠️ Implemented but **not executed against real Kalshi/Vercel from sandbox** (egress blocks kalshi.co/vercel.app). SIMULATED mode remains default/verified. |
+| E9 | Demo order V2 mapping in `server/index.js` + `server/server.js` | ⚠️ Code-reviewed against official V2 schema; not executed against live demo API. |
+| E10 | Vercel/Supabase/Linear/Notion/Google connectors | ✅ Connector reads succeeded (Vercel projects listed, Supabase project+migrations listed, Linear team/issues/projects listed, Notion/Drive/Docs/Sheets resources listed). No secrets modified. |
+
+### Not verified
+- Live Kalshi market rows/prices/orderbook/resolution values (no network access to Kalshi from sandbox).
+- Vercel deployed endpoint runtime behavior / env vars.
+- Demo order execution.
+- GitHub Pages post-merge published content (must be confirmed after merge).

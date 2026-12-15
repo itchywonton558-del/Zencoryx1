@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resolutions — Kalshi Demo live desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="resolutions">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Kalshi DEMO live desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span></div>
+  <nav class="main" id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <h1>Resolutions — how events ended (YES / NO)</h1>
+  <p class="lead">Markets tracked by this desk are followed until the Kalshi demo exchange settles them. Each row shows the official result (<code>result</code> + <code>settlement_value_dollars</code> from <code>GET /markets</code>), the settlement time, and links to the Kalshi event page and the API response.</p>
+  <div class="row" style="margin-bottom:8px">
+    <input type="text" id="resFilter" placeholder="Filter by ticker / title / topic…" style="min-width:280px">
+    <span class="small muted" id="resCount"></span>
+  </div>
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>Market</th><th>Result</th><th class="num">Payout / contract</th><th>Settled at</th><th>First tracked</th><th>Source</th></tr></thead>
+    <tbody id="resolutions"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+  </table></div>
+  <div class="notice small" style="margin-top:12px">Settlement fields on the official API: <code>result</code> ("yes" / "no"), <code>settlement_value_dollars</code> ("1.0000" means YES paid $1, "0.0000" means NO paid $1), <code>settlement_ts</code> — <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener noreferrer">Get Markets docs ↗</a>. Markets that resolved <i>before</i> this desk first saw them are shown with “not tracked before resolution” — they are recorded from the settled-markets probe, not presented as tracked calls.</div>
+  <footer id="foot"></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

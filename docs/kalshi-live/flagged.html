@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flagged for review — Kalshi Demo live desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="flagged">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Kalshi DEMO live desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span></div>
+  <nav class="main" id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <h1>Flagged for review</h1>
+  <p class="lead">Unverified items, known limitations and irregularities found while building and verifying this live desk. Nothing here blocks use of the demo pages, but every item is recorded with its source link for manual review.</p>
+  <div class="tblwrap" style="max-height:none"><table>
+    <thead><tr><th>ID</th><th>Item</th><th>Severity</th><th>What to do / status</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td><b>F-01</b></td><td><b>API private key pasted in the original request.</b> A Kalshi demo Ed25519 private key and its key id were pasted into the chat. They are <b>not</b> in this repository, this site, or the collector (which uses only unauthenticated public reads). Treat the key as exposed.</td><td>High</td><td><b>User action required:</b> rotate/revoke the key in the Kalshi demo account UI (Account &amp; security → API Keys). Kalshi docs note the private key cannot be retrieved after creation. Until rotated, do not use it for anything.</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener noreferrer">Quick Start: Authenticated Requests</a></td></tr>
+      <tr><td><b>F-02</b></td><td><b>Gas prices is the thinnest demo topic.</b> The demo exchange lists very few gas/oil events — e.g. an AAA national average gas price event (KXAAAGASD) and a WTI $90 event (KXWHENWTIHIT), each with ~10 markets and some zero quotes. A 15-page sweep initially found none; the deeper sweep (up to 45 pages, 9,000 events) found them, so the topic page now shows real rows when the sweep reaches them.</td><td>Low</td><td>The <a href="gas-prices.html">Gas prices page</a> renders every gas event the latest sweep classified, or an honest empty state if the sweep finds none (never invented rows). The classifier rules are unit-tested.</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/events?status=open&limit=200" target="_blank" rel="noopener noreferrer">Demo Get Events</a> · <a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener noreferrer">docs</a></td></tr>
+      <tr><td><b>F-03</b></td><td><b>High-ROI score is a heuristic, not a trained model.</b> <code>fair_yes = to − 0.35 × Δ</code>; edge ≥ $0.05 and ROI ≥ 25% flag a pick. No backtest, no predictive claim.</td><td>Info</td><td>Labelled “heuristic” everywhere; formula published on <a href="strategies.html">Strategies</a>.</td><td>Internal rule — <a href="strategies.html">Strategies page</a></td></tr>
+      <tr><td><b>F-04</b></td><td><b>Simulated P&amp;L excludes fees and slippage.</b> Entries use the quoted ask at the alert run; exits use settlement value at resolution. Real fills would differ.</td><td>Info</td><td>Stated on <a href="portfolio.html">Portfolio</a> and <a href="strategies.html">Strategies</a>.</td><td><a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener noreferrer">Fee rounding docs</a></td></tr>
+      <tr><td><b>F-05</b></td><td><b>News / catalyst links are candidates only.</b> Headlines come from Google News RSS searching the market title near the alert time. No causal link is established or implied.</td><td>Info</td><td>Every headline block carries the note “candidate headline; causality NOT established”.</td><td><a href="https://news.google.com/rss" target="_blank" rel="noopener noreferrer">Google News RSS</a></td></tr>
+      <tr><td><b>F-06</b></td><td><b>Demo exchange liquidity, not production.</b> All prices, order books, volumes and settlements come from the Kalshi <b>demo</b> environment. Demo markets can be seeded with placeholder strikes and can behave differently from production.</td><td>Info</td><td>Every page carries the DEMO badge. Production endpoints are documented but not used.</td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener noreferrer">API Environments</a></td></tr>
+      <tr><td><b>F-07</b></td><td><b>Signed (account) endpoints are impossible from a browser.</b> The measured CORS preflight allow-list does not include the <code>KALSHI-ACCESS-KEY / -SIGNATURE / -TIMESTAMP</code> headers, so signed calls must happen server-side. This site never signs and never places orders.</td><td>Info</td><td>Recorded in <code>docs/kalshi-live/data/cors-probe.json</code>; shown on <a href="sources.html">Sources &amp; verification</a>.</td><td><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener noreferrer">API Keys docs</a></td></tr>
+      <tr><td><b>F-08</b></td><td><b>Collector resolution cadence is 15 minutes.</b> A market can settle between runs; resolution is detected on the next run (or earlier via the watched-ticker refresh). Alert comparison windows are therefore 15 s (browser live poll) to 15 min (collector).</td><td>Low</td><td>Stated on <a href="dashboard.html">Dashboard</a>. A WebSocket feed (<code>wss://external-api-ws.demo.kalshi.co</code>) would be lower-latency but requires signed handshake headers that a browser cannot send (F-07); server-side WS is a possible follow-up.</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_websockets" target="_blank" rel="noopener noreferrer">Quick Start: WebSockets</a></td></tr>
+      <tr><td><b>F-09</b></td><td><b>Topic classification is rule-based.</b> Official Kalshi category → series ticker prefix → word rules. A mis-labelled market is possible; unmatched events are dropped rather than guessed.</td><td>Low</td><td>Rules and unit tests in <code>scripts/kalshi/lib.mjs</code> + <code>selftest.mjs</code> (20 checks).</td><td><a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener noreferrer">Get Events</a></td></tr>
+      <tr><td><b>F-10</b></td><td><b>Supabase mirror runs only when the workflow secrets exist.</b> <code>SUPABASE_URL</code> and <code>SUPABASE_SERVICE_ROLE_KEY</code> are read from GitHub Actions secrets by the collector; until they are set, the run log records <code>supabase_sync: false</code> and the site reads the committed JSON instead.</td><td>Info</td><td><code>live_*</code> tables are provisioned with RLS on and no anon policies; the service key never reaches the browser.</td><td><a href="https://supabase.com/docs/guides/api/api-keys" target="_blank" rel="noopener noreferrer">Supabase API keys docs</a></td></tr>
+      <tr><td><b>F-11</b></td><td><b>Parallel-session pages remain untouched.</b> The repository contains earlier dashboards from other sessions under <code>docs/</code> root pages and the repo root. This live desk is additive at <code>/docs/kalshi-live/</code>; cross-links may not reflect each other's latest data.</td><td>Info</td><td>Recorded in <code>COORDINATION.md</code>.</td><td><a href="../index.html">Earlier docs home</a></td></tr>
+    </tbody>
+  </table></div>
+  <footer id="foot"></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+OUTPUT_ROOT = ROOT / 'audit'
 DATA = json.loads((ROOT / 'data' / 'verified-snapshot.json').read_text())
 
 DOCS = {
@@ -133,7 +134,7 @@ def page(title: str, body: str, prefix: str, active: str = '', extra_head: str =
 
 
 def write(path: str, content: str) -> None:
-    target = ROOT / path
+    target = OUTPUT_ROOT / path
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(content)
 
@@ -150,7 +151,7 @@ def landing() -> str:
 <div class="hero-main">
 <div class="eyebrow">Kalshi demo · source-linked market monitor</div>
 <h1>See the move. Verify the source.</h1>
-<p class="lead">A clean dashboard for gas prices, elections, culture, crypto, and golf. It tracks observed contract prices, ≥ $0.10 swings, order-book depth, resolution state, and deterministic simulated strategy backtests—without inventing market data or exposing a private key.</p>
+<p class="lead">A clean source-linked audit dashboard for gas prices, elections, culture, crypto, and golf. It tracks observed contract prices, ≥ $0.10 swings, order-book depth, resolution state, and deterministic simulated strategy backtests—without inventing market data or exposing a private key.</p>
 <div class="badges"><span class="badge">Demo only</span><span class="badge">Verified REST snapshot</span><span class="badge warn">No authenticated WebSocket</span><span class="badge danger">Private key flagged</span></div>
 <div class="button-row"><a class="btn" href="dashboard.html">Open dashboard</a><a class="btn secondary" href="pages/flagged-review.html">Flagged for Review</a></div>
 </div>
@@ -524,8 +525,9 @@ def alias_page(title: str, canonical_label: str, canonical_rel: str, prefix: str
 
 
 def main() -> None:
-    (ROOT / '.nojekyll').write_text('')
-    (ROOT / 'docs' / '.nojekyll').write_text('')
+    (OUTPUT_ROOT / '.nojekyll').write_text('')
+    (OUTPUT_ROOT / 'docs' / '.nojekyll').write_text('')
+    write('data/verified-snapshot.json', json.dumps(DATA, indent=2) + '\n')
     write('index.html', landing())
     write('dashboard.html', dashboard())
     for topic, filename in TOPIC_FILES.items():
@@ -557,7 +559,7 @@ def main() -> None:
     }
     for path, (title, label, rel, prefix) in aliases.items():
         write(path, alias_page(title, label, rel, prefix))
-    print('Generated canonical site and legacy aliases.')
+    print('Generated audit/ canonical site and legacy aliases.')
 
 
 if __name__ == '__main__':

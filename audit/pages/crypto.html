@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Source-linked Kalshi demo market monitor for gas prices, elections, culture, crypto and golf.">
+<title>Crypto — Kalshi Demo Desk</title>
+<link rel="stylesheet" href="../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header"><div class="wrap">
+<div class="brand"><span>K</span> KALSHI / DEMO DESK</div>
+<nav class="primary" aria-label="Primary navigation"><a href="../index.html">Overview</a><a href="../dashboard.html">Dashboard</a><a href="../pages/gas-prices.html">Gas</a><a href="../pages/elections.html">Elections</a><a href="../pages/culture.html">Culture</a><a class="active" href="../pages/crypto.html">Crypto</a><a href="../pages/golf.html">Golf</a><a href="../pages/executive-summary.html">Summary</a><a href="../pages/sources.html">Sources</a><a href="../pages/connections.html">Connections</a><a href="../pages/verification.html">Verification</a><a href="../pages/flagged-review.html">Flagged</a></nav>
+</div></header>
+<main id="content">
+
+<section class="hero"><div class="hero-main"><div class="eyebrow">₿ crypto</div>
+<h1>Crypto</h1><p class="lead">Verified Kalshi demo series and market snapshots for this topic. Every table row links to an official source; unavailable values stay blank.</p>
+<div class="button-row"><a class="btn" href="../dashboard.html">Back to dashboard</a><a class="btn secondary" href="../pages/flagged-review.html">Review limitations</a></div>
+</div><aside class="hero-side"><h2>Topic rule</h2><p>Topics are kept separate. Events in this topic are grouped together, with source links to Kalshi event and market endpoints.</p><a class="source-link" href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener">Events API docs</a></aside></section>
+<section class="section"><h2>Verified category series</h2><p class="muted">Series metadata from the official demo API.</p><div class="table-wrap"><table><thead><tr><th>Topic</th><th>Series ticker</th><th>Title</th><th>Category</th><th>Settlement source</th><th>Source</th></tr></thead><tbody><tr><td>crypto</td><td><span class="mono">KXSOLD26</span></td><td>SOL price end of 2026?</td><td>Crypto</td><td><a href="https://www.cfbenchmarks.com/" target="_blank" rel="noopener">Official settlement source</a></td><td><a class="source-link" href="https://external-api.demo.kalshi.co/trade-api/v2/series?category=Crypto" target="_blank" rel="noopener">Kalshi series API</a></td></tr></tbody></table></div></section>
+<section class="section"><h2>Verified markets in this topic</h2><p class="muted">Point-in-time snapshot; prices are YES contract dollars.</p><div class="table-wrap"><table><thead><tr><th>Event / market</th><th>Last</th><th>YES bid / ask</th><th>Volume (contracts)</th><th>Open interest</th><th>Dollar volume</th><th>Status</th><th>Close time</th><th>Source</th></tr></thead><tbody><tr><td><strong>SOL price on Jan 1, 2027?</strong><br><span class="mono">KXSOLD26-27JAN0100-T99.99</span></td><td>$0.9700</td><td>$0.0100 / $0.9800</td><td>205.15</td><td>114.03</td><td><span class="blank">—</span></td><td><span class="tag active">active</span></td><td>2027-01-01T05:00:00Z</td><td><a class="source-link" href="https://external-api.demo.kalshi.co/trade-api/v2/events/KXSOLD26-27JAN0100?with_nested_markets=true" target="_blank" rel="noopener">Kalshi event API</a></td></tr></tbody></table></div></section>
+<section class="section"><h2>Resolution tracker</h2><p class="muted">Blank outcomes are active markets; no result is inferred.</p><div class="table-wrap"><table><thead><tr><th>Market ticker</th><th>Status</th><th>Outcome</th><th>Settled at</th><th>Source</th></tr></thead><tbody><tr><td><span class="mono">KXSOLD26-27JAN0100-T99.99</span></td><td><span class="tag active">active</span></td><td><span class="blank">—</span></td><td><span class="blank">—</span></td><td><a class="source-link" href="https://external-api.demo.kalshi.co/trade-api/v2/events/KXSOLD26-27JAN0100?with_nested_markets=true" target="_blank" rel="noopener">Kalshi market API</a></td></tr></tbody></table></div></section>
+<section class="section"><h2>Analysis and findings</h2><p class="muted">Source-linked findings for this category.</p><div class="table-wrap"><table><thead><tr><th>Area</th><th>Finding</th><th>Official source</th></tr></thead><tbody><tr><td>Topic grouping</td><td>Only crypto events are shown on this page; other topics are separate.</td><td><a class="source-link" href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener">Events API docs</a></td></tr><tr><td>Dollar volume</td><td>Dollar amount is blank because the official market response provides contract volume, not a verified dollar-volume field.</td><td><a class="source-link" href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Markets API docs</a></td></tr><tr><td>Liquidity</td><td>Order-book levels are point-in-time bids; dollar liquidity is not inferred.</td><td><a class="source-link" href="https://docs.kalshi.com/getting_started/orderbook_responses" target="_blank" rel="noopener">Orderbook responses</a></td></tr><tr><td>Resolution</td><td>YES / NO outcome is shown only when the official market result field is present.</td><td><a class="source-link" href="https://docs.kalshi.com/api-reference/market/get-market" target="_blank" rel="noopener">Market API docs</a></td></tr></tbody></table></div></section>
+
+</main>
+<footer class="footer">
+<span>Demo environment · verified snapshots · not investment advice · no private key stored</span>
+<span><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">Repository</a> · <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">GitHub Pages docs</a> · <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Key security</a></span>
+</footer>
+
+</body>
+</html>
