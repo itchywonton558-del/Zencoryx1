@@ -2912,6 +2912,23 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 
 | Task | Status | Owner | Files | Notes |
 |---|---|---|---|---|
+| EED-1 Claim + repo/connector review | **done** | eed557b7 | `COORDINATION.md` | Claim pushed as `4272585` before implementation; connector audit recorded (github CLI-only; 7 connectors enabled). |
+| EED-2 Pre-registered hypothesis + hypothesis lab + robustness critique | **done** | eed557b7 | `scripts/session-eed557b7/**`, `data/session-eed557b7/**` | `HYPOTHESIS.md` frozen pre-run (seeds 5577-5580); `lab.mjs` deterministic battery; first run H-EED-1 LOW_N (n=5, +$0.3552) / H-EED-2 REJECTED (n=37, p=0.415); structural finding EED-01 published. |
+| EED-3 Automated paper/simulated trading loop (scheduled Actions) | **done** | eed557b7 | `scripts/session-eed557b7/**`, `.github/workflows/session-eed557b7.yml` | `paper-run.mjs` + workflow green on merge push (run 49626593240, commit `fe87ffb`); signed path double-gated OFF (EED-08). |
+| EED-4 Session sub-site (dashboard, exec summary, verification, limitations, flagged) | **done** | eed557b7 | `docs/session-eed557b7/**`, `index.html` (one link) | 12 pages live (landing, 5 topics, dashboard w/ two chats + s/m/h chart + liquidity, strategy, portfolio, verification 15-row table, limitations 8-tool log, flagged F-01/EED-01..10/F-45-01); every row source-linked or blank+flagged. |
+| EED-5 Checks, PR, merge, Pages verification, final record | **done** | eed557b7 | `COORDINATION.md`, repo | `npm run check` exit 0; session tests 11/11; PR #174 merged `06019ed`; Pages `built`; this final record. |
+
+### eed557b7 final record (DONE, 2026-12-15T19:2xZ)
+
+- **PR:** #174 https://github.com/itchywonton558-del/Zencoryx1/pull/174 — merged with `gh pr merge --merge`, merge commit `06019ed3b98da5211eb503e4898218ea232eb064` (2026-12-15T19:23:24Z), no waiting per protocol.
+- **Pages:** `https://itchywonton558-del.github.io/Zencoryx1/docs/session-eed557b7/` confirmed live (pages status `built`, build 49626938041 success; landing + flagged + dashboard fetched OK).
+- **CI on merge:** Validate Dashboard success; session workflow `Session eed557b7 lab and paper loop` success (run 49626593240) → post-merge snapshot commit `fe87ffb` re-scored the frozen rules on fresh demo data: **H-EED-1 now REJECTED (n=7, net −$0.4978, p=0.6245)** as new resolutions came in negative, **H-EED-2 REJECTED (n=37, net +$0.218, p=0.415)** — verdict mapping working live; original pre-merge run recorded LOW_N (n=5, +$0.3552).
+- **Checks:** `npm run check` exit 0 on the merged branch (297 docs / 3888 relative links / 0 broken); session tests 11/11; research-dashboard test union-merged with the parallel fix already on main (EED-06).
+- **External records:** Linear X24-36 · Notion Executive Summary blocks · Google Doc `1PxJQ…` section · Sheets Strategies rows 6-7 · Drive report upload (folder 2026-12-15) · Supabase `session_eed557b7` table (row SELECT-verified) · Vercel read-only (no deploys; Hobby errors = F-45-01).
+- **Conflicts:** two COORDINATION.md rebase conflicts + one `index.html` archive-link conflict + one `tests/research-dashboard.test.mjs` conflict — all union-merged, nobody's lines discarded (log kept in claim section).
+- **Security:** no key material anywhere; F-01 rotation advisory remains open; demo-order placement stays double-gated OFF pending repo-admin secrets (EED-08).
+- **Flagged published:** `docs/session-eed557b7/flagged.html` (F-01, EED-01..EED-10, F-45-01) — non-blocking by protocol.
+
 | EED-1 Claim + repo/connector review | in progress | eed557b7 | `COORDINATION.md` | Claim pushed before implementation. |
 | EED-2 Pre-registered hypothesis + hypothesis lab + robustness critique | unclaimed | eed557b7 | `scripts/session-eed557b7/**`, `data/session-eed557b7/**` | Written to disk BEFORE first run, per repo convention. |
 | EED-3 Automated paper/simulated trading loop (scheduled Actions) | unclaimed | eed557b7 | `scripts/session-eed557b7/**`, `.github/workflows/session-eed557b7.yml` | Public demo API only; signed path env-gated, dry-run default. |
