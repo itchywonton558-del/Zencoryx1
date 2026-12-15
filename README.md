@@ -168,4 +168,4 @@ Additive final pass on the newer multi-dashboard `main` tree. [`findings.html`](
 
 ## Final integration audit site (`arena/60f8c973-zencoryx1`)
 
-A clean, source-linked static audit site is published at [`audit/index.html`](audit/index.html). It contains the canonical landing page, dashboard, five category subpages, executive summary, official source register, connected-tool limitations, line-by-line verification log, and a clearly labeled Flagged for Review page. It uses `data/verified-snapshot.json` and is checked by `python3 scripts/verify_site.py`. The latest live desk remains available under `docs/kalshi-live/`.
+A clean, source-linked static audit site is published at [`audit/index.html`](audit/index.html). It contains the canonical landing page, dashboard, five category subpages, executive summary, official source register, connected-tool limitations, line-by-line verification log, and a clearly labeled Flagged for Review page. It uses `data/verified-snapshot.json` and is checked by `python3 scripts/verify_audit_site.py`. The latest live desk remains available under `docs/kalshi-live/`.
