@@ -1,0 +1,65 @@
+name: Z902 forward experiment
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/session-90276244/**'
+      - 'docs/session-90276244/**'
+      - 'data/session-90276244/**'
+      - 'tests/session-90276244-*.test.mjs'
+      - 'supabase/functions/demo-autopilot/**'
+      - 'supabase/migrations/20261215_90276244_demo_autopilot.sql'
+      - '.github/workflows/session-90276244-forward.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/session-90276244/**'
+      - 'docs/session-90276244/**'
+      - 'data/session-90276244/**'
+      - 'tests/session-90276244-*.test.mjs'
+      - 'supabase/functions/demo-autopilot/**'
+      - 'supabase/migrations/20261215_90276244_demo_autopilot.sql'
+      - '.github/workflows/session-90276244-forward.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: z902-forward-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  isolated-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Verify generated Edge bundle and immutable pre-registration
+        run: node scripts/session-90276244/build-edge.mjs --check
+      - name: Core, handler, SQL-policy and JSDOM tests
+        run: node --test tests/session-90276244-*.test.mjs
+      - name: Relative links
+        run: node scripts/check-links.js
+
+  public-release-probe:
+    needs: isolated-tests
+    runs-on: ubuntu-latest
+    env:
+      REQUIRE_PAGES: ${{ github.ref == 'refs/heads/main' && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Credential-free public status, privacy and Pages probes
+        run: node scripts/session-90276244/probe-public.mjs z902-public-probe.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: z902-public-probe-${{ github.sha }}
+          path: z902-public-probe.json
+          retention-days: 30

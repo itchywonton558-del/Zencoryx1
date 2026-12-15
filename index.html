@@ -35,6 +35,9 @@
     .archive-grid a { display: block; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: inherit; font-size: 13px; }
     .archive-grid a:hover { background: #f7f9fc; text-decoration: none; }
     .archive-grid small { display: block; color: var(--muted); margin-top: 3px; }
+    .archive-nav { margin: 16px 12px; color: var(--muted); font-size: 12px; }
+    .archive-nav summary { cursor: pointer; margin-bottom: 8px; }
+    .archive-nav a { display: block; padding: 4px 0; color: var(--muted); }
     @media (max-width: 1180px) { .topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid-cards { grid-template-columns: 1fr; } .kv { grid-template-columns: repeat(2, minmax(0,1fr)); } }
     @media (max-width: 900px) { .app { grid-template-columns: 1fr; } .sidebar { position: static; height: auto; } .archive-grid { grid-template-columns: 1fr; } }
   </style>
@@ -50,61 +53,54 @@
         </div>
       </div>
 
-      <nav class="nav-group" aria-label="Live desk">
-        <div class="nav-label">Live desk</div>
-        <a class="nav-item active" href="index.html"><span class="nav-dot"></span>Landing</a>
-        <a class="nav-item" href="docs/kalshi-live/index.html"><span class="nav-dot"></span>Desk home</a>
-        <a class="nav-item" href="docs/kalshi-live/dashboard.html"><span class="nav-dot"></span>Live dashboard</a>
-        <a class="nav-item" href="docs/kalshi-live/topics.html"><span class="nav-dot"></span>Topics</a>
-        <a class="nav-item" href="docs/kalshi-live/portfolio.html"><span class="nav-dot"></span>Portfolio</a>
-        <a class="nav-item" href="docs/kalshi-live/strategies.html"><span class="nav-dot"></span>Strategies</a>
-        <a class="nav-item" href="docs/kalshi-live/strategy-lab.html"><span class="nav-dot"></span>Strategy lab</a>
-        <a class="nav-item" href="docs/kalshi-live/hypothesis.html"><span class="nav-dot"></span>Hypothesis</a>
-        <a class="nav-item" href="docs/kalshi-live/resolutions.html"><span class="nav-dot"></span>Resolutions</a>
+      <nav class="nav-group" aria-label="Canonical operator path">
+        <div class="nav-label">Start here</div>
+        <a class="nav-item active" href="index.html"><span class="nav-dot"></span>Operator home</a>
+        <a class="nav-item" href="docs/terminal/index.html"><span class="nav-dot"></span><strong>Live terminal · canonical</strong></a>
+        <a class="nav-item" href="docs/session-90276244/index.html"><span class="nav-dot"></span><strong>Z902 forward test · live</strong></a>
+        <a class="nav-item" href="docs/kalshi-live/demo-account.html"><span class="nav-dot"></span>Actual demo account</a>
+        <a class="nav-item" href="docs/research/index.html"><span class="nav-dot"></span>Research &amp; critique</a>
       </nav>
-
       <nav class="nav-group" aria-label="Topics">
-        <div class="nav-label">Topics</div>
-        <a class="nav-item" href="docs/kalshi-live/gas-prices.html"><span class="nav-dot"></span>Gas prices</a>
-        <a class="nav-item" href="docs/kalshi-live/elections.html"><span class="nav-dot"></span>Elections</a>
-        <a class="nav-item" href="docs/kalshi-live/culture.html"><span class="nav-dot"></span>Culture</a>
-        <a class="nav-item" href="docs/kalshi-live/crypto.html"><span class="nav-dot"></span>Crypto</a>
-        <a class="nav-item" href="docs/kalshi-live/golf.html"><span class="nav-dot"></span>Golf</a>
+        <div class="nav-label">Five strict topics</div>
+        <a class="nav-item" href="docs/terminal/gas-prices.html"><span class="nav-dot"></span>Gas prices</a>
+        <a class="nav-item" href="docs/terminal/elections.html"><span class="nav-dot"></span>Elections</a>
+        <a class="nav-item" href="docs/terminal/culture.html"><span class="nav-dot"></span>Culture</a>
+        <a class="nav-item" href="docs/terminal/crypto.html"><span class="nav-dot"></span>Crypto</a>
+        <a class="nav-item" href="docs/terminal/golf.html"><span class="nav-dot"></span>Golf</a>
       </nav>
-
       <nav class="nav-group" aria-label="Verification">
-        <div class="nav-label">Verification</div>
-        <a class="nav-item" href="docs/kalshi-live/executive-summary.html"><span class="nav-dot"></span>Executive summary</a>
-        <a class="nav-item" href="docs/kalshi-live/sources.html"><span class="nav-dot"></span>Sources &amp; verification</a>
+        <div class="nav-label">Assurance</div>
+        <a class="nav-item" href="docs/connections.html"><span class="nav-dot"></span>Connected tools</a>
         <a class="nav-item" href="docs/kalshi-live/flagged.html"><span class="nav-dot"></span>Flagged for review</a>
-        <a class="nav-item" href="docs/kalshi-live/connections.html"><span class="nav-dot"></span>Connected tools</a>
-        <a class="nav-item" href="docs/kalshi-live/suggestions.html"><span class="nav-dot"></span>Make it more live</a>
+        <a class="nav-item" href="docs/kalshi-live/executive-summary.html"><span class="nav-dot"></span>Executive summary</a>
       </nav>
+      <details class="archive-nav">
+        <summary>Earlier prototype views</summary>
+        <a href="docs/kalshi-live/index.html">Prototype desk home</a><a href="docs/kalshi-live/dashboard.html">Prototype dashboard</a>
+        <a href="docs/kalshi-live/portfolio.html">Simulated portfolio</a><a href="docs/kalshi-live/strategy-lab.html">Strategy lab</a>
+        <a href="docs/kalshi-live/hypothesis.html">Hypotheses</a><a href="docs/kalshi-live/resolutions.html">Resolutions</a>
+        <a href="docs/kalshi-live/sources.html">Sources &amp; verification</a><a href="docs/kalshi-live/suggestions.html">Live-architecture notes</a>
+      </details>
 
       <div class="sidebar-foot">
         <div><strong>Environment:</strong> Kalshi demo (mock funds)</div>
         <div style="margin-top:6px;"><strong>Topics:</strong> gas prices, elections, culture, crypto, golf</div>
-        <div style="margin-top:6px;">Public market data only. No key, no signing, no orders.</div>
+        <div style="margin-top:6px;">Browser: public/sanitized data only. Server: bounded Z902 demo pilot; never production.</div>
       </div>
     </aside>
 
     <main class="main">
       <div class="hero">
         <div class="pill demo" id="envPill">Kalshi demo · public market data</div>
-        <h1>Five topics. Every swing of at least $0.10. One clean desk.</h1>
-        <p>
-          Zencoryx tracks the highest-dollar live events on the Kalshi <strong>demo</strong> exchange in exactly five
-          topics — <strong>gas prices, elections, culture, crypto and golf</strong>. Two scrolling chats flag every
-          contract move of <strong>≥ $0.10</strong> in either direction (one shows everything, one shows only what the
-          transparent high-ROI rule likes), a price chart runs on a time axis you choose, order-book depth shows how
-          many contracts sit at each price, and simulated trades test four strategies until each event resolves YES or NO.
-        </p>
+        <h1>One operator path.<br>Evidence before claims.</h1>
+        <p>Start with the <strong>complete-scan live terminal</strong> for gas prices, elections, culture, crypto and golf; then inspect the <strong>pre-registered Z902 forward test</strong>. Actual demo orders, hypothetical paper controls and historical backtests stay in separate, source-linked ledgers.</p>
         <div class="hero-actions">
-          <a class="btn primary" href="docs/kalshi-live/dashboard.html">Open the live dashboard →</a>
-          <a class="btn" href="docs/kalshi-live/strategy-lab.html">Strategy Lab &amp; Critique</a>
-          <a class="btn" href="docs/research/index.html">Strategy research desk →</a>
-          <a class="btn" href="docs/kalshi-live/flagged.html">Flagged for review</a>
-          <a class="btn" href="docs/kalshi-live/executive-summary.html">Executive summary</a>
+          <a class="btn primary" href="docs/terminal/index.html">Open canonical live terminal →</a>
+          <a class="btn primary" href="docs/session-90276244/index.html">Live Z902 forward test →</a>
+          <a class="btn" href="docs/kalshi-live/demo-account.html">Actual demo account</a>
+          <a class="btn" href="docs/research/index.html">Research &amp; robustness</a>
+          <a class="btn" href="docs/kalshi-live/flagged.html">Review flags</a>
         </div>
         <div class="status-line" id="statusLine">
           <span class="pill demo">… reading the latest collector snapshot</span>
@@ -162,6 +158,7 @@
         </div>
       </div>
 
+      <h2 class="section-title">Specialized &amp; earlier simulated views</h2>
       <div class="grid-cards">
         <a class="link-card" href="docs/kalshi-live/portfolio.html">
           <div class="kicker">Simulation</div>
@@ -197,7 +194,7 @@
         <div class="card card-pad">
           <h3 style="margin:0 0 8px;font-size:15px;">Known limits (non-blocking, documented)</h3>
           <ul class="small-note" style="margin:0;padding-left:18px;">
-            <li>Trading is <strong>simulated</strong>: no authenticated demo-account orders are placed (no private key is stored).</li>
+            <li>The legacy portfolio is <strong>SIMULATED</strong>. Only the separately labeled <a href="docs/session-90276244/index.html">Z902 pilot</a> can place tightly capped demo orders server-side; it never touches production.</li>
             <li>GitHub dropped no scheduled collector runs so far, so snapshots refresh on push and on manual dispatch, plus live browser polling.</li>
             <li>Topic mapping for gas and golf is a documented keyword rule, not an official Kalshi category.</li>
             <li>Full list with source links: <a href="docs/kalshi-live/flagged.html">Flagged for review</a> · <a href="docs/kalshi-live/connections.html">Connected tools</a>.</li>

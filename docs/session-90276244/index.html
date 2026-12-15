@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://feaxzaenefobyfiuyyur.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Zencoryx Operator — Z902 forward experiment</title>
+  <meta name="description" content="Canonical Kalshi demo operator path and live, sanitized evidence for the pre-registered Z902 H1a execution pilot and matched paper controls.">
+  <link rel="stylesheet" href="operator.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../../index.html" aria-label="Zencoryx home"><span class="mark">Z</span><span>ZENCORYX <small>OPERATOR / Z902</small></span></a>
+    <nav aria-label="Canonical navigation">
+      <a href="../terminal/">Live terminal</a><a class="active" href="index.html" aria-current="page">Forward test</a>
+      <a href="../kalshi-live/demo-account.html">Demo account</a><a href="../research/">Research</a><a href="../kalshi-live/flagged.html">Review flags</a>
+    </nav>
+    <div class="live-chip" id="connectionChip"><span class="dot"></span><span>Connecting</span></div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <div class="eyebrow"><span class="tag demo">DEMO · MOCK FUNDS</span><span class="tag">EXPLORATORY</span><span>PRE-REGISTERED 2026-12-15 18:38 UTC</span></div>
+        <h1>One desk. Three ledgers.<br><em>No invented edge.</em></h1>
+        <p class="lede">A bounded H1a swing-reversion pilot on Kalshi Demo, with actual orders, matched paper controls, and historical backtests kept strictly separate. Every live row links to an official source.</p>
+        <div class="actions"><a class="button primary" href="../terminal/">Operate live markets <span>↗</span></a><a class="button" href="#pilot">Inspect pilot ledger</a><a class="button subtle" href="https://github.com/itchywonton558-del/Zencoryx1/pull/155" target="_blank" rel="noopener">Merged core PR #155</a></div>
+      </div>
+      <aside class="protocol-card">
+        <div class="card-kicker">EXECUTION PROTOCOL</div>
+        <ol class="protocol">
+          <li><b>Confirm</b><span>Completed 60m candle · |Δ| ≥ $0.10</span></li>
+          <li><b>Re-price</b><span>Fresh reciprocal book · spread ≤ $0.06 · grid valid</span></li>
+          <li><b>Reserve</b><span>Atomic SQL lease + idempotency + risk caps</span></li>
+          <li><b>Reconcile</b><span>1 IOC · actual fills, 6dp fees, cash and resolution</span></li>
+        </ol>
+        <div class="hash"><span>PRE-REGISTRATION SHA-256</span><code>586b3435…bc572</code><a href="preregistration.md">Read specification →</a></div>
+      </aside>
+    </section>
+
+    <div class="notice" id="dataNotice" role="status">Reading the sanitized live worker snapshot. Unavailable fields remain blank.</div>
+
+    <section class="kpi-grid" aria-label="Live status">
+      <article class="kpi"><span>Demo cash <i>ACTUAL</i></span><strong id="kpiCash">—</strong><small id="kpiAccountTime">Signed server-side read</small></article>
+      <article class="kpi"><span>Pilot orders <i>BOUNDED</i></span><strong id="kpiOrders">—</strong><small>≤ 2 / UTC day · ≤ $20 lifetime reserve</small></article>
+      <article class="kpi"><span>Coverage universe <i>COMPLETE SCAN</i></span><strong id="kpiUniverse">—</strong><small id="kpiScan">25 leaders + 35 rotating / min</small></article>
+      <article class="kpi"><span>Worker health <i>FENCED</i></span><strong id="kpiWorker">—</strong><small id="kpiWorkerMeta">90s UUID lease</small></article>
+    </section>
+
+    <section class="gate-card" aria-labelledby="gateTitle">
+      <div class="gate-copy"><div class="card-kicker">EFFICACY GATE · NOT A PROFIT CLAIM</div><h2 id="gateTitle">Exploratory — insufficient sample</h2><p id="gateDetail">Both 14 days and 200 resolved independent event clusters are required before inference.</p></div>
+      <div class="gate-meter"><div class="meter-labels"><span id="gateDays">0 / 14 days</span><span id="gateEvents">0 / 200 events</span></div><div class="track" role="progressbar" aria-label="Minimum evaluation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="gateBar"><span></span></div><small>A filled order is execution evidence, never statistical validation.</small></div>
+    </section>
+
+    <section class="path-grid" aria-label="Canonical workspaces">
+      <a href="../terminal/"><span class="num">01</span><h3>Live market terminal</h3><p>Five strict topics, complete-scan event ranking, both swing chats, interactive charts, contract books and resolutions.</p><b>Open terminal ↗</b></a>
+      <a href="#paper"><span class="num">02</span><h3>Forward experiment</h3><p>Confirmed hourly H1a signals beside matched unfiltered fade and momentum controls. Actual and paper never mix.</p><b>Inspect evidence ↓</b></a>
+      <a href="../kalshi-live/demo-account.html"><span class="num">03</span><h3>Actual demo account</h3><p>Fixed-schema, identifier-stripped cash and positions from the authenticated relay, with verbatim unavailable states.</p><b>Open account ↗</b></a>
+      <a href="../research/"><span class="num">04</span><h3>Research &amp; critique</h3><p>Causal replay, fee scenarios, out-of-sample splits and limitations. Historical motivation is not forward proof.</p><b>Open research ↗</b></a>
+    </section>
+
+    <section class="workspace" id="pilot">
+      <div class="section-head"><div><div class="card-kicker">LIVE EVIDENCE</div><h2>Forward ledger</h2><p>Actual pilot orders and hypothetical controls are deliberately separate tables.</p></div><div class="refresh-controls"><button id="refreshButton" type="button">Refresh now</button><button id="autoButton" type="button" aria-pressed="true">Auto · 60s</button></div></div>
+      <div class="filters" role="group" aria-label="Filter evidence by topic">
+        <button class="selected" data-topic="all" type="button">All topics</button><button data-topic="gas" type="button">Gas</button><button data-topic="elections" type="button">Elections</button><button data-topic="culture" type="button">Culture</button><button data-topic="crypto" type="button">Crypto</button><button data-topic="golf" type="button">Golf</button>
+        <label class="search"><span>Filter ticker</span><input id="tickerFilter" type="search" placeholder="e.g. KXAAAGASW" autocomplete="off"></label>
+      </div>
+
+      <article class="ledger-card actual">
+        <div class="ledger-title"><div><span class="tag actual">ACTUAL DEMO PILOT</span><h3>Z902 order &amp; cash reconciliation</h3></div><span id="pilotReserve">Reserved $0.00 / $20.00</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Ref / UTC</th><th>Market</th><th>Side / ask</th><th>Status</th><th>Filled</th><th>Gross</th><th>Actual fee</th><th>Cash Δ / diff</th><th>Resolution P&amp;L</th><th>Sources</th></tr></thead><tbody id="pilotRows"><tr><td colspan="10" class="empty">Loading sanitized pilot ledger…</td></tr></tbody></table></div>
+      </article>
+
+      <article class="ledger-card paper" id="paper">
+        <div class="ledger-title"><div><span class="tag paper">SIMULATED · MATCHED CONTROLS</span><h3>Paper cohort by arm</h3></div><span>1 hypothetical contract · hold to resolution</span></div>
+        <div class="arm-grid" id="paperSummary"><div class="empty">Loading paper summary…</div></div>
+        <details><summary>Inspect recent paper entries</summary><div class="table-wrap"><table><thead><tr><th>Bar close</th><th>Arm</th><th>Market</th><th>Side / ask</th><th>Fee reserve</th><th>Model edge</th><th>Status</th><th>Net P&amp;L</th><th>Source</th></tr></thead><tbody id="paperRows"></tbody></table></div></details>
+      </article>
+
+      <div class="split">
+        <article class="ledger-card"><div class="ledger-title"><div><span class="tag">CONFIRMED HOURLY SWINGS</span><h3>Signal audit trail</h3></div></div><div class="table-wrap"><table><thead><tr><th>Bar close</th><th>Market</th><th>Move</th><th>Decision</th><th>Edge</th><th>Source</th></tr></thead><tbody id="signalRows"><tr><td colspan="6" class="empty">No confirmed forward swing loaded yet.</td></tr></tbody></table></div></article>
+        <article class="ledger-card"><div class="ledger-title"><div><span class="tag actual">ACTUAL ACCOUNT · SEPARATE</span><h3>Existing demo positions</h3></div><span id="portfolioValue">Portfolio —</span></div><div class="table-wrap"><table><thead><tr><th>Market</th><th>Net contracts</th><th>Exposure</th><th>Fees paid</th><th>Realized P&amp;L</th></tr></thead><tbody id="positionRows"><tr><td colspan="5" class="empty">Loading sanitized account…</td></tr></tbody></table></div><p class="footnote">These pre-existing positions are not Z902 pilot trades. Pilot P&amp;L is attributed only by deterministic client ID and private order ID.</p></article>
+      </div>
+    </section>
+
+    <section class="assurance">
+      <div><div class="card-kicker">RELEASE ASSURANCE</div><h2>What is verified—and what still needs review</h2><p>Security status is a live posture check, not a claim that every historical row was re-fetched.</p></div>
+      <div class="flag-list">
+        <div><span class="flag-ok">CLOSED</span><p><b>Public private-route gateways</b> — <code>kalshi</code> and <code>desk-api</code> return 403 without a configured desk token; public snapshots omit signed account rows.</p><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">Auth source ↗</a></div>
+        <div><span class="flag-warn">OPEN</span><p><b>F-01 demo key rotation</b> — the owner must rotate the previously chat-exposed demo key. No private key is in Git or browser code.</p><a href="../kalshi-live/flagged.html">Review log ↗</a></div>
+        <div><span class="flag-warn">FEES</span><p><b>KXBTCY schedule mismatch</b> — published “no fees,” but demo charged $0.067400 on 5 taker contracts at $0.26. Pilot always reserves general fees.</p><a href="https://linear.app/x2412/issue/X24-34/z902-reconcile-kxbtcy-demo-taker-fee-with-published-no-fee-schedule" target="_blank" rel="noopener">X24-34 + fee source ↗</a></div>
+        <div><span class="flag-warn">LIMITS</span><p><b>REST coverage &amp; Vercel quota</b> — polling is not a complete tape; Hobby build-rate-limit checks are distinct from green GitHub tests/Pages.</p><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/cross-app-2026-12-15.md" target="_blank" rel="noopener">Cross-app evidence ↗</a></div>
+      </div>
+    </section>
+
+    <section class="connected">
+      <div><div class="card-kicker">CONNECTED EVIDENCE · NO DUPLICATES</div><h2>Shared suite record</h2><p>Session <code>e0812464</code> completed the general cross-app mirror. These canonical artifacts are reused; Z902 publishes only isolated execution evidence.</p></div>
+      <div class="connected-links"><a href="https://docs.google.com/spreadsheets/d/1kIqoPhUSoAeVDbPJT9j5pikEVqIZ3N8l0v_T6i1FZ1E" target="_blank" rel="noopener">Google Sheet ↗</a><a href="https://docs.google.com/document/d/1PxJQVc5HxjmCRTS1ZQlCEIeQQVHXYhHaHTUl9GcqzXI" target="_blank" rel="noopener">Google Doc ↗</a><a href="https://app.notion.com/p/Zencoryx-Z902-H1a-Forward-Test-live-demo-pilot-437f5ba3432681639422c758b0ccb66d" target="_blank" rel="noopener">Notion runbook ↗</a><a href="https://drive.google.com/drive/folders/1fmOhiyN2mm5ws71alMg9HBK3LC5WMkcP" target="_blank" rel="noopener">Drive evidence ↗</a><a href="https://linear.app/x2412/issue/X24-35/z902-complete-h1a-forward-gate-14-days-200-independent-events" target="_blank" rel="noopener">Linear X24-35 gate ↗</a><a href="https://docs.google.com/presentation/d/1y17dThS1-m8Tl729rME7bEwiu1jCiCgJiMW-5AGw3T4" target="_blank" rel="noopener">Release slide ↗</a><a href="../connections.html">Connection matrix →</a></div>
+    </section>
+  </main>
+  <footer><span>ZENCORYX / Z902 · Kalshi Demo only · mock funds</span><span>Historical ≠ paper ≠ actual pilot · <a href="../../data/session-90276244/verification.json">Release evidence JSON</a> · <a href="../../COORDINATION.md">Coordination record</a></span></footer>
+</body>
+</html>
