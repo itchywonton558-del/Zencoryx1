@@ -55,7 +55,7 @@
         <td class="mono">F-ENG-01</td>
         <td><span class="verdict exp">MEDIUM</span></td>
         <td>Zero fees deducted in <code>scripts/kalshi/engine.mjs</code></td>
-        <td>Simulated trades omit Kalshi's <code>round_up(0.07 × M × C × P × (1−P))</code> taker fee. On the 6 closed trades in the 07:07Z snapshot, omitted fees total <code>$0.86</code> (<code>-$10.90</code> gross → <code>-$11.76</code> net). Left untouched so PR #63's ledger identity check stays green; Strategy Lab computes exact net P&amp;L.</td>
+        <td>Simulated trades omit Kalshi's <code>round_up(0.07 × M × C × P × (1−P))</code> taker fee. On the 6 closed trades in the 07:19Z snapshot, omitted fees total <code>$0.86</code> (<code>-$10.90</code> gross → <code>-$11.76</code> net). Left untouched so PR #63's ledger identity check stays green; Strategy Lab computes exact net P&amp;L.</td>
         <td>Mitigated in Strategy Lab (exact July 7, 2026 fee model).</td>
         <td class="src"><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Fee schedule PDF</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/kalshi/engine.mjs" target="_blank" rel="noopener">engine.mjs</a></td>
       </tr>
@@ -71,7 +71,7 @@
         <td class="mono">F-ENG-03</td>
         <td><span class="verdict exp">MEDIUM</span></td>
         <td>Mark-to-last phantom unrealized P&amp;L on wide spreads</td>
-        <td>In the 07:07Z snapshot (44/44 matched open positions), mark-to-last reports <code>-$41.20</code> vs liquidation bid <code>-$66.50</code> (<code>+$25.30</code> net inflation). Example: <code>KXSBHEADLINE-26-DUA</code> bought YES at <code>$0.97</code> on a <code>$0.02/$0.97</code> book (<code>+$9.40</code> phantom mark); <code>KXVPRESNOMD-28-PB</code> bought YES at <code>$0.08</code>, marked at stale <code>last = $0.96</code> vs <code>bid = $0.07</code> (<code>+$8.90</code>/strategy).</td>
+        <td>In the 07:19Z snapshot (44/44 matched open positions), mark-to-last reports <code>-$38.80</code> vs liquidation bid <code>-$63.30</code> (<code>+$24.50</code> net inflation; live figures also render on <a href="robustness.html">Robustness &amp; Audit</a>). Example: <code>KXSBHEADLINE-26-DUA</code> bought YES at <code>$0.97</code> on a <code>$0.02/$0.97</code> book (<code>+$9.40</code> phantom mark); <code>KXVPRESNOMD-28-PB</code> bought YES at <code>$0.08</code>, marked at stale <code>last = $0.96</code> vs <code>bid = $0.07</code> (<code>+$8.90</code>/strategy).</td>
         <td>Mitigated in Strategy Lab (max-spread guard + bid-side mark &amp; exit).</td>
         <td class="src"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/portfolio.json" target="_blank" rel="noopener">portfolio.json</a> · <a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXSBHEADLINE-26-DUA" target="_blank" rel="noopener">market</a></td>
       </tr>
@@ -79,7 +79,7 @@
         <td class="mono">F-ENG-04</td>
         <td><span class="verdict exp">MEDIUM</span></td>
         <td>No per-event cap &amp; no max-spread guard in <code>engine.mjs</code></td>
-        <td>In the 07:07Z snapshot, <code>resolution-hold</code> holds 8/12 (66.7%) open positions in <code>KXBTCD-26DEC1517</code>; <code>swing-reversion</code> and <code>momentum</code> each hold 6/12 (50.0%) in <code>KXRT-AVE</code>.</td>
+        <td>In the 07:19Z snapshot, <code>resolution-hold</code> holds 8/12 (66.7%) open positions in <code>KXBTCD-26DEC1517</code>; <code>swing-reversion</code> and <code>momentum</code> each hold 6/12 (50.0%) in <code>KXRT-AVE</code>.</td>
         <td>Fixed in Strategy Lab (<code>maxPerEvent = 1</code>, strict two-sided spread guard).</td>
         <td class="src"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/kalshi/engine.mjs" target="_blank" rel="noopener">engine.mjs</a></td>
       </tr>
