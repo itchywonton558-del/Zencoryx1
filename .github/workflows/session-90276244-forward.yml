@@ -58,7 +58,8 @@ jobs:
           node-version: 22
       - name: Credential-free public status, privacy and Pages probes
         run: node scripts/session-90276244/probe-public.mjs z902-public-probe.json
-      - uses: actions/upload-artifact@v4
+      - if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: z902-public-probe-${{ github.sha }}
           path: z902-public-probe.json
