@@ -1,0 +1,81 @@
+{
+  "generated_at": "2026-12-15T07:39:08.110Z",
+  "generated_at_unix": 1797320348,
+  "mode": "dry-run",
+  "limits": {
+    "maxOrdersPerRun": 2,
+    "contractsPerOrder": 2,
+    "maxOpenDemoPositions": 6,
+    "maxDailyOrders": 8,
+    "minYesPrice": 0.05,
+    "maxYesPrice": 0.95,
+    "maxSpread": 0.08,
+    "cooldownHoursPerTickerStrategy": 24
+  },
+  "note": "Forward-test ledger for the Kalshi DEMO account (mock funds). Paper simulation lives in data/live/portfolio.json; this file records actual demo-order activity and intents.",
+  "sources": {
+    "create_order_v2": "https://docs.kalshi.com/api-reference/orders/create-order-v2",
+    "get_orders": "https://docs.kalshi.com/api-reference/orders/get-orders",
+    "hypothesis": "https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/HYPOTHESIS.md"
+  },
+  "ledger": [
+    {
+      "id": "KXBTCD-26DEC1517-T42499.99|demo-swing-fade|2026-12-15T07:39:08.110Z",
+      "ts": 1797320348110,
+      "iso": "2026-12-15T07:39:08.110Z",
+      "strategy": "demo-swing-fade",
+      "trade_type": "mean_reversion",
+      "economic_side": "yes",
+      "book_side": "bid",
+      "yes_price": 0.75,
+      "count": 2,
+      "ticker": "KXBTCD-26DEC1517-T42499.99",
+      "event_ticker": "KXBTCD-26DEC1517",
+      "topic": "crypto",
+      "alert_id": "KXBTCD-26DEC1517-T42499.99|quote_mid|1797318453",
+      "alert_delta": -0.11,
+      "client_order_id": "zcx1-mxoe4o9n-3b17d706",
+      "order_id": null,
+      "fill_count": null,
+      "remaining_count": null,
+      "status": "dry-run",
+      "response": {
+        "note": "dry-run: no credentials configured; order not submitted"
+      },
+      "sources": {
+        "market": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1517-T42499.99",
+        "order_docs": "https://docs.kalshi.com/api-reference/orders/create-order-v2",
+        "kalshi_event": "https://kalshi.com/events/KXBTCD-26DEC1517"
+      }
+    },
+    {
+      "id": "KXBTCD-26DEC1517-T42499.99|demo-swing-momentum|2026-12-15T07:39:08.110Z",
+      "ts": 1797320348110,
+      "iso": "2026-12-15T07:39:08.110Z",
+      "strategy": "demo-swing-momentum",
+      "trade_type": "trend_continuation",
+      "economic_side": "no",
+      "book_side": "ask",
+      "yes_price": 0.74,
+      "count": 2,
+      "ticker": "KXBTCD-26DEC1517-T42499.99",
+      "event_ticker": "KXBTCD-26DEC1517",
+      "topic": "crypto",
+      "alert_id": "KXBTCD-26DEC1517-T42499.99|quote_mid|1797318453",
+      "alert_delta": -0.11,
+      "client_order_id": "zcx1-mxoe4o9n-5301ea9f",
+      "order_id": null,
+      "fill_count": null,
+      "remaining_count": null,
+      "status": "dry-run",
+      "response": {
+        "note": "dry-run: no credentials configured; order not submitted"
+      },
+      "sources": {
+        "market": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1517-T42499.99",
+        "order_docs": "https://docs.kalshi.com/api-reference/orders/create-order-v2",
+        "kalshi_event": "https://kalshi.com/events/KXBTCD-26DEC1517"
+      }
+    }
+  ]
+}

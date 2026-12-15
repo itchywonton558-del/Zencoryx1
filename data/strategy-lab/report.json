@@ -1,0 +1,552 @@
+{
+  "lab_version": "strategy-lab-v1",
+  "generated_at": "2026-12-15T07:32:23.727Z",
+  "generated_at_unix": 1797319943,
+  "seed": 42,
+  "reps": 200,
+  "dataset": {
+    "ticks": 889,
+    "markets": 898,
+    "resolutions": 99,
+    "tick_range": [
+      "2026-12-08T09:00:00.000Z",
+      "2026-12-15T07:07:33.000Z"
+    ],
+    "tick_shape": "merged REST observation + official hourly candle closes per market, [ts, last, yes_bid, yes_ask]"
+  },
+  "hypotheses": [
+    {
+      "hypothesis": {
+        "id": "H1",
+        "strategy": "swing_fade",
+        "name": "Swing mean reversion (\"fade the move\")",
+        "claim": "After a >= $0.10 dislocation, buying the side that just got cheaper at the ask, only when the spread is <= $0.06, is profitable after fees within a 15-minute time stop.",
+        "falsify": "Permutation p >= 0.05, or bootstrap 95% CI of mean per-trade P&L includes 0, or the rule loses money in >= 2 of 4 walk-forward folds, or 2-tick slip + 1.5x fees flips P&L negative."
+      },
+      "base_run": {
+        "strategy": "swing_fade",
+        "params": {
+          "thresholdTicks": 1000,
+          "spreadMax": 0.06,
+          "target": 0.08,
+          "stop": 0.05,
+          "maxMinutes": 15,
+          "maxEntry": 1,
+          "stake": 10,
+          "maxOpen": 20
+        },
+        "data_start": "2026-12-08T09:00:00.000Z",
+        "data_end": "2026-12-15T07:07:33.000Z",
+        "tick_count": 889,
+        "trade_count": 14,
+        "closed_trade_count": 6,
+        "open_trade_count": 8,
+        "win_rate": 0,
+        "realized_pnl": -7.369999999999997,
+        "ending_equity": 9980.37,
+        "max_drawdown": 19.6299999999992
+      },
+      "conservative_no_resolution_run": {
+        "realized_pnl": -7.369999999999997,
+        "trades": 14
+      },
+      "passes": {
+        "permutation_p_lt_0_05": false,
+        "bootstrap_ci_excludes_zero": true,
+        "positive_in_2_of_4_folds": false,
+        "survives_2tick_slip": false,
+        "survives_1_5x_fees": false
+      },
+      "profitable_after_costs": false,
+      "verdict": "NOT SUPPORTED — negative expected value after costs on recorded data",
+      "closed_trades": [
+        {
+          "ticker": "KXAAAGASM-26DEC31-3.30",
+          "topic": "gas",
+          "side": "yes",
+          "entry_price": 0.32,
+          "quantity": 31,
+          "opened_at": "2026-12-14T06:00:00.000Z",
+          "exit_price": 0.31,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-14T07:00:00.000Z",
+          "realized_pnl": -1.2600000000000005
+        },
+        {
+          "ticker": "KXPGATOUR-MAST27-SSCH",
+          "topic": "golf",
+          "side": "no",
+          "entry_price": 0.82,
+          "quantity": 12,
+          "opened_at": "2026-12-11T07:00:00.000Z",
+          "exit_price": 0.81,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-14T18:00:00.000Z",
+          "realized_pnl": -0.3799999999999992
+        },
+        {
+          "ticker": "KXRT-AVE-55",
+          "topic": "culture",
+          "side": "yes",
+          "entry_price": 0.83,
+          "quantity": 12,
+          "opened_at": "2026-12-15T05:13:30.000Z",
+          "exit_price": 0.77,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T05:17:20.000Z",
+          "realized_pnl": -0.9899999999999989
+        },
+        {
+          "ticker": "KXRT-AVE-60",
+          "topic": "culture",
+          "side": "yes",
+          "entry_price": 0.83,
+          "quantity": 12,
+          "opened_at": "2026-12-15T05:13:30.000Z",
+          "exit_price": 0.72,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T05:17:20.000Z",
+          "realized_pnl": -1.6099999999999985
+        },
+        {
+          "ticker": "KXRT-AVE-65",
+          "topic": "culture",
+          "side": "no",
+          "entry_price": 0.29,
+          "quantity": 34,
+          "opened_at": "2026-12-15T05:23:24.000Z",
+          "exit_price": 0.25,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T05:50:08.000Z",
+          "realized_pnl": -2.3099999999999996
+        },
+        {
+          "ticker": "KXRT-AVE-75",
+          "topic": "culture",
+          "side": "yes",
+          "entry_price": 0.53,
+          "quantity": 18,
+          "opened_at": "2026-12-15T05:18:38.000Z",
+          "exit_price": 0.52,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-15T05:50:08.000Z",
+          "realized_pnl": -0.8200000000000016
+        }
+      ],
+      "open_trades": [
+        {
+          "ticker": "KXBTCD-26DEC1517-T41999.99",
+          "topic": "crypto",
+          "side": "yes",
+          "entry_price": 0.82,
+          "quantity": 12,
+          "opened_at": "2026-12-15T07:07:33.000Z"
+        },
+        {
+          "ticker": "KXBTCD-26DEC1517-T42499.99",
+          "topic": "crypto",
+          "side": "yes",
+          "entry_price": 0.75,
+          "quantity": 13,
+          "opened_at": "2026-12-15T07:07:33.000Z"
+        },
+        {
+          "ticker": "KXRT-AVE-60",
+          "topic": "culture",
+          "side": "yes",
+          "entry_price": 0.71,
+          "quantity": 14,
+          "opened_at": "2026-12-15T07:07:33.000Z"
+        },
+        {
+          "ticker": "KXRT-AVE-65",
+          "topic": "culture",
+          "side": "yes",
+          "entry_price": 0.57,
+          "quantity": 17,
+          "opened_at": "2026-12-15T07:07:33.000Z"
+        },
+        {
+          "ticker": "KXRT-AVE-70",
+          "topic": "culture",
+          "side": "yes",
+          "entry_price": 0.38,
+          "quantity": 26,
+          "opened_at": "2026-12-15T07:07:33.000Z"
+        },
+        {
+          "ticker": "KXRT-AVE-75",
+          "topic": "culture",
+          "side": "yes",
+          "entry_price": 0.18,
+          "quantity": 55,
+          "opened_at": "2026-12-15T07:07:33.000Z"
+        },
+        {
+          "ticker": "KXRT-AVE-80",
+          "topic": "culture",
+          "side": "yes",
+          "entry_price": 0.09,
+          "quantity": 111,
+          "opened_at": "2026-12-15T07:07:33.000Z"
+        },
+        {
+          "ticker": "KXRT-DUNE-80",
+          "topic": "culture",
+          "side": "yes",
+          "entry_price": 0.12,
+          "quantity": 83,
+          "opened_at": "2026-12-15T07:07:33.000Z"
+        }
+      ],
+      "sources": {
+        "ticks": "https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/engine-state.json",
+        "candlesticks": "https://docs.kalshi.com/api-reference/market/get-market-candlesticks",
+        "markets": "https://docs.kalshi.com/api-reference/market/get-markets",
+        "fees": "https://docs.kalshi.com/getting_started/fees"
+      }
+    },
+    {
+      "hypothesis": {
+        "id": "H2",
+        "strategy": "swing_momentum",
+        "name": "Swing momentum (\"follow the move\")",
+        "claim": "After a >= $0.10 move, continuation is profitable: buy the side that moved at the ask, exit at +$0.12 / -$0.06 / 30 minutes / resolution.",
+        "falsify": "Same criteria as H1."
+      },
+      "base_run": {
+        "strategy": "swing_momentum",
+        "params": {
+          "thresholdTicks": 1000,
+          "spreadMax": 1,
+          "target": 0.12,
+          "stop": 0.06,
+          "maxMinutes": 30,
+          "maxEntry": 1,
+          "stake": 10,
+          "maxOpen": 20
+        },
+        "data_start": "2026-12-08T09:00:00.000Z",
+        "data_end": "2026-12-15T07:07:33.000Z",
+        "tick_count": 889,
+        "trade_count": 22,
+        "closed_trade_count": 10,
+        "open_trade_count": 12,
+        "win_rate": 0,
+        "realized_pnl": -44.129999999999995,
+        "ending_equity": 9923.090000000006,
+        "max_drawdown": 76.9099999999944
+      },
+      "conservative_no_resolution_run": {
+        "realized_pnl": -44.129999999999995,
+        "trades": 22
+      },
+      "passes": {
+        "permutation_p_lt_0_05": false,
+        "bootstrap_ci_excludes_zero": true,
+        "positive_in_2_of_4_folds": false,
+        "survives_2tick_slip": false,
+        "survives_1_5x_fees": false
+      },
+      "profitable_after_costs": false,
+      "verdict": "NOT SUPPORTED — negative expected value after costs on recorded data",
+      "closed_trades": [
+        {
+          "ticker": "KXDIESELMINY-26DEC31-T4.30",
+          "topic": "gas",
+          "side": "no",
+          "entry_price": 0.98,
+          "quantity": 10,
+          "opened_at": "2026-12-11T15:00:00.000Z",
+          "exit_price": 0.02,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-11T16:00:00.000Z",
+          "realized_pnl": -9.64
+        },
+        {
+          "ticker": "KXAAAGASM-26DEC31-3.30",
+          "topic": "gas",
+          "side": "no",
+          "entry_price": 0.72,
+          "quantity": 13,
+          "opened_at": "2026-12-14T06:00:00.000Z",
+          "exit_price": 0.68,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-14T07:00:00.000Z",
+          "realized_pnl": -0.9099999999999995
+        },
+        {
+          "ticker": "KXPGATOUR-MAST27-SSCH",
+          "topic": "golf",
+          "side": "yes",
+          "entry_price": 0.19,
+          "quantity": 52,
+          "opened_at": "2026-12-11T07:00:00.000Z",
+          "exit_price": 0.18,
+          "exit_reason": "time_exit",
+          "closed_at": "2026-12-14T18:00:00.000Z",
+          "realized_pnl": -1.6300000000000012
+        },
+        {
+          "ticker": "KXDIESELMINY-26DEC31-T4.30",
+          "topic": "gas",
+          "side": "yes",
+          "entry_price": 0.98,
+          "quantity": 10,
+          "opened_at": "2026-12-12T02:00:00.000Z",
+          "exit_price": 0.02,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T04:55:50.000Z",
+          "realized_pnl": -9.64
+        },
+        {
+          "ticker": "KXRT-AVE-55",
+          "topic": "culture",
+          "side": "no",
+          "entry_price": 0.2,
+          "quantity": 50,
+          "opened_at": "2026-12-15T05:13:30.000Z",
+          "exit_price": 0.14,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T05:17:20.000Z",
+          "realized_pnl": -3.9899999999999993
+        },
+        {
+          "ticker": "KXRT-AVE-65",
+          "topic": "culture",
+          "side": "no",
+          "entry_price": 0.39,
+          "quantity": 25,
+          "opened_at": "2026-12-15T05:13:30.000Z",
+          "exit_price": 0.27,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T05:17:20.000Z",
+          "realized_pnl": -3.77
+        },
+        {
+          "ticker": "KXRT-AVE-75",
+          "topic": "culture",
+          "side": "no",
+          "entry_price": 0.53,
+          "quantity": 18,
+          "opened_at": "2026-12-15T05:18:38.000Z",
+          "exit_price": 0.44,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T05:23:24.000Z",
+          "realized_pnl": -2.260000000000001
+        },
+        {
+          "ticker": "KXRT-AVE-60",
+          "topic": "culture",
+          "side": "no",
+          "entry_price": 0.23,
+          "quantity": 43,
+          "opened_at": "2026-12-15T05:13:30.000Z",
+          "exit_price": 0.17,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T05:50:08.000Z",
+          "realized_pnl": -3.5500000000000003
+        },
+        {
+          "ticker": "KXRT-AVE-65",
+          "topic": "culture",
+          "side": "yes",
+          "entry_price": 0.77,
+          "quantity": 12,
+          "opened_at": "2026-12-15T05:23:24.000Z",
+          "exit_price": 0.71,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T05:50:08.000Z",
+          "realized_pnl": -1.0500000000000007
+        },
+        {
+          "ticker": "KXRT-AVE-75",
+          "topic": "culture",
+          "side": "yes",
+          "entry_price": 0.55,
+          "quantity": 18,
+          "opened_at": "2026-12-15T05:50:08.000Z",
+          "exit_price": 0.15,
+          "exit_reason": "stop",
+          "closed_at": "2026-12-15T07:07:33.000Z",
+          "realized_pnl": -7.690000000000001
+        }
+      ],
+      "open_trades": [
+        {
+          "ticker": "KXBTCY-27JAN0100-B97500",
+          "topic": "crypto",
+          "side": "yes",
+          "entry_price": 0.97,
+          "quantity": 10,
+          "opened_at": "2026-12-14T09:00:00.000Z"
+        },
+        {
+          "ticker": "KXBTCD-26DEC1517-T41999.99",
+          "topic": "crypto",
+          "side": "no",
+          "entry_price": 0.19,
+          "quantity": 52,
+          "opened_at": "2026-12-15T07:07:33.000Z"
+        },
+        {
+          "ticker": "KXBTCD-26DEC1517-T42499.99",
+          "topic": "crypto",
+          "side": "no",
+          "entry_price": 0.26,
+          "quantity": 38,
+          "opened_at": "2026-12-15T07:07:33.000Z"
+        },
+        {
+          "ticker": "KXNEWSCOTUSCONF-29JAN20-7",
+          "topic": "elections",
+          "side": "yes",
+          "entry_price": 0.99,
+          "quantity": 10,
+          "opened_at": "2026-12-15T07:07:33.000Z"
+        },
+        {
+          "ticker": "KXPERFORMSUPERBOWL-26-MIL",
+          "topic": "culture",
+          "side": "yes",
+          "entry_price": 0.97,
+          "quantity": 10,
+          "opened_at": "2026-12-15T07:07:33.000Z"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+          "topic": "culture",
+          "side": "yes",
+          "entry_price": 0.89,
+          "quantity": 11,
+          "opened_at": "2026-12-15T07:07:33.000Z"
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-TOM",
+          "topic": "culture",
+          "side": "no",
+          "entry_price": 0.58,
+          "quantity": 17,
+          "opened_at": "2026-12-15T07:07:33.000Z"
+        },
+        {
+          "ticker": "KXRT-AVE-65",
+          "topic": "culture",
+          "side": "no",
+          "entry_price": 0.44,
+          "quantity": 22,
+          "opened_at": "2026-12-15T07:07:33.000Z"
+        },
+        {
+          "ticker": "KXRT-AVE-70",
+          "topic": "culture",
+          "side": "no",
+          "entry_price": 0.68,
+          "quantity": 14,
+          "opened_at": "2026-12-15T07:07:33.000Z"
+        },
+        {
+          "ticker": "KXRT-AVE-80",
+          "topic": "culture",
+          "side": "no",
+          "entry_price": 0.94,
+          "quantity": 10,
+          "opened_at": "2026-12-15T07:07:33.000Z"
+        },
+        {
+          "ticker": "KXRT-DUNE-80",
+          "topic": "culture",
+          "side": "no",
+          "entry_price": 0.9,
+          "quantity": 11,
+          "opened_at": "2026-12-15T07:07:33.000Z"
+        },
+        {
+          "ticker": "KXSBHEADLINE-26-DUA",
+          "topic": "culture",
+          "side": "yes",
+          "entry_price": 0.97,
+          "quantity": 10,
+          "opened_at": "2026-12-15T07:07:33.000Z"
+        }
+      ],
+      "sources": {
+        "ticks": "https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/engine-state.json",
+        "candlesticks": "https://docs.kalshi.com/api-reference/market/get-market-candlesticks",
+        "markets": "https://docs.kalshi.com/api-reference/market/get-markets",
+        "fees": "https://docs.kalshi.com/getting_started/fees"
+      }
+    },
+    {
+      "hypothesis": {
+        "id": "H3",
+        "strategy": "liquid_payoff",
+        "name": "Execution-quality filtered moves (high-ROI heuristic)",
+        "claim": "Restricting momentum entries to execution-quality candidates (spread <= $0.08, >= 50 contracts 24h volume, <= 72h to close, >= 100% gross winning payoff) raises expectancy versus unfiltered momentum.",
+        "falsify": "Same criteria as H1, plus: mean per-trade P&L must exceed H2 after costs or the filter adds no value."
+      },
+      "base_run": {
+        "strategy": "liquid_payoff",
+        "params": {
+          "thresholdTicks": 1000,
+          "spreadMax": 1,
+          "target": 0.15,
+          "stop": 0.08,
+          "maxMinutes": 240,
+          "maxEntry": 1,
+          "stake": 10,
+          "maxOpen": 20
+        },
+        "data_start": "2026-12-08T09:00:00.000Z",
+        "data_end": "2026-12-15T07:07:33.000Z",
+        "tick_count": 889,
+        "trade_count": 0,
+        "closed_trade_count": 0,
+        "open_trade_count": 0,
+        "win_rate": null,
+        "realized_pnl": 0,
+        "ending_equity": 10000,
+        "max_drawdown": 0
+      },
+      "conservative_no_resolution_run": {
+        "realized_pnl": 0,
+        "trades": 0
+      },
+      "passes": {
+        "permutation_p_lt_0_05": false,
+        "bootstrap_ci_excludes_zero": false,
+        "positive_in_2_of_4_folds": false,
+        "survives_2tick_slip": false,
+        "survives_1_5x_fees": false
+      },
+      "profitable_after_costs": false,
+      "verdict": "NOT TESTABLE — 0 trades passed the pre-registered rule on recorded data (data gap, not a profit verdict)",
+      "closed_trades": [],
+      "open_trades": [],
+      "sources": {
+        "ticks": "https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/engine-state.json",
+        "candlesticks": "https://docs.kalshi.com/api-reference/market/get-market-candlesticks",
+        "markets": "https://docs.kalshi.com/api-reference/market/get-markets",
+        "fees": "https://docs.kalshi.com/getting_started/fees"
+      }
+    }
+  ],
+  "comparison": {
+    "question": "Does the execution-quality filter (H3) improve per-trade expectancy versus unfiltered momentum (H2)?",
+    "h2_mean_pnl_per_closed_trade": -4.412999999999999,
+    "h3_mean_pnl_per_closed_trade": null,
+    "filter_adds_value": null,
+    "caveat": "Per-trade means on small samples; see bootstrap CIs in robustness.json before drawing conclusions."
+  },
+  "meta": {
+    "fees": "taker fee formula as implemented in lib/desk-core.mjs (ceil to cent) — https://docs.kalshi.com/getting_started/fees",
+    "limitations": [
+      "Recorded REST observations + official hourly candlesticks only — not an exchange-complete trade tape (no second-level data; F-06).",
+      "Sample is short (days, not years) and drawn from the DEMO environment, whose volumes include test artifacts (D-R7).",
+      "Walk-forward folds reset positions at boundaries (conservative).",
+      "Fee stress applies to closed trades only; open marks use recorded fee estimates.",
+      "High-ROI filter fields (book sizes) are sparse in the snapshot; missing fields make the filter stricter, never looser."
+    ],
+    "falsification_criteria_doc": "data/strategy-lab/HYPOTHESIS.md"
+  }
+}
