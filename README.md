@@ -7,6 +7,25 @@ Static GitHub Pages dashboard for tracking **Kalshi demo** markets across five t
 - Crypto
 - Golf
 
+## Where to start (the published site)
+
+| Page | Path | What it is |
+|---|---|---|
+| Landing hub | [`index.html`](index.html) | Live KPIs, the five topic desks, the newest swing alerts and links to everything else |
+| Live desk | [`docs/kalshi-live/dashboard.html`](docs/kalshi-live/dashboard.html) | The dashboard: dual alert chats (≥ $0.10), price chart with selectable time windows, order-book liquidity, live market table |
+| Topics | [`docs/kalshi-live/topics.html`](docs/kalshi-live/topics.html) | One page per topic: gas prices, elections, culture, crypto, golf |
+| Portfolio | [`docs/kalshi-live/portfolio.html`](docs/kalshi-live/portfolio.html) | Simulated equity, open/closed paper trades, P&L by strategy and topic |
+| Resolutions | [`docs/kalshi-live/resolutions.html`](docs/kalshi-live/resolutions.html) | Events followed until they settle YES / NO |
+| Sources & verification | [`docs/kalshi-live/sources.html`](docs/kalshi-live/sources.html) | The official page behind every field used |
+| Flagged for review | [`docs/kalshi-live/flagged.html`](docs/kalshi-live/flagged.html) | Every unverified value, limitation and irregularity, with source links |
+| Make it more live | [`docs/kalshi-live/suggestions.html`](docs/kalshi-live/suggestions.html) | Prioritised interactivity proposals, labelled implemented / possible / blocked |
+
+## How the live data is produced
+- The `Kalshi demo live collector` workflow (`.github/workflows/kalshi-live.yml`) runs `scripts/kalshi/collect.mjs` against the **public, unauthenticated** demo REST API — no key, no signing, no orders.
+- Engine state (price baselines, tick history, alerts, paper positions, resolutions) is committed as `data/live/engine-state.json`, so a cache miss or a new branch cannot reset the swing baselines and silence the alert feed.
+- Hourly **official candlesticks** (7 days) for the top watch markets give the chart real history and produce candle-derived ≥ $0.10 alerts, tagged `official candle history`.
+- Refresh on demand: `gh workflow run kalshi-live.yml` · Render check: `node scripts/live-desk-harness.mjs` · Link check: `node scripts/check-links.js`.
+
 ## What it includes
 - Live browser polling of Kalshi demo public market data (`https://external-api.demo.kalshi.co/trade-api/v2`)
 - Verified snapshot fallback (`data/markets_snapshot.json`)

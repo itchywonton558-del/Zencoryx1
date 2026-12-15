@@ -1149,3 +1149,64 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 - No private key, API key ID, or signing secret is written to any tracked file; public, unauthenticated market data only.
 - No value is inferred. If the demo API does not return a field, it stays blank and is listed on the Flagged for Review page.
 - Other sessions' files are preserved; only additive edits and clearly-owned files are changed.
+
+### Session `ce231922` — work record (2026-12-15)
+
+**Status of the claimed tasks**
+
+| Task | Status | Result |
+|---|---|---|
+| C-1 Claim + repo review | done | Claim committed and pushed before any other edit (`528a42b`). Repo reviewed file by file for the files in scope; other sessions' files untouched. |
+| C-2 Re-verify Kalshi official docs | done | Every row below re-fetched from docs.kalshi.com on 2026-12-15; nothing quoted from memory. |
+| C-3 Live-data continuity | done | Durable engine state in git + official candlestick history; alert feed is no longer empty (see counts). |
+| C-4 Root landing/navigation consolidation | done | `index.html` rebuilt as one data-driven hub; `docs/kalshi-live/suggestions.html` added; archive links preserved. |
+| C-5 Broken-link fix | done | `scripts/check-links.js` honours `<base href>` (merged with the equivalent fix from session 2f3c8485); 151 docs, 0 broken. |
+| C-6 Integration PR → main, merge, Pages | in progress | Recorded below once merged. |
+
+**Official sources re-verified this session (2026-12-15)**
+
+| Fact used by the site | Official source |
+|---|---|
+| Demo REST base `https://external-api.demo.kalshi.co/trade-api/v2` (also `demo-api.kalshi.co`); demo WS `wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2` | https://docs.kalshi.com/getting_started/api_environments · https://docs.kalshi.com/getting_started/demo_env |
+| Auth headers `KALSHI-ACCESS-KEY` / `-TIMESTAMP` (ms) / `-SIGNATURE`; sign `timestamp + METHOD + path` without query string; Ed25519 signs directly, RSA-PSS/SHA-256; timestamp within 30 s | https://docs.kalshi.com/getting_started/quick_start_authenticated_requests |
+| `GET /events`: `limit` default and maximum 200, `status`, `series_ticker`, `with_nested_markets`, cursor paging | https://docs.kalshi.com/api-reference/events/get-events |
+| `GET /markets`: fixed-point `_dollars`/`_fp` fields, `status`/`tickers`/`series_ticker`/`event_ticker` filters, responses cached for a short time, historical cutoff | https://docs.kalshi.com/api-reference/market/get-markets |
+| `GET /markets/{ticker}/orderbook`: bids only (`orderbook_fp.yes_dollars`/`no_dollars` as [price, count] ascending, best bid last), `depth` 0–100, 200 with empty arrays when there is no book | https://docs.kalshi.com/api-reference/market/get-market-orderbook |
+| `GET /series/{series}/markets/{ticker}/candlesticks`: `period_interval` 1/60/1440 minutes, `start_ts`/`end_ts` in seconds, at most 5,000 periods per request, OHLC in `_dollars` | https://docs.kalshi.com/api-reference/market/get-market-candlesticks |
+| Rate limits: token buckets (Read/Write), default cost 10 tokens, `429 too_many_requests`, `X-RateLimit-*` headers, unauthenticated public requests have separate limits | https://docs.kalshi.com/getting_started/rate_limits |
+
+**Changes made (all within the claimed scope)**
+
+- `scripts/kalshi/collect.mjs` — (1) durable engine state: writes `data/live/engine-state.json` (committed) and reads whichever of cache/git has the higher `runCount`, so an Actions-cache miss can no longer reset swing baselines (root cause of the permanently empty alert feed); (2) official candlestick ingestion for the top watch markets (hourly, 7 days) feeding both chart history and candle-derived ≥ $0.10 alerts; (3) merged the parallel session's expanded gas series sweep.
+- `.github/workflows/kalshi-live.yml` — collector also refreshes on any push to `main`; comments document that GitHub has produced **0** `schedule` events for this repo.
+- `scripts/kalshi/commit-gate.py` — commits the durable state on first run and at least every 3 runs.
+- `scripts/check-links.js` — `<base href>` aware.
+- `scripts/live-desk-harness.mjs` — new jsdom render harness for all 16 live-desk pages (stubbed network; asserts no runtime errors, nothing stuck on "Loading…", and that both alert chats render from the committed snapshot). Wired into the `Validate Dashboard` workflow.
+- `index.html` — rebuilt as a data-driven landing hub: live collector status, KPIs, the five topic desks with top events, the newest swing-alert tape, links to every subpage, honest limits, and an archive of earlier sessions' views (including the 2026-12-15 review page added on `main`).
+- `docs/kalshi-live/suggestions.html` — new "Make it more live and interactive" page (implemented / possible / blocked-by-official-constraint, each with a source link).
+- `docs/kalshi-live/flagged.html` — F-15…F-19 added (cron, candle-alert provenance, demo noise, state persistence, unverifiable connector claims); F-12…F-14 from session 2f3c8485 preserved.
+- `docs/kalshi-live/executive-summary.html`, `sources.html`, `connections.html`, `dashboard.html`, `app.js`, `README.md` — accuracy updates; `sources.html` now carries an explicit 2026-12-15 re-verification note.
+
+**Verification performed**
+
+- `node scripts/kalshi/selftest.mjs` → 21/21 checks.
+- `node scripts/live-desk-harness.mjs` → 16 pages, 0 failures; dashboard renders 9 alerts (5 high-ROI) from the committed snapshot. Root landing renders 5 topic cards and the alert tape (checked separately in jsdom).
+- `node scripts/desk-harness.mjs` → 14/14 checks.
+- `node scripts/check-links.js` → 151 documents, 0 broken relative links.
+- `node scripts/check-js.js` → 54 files, 0 failures.
+- `python3 scripts/verify_site.py` → 6/6 PASS; `python3 scripts/verify_audit_site.py` → 35 checks PASS.
+- Collector (GitHub Actions, run 49466866450) → success: 45 event pages, 9,000 events, series sweep 19/24, candlesticks 19 ok / 0 failed / 889 points / 8 candle swings, `supabase_sync:false` (no secrets).
+
+**Latest measured snapshot (collector run 4, 2026-12-15T04:55:50Z)**
+
+| Topic | Open events | Markets |
+|---|---|---|
+| Gas prices | 13 | 134 |
+| Elections | 7,499 | 21,131 |
+| Culture | 211 | 3,280 |
+| Crypto | 170 | 13,021 |
+| Golf | 18 | 281 |
+
+Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 open simulated positions, equity ≈ $40,000 (paper).
+
+**Merge note:** `origin/main` had advanced to `5947220` (PRs #42, #43, #46) while this session worked. Conflict resolution kept the newer live snapshot (`docs/kalshi-live/data/*`, 04:52:50Z at merge time and refreshed afterwards), the union of flagged items (F-01…F-19), the 2026-12-15 review link from `main`, and both coordination sections. No other session's work was discarded.
