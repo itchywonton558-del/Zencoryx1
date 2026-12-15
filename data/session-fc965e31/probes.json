@@ -1,0 +1,518 @@
+{
+ "schema": "zencoryx.session-fc965e31.probes/1",
+ "session": "fc965e31",
+ "capturedAt": "2026-12-15T18:55Z",
+ "method": "Unauthenticated public HTTPS GETs only, via the page-fetch reader (no Kalshi credentials, no headers, no signatures, no orders, no writes). Connector reads (Supabase, Vercel) were read-only metadata calls; secret values were never decrypted or copied.",
+ "noteReaderCache": "The page-fetch reader returns a cached body for repeated identical URLs (observed: three repeats of the same URL returned identical fetchedAt 18:24:45.527Z). Every fresh read below used a unique cache-busting query string. Where the reader cannot render a non-2xx body it reports 'Failed to fetch page' (no numeric status available to this session); those entries are classified 'closed to unauthenticated reader'.",
+ "timeline": [
+  {
+   "at": "2026-12-15T18:24:45.527Z",
+   "event": "Supabase kalshi/portfolio returned HTTP 200 signed demo-account data (balance 2567.3326, 3 positions, 4 orders, 5 fills) including identifiers, unauthenticated."
+  },
+  {
+   "at": "2026-12-15T18:30:12.683Z",
+   "event": "Supabase desk-api/selftest returned HTTP 200 with signed_balance 2567.3326, unauthenticated."
+  },
+  {
+   "at": "2026-12-15T18:30:27.624Z",
+   "event": "Supabase kalshi function redeployed (v13, updated_at 1797359427624); its body now contains the fail-closed DESK_ACCESS_TOKEN gate."
+  },
+  {
+   "at": "2026-12-15T18:35:06.898Z",
+   "event": "Supabase kalshi/health reports privateRoutesLocked:true (gate now live on kalshi)."
+  },
+  {
+   "at": "2026-12-15T18:35:07.388Z",
+   "event": "Supabase desk-api/selftest STILL returned HTTP 200 with signed_balance 2567.3326 (last observed open read)."
+  },
+  {
+   "at": "2026-12-15T18:37:06.784Z",
+   "event": "Supabase desk-api/snapshot reports private_routes_locked:true, account_gated:false, account locked:true, demo_orders:[] (gate now live on desk-api)."
+  },
+  {
+   "at": "2026-12-15T18:38:32.931Z",
+   "event": "Supabase edge functions redeployed: kalshi v14, desk-api v19, engine v21 (retitled retired) per connector metadata."
+  },
+  {
+   "at": "2026-12-15T18:39:28.053Z",
+   "event": "Supabase desk-api/health reports private_routes_locked:true, demo_trading_enabled:false, public_order_endpoint:false."
+  },
+  {
+   "at": "2026-12-15T18:39:28Z-18:53Z",
+   "event": "Supabase kalshi/portfolio and desk-api/selftest no longer answer the unauthenticated reader (multiple cache-busted attempts)."
+  },
+  {
+   "at": "2026-12-15T18:24:32Z-18:52:49Z",
+   "event": "Relay GET /api/account/summary remained HTTP 200 with the sanitized fixed-schema projection (no identifiers), five fresh readings."
+  }
+ ],
+ "probes": [
+  {
+   "id": "P-01",
+   "window": "~18:24Z",
+   "target": "https://zencoryx1-kalshi-relay.vercel.app/api/health",
+   "result": "200",
+   "classification": "public health",
+   "fields": {
+    "ok": true,
+    "service": "zencoryx1-readonly-kalshi-relay",
+    "environment": "demo",
+    "authConfigured": true,
+    "privateRoutesLocked": false
+   },
+   "meaning": "Relay has signing credentials configured and DESK_ACCESS_TOKEN set (privateRoutesLocked=false means the gate token is configured, so unauthenticated callers get 401/403 on gated routes).",
+   "source": "https://docs.kalshi.com/getting_started/api_environments"
+  },
+  {
+   "id": "P-02",
+   "window": "18:42Z",
+   "target": "https://zencoryx1-kalshi-relay.vercel.app/api/health?cb=fc965e31-1842",
+   "result": "200",
+   "classification": "public health",
+   "fields": {
+    "ok": true,
+    "service": "zencoryx1-readonly-kalshi-relay",
+    "environment": "demo",
+    "authConfigured": true,
+    "privateRoutesLocked": false
+   },
+   "meaning": "Unchanged.",
+   "source": "https://docs.kalshi.com/getting_started/api_environments"
+  },
+  {
+   "id": "P-03",
+   "window": "~18:24Z",
+   "target": "https://zencoryx1-kalshi-relay.vercel.app/api/demo-exec?action=health",
+   "result": "200",
+   "classification": "public health",
+   "fields": {
+    "ok": true,
+    "service": "zencoryx-demo-exec",
+    "generatedIso": "2026-12-15T18:24:30.042Z",
+    "environment": "demo",
+    "authConfigured": true,
+    "tradesAllowed": true,
+    "caps": {
+     "maxOrdersPerCall": 20,
+     "maxCountPerOrder": 10,
+     "maxNotionalPerOrder": 5,
+     "minPrice": 0.01,
+     "maxPrice": 0.99
+    }
+   },
+   "meaning": "Order-execution function is armed for desk-token holders (not exercised by this session).",
+   "source": "https://docs.kalshi.com/api-reference/orders/create-order-v2"
+  },
+  {
+   "id": "P-04",
+   "window": "18:42Z",
+   "target": "https://zencoryx1-kalshi-relay.vercel.app/api/demo-exec?action=health&cb=fc965e31-1842",
+   "result": "200",
+   "classification": "public health",
+   "fields": {
+    "ok": true,
+    "service": "zencoryx-demo-exec",
+    "generatedIso": "2026-12-15T18:42:01.596Z",
+    "authConfigured": true,
+    "tradesAllowed": true
+   },
+   "meaning": "Unchanged.",
+   "source": "https://docs.kalshi.com/api-reference/orders/create-order-v2"
+  },
+  {
+   "id": "P-05",
+   "window": "~18:24Z",
+   "target": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/portfolio",
+   "result": "200 (open)",
+   "classification": "OPEN \u2014 signed demo-account data, unauthenticated",
+   "fields": {
+    "fetchedAt": "2026-12-15T18:24:45.527Z",
+    "balance_dollars": "2567.3326",
+    "portfolio_value_dollars": "2.0000",
+    "positions": 3,
+    "orders": 4,
+    "fills": 5,
+    "identifiersPresent": true,
+    "identifiersNotStored": "user_id, order_id, fill_id, client_order_id, trade_id present in response; values intentionally not copied into this repo"
+   },
+   "meaning": "Last observed unauthenticated raw account read on the kalshi function (pre-gate deployment).",
+   "source": "https://docs.kalshi.com/api-reference/portfolio/get-balance"
+  },
+  {
+   "id": "P-06",
+   "window": "18:30Z",
+   "target": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/selftest",
+   "result": "200 (open)",
+   "classification": "OPEN \u2014 signed balance, unauthenticated",
+   "fields": {
+    "ok": true,
+    "environment": "demo",
+    "key_type": "ed25519",
+    "checks": [
+     {
+      "name": "signed_exchange_status",
+      "status": 200
+     },
+     {
+      "name": "signed_balance",
+      "status": 200,
+      "balance_dollars": 2567.3326
+     }
+    ],
+    "time": "2026-12-15T18:30:12.683Z"
+   },
+   "meaning": "Open signed balance read on desk-api (pre-gate deployment).",
+   "source": "https://docs.kalshi.com/getting_started/quick_start_authenticated_requests"
+  },
+  {
+   "id": "P-07",
+   "window": "18:35Z",
+   "target": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/selftest?cb=fc965e31a",
+   "result": "200 (open)",
+   "classification": "OPEN \u2014 signed balance, unauthenticated",
+   "fields": {
+    "ok": true,
+    "environment": "demo",
+    "key_type": "ed25519",
+    "checks": [
+     {
+      "name": "signed_exchange_status",
+      "status": 200
+     },
+     {
+      "name": "signed_balance",
+      "status": 200,
+      "balance_dollars": 2567.3326
+     }
+    ],
+    "time": "2026-12-15T18:35:07.388Z"
+   },
+   "meaning": "Last observed open read (desk-api gate not yet live at 18:35:07Z).",
+   "source": "https://docs.kalshi.com/getting_started/quick_start_authenticated_requests"
+  },
+  {
+   "id": "P-08",
+   "window": "18:35Z",
+   "target": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/health?cb=fc965e31a",
+   "result": "200",
+   "classification": "public health (gate live on kalshi)",
+   "fields": {
+    "ok": true,
+    "service": "zencoryx1-kalshi-desk",
+    "keyConfigured": true,
+    "signingKeyImported": true,
+    "privateRoutesLocked": true,
+    "demoOrdersEnabled": false,
+    "time": "2026-12-15T18:35:06.898Z",
+    "health": {
+     "demo": {
+      "status": 200,
+      "signed": true
+     },
+     "prod": {
+      "status": 200,
+      "signed": false
+     }
+    }
+   },
+   "meaning": "kalshi function now fails closed: privateRoutesLocked=true means DESK_ACCESS_TOKEN is NOT set on the function, so all private routes return 403 to everyone.",
+   "source": "https://docs.kalshi.com/getting_started/quick_start_authenticated_requests"
+  },
+  {
+   "id": "P-09",
+   "window": "18:37Z",
+   "target": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/snapshot?probe=fc965e31",
+   "result": "200 (public snapshot, account stripped)",
+   "classification": "gated",
+   "fields": {
+    "generated_at": "2026-12-15T18:37:06.784Z",
+    "private_routes_locked": true,
+    "account_gated": false,
+    "account": {
+     "connected": false,
+     "environment": "demo",
+     "locked": true
+    },
+    "demo_orders": []
+   },
+   "meaning": "desk-api gate live: account object locked, no demo orders returned.",
+   "source": "https://docs.kalshi.com/getting_started/quick_start_authenticated_requests"
+  },
+  {
+   "id": "P-10",
+   "window": "18:39Z",
+   "target": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/health?cb=fc965e31-2",
+   "result": "200",
+   "classification": "public health",
+   "fields": {
+    "ok": true,
+    "service": "zencoryx-desk-api",
+    "version": 10,
+    "auth_configured": true,
+    "key_type": "ed25519",
+    "persistence_configured": true,
+    "demo_trading_enabled": false,
+    "public_order_endpoint": false,
+    "private_routes_locked": true,
+    "time": "2026-12-15T18:39:28.053Z"
+   },
+   "meaning": "desk-api gate live and reporting locked.",
+   "source": "https://docs.kalshi.com/getting_started/quick_start_authenticated_requests"
+  },
+  {
+   "id": "P-11",
+   "window": "18:39Z-18:53Z",
+   "target": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/portfolio (4 cache-busted attempts)",
+   "result": "Failed to fetch page",
+   "classification": "CLOSED to unauthenticated reader",
+   "fields": {
+    "attempts": [
+     "18:39Z",
+     "18:40Z",
+     "18:42Z",
+     "18:52Z"
+    ],
+    "httpStatusNotAvailable": true
+   },
+   "meaning": "kalshi /portfolio no longer serves unauthenticated callers.",
+   "source": "https://docs.kalshi.com/api-reference/portfolio/get-balance"
+  },
+  {
+   "id": "P-12",
+   "window": "18:39Z-18:53Z",
+   "target": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/selftest (3 cache-busted attempts)",
+   "result": "Failed to fetch page",
+   "classification": "CLOSED to unauthenticated reader",
+   "fields": {
+    "attempts": [
+     "18:40Z",
+     "18:42Z",
+     "18:52Z"
+    ],
+    "httpStatusNotAvailable": true
+   },
+   "meaning": "desk-api /selftest no longer serves unauthenticated callers.",
+   "source": "https://docs.kalshi.com/getting_started/quick_start_authenticated_requests"
+  },
+  {
+   "id": "P-13",
+   "window": "18:42Z",
+   "target": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/health?cb=fc965e31-1843",
+   "result": "200",
+   "classification": "public health",
+   "fields": {
+    "ok": true,
+    "privateRoutesLocked": true,
+    "demoOrdersEnabled": false,
+    "time": "2026-12-15T18:42:15.483Z"
+   },
+   "meaning": "Still locked.",
+   "source": "https://docs.kalshi.com/getting_started/quick_start_authenticated_requests"
+  },
+  {
+   "id": "P-14",
+   "window": "18:42Z",
+   "target": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/desk-api/health?cb=fc965e31-1843",
+   "result": "200",
+   "classification": "public health",
+   "fields": {
+    "ok": true,
+    "private_routes_locked": true,
+    "demo_trading_enabled": false,
+    "time": "2026-12-15T18:42:15.286Z"
+   },
+   "meaning": "Still locked.",
+   "source": "https://docs.kalshi.com/getting_started/quick_start_authenticated_requests"
+  },
+  {
+   "id": "P-15",
+   "window": "18:30Z",
+   "target": "https://feaxzaenefobyfiuyyur.supabase.co/functions/v1/kalshi/selftest",
+   "result": "200",
+   "classification": "public self-test (6/6 ok)",
+   "fields": {
+    "ranAt": "2026-12-15T18:30:48.185Z",
+    "allOk": true,
+    "passed": 6,
+    "total": 6,
+    "probes": [
+     "prod_exchange_status",
+     "prod_markets_open",
+     "demo_exchange_status",
+     "demo_markets_open",
+     "market",
+     "orderbook"
+    ],
+    "privateProbesRun": false
+   },
+   "meaning": "Public market probes only; no private probes (caller supplied no token).",
+   "source": "https://docs.kalshi.com/getting_started/quick_start_market_data"
+  }
+ ],
+ "connectorReads": [
+  {
+   "id": "C-01",
+   "tool": "supabase.list_edge_functions",
+   "observedAt": "~18:31Z",
+   "fields": {
+    "kalshi": {
+     "version": 12,
+     "updated_at": "2026-12-15T18:30:27.624Z"
+    },
+    "desk-api": {
+     "version": 16
+    },
+    "engine": {
+     "version": 18,
+     "name": "Zencoryx Engine"
+    },
+    "kalshi-public-proxy": {
+     "version": 7
+    }
+   },
+   "note": "Read-only."
+  },
+  {
+   "id": "C-02",
+   "tool": "supabase.get_edge_function(kalshi)",
+   "observedAt": "~18:32Z",
+   "fields": {
+    "version": 13,
+    "updated_at": "2026-12-15T18:30:27.624Z",
+    "gateInBody": true
+   },
+   "note": "Body contains the fail-closed DESK_ACCESS_TOKEN gate (privateRoutesLocked reported in /health)."
+  },
+  {
+   "id": "C-03",
+   "tool": "supabase.get_edge_function(desk-api)",
+   "observedAt": "~18:32Z",
+   "fields": {
+    "version": 17,
+    "updated_at": "2026-12-15T00:38:58.124Z",
+    "launcherBundleRef": "540d3a37c72296536a50d9b1d7c9c3c18deff549",
+    "launcherBundleSha256": "66829a56ea9064ddbc1cb8289301d349ef7387ebd3aba77203e81c4d020dd834",
+    "bundleBytes": 66128,
+    "gateInBundle": false
+   },
+   "note": "Pre-gate bundle (no DESK_ACCESS_TOKEN references) \u2014 explains the open /selftest at 18:30Z and 18:35Z."
+  },
+  {
+   "id": "C-04",
+   "tool": "supabase.list_edge_functions",
+   "observedAt": "~18:39Z",
+   "fields": {
+    "kalshi": {
+     "version": 14,
+     "updated_at": "2026-12-15T18:38:32.931Z"
+    },
+    "desk-api": {
+     "version": 19,
+     "updated_at": "2026-12-15T18:38:33.976Z"
+    },
+    "engine": {
+     "version": 21,
+     "updated_at": "2026-12-15T18:38:34.928Z",
+     "name": "Zencoryx Engine (retired)"
+    },
+    "kalshi-public-proxy": {
+     "version": 7
+    }
+   },
+   "note": "Redeploy by concurrent session 6820540e per the function comment."
+  },
+  {
+   "id": "C-05",
+   "tool": "supabase.get_edge_function(desk-api)",
+   "observedAt": "~18:45Z",
+   "fields": {
+    "version": 19,
+    "launcherBundleRef": "8479560973a1406c10f8b6c2448a75063c65d46f",
+    "launcherBundleSha256": "6ad05af6ac0f07ec4acc20a8578a0b8525aff4ec818d074153ec1ba400403e54",
+    "comment": "Redeployed by Arena session 6820540e (2026-12-15) from main 8479560... F-45-01 fail-closed DESK_ACCESS_TOKEN gate active: private_routes_locked reported in /health."
+   },
+   "note": "Bundle SHA-256 equals the repo main bundle at that commit."
+  },
+  {
+   "id": "C-06",
+   "tool": "supabase.list_secrets",
+   "observedAt": "~18:41Z and ~18:46Z",
+   "fields": {
+    "secretNamesPresent": [
+     "SUPABASE_URL",
+     "SUPABASE_ANON_KEY",
+     "SUPABASE_SERVICE_ROLE_KEY",
+     "SUPABASE_PUBLISHABLE_KEYS",
+     "SUPABASE_SECRET_KEYS",
+     "SUPABASE_DB_URL",
+     "SUPABASE_JWKS",
+     "KALSHI_KEY_ID",
+     "KALSHI_PRIVATE_KEY_PEM",
+     "KALSHI_ALLOW_DEMO_ORDERS",
+     "KALSHI_BASE_URL",
+     "ENGINE_SECRET",
+     "DESK_DEMO_TRADING_ENABLED",
+     "DESK_STATIC_RELEASE_REF"
+    ],
+    "DESK_ACCESS_TOKEN": {
+     "present": false
+    }
+   },
+   "note": "Names only; values were returned hashed and are not copied."
+  },
+  {
+   "id": "C-07",
+   "tool": "vercel.list_env_vars(zencoryx1-kalshi-relay, prj_ut1316S7aFYpMF6b2HD1olMnaEVS)",
+   "observedAt": "~18:24Z (session start)",
+   "fields": {
+    "keys": [
+     {
+      "key": "ALLOW_DEMO_TRADES",
+      "type": "plain",
+      "value": "true"
+     },
+     {
+      "key": "DESK_ACCESS_TOKEN",
+      "type": "sensitive",
+      "value": "(not shown)"
+     },
+     {
+      "key": "KALSHI_DEMO_PRIVATE_KEY",
+      "type": "sensitive",
+      "value": "(not shown)"
+     },
+     {
+      "key": "KALSHI_DEMO_KEY_ID",
+      "type": "sensitive",
+      "value": "(not shown)"
+     },
+     {
+      "key": "KALSHI_BASE_URL",
+      "type": "plain",
+      "value": "https://external-api.demo.kalshi.co"
+     }
+    ]
+   },
+   "note": "Read-only; sensitive values never decrypted or copied. Explains relay health fields: authConfigured=true and privateRoutesLocked=false."
+  }
+ ],
+ "openExposureClosed": {
+  "lastOpenRawAccountRead": {
+   "at": "2026-12-15T18:24:45.527Z",
+   "endpoint": "/functions/v1/kalshi/portfolio",
+   "fields": "balance, portfolio_value, positions, orders, fills incl. identifiers"
+  },
+  "lastOpenSignedBalanceRead": {
+   "at": "2026-12-15T18:35:07.388Z",
+   "endpoint": "/functions/v1/desk-api/selftest",
+   "fields": "signed_balance 2567.3326"
+  },
+  "firstObservedClosed": {
+   "at": "2026-12-15T18:37:06.784Z",
+   "endpoint": "/functions/v1/desk-api/snapshot",
+   "fields": "account.locked=true, private_routes_locked=true"
+  },
+  "closedBy": "Redeploy of the Supabase edge functions from main (bundle 6ad05af6... = gate code) reported as session 6820540e deployment in the function comment; DESK_ACCESS_TOKEN is not among the Supabase function secrets, so the gate fails closed with 403/private_routes_locked rather than accepting a token.",
+  "stillPublicByDesign": "Relay GET /api/account/summary (sanitized projection; F-32) and relay/public health endpoints; Supabase public market-data routes (kalshi /markets,/events,/orderbook,/candles,/health,/selftest; desk-api /health,/snapshot without account)."
+ }
+}

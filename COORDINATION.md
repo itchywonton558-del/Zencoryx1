@@ -42,7 +42,7 @@
 - **Claimed at:** 2026-12-15T09:2xZ. Board scanned at claim time: open PRs #76 (`arena/d197a316`, security audit), #84 (`session-v0-7e3a`, account ledger) — neither touched; sessions `47f52aa7` (research/hypothesis-lab, "opening PR now"), `1ee6eb68` (E-5 finishing), `c5c019e5` (done) active/done on their own scopes.
 - **Connected apps state (checked 2026-12-15 via `list_connector_tools`):** `vercel` = **enabled**; `supabase` = **enabled**; `linear` = **enabled**; `notion` = **enabled**; `google_docs` = **enabled**; `google_sheets` = **enabled**; `google_slides` = **enabled**; `google_drive` = **enabled** — **first session with the full connector suite on**; `github` = unsupported (`git`/`gh` CLI used instead).
 - **Claimed non-overlapping scope:**
-  - `COORDINATION.md` (this claim + final PR/merge/Pages record)
+  - `COORDINATION.md` (this claim + final PR/merge/Pages record, delivered via a follow-up PR)
   - `tests/research-dashboard.test.mjs` (takeover: baseline test stale vs live paper ledger — owner `574e5f8a` is done; see T-1)
   - Connector-suite expansion: new `docs/session-e312263b/**` (fresh audit of all 8 enabled connectors, live records created in Linear/Notion/Google Docs/Google Sheets/Supabase, per-connector limitations for manual review, maintained log); additive nav/archive link only in root `index.html` if needed
   - Additive addenda only in `LIMITATIONS.md`, `EXECUTIVE_SUMMARY.md`, `REVIEW_LOG.md`, `VERIFICATION.md` (2026-12-15 session block appended at end)
@@ -69,7 +69,7 @@
 
 ---
 
-## Arena Session `b100b613` (2026-12-15, IN PROGRESS)
+## Arena Session `b100b613` (2026-12-15, COMPLETED — PR #138 merged; record follow-up below)
 - **Session ID:** `b100b613`
 - **Branch:** `arena/b100b613-zencoryx1` (Arena-fixed; branched from `1c234434be2630cb7becccbe3ecf6401b447a949` on `main`. System constraint forbids switching/creating/pushing any other branch — all work, commits, push, and PR use this branch.)
 - **Connected-apps note for this message:** `google_docs`, `google_drive`, `google_sheets`, `google_slides`, `linear`, `notion`, `supabase`, `vercel` are listed as turned on; `github` has no Arena connector (`git`/`gh` used). This session did not write to or modify any external app resource; the repository is the source of truth.
@@ -81,7 +81,7 @@
   - `EXECUTIVE_SUMMARY.md`, `VERIFICATION.md` (append-only addenda)
   - `scripts/live-desk-harness.mjs` (additive assertions)
   - `tests/research-dashboard.test.mjs` (rebase only — kept `main`'s deterministic payload-override fix for the same stale assertion; no test logic was rewritten in this session)
-  - `COORDINATION.md` (this claim + final PR/merge/Pages record)
+  - `COORDINATION.md` (this claim + final PR/merge/Pages record, delivered via a follow-up PR)
 - **Not touched:** `scripts/kalshi/**`, `data/live/**`, `docs/kalshi-live/flagged.html`; no existing dashboard/portfolio behavior was removed.
 
 | Task | Status | Owner | Files | Notes |
@@ -92,8 +92,17 @@
 | B-4 Verification & summary addenda | done | b100b613 | `VERIFICATION.md`, `EXECUTIVE_SUMMARY.md`, `docs/kalshi-live/executive-summary.html`, `docs/kalshi-live/connections.html` | Official pages fetched; counts recomputed from JSON; no key material |
 
 | B-5 Research-dashboard test | done (superseded) | b100b613 | `tests/research-dashboard.test.mjs` | Baseline failure was the same stale “No forward” wait; on rebase `main` had already adopted the deterministic payload-override fix (`open('portfolio', {paper:{strategies:{}}, account:{status:'not_configured'}})`), so the branch kept that variant — both accept a rendered ledger and the paper-vs-account assertions are unchanged |
-| B-6 PR → merge → Pages confirmation | done | b100b613 | repo | PR #138; see merge/Pages record below |
+| B-6 PR → merge → Pages confirmation | done | b100b613 | repo | PR #138 merged as `6ca8e29f65986d00144232cbc376a8374b0ac235` at 2026-12-15T18:52:13Z; see the final record below |
 
+
+### Final record — PR #138 (session `b100b613`)
+
+- **PR:** https://github.com/itchywonton558-del/Zencoryx1/pull/138 — “feat(desk): highest-dollar event leaderboard, trade-type breakdown, and verification addendum”.
+- **Merge:** merged into `main` as `6ca8e29f65986d00144232cbc376a8374b0ac235` at 2026-12-15T18:52:13Z (merge commit, no approval wait; `--merge` per the brief).
+- **Checks on the PR:** `validate` pass, `research` pass, `evaluate` pass; the four `Vercel – …` checks fail with the known Hobby quota (`429 api-deployments-flood` / `402 api-deployments-young-hobby-team-24h`), which is platform throttling, not a build failure (tracked as F-21).
+- **Pages:** `pages-build-deployment` run `49620887179` on `main` commit `f7565fa1` completed **success**; the live page `https://itchywonton558-del.github.io/Zencoryx1/docs/kalshi-live/dashboard.html` renders the new “Highest-dollar live events” table (12 rows, open and resolved YES/NO states, Kalshi + API links). A later `pages-build-deployment` run was superseded/cancelled by faster parallel merges; the successful run above already contains the merged tree.
+- **Note on churn:** `main` advanced repeatedly while this PR was open (parallel sessions), so the branch was rebased onto `origin/main` several times; each rebase resolved conflicts by preserving both sides (COORDINATION.md claim blocks, VERIFICATION.md and EXECUTIVE_SUMMARY.md addenda). No other session's work was discarded.
+- **Follow-up:** this coordination record is committed on the session branch and merged via a small follow-up PR so it lands on `main`.
 
 ## Arena Session `arena/c5c019e5` (2026-12-15, IN PROGRESS)
 - **Session ID:** `c5c019e5`
@@ -2218,7 +2227,7 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 - **Security:** This prompt again supplied the demo Ed25519 key ID + private key. Treated as exposed (F-01): **never** written to any tracked file, log, or URL; not set as an Actions secret from chat text (prior sessions block the disclosed key; rotation by the account owner remains the fix). No authenticated Kalshi call is made from this sandbox (egress to `*.kalshi.co` is blocked, verified 2026-12-15: curl exit 000).
 - **Baseline findings at claim time:** collector data last refreshed 2026-12-15T08:51:22Z (run 60) — ~9.5h stale at 18:21Z because the workflow's own comment records zero `schedule` events ever for this repo; freshness depends on pushes/manual dispatch. Paper portfolio: start $40,000, equity $39,945.50, realized +$4.00 (9 closed, 3W/6L), unrealized −$58.50 (48 open), robustness verdict `insufficient-sample`. Strategy lab: no candidate passed the walk-forward gate; H1 NOT ROBUST. Demo account: dry-run, 8 intents, 0 fills (Actions secrets unset, R-25).
 - **Claimed scope (non-overlapping, new files + additive docs only):**
-  - `COORDINATION.md` (this claim + final PR/merge/Pages record)
+  - `COORDINATION.md` (this claim + final PR/merge/Pages record, delivered via a follow-up PR)
   - `docs/kalshi-live/session-5f99f85b.html` (new: this session's live status page — freshness, portfolio, verdicts, connector audit, all source-linked)
   - Additive link in `index.html` + `docs/kalshi-live/index.html` only
   - Additive addenda in `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `docs/kalshi-live/flagged.html` (new F-34/F-35 rows), `docs/kalshi-live/executive-summary.html`
@@ -2669,6 +2678,49 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 | I-4 Canonical simple site, live account/status, category navigation & review pages | unclaimed | 90276244 | `index.html`, scoped `docs/kalshi-live/*`, `docs/session-90276244/**` | Every data row official-source linked; unavailable values blank + flagged |
 | I-5 Full connected-suite evidence mirrors & limitations log | unclaimed | 90276244 | External apps + session report | Fresh per-connector evidence, not historical status assumptions |
 | I-6 Final integration QA, PR → `main`, merge, Pages & live automation verification | unclaimed | 90276244 | repo/integration | Rebase before every push; preserve concurrent work; do not merge broken checks |
+
+## Arena Session `fc965e31` — live account-gate verification & actual demo-account performance tracker (2026-12-15)
+- **Session ID:** `fc965e31` · **Branch:** `arena/fc965e31-zencoryx1` (Arena-fixed; all work, commits, push and PR stay on this branch; branched from `efa36d2a43861a754ad9c9235c99cd836caecd4c`).
+- **Claimed at:** 2026-12-15T18:42Z, after reading the board and open PR scopes. Non-overlapping: does not touch session `90276244` paths (`index.html`, `docs/kalshi-live/{app.js,demo-account,connections,flagged,executive-summary}.html`, `supabase/functions/demo-autopilot/**`, `supabase/migrations/20261215_90276244_demo_autopilot.sql`, `scripts|tests|data|docs/session-90276244/**`, `.github/workflows/session-90276244-*.yml`), open PR #123 paths (`docs/kalshi-live/app.js`, `connections.html`, `flagged.html`, `executive-summary.html`, `index.html`, `docs/kalshi-live/data/**`, `scripts/kalshi/audit-live.mjs`, `tests/research-dashboard.test.mjs`), PR #124 paths (`docs/kalshi-live/connections.html`), PR #120 (`audit/b3b23663/**`), PR #119 (`data/connector-audit.json`, `docs/kalshi-live/connector-audit.html`), PR #127 (`docs/CONNECTOR_LIMITATIONS.md`, `docs/cross-app-2026-12-15.md`), or PRs #84/#76.
+- **Credential boundary:** no Kalshi key is used, copied, logged or committed. No signed request, no order, no write to any Kalshi, Vercel, Supabase or external app resource. All evidence is from PUBLIC unauthenticated GET reads (fetch_page) and local files.
+- **Why this scope (live finding that opened it):** at 18:24Z both Supabase Edge Functions still answered unauthenticated with signed demo-account data (`/functions/v1/kalshi/portfolio` → balance 2567.3326, 3 positions, 4 orders, 5 fills, incl. `user_id`; `/functions/v1/desk-api/selftest` → signed balance 2567.3326; `/functions/v1/desk-api/snapshot` → `account_gated:false`). Between 18:30Z and 18:39Z the functions were redeployed (kalshi v14, desk-api v19, engine v21 retired); at 18:39Z both private routes stop answering unauthenticated and `desk-api/health` reports `private_routes_locked:true`, `kalshi/health` reports `privateRoutesLocked:true`. Meanwhile the sanitized public relay read `GET https://zencoryx1-kalshi-relay.vercel.app/api/account/summary` is LIVE with real demo-account numbers (18:39:48Z: cash 2567.3326, portfolioValue 2.15, 3 positions, 4 orders, 3 executed/1 canceled) and is the only remaining public account surface. This session records that transition with timestamped read-only probes and publishes the first **actual demo-account performance tracker** built ONLY from that sanitized public projection.
+- **Claimed scope (new files only; no edits to shared navigation, shared datasets, other sessions' files, workflows or scripts):**
+  - `COORDINATION.md` (this append-only section + final PR/merge/Pages record)
+  - `scripts/session-fc965e31/**` (new offline-only probe recorder + actual-account tracker builder + tests)
+  - `data/session-fc965e31/**` (new sanitized timestamped probe evidence + actual-account performance ledger derived only from observed public responses; no user_id, order_id, fill_id, client_order_id, token or key material)
+  - `docs/session-fc965e31/**` (new standalone GitHub Pages report: gate verification, actual demo-account performance, limitations, flagged items — every row official-source linked; unverified values left blank + flagged)
+  - `tests/session-fc965e31-*.test.mjs` (new)
+  - `.github/workflows/session-fc965e31-verify.yml` (new, read-only public probes + offline tests; no secrets)
+  - Additive addenda only in `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md` (append-only, own subsection)
+  - **Not touched:** `index.html`, `docs/kalshi-live/**` (all pages + data + app.js), `server/**`, `api/**`, `scripts/kalshi/**`, `scripts/research/**`, `scripts/demo-trader/**`, `supabase/**`, `backend/**`, `data/live/**`, `data/demo-account/**`, `data/demo-trades/**`, `data/strategy-lab/**`, other sessions' `docs/session-*/**`, `docs/acceptance-*/**`, `audit/**`, existing workflows.
+- **Interpretation boundary:** this session does NOT claim any strategy is profitable. The demo account's existing positions were placed by prior sessions' actors (`zc-man-*`, `v0-7e3a-maker-*` client_order_ids — recorded by prior sessions); this session only observes and attributes them read-only, and reports P&L as unverified where the public projection does not carry a mark price.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| FC-1 Claim + baseline live probes | in progress | fc965e31 | `COORDINATION.md`, `data/session-fc965e31/probes.json` | Timestamped unauthenticated GET probes of relay + Supabase functions |
+| FC-2 Actual demo-account performance tracker (sanitized) | pending | fc965e31 | `scripts/session-fc965e31/**`, `data/session-fc965e31/**` | Built only from observed public responses; identifiers stripped |
+| FC-3 Session report site (gate verification, actual performance, limits, flags) | pending | fc965e31 | `docs/session-fc965e31/**` | Every row official-source linked; blanks + flags where unverified |
+| FC-4 Tests + workflow + `npm run check` | pending | fc965e31 | `tests/session-fc965e31-*.test.mjs`, `.github/workflows/session-fc965e31-verify.yml` | Offline-only tests; read-only public probes |
+| FC-5 PR → merge → Pages → record | pending | fc965e31 | `COORDINATION.md` | PR from this branch to `main`; confirm Pages build; not a broken site |
+
+### Session `fc965e31` — progress record (2026-12-15, ~19:05Z, before PR)
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| FC-1 Claim + baseline live probes | done | fc965e31 | `COORDINATION.md`, `data/session-fc965e31/probes.json` | P-01..P-15 (18:24Z→18:53Z) + C-01..C-07 connector metadata; open→closed transition recorded |
+| FC-2 Actual demo-account performance tracker (sanitized) | done | fc965e31 | `scripts/session-fc965e31/track.mjs`, `data/session-fc965e31/{account-observations,actual-performance}.json` | 5 fresh reads; identifiers stripped; fee + cash-bridge reconcile exactly |
+| FC-3 Session report site | done | fc965e31 | `docs/session-fc965e31/index.html` | 11 sections, 8 tables, every row official-source linked; F-FC-01..10 |
+| FC-4 Tests + workflow + `npm run check` | done | fc965e31 | `tests/session-fc965e31-tracker.test.mjs`, `.github/workflows/session-fc965e31-verify.yml` | 12/12 session tests; `npm run check` exit 0 (275 docs / 3,555 links / 0 broken; terminal 39/39; research 24/24; generated 7/7); `verify_site.py` 6/6 |
+| FC-5 PR → merge → Pages → record | in progress | fc965e31 | `COORDINATION.md` | PR next; merge without waiting; confirm Pages build; record PR link |
+
+- **Live findings recorded (read-only; no credentials, no orders, no external writes):**
+  - **Gate transition (F-45-01 lineage):** last open raw account read 18:24:45.527Z on Supabase `kalshi/portfolio` (HTTP 200, balance 2567.3326, 3 positions, 4 orders, 5 fills, identifiers present in response but never copied). Last open signed-balance read 18:35:07.388Z on `desk-api/selftest` (balance 2567.3326). `kalshi` v13 (18:30:27Z) already carried the gate; `kalshi/health` reported `privateRoutesLocked:true` at 18:35:06Z; `desk-api/snapshot` reported `account.locked=true`, `private_routes_locked=true` at 18:37:06Z; functions redeployed again 18:38:32–34Z (`kalshi` v14, `desk-api` v19, `engine` v21 retired) with launcher bundle `6ad05af6…` from main commit `8479560` (function comment: deployed by session `6820540e`). From 18:39Z both `/kalshi/portfolio` and `/desk-api/selftest` no longer answer the unauthenticated reader (4 and 3 cache-busted attempts respectively). `DESK_ACCESS_TOKEN` is NOT among the Supabase function secrets (names only recorded; values were hashed) → gate fails closed 403 `private_routes_locked` for everyone (F-FC-02).
+  - **Still public by design:** relay `GET /api/account/summary` (sanitized F-32 projection) — 5 fresh reads 18:24:32Z→18:52:49Z; and public market routes/health on both hosts. Relay `/api/health`: `authConfigured:true, privateRoutesLocked:false`; `/api/demo-exec?action=health`: `authConfigured:true, tradesAllowed:true` (armed for desk-token holders, caps ≤20 orders/call, ≤10 contracts/order, ≤$5 notional; not exercised — F-FC-06).
+  - **Actual demo account (sanitized):** cash `$2567.3326` unchanged; portfolio value `$2.00 → $2.15 → $1.95 → $2.10 → $2.05`; cost basis `$2.60` (15 contracts, 3 positions: `KXBTCY-27JAN0100-B32500/-B37500/-B42500`, all 5 YES); fees paid `$0.0674`; realized P&L `$0`; 4 orders (3 executed, 1 canceled `KXBTC15M-26DEC141845-45` 0/3). Unrealized vs cost negative in every read; verdict `not_demonstrated` (F-FC-09).
+  - **Exact reconciliations:** cash bridge `$2568.6326` (prior 07:14:47Z snapshot) − `$1.30` (two 07:16Z buys 5×$0.16 + 5×$0.10) = `$2567.3326` observed. Observed taker fee `$0.0674` on 5 @ $0.26 reproduced exactly by official rounding mechanics: `ceil_6dp(0.07·5·0.26·0.74)=0.06734`, `$0.0001` alignment → netFee 0.0674.
+  - **Unverified / flagged:** mark basis of `portfolio_value_dollars` (3 paired quote reads matched Σlast twice and Σbid once → no consistent basis; not asserted, F-FC-03); page-fetch reader caches identical URLs (cache-busters used, F-FC-04) and hides non-2xx bodies (F-FC-05 → "closed to unauthenticated reader", no numeric status); F-7A-05 KXBTCY fee-free listing contradiction still open (F-FC-08); F-01 key rotation still open (F-FC-07); sparse 5-point series (F-FC-10).
+- **Deliverables:** `scripts/session-fc965e31/{track,build-site}.mjs` (deterministic, `--check`), `data/session-fc965e31/{account-observations,actual-performance,probes}.json`, `docs/session-fc965e31/index.html`, `tests/session-fc965e31-tracker.test.mjs` (12 tests), `.github/workflows/session-fc965e31-verify.yml`, additive addenda in `EXECUTIVE_SUMMARY.md` + `LIMITATIONS.md`.
+- **Not touched:** all `90276244` paths, open PR paths, shared `docs/kalshi-live/**`, `index.html`, `data/live/**`, `supabase/**`, `backend/**`, `server/**`, `api/**`, `scripts/kalshi/**`, other sessions' files. Rebase conflicts in `COORDINATION.md`, `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md` resolved as append-only unions (all sides kept).
 ### Session `b9015610` — completion record (2026-12-15T19:00Z)
 
 | Task | Status | Owner | Files | Notes |
