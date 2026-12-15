@@ -277,8 +277,6 @@ Observed live on **2026-12-15** via `list_connector_tools`:
 The `gh` workflow inventory showed multiple active collectors, portfolio syncers, paper labs, and strategy runners. YAML inspection confirmed that the 30-minute `Kalshi demo forward-test trader` has an order-capable path, and a separate 15-minute/collector-triggered strategy runner has an order-capable path when its settings/secrets permit it. Another 15-minute lab defaults its manual order/account-read inputs to false, while a six-hour lab defaults to paper mode. This is a **configuration-level overlap risk**, not evidence that duplicate orders were actually sent: the required Actions secrets could not be listed (HTTP 403), and run history alone does not establish fills. Keep promotion/order execution gated until an owner verifies the rotated key, removes duplicate submitters or defines shared idempotency/portfolio locks, and reconciles actual fills against one append-only ledger.
 
 **Scope:** This is a connector/resource audit, not a fresh line-by-line re-verification of every historical market row, every external document, or every deployed endpoint. Unread content and unverified values remain blank/flagged rather than inferred. The key pasted into chat remains an owner rotation action; this session did not use it.
-=======
-=======
 ## Cross-app suite verification & limitations (2026-12-15, session `arena/e0812464`)
 
 Supersedes the stale 2026-12-15 "connectors disconnected" rows above for the apps listed as VALID here; earlier session notes preserved as history.
