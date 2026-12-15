@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio — Session 3bd8709b</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="portfolio">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Session 3bd8709b desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span><span class="badge live">LIVE DATA</span></div>
+  <nav class="main" id="nav">
+    <a href="index.html">Desk</a>
+    <a href="topics.html">Topics</a>
+    <a href="charts.html">Charts &amp; liquidity</a>
+    <a href="resolutions.html">Resolutions</a>
+    <a href="portfolio.html" class="active">Portfolio</a>
+    <a href="strategies.html">Strategies &amp; robustness</a>
+    <a href="demo.html">Demo account</a>
+    <a href="connections.html">Connections</a>
+    <a href="flagged.html">Flagged</a>
+  </nav>
+</div></header>
+<main class="wrap">
+
+<h1>Portfolio performance (paper, SIMULATED) &amp; trade categorization</h1>
+<p class="lead">Four paper strategies run on a simulated bankroll inside the collector snapshot: <b>swing-reversion</b> (mean reversion), <b>model-high-roi</b> (model-selected), <b>momentum</b> (trend continuation), <b>resolution-hold</b> (resolution carry). Every trade is categorized by strategy, topic and exit type. All numbers are <b>simulated</b>; no demo-account funds are involved on this page.</p>
+<div class="split">
+  <div class="tblwrap"><table><thead><tr><th>Summary</th><th class="num">Value</th><th>Source</th></tr></thead><tbody id="pfSummary"></tbody></table></div>
+  <div class="tblwrap"><table><thead><tr><th>By strategy</th><th class="num">Open</th><th class="num">Closed</th><th class="num">Realized</th><th class="num">Unrealized</th><th class="num">Equity</th><th class="num">Win rate</th><th>Source</th></tr></thead><tbody id="pfStrategies"></tbody></table></div>
+</div>
+<h2>Trade categorization (strategy · topic · exit)</h2>
+<div class="tblwrap"><table><thead><tr><th>Breakdown kind</th><th>Key</th><th class="num">Trades</th><th class="num">W–L</th><th class="num">P&amp;L</th><th class="num">Win rate</th><th class="num">ROI</th><th>Source</th></tr></thead><tbody id="pfBreakdown"></tbody></table></div>
+<h2>Open paper positions</h2>
+<div class="tblwrap"><table><thead><tr><th>Market</th><th>Topic</th><th>Strategy</th><th>Side</th><th class="num">Size × entry</th><th class="num">Cost</th><th>Opened (UTC)</th><th>Source</th></tr></thead><tbody id="pfOpen"></tbody></table></div>
+<h2>Closed paper trades</h2>
+<div class="tblwrap"><table><thead><tr><th>Market</th><th>Topic</th><th>Strategy</th><th>Side</th><th class="num">Size × entry</th><th class="num">Exit</th><th class="num">P&amp;L</th><th>Closed</th><th>Source</th></tr></thead><tbody id="pfClosed"></tbody></table></div>
+<div class="notice small" style="margin-top:12px">Sources: <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/portfolio.json" target="_blank" rel="noopener">data/live/portfolio.json</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/strategies.json" target="_blank" rel="noopener">data/live/strategies.json</a> · categorization in <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/lib/desk-core.mjs" target="_blank" rel="noopener">lib/desk-core.mjs</a> · official fee schedule used by the lab: <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">kalshi-fee-schedule.pdf</a>. No strategy is shown as profitable; see <a href="strategies.html">Strategies &amp; robustness</a>.</div>
+
+<div class="foot">Session <code>3bd8709b</code> isolated desk (branch <code>arena/3bd8709b-zencoryx1</code>). Kalshi <b>DEMO</b> exchange data (mock funds) — not financial advice. Values come only from the committed snapshots linked in each row; anything that could not be confirmed from a source is left blank and marked <span class="unverified">unverified</span>. Official docs: <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">demo environment</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a> · <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order V2</a>.</div>
+</main>
+<script src="data.js"></script>
+</body>
+</html>

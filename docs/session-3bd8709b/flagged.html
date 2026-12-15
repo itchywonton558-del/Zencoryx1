@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flagged for Review — Session 3bd8709b</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="flagged">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Session 3bd8709b desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span><span class="badge live">LIVE DATA</span></div>
+  <nav class="main" id="nav">
+    <a href="index.html">Desk</a>
+    <a href="topics.html">Topics</a>
+    <a href="charts.html">Charts &amp; liquidity</a>
+    <a href="resolutions.html">Resolutions</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="strategies.html">Strategies &amp; robustness</a>
+    <a href="demo.html">Demo account</a>
+    <a href="connections.html">Connections</a>
+    <a href="flagged.html" class="active">Flagged</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<h1>Flagged for Review — session <code>3bd8709b</code></h1>
+<p class="lead">Irregularities and unverified items found or touched by this session. Flagged items never block the site; each row states what was verified, what could not be, and links a source. Values that could not be confirmed from a source are left blank. Earlier flag IDs (F-01…F-45-01, F-S5-01…) belong to prior sessions — this page uses the <b>F-3BD-nn</b> prefix to avoid collisions with other sessions' numbered rows.</p>
+
+<div class="tblwrap"><table>
+<thead><tr><th>ID</th><th>Severity</th><th>Status</th><th>Finding &amp; what was verified</th><th>Source link(s)</th></tr></thead>
+<tbody>
+<tr>
+  <td><b>F-3BD-01</b></td><td>High</td><td>open (mitigated by code)</td>
+  <td><b>Demo trader was missing four safety gates raised by audit b3b23663 (F-B3-1…4).</b> Verified by reading <code>scripts/kalshi/demo-trade.mjs</code> at <code>c80c5e9</code>: <code>maxOpenDemoPositions</code> was declared but never enforced (F-B3-1); account read errors were collected but never gated the POST loop (F-B3-1); no alert-age/quote-age/book-age check existed (F-B3-2 — the committed alerts snapshot's median age was ~11 h); both fade and momentum lanes were enqueued for the same ticker (F-B3-4). <b>Fixed</b> in commit <code>38ff653</code> on branch <code>arena/3bd8709b-zencoryx1</code> with pure-function gates (<code>executionGate</code>, <code>alertGate</code>, <code>executableContracts</code>, <code>pickLane</code>, <code>planRun</code>) and 15 new offline tests. Verified by tests, not yet by a live order.</td>
+  <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/arena/3bd8709b-zencoryx1/scripts/kalshi/demo-trade.mjs" target="_blank" rel="noopener">demo-trade.mjs (branch)</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/arena/b3b23663-zencoryx1/audit/b3b23663/index.html" target="_blank" rel="noopener">audit b3b23663</a> · <a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">Get Market Orderbook</a></td>
+</tr>
+<tr>
+  <td><b>F-3BD-02</b></td><td>High</td><td>open (opt-in now)</td>
+  <td><b>Workflow could place demo orders automatically on schedule/push.</b> Verified in <code>.github/workflows/kalshi-demo-trading.yml</code> at <code>c80c5e9</code>: the dispatch input <code>place_orders</code> defaulted to <code>'true'</code>, so the env expression evaluated to <code>1</code> for any trigger. <b>Fixed</b> in <code>38ff653</code>: <code>KALSHI_ALLOW_DEMO_ORDERS</code> is <code>'1'</code> only for an explicit <code>workflow_dispatch</code> with <code>place_orders == 'true'</code> (default <code>'false'</code>); kill switch via <code>emergency_stop</code> input, repo variable <code>KALSHI_DEMO_KILL_SWITCH=1</code>, or <code>data/live/KILL_SWITCH</code> file.</td>
+  <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/arena/3bd8709b-zencoryx1/.github/workflows/kalshi-demo-trading.yml" target="_blank" rel="noopener">workflow (branch)</a> · <a href="https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows" target="_blank" rel="noopener">GitHub trigger docs</a></td>
+</tr>
+<tr>
+  <td><b>F-3BD-03</b></td><td>Medium</td><td>unverifiable this session</td>
+  <td><b>Whether GitHub Actions secrets exist for the loop.</b> <code>gh secret list</code> returns HTTP 403 for this session's token. Cannot verify presence of <code>KALSHI_DEMO_KEY_ID</code> / <code>KALSHI_DEMO_PRIVATE_KEY</code>; the committed snapshot (<code>data/live/demo-account.json</code>, 18:38Z dry-run) shows <code>auth.configured: false</code> and zero orders ever submitted. Value left blank; manual review required (rotate the brief key first — F-01).</td>
+  <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/demo-account.json" target="_blank" rel="noopener">demo-account.json</a> · <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">API keys doc</a></td>
+</tr>
+<tr>
+  <td><b>F-3BD-04</b></td><td>Medium</td><td>open</td>
+  <td><b>Sandbox cannot reach *.kalshi.co</b> (TLS reset / egress allowlist). No live Kalshi market data could be fetched directly by this session; the desk page uses the committed collector snapshot and the Vercel relay (which did answer: <code>/api/health</code> 200, <code>/api/account/summary</code> live data 18:24Z). Any "live" number on this site is either the committed snapshot or a relay response — labelled per panel.</td>
+  <td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments</a> · <a href="https://zencoryx1-kalshi-relay.vercel.app/api/health" target="_blank" rel="noopener">relay health</a></td>
+</tr>
+<tr>
+  <td><b>F-3BD-05</b></td><td>Medium</td><td>open (data limitation)</td>
+  <td><b>Robustness Lab sample is small and demo-only.</b> 378 settled markets, 8,697 valid bars of 9,433; hourly/1-min bar-end quotes; no 15/30-min time stops representable; one week of demo data. The power gate (≥ 30 trades AND ≥ 20 events) is met by R1/R2/R3, but the Deflated Sharpe is reported only (T=268 trade returns is far below what DSR needs for a hard verdict). All verdicts are <b>NOT SUPPORTED</b>; this is a finding, not a claim of profitability.</td>
+  <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/robustness-lab/HYPOTHESIS.md" target="_blank" rel="noopener">pre-registered rules</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3bd8709b/robustness-lab.json" target="_blank" rel="noopener">robustness-lab.json</a></td>
+</tr>
+<tr>
+  <td><b>F-3BD-06</b></td><td>Low</td><td>open (inherent)</td>
+  <td><b>Order-book snapshots only cover alert markets and top-dollar watch markets.</b> 35 order books for 167 alerts / 397 shown markets; the chart ladder shows "no order book snapshot captured" rather than synthesizing liquidity. The F-B3-2 depth gate therefore only fires for tickers that have a book — as intended (fail closed).</td>
+  <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/orderbooks.json" target="_blank" rel="noopener">orderbooks.json</a> · <a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">Get Market Orderbook</a></td>
+</tr>
+<tr>
+  <td><b>F-3BD-07</b></td><td>Low</td><td>open (data shape)</td>
+  <td><b>35 alerts reference tickers absent from the markets table</b> (expired 15-minute crypto markets no longer in the collector's market snapshot). They render with their own stored fields only and an "unverified" marker where a field is missing — no value is inferred. Similarly, 0 alerts in the snapshot carry a <code>catalysts</code> array with more than 3 entries; only the first 3 are shown.</td>
+  <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/alerts.json" target="_blank" rel="noopener">alerts.json</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets</a></td>
+</tr>
+<tr>
+  <td><b>F-3BD-08</b></td><td>Low</td><td>open (ops)</td>
+  <td><b>kalshi-demo-trading.yml schedule has not fired since ~08:02Z</b> and the workflow's own header records zero <code>schedule</code> events for this repo; the loop only ran on push to main. This session did not trigger a live run (orders stay opt-in). Manual <code>workflow_dispatch</code> is required for a fresh run.</td>
+  <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/.github/workflows/kalshi-demo-trading.yml" target="_blank" rel="noopener">workflow</a> · <a href="https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#schedule" target="_blank" rel="noopener">schedule docs</a></td>
+</tr>
+<tr>
+  <td><b>F-3BD-09</b></td><td>Low</td><td>open (scope)</td>
+  <td><b>Isolated desk page is not linked from the shared nav.</b> This session did not touch <code>index.html</code> or <code>docs/kalshi-live/**</code> (owned by <code>90276244</code>'s final integration). A link request to <code>docs/kalshi-live/flagged.html</code> / landing is logged in <code>COORDINATION.md</code> for the integration owner rather than edited here. Page reachable directly at <code>/docs/session-3bd8709b/index.html</code>.</td>
+  <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener">COORDINATION.md</a></td>
+</tr>
+<tr>
+  <td><b>F-3BD-10</b></td><td>Low</td><td>open (detection gap)</td>
+  <td><b>Meta-robustness check: the lab ran with seeds fixed in advance (perm 7, bootstrap 42, placebo 11) and its hypothesis file was committed before the first run (835b68e), but there is no CI test asserting that ordering beyond the pinned commit hash in <code>robustness-lab.json</code>.</b> A reviewer can confirm the order in the branch git history; automated enforcement would need a workflow check (manual review).</td>
+  <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/arena/3bd8709b-zencoryx1/scripts/robustness-lab/HYPOTHESIS.md" target="_blank" rel="noopener">HYPOTHESIS.md</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/arena/3bd8709b-zencoryx1/data/session-3bd8709b/robustness-lab.json" target="_blank" rel="noopener">result artifact</a></td>
+</tr>
+<tr>
+  <td><b>F-3BD-11</b></td><td>Low</td><td>open (data shape)</td>
+  <td><b>R2/R3 "all signals" variants are secondary diagnostics only.</b> They are reported (367 trades) but not gated; the primary rules take the first eligible signal per market. The all-signals totals are also negative on every stress variant — recorded for completeness, not used for verdicts.</td>
+  <td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Candlesticks doc</a> · <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">fee schedule</a></td>
+</tr>
+</tbody></table></div>
+
+<div class="notice warn small" style="margin-top:12px"><b>Cross-reference:</b> pre-existing flags F-01 (exposed key — rotate; never reuse), F-21 (Vercel quota), F-28 (no proven strategy), F-32 (public account summary), F-33 (relay/Actions secrets), F-45-01 (public demo-account exposure, DEPLOYMENT_PAUSED) remain open on the shared <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/kalshi-live/flagged.html" target="_blank" rel="noopener">Flagged page</a> and are not renumbered here. Audit F-B3-1…5 lives at <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/arena/b3b23663-zencoryx1/audit/b3b23663/index.html" target="_blank" rel="noopener">audit/b3b23663</a> (PR #120, another session).</div>
+
+<div class="foot">Session <code>3bd8709b</code> isolated desk. Kalshi DEMO exchange data (mock funds) — not financial advice.</div>
+</main>
+<script src="data.js"></script>
+</body>
+</html>
