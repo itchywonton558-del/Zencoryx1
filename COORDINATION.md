@@ -48,8 +48,8 @@
 |---|---|---|---|---|
 | Claim, connector audit & Vercel production drift check | done | arena-47f52aa7 | `COORDINATION.md` | Found `zencoryx-kalshi-demo` prod stuck at `49ec60f` (pre-F-45-01 `desk-gate.js` + hardcoded `authConfigured:false`); `zencoryx-kalshi-api` prod stuck at `49ec60f` (`ERROR`: `backend/` missing then). `create_deployment` returned `429 api-deployments-flood`. |
 | Build & run reproducible Strategy Hypothesis & Robustness Backtest Lab + V2 dry-run harness + tests | done | arena-47f52aa7 | `research/hypothesis-lab/**` | Official July 7, 2026 fee schedule PDF verified; real repo datasets (111 markets / 1,650 ticks / 67 alerts / 42 orderbooks / 99 resolutions / 6 closed + 44 open sim trades). 0/6 strategies pass 6-gate bar; matched-cohort H1 drops `+$6.40 → -$1.19 (mid) → -$6.91 (taker)`. `lab.test.mjs` 10/10 PASS. |
-| Check Vercel cooldown & redeploy status | in progress | arena-47f52aa7 | external Vercel deploy | Verify `/api/health` and `/api/markets` post-cooldown |
-| Publish interactive HTML report, link from `index.html`, PR, merge, confirm Pages | in progress | arena-47f52aa7 | `research/hypothesis-lab/**`, `index.html`, `COORDINATION.md` | Running full checks post-rebase before PR/merge |
+| Check Vercel cooldown & redeploy status | blocked | arena-47f52aa7 | external Vercel deploy | Confirmed `gitProviderOptions.createDeployments: "disabled"` on `zencoryx-kalshi-demo` (why prod stayed at `49ec60f`). Manual `create_deployment` (`main` → `production`) returned `429 api-deployments-flood` (>60 requests). Did not retry in a loop. |
+| Publish interactive HTML report, link from `index.html`, PR, merge, confirm Pages | in progress | arena-47f52aa7 | `research/hypothesis-lab/**`, `index.html`, `COORDINATION.md` | Rebased on `497b130`; `lab.test.mjs` 10/10, `kalshi.test.js` 5/5, `check-js.js` 65/65, `check-links.js` 182/2,372/0, `verify_audit_site.py` PASS, runtime DOM smoke test PASS. Opening PR now. |
 
 ---
 
