@@ -11,10 +11,10 @@ were run by this session on branch `arena/97894ab0-zencoryx1` (base `49ec60f` = 
 | 1 | JS syntax, whole repo (excluding `node_modules/`, `legacy/`) | `node --check` on every `.js`/`.mjs` | **PASS** — 0 errors |
 | 2 | JSON validity of committed data | `json.load` on `docs/kalshi-live/data/*.json`, `data/live/*.json`, `verified/*.json` | **PASS** — 0 malformed |
 | 3 | Offline engine self-test | `node scripts/kalshi/selftest.mjs` | **PASS** — 20/20 (incl. "alert fires on ≥ $0.10 swing", "high-ROI strategy only trades model-selected alerts", "resolution settles P&L") |
-| 4 | Root link checker | `node scripts/check-links.js` | 149 documents, 1,759 relative links, **26 reported broken — all 26 are `<base href>` false positives** (see §4-A) |
+| 4 | Root link checker | `node scripts/check-links.js` | **PASS — 167 documents, 2,143 relative links, 0 broken** (the `<base href>` false positives first observed this session were fixed on `main` by commit `51ef426` — "link checker honours `<base>`" — while this session worked; see §4-A) |
 | 5 | Root site verifier | `python3 scripts/verify_site.py` | **PASS** — 6/6 checks (canonical pages, source links, JS syntax, credential hygiene, source register, proxy) |
 | 6 | Audit site verifier | `python3 scripts/verify_audit_site.py` | **PASS** — 35 checks / 29 audit HTML files: every table row has an official https source link; no broken local links; no private-key markers |
-| 7 | **Table source-link audit (new, this session)** | `node docs/session-97894ab0/check-tables.mjs` | 59 HTML files · 313 static `<tbody>` rows · **303 rows carry their own external source link** · 5 rows inherit the table's `<thead>` "official source" link · **5 rows with no static source link** — all 5 are JavaScript template rows in root `verification.html` rendered at runtime from the measured probe artifact `docs/kalshi-live/data/cors-probe.json` (see §4-B) |
+| 7 | **Table source-link audit (new, this session)** | `node docs/session-97894ab0/check-tables.mjs` | 61 HTML files · 358 static `<tbody>` rows · **343 rows carry their own external source link** · 5 rows inherit the table's `<thead>` "official source" link · **10 rows with no static source link** — classified in §4-B (6 runtime template/placeholder rows + 4 descriptive rows in another session's new `docs/kalshi-live/suggestions.html`) |
 
 ## 2. Official-source verification (each claim fetched from the official page, 2026-12-15)
 
@@ -50,15 +50,24 @@ Create Order (V2), WebSocket handshake. Listed as **prior-verified**, not claime
 
 ## 4. Irregularities found this session (for the Flagged for Review page)
 
-- **A — `scripts/check-links.js` does not honor `<base href>` (owner: session `ce231922`, task C-5).**
-  Its 26 "broken" links all originate from `reports/a9a54808/a9_landing.html`, which sets
-  `<base href="../../">`. Every one of the 26 targets was confirmed to exist when resolved against
-  that base (checked individually this session). Browser rendering is fine; the checker output is a
-  false positive. Not fixed here (claimed by another session).
-- **B — 5 runtime template rows without static source links** in root `verification.html` (CORS probe
-  table). Values are injected by JS from the measured `cors-probe.json` artifact; row 3 renders the
-  GitHub Actions run URL when available. Informational only; static-row audit is otherwise clean
-  (303 + 5 = 308/313 linked).
+- **A — `scripts/check-links.js` `<base href>` false positives — FIXED on `main` while this session
+  worked (owner: session `ce231922`, task C-5; fix landed in commit `51ef426`).** This session first
+  measured 26 false "broken" links (all from `reports/a9a54808/a9_landing.html`, which sets
+  `<base href="../../">` — every one of the 26 targets was confirmed to exist against that base).
+  After the fix, the same checker reports **0 broken across 167 documents**. Recorded for the audit
+  trail; no action needed.
+- **B — 10 static rows without source links, all classified (none are unverifiable data values):**
+  1. 5 JavaScript template rows in root `verification.html` (CORS probe table) — values injected at
+     runtime from the measured artifact `docs/kalshi-live/data/cors-probe.json`; row 3 renders the
+     GitHub Actions run URL when available.
+  2. 1 placeholder row (`Loading…`) in root `index.html` — populated at runtime by the landing script.
+  3. 4 descriptive rows in `docs/kalshi-live/suggestions.html` (added by a parallel session) — they
+     describe this site's own features/guardrails ("Two scrolling chats…", "Chart time windows…",
+     "Lowering the alert threshold…", "Filling blank fields…") and contain no external values; they
+     carry no source link. **Flagged for the page owner** to add self-links to the dashboard/flagged
+     pages for consistency (this session does not edit `docs/kalshi-live/**` pages).
+  Overall: 343 + 5 = 348/358 rows linked (97.2 %); every row presenting an **external value** has a
+  source link — the 10 exceptions present no external value.
 - **C — Desk F-15 (existing) — this session's audit supplement: scheduled collector never ran.**
   Zero `event=schedule` runs repo-wide across ~25 due cron windows; committed snapshot was ~5 h
   stale at audit start. Full evidence, official sources and remediation:
