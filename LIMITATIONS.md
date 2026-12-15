@@ -322,3 +322,13 @@ Re-validated the full connected-tools suite with live connector calls (supersede
 - **Google Drive:** all Zencoryx artifacts share parent folder `0AJNsyVvIfK95Uk9PVA` (observed as sheet parent); permissions untouched (private to the owning account).
 - **Notion sharing:** pages report `public_url: null` — internal-integration visibility only, not web-published. Source: https://developers.notion.com
 - **Carried owner actions unchanged:** F-01 key rotation (X24-25/27), F-33 Actions secrets 403 (X24-28), Vercel Hobby quota (X24-29), F-34 demo-account auth (X24-23). Flagged items are non-blocking per repo policy.
+
+
+### Live-desk persistence limitations (2026-12-15, session `81426333`)
+
+- The Supabase z7 live pipeline depends on the published Actions artifacts `docs/terminal/data/live-markets.json` and `live-contracts.json` being fresh (≤2 h, enforced by `validateActionsSnapshot`); if the collector does not run, discovery rejects the stale snapshot rather than serving it.
+- Discovery failed silently in practice from deployment until 18:35Z because a schema drift (missing `z7_events.market_count`) surfaced only in `z7_jobs.last_error`. No alerting on job failure exists; the `desk-api/health` endpoint does not report `last_success_at`. Manual review suggested.
+- `z7_sim_trades`, `z7_demo_orders` and `z7_backtests` were still 0 rows at 18:40Z; paper-trade and demo-order behaviour on live swings has not been observed yet (demo order execution is disabled: `DESK_DEMO_TRADING_ENABLED=false`).
+- The rebuilt edge bundle (`eventRow` now emits `market_count`) is committed but the live fix was achieved by the additive migration alone; the next function deploy by the owner/another session will pick up the code change.
+- Kalshi demo REST hosts are unreachable from the build sandbox (HTTP 000); all live Supabase reads used the Supabase connector, and Kalshi endpoint links are provided for manual verification.
+- The disclosed demo Ed25519 key still requires rotation by the account owner (F-01). No key material was used, copied or written by this session.
