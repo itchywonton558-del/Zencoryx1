@@ -1,0 +1,14 @@
+{
+  "session": "5a3413a9",
+  "rerun_at": "2026-12-15T18:24:44Z",
+  "method": "node scripts/strategy/run-lab.mjs --quiet (read-only re-run; outputs reverted via git checkout because collector snapshot advanced since committed report — see note)",
+  "dataset": {"ticks": 1680, "markets": 895, "resolutions": 102, "tick_range": ["2026-12-08T09:00:00.000Z", "2026-12-15T08:51:22.000Z"]},
+  "hypotheses": [
+    {"id": "H1", "strategy": "swing_fade", "verdict": "NOT SUPPORTED — negative expected value after costs on recorded data", "trades": 19, "closed": 18, "win_rate": 0.1667, "realized_pnl": -28.41, "passes": {"permutation_p_lt_0_05": false, "bootstrap_ci_excludes_zero": false, "positive_in_2_of_4_folds": false, "survives_2tick_slip": false, "survives_1_5x_fees": false}},
+    {"id": "H2", "strategy": "swing_momentum", "verdict": "NOT SUPPORTED — negative expected value after costs on recorded data", "trades": 36, "realized_pnl": -72.79, "passes": {"permutation_p_lt_0_05": false, "bootstrap_ci_excludes_zero": false, "positive_in_2_of_4_folds": false, "survives_2tick_slip": false, "survives_1_5x_fees": false}},
+    {"id": "H3", "strategy": "execution_quality_filtered", "verdict": "NOT TESTABLE — 0 trades passed the pre-registered rule on recorded data (data gap, not a profit verdict)", "trades": 0, "realized_pnl": 0}
+  ],
+  "robustness": {"verdict": "insufficient-sample", "n": 9, "wins": 3, "losses": 6, "winRate": 0.3333, "wilson95": [0.1206, 0.6458], "breakeven": 0.2889, "totalPnl": 4, "expectancy": 0.4444, "by_strategy": {"swing-reversion": {"n": 2, "pnl": 2.5}, "model-high-roi": {"n": 5, "pnl": 11.3}, "momentum": {"n": 2, "pnl": -9.8}, "resolution-hold": {"n": 0, "pnl": 0}}, "alerts": {"total": 112, "highRoi": 54, "byTopic": {"crypto": 53, "culture": 44, "gas": 9, "golf": 2, "elections": 4}}},
+  "demo_reconcile": {"mode": "dry-run", "configured": false, "base_is_demo": true, "status": "NOT CONFIGURED — no network call made"},
+  "note": "Re-run outputs differed from committed report.json because data/live snapshot advanced (1522->1680 ticks, 99->102 resolutions) after the committed report was generated. Per coordination scope, data/strategy-lab/** is owned by other sessions; this session reverted the regenerated files and records verdicts here. Verdicts unchanged: no hypothesis is proven profitable. Committed report (2026-12-15T08:02Z) had H1 NOT ROBUST (+$4.25, 23 trades); re-run on newer snapshot flips H1 to NOT SUPPORTED (-$28.41, 19 trades) — direction is fragile, which itself confirms the NOT ROBUST conclusion."
+}

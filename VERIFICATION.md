@@ -197,3 +197,19 @@ No value on the desk is typed in by hand: every number is a field from a Kalshi 
 | Live demo order execution | — | intentionally not executed until secrets exist; dry-run ledger only | pending manual step |
 
 Every table row on `docs/kalshi-live/strategy-testing.html` and `docs/kalshi-live/demo-account.html` carries a source link (official Kalshi docs, the official API endpoint, or the exact repo data file); unverifiable values render blank and flagged. Context links on swing rows are labeled "possible context, not a verified cause" (R-10 stands).
+
+---
+
+## Session 5a3413a9 verification rows (2026-12-15)
+
+| ID | Claim | Value | Status | Source |
+|---|---|---|---|---|
+| V-01 | Demo API base | https://external-api.demo.kalshi.co/trade-api/v2 | verified | https://docs.kalshi.com/getting_started/api_environments |
+| V-03 | Events / markets scanned | 9,910 / 89,910 | verified | https://external-api.demo.kalshi.co/trade-api/v2/events?status=open&limit=200 |
+| V-05 | Alert threshold | \|Δ\| ≥ $0.10; min observed $0.10 | verified | https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/kalshi-live/data/alerts.json |
+| V-07 | Resolutions | 102 (32 YES / 70 NO) | verified | https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/kalshi-live/data/resolutions.json |
+| V-09 | Paper portfolio | $39,945.50; 48 open / 9 closed; SIMULATED | verified (paper only) | https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/kalshi-live/data/portfolio.json |
+| V-11 | Strategy Lab | H1/H2 NOT SUPPORTED; H3 NOT TESTABLE | verified | https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/HYPOTHESIS.md |
+| V-12 | Demo-account balance | — (blank) | unverified (F-34) | https://docs.kalshi.com/api-reference/portfolio/get-balance |
+| V-14 | Link integrity | 241 docs; 3,147 links; 0 broken | verified | https://docs.github.com/en/pages |
+| V-16 | Research tests | 23/24 PASS; 1 pre-existing failure | flagged (F-35) | https://github.com/itchywonton558-del/Zencoryx1/blob/main/tests/research-dashboard.test.mjs |

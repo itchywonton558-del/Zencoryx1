@@ -2029,6 +2029,37 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 - **Delivered files:** `server/index.js` (summary route + env aliases + BASE_URL normalization + bounded `POST /api/orders`), `api/health.js` (env aliases), `tests/desk-account-summary.test.mjs` (6/6), `.github/workflows/demo-account-verify.yml` (tests + probes, no secrets), `docs/kalshi-live/demo-account.html` (live section + path bullet), `docs/kalshi-live/flagged.html` (F-32, F-33), `docs/kalshi-live/executive-summary.html` (built bullet, flag bullet, page card), `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md` addenda, this record.
 - **Rebase/conflict log:** append-only COORDINATION conflicts against parallel records resolved by keeping both sides (three hunks total across two pre-merge merges); EXECUTIVE_SUMMARY.md addendum conflict likewise union-merged. No file owned by another active session was edited; `api/demo-exec.js`, `data/demo-trades/**`, `scripts/**`, existing workflows, `data/live/**` untouched.
 
+---
+
+## Arena Session `arena/5a3413a9` (2026-12-15, IN PROGRESS)
+- **Session ID:** `5a3413a9`
+- **Branch:** `arena/5a3413a9-zencoryx1` (Arena-fixed; branched from `bfc03ef5400649dc7d96b29ef60883116b341fd1` on `main`. System constraint forbids switching/creating/pushing any other branch — all work, commits, push, and PR use this branch.)
+- **Connected apps state (checked 2026-12-15 via `list_connector_tools` + `validate_credential`):** `vercel` = **enabled** (validated; 4 projects listed: `zencoryx-kalshi-api`, `zencoryx1-kalshi-relay`, `zencoryx-kalshi-demo`, `server`); `supabase` = **enabled** (validated; project `zencoryx-kalshi-demo` `feaxzaenefobyfiuyyur` ACTIVE_HEALTHY); `linear` = **enabled** (validated as Colby M.; team `X24` `5d26d68c-5df6-40f8-98f9-c9831176fc76`); `notion` = **enabled** (validated; 3 Zencoryx pages found); `google_docs` = **enabled** (validated); `google_sheets` = **enabled** (validated; 5 Zencoryx spreadsheets found); `google_drive` = **enabled** (validated; 9 Zencoryx files found); `google_slides` = **enabled** (validated). `github` connector = `unsupported` (`git`/`gh` CLI used instead). This is the first session with all 8 app connectors enabled simultaneously.
+- **Credentials:** This prompt supplied the demo API key ID **and** an Ed25519 private key (PEM). Key material is used only via GitHub Actions secrets / local env for the **Kalshi demo** environment (mock funds). Nothing key-shaped is committed (commit-gate + verify scripts must pass). F-01 rotation advisory stands: the key has appeared in chat transcripts and should be rotated by the account owner after this test cycle. The private key is NEVER written to any tracked file, log, or URL.
+- **Claimed scope (full-suite audit + hypothesis re-verification + dashboard acceptance + connector mirrors + session report site):**
+  - `COORDINATION.md` (this claim + final PR/merge/Pages log)
+  - `docs/session-5a3413a9/**` (new: session report site — landing, hypothesis, dashboard audit, connections, verification, flagged)
+  - `data/session-5a3413a9/**` (new generated audit outputs: connector inventory, strategy re-run, dashboard checks)
+  - Additive append-only addenda in `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `VERIFICATION.md`, `REVIEW_LOG.md` (no edits to other sessions' sections)
+  - External connector mirrors (Notion page, Google Doc, Google Sheet, Linear project/issues, Supabase reads, Vercel reads, Google Drive/Slides) — IDs logged here
+  - **Not touched:** `scripts/kalshi/**`, `scripts/strategy/**`, `docs/kalshi-live/**` (pages + data + app.js nav), `docs/terminal/**`, `server/**`, `api/**`, `data/live/**` (collector-owned), `data/strategy-lab/**`, other sessions' `docs/session-*/**` or `research/**`. If a fix is needed in an owned file, log a request here instead of editing.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| S1 Claim & repo review | done | 5a3413a9 | `COORDINATION.md` | Board scanned; open PRs #84/#76 noted (non-overlapping branches, not edited); all 8 connectors validated |
+| S2 Connector full-suite audit + mirrors | in progress | 5a3413a9 | external + `data/session-5a3413a9/connector-inventory.json` | Vercel/Supabase/Linear/Notion/Docs/Sheets/Drive/Slides inventory; create mirrors; log limitations |
+| S3 Hypothesis + robustness re-verification | in progress | 5a3413a9 | `data/session-5a3413a9/strategy-rerun.json` | Re-run lab + robustness read-only; record verdicts; no edits to owned scripts |
+| S4 Dashboard acceptance audit (5 topics, >=$0.10 chats, chart, liquidity, resolutions, portfolio) | in progress | 5a3413a9 | `docs/session-5a3413a9/dashboard-audit.html` | Line-by-line check vs brief; every row source-linked or flagged unverified |
+| S5 Session report site + docs addenda + checks + PR/merge/Pages | pending | 5a3413a9 | `docs/session-5a3413a9/**`, addenda | `npm run check` + link check; PR to main; merge; confirm Pages built; record here |
+
+### Session 5a3413a9 — external mirrors + final log (2026-12-15)
+- **Notion:** new page `Zencoryx1 — Arena Session 5a3413a9 (full-suite audit)` id `437f5ba3-4326-81be-ae9a-df2c846c6864` under `Zencoryx — Kalshi Demo` (`436f5ba3-4326-81a4-9b35-ddd5879de044`). URL: https://app.notion.com/p/Zencoryx1-Arena-Session-5a3413a9-full-suite-audit-437f5ba3432681beae9adf2c846c6864
+- **Google Docs:** `Zencoryx1 — Arena Session 5a3413a9 Report` id `17gZrAmL9eaYMZodDPsyLHKCLVQTdWdgIOm8wcOLusjk` (summary appended).
+- **Google Sheets:** `Zencoryx1 — Session 5a3413a9 Audit` id `13gQIarHF7dFD_qQHHsdzbtvS512QhKgO6dPA20KiWX0` (10 verification rows written to `Audit!A1:E10`).
+- **Linear (team X24, project `Zencoryx Kalshi Demo` `5f64bdaa-1a86-46cc-a9fc-ebc4fea8bb92`):** X24-23 `9857b676-c79e-4b59-8031-505009ab187b` (F-34), X24-24 `ceb0293f-1a8e-44cd-9405-abee0dedb031` (F-35).
+- **Vercel/Supabase:** read-only inventory only (no writes). Vercel: 4 projects, team vercx; `zencoryx-kalshi-demo` paused (F-37). Supabase: `feaxzaenefobyfiuyyur` ACTIVE_HEALTHY.
+- **Checks:** `npm run check` — 241 docs / 3,147 links / 0 broken; 71 JS clean; 39/39 terminal PASS; research 23/24 (F-35 pre-existing). Session site `docs/session-5a3413a9/` (6 pages).
+- **PR/merge/Pages:** PR #121 opened from `arena/5a3413a9-zencoryx1` to `main`; merge and deployment verification pending. Concurrent session efaa3d51 reports fixing F-35 on main; recheck after integration.
 ## Session efaa3d51 — acceptance audit
 
 | Task | Status | Owner | Files |
@@ -2042,6 +2073,7 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 - **Done — acceptance audit:** `docs/acceptance-efaa3d51/index.html` publishes the executive readout and flags, with official Kalshi and vendor references. Reran lab at `bfc03ef` with seed 42 / 1,000 reps: H1 −$28.41 over 19; H2 −$72.79 over 36; H3 no qualifying trades. No shared data regenerated in the commit. All six non-GitHub requested connectors passed credential validation; operational synchronization not verified. Existing saved account was dry-run; no order submitted and no credentials persisted.
 - **Verification:** `npm run check` passed after making the unauthenticated/empty portfolio test deterministic; 236 HTML documents, 3,100 relative links, zero broken. This is not a full re-verification of every historical market row against the exchange.
 
+- **5a3413a9 integration recheck:** after merging current main (including efaa3d51’s F-35 test fix), `npm run check` passed: 24/24 research tests, 242 documents, 3,158 relative links, zero broken. The earlier 23/24 result was the initial snapshot. PR #121 remains pending merge and Pages verification.
 ## Session `arena/8962aa0e` — connected-tool and release review
 - **Branch:** `arena/8962aa0e-zencoryx1` (Arena-fixed; branched from `efa36d2a43861a754ad9c9235c99cd836caecd4c`; rebased onto `origin/main` at `c80c5e9` before the claim push).
 - **Claimed scope:** `COORDINATION.md` (claim and completion record), `docs/session-8962aa0e/connector-review.md` (read-only connector/release review). No shared data, dashboard navigation, trading workflow, or strategy logic edits.

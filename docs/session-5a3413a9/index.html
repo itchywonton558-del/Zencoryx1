@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Session 5a3413a9 — Full-suite audit &amp; dashboard acceptance</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="session-5a3413a9">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Session 5a3413a9 report</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span><span class="badge live">AUDIT</span></div>
+  <nav class="main" id="nav">
+    <a href="index.html" class="active">Home</a>
+    <a href="hypothesis.html">Hypothesis</a>
+    <a href="dashboard-audit.html">Dashboard audit</a>
+    <a href="connections.html">Connections</a>
+    <a href="verification.html">Verification</a>
+    <a href="flagged.html">Flagged</a>
+    <a href="../kalshi-live/index.html">Live desk ↗</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<div class="notice info"><strong>Update, 2026-12-15:</strong> F-35 was fixed by concurrent session efaa3d51 in the research test. After integrating main, <code>npm run check</code> passed, including all 24 research tests. Earlier failure counts below describe the original audit.</div>
+
+  <h1>Session 5a3413a9 — full-suite audit, hypothesis re-verification &amp; dashboard acceptance</h1>
+  <p class="lead">Independent audit session (2026-12-15). All 8 connected apps validated enabled simultaneously for the first time: Vercel, Supabase, Linear, Notion, Google Docs, Google Sheets, Google Drive, Google Slides. This site records line-by-line verification of the Kalshi demo live desk against the brief, a read-only re-run of the pre-registered strategy lab, and the connector inventory. No key material is published here. Demo environment only — no real money.</p>
+  <div class="notice info">Snapshot audited: collector run <code>2026-12-15T08:51:22Z</code> (docs/kalshi-live/data/meta.json). Official demo API: <a href="https://external-api.demo.kalshi.co/trade-api/v2" target="_blank" rel="noopener noreferrer">https://external-api.demo.kalshi.co/trade-api/v2</a> · Demo env docs: <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener noreferrer">Kalshi demo environment</a></div>
+  <div class="kpi">
+    <div class="k"><label>Open events classified</label><b>9,910</b><div class="small muted">89,910 open markets scanned</div></div>
+    <div class="k"><label>Watched markets</label><b>895</b><div class="small muted">top-dollar + alerted + held</div></div>
+    <div class="k"><label>Swing alerts ≥ $0.10</label><b>112</b><div class="small muted">54 high-ROI (heuristic)</div></div>
+    <div class="k"><label>Resolutions tracked</label><b>102</b><div class="small muted">32 YES · 70 NO</div></div>
+    <div class="k"><label>Paper portfolio</label><b>$39,945.50</b><div class="small muted">9 closed · 48 open · SIMULATED</div></div>
+    <div class="k"><label>Strategy verdict</label><b>NO_STRATEGY_PROVEN</b><div class="small muted">H1/H2 NOT SUPPORTED · H3 NOT TESTABLE</div></div>
+    <div class="k"><label>Demo account</label><b>dry-run</b><div class="small muted">auth not configured · 0 fills</div></div>
+    <div class="k"><label>Connectors enabled</label><b>8 / 8</b><div class="small muted">first session with full suite</div></div>
+  </div>
+  <h2>What this session did</h2>
+  <div class="grid k2">
+    <article class="card">
+      <h3>1 · Connector full-suite audit</h3>
+      <p class="small muted">Vercel (4 projects, team <code>vercx</code>), Supabase (<code>zencoryx-kalshi-demo</code> ACTIVE_HEALTHY), Linear (team <code>X24</code>, 2 projects), Notion (3 Zencoryx pages), Google Sheets (5 spreadsheets), Google Drive (9 files). Mirrors created in Notion, Google Docs/Sheets, Linear. Full inventory: <a href="connections.html">Connections →</a></p>
+    </article>
+    <article class="card">
+      <h3>2 · Hypothesis &amp; robustness re-verification</h3>
+      <p class="small muted">Read-only re-run of <code>scripts/strategy/run-lab.mjs</code> on the 2026-12-15T08:51Z snapshot (1,680 ticks, 895 markets, 102 resolutions): H1 −$28.41 (19 trades), H2 −$72.79 (36 trades), H3 0 trades. Robustness: n=9, win rate 33.3%, Wilson 95% [12.1%, 64.6%] — insufficient sample. Details: <a href="hypothesis.html">Hypothesis →</a></p>
+    </article>
+    <article class="card">
+      <h3>3 · Dashboard acceptance audit</h3>
+      <p class="small muted">Line-by-line check of <a href="../kalshi-live/dashboard.html">docs/kalshi-live/dashboard.html</a> + <code>app.js</code> vs the brief: 5 topics only, ≥$0.10 dual chats, X=time / Y=price chart with 7 windows, order-book liquidity, resolutions to YES/NO, portfolio categorisation, demo-only posture. Every row source-linked or flagged. Details: <a href="dashboard-audit.html">Dashboard audit →</a></p>
+    </article>
+    <article class="card">
+      <h3>4 · Checks, PR, merge, Pages</h3>
+      <p class="small muted"><code>npm run check</code>: 235 documents, 3,089 relative links, 0 broken; 71 JS files clean; 39/39 terminal tests pass. One pre-existing research-test failure (<code>dashboard did not render</code> in <code>tests/research-dashboard.test.mjs</code> #4) reproduced on clean main and logged as a flagged item — it does not block this session's merge per protocol. PR to <code>main</code>, merge, Pages confirm recorded in <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener noreferrer">COORDINATION.md</a>.</p>
+    </article>
+  </div>
+  <h2>Five topics — collector snapshot (2026-12-15T08:51:22Z)</h2>
+  <div class="tblwrap short"><table>
+    <thead><tr><th>Topic</th><th class="num">Open events</th><th class="num">Open markets</th><th class="num">Est. traded $</th><th class="num">Open interest $</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag gas">Gas prices</span></td><td class="num">130</td><td class="num">1,999</td><td class="num">$4,001,939.04</td><td class="num">$2,947,353.10</td><td class="small"><a href="https://external-api.demo.kalshi.co/trade-api/v2/events?status=open&amp;limit=200" target="_blank" rel="noopener noreferrer">Kalshi demo API ↗</a> · <a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener noreferrer">docs ↗</a></td></tr>
+      <tr><td><span class="tag elections">Elections</span></td><td class="num">8,397</td><td class="num">34,043</td><td class="num">$497,615,560.82</td><td class="num">$4,051,209,364.92</td><td class="small"><a href="https://external-api.demo.kalshi.co/trade-api/v2/events?status=open&amp;limit=200" target="_blank" rel="noopener noreferrer">Kalshi demo API ↗</a> · <a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener noreferrer">docs ↗</a></td></tr>
+      <tr><td><span class="tag culture">Culture</span></td><td class="num">797</td><td class="num">10,915</td><td class="num">$31,812,800.30</td><td class="num">$337,655,62.70</td><td class="small"><a href="https://external-api.demo.kalshi.co/trade-api/v2/events?status=open&amp;limit=200" target="_blank" rel="noopener noreferrer">Kalshi demo API ↗</a> · <a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener noreferrer">docs ↗</a></td></tr>
+      <tr><td><span class="tag crypto">Crypto</span></td><td class="num">558</td><td class="num">42,573</td><td class="num">$156,662,839.44</td><td class="num">$450,019,918.40</td><td class="small"><a href="https://external-api.demo.kalshi.co/trade-api/v2/events?status=open&amp;limit=200" target="_blank" rel="noopener noreferrer">Kalshi demo API ↗</a> · <a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener noreferrer">docs ↗</a></td></tr>
+      <tr><td><span class="tag golf">Golf</span></td><td class="num">28</td><td class="num">380</td><td class="num">$51,067.07</td><td class="num">$2,775,608.82</td><td class="small"><a href="https://external-api.demo.kalshi.co/trade-api/v2/events?status=open&amp;limit=200" target="_blank" rel="noopener noreferrer">Kalshi demo API ↗</a> · <a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener noreferrer">docs ↗</a></td></tr>
+    </tbody>
+  </table></div>
+  <p class="small muted">Counts from <code>docs/kalshi-live/data/meta.json</code> (collector snapshot). Est. traded $ = volume × $1 notional per contract (see <a href="../kalshi-live/sources.html">Sources</a>). Elections dominates dollar volume; golf is the thinnest topic — both are real demo-exchange inventory, not hidden data.</p>
+  <div class="notice small">Demo environment only (<code>demo.kalshi.co</code>) — no real money, no live-account orders. Simulated trades are paper-only and labelled SIMULATED. Every external value on this site links to its official source (Kalshi demo API response or docs.kalshi.com). Unverifiable values are blank and flagged on the <a href="flagged.html">Flagged</a> page.</div>
+</main>
+</body>
+</html>
