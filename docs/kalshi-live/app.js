@@ -92,6 +92,7 @@
     ['executive-summary.html', 'Executive summary'], ['flagged.html', 'Flagged for review'],
     ['sources.html', 'Sources & verification'], ['connections.html', 'Connections'],
     ['suggestions.html', 'Make it more live'], ['session-597ed386.html', 'Snapshot audit'],
+    ['integrations.html', 'Integrations'], ['review-log.html', 'Review log'],
   ];
   function renderChrome() {
     const host = $('#nav');
