@@ -1,6 +1,6 @@
 {
-  "now": 1797359775,
-  "iso": "2026-12-15T18:36:15.000Z",
+  "now": 1797359938,
+  "iso": "2026-12-15T18:38:58.000Z",
   "apiBase": "https://external-api.demo.kalshi.co/trade-api/v2",
   "dryRun": false,
   "steps": [
@@ -16,7 +16,7 @@
       "ok": true,
       "pages": 90,
       "cursor_exhausted": true,
-      "events": 17962
+      "events": 17964
     },
     {
       "step": "series_sweep",
@@ -39,13 +39,13 @@
         "crypto": 632,
         "golf": 21
       },
-      "bytes": 1108480
+      "bytes": 1113295
     },
     {
       "step": "classify",
       "ok": true,
-      "classifiedEvents": 10089,
-      "classifiedMarkets": 116277
+      "classifiedEvents": 10090,
+      "classifiedMarkets": 116288
     },
     {
       "step": "refresh_watch",
@@ -75,9 +75,9 @@
   "warnings": [],
   "stats": {
     "seen": 894,
-    "newAlerts": 1,
-    "highRoiAlerts": 0,
-    "newTicks": 68,
+    "newAlerts": 3,
+    "highRoiAlerts": 1,
+    "newTicks": 65,
     "newResolutions": 0,
     "opened": 0,
     "settled": 0,
@@ -88,23 +88,48 @@
         "reason": "max_open"
       },
       {
+        "strategy": "swing-reversion",
+        "ticker": "KXBTC15M-26DEC151345-45",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXBTC15M-26DEC151345-45",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "model-high-roi",
+        "ticker": "KXBTC15M-26DEC151345-45",
+        "reason": "max_open"
+      },
+      {
         "strategy": "momentum",
         "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXBTC15M-26DEC151345-45",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXBTC15M-26DEC151345-45",
         "reason": "max_open"
       }
     ]
   },
-  "equity": 39972.4,
+  "equity": 39972.3,
   "counts": {
-    "events": 10089,
-    "markets": 116277,
+    "events": 10090,
+    "markets": 116288,
     "watch": 894,
-    "alerts": 175,
-    "highRoiAlerts": 80,
+    "alerts": 178,
+    "highRoiAlerts": 81,
     "resolutions": 103,
     "openPositions": 48,
     "closedTrades": 9,
-    "runs": 69
+    "runs": 71
   },
   "supabase": false
 }
