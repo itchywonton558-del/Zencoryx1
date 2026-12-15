@@ -33,6 +33,26 @@
 
 ---
 
+## Arena Session `arena-47f52aa7` (2026-12-15, IN PROGRESS)
+- **Session ID:** `arena-47f52aa7`
+- **Branch:** `arena/47f52aa7-zencoryx1` (Arena-fixed; branched from `5068f134092ebafe6d58695cea1c0c4d3d5c8dda` of `main`, rebased onto `497b130`. System constraint forbids switching/creating/pushing any other branch — all work, commits, push, and PR use this branch.)
+- **Connected apps state (checked 2026-12-15 via `list_connector_tools`):** `vercel` = **`enabled`** (team `vercx` / `team_1PO690pd8KUEuhobrcjm5wTG`; 3 projects inspected: `zencoryx-kalshi-demo`, `zencoryx-kalshi-api`, `zencoryx1-kalshi-relay`); `github` = `unsupported` (`git`/`gh` CLI used instead); `supabase`, `linear`, `notion`, `google_docs`, `google_sheets` = `disconnected`.
+- **Security notice:** This prompt included a Kalshi demo API key ID (`<redacted-key-id>`) and Ed25519 private key. **Neither is committed or written to any repo file.** Repository is public (`isPrivate: false`); key must be rotated/revoked immediately at Kalshi.
+- **Claimed non-overlapping scope:**
+  - `research/hypothesis-lab/**` (new reproducible quantitative strategy hypothesis & robustness backtest engine using the official July 7, 2026 Kalshi fee schedule, matched-cohort no-look-ahead comparison, walk-forward chronological split, event-cluster bootstrap CIs, Holm-Bonferroni correction, leave-one-event-out concentration, orderbook depth/capacity audit, `alerts.json` multi-basis deduplication audit, live paper-ledger fee reconciliation, offline Ed25519 Create Order V2 dry-run harness, interactive HTML dashboard, JSON results, and unit tests)
+  - `COORDINATION.md` (this claim + final PR/merge/Pages/Vercel record)
+  - `index.html` (one additive link to `research/hypothesis-lab/index.html`)
+  - Zero edits to `research/stress/**`, `research/delay/**`, `docs/session-0dd0d82d/**`, `docs/session-8bbb7a76/**`, `docs/kalshi-live/**`, `scripts/kalshi/**`, `api/**`, `server/**`, or `backend/**`.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| Claim, connector audit & Vercel production drift check | done | arena-47f52aa7 | `COORDINATION.md` | Found `zencoryx-kalshi-demo` prod stuck at `49ec60f` (pre-F-45-01 `desk-gate.js` + hardcoded `authConfigured:false`); `zencoryx-kalshi-api` prod stuck at `49ec60f` (`ERROR`: `backend/` missing then). `create_deployment` returned `429 api-deployments-flood`. |
+| Build & run reproducible Strategy Hypothesis & Robustness Backtest Lab + V2 dry-run harness + tests | done | arena-47f52aa7 | `research/hypothesis-lab/**` | Official July 7, 2026 fee schedule PDF verified; real repo datasets (111 markets / 1,650 ticks / 67 alerts / 42 orderbooks / 99 resolutions / 6 closed + 44 open sim trades). 0/6 strategies pass 6-gate bar; matched-cohort H1 drops `+$6.40 → -$1.19 (mid) → -$6.91 (taker)`. `lab.test.mjs` 10/10 PASS. |
+| Check Vercel cooldown & redeploy status | blocked | arena-47f52aa7 | external Vercel deploy | Confirmed `gitProviderOptions.createDeployments: "disabled"` on `zencoryx-kalshi-demo` (why prod stayed at `49ec60f`). Manual `create_deployment` (`main` → `production`) returned `429 api-deployments-flood` (>60 requests). Did not retry in a loop. |
+| Publish interactive HTML report, link from `index.html`, PR, merge, confirm Pages | in progress | arena-47f52aa7 | `research/hypothesis-lab/**`, `index.html`, `COORDINATION.md` | Rebased on `497b130`; `lab.test.mjs` 10/10, `kalshi.test.js` 5/5, `check-js.js` 65/65, `check-links.js` 182/2,372/0, `verify_audit_site.py` PASS, runtime DOM smoke test PASS. Opening PR now. |
+
+---
+
 ## Arena Session `arena-b16a898d` (2026-12-15, DONE)
 - **Session ID:** `arena-b16a898d`
 - **Branch:** `arena/b16a898d-zencoryx1` (Arena-fixed; branched from `49ec60fcf178b5a4128b927176448b0296b846c8` on `main`. System constraint forbids switching/creating/pushing any other branch — all work, commits, push, and PR use this branch.)
