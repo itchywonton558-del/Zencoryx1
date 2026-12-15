@@ -38,7 +38,8 @@
         </div>
       </div>
       <div class="chartbox tall" style="margin-top:8px"><canvas id="priceChart" aria-label="YES contract price over time"></canvas></div>
-      <div class="small muted" style="margin-top:4px">Solid blue = last traded price · dashed green = YES bid · dashed red = YES ask · vertical marks = swing alerts ≥ $0.10 inside the window (with dollar move). Source points: official hourly candlesticks (last 7 days, GET <code>/series/{series}/markets/{ticker}/candlesticks</code>) + collector snapshots (15 min) + live browser polls (15 s while this page is open).</div>
+      <div id="jumpPanel" class="notice info small" hidden></div>
+      <div class="small muted" style="margin-top:4px">Solid blue = last traded price · dashed green = YES bid · dashed red = YES ask · vertical marks = swing alerts ≥ $0.10 inside the window (with dollar move) — click a mark to open that jump’s detail, official links and any candidate headline. Source points: official hourly candlesticks (last 7 days, GET <code>/series/{series}/markets/{ticker}/candlesticks</code>) + collector snapshots (15 min) + live browser polls (15 s while this page is open).</div>
     </article>
     <article class="card">
       <h3>Order book · liquidity (contracts available at each price)</h3>
@@ -52,7 +53,8 @@
   </div>
 
   <h2>Alert chats</h2>
-  <p class="lead" style="margin-bottom:8px">Two simplified real-time scrolling chats. Every message is a price swing <b>≥ $0.10 either direction</b> — detected by the collector (stored in the snapshot), derived from official candlestick history, and detected live in this browser while the page is open — with the market link, the API source link, and any candidate headlines that surfaced near the alert time (candidate links only: causality is <b>not</b> established).</p>
+  <p class="lead" style="margin-bottom:8px">Two simplified real-time scrolling chats. Every message is a price swing <b>≥ $0.10 either direction</b> — detected by the collector (stored in the snapshot), derived from official candlestick history, and detected live in this browser while the page is open — with the market link, the API source link and — where the collector captured any — candidate headlines from a Google News search on the market title. The search is <b>not time-windowed</b> to the jump (an item can be days or weeks old) and causality is <b>not</b> established.</p>
+  <p class="small muted">The same alerts grouped by event — with each event’s outcome — are on the <a href="event-ledger.html">Event ledger</a>.</p>
   <div class="grid k2">
     <article class="card">
       <h3>💬 All events <span class="pill" id="countAll">0</span></h3>

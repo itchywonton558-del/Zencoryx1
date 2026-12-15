@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Event ledger — Kalshi Demo live desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="event-ledger">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Kalshi DEMO live desk</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span></div>
+  <nav class="main" id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <h1>Event ledger — jumps, context and resolutions, event by event</h1>
+  <p class="lead">One row per event, joining two collector outputs: the <b>≥ $0.10 swing log</b> and the <b>settled-markets log</b>. Open a row to see every tracked swing for that event, the price basis it came from, the heuristic score, and any candidate headlines captured when the alert was collected. Events that neither moved ≥ $0.10 nor have a recorded resolution are not listed here — <a href="topics.html">Topics</a> lists the open markets.</p>
+  <div class="notice info small"><b>Mixed outcomes are real.</b> A multi-market event can settle some legs YES and others NO (for example a “which of these” event). The ledger reports the counts instead of forcing one label; a row marked <span class="pill">mixed</span> is not an error or a contradiction.</div>
+  <div class="kpi" id="ledgerKpis"></div>
+  <div class="card">
+    <div class="controls" style="margin-bottom:8px">
+      <select id="ledgerTopic" aria-label="Filter by topic"><option value="all">All topics</option><option value="gas">Gas prices</option><option value="elections">Elections</option><option value="culture">Culture</option><option value="crypto">Crypto</option><option value="golf">Golf</option></select>
+      <select id="ledgerStatus" aria-label="Filter by status">
+        <option value="all">Any status</option>
+        <option value="open">Not settled</option>
+        <option value="resolved">Settled</option>
+        <option value="mixed">Mixed YES / NO</option>
+      </select>
+      <input type="text" id="ledgerSearch" placeholder="Filter by event, ticker or topic…" style="min-width:240px">
+      <select id="ledgerSort" aria-label="Sort events">
+        <option value="activity">Most recent activity</option>
+        <option value="biggest">Largest swing</option>
+        <option value="swings">Most swings</option>
+        <option value="title">Event title A–Z</option>
+      </select>
+    </div>
+    <div class="small muted" id="ledgerCount"></div>
+    <div class="tblwrap" id="ledgerBody"><div class="muted small">Loading ledger…</div></div>
+  </div>
+  <div class="notice small">
+    <b>What “candidate headline” means here.</b> The collector runs a Google News RSS search on the market title when an alert is first recorded and stores the top results as <i>candidates</i>. They are <b>not time-windowed</b> to the jump (a result can be days or weeks old) and no causal link is established or implied. “No candidate headline attached” means none was captured — it is not evidence that nothing happened. Every alert keeps its official Kalshi links regardless.
+  </div>
+  <div class="notice small">
+    <b>Resolution timing.</b> Settlement fields (<code>result</code>, <code>settlement_value_dollars</code>, <code>settlement_ts</code>) come from the official demo API’s <code>GET /markets</code> response. Some markets settled <i>before</i> this desk first saw them; those are labelled “settled before first tracked” and are not presented as tracked calls.
+  </div>
+  <footer id="foot"></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -36,6 +36,39 @@
 - **Conflict log:** pre-PR merge of `origin/main` (`8154490`, PRs #135/#137/#139/#140) conflicted in `COORDINATION.md` — resolved as a union (this section + session `e312263b`'s claim both kept; no other session's text discarded).
 ## Arena Session `arena/e312263b` (2026-12-15, IN PROGRESS)
 
+## Arena Session `dede7afe` — event ledger and attribution dating (2026-12-15)
+
+- **Session ID:** `dede7afe`
+- **Branch:** `arena/dede7afe-zencoryx1` (Arena-fixed; originally branched from `efa36d2a43861a754ad9c9235c99cd836caecd4c`; re-based onto `origin/main` `c588b24` (PR #156) before integration because `main` had advanced and the repository histories had no merge base — a rebase of `efa36d2` produced add/add conflicts across collector-owned files. The work is re-applied as a clean patch on the current `main` tree; the pre-rebase commits remain on `backup/dede7afe-work` for audit.)
+- **Connected apps (per session note):** `google_docs`, `google_drive`, `google_sheets`, `google_slides`, `linear`, `notion`, `supabase`, `vercel` were turned on for this message. No external writes were made in this session; all changes are repository-local.
+- **Claimed scope (additive only):**
+  - `docs/kalshi-live/event-ledger.html` (new page)
+  - `docs/kalshi-live/app.js` (NAV entry, ledger renderer, clickable chart markers + jump panel)
+  - `docs/kalshi-live/style.css` (additive ledger/jump-panel rules)
+  - `docs/kalshi-live/dashboard.html`, `index.html`, `executive-summary.html`, `flagged.html`, `sources.html` (additive links and wording corrections only)
+  - `tests/event-ledger.test.mjs` (new), `package.json` (additive `check:event-ledger` script wired into `check`)
+  - `EXECUTIVE_SUMMARY.md` (addendum), `COORDINATION.md`
+- **Not touched:** `data/live/**` and `docs/kalshi-live/data/**` (collector/generated), `scripts/**`, existing workflows, other sessions' pages or shared navigation arrays beyond one additive entry.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| D-1 Claim & scope | done | `dede7afe` | `COORDINATION.md` | Claim committed and pushed before further edits; no overlapping active claim found on the branch. |
+| D-2 Event ledger page + renderer | done | `dede7afe` | `docs/kalshi-live/event-ledger.html`, `docs/kalshi-live/app.js`, `docs/kalshi-live/style.css` | Joins alerts + resolutions per event. Snapshot 2026-12-15T18:29Z: **57 events** (25 with ≥ $0.10 swings, 36 settled, 21 open, largest single move **$0.98**). Two multi-leg events (`KXLEADERSOUT-27JAN01`, `KXOSCARNOMDIR-26`) settled with mixed YES/NO legs and are labelled “mixed” with counts instead of being forced to one verdict. |
+| D-3 Attribution correction | done | `dede7afe` | `docs/kalshi-live/dashboard.html`, `docs/kalshi-live/app.js`, `docs/kalshi-live/executive-summary.html`, `docs/kalshi-live/flagged.html` | The dashboard claimed candidate headlines “surfaced near the alert time”. The collector runs a Google News RSS search on the market title at collection time and does not window results by date (observed publication dates ranged from ~2 hours to ~82 days before the alert). Copy now states the search is not time-windowed; per-item dates render in the ledger; logged as **F-34**. No causal claim added or removed. |
+| D-4 Clickable chart markers | done | `dede7afe` | `docs/kalshi-live/dashboard.html`, `docs/kalshi-live/app.js`, `docs/kalshi-live/style.css` | Each ≥ $0.10 marker on the price chart opens a jump panel with official Kalshi event/API links, basis, heuristic score and candidate headlines (or an explicit “no candidate headline attached”), plus a link to the event ledger. |
+| D-5 Tests | done | `dede7afe` | `tests/event-ledger.test.mjs`, `package.json` | 5 tests: joined-event count vs. the two JSON logs; YES / NO / mixed / open labels; per-swing detail and candidate headlines; topic/status/search/sort filters; official Kalshi event + API link on every row. Wired into `npm run check` as `check:event-ledger`. |
+| D-6 QA | done | `dede7afe` | repo | `npm run check` exit 0 (24/24 research tests, 237 documents / 3,110 relative links / 0 broken); `node scripts/live-desk-harness.mjs` 21 pages / 0 failures; `node --test tests/event-ledger.test.mjs` 5/5; `node --check` on edited JS. |
+| D-7 PR, merge, Pages confirmation | in progress | `dede7afe` | repo | PR #159 opened; re-based onto current `main` to resolve the unrelated-history conflict; merge and Pages verification to follow below. |
+
+### Sources and verification — session `dede7afe`
+
+- **Official Kalshi fields used by the ledger** (already verified on `sources.html` and re-checked for this page): `GET /markets` — `ticker`, `event_ticker`, `status`, `result`, `settlement_value_dollars`, `settlement_ts` (<https://docs.kalshi.com/api-reference/market/get-markets>); `GET /events` — event identity and `settlement_sources` (<https://docs.kalshi.com/api-reference/events/get-events>); demo REST base <https://docs.kalshi.com/getting_started/api_environments>.
+- **Data files:** `data/live/alerts.json` (160 alerts; 122 `last_price`/`quote_mid`, 38 `hourly candlestick close`; 65 carry candidate headlines) and `data/live/resolutions.json` (102 resolved markets; 70 NO / 32 YES; 2 events with mixed legs). No values were edited; the ledger derives counts and labels in the browser.
+- **Candidate headlines:** Google News RSS search results stored by the collector with `title`, `url`, `source`, `published`; the ledger displays the publication date and labels every item “candidate only”. Google News redirect URLs are preserved as returned; no attempt to resolve or re-host them.
+- **Verification performed:** `node --test tests/event-ledger.test.mjs` (5/5); `node scripts/live-desk-harness.mjs` (21 pages, 0 failures, including the new page); `npm run check` (exit 0; 237 documents / 3,110 relative links / 0 broken); `node --check docs/kalshi-live/app.js`; manual jsdom click test of the chart jump panel (marker click opens a panel with official links; no candidate headline renders as “none attached”).
+- **Irregularities / flagged:** F-34 (ledger scope + non-time-windowed headlines). No unresolved data contradiction was found; the two mixed-outcome events are genuine multi-leg settlements, not data corruption.
+- **Not done in this session:** no new Kalshi API calls (sandbox egress to Kalshi is blocked; the page reads the committed snapshot), no orders, no external app writes, no changes to collector logic.
+
 ## Arena Session `arena/e312263b` (2026-12-15, ✅ COMPLETED — PR #135 merged, Pages confirmed)
 - **Session ID:** `e312263b`
 - **Branch:** `arena/e312263b-zencoryx1` (Arena-fixed; branched from `bfc03ef5400649dc7d96b29ef60883116b341fd1` on `main`. System constraint forbids switching/creating/pushing any other branch — all work, commits, push, and PR use this branch.)
@@ -2743,11 +2776,23 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 - **Pages confirmed:** after a burst of transient `errored` (duration 0) builds on fast collector commits, `pages` API returned `built` for `e4b70cc` (19:01:24Z). Live `fetch_page` of `https://itchywonton558-del.github.io/Zencoryx1/docs/kalshi-live/integrations.html?v=2` shows all Balance/Positions/Orders/Fills source links on the correct official docs (`…/portfolio/get-balance`, `…/portfolio/get-positions`, `…/orders/get-orders`, `…/portfolio/get-fills`); `review-log.html` verified in the previous round.
 - **Session complete.** Not touched by this session at any point: `scripts/kalshi/**`, `server/**`, `api/**`, `data/live/**`, `docs/terminal/**`, existing workflows, other sessions' `docs/session-*/**`, any Vercel/Supabase/Linear/Notion/Google setting or secret.
 
+### Session `fc965e31` — PR / merge / Pages close-out (2026-12-15T19:02Z)
+
+- **PR:** [#163](https://github.com/itchywonton558-del/Zencoryx1/pull/163) — "feat(fc965e31): live account-gate verification + sanitized actual demo-account tracker & report" — **MERGED** 2026-12-15T19:00:41Z as merge commit **`cf7623b8`** (without waiting for approval, per brief). Head `9c0be2c1`; branch checks: `evaluate` pass, `validate` pass ×2, `verify` pass (new `Session fc965e31 tracker check` workflow); the four `Vercel – *` checks fail only with the pre-existing Hobby build-rate-limit link (same as every prior PR; not a GitHub Pages failure). Rebased 4× onto moving `origin/main`; `COORDINATION.md`, `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md` conflicts resolved as append-only unions (all other sessions' text preserved).
+- **GitHub Pages:** `pages-build-deployment` run **49621900529 on `cf7623b8` → success**; Pages API `status=built`, source `main:/`. Live fetch 19:02Z of https://itchywonton558-del.github.io/Zencoryx1/docs/session-fc965e31/index.html renders the report (title "Session fc965e31 — Live account-gate verification & actual demo-account tracker"; executive readout, positions, orders, valuation series, mark pairings, fee reconciliation, cash bridge, probes, connector evidence, flags F-FC-01…F-FC-10).
+- **Deliverables merged:** `docs/session-fc965e31/index.html`, `data/session-fc965e31/{account-observations,actual-performance,probes}.json`, `scripts/session-fc965e31/{track,build-site}.mjs`, `tests/session-fc965e31-tracker.test.mjs`, `.github/workflows/session-fc965e31-verify.yml`, addenda in `EXECUTIVE_SUMMARY.md` + `LIMITATIONS.md`.
+- **Checks at merge:** `npm run check` exit 0 — JS 73 files 0 failures; HTML link check 276 documents / 3,563 relative links / 0 broken; terminal 39/39; research 24/24; generated 7/7; `python3 scripts/verify_site.py` 6/6; session tests 12/12; `track.mjs --check` and `build-site.mjs --check` current.
+- **Post-merge confirmation:** no shared file, data feed, workflow or external resource was modified; docs-only follow-up commit records this close-out.
+
+### Session `3bd8709b` — close-out record appended post-merge (2026-12-15T19:07Z)
+
+- The close-out record above (PR #150 `76fd078`, PR #158 `a13f1a5`, PR #168 `3edb79e`, Pages verification, connected-suite mirrors, link request for `90276244`) was merged into `main` via PR #169 if present; this union-append keeps every other session's entries. Nothing else changed.
+
 ---
 
 ## Arena Session `5bd3d9b0` — 5-Topic Microstructure Desk, 8-Strategy Critique, Live Demo Account Reconciliation & Full 8-Connector Sync (2026-12-15)
 
-- **Session ID:** `5bd3d9b0` · **Branch:** `arena/5bd3d9b0-zencoryx1` (Arena-fixed; merged cleanly with `origin/main` `3edb79e`).
+- **Session ID:** `5bd3d9b0` · **Branch:** `arena/5bd3d9b0-zencoryx1` (Arena-fixed; PR [#170](https://github.com/itchywonton558-del/Zencoryx1/pull/170)).
 - **Delivered repo artifacts (zero overlap with other sessions' files):**
   - `scripts/session-5bd3d9b0/run-desk-lab.mjs` — Deterministic microstructure, walk-the-book, `$0.0001` fee-rounding, event-cluster bootstrap, BH-FDR, and Deflated Sharpe Ratio (`DSR`) evaluator + live Demo account reconciliation builder.
   - `data/session-5bd3d9b0/{desk-summary.json,swings.json,microstructure.json,resolutions.json,verified-ledger.csv}` + `docs/session-5bd3d9b0/data/*.json` — Verified row-level source-linked datasets across all 5 allowed topics (`gas`, `elections`, `culture`, `crypto`, `golf`).
@@ -2765,6 +2810,7 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
   - **Google Docs:** `1URA59GZoxdALZWDq_lWmeOqlADKZ-saLeRVEc6uDJiY` — https://docs.google.com/document/d/1URA59GZoxdALZWDq_lWmeOqlADKZ-saLeRVEc6uDJiY/edit
   - **Google Sheets:** `1Fg_YQuhqeQ1SICItEDttP6Xs_PlziikKhzcJboi0eBk` (3 tabs, 216 cells) — https://docs.google.com/spreadsheets/d/1Fg_YQuhqeQ1SICItEDttP6Xs_PlziikKhzcJboi0eBk/edit
   - **Google Slides / Drive:** `1Ya_o9sHipE03B_RSnzQunwuG5Y8jzVqawXMpGN44Af0` — https://docs.google.com/presentation/d/1Ya_o9sHipE03B_RSnzQunwuG5Y8jzVqawXMpGN44Af0/edit
+- **Validation Gates:** `npm run check` (74 JS files, 279 HTML docs / 3,588 links / 0 broken, 39/39 terminal, 24/24 research, 7/7 connections), `node --test tests/session-5bd3d9b0.test.mjs` (5/5), `python3 scripts/verify_site.py` (6/6), and `python3 scripts/verify_audit_site.py` (36/36) all PASS.
 
 | Task | Status | Owner | Files | Notes |
 |---|---|---|---|---|
@@ -2772,5 +2818,4 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 | B0-2 Remediate live Supabase F-30/F-38 & verify F-31/F-33 | done | 5bd3d9b0 | Supabase `desk-api`/`engine` + live probes | All 5 public cloud surfaces verified fail-closed |
 | B0-3 Line-by-line official-source verification & 8-strategy lab | done | 5bd3d9b0 | `scripts/session-5bd3d9b0/**`, `data/session-5bd3d9b0/**`, `tests/session-5bd3d9b0.test.mjs` | 0/8 strategies claim profitability; exact `$0.0674` vs `$0.0000` fee math verified |
 | B0-4 Interactive 5-topic live desk + suggestions + Flagged | done | 5bd3d9b0 | `docs/session-5bd3d9b0/**`, `index.html` | Strict 5 topics, dual `>= $0.10` chats, `Seconds`/`Minutes`/`Hours` chart, orderbook walk |
-| B0-5 Sync Supabase, Linear, Notion, Docs/Sheets/Slides + PR/merge/Pages | in progress | 5bd3d9b0 | external mirrors + `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `COORDINATION.md` | External mirrors synced; running full gate suite, PR, merge & Pages verification |
-
+| B0-5 Sync Supabase, Linear, Notion, Docs/Sheets/Slides + PR/merge/Pages | done | 5bd3d9b0 | external mirrors + `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `COORDINATION.md` | PR #170 merged to `main`; GitHub Pages live at `/Zencoryx1/docs/session-5bd3d9b0/index.html` |
