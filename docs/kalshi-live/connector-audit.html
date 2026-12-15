@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connector limitations &amp; issue log — Kalshi demo live desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="connector-audit">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Kalshi DEMO live desk</small></div></div>
+  <nav class="main"><a href="index.html">Home</a> <a href="flagged.html">Flagged for Review</a> <a href="connections.html">Connections</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="hero">
+    <h2>Connector limitations &amp; issue log</h2>
+    <p>Status of each connected tool as observed in session <code>a3e66859</code> (2026-12-15), the limitation found, and the official
+      documentation to check it against. Machine-readable copy: <a href="../../data/connector-audit.json">data/connector-audit.json</a>.</p>
+    <p class="small muted">Verification key: <b>observed-this-session</b> = checked by a live call or local command in this session;
+      <b>tool-schema-observed</b> = read from the connector's own tool descriptions; <b>observed-in-repo-record</b> = taken from another session's
+      recorded result in COORDINATION.md. Documentation links were <i>not</i> fetched in this session and are listed for manual review.</p>
+  </div>
+
+  <h2>Connector status</h2>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Connector</th><th>Status observed</th><th>Limitation</th><th>Verification</th><th>Official docs (manual review)</th><th>Flag</th></tr></thead>
+    <tbody>
+      <tr><td>GitHub</td><td>gh CLI authenticated; connector not queried</td><td><code>gh secret list</code> returned HTTP 403; Actions secret presence unverified</td><td>observed-this-session</td><td><a href="https://docs.github.com/en/rest" target="_blank" rel="noopener">docs.github.com/en/rest</a></td><td>F-A3-01</td></tr>
+      <tr><td>Vercel</td><td>enabled (tools not re-read)</td><td>Deploy creation blocked by team quota: HTTP 402 <code>api-deployments-young-hobby-team-24h</code></td><td>observed-in-repo-record (session 1ee6eb68)</td><td><a href="https://vercel.com/docs" target="_blank" rel="noopener">vercel.com/docs</a></td><td>F-A3-02</td></tr>
+      <tr><td>Supabase</td><td>enabled</td><td>create_branch needs branching entitlement; tool says to stop and report, not retry. execute_query stops if the provider security filter blocks SQL.</td><td>tool-schema-observed</td><td><a href="https://supabase.com/docs" target="_blank" rel="noopener">supabase.com/docs</a></td><td>—</td></tr>
+      <tr><td>Linear</td><td>enabled</td><td>create_issue requires team_id. delete_issue is a soft delete with 30-day grace; permanent delete is admin-only.</td><td>tool-schema-observed</td><td><a href="https://linear.app/developers" target="_blank" rel="noopener">linear.app/developers</a></td><td>—</td></tr>
+      <tr><td>Notion</td><td>enabled</td><td>Top-level page creation requires an OAuth public integration; internal tokens get HTTP 400. Pages must be created under a shared parent.</td><td>tool-schema-observed</td><td><a href="https://developers.notion.com" target="_blank" rel="noopener">developers.notion.com</a></td><td>F-A3-03</td></tr>
+      <tr><td>Google Docs</td><td>enabled</td><td>Not verified this session (tool descriptions not read)</td><td>enabled-only</td><td><a href="https://developers.google.com/docs/api" target="_blank" rel="noopener">developers.google.com/docs/api</a></td><td>F-A3-05</td></tr>
+      <tr><td>Google Drive</td><td>enabled</td><td>Not verified this session (tool descriptions not read)</td><td>enabled-only</td><td><a href="https://developers.google.com/drive/api" target="_blank" rel="noopener">developers.google.com/drive/api</a></td><td>F-A3-05</td></tr>
+      <tr><td>Google Sheets</td><td>enabled</td><td>Not verified this session (tool descriptions not read)</td><td>enabled-only</td><td><a href="https://developers.google.com/sheets/api" target="_blank" rel="noopener">developers.google.com/sheets/api</a></td><td>F-A3-05</td></tr>
+      <tr><td>Google Slides</td><td>enabled</td><td>Not used this session</td><td>enabled-only</td><td><a href="https://developers.google.com/slides/api" target="_blank" rel="noopener">developers.google.com/slides/api</a></td><td>F-A3-05</td></tr>
+      <tr><td>Kalshi DEMO REST (not a connector)</td><td>unreachable from sandbox</td><td>TLS handshake to <code>external-api.demo.kalshi.co</code> failed; collection runs only on GitHub Actions</td><td>observed-this-session</td><td><a href="https://docs.kalshi.com/welcome" target="_blank" rel="noopener">docs.kalshi.com/welcome</a></td><td>F-A3-04</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Issue log</h2>
+  <div class="tblwrap"><table>
+    <thead><tr><th>ID</th><th>Issue</th><th>Detail</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>F-A3-01<br><small>Linear X24-18</small></td><td>Actions secret presence unverified</td><td>Demo trading stays dry-run until the owner confirms <code>KALSHI_DEMO_*</code> secrets exist.</td><td>open — needs review</td></tr>
+      <tr><td>F-A3-02<br><small>Linear X24-19</small></td><td>Vercel deploy quota</td><td>Relay redeploy blocked (402); live account-summary route not yet served from relay.</td><td>open — needs review</td></tr>
+      <tr><td>F-A3-03<br><small>Linear X24-20</small></td><td>Notion top-level pages need OAuth</td><td>Internal tokens get HTTP 400 for workspace-level pages; create under a shared parent page.</td><td>open — needs review</td></tr>
+      <tr><td>F-A3-04<br><small>Linear X24-21</small></td><td>Kalshi host unreachable from sandbox</td><td>This session did not refresh market data; the latest data is the committed 2026-12-15 snapshot.</td><td>open — needs review</td></tr>
+      <tr><td>F-A3-05<br><small>Linear X24-22</small></td><td>Google tool descriptions not re-verified</td><td>Docs/Drive/Sheets/Slides enabled but not inspected this session; no limitation claimed.</td><td>open — needs review</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small muted">Flagged items do not block merge. They are also listed on <a href="flagged.html">Flagged for Review</a>.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,124 @@
+{
+  "generated_at": "2026-12-15",
+  "session": "a3e66859",
+  "note": "Observed in session a3e66859 (2026-12-15). Connector limitations marked 'tool-schema-observed' were read from the connector's own tool descriptions via list_connector_tools (Notion, Linear, Supabase). Google Docs/Drive/Sheets/Slides descriptions were NOT re-read in this session, so no limitation is stated for them. Vercel limitation is taken from another session's recorded result. Documentation links were NOT fetched in this session; they are listed for manual review.",
+  "connectors": [
+    {
+      "name": "GitHub",
+      "status_observed": "gh CLI authenticated; GitHub connector not queried in this session",
+      "limitation": "gh secret list returned HTTP 403 (Resource not accessible by integration); Actions secret presence unverified.",
+      "observed_by": "bash: gh secret list",
+      "docs": "https://docs.github.com/en/rest",
+      "verified": "observed-this-session",
+      "flag": "F-A3-01"
+    },
+    {
+      "name": "Vercel",
+      "status_observed": "enabled (connector listed; tools not re-read this session)",
+      "limitation": "Deploy creation blocked by team quota: HTTP 402 api-deployments-young-hobby-team-24h (recorded by session 1ee6eb68).",
+      "observed_by": "COORDINATION.md section 1ee6eb68",
+      "docs": "https://vercel.com/docs",
+      "verified": "observed-in-repo-record",
+      "flag": "F-A3-02"
+    },
+    {
+      "name": "Supabase",
+      "status_observed": "enabled",
+      "limitation": "create_branch needs branching entitlement; the tool says to stop and report entitlement_required or Pro-plan errors rather than retry. execute_query stops and reports if the provider security filter blocks SQL. No project changed this session.",
+      "observed_by": "list_connector_tools supabase",
+      "docs": "https://supabase.com/docs",
+      "verified": "tool-schema-observed",
+      "flag": null
+    },
+    {
+      "name": "Linear",
+      "status_observed": "enabled",
+      "limitation": "create_issue requires team_id (get_teams). delete_issue is a soft delete with a 30-day grace period (unarchive_issue restores); permanently_delete is admin-only. Only archive/comment/issue use planned.",
+      "observed_by": "list_connector_tools linear",
+      "docs": "https://linear.app/developers",
+      "verified": "tool-schema-observed",
+      "flag": null
+    },
+    {
+      "name": "Notion",
+      "status_observed": "enabled",
+      "limitation": "Top-level (workspace) page creation requires an OAuth public integration; internal integration tokens receive HTTP 400 validation_error. Create pages under a parent page shared with the integration.",
+      "observed_by": "list_connector_tools notion",
+      "docs": "https://developers.notion.com",
+      "verified": "tool-schema-observed",
+      "flag": "F-A3-03"
+    },
+    {
+      "name": "Google Docs",
+      "status_observed": "enabled (tools not re-read this session)",
+      "limitation": "Not verified this session; no limitation stated.",
+      "observed_by": "list_connector_tools google_docs (enabled only)",
+      "docs": "https://developers.google.com/docs/api",
+      "verified": "enabled-only",
+      "flag": null
+    },
+    {
+      "name": "Google Drive",
+      "status_observed": "enabled (tools not re-read this session)",
+      "limitation": "Not verified this session; no limitation stated.",
+      "observed_by": "list_connector_tools google_drive (enabled only)",
+      "docs": "https://developers.google.com/drive/api",
+      "verified": "enabled-only",
+      "flag": null
+    },
+    {
+      "name": "Google Sheets",
+      "status_observed": "enabled (tools not re-read this session)",
+      "limitation": "Not verified this session; no limitation stated.",
+      "observed_by": "list_connector_tools google_sheets (enabled only)",
+      "docs": "https://developers.google.com/sheets/api",
+      "verified": "enabled-only",
+      "flag": null
+    },
+    {
+      "name": "Google Slides",
+      "status_observed": "enabled (tools not re-read this session)",
+      "limitation": "Not used this session; no limitation stated.",
+      "observed_by": "list_connector_tools google_slides (enabled only)",
+      "docs": "https://developers.google.com/slides/api",
+      "verified": "enabled-only",
+      "flag": null
+    },
+    {
+      "name": "Kalshi DEMO REST (non-connector)",
+      "status_observed": "unreachable from sandbox",
+      "limitation": "TLS handshake to external-api.demo.kalshi.co reset from the sandbox (SSL_ERROR_SYSCALL). Live collection runs only on GitHub Actions runners.",
+      "observed_by": "curl -sv external-api.demo.kalshi.co/trade-api/v2/exchange/status",
+      "docs": "https://docs.kalshi.com/welcome",
+      "verified": "observed-this-session",
+      "flag": "F-A3-04"
+    }
+  ],
+  "flags": [
+    {
+      "id": "F-A3-01",
+      "title": "GitHub Actions secret presence unverified",
+      "detail": "gh secret list returns 403 for this token; demo trading stays dry-run until owner confirms KALSHI_DEMO_* secrets."
+    },
+    {
+      "id": "F-A3-02",
+      "title": "Vercel deploy quota",
+      "detail": "Team deploy quota (402) blocked a redeploy recorded by session 1ee6eb68; live account-summary route not yet served from relay."
+    },
+    {
+      "id": "F-A3-03",
+      "title": "Notion top-level page creation needs OAuth",
+      "detail": "Internal integration tokens get HTTP 400 for workspace-level pages; pages must sit under a shared parent page."
+    },
+    {
+      "id": "F-A3-04",
+      "title": "Kalshi demo host unreachable from sandbox",
+      "detail": "TLS handshake to external-api.demo.kalshi.co failed from the sandbox; this session did not refresh market data."
+    },
+    {
+      "id": "F-A3-05",
+      "title": "Google connector tool descriptions not re-verified",
+      "detail": "Docs/Drive/Sheets/Slides were enabled but their tool descriptions were not read this session; no limitation is claimed for them."
+    }
+  ]
+}
