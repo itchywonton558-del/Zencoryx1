@@ -1,0 +1,78 @@
+name: Session eed557b7 lab and paper loop
+
+# Pre-registered strategy lab (H-EED-1 / H-EED-2, rules frozen in
+# scripts/session-eed557b7/HYPOTHESIS.md) plus the forward paper/simulated
+# trade loop against the Kalshi DEMO public REST API. No credentials are
+# required: market reads are unauthenticated, and demo order placement is
+# double-gated (EED_PLACE_DEMO_ORDERS + secrets) and OFF here by default.
+#
+# Official docs:
+#   https://docs.kalshi.com/getting_started/demo_env
+#   https://docs.kalshi.com/getting_started/api_environments
+#   https://docs.kalshi.com/api-reference/orders/create-order-v2
+#
+# Schedule events have been unreliable on this repo — every push to main
+# touching this session's inputs and every manual dispatch also refreshes.
+
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/session-eed557b7/**'
+      - 'tests/session-eed557b7-*.test.mjs'
+      - 'data/live/alerts.json'
+      - 'data/live/resolutions.json'
+      - 'data/live/markets.json'
+      - '.github/workflows/session-eed557b7.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: session-eed557b7
+  cancel-in-progress: false
+
+jobs:
+  lab-and-paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Self-tests (offline, no credentials)
+        run: node --test tests/session-eed557b7-lab.test.mjs tests/session-eed557b7-paper.test.mjs
+
+      - name: Score pre-registered hypotheses (deterministic)
+        run: node scripts/session-eed557b7/lab.mjs
+
+      - name: Forward paper/simulated run (live demo REST, offline fallback)
+        run: node scripts/session-eed557b7/paper-run.mjs
+
+      - name: Credential hygiene gate (fail if any key material is staged)
+        run: |
+          if git diff --cached --name-only | grep -qiE 'private.*key|\.pem$'; then
+            echo "Refusing to commit credential-like file"; exit 1; fi
+          if grep -RIlE 'BEGIN [A-Z ]*PRIVATE KEY' data/session-eed557b7 docs/session-eed557b7 2>/dev/null; then
+            echo "PEM material found in outputs"; exit 1; fi
+          echo "hygiene ok"
+
+      - name: Commit refreshed lab and ledger
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/session-eed557b7 docs/session-eed557b7/data || true
+          if git diff --cached --quiet; then
+            echo "No session data changes to commit."; exit 0
+          fi
+          git commit -m "data(eed557b7): lab + paper loop snapshot $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
+          git pull --rebase=merges origin main
+          git push

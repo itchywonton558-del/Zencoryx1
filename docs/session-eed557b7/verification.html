@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verification — line-by-line · session eed557b7</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="verification">
+<header class="site"><div class="bar">
+  <div class="brand">Verification <small>line-by-line: claim → official source, or blank + flagged</small></div>
+  <nav class="top">
+    <a href="index.html">Landing</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="gas.html">Gas</a>
+    <a href="elections.html">Elections</a>
+    <a href="culture.html">Culture</a>
+    <a href="crypto.html">Crypto</a>
+    <a href="golf.html">Golf</a>
+    <a href="strategy.html">Strategy lab</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="verification.html" class="active">Verification</a>
+    <a href="limitations.html">Limitations</a>
+    <a href="flagged.html">Flagged</a>
+  </nav>
+</div></header>
+<div class="wrap">
+  <h1>Line-by-line verification</h1>
+  <p class="lead">Every field this sub-site displays, where it comes from, and the official link that
+  lets a human re-check it. A value that cannot be verified is <b>blank</b> and listed on
+  <a href="flagged.html">Flagged for Review</a> — never inferred, never rounded into existence.</p>
+
+  <h2>Endpoints &amp; data files</h2>
+  <div class="table-scroll"><table class="data">
+    <thead><tr><th>#</th><th>Field / claim shown</th><th>Source of truth</th><th>Official link</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Market rows: title, ticker, YES last/bid/ask, 24h volume, open interest, status</td><td><span class="path">docs/session-eed557b7/data/markets.json</span> ← <span class="path">data/live/markets.json</span> (collector GET /markets)</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">get-markets ↗</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">demo host per api_environments ↗</a></td><td><span class="chip ok">verified</span></td></tr>
+      <tr><td>2</td><td>Swing alerts: from/to/delta/direction, ≥$0.10 threshold, timestamps</td><td><span class="path">data/live/alerts.json</span> (collector engine, threshold 0.10)</td><td><a href="https://docs.kalshi.com/api-reference/trades/get-trades" target="_blank" rel="noopener">underlying trades feed ↗</a></td><td><span class="chip ok">verified</span></td></tr>
+      <tr><td>3</td><td>Model block: side, modelProb, price, edge, roi, highRoi</td><td><span class="path">scripts/kalshi/lib.mjs</span> modelScore() — deterministic retrace heuristic, not a trained model</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/kalshi/lib.mjs" target="_blank" rel="noopener">source ↗</a></td><td><span class="chip warn">heuristic — labelled unvalidated everywhere it is shown</span></td></tr>
+      <tr><td>4</td><td>Resolutions: result yes/no, settlement time</td><td><span class="path">data/live/resolutions.json</span> (recorded Kalshi results only)</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">market result fields ↗</a></td><td><span class="chip ok">verified — no inference</span></td></tr>
+      <tr><td>5</td><td>Order-book ladder: YES bids, NO bids, implied YES ask</td><td><span class="path">data/live/orderbooks.json</span> + live GET /markets/{ticker}/orderbook when reachable</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook" target="_blank" rel="noopener">get-market-orderbook ↗</a></td><td><span class="chip ok">verified</span> · one-sided books show <b>blank + flagged</b></td></tr>
+      <tr><td>6</td><td>Price chart series</td><td>Live GET /series/{s}/markets/{t}/candlesticks when the browser can reach it; otherwise committed ticks in <span class="path">data/live/engine-state.json</span> — the legend names which</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">get-market-candlesticks ↗</a></td><td><span class="chip ok">labelled source per render</span></td></tr>
+      <tr><td>7</td><td>Alert markers on the chart</td><td>Same alert timestamps as #2</td><td><a href="https://docs.kalshi.com/api-reference/trades/get-trades" target="_blank" rel="noopener">trades ↗</a></td><td><span class="chip warn">labelled “correlation” — never causation</span></td></tr>
+      <tr><td>8</td><td>Lab verdicts, gates, battery numbers, per-trade rows</td><td><span class="path">data/session-eed557b7/results.json</span> (deterministic run of <span class="path">lab.mjs</span>, inputs SHA-256 recorded inside)</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-eed557b7/HYPOTHESIS.md" target="_blank" rel="noopener">pre-registration ↗</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-eed557b7/report.md" target="_blank" rel="noopener">report ↗</a></td><td><span class="chip ok">verified — rerun-tested</span></td></tr>
+      <tr><td>9</td><td>Fee amounts</td><td>Official taker formula <span class="path">round_up(0.07·P·(1−P))</span> per contract, cross-checked in tests against <span class="path">scripts/kalshi/lib.mjs</span> kalshiFee()</td><td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">fee schedule PDF ↗</a></td><td><span class="chip ok">verified — test-enforced</span></td></tr>
+      <tr><td>10</td><td>Forward paper trades: entry, fee, payout, pnl</td><td><span class="path">data/session-eed557b7/paper-ledger.json</span> — pnl = payout − entry − fee, asserted in tests</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/tests/session-eed557b7-paper.test.mjs" target="_blank" rel="noopener">tests ↗</a></td><td><span class="chip ok">verified — arithmetic asserted</span></td></tr>
+      <tr><td>11</td><td>Trade settlement outcomes</td><td>Recorded results only (#4); open trades keep pnl blank until a result exists</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">result field ↗</a></td><td><span class="chip ok">verified — never inferred</span></td></tr>
+      <tr><td>12</td><td>Demo account balance / portfolio value</td><td><span class="path">data/live/demo-account.json</span> signed reads when configured</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">get-balance ↗</a></td><td><span class="chip flag">blank + flagged when unverified</span></td></tr>
+      <tr><td>13</td><td>“Live” status chip on dashboards</td><td>Browser probe of GET /markets?status=open&amp;limit=5 every 60s; failure switches to “Published snapshot” wording</td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">api_environments ↗</a></td><td><span class="chip ok">verified — self-labelling</span></td></tr>
+      <tr><td>14</td><td>Topic scope (gas, elections, culture, crypto, golf only)</td><td>Topic tags from collector classification; pages filter on them</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/kalshi/lib.mjs" target="_blank" rel="noopener">topic rules ↗</a></td><td><span class="chip ok">verified — scope asserted in tests</span></td></tr>
+      <tr><td>15</td><td>Order placement (optional loop)</td><td>Create Order (V2), Ed25519 header signing; double-gated OFF by default; verified offline against a loopback mock exchange with an ephemeral keypair</td><td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">create-order-v2 ↗</a> · <a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests" target="_blank" rel="noopener">signing ↗</a></td><td><span class="chip ok">verified offline</span> · key material never written anywhere (see F-01)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Irregularities found while verifying</h2>
+  <ul class="tight">
+    <li>Values that failed verification are on the <a href="flagged.html">Flagged for Review</a> page with links — they do not block the site.</li>
+    <li>The demo key pair supplied to this session is treated as <b>exposed</b> (flag F-01): never written to any file, log or URL; rotation is recommended.</li>
+    <li>The “agreement filter” structural finding (model side is defined as the fade side) is published in the <a href="strategy.html">strategy lab</a> rather than quietly dropped.</li>
+  </ul>
+
+  <footer class="site">
+    Reviewers: every row above is re-checkable in ≤ 2 clicks. If a link 404s or a number disagrees
+    with the source, raise it in <span class="path">COORDINATION.md</span> / the repo issue tracker —
+    fixes land on the Flagged page first.
+  </footer>
+</div>
+</body>
+</html>

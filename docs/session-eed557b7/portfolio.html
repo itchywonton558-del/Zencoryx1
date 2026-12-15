@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio &amp; paper ledger — session eed557b7</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="portfolio">
+<header class="site"><div class="bar">
+  <div class="brand">Portfolio <small>forward paper trades · categorization · demo account snapshot</small></div>
+  <nav class="top">
+    <a href="index.html">Landing</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="gas.html">Gas</a>
+    <a href="elections.html">Elections</a>
+    <a href="culture.html">Culture</a>
+    <a href="crypto.html">Crypto</a>
+    <a href="golf.html">Golf</a>
+    <a href="strategy.html">Strategy lab</a>
+    <a href="portfolio.html" class="active">Portfolio</a>
+    <a href="verification.html">Verification</a>
+    <a href="limitations.html">Limitations</a>
+    <a href="flagged.html">Flagged</a>
+  </nav>
+</div></header>
+<div class="wrap">
+  <h1>Portfolio &amp; paper ledger</h1>
+  <p class="lead">The automated loop (<span class="path">scripts/session-eed557b7/paper-run.mjs</span>,
+  scheduled by <span class="path">.github/workflows/session-eed557b7.yml</span>) trades the
+  pre-registered H-EED-1 rule: detect a ≥$0.10 swing, enter 1 contract at the model price, hold to
+  resolution, settle only from recorded Kalshi results. Fees use the official taker formula.</p>
+
+  <div class="disclaimer">Paper simulation on demo data — not real money, not a performance claim.
+  Signed demo-account values appear only when a verified read recorded them; otherwise the cell is
+  <b>blank and flagged</b>, never inferred.</div>
+
+  <div class="grid kpis">
+    <div class="card kpi"><small>Realized P&amp;L (settled)</small><strong id="kpiRealized">—</strong></div>
+    <div class="card kpi"><small>Open / total trades</small><strong id="kpiOpen">—</strong></div>
+    <div class="card kpi"><small>Settled</small><strong id="kpiSettled">—</strong></div>
+    <div class="card kpi"><small>Fees paid (est.)</small><strong id="kpiFees">—</strong></div>
+  </div>
+
+  <p class="badge-source" id="ledgerStamp"></p>
+
+  <h2>Categorization</h2>
+  <div class="grid cards">
+    <div class="card"><h3 style="margin-top:0">By strategy</h3><div class="table-scroll"><div id="catStrategy"></div></div></div>
+    <div class="card"><h3 style="margin-top:0">By topic</h3><div class="table-scroll"><div id="catTopic"></div></div></div>
+    <div class="card"><h3 style="margin-top:0">By side</h3><div class="table-scroll"><div id="catSide"></div></div></div>
+    <div class="card"><h3 style="margin-top:0">By status</h3><div class="table-scroll"><div id="catStatus"></div></div></div>
+  </div>
+
+  <h2>Forward paper trades</h2>
+  <div class="table-scroll"><table class="data">
+    <thead><tr><th>Ticker</th><th>Strategy</th><th>Topic</th><th>Side</th><th class="num">Entry</th><th class="num">Fee</th><th class="num">Realized P&amp;L</th><th>Outcome</th><th>Opened</th><th>Source</th></tr></thead>
+    <tbody id="tradeRows"><tr><td colspan="10" class="empty">Loading ledger…</td></tr></tbody>
+  </table></div>
+
+  <h2>Signed demo account snapshot</h2>
+  <p class="badge-source">Attributed to <span class="path">data/live/demo-account.json</span> (collector
+  signed reads when credentials are configured; otherwise no authenticated call is attempted).
+  Official docs: <a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener">get-balance ↗</a>
+  · <a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener">get-positions ↗</a>
+  · <a href="https://docs.kalshi.com/api-reference/orders/get-orders" target="_blank" rel="noopener">get-orders ↗</a></p>
+  <div id="accountTable"><div class="empty">Loading account snapshot…</div></div>
+
+  <h2>Other recorded strategy state (attributed)</h2>
+  <p class="badge-source" id="engineNote"></p>
+
+  <footer class="site">
+    <a href="strategy.html">← Strategy lab</a> · <a href="verification.html">Verification →</a> ·
+    known account gaps are listed on <a href="flagged.html">Flagged for Review</a>.
+  </footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
