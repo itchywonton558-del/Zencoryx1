@@ -2036,3 +2036,5 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 | Acceptance evidence and strategy rerun | in progress | efaa3d51 | `docs/acceptance-efaa3d51/**`, append-only `COORDINATION.md` |
 
 Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or other sessions’ scopes.
+
+- Scope extension: `tests/research-dashboard.test.mjs` only, to repair a reproducible acceptance-test failure in the completed Z-4 scope. The test expected an empty paper ledger even after the collector populated it. No production research files changed.
