@@ -2031,6 +2031,27 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 
 ---
 
+## Session `597ed386` — snapshot integrity audit, flaky-test fix & cross-app sync (2026-12-15)
+- **Session ID:** `597ed386` · **Branch:** `arena/597ed386-zencoryx1` (Arena-fixed; based on `bfc03ef`, merged `origin/main` `1c23443` data snapshot 2026-12-15T18:23Z at claim time).
+- **Claimed at:** 2026-12-15T18:2xZ (UTC). Open PRs at claim time: #117 (`arena/efaa3d51-zencoryx1`, acceptance/portfolio), #84 (`session-v0-7e3a/account-ledger`), #76 (`arena/d197a316-zencoryx1`, security audit) — none overlap this scope; parallel session `90276244` is doing final integration elsewhere.
+- **Connected apps (checked 2026-12-15 via `list_connector_tools`):** `google_docs`, `google_sheets`, `supabase`, `linear`, `notion`, `vercel` = **enabled** this session (prior sessions recorded them disconnected; state is re-verified here, not inherited). Existing artifacts found: Google Sheets "Zencoryx Kalshi Demo — Trades & Strategies Log" (`1H3TVotpu3ciXXw7vUGMbwI3FNK_SPKVknZRLbv0TDCI`); Linear projects "Zencoryx Kalshi Demo" (`5f64bdaa-1a86-46cc-a9fc-ebc4fea8bb92`) + duplicate (`81602790-3ff6-441f-9b6d-48e093e2ec8c`); Notion pages "Zencoryx — Kalshi Demo" + "…Executive Summary"; Supabase project `zencoryx-kalshi-demo` (`feaxzaenefobyfiuyyur`, ACTIVE_HEALTHY, 4 ACTIVE edge functions); Vercel relay production READY on `1c23443`.
+- **Claimed scope (non-overlapping, additive/fixed):**
+  - `COORDINATION.md` (this claim + final record)
+  - `tests/research-dashboard.test.mjs` (fix flaky 500ms `waitFor` timeout only; no assertion changes) — baseline `npm run check` FAILS here today
+  - `scripts/kalshi/audit-live.mjs` (new offline snapshot-integrity audit), `tests/session-597ed386-audit.test.mjs` (new), `data/live/audit-597ed386.json` + `docs/kalshi-live/data/audit-597ed386.json` (generated)
+  - `docs/kalshi-live/session-597ed386.html` (new audit page, every row source-linked), additive links only in `docs/kalshi-live/index.html` + `docs/kalshi-live/connections.html`
+  - Concise append-only addenda in `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `docs/kalshi-live/executive-summary.html`, `docs/kalshi-live/flagged.html`
+  - Connector writes (external, recorded in final record): Linear project update, Google Sheets append (audit rows), Google Docs exec-summary doc, Notion page append, Supabase/Vercel read-only verification
+  - **Not touched:** `scripts/kalshi/collect.mjs`/`engine.mjs`/`demo-trade.mjs`, `data/live/**` collector outputs (except new audit file), `docs/terminal/**`, `server/**`, `api/**`, workflows, other sessions' pages/branches. No Vercel setting changes, no duplicate demo-order executor (session `6c13b7ea` owns execution; live orders remain gated on owner Actions secrets — `gh secret list` still 403).
+- **Security:** the Ed25519 private key re-supplied in this brief is treated as exposed (F-01): never written to any tracked file/log/URL, never used to sign from this sandbox (outbound `*.kalshi.co` is blocked here anyway — verified SSL failure). Authenticated demo execution stays in the existing secret-gated runners. Rotation advisory stands and is re-flagged, not repeated as material.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| S1 Claim & baseline | in progress | 597ed386 | `COORDINATION.md` | Baseline `npm run check` exit 1: `research-dashboard.test.mjs` #4 timeout |
+| S2 Fix flaky waitFor | pending | 597ed386 | `tests/research-dashboard.test.mjs` | 50×10ms → bounded ~5s poll, assertions untouched |
+| S3 Snapshot integrity audit + tests + page | pending | 597ed386 | `scripts/kalshi/audit-live.mjs`, `tests/session-597ed386-audit.test.mjs`, `docs/kalshi-live/session-597ed386.html`, `data/live/audit-597ed386.json` | 5 topics only; alerts ≥$0.10 both dirs; high-ROI filter; resolutions yes/no; orderbook levels; source URLs; strategy categorization; credential hygiene |
+| S4 Connector sync (Linear/Sheets/Docs/Notion/Supabase/Vercel) | pending | 597ed386 | external + addenda | Read-verified existing artifacts first; append-only writes |
+| S5 Docs addenda, full check, PR → merge → Pages verify | pending | 597ed386 | addenda + this record | Flagged items do not block merge per brief |
 ## Arena Session `arena/5a3413a9` (2026-12-15, IN PROGRESS)
 - **Session ID:** `5a3413a9`
 - **Branch:** `arena/5a3413a9-zencoryx1` (Arena-fixed; branched from `bfc03ef5400649dc7d96b29ef60883116b341fd1` on `main`. System constraint forbids switching/creating/pushing any other branch — all work, commits, push, and PR use this branch.)
