@@ -2028,3 +2028,25 @@ Totals: 654 watched markets, 9 swing alerts (5 high-ROI), 34 resolutions, 14 ope
 - **What is live vs pending:** live now — GitHub Pages desk (built), `flagged.html` F-32/F-33, Demo account page with snapshot fallback, all offline tests in CI. Pending one Vercel deploy (≤24h quota or owner) — the sanitized `/api/account/summary` read path on relay; pending owner Actions secrets — the 30-minute trading loop leaving dry-run (F-33 lists both, plus unpause/redeploy of `zencoryx-kalshi-demo` per F-21).
 - **Delivered files:** `server/index.js` (summary route + env aliases + BASE_URL normalization + bounded `POST /api/orders`), `api/health.js` (env aliases), `tests/desk-account-summary.test.mjs` (6/6), `.github/workflows/demo-account-verify.yml` (tests + probes, no secrets), `docs/kalshi-live/demo-account.html` (live section + path bullet), `docs/kalshi-live/flagged.html` (F-32, F-33), `docs/kalshi-live/executive-summary.html` (built bullet, flag bullet, page card), `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md` addenda, this record.
 - **Rebase/conflict log:** append-only COORDINATION conflicts against parallel records resolved by keeping both sides (three hunks total across two pre-merge merges); EXECUTIVE_SUMMARY.md addendum conflict likewise union-merged. No file owned by another active session was edited; `api/demo-exec.js`, `data/demo-trades/**`, `scripts/**`, existing workflows, `data/live/**` untouched.
+
+## Arena Session `5f99f85b` (2026-12-15, IN PROGRESS)
+- **Session ID:** `5f99f85b` · **Branch:** `arena/5f99f85b-zencoryx1` (Arena-fixed; branched from `bfc03ef` on `main`). All work, commits, push and PR stay on this branch.
+- **Connected apps state (checked 2026-12-15 via `list_connector_tools`):** `vercel` = **enabled**; `supabase` = **enabled** (was disconnected in prior sessions); `linear` = **enabled** (was disconnected); `notion` = **enabled** (was disconnected); `github` = `unsupported` (`git`/`gh` CLI used instead). Google connectors checked separately below.
+- **Security:** This prompt again supplied the demo Ed25519 key ID + private key. Treated as exposed (F-01): **never** written to any tracked file, log, or URL; not set as an Actions secret from chat text (prior sessions block the disclosed key; rotation by the account owner remains the fix). No authenticated Kalshi call is made from this sandbox (egress to `*.kalshi.co` is blocked, verified 2026-12-15: curl exit 000).
+- **Baseline findings at claim time:** collector data last refreshed 2026-12-15T08:51:22Z (run 60) — ~9.5h stale at 18:21Z because the workflow's own comment records zero `schedule` events ever for this repo; freshness depends on pushes/manual dispatch. Paper portfolio: start $40,000, equity $39,945.50, realized +$4.00 (9 closed, 3W/6L), unrealized −$58.50 (48 open), robustness verdict `insufficient-sample`. Strategy lab: no candidate passed the walk-forward gate; H1 NOT ROBUST. Demo account: dry-run, 8 intents, 0 fills (Actions secrets unset, R-25).
+- **Claimed scope (non-overlapping, new files + additive docs only):**
+  - `COORDINATION.md` (this claim + final PR/merge/Pages record)
+  - `docs/kalshi-live/session-5f99f85b.html` (new: this session's live status page — freshness, portfolio, verdicts, connector audit, all source-linked)
+  - Additive link in `index.html` + `docs/kalshi-live/index.html` only
+  - Additive addenda in `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `docs/kalshi-live/flagged.html` (new F-34/F-35 rows), `docs/kalshi-live/executive-summary.html`
+  - Connector mirrors (Linear project/issues, Notion page, Google Doc/Sheet if enabled) — IDs recorded here
+  - **Not touched:** `scripts/**`, `data/live/**` (collector-owned), existing workflows, `server/**`, `api/**`, `research/**`, other sessions' `docs/session-*/**`, any Vercel project setting, any secret.
+- **Actions:** (1) manually dispatch `kalshi-live.yml` to refresh stale data; (2) re-run offline checks (`npm run check`, strategy lab, robustness) and record results; (3) connector audit + mirrors; (4) docs addenda; (5) PR → merge → Pages verification.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| F-1 Claim + baseline audit | in progress | 5f99f85b | `COORDINATION.md` | This claim; baseline numbers above from `data/live/*.json` at `bfc03ef` |
+| F-2 Refresh collector + verify freshness | pending | 5f99f85b | (workflow dispatch only) | `gh workflow run kalshi-live.yml` on `main`; confirm new `data/live/meta.json` timestamp |
+| F-3 Offline verification re-run | pending | 5f99f85b | `docs/kalshi-live/session-5f99f85b.html` | `npm run check`, `node scripts/strategy/run-lab.mjs`, `node scripts/kalshi/robustness.mjs` |
+| F-4 Connector audit + mirrors | pending | 5f99f85b | `COORDINATION.md`, `LIMITATIONS.md` | Linear/Notion/Google/Supabase/Vercel state + created resource IDs |
+| F-5 Docs addenda + PR → merge → Pages | pending | 5f99f85b | addenda listed above | PR from this branch to `main`, merge without waiting, verify Pages build |
