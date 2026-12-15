@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connected tools &amp; limitations — session e312263b</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Session e312263b · connector suite</small></div></div>
+    <div class="badges"><span class="badge demo">Kalshi DEMO</span><span class="badge live">GitHub Pages</span></div>
+  </div>
+  <nav class="main">
+    <a href="index.html">Overview</a>
+    <a href="connectors.html" class="active">Connected tools</a>
+    <a href="verification.html">Verification</a>
+    <a href="executive-summary.html">Executive summary</a>
+    <a href="flagged.html">Flagged for review</a>
+    <a href="../kalshi-live/index.html">🟢 Live desk</a>
+    <a href="../../index.html">Repo landing</a>
+  </nav>
+</header>
+<main class="wrap">
+  <h1>Connected tools &amp; limitations for manual review</h1>
+  <p class="lead">Session e312263b probed every connector live on 2026-12-15 (~18:28–18:30 UTC) and created actual records where writes were safe. This page is the maintained log: per-connector state, what was probed, what was created, limitations you should know about for manual review, and resolution attempts.</p>
+
+  <h2>Per-connector status (live probes, 2026-12-15)</h2>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>Connector</th><th>State</th><th>Probe this session</th><th>Result</th><th>Record created</th></tr></thead>
+      <tbody>
+        <tr><td><strong>GitHub</strong></td><td><span class="pill ok">via CLI</span></td><td><code>git</code>, <code>gh auth status</code></td><td>Authenticated as <code>itchywonton558-del</code>; fetch/push/PR all work. Arena's GitHub <em>connector</em> is unsupported — the CLI is the sanctioned path.</td><td>PRs &amp; Pages (this integration)</td></tr>
+        <tr><td><strong>Vercel</strong></td><td><span class="pill ok">enabled</span></td><td><code>list_projects</code> (search=zencoryx)</td><td>Team <code>vercx</code>; <code>zencoryx1-kalshi-relay</code> production <strong>READY</strong> at commit <code>1c23443</code> (Hobby plan, aliases assigned); <code>zencoryx-demo-exec</code> project exists with demo env vars (values not read); relay has <code>gitProviderOptions.createDeployments: disabled</code>.</td><td>Read-only (audit)</td></tr>
+        <tr><td><strong>Supabase</strong></td><td><span class="pill warn">enabled · degraded</span></td><td><code>list_projects</code> → HTTP 502; <code>validate_credential</code> → success; <code>list_organizations</code> → success</td><td>Credentials valid; org <code>itchywonton558-del's Org</code> reachable. The projects listing endpoint returned 502 (provider-side) at 18:28Z — transient, logged as <strong>F-E312-01</strong>, not retried in a loop.</td><td>Read-only (audit)</td></tr>
+        <tr><td><strong>Linear</strong></td><td><span class="pill ok">enabled</span></td><td><code>get_teams</code> → <code>create_issue</code></td><td>Team <code>X24</code> (workspace x2412). Issue created successfully.</td><td><a href="https://linear.app/x2412/issue/X24-30" target="_blank" rel="noopener">X24-30 ↗</a></td></tr>
+        <tr><td><strong>Notion</strong></td><td><span class="pill ok">enabled</span></td><td><code>search</code> → <code>create_page</code></td><td>Two pre-existing Zencoryx pages found (Executive Summary, Kalshi Demo). New workspace-level audit page created. Note: workspace pages have no public URL — open from the Notion app.</td><td><a href="https://app.notion.com/p/Zencoryx-Kalshi-Demo-Connector-Suite-Audit-session-e312263b-2026-12-15-437f5ba343268120b2f5c7df38ad4858" target="_blank" rel="noopener">Audit page ↗</a></td></tr>
+        <tr><td><strong>Google Docs</strong></td><td><span class="pill ok">enabled</span></td><td><code>create_document</code> → <code>append_text</code></td><td>Document created and populated with the executive summary + connector audit.</td><td><a href="https://docs.google.com/document/d/1S2PXfxZ8NPDhoIxTSOZupX7TlRFDSw18Du5hs3fPumE/edit" target="_blank" rel="noopener">Doc ↗</a></td></tr>
+        <tr><td><strong>Google Sheets</strong></td><td><span class="pill ok">enabled</span></td><td><code>create_spreadsheet</code> → <code>batch_update_values</code></td><td>Workbook with 3 tabs (Verification, Connector audit, Open flags); 26 rows / 130 cells written.</td><td><a href="https://docs.google.com/spreadsheets/d/1bfrrFPKQGKjfhVMZwTTNDSJK22BFoSZh0UzojUFQmRo/edit" target="_blank" rel="noopener">Sheet ↗</a></td></tr>
+        <tr><td><strong>Google Slides</strong></td><td><span class="pill ok">enabled</span></td><td><code>list_connector_tools</code></td><td>Full toolset present (<code>create_presentation</code>, <code>create_slide</code>, …). Not exercised beyond the listing this session — no deck was requested.</td><td>—</td></tr>
+        <tr><td><strong>Google Drive</strong></td><td><span class="pill ok">enabled</span></td><td><code>list_connector_tools</code></td><td>Full toolset present (<code>upload_file</code>, <code>list_files</code>, …). Not exercised beyond the listing this session.</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Limitations for manual review</h2>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>ID</th><th>Limitation</th><th>Impact</th><th>Resolution attempted</th><th>Needs owner action?</th></tr></thead>
+      <tbody>
+        <tr><td><strong>F-E312-01</strong></td><td>Supabase <code>list_projects</code> returned HTTP 502 from <code>api.supabase.com</code> (18:28Z)</td><td>No project inventory or DB inspection possible this session</td><td>Switched to <code>validate_credential</code> (success) and <code>list_organizations</code> (success) — proves auth is fine; the outage is on the projects endpoint. Not retried in a loop per connector instruction.</td><td>No — retry later; provider-side</td></tr>
+        <tr><td><strong>F-E312-02</strong></td><td>GitHub connector unsupported by Arena</td><td>No PR/issue creation via connector</td><td><code>git</code> + <code>gh</code> CLI used instead; authenticated and fully working</td><td>No</td></tr>
+        <tr><td><strong>F-E312-03</strong></td><td>Notion workspace-level pages have no public URL</td><td>Records open only inside the Notion app of the connected account</td><td>Links recorded as returned by the API (<code>url</code> field); no share settings were changed</td><td>No — share manually if external access is wanted</td></tr>
+        <tr><td><strong>F-E312-04</strong></td><td>Vercel Hobby plan deploy quotas (402/429) recorded by prior sessions; relay auto-deploy from git disabled</td><td>Deploys can be blocked; this session performed read-only inspection only</td><td>None — quota/ownership sits with prior sessions (F-21 / f64126a0 V-5); no settings changed here</td><td>Yes — unpause/redeploy decisions are owner actions (F-45-01/F-21)</td></tr>
+        <tr><td><strong>R-25 / F-33</strong> (carried)</td><td>GitHub Actions secrets API returns 403 for this token</td><td>Automated demo trading loop stays <strong>dry-run</strong>; no live demo orders are placed</td><td>Prior sessions verified the loop end-to-end in dry-run; job steps CI-ready</td><td>Yes — set the two <code>KALSHI_DEMO_*</code> repository secrets</td></tr>
+        <tr><td><strong>F-01</strong> (carried)</td><td>The demo Ed25519 key appeared in chat transcripts</td><td>Key treated as exposed</td><td>Never written to any tracked file; credential-hygiene gate passes (<code>verify_site.py</code>)</td><td>Yes — rotate the key in the Kalshi demo web UI</td></tr>
+        <tr><td><strong>Slides/Drive</strong></td><td>Enabled but not exercised this session</td><td>No record of write-capability proof for these two</td><td>Tool listing verified only — no claim of write coverage is made</td><td>No</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Maintained log</h2>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>When (UTC)</th><th>Event</th><th>Outcome</th></tr></thead>
+      <tbody>
+        <tr><td>2026-12-15 09:2x</td><td>Session claimed on COORDINATION.md; board scanned (open PRs #76, #84 untouched)</td><td>Claim pushed before any other work</td></tr>
+        <tr><td>2026-12-15 09:3x</td><td>Baseline <code>npm run check</code> found 1 failure (stale <code>#paperRows</code> empty-state wait)</td><td>Rebase onto <code>main</code> pulled PR #117's fixture-override fix; test 4/4 green; takeover closed as already-resolved (T-2 → done via efaa3d51)</td></tr>
+        <tr><td>2026-12-15 18:2x</td><td>Full connector listing: 8 apps enabled (first full-suite session)</td><td>Recorded in claim</td></tr>
+        <tr><td>2026-12-15 18:28</td><td>Vercel <code>list_projects</code> probe</td><td>Relay READY at <code>1c23443</code>; env keys present (values not read)</td></tr>
+        <tr><td>2026-12-15 18:28</td><td>Supabase <code>list_projects</code> → 502; credential + org probes → success</td><td>F-E312-01 logged</td></tr>
+        <tr><td>2026-12-15 18:29</td><td>Linear issue created</td><td><a href="https://linear.app/x2412/issue/X24-30" target="_blank" rel="noopener">X24-30 ↗</a></td></tr>
+        <tr><td>2026-12-15 18:29</td><td>Notion audit page created</td><td>ID <code>437f5ba3-4326-8120-b2f5-c7df38ad4858</code></td></tr>
+        <tr><td>2026-12-15 18:29</td><td>Google Doc created + populated</td><td>ID <code>1S2PXfxZ8NPDhoIxTSOZupX7TlRFDSw18Du5hs3fPumE</code></td></tr>
+        <tr><td>2026-12-15 18:30</td><td>Google Sheet created + 3 tabs populated (130 cells)</td><td>ID <code>1bfrrFPKQGKjfhVMZwTTNDSJK22BFoSZh0UzojUFQmRo</code></td></tr>
+        <tr><td>2026-12-15 (this PR)</td><td>Final QA → PR → merge → Pages</td><td>See COORDINATION.md final record</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer class="foot">Session e312263b · <a href="index.html">Overview</a> · <a href="../../COORDINATION.md">COORDINATION.md</a></footer>
+</main>
+</body>
+</html>

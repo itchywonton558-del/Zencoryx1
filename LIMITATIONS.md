@@ -221,3 +221,111 @@ Observed live on **2026-12-15** via `list_connector_tools`:
 - **Vercel: zero setting changes** (read-only verification: team `vercx` Hobby; `zencoryx1-kalshi-relay` production READY/PROMOTED on `main` @ `1c23443`). Deploy-quota (402) and the paused `zencoryx-kalshi-demo` (503) remain owner decisions — tracked as Linear X24-29; prior F-21/F-45-01 ownership unchanged.
 - **Sandbox egress:** `*.kalshi.co` is not reachable from this sandbox (measured: curl → no connection), so this session made **no direct Kalshi REST calls**; all market numbers come from the collector's committed snapshot (`data/live/*.json`). No value was inferred from the gap.
 - **Strategy re-test (fresh dataset, 2026-12-15T18:38Z):** H1 −$27.86 (20 closed), H2 −$93.45 (31), H3 0 trades → NOT TESTABLE, new **H4** liquidity-guarded fade −$27.48 (19) — pre-registered in `docs/session-98f46c26/H4-preregistration.md` (commit `5bc420a`, *before* the first run) and **adds no value** vs H1 (mean −$1.45 vs −$1.39 per trade). 0/4 positive walk-forward folds for every traded hypothesis; 0 WFO candidates; profitability remains **NOT DEMONSTRATED**. Full battery: [`docs/session-98f46c26/data/retest.json`](https://itchywonton558-del.github.io/Zencoryx1/docs/session-98f46c26/data/retest.json). Owner actions to unblock forward testing stay F-01 (rotate key) and F-33 (Actions secrets), now mirrored in Linear.
+- **Gas-topic scope disagreement (F-597-01, session `597ed386`).** Audit of the 2026-12-15T18:22:59Z snapshot flags crude-oil series (`KXWTIMAX`, `KXWTI`, `KXBRENTD`, `KXWTIMIN`) inside the kalshi-live gas top events: `scripts/kalshi/lib.mjs:32` maps WTI/crude/Brent word rules into "gas", whereas the research desk (`scripts/research/`) deliberately excludes them (its tests assert `KXWTIMAX` absent). Until the owner picks one definition, cross-desk gas comparisons are invalid and gas-topic alert history mixes gasoline/diesel with crude. Tracked: Linear X24-26. Source: <https://docs.kalshi.com/api-reference/events/get-events>.
+- **Connector mirrors are append-only per session (session `597ed386`).** This session (Linear/Sheets/Docs/Notion/Supabase/Vercel all enabled) appended: Sheets trades log `Trades Log!A3:H13`, Linear update `0d8b48cc` + issues X24-25/X24-26, a Google Docs addendum (`1u6zfX1OnomyNESax75-zTpuSB_2Ng8m2n-rrQuAbnKM`), and a Notion addendum; Supabase/Vercel were read-only verified. The site and collector still read the committed JSON in git, so these mirrors lag unless a future session re-appends — they are records, not live feeds. `gh secret list` remains HTTP 403 here, so writer-token limits (F-01/F-33) are unchanged.
+---
+
+## Session 5a3413a9 addendum (2026-12-15)
+
+- **F-34:** Authenticated demo-account portfolio blank (auth not configured; 8 dry-run intents, 0 fills). All P&L is paper-only. Fix: rotate key (F-01), set server env, run `demo-reconcile --live`. Source: https://docs.kalshi.com/api-reference/portfolio/get-balance
+- **F-35:** `tests/research-dashboard.test.mjs` #4 fails on clean main (`dashboard did not render`, gas page `#kpiMarkets`). Pre-existing; `npm run check` exits 1 on research suite only. Source: https://github.com/itchywonton558-del/Zencoryx1/blob/main/tests/research-dashboard.test.mjs
+- **F-36:** Strategy Lab committed report stale vs live snapshot (1,522 vs 1,680 ticks); H1 sign flips on re-run. Verdict unchanged. Source: https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/report.json
+- **F-37:** Vercel `zencoryx-kalshi-demo` project paused (deployments BLOCKED); Hobby quota F-21/F-33 persists. GitHub Pages unaffected. Source: https://vercel.com/docs
+
+## Session `5f99f85b` limitations & connector audit (2026-12-15)
+
+### Connected-tools state observed in this session (validation only)
+| Connector | Result | Limitation / note |
+|---|---|---|
+| GitHub | connector lookup `unsupported`; `git`/`gh` CLI working | Use CLI for repo, PR and Actions operations |
+| Vercel | validate_credential success | Deployment checks not re-run here |
+| Supabase | list_projects success; `zencoryx-kalshi-demo` ACTIVE_HEALTHY (us-east-1) | No tables written; no data mirror |
+| Notion | validate_credential success | No page written this session (manual review) |
+| Linear | validate_credential success (authenticated) | No issue created this session (manual review) |
+| Google Sheets | validate_credential success | No sheet written this session (manual review) |
+| Google Docs | validate_credential success | No document written this session (manual review) |
+| Google Drive | validate_credential success | No file written this session |
+| Google Slides | validate_credential success | Not used |
+
+### Runtime & data limitations (2026-12-15, session `5f99f85b`)
+- Kalshi demo REST hosts (`external-api.demo.kalshi.co`, `demo-api.kalshi.co`) return HTTP 000 from the build sandbox. Live data is read only inside GitHub Actions.
+- Collector `kalshi-live.yml` cron has produced zero scheduled runs; data refreshes only on push to `main` or manual dispatch. Last refresh before this session was 2026-12-15T08:51:22Z.
+- Demo account is in dry-run (`auth.configured: false`, balance null, no fills) until the `KALSHI_DEMO_*` Actions secrets are set by the owner.
+- Robustness sample is n = 9 closed paper trades, below the 30-trade minimum; verdict `insufficient-sample`.
+- One research-dashboard test relied on an empty-paper-table assumption and failed on the refreshed snapshot. `main` (efaa3d51) fixed it deterministically; this session made no test change.
+- The exposed demo private key rotation is still pending (flag F-01). No key material was written to any tracked file, log, or URL in this session.
+
+### Safety limitations recorded for the demo forward-test runner (2026-12-15, session `dc730210`)
+
+- Execution is opt-in and blocked by default: `kalshi-demo-trading.yml` runs only on manual dispatch, `place_orders` defaults to `false`, and both the workflow (repo variables `KALSHI_DEMO_KEY_ROTATED`, `KALSHI_DEMO_EXECUTION`) and the script (`--place` **and** `KALSHI_ALLOW_DEMO_ORDERS=1`) must opt in. No order was placed by this session.
+- The hardened runner rejects saved alerts and stale quotes by design: against the committed collector snapshot, all 166 alerts were blocked (`quote-stale` / `orderbook-missing`) because order books older than 120 s cannot be traded. A live submission therefore requires a collector run inside the freshness window plus a human-dispatched workflow.
+- Account-state reads are fail-closed: if Get Balance, Get Positions or Get Orders fails or pagination is incomplete, no order is sent and the run is downgraded to read-only. Official references: https://docs.kalshi.com/api-reference/portfolio/get-positions · https://docs.kalshi.com/api-reference/orders/get-orders
+- The committed `data/live/demo-account.json` is still `mode: dry-run` (`balance: null`); the live relay summary read at 18:24Z (cash $2,567.3326; 3 positions; 3 executed + 1 canceled orders) is not yet recorded into that file and those executed orders are **not attributable** to the forward-test ledger (flagged F-DC-3).
+- Actions secrets and repository variables cannot be listed with the integration token (HTTP 403); whether `KALSHI_DEMO_EXECUTION`/`KALSHI_DEMO_KEY_ROTATED` are set is a manual owner check.
+- Opposing lanes within one run are prevented (one lane per ticker); across runs the netted demo account still mixes strategies, so attribution needs separate paper ledgers or subaccounts (not implemented).
+## 2026-12-15 connected-tools re-check — `arena/5a45e647-zencoryx1`
+
+**Method:** validated each enabled connector and used read-only resource discovery; no external app writes, account order requests, or secret-value reads. GitHub was checked through authenticated `gh` CLI because the GitHub connector is unsupported. Vendor links below describe official product/API boundaries; observed connector results establish only this session's read access. This dated record supersedes earlier connector availability statements for the current session only; it does not resolve historical deployment, market-data, or trading claims. Full interaction-by-interaction research is documented at [`docs/kalshi-live/connections.html`](docs/kalshi-live/connections.html).
+
+| Tool | Observed result | Limitation / follow-up | Official source |
+|---|---|---|---|
+| GitHub / Actions | `gh workflow list` returned 15 active workflows. `gh secret list` returned HTTP 403 `Resource not accessible by integration`; secret presence is unknown. YAML review found multiple scheduled strategy/demo workflows with separate order gates. | High priority: keep actual orders disabled until the exposed demo key is rotated, the secret-list permission issue is resolved, and one serialized execution owner is selected. Track paper results separately from demo fills. No order was submitted by this audit. | [Actions secrets](https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions) · [workflow schedules](https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#schedule) |
+| Vercel | Credential validation succeeded; project-list query found the Kalshi project family, but the response was truncated. | Production deployment status intentionally left unverified. The broad response contained environment-associated fields; no values were copied into files or requested again. Use narrow metadata-only queries and do not log secrets. | [Vercel environment variables](https://vercel.com/docs/environment-variables) |
+| Supabase | Credential validation succeeded; project health reported ACTIVE_HEALTHY; eight migrations and four active Edge Functions were listed, each with `verify_jwt=false`. | Health does not verify route authorization or table policy. Manually review intended public access, CORS, per-route auth and RLS before relying on any proxy. No rows or secret values were read. | [Edge Functions](https://supabase.com/docs/guides/functions) · [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) |
+| Linear | Credential validation succeeded; two Kalshi projects and existing X24 issues were returned, with duplicate project associations/mixed states. | Tracking only. Choose a canonical project, reconcile issue status, and use repository/run artifacts as the source of truth. | [Linear API](https://linear.app/developers/graphql) |
+| Notion | Credential validation succeeded; search returned two Kalshi pages visible to the integration. Page content was not read. | Search scope is limited to shared resources; page freshness and completeness remain unverified. Documentation mirror only; no live feed/execution sync established. | [Notion API](https://developers.notion.com/reference/intro) |
+| Google Docs | Credential validation and one executive-summary text read succeeded. | Dated mirror only; document includes earlier integration assertions. No edits made; reconcile timestamps and statements manually. | [Docs API](https://developers.google.com/workspace/docs/api/reference/rest) |
+| Google Sheets | Credential validation succeeded; four matching workbooks found. Latest workbook metadata listed SimTrades, Alerts, Resolutions, and a dated Export tab; cell values were not read. A second trades/strategies workbook exists. | Duplicate workbooks may diverge. Canonical workbook, row-level values, refresh automation, and result correctness remain unverified. | [Sheets API](https://developers.google.com/workspace/sheets/api/reference/rest) |
+| Google Drive | Credential validation succeeded; search returned nine Kalshi-named files. | Name search is not proof of complete inventory or sharing permissions; filenames do not verify contents. No permission or file-content audit performed. | [Drive API](https://developers.google.com/workspace/drive/api/guides/about-sdk) |
+| Google Slides | Credential validation succeeded; Drive search found two Kalshi-named presentation files. No presentation body was read. | Content and freshness unverified; presentation tool is not a live data feed or execution path. | [Slides API](https://developers.google.com/workspace/slides/api/reference/rest) |
+
+### Execution conflict / security flag
+
+The `gh` workflow inventory showed multiple active collectors, portfolio syncers, paper labs, and strategy runners. YAML inspection confirmed that the 30-minute `Kalshi demo forward-test trader` has an order-capable path, and a separate 15-minute/collector-triggered strategy runner has an order-capable path when its settings/secrets permit it. Another 15-minute lab defaults its manual order/account-read inputs to false, while a six-hour lab defaults to paper mode. This is a **configuration-level overlap risk**, not evidence that duplicate orders were actually sent: the required Actions secrets could not be listed (HTTP 403), and run history alone does not establish fills. Keep promotion/order execution gated until an owner verifies the rotated key, removes duplicate submitters or defines shared idempotency/portfolio locks, and reconciles actual fills against one append-only ledger.
+
+**Scope:** This is a connector/resource audit, not a fresh line-by-line re-verification of every historical market row, every external document, or every deployed endpoint. Unread content and unverified values remain blank/flagged rather than inferred. The key pasted into chat remains an owner rotation action; this session did not use it.
+## Cross-app suite verification & limitations (2026-12-15, session `arena/e0812464`)
+
+Supersedes the stale 2026-12-15 "connectors disconnected" rows above for the apps listed as VALID here; earlier session notes preserved as history.
+
+| Area | 2026-12-15 outcome | Limitation / manual review |
+|---|---|---|
+| Supabase | `execute_query` read-only OK (project `feaxzaenefobyfiuyyur`, ACTIVE_HEALTHY, Postgres 17.12): 49 public tables, all RLS-enabled, `pg_policies`=8 (legacy tables only); 4 edge functions ACTIVE (`desk-api` v16, `kalshi-public-proxy` v7, `engine` v18, `kalshi` v11). `/functions/v1/kalshi/health` 18:24:43Z: `ok=true`, `demoOrdersEnabled=false`, demo+prod `exchange_status` 200 (demo signed), `privateRoutes=demo only`. | Private routes NOT probed — F-45-01 stays unverified. `kalshi_*` intentionally policy-less; 8 legacy public-read policies (`alerts`, `markets`, `topics`, `trades`, `price_ticks`, `strategies`, `portfolio_snapshots`, `a9_source_register_public_read`) flagged for owner review. |
+| Vercel | `list_projects`/`get_*` read-only OK (team `vercx`, Hobby). Relay `zencoryx1-kalshi-relay` production READY from `main` @`1c23443`. | `zencoryx-kalshi-demo` remains PAUSED (F-45-01 mitigation — not changed). `zencoryx-kalshi-api` prod ERROR (pre-existing). `vercel` pagination output ~100 KB — do not bulk-parse. **Zero settings changed; no deployment attempted** (historical 429 `api-deployments-flood` / 402 `api-deployments-young-hobby-team-24h`). |
+| Linear | `get_issues`/`get_documents`/`create_document` OK (team X24; auth Colby M). Dashboard project `81602790…` onTrack; exercised projects X24-* listed (X24-2, X24-5..X24-12, X24-14, X24-3/X24-4/X24-13/X24-17). Document `fe5ea69f-a3c8-48b3-82a0-136f389a21d7` created; first `create_document` attempt reported partial failure yet no doc existed, retry succeeded — exactly one document resulted. | No new issues created (open flags already tracked: F-01 key rotation = X24-2; metrics X24-14; demo-order dry-run stays F-33/R-25). X24-16 not observed. |
+| Notion | `append_block_children` OK (page `436f5ba3-…`, 7 blocks, 2026-12-15T18:26Z). | Appended addendum only; no property/database schema edits. |
+| Google Docs | `append_text` OK (doc `1PxJQVc5HxjmCRTS1ZQlCEIeQQVHXYhHaHTUl9GcqzXI`). | Executive Summary addendum; no content deleted. |
+| Google Sheets | `add_sheet` + `update_values` OK (sheet `1kIqoPhUSoAeVDbPJT9j5pikEVqIZ3N8l0v_T6i1FZ1E`, tab "2026-12-15 Export" `820402632`, 248 cells). | Connector rejects non-string cell values; ranges must cover every written column. Register sheet `1JAAD-L6xcT95jYWuhbNqym8oftUR2yqoakd6cL9EbCw` read-only, not edited. |
+| Google Drive | `create_file` (folder `1eP-joIUeW5jGndBnzfkRQGANHJOgG14h`) + `upload_file` (`1HCcVDQZOLOrze--p1Vd3oFVlYmK9BW5_`) OK. | `search_files` with `include_all_drives:true` → 400 (do not re-add). No deletions, no permission/sharing changes. |
+| Google Slides | Credentials VALID (re-validated 2026-12-15 post-merge). Connector has no list-presentations tool; only create/read by ID. | **No deck created** — no artifact requested; avoids clutter. |
+| GitHub | `list_connector_tools("github")` → `unsupported` | `git`/`gh` CLI only. `gh secret set` → 403 (R-25): 30-min demo-trading loop stays dry-run; Actions secrets not writable. GitHub Pages build type not editable via connector. |
+| Data honesty | `data/live/*.json` regenerated 2026-12-15T08:51:22Z from demo public REST. | No strategy profitable (swing-reversion +2.50, model-high-roi +11.30, momentum −9.80, resolution-hold 0.00; portfolio −0.14%). Model ROI ≠ validated edge. Prices are DEMO, not real markets; not financial advice. |
+## Addendum — connector-suite limitations after full enablement (2026-12-15, session `e312263b`)
+
+With all eight apps now enabled, the previously "disconnected" limitations are superseded as follows; the table below is the current per-connector limitation register for manual review.
+
+| Connector | Current state | Limitation for manual review | Flag |
+|---|---|---|---|
+| `vercel` | enabled, **read-only this session** | Relay production READY at `1c23443` but git-provider auto-deploy is **disabled** on the project; Hobby deploy quotas (402/429) remain owned by prior sessions (F-21 / `f64126a0`). This session changed no Vercel settings — unpause/redeploy is an owner decision (F-45-01). | F-E312-04 |
+| `supabase` | enabled but **degraded** | `list_projects` → HTTP 502 from api.supabase.com at 18:28Z; `validate_credential` and `list_organizations` succeed, so auth is fine and the outage is provider-side on the projects endpoint. Project/DB inventory left **blank** — not inferred. Exact failing call not repeated (connector instruction). | F-E312-01 |
+| `linear` | enabled, writes verified | Issue X24-30 created in team X24. No limitation observed. | — |
+| `notion` | enabled, writes verified | Audit page created at workspace level; `public_url: null` → openable only inside the connected account's Notion app. Share settings untouched. | F-E312-03 |
+| `google_docs` / `google_sheets` | enabled, writes verified | Doc appended (1 call) and Sheet 3 tabs / 130 cells written. No limitation observed. | — |
+| `google_slides` / `google_drive` | enabled, **listing only** | Full toolsets present but not exercised — no write-coverage claim is made for these two. | F-E312-05 |
+| `github` | unsupported connector | All GitHub work via authenticated `git`/`gh` CLI (Arena does not offer the connector). | F-E312-02 |
+
+Prior sessions' disconnected-connector rows (F-10 Supabase desk-api, F-19, F-30/F-31) are superseded by this table for connector *availability*; their server-side gate behavior is unchanged. Session detail + maintained log: `docs/session-e312263b/connectors.html`.
+---
+
+## Connected-suite addendum (session c7588391, 2026-12-15)
+
+Re-validated the full connected-tools suite with live connector calls (supersedes the "disconnected" rows from earlier sessions). Machine-readable inventory: `data/connections/snapshot.json`; rendered matrix: `docs/connections.html`.
+
+- **All 9 connectors opened this session:** `github` (via `git`/`gh` CLI — connector unsupported), `vercel`, `supabase`, `linear`, `notion`, `google_docs`, `google_sheets`, `google_drive`, `google_slides` = enabled. Every artifact row below was read back, not assumed.
+- **Supabase write evidence (only suite write besides a Linear comment):** created `public.arena_c7588391_connections` in project `zencoryx-kalshi-demo` (ref `feaxzaenefobyfiuyyur`, ACTIVE_HEALTHY) via `create_migration`; RLS enabled with zero policies (fail-closed, service-role only); 9 connector rows inserted and confirmed with SELECT. `create_migration` returned `version=null` but the table/index/RLS were verified present afterwards. Not yet wired to any dashboard read path. Source: https://supabase.com/docs/guides/database/postgres/row-level-security
+- **Vercel read-only inventory (zero writes):** team `vercx` (Hobby) holds 5 projects — `zencoryx1-kalshi-relay` (prod READY), `zencoryx-kalshi-api` (prod READY), `zencoryx-kalshi-demo` (prod READY), `zencoryx-demo-exec` (no deployments yet), `server` (prod **ERROR** build on `main`). All have `gitProviderOptions.createDeployments=disabled`. Sensitive env values came back redacted; only the plain base URL was visible. Owner actions: fix/park `server` (ERROR), deploy-quota decision (X24-29). Source: https://vercel.com/docs/deployments
+- **No duplicate mirrors created on purpose:** Notion already has the Executive Summary + parent + 2 session-audit pages; Google Docs has the session report; Google Sheets already holds 6 Zencoryx workbooks (including e312263b's Verification & Connector Audit); Linear already tracks every open flag as X24-18..30. This session's only external writes: the Supabase table above and one factual comment on **X24-24** (F-35 no longer reproduces after PR #117 — evidence: `33f7983`, 4/4 tests green locally).
+- **Google Slides = enabled but untested** (no Slides call made; the brief requires Docs/Sheets only). Treat as unverified until smoke-tested.
+- **Google Drive:** all Zencoryx artifacts share parent folder `0AJNsyVvIfK95Uk9PVA` (observed as sheet parent); permissions untouched (private to the owning account).
+- **Notion sharing:** pages report `public_url: null` — internal-integration visibility only, not web-published. Source: https://developers.notion.com
+- **Carried owner actions unchanged:** F-01 key rotation (X24-25/27), F-33 Actions secrets 403 (X24-28), Vercel Hobby quota (X24-29), F-34 demo-account auth (X24-23). Flagged items are non-blocking per repo policy.

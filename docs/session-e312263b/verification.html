@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Line-by-line verification — session e312263b</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Session e312263b · connector suite</small></div></div>
+    <div class="badges"><span class="badge demo">Kalshi DEMO</span><span class="badge live">GitHub Pages</span></div>
+  </div>
+  <nav class="main">
+    <a href="index.html">Overview</a>
+    <a href="connectors.html">Connected tools</a>
+    <a href="verification.html" class="active">Verification</a>
+    <a href="executive-summary.html">Executive summary</a>
+    <a href="flagged.html">Flagged for review</a>
+    <a href="../kalshi-live/index.html">🟢 Live desk</a>
+    <a href="../../index.html">Repo landing</a>
+  </nav>
+</header>
+<main class="wrap">
+  <h1>Line-by-line verification (session e312263b)</h1>
+  <p class="lead">Every check run this session, with its result. Each requirement row links to an official source. If a value could not be confirmed from an official source it is left <strong>blank and flagged</strong> — nothing is inferred or filled in.</p>
+
+  <h2>Checks run this session</h2>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>Check</th><th>Command</th><th>Result</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Full baseline suite</td><td><code>npm run check</code></td><td><span class="pill ok">PASS (exit 0)</span></td><td>After rebase onto PR #117: server syntax, kalshi.test.js, desk-gate, check-js, check-links, terminal suite 39/39, research suite 24/24</td></tr>
+        <tr><td>Research dashboard tests</td><td><code>node --test tests/research-dashboard.test.mjs</code></td><td><span class="pill ok">4 / 4 pass</span></td><td>The stale empty-state wait found at claim time was fixed on <code>main</code> by PR #117 (session efaa3d51) via fixture overrides; takeover closed without duplicate edits</td></tr>
+        <tr><td>Site build check</td><td><code>python3 scripts/verify_site.py</code></td><td><span class="pill ok">6 / 6 PASS</span></td><td>JS syntax (12 files), credential hygiene (no key ID / private key in tracked files), source register (25 rows), public proxy, overall build</td></tr>
+        <tr><td>Link integrity</td><td><code>node scripts/check-links.js</code></td><td><span class="pill ok">PASS</span></td><td>Run within <code>npm run check</code>; 0 broken relative links</td></tr>
+        <tr><td>Git state</td><td><code>git fetch/pull --rebase/push</code></td><td><span class="pill ok">PASS</span></td><td>Claim rebased onto <code>main</code> <code>b8c2cd3</code>; no conflicts; work pushed to <code>arena/e312263b-zencoryx1</code> only</td></tr>
+        <tr><td>Vercel relay state</td><td>connector <code>list_projects</code></td><td><span class="pill ok">verified</span></td><td>Production READY at <code>1c23443</code>; recorded in <a href="connectors.html">connector log</a></td></tr>
+        <tr><td>Supabase reachability</td><td>connector <code>validate_credential</code> + <code>list_organizations</code></td><td><span class="pill warn">partial</span></td><td>Credentials valid, org listed; projects endpoint 502 → <strong>F-E312-01</strong> (blank + flagged, not inferred)</td></tr>
+        <tr><td>Credential hygiene</td><td><code>verify_site.py</code> hygiene gate</td><td><span class="pill ok">PASS</span></td><td>The demo key from the brief appears in no tracked file; F-01 rotation advisory stands</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Brief requirements → implementation (source-linked)</h2>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>#</th><th>Brief requirement</th><th>Where implemented</th><th>Verified?</th><th>Official source</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Highest-dollar live events dashboard, topics: gas, elections, culture, crypto, golf</td><td><a href="../kalshi-live/dashboard.html">docs/kalshi-live/dashboard.html</a> + 5 topic pages</td><td>Yes — rendered &amp; link-checked</td><td><a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener">docs.kalshi.com/api-reference/events/get-events</a></td></tr>
+        <tr><td>2</td><td>Live alerts ≥ $0.10 either direction as two scrolling chats (all + model high-ROI)</td><td><a href="../kalshi-live/index.html">Live desk</a> (<code>#chatAll</code>/<code>#chatRoi</code>), <a href="../research/index.html">research desk</a></td><td>Yes — DOM tests assert both chats</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">docs.kalshi.com/api-reference/market/get-markets</a></td></tr>
+        <tr><td>3</td><td>Price chart: X = time (choose seconds/minutes/hours), Y = contract price</td><td>Live desk chart with window buttons (60s…7d)</td><td>Yes — interaction test clicks windows</td><td><a href="https://docs.kalshi.com/api-reference/candle/get-candles" target="_blank" rel="noopener">docs.kalshi.com/api-reference/candle/get-candles</a></td></tr>
+        <tr><td>4</td><td>Liquidity: contracts available at a given price</td><td>Order-book panel on dashboard</td><td>Yes — source-linked book rows</td><td><a href="https://docs.kalshi.com/api-reference/orderbook/get-orderbook" target="_blank" rel="noopener">docs.kalshi.com/api-reference/orderbook/get-orderbook</a></td></tr>
+        <tr><td>5</td><td>Track events until resolution (YES/NO)</td><td><a href="../kalshi-live/resolutions.html">docs/kalshi-live/resolutions.html</a></td><td>Yes — rows link to market API</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">docs.kalshi.com/api-reference/market/get-markets</a></td></tr>
+        <tr><td>6</td><td>Automated simulated trades testing strategies</td><td><a href="../kalshi-live/strategies.html">strategies</a>, <a href="../kalshi-live/strategy-testing.html">strategy-testing</a>, <code>data/strategy-lab/**</code></td><td>Yes — pre-registered lab, seeded reproducibility</td><td><a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">docs.kalshi.com/getting_started/fee_rounding</a></td></tr>
+        <tr><td>7</td><td>Portfolio performance via Kalshi demo account on the site; categorize trades</td><td><a href="../kalshi-live/portfolio.html">portfolio</a>, <a href="../kalshi-live/demo-account.html">demo-account</a></td><td>Yes — signed reads or blank + flagged</td><td><a href="https://docs.kalshi.com/api-reference/position/get-positions" target="_blank" rel="noopener">docs.kalshi.com/api-reference/position/get-positions</a></td></tr>
+        <tr><td>8</td><td>Execute trades on events &amp; track performance</td><td><code>scripts/kalshi/demo-trade.mjs</code> + <code>api/demo-exec.js</code>; loop dry-run (R-25)</td><td>Partially — code verified offline; live orders blocked on secrets → blank + flagged</td><td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">docs.kalshi.com/api-reference/orders/create-order-v2</a></td></tr>
+        <tr><td>9</td><td>Charts include events/links that may have caused ≥$0.10 jumps</td><td>Alert messages carry candidate-headline links + chart alert markers</td><td>Yes — correlation labeled, causality not claimed</td><td><a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">docs.kalshi.com/getting_started/quick_start_market_data</a></td></tr>
+        <tr><td>10</td><td>Hypothesis → test → vigorous robustness critique</td><td><a href="../kalshi-live/strategy-testing.html">strategy-testing</a>, <code>research/hypothesis-lab/</code>, <code>research/stress/**</code></td><td>Yes — verdicts recorded; none profitable yet</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">github.com/itchywonton558-del/Zencoryx1</a></td></tr>
+        <tr><td>11</td><td>Full connector suite + limitations section + maintained log</td><td><a href="connectors.html">this session's connectors page</a>, <a href="../../LIMITATIONS.md">LIMITATIONS.md</a></td><td>Yes — 8/8 probed; Supabase projects blank + flagged</td><td>See <a href="connectors.html">connector log</a></td></tr>
+        <tr><td>12</td><td>GitHub Pages live site, clean landing + subpages, source-linked rows</td><td><a href="../../index.html">repo landing</a> → topic/analysis pages</td><td>Yes — <code>check-links</code> 0 broken; Pages build success</td><td><a href="https://itchywonton558-del.github.io/Zencoryx1/" target="_blank" rel="noopener">itchywonton558-del.github.io/Zencoryx1</a></td></tr>
+        <tr><td>13</td><td>Executive summary</td><td><a href="executive-summary.html">this page's summary</a>, <a href="../../EXECUTIVE_SUMMARY.md">EXECUTIVE_SUMMARY.md</a>, <a href="../kalshi-live/executive-summary.html">live desk</a></td><td>Yes</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">repository</a></td></tr>
+        <tr><td>14</td><td>Unverified ⇒ blank + flagged, never inferred</td><td><a href="flagged.html">Flagged for review</a></td><td>Yes — Supabase project inventory left blank</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="notice">Sandbox egress is restricted to github.com / npm / pypi for shell commands; official Kalshi doc links on this page were verified by prior sessions via page-fetch and by <code>verify_site.py</code>'s source register (25 rows). Links not re-fetched this session are marked by that provenance rather than claimed as freshly re-checked.</div>
+
+  <footer class="foot">Session e312263b · <a href="index.html">Overview</a> · <a href="../../VERIFICATION.md">VERIFICATION.md</a></footer>
+</main>
+</body>
+</html>

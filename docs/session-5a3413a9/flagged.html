@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flagged for review — Session 5a3413a9</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="session-5a3413a9">
+<header class="top"><div class="bar">
+  <div class="brand"><span class="mark">Z</span><div>ZENCORYX1 <small>Session 5a3413a9 report</small></div></div>
+  <div class="badges"><span class="badge demo">DEMO</span><span class="badge sim">SIMULATED TRADING</span><span class="badge flag">FLAGGED</span></div>
+  <nav class="main" id="nav">
+    <a href="index.html">Home</a>
+    <a href="hypothesis.html">Hypothesis</a>
+    <a href="dashboard-audit.html">Dashboard audit</a>
+    <a href="connections.html">Connections</a>
+    <a href="verification.html">Verification</a>
+    <a href="flagged.html" class="active">Flagged</a>
+    <a href="../kalshi-live/index.html">Live desk ↗</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<div class="notice info"><strong>Update, 2026-12-15:</strong> F-35 was fixed by concurrent session efaa3d51 in the research test. After integrating main, <code>npm run check</code> passed, including all 24 research tests. Earlier failure counts below describe the original audit.</div>
+
+  <h1>Flagged for review</h1>
+  <p class="lead">Unverified or irregular items. Per protocol these do <b>not</b> block merge. Prior flags F-01, F-21, F-32, F-33 live on the <a href="../kalshi-live/flagged.html">live desk flagged page</a>; this page adds session 5a3413a9 items F-34–F-37.</p>
+  <div class="tblwrap"><table>
+    <thead><tr><th>ID</th><th>Item</th><th>Status</th><th>What is needed</th><th>Official source</th></tr></thead>
+    <tbody>
+      <tr><td><b>F-34</b></td><td>Authenticated demo-account portfolio (balance / positions / orders) is blank — auth not configured; 8 dry-run intents, 0 fills.</td><td><span class="badge flag">unverified</span></td><td>Rotate the exposed demo key (F-01), set <code>KALSHI_API_KEY_ID</code> + <code>KALSHI_PRIVATE_KEY_PEM</code> in server env only, run <code>demo-reconcile --live</code>. Until then all P&amp;L is paper-only and labelled SIMULATED.</td><td class="small"><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance" target="_blank" rel="noopener noreferrer">Get Balance ↗</a> · <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener noreferrer">API keys ↗</a></td></tr>
+      <tr><td><b>F-35</b></td><td><code>tests/research-dashboard.test.mjs</code> test #4 (“topic page stays scoped…”) fails on clean main: <code>dashboard did not render</code> waiting for <code>#kpiMarkets === '5'</code> on <code>docs/research/gas.html</code>.</td><td><span class="badge flag">pre-existing failure</span></td><td>Owner of <code>docs/research/**</code> to fix the gas-page render or the test expectation. Reproduced 2026-12-15 before any edit this session; <code>npm run check</code> exits 1 on this suite only.</td><td class="small"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/tests/research-dashboard.test.mjs" target="_blank" rel="noopener noreferrer">test file ↗</a></td></tr>
+      <tr><td><b>F-36</b></td><td>Strategy Lab committed report is stale vs the live snapshot (1,522 vs 1,680 ticks); H1 sign flips on re-run (+$4.25 → −$28.41).</td><td><span class="badge flag">stale artifact</span></td><td>Owner session to regenerate <code>data/strategy-lab/report.json</code> from the current snapshot. Verdict unchanged (NOT ROBUST / NOT SUPPORTED); fragility confirmed.</td><td class="small"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/report.json" target="_blank" rel="noopener noreferrer">report.json ↗</a></td></tr>
+      <tr><td><b>F-37</b></td><td>Vercel <code>zencoryx-kalshi-demo</code> project paused (git deployments BLOCKED); Hobby quota F-21/F-33 still applies.</td><td><span class="badge flag">infra</span></td><td>Unpause the project in the Vercel dashboard to resume preview deploys. GitHub Pages is unaffected and remains canonical.</td><td class="small"><a href="https://vercel.com/docs" target="_blank" rel="noopener noreferrer">Vercel docs ↗</a></td></tr>
+      <tr><td><b>F-01</b></td><td>Demo API key appeared in chat transcripts (prior sessions). Rotate after this test cycle.</td><td><span class="badge flag">security</span></td><td>Account owner rotates the key in the Kalshi demo dashboard; new key via server env only. Never commit key material.</td><td class="small"><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener noreferrer">API keys ↗</a></td></tr>
+    </tbody>
+  </table></div>
+  <div class="notice small">Demo environment only (<code>demo.kalshi.co</code>) — no real money, no live-account orders. Nothing on this page is financial advice.</div>
+</main>
+</body>
+</html>
