@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>2026-12-15 Verification &amp; Review — Zencoryx Kalshi Demo</title>
+  <meta name="description" content="Line-by-line 2026-12-15 repository review, live Kalshi demo API re-checks, connected-tools status, defect fixes, flagged items, and interactive dashboard recommendations." />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">Z</div>
+        <div>
+          <div class="brand-name">Zencoryx</div>
+          <div class="brand-sub">Kalshi Demo Dashboard</div>
+        </div>
+      </div>
+      <nav class="nav-group">
+        <div class="nav-label">Start</div>
+        <a class="nav-item" href="index.html"><span class="nav-dot"></span>Landing</a>
+        <a class="nav-item" href="overview.html"><span class="nav-dot"></span>Live Overview</a>
+        <a class="nav-item" href="dashboard.html"><span class="nav-dot"></span>Live Dashboard · dual chats</a>
+        <a class="nav-item" href="docs/kalshi-live/index.html"><span class="nav-dot"></span>Live Desk (collector)</a>
+        <a class="nav-item" href="verified/index.html"><span class="nav-dot"></span>Verified Snapshot (12k)</a>
+      </nav>
+      <nav class="nav-group">
+        <div class="nav-label">Topics</div>
+        <a class="nav-item" href="gas.html"><span class="nav-dot"></span>Gas Prices</a>
+        <a class="nav-item" href="elections.html"><span class="nav-dot"></span>Elections</a>
+        <a class="nav-item" href="culture.html"><span class="nav-dot"></span>Culture</a>
+        <a class="nav-item" href="crypto.html"><span class="nav-dot"></span>Crypto</a>
+        <a class="nav-item" href="golf.html"><span class="nav-dot"></span>Golf</a>
+      </nav>
+      <nav class="nav-group">
+        <div class="nav-label">Audit &amp; Review</div>
+        <a class="nav-item active" href="review-2026-12-15.html"><span class="nav-dot"></span>2026-12-15 Review</a>
+        <a class="nav-item" href="findings.html"><span class="nav-dot"></span>Source-linked Findings</a>
+        <a class="nav-item" href="verification.html"><span class="nav-dot"></span>Verification (row sources)</a>
+        <a class="nav-item" href="flagged.html"><span class="nav-dot"></span>Flagged F-01…F-11</a>
+        <a class="nav-item" href="pages/flagged.html"><span class="nav-dot"></span>Flagged F-001…F-012</a>
+        <a class="nav-item" href="audit/index.html"><span class="nav-dot"></span>Audit Site</a>
+      </nav>
+      <div class="sidebar-foot">
+        <div><strong>Session:</strong> <code>arena-b16a898d</code></div>
+        <div><strong>Checked:</strong> 2026-12-15 UTC</div>
+        <div style="margin-top:6px;">No private keys or key IDs stored in this repo.</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">2026-12-15 Verification, Fixes &amp; Review</h1>
+          <p class="page-sub">
+            Executive summary of the line-by-line repository review performed by session <code>arena-b16a898d</code> on branch <code>arena/b16a898d-zencoryx1</code>. Every table row links to an official source. Unverified values remain blank and flagged.
+          </p>
+        </div>
+        <div class="header-actions">
+          <span class="pill live"><span class="dot"></span>Demo Exchange Active</span>
+          <span class="pill warn">Demo Only · No Live Orders</span>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="card card-pad">
+          <div class="stat-label">Demo Exchange Status</div>
+          <div class="stat-value">Active</div>
+          <div class="stat-meta"><code>exchange_active: true</code> · 5 shards · <a href="https://external-api.demo.kalshi.co/trade-api/v2/exchange/status" target="_blank" rel="noopener">API</a></div>
+        </div>
+        <div class="card card-pad">
+          <div class="stat-label">404 Doc URLs Fixed</div>
+          <div class="stat-value">6 patterns</div>
+          <div class="stat-meta">Across 12 files (verified 200 vs 404)</div>
+        </div>
+        <div class="card card-pad">
+          <div class="stat-label">Live Market Re-Checks</div>
+          <div class="stat-value">9 markets</div>
+          <div class="stat-meta">2 finalized <code>yes</code> · 1 volume recovered</div>
+        </div>
+        <div class="card card-pad">
+          <div class="stat-label">Connected Apps (Today)</div>
+          <div class="stat-value">0 / 6</div>
+          <div class="stat-meta"><code>github</code> unsupported (<code>gh</code> CLI OK)</div>
+        </div>
+      </div>
+
+      <div class="card mb-16" style="margin-bottom:20px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Executive Summary (2026-12-15)</h2>
+            <p class="card-sub">Key facts verified directly against official Kalshi docs, live public demo REST responses, and repository checks.</p>
+          </div>
+        </div>
+        <div class="card-pad">
+          <p style="margin-top:0;">
+            The Kalshi demo Trade API (recommended <code>https://external-api.demo.kalshi.co/trade-api/v2</code> and also-supported <code>https://demo-api.kalshi.co/trade-api/v2</code>) is live and returning public market data. Demo WebSocket endpoints (<code>wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2</code> and <code>wss://demo-api.kalshi.co/trade-api/ws/v2</code>) match the official environment table, though browser WebSockets cannot send the required handshake auth headers (confirmed HTTP 401 in Actions run <code>49421259353</code>).
+          </p>
+          <p style="margin-bottom:0;">
+            This session provided only the API key ID (<code>&lt;redacted-key-id&gt;</code>) and key type (<code>Ed25519</code>) — <strong>no private key</strong> — and all six external app connectors (Vercel, Supabase, Linear, Notion, Google Docs, Google Sheets) reported <code>disconnected</code>. Therefore, no authenticated portfolio queries, live demo order placements, or external mirror writes were executed today. All existing interactive dashboards, dual ≥$0.10 scrolling alert chats, price charts, order-book depth views, and paper-trading strategies remain live on GitHub Pages.
+          </p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Connected Tools Status &amp; Limitations (2026-12-15)</h2>
+            <p class="card-sub">Exact results returned by <code>list_connector_tools</code> in session <code>arena-b16a898d</code>. Historical 2026-12-14 external resource IDs remain preserved in <code>COORDINATION.md</code> but were not re-verified today.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>System</th>
+                <th>Status (2026-12-15)</th>
+                <th>Resolution attempted</th>
+                <th>Limitation / manual action</th>
+                <th>Official source</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>GitHub</strong> (connector)</td>
+                <td><span class="pill warn">unsupported</span></td>
+                <td>Used pre-authenticated <code>git</code> and <code>gh</code> CLI for repo, PR, merge, Actions, and Pages checks.</td>
+                <td>No connector-level tool available in Arena; CLI covers all GitHub work.</td>
+                <td><a class="source-link" href="https://github.com/itchywonton558-del/Zencoryx1" target="_blank" rel="noopener">Repository</a></td>
+              </tr>
+              <tr>
+                <td><strong>Vercel</strong></td>
+                <td><span class="pill err">disconnected</span></td>
+                <td>Checked via <code>list_connector_tools("vercel")</code>; no write attempted.</td>
+                <td>Cannot deploy or inspect env vars today. Reconnect in Arena to manage proxy deployment.</td>
+                <td><a class="source-link" href="https://vercel.com/docs" target="_blank" rel="noopener">Vercel Docs</a></td>
+              </tr>
+              <tr>
+                <td><strong>Supabase</strong></td>
+                <td><span class="pill err">disconnected</span></td>
+                <td>Checked via <code>list_connector_tools("supabase")</code>; schema files remain in <code>supabase/</code>.</td>
+                <td>Cannot query or mirror live ticks/trades today. Reconnect in Arena to resume DB sync.</td>
+                <td><a class="source-link" href="https://supabase.com/docs" target="_blank" rel="noopener">Supabase Docs</a></td>
+              </tr>
+              <tr>
+                <td><strong>Linear</strong></td>
+                <td><span class="pill err">disconnected</span></td>
+                <td>Checked via <code>list_connector_tools("linear")</code>; issues logged locally in <code>COORDINATION.md</code>.</td>
+                <td>Cannot read/create issues today (earlier IDs X24-2…X24-15 unverified today).</td>
+                <td><a class="source-link" href="https://linear.app/docs" target="_blank" rel="noopener">Linear Docs</a></td>
+              </tr>
+              <tr>
+                <td><strong>Notion</strong></td>
+                <td><span class="pill err">disconnected</span></td>
+                <td>Checked via <code>list_connector_tools("notion")</code>; markdown docs updated in repo as source of truth.</td>
+                <td>Cannot update Notion pages today. Reconnect in Arena to mirror summary.</td>
+                <td><a class="source-link" href="https://developers.notion.com/" target="_blank" rel="noopener">Notion API Docs</a></td>
+              </tr>
+              <tr>
+                <td><strong>Google Docs</strong></td>
+                <td><span class="pill err">disconnected</span></td>
+                <td>Checked via <code>list_connector_tools("google-docs")</code>; repo holds canonical summary.</td>
+                <td>Cannot read/update Docs today. Reconnect in Arena if external mirror needed.</td>
+                <td><a class="source-link" href="https://developers.google.com/docs/api" target="_blank" rel="noopener">Google Docs API</a></td>
+              </tr>
+              <tr>
+                <td><strong>Google Sheets</strong></td>
+                <td><span class="pill err">disconnected</span></td>
+                <td>Checked via <code>list_connector_tools("google-sheets")</code>; CSV snapshots updated in <code>data/</code>.</td>
+                <td>Cannot read/update Sheets today. Reconnect in Arena if sheet sync needed.</td>
+                <td><a class="source-link" href="https://developers.google.com/sheets/api" target="_blank" rel="noopener">Google Sheets API</a></td>
+              </tr>
+              <tr>
+                <td><strong>Kalshi Demo Auth</strong></td>
+                <td><span class="pill warn">no private key</span></td>
+                <td>Verified public REST endpoints and API docs directly; left account fields blank.</td>
+                <td>Only key ID (<code>&lt;redacted-key-id&gt;</code>) and type (<code>Ed25519</code>) supplied; no balance/positions/orders executed. Rotate any previously pasted key.</td>
+                <td><a class="source-link" href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">Kalshi API Keys</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Line-by-Line Defects Found &amp; Fixed (2026-12-15)</h2>
+            <p class="card-sub">Every defect below was confirmed directly in the repository or via official endpoint responses before editing.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Area</th>
+                <th>Finding</th>
+                <th>Fix applied</th>
+                <th>Verification source</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>scripts/check-links.js</code></td>
+                <td><code>npm run check</code> exited <code>1</code> with 26 false-positive broken links on <code>reports/a9a54808/a9_landing.html</code> because the script ignored <code>&lt;base href="../../"&gt;</code>.</td>
+                <td>Updated link checker to resolve relative <code>href</code>/<code>src</code> against relative <code>&lt;base href&gt;</code> when present.</td>
+                <td><a class="source-link" href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/base" target="_blank" rel="noopener">MDN &lt;base&gt; spec</a></td>
+              </tr>
+              <tr>
+                <td>8 collector/docs files</td>
+                <td>Broken 404 URL <code>/get_started/api_environments</code> in workflow, scripts, HTML, and JSON metadata.</td>
+                <td>Replaced with verified official <code>/getting_started/api_environments</code>.</td>
+                <td><a class="source-link" href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API Environments</a></td>
+              </tr>
+              <tr>
+                <td><code>pages/flagged-review.html</code> &amp; <code>docs/live/pages/flagged-review.html</code></td>
+                <td>Three broken 404 plural URLs under <code>/api-reference/markets/...</code>.</td>
+                <td>Replaced with verified singular <code>/api-reference/market/get-markets</code>, <code>get-market-orderbook</code>, and <code>get-market</code>.</td>
+                <td><a class="source-link" href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get Markets docs</a></td>
+              </tr>
+              <tr>
+                <td><code>flagged-review.html</code></td>
+                <td>Broken 404 URL <code>/api-reference/series/get-series-list</code> (row F-09).</td>
+                <td>Replaced with verified <code>/api-reference/market/get-series-list</code>.</td>
+                <td><a class="source-link" href="https://docs.kalshi.com/api-reference/market/get-series-list" target="_blank" rel="noopener">Get Series List docs</a></td>
+              </tr>
+              <tr>
+                <td><code>docs/dashboard.html</code></td>
+                <td>Broken 404 legacy V1 order URL <code>/api-reference/orders/create-order</code> (V1 write endpoints removed with <code>410 Gone</code>).</td>
+                <td>Replaced with verified <code>/api-reference/orders/create-order-v2</code>.</td>
+                <td><a class="source-link" href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">Create Order V2 docs</a></td>
+              </tr>
+              <tr>
+                <td><code>flagged.html:58</code></td>
+                <td>Malformed closing tag <code>&lt;code&gt;gh&lt;/code CLI</code>.</td>
+                <td>Closed properly as <code>&lt;code&gt;gh&lt;/code&gt; CLI</code>.</td>
+                <td><a class="source-link" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/flagged.html" target="_blank" rel="noopener">flagged.html</a></td>
+              </tr>
+              <tr>
+                <td><code>data/flagged.json</code></td>
+                <td>F-02 stated key was stored via <code>gh secret set</code>, directly contradicting F-10 (HTTP 403, secret not set).</td>
+                <td>Aligned F-02 with F-10 and added F-11 recording 2026-12-15 disconnected connectors.</td>
+                <td><a class="source-link" href="https://docs.github.com/en/rest/actions/secrets" target="_blank" rel="noopener">GitHub Secrets API</a></td>
+              </tr>
+              <tr>
+                <td><code>data/markets_snapshot.json</code> &amp; <code>pages/flagged.html</code></td>
+                <td><code>KXPGATOUR-MAST27-RMCI</code> volume was <code>null</code> (F-010); <code>KXBTC15M-26DEC141830-30</code> had wrong <code>eventTicker</code> suffix <code>-30</code> and stale <code>active</code> status.</td>
+                <td>Populated verified <code>volume: 4456.31</code> (F-010 resolved), fixed <code>eventTicker</code> to <code>KXBTC15M-26DEC141830</code>, and recorded <code>finalized</code> / <code>yes</code>.</td>
+                <td><a class="source-link" href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC141830-30" target="_blank" rel="noopener">Live API record</a></td>
+              </tr>
+              <tr>
+                <td><code>data/verified_snapshot.csv</code></td>
+                <td>Only recorded <code>KXDEMOFUTHOURLY-26DEC15H00-UP</code> while <code>active</code> (2026-12-14).</td>
+                <td>Preserved original row and appended finalized <code>result: yes</code> observation (order-book columns left blank — not re-fetched).</td>
+                <td><a class="source-link" href="https://demo-api.kalshi.co/trade-api/v2/markets/KXDEMOFUTHOURLY-26DEC15H00-UP" target="_blank" rel="noopener">Demo API record</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Live Kalshi Demo Market Re-Checks (2026-12-15)</h2>
+            <p class="card-sub">Fetched directly from official public demo REST endpoints during this session. Note: raw <code>**gas prices**</code> markdown in Kalshi titles is returned verbatim by Kalshi's API. Blank <code>Result</code> means the market is still active.</p>
+          </div>
+          <div class="filter-bar" style="margin-bottom:0;" id="topicFilters">
+            <button class="btn sm primary" data-filter="all">All (9)</button>
+            <button class="btn sm" data-filter="gas">Gas</button>
+            <button class="btn sm" data-filter="elections">Elections</button>
+            <button class="btn sm" data-filter="culture">Culture</button>
+            <button class="btn sm" data-filter="crypto">Crypto</button>
+            <button class="btn sm" data-filter="golf">Golf</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="recheckTable">
+            <thead>
+              <tr>
+                <th>Topic</th>
+                <th>Ticker</th>
+                <th>Event</th>
+                <th>Status</th>
+                <th class="t-right">YES Bid</th>
+                <th class="t-right">YES Ask</th>
+                <th class="t-right">Last</th>
+                <th class="t-right">Prev</th>
+                <th class="t-right">24h Vol</th>
+                <th class="t-right">Total Vol</th>
+                <th class="t-right">Open Int.</th>
+                <th>Result</th>
+                <th>Official API source</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-topic="gas">
+                <td><span class="badge gas">Gas</span></td>
+                <td class="mono">KXAAAGASM-26DEC31-3.30</td>
+                <td class="mono">KXAAAGASM-26DEC31</td>
+                <td>active</td>
+                <td class="t-right">$0.0100</td>
+                <td class="t-right">$1.0000</td>
+                <td class="t-right">$0.2700</td>
+                <td class="t-right">$0.4000 <span class="delta-down">(-$0.13)</span></td>
+                <td class="t-right">121,028.76</td>
+                <td class="t-right">597,564.94</td>
+                <td class="t-right">4,009.45</td>
+                <td></td>
+                <td><a class="source-link" href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASM-26DEC31-3.30" target="_blank" rel="noopener">API</a></td>
+              </tr>
+              <tr data-topic="gas">
+                <td><span class="badge gas">Gas</span></td>
+                <td class="mono">KXAAAGASMINTX-26DEC31-2.10</td>
+                <td class="mono">KXAAAGASMINTX-26DEC31</td>
+                <td>active</td>
+                <td class="t-right">$0.0500</td>
+                <td class="t-right">$0.9600</td>
+                <td class="t-right">$0.0600</td>
+                <td class="t-right">$0.0600</td>
+                <td class="t-right">0.00</td>
+                <td class="t-right">181.36</td>
+                <td class="t-right">33.03</td>
+                <td></td>
+                <td><a class="source-link" href="https://demo-api.kalshi.co/trade-api/v2/markets/KXAAAGASMINTX-26DEC31-2.10" target="_blank" rel="noopener">API</a></td>
+              </tr>
+              <tr data-topic="elections">
+                <td><span class="badge elections">Elections</span></td>
+                <td class="mono">KXNEWPOPE-70-PPAR</td>
+                <td class="mono">KXNEWPOPE-70</td>
+                <td>active</td>
+                <td class="t-right">$0.5400</td>
+                <td class="t-right">$1.0000</td>
+                <td class="t-right">$0.5400</td>
+                <td class="t-right">$0.5400</td>
+                <td class="t-right">0.00</td>
+                <td class="t-right">9,464.16</td>
+                <td class="t-right">5,113.00</td>
+                <td></td>
+                <td><a class="source-link" href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXNEWPOPE-70-PPAR" target="_blank" rel="noopener">API</a></td>
+              </tr>
+              <tr data-topic="elections">
+                <td><span class="badge elections">Elections</span></td>
+                <td class="mono">KXNEXTNATOSECGEN-99-ULEY</td>
+                <td class="mono">KXNEXTNATOSECGEN-99</td>
+                <td>active</td>
+                <td class="t-right">$0.0100</td>
+                <td class="t-right">$1.0000</td>
+                <td class="t-right">$0.0100</td>
+                <td class="t-right">$0.0100</td>
+                <td class="t-right">0.00</td>
+                <td class="t-right">13,367.38</td>
+                <td class="t-right">11,240.00</td>
+                <td></td>
+                <td><a class="source-link" href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXNEXTNATOSECGEN-99-ULEY" target="_blank" rel="noopener">API</a></td>
+              </tr>
+              <tr data-topic="culture">
+                <td><span class="badge culture">Culture</span></td>
+                <td class="mono">KXCRITICSSCORE-27-ODY</td>
+                <td class="mono">KXCRITICSSCORE-27</td>
+                <td>active</td>
+                <td class="t-right">$0.0000</td>
+                <td class="t-right">$0.0000</td>
+                <td class="t-right">$0.0000</td>
+                <td class="t-right">$0.0000</td>
+                <td class="t-right">0.00</td>
+                <td class="t-right">0.00</td>
+                <td class="t-right">0.00</td>
+                <td></td>
+                <td><a class="source-link" href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXCRITICSSCORE-27-ODY" target="_blank" rel="noopener">API</a></td>
+              </tr>
+              <tr data-topic="crypto">
+                <td><span class="badge crypto">Crypto</span></td>
+                <td class="mono">KXBTC15M-26DEC141830-30</td>
+                <td class="mono">KXBTC15M-26DEC141830</td>
+                <td>finalized</td>
+                <td class="t-right">$0.0000</td>
+                <td class="t-right">$1.0000</td>
+                <td class="t-right">$0.7000</td>
+                <td class="t-right">$0.0000</td>
+                <td class="t-right">7,484.49</td>
+                <td class="t-right">7,484.49</td>
+                <td class="t-right">4,238.20</td>
+                <td><span class="badge yes">yes</span></td>
+                <td><a class="source-link" href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC141830-30" target="_blank" rel="noopener">API</a></td>
+              </tr>
+              <tr data-topic="crypto">
+                <td><span class="badge crypto">Crypto</span></td>
+                <td class="mono">KXDEMOFUTHOURLY-26DEC15H00-UP</td>
+                <td class="mono">KXDEMOFUTHOURLY-26DEC15H00</td>
+                <td>finalized</td>
+                <td class="t-right">$0.0000</td>
+                <td class="t-right">$1.0000</td>
+                <td class="t-right">$0.0000</td>
+                <td class="t-right">$0.0000</td>
+                <td class="t-right">0.00</td>
+                <td class="t-right">0.00</td>
+                <td class="t-right">0.00</td>
+                <td><span class="badge yes">yes</span></td>
+                <td><a class="source-link" href="https://demo-api.kalshi.co/trade-api/v2/markets/KXDEMOFUTHOURLY-26DEC15H00-UP" target="_blank" rel="noopener">API</a></td>
+              </tr>
+              <tr data-topic="golf">
+                <td><span class="badge golf">Golf</span></td>
+                <td class="mono">KXPGATOUR-MAST27-SSCH</td>
+                <td class="mono">KXPGATOUR-MAST27</td>
+                <td>active</td>
+                <td class="t-right">$0.1800</td>
+                <td class="t-right">$0.1900</td>
+                <td class="t-right">$0.1800</td>
+                <td class="t-right">$0.1900</td>
+                <td class="t-right">40.00</td>
+                <td class="t-right">49,124.72</td>
+                <td class="t-right">47,658.59</td>
+                <td></td>
+                <td><a class="source-link" href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-SSCH" target="_blank" rel="noopener">API</a></td>
+              </tr>
+              <tr data-topic="golf">
+                <td><span class="badge golf">Golf</span></td>
+                <td class="mono">KXPGATOUR-MAST27-RMCI</td>
+                <td class="mono">KXPGATOUR-MAST27</td>
+                <td>active</td>
+                <td class="t-right">$0.0860</td>
+                <td class="t-right">$0.0890</td>
+                <td class="t-right">$0.0900</td>
+                <td class="t-right">$0.0900</td>
+                <td class="t-right">0.00</td>
+                <td class="t-right">4,456.31</td>
+                <td class="t-right">4,124.41</td>
+                <td></td>
+                <td><a class="source-link" href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-RMCI" target="_blank" rel="noopener">API</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card card-pad">
+          <h2 class="card-title" style="margin-bottom:10px;">Remaining Flagged Items (Manual Review)</h2>
+          <ul style="margin:0;padding-left:18px;line-height:1.8;font-size:12px;">
+            <li><strong>Key rotation &amp; missing private key:</strong> Rotate any previously pasted demo Ed25519 key; no authenticated calls run until a fresh key is set server-side (<a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener">API Keys docs</a>).</li>
+            <li><strong>Disconnected apps (2026-12-15):</strong> Reconnect Vercel, Supabase, Linear, Notion, Google Docs, and Google Sheets in Arena if automated external sync is wanted.</li>
+            <li><strong>GitHub Pages dual setup:</strong> Pages API reports <code>build_type=legacy</code> (<code>main:/</code>); switching to Actions returns HTTP 403 for the token (<a href="https://docs.github.com/en/pages" target="_blank" rel="noopener">GitHub Pages docs</a>).</li>
+            <li><strong>Partial sweep counts:</strong> <code>docs/kalshi-live/data/meta.json</code> (45 pages, 9,000 events) classified 2 gas events, while <code>verified/data.json</code> (60 pages, 12,000 events, <code>complete: false</code>) found 229 gas markets.</li>
+            <li><strong>Duplicated <code>COORDINATION.md</code> history:</strong> Lines 545+ duplicate lines 1–544 from an earlier merge; preserved intact so no session log is lost.</li>
+            <li><strong>Full flagged list:</strong> See <a href="flagged.html">flagged.html</a>, <a href="pages/flagged.html">pages/flagged.html</a>, and <a href="docs/kalshi-live/flagged.html">docs/kalshi-live/flagged.html</a>.</li>
+          </ul>
+        </div>
+        <div class="card card-pad">
+          <h2 class="card-title" style="margin-bottom:10px;">Suggestions: More Live &amp; Interactive</h2>
+          <ul style="margin:0;padding-left:18px;line-height:1.8;font-size:12px;">
+            <li><strong>Consolidate to one canonical entry:</strong> Merge the parallel dashboard variants behind a single nav bar so traders always land on the freshest view with unified topic tabs.</li>
+            <li><strong>Add a server-side WebSocket relay:</strong> Stream official <code>ticker</code> and <code>orderbook_delta</code> messages (<a href="https://docs.kalshi.com/websockets/market-ticker" target="_blank" rel="noopener">Market Ticker WS</a>) over SSE/WS so ≥$0.10 alerts fire sub-second instead of at 10–15s polls.</li>
+            <li><strong>Align catalyst links to timestamps:</strong> Store official release feeds (AAA Gas Prices, EIA, CF Benchmarks, PGA Tour) alongside alert timestamps, keeping unconfirmed news explicitly labeled as candidate context.</li>
+            <li><strong>Include Kalshi fee rounding in paper P&amp;L:</strong> Model the official 6dp fee + rounding accumulator (<a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">Fee Rounding docs</a>) and backtest strategies on finalized settlements.</li>
+            <li><strong>Complete pagination for collector sweeps:</strong> Exhaust the <code>/events</code> cursor (or filter by official series list) so thinner topics like Gas Prices and Golf never drop off between sweeps.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;font-size:11px;color:var(--muted);">
+        Not financial advice · Demo environment only · <a href="index.html">Back to landing</a> · <a href="https://docs.kalshi.com/welcome" target="_blank" rel="noopener">Official Kalshi Docs</a>
+      </div>
+    </main>
+  </div>
+  <script>
+    (function () {
+      const bar = document.getElementById('topicFilters');
+      const rows = Array.from(document.querySelectorAll('#recheckTable tbody tr'));
+      if (!bar) return;
+      bar.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-filter]');
+        if (!btn) return;
+        const f = btn.dataset.filter;
+        bar.querySelectorAll('button').forEach((b) => b.classList.toggle('primary', b === btn));
+        rows.forEach((r) => { r.style.display = (f === 'all' || r.dataset.topic === f) ? '' : 'none'; });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -153,10 +153,10 @@
               <tr>
                 <td>F-010</td>
                 <td>Snapshot field</td>
-                <td>Golf market <code>KXPGATOUR-MAST27-RMCI</code> total volume field was not captured in a truncated API chunk during this session; left null in snapshot.</td>
-                <td>One field blank on one row.</td>
-                <td>Refresh snapshot from API or open the market API endpoint.</td>
-                <td><span class="pill bad">Unverified field</span></td>
+                <td>Golf market <code>KXPGATOUR-MAST27-RMCI</code> total volume field was previously missing in a truncated Dec 14 API chunk; <strong>resolved 2026-12-15</strong> by direct re-fetch from the official demo API (<code>volume_fp: "4456.31"</code>, <code>open_interest_fp: "4124.41"</code>, <code>volume_24h_fp: "0.00"</code>).</td>
+                <td>Resolved — field populated in <code>data/markets_snapshot.json</code>.</td>
+                <td>Re-verify when refreshing the snapshot; see <a href="../review-2026-12-15.html">2026-12-15 Review</a>.</td>
+                <td><span class="pill ok">Resolved (2026-12-15)</span></td>
                 <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXPGATOUR-MAST27-RMCI" target="_blank" rel="noopener">API market endpoint</a></td>
               </tr>
               <tr>

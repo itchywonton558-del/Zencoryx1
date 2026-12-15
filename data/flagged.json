@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-15",
   "items": [
     {
       "id": "F-01",
@@ -23,15 +23,15 @@
       "id": "F-02",
       "severity": "high",
       "status": "open (mitigated)",
-      "title": "Demo Ed25519 private key must never be committed to the repo",
-      "detail": "The user supplied a demo API key id and Ed25519 private key for automated trading tests. Committing private keys to a repository \u2014 even demo \u2014 is rejected by Kalshi's own guidance (private key never leaves your system) and is a security anti-pattern.",
+      "title": "Demo Ed25519 private key must never be committed; rotate any previously pasted key",
+      "detail": "Earlier sessions noted a demo Ed25519 private key pasted in chat; the 2026-12-15 session prompt supplied only the API key ID (<redacted-key-id>) and key type (Ed25519), with no private key. Committing private keys \u2014 even demo \u2014 violates Kalshi guidance and is prohibited here.",
       "sources": [
         {
           "label": "Official: private key is shown once and not stored by Kalshi",
           "url": "https://docs.kalshi.com/getting_started/api_keys"
         }
       ],
-      "resolution": "Key stored as GitHub Actions secret KALSHI_DEMO_PRIVATE_KEY (set via gh secret set, not in git history). Dashboard never embeds it; signed calls happen server-side only."
+      "resolution": "No private key or key ID UUID is committed in git history (verified by scripts/verify_site.py). Note: an earlier draft incorrectly stated the key was stored via gh secret set; see F-10 \u2014 gh secret set returns HTTP 403 for the integration token, so repository secrets must be configured by a repo admin after rotating the key."
     },
     {
       "id": "F-03",
@@ -175,6 +175,24 @@
     },
     {
       "id": "F-11",
+      "severity": "medium",
+      "status": "open (session 2026-12-15)",
+      "title": "External app connectors disconnected in session arena-b16a898d (2026-12-15)",
+      "detail": "list_connector_tools on 2026-12-15 returned unsupported for github (git/gh CLI used instead) and disconnected for vercel, supabase, linear, notion, google_docs, and google_sheets. Earlier 2026-12-14 sessions recorded external resource IDs in COORDINATION.md, but those external apps could not be re-verified or updated in this session.",
+      "sources": [
+        {
+          "label": "COORDINATION.md connector log",
+          "url": "https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md"
+        },
+        {
+          "label": "Repository LIMITATIONS.md",
+          "url": "https://github.com/itchywonton558-del/Zencoryx1/blob/main/LIMITATIONS.md"
+        }
+      ],
+      "resolution": "Reconnect Vercel, Supabase, Linear, Notion, Google Docs, and Google Sheets in Arena if automated external sync is desired. Static GitHub Pages remains live via git/gh."
+    },
+    {
+      "id": "F-12",
       "severity": "high",
       "status": "fixed in code (2026-12-15, session 2f3c8485)",
       "title": "Four Kalshi request signers omitted /trade-api/v2 prefix and two V2 order handlers had V1/side mismatches",
@@ -192,7 +210,7 @@
       "resolution": "All four signers now derive the sign path via new URL(base + path).pathname; api/a9-order.js and server/kalshi_client.py updated to V2 POST /portfolio/events/orders with side='bid'|'ask'. Covered offline by node scripts/test-signers.mjs."
     },
     {
-      "id": "F-12",
+      "id": "F-13",
       "severity": "low",
       "status": "fixed (2026-12-15, session 2f3c8485)",
       "title": "17 broken docs.kalshi.com URLs and <base href> link-checker false positives",
@@ -210,7 +228,7 @@
       "resolution": "All 17 URLs updated to verified official endpoints and scripts/check-links.js now resolves <base href> properly."
     },
     {
-      "id": "F-13",
+      "id": "F-14",
       "severity": "medium",
       "status": "open (session 2f3c8485 environment)",
       "title": "External connectors disconnected and Ed25519 private key absent in session 2f3c8485",
