@@ -1,0 +1,87 @@
+name: Kalshi strategy research
+
+on:
+  workflow_dispatch:
+    inputs:
+      demo_orders:
+        description: 'Allow bounded demo orders when replacement GitHub secrets exist (never production)'
+        type: boolean
+        default: true
+  schedule:
+    - cron: '*/15 * * * *'
+  push:
+    branches: [main, 'arena/**']
+    paths:
+      - 'scripts/research/**'
+      - 'tests/research-*.test.mjs'
+      - 'docs/research/*.html'
+      - 'docs/research/*.js'
+      - 'docs/research/*.css'
+      - '.github/workflows/research.yml'
+  workflow_run:
+    workflows: ['Kalshi demo live collector']
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: research-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  research:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned dependencies for dashboard and strategy tests
+        run: npm ci
+      - name: Offline strategy and account-adapter tests
+        run: |
+          node --test tests/research-*.test.mjs
+          node --check docs/research/app.js
+          node scripts/research/build-site.mjs
+          node scripts/check-links.js
+      - name: Public demo collection, causal replay and bounded account reconciliation
+        id: collect
+        env:
+          KALSHI_DEMO_KEY_ID: ${{ github.ref == 'refs/heads/main' && vars.KALSHI_DEMO_KEY_ROTATED == '1' && secrets.KALSHI_DEMO_KEY_ID || '' }}
+          KALSHI_DEMO_PRIVATE_KEY: ${{ github.ref == 'refs/heads/main' && vars.KALSHI_DEMO_KEY_ROTATED == '1' && secrets.KALSHI_DEMO_PRIVATE_KEY || '' }}
+          KALSHI_DEMO_ROTATED: ${{ github.ref == 'refs/heads/main' && vars.KALSHI_DEMO_KEY_ROTATED == '1' && '1' || '' }}
+          DEMO_TRADING_ENABLED: ${{ github.event.inputs.demo_orders == 'false' && '0' || '1' }}
+        run: |
+          node scripts/research/run.mjs --live
+          node -e 'const fs=require("fs");const s=JSON.parse(fs.readFileSync("docs/research/data/status.json","utf8"));fs.appendFileSync(process.env.GITHUB_OUTPUT,`public_verified=${s.publicFetch==="verified"}\n`);fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,`Public demo fetch: ${s.publicFetch}. Warnings: ${s.warnings.length}. Account: ${s.account}. Order: ${s.order}.\n`);'
+      - name: Public demo response verified
+        if: steps.collect.outputs.public_verified == 'true'
+        run: echo 'All selected event representatives returned public demo data.'
+      - name: Validate generated research JSON
+        run: |
+          node -e 'const fs=require("fs");for(const n of ["status","markets","alerts","resolutions","ticks","orderbooks","backtest","paper","account","candles"])JSON.parse(fs.readFileSync(`docs/research/data/${n}.json`,"utf8"));console.log("research JSON valid")'
+      - name: Publish own research data on main (no shared data files)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/research/data/*.json
+          if git diff --cached --quiet; then echo 'No research data changes'; exit 0; fi
+          git commit -m "data(research): Kalshi demo replay and paper snapshot [skip ci]"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+      - name: Upload research evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kalshi-research-${{ github.run_number }}
+          path: docs/research/data/*.json
+          retention-days: 14
