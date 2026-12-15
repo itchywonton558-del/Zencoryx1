@@ -1087,3 +1087,23 @@ Claimed by session ID `arena-9615b85d` (single-session execution for this task).
 - **Broken links fixed:** `reports/a9a54808/a9_landing.html` had 26 broken relative links (written as if served from repo root). Added `<base href="../../">`; local crawl of 149 HTML files now reports 0 broken internal links.
 - **Flag (needs review):** Vercel check `zencoryx-kalshi-api` fails with "Deployment rate limited — retry in 24 hours" on both `main` (7550484) and PR #41. Not a code failure; GitHub Pages (legacy build) is the publish target and the `validate` workflow passes.
 - **Flag (needs review):** Trading/portfolio features need the Ed25519 private key, which is not in this repo or the env (only the key ID was provided). Authenticated demo trading remains unexecuted; public market data only. The key ID was posted in plain text in the brief; consider rotating it at https://demo.kalshi.co/account/profile.
+
+---
+
+## Session `arena/423a02c4` — stale-claim takeover + line-by-line verification + final integration (2026-12-15)
+- **Session ID:** `423a02c4` · **Branch:** `arena/423a02c4-zencoryx1` (Arena-fixed; no rename/switch) · **Base:** `8be50fa` (main, merge of PR #42)
+- **Claimed at:** 2026-12-15T04:53Z (UTC)
+- **Parallel sessions observed at claim time:** `ce231922` (C-1..C-6 active; last commit 04:47Z), `b16a898d` (PR #42 merged 04:50Z). `arena-7c04567a` claims T9/T10/T11 are **stale >4h** (last commit 2026-12-15T00:38Z, no open PR) → taken over under the 60-minute rule.
+
+| Task | Status | Owner | Scope (files) | Notes |
+|---|---|---|---|---|
+| R-1 Claim + repo review | in progress | 423a02c4 | `COORDINATION.md` (append-only section) | Claim pushed before any other work. |
+| R-2 Take over stale `arena-7c04567a` T9/T11 | in progress | 423a02c4 | `backend/**`, `lib/desk-*.mjs`, `tests/desk-*.mjs`, `docs/terminal/**`, `scripts/build-terminal.py`, `scripts/check-terminal.py`, `supabase/functions/desk-api/**`, `supabase/migrations/20261214_live_terminal.sql`, workflow edits only as merge-conflict resolution, shared-doc integration edits (`README.md`, `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md`, `VERIFICATION.md`) | Branch `arena/7c04567a-zencoryx1` merged into this branch, its tests run, broken pieces fixed or flagged. Snapshot files under `data/live/**` and `docs/kalshi-live/data/**` arrive as merge artifacts only; where `ce231922` C-3 has newer content, theirs wins. |
+| R-3 Line-by-line verification suite on the combined tree | in progress | 423a02c4 | whole tree (read-only; fixes limited to R-2 scope) | `node --check` all JS/MJS, JSON parse, `scripts/kalshi/selftest.mjs`, `scripts/verify_site.py`, `scripts/verify_audit_site.py`, `scripts/check-terminal.py`, link crawls, workflow status. Every table row keeps an official source link or stays blank + flagged. |
+| R-4 Connected-suite state check (GitHub/Vercel/Supabase/Linear/Notion/Google Docs/Sheets) | in progress | 423a02c4 | results recorded in this section only | Connector availability read-only; no secrets written anywhere. |
+| R-5 Final integration: PR → main, merge, verify GitHub Pages, record | in progress | 423a02c4 | `COORDINATION.md`, PR metadata | Rebase over parallel merges (incl. `ce231922` C-6 if it lands first); preserve all other sessions' work; do not merge a broken site. |
+
+### Scope boundaries (this session)
+- NOT claimed (owned by active `ce231922`): `docs/verification-ce231922.md`, `scripts/check-links.js` (C-5), collector/alert-continuity edits in `scripts/kalshi/**` (C-3), root-nav consolidation in `index.html` / `docs/kalshi-live/**` (C-4). Merge-conflict resolution keeps their newer content.
+- NOT claimed (merged in PR #42 by `b16a898d`): `review-2026-12-15.html` and their verification addenda.
+- Security: no private key, key ID, or signing secret in any tracked file; public unauthenticated demo market data only; authenticated trading remains unexecuted and flagged (F-01 rotation still required: https://docs.kalshi.com/getting_started/api_keys ).
