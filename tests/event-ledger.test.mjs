@@ -54,6 +54,27 @@ async function renderLedger() {
 
 const rows = (win) => Array.from(win.document.querySelectorAll('tr.ledger-row'));
 
+function snapshotResolutionKinds() {
+  const alerts = JSON.parse(fs.readFileSync(path.join(dataDir, 'alerts.json'), 'utf8')).alerts;
+  const resolutions = JSON.parse(fs.readFileSync(path.join(dataDir, 'resolutions.json'), 'utf8')).resolutions;
+  const eventTickers = new Set();
+  const byEvent = new Map();
+  for (const alert of alerts) if (alert.event_ticker) eventTickers.add(alert.event_ticker);
+  for (const resolution of resolutions) {
+    if (!resolution.event_ticker) continue;
+    eventTickers.add(resolution.event_ticker);
+    if (!byEvent.has(resolution.event_ticker)) byEvent.set(resolution.event_ticker, []);
+    byEvent.get(resolution.event_ticker).push(resolution);
+  }
+  return new Map([...eventTickers].map((ticker) => {
+    const settled = byEvent.get(ticker) || [];
+    const yes = settled.filter((row) => row.result === 'yes').length;
+    const no = settled.filter((row) => row.result === 'no').length;
+    const kind = !settled.length ? 'open' : yes && no ? 'mixed' : yes ? 'yes' : no ? 'no' : 'unknown';
+    return [ticker, kind];
+  }));
+}
+
 test('event ledger renders the joined alert/resolution universe', async () => {
   const { window, errors } = await renderLedger();
   const doc = window.document;
@@ -74,10 +95,14 @@ test('resolution labels separate YES / NO / mixed / open', async () => {
   const { window } = await renderLedger();
   const doc = window.document;
   const byTicker = new Map(rows(window).map((tr) => [tr.getAttribute('data-ledger'), tr]));
-  assert.match(byTicker.get('KXBTCD-26DEC1503').textContent, /NO/, 'a settled NO event is labelled');
-  assert.match(byTicker.get('KXBTC15M-26DEC150015').textContent, /YES/, 'a settled YES event is labelled');
-  assert.match(byTicker.get('KXLEADERSOUT-27JAN01').textContent, /mixed/, 'a multi-leg split outcome is labelled mixed, not forced YES/NO');
-  assert.match(byTicker.get('KXROLEINPRODUCTIONDOOMSDAY').textContent, /open/, 'an unsettled event is labelled open');
+  const kinds = snapshotResolutionKinds();
+  for (const kind of ['no', 'yes', 'mixed', 'open']) {
+    const ticker = [...kinds].find(([, actualKind]) => actualKind === kind)?.[0];
+    assert.ok(ticker, `the committed snapshot includes a ${kind} event`);
+    const row = byTicker.get(ticker);
+    assert.ok(row, `${ticker} is rendered in the ledger`);
+    assert.match(row.children[5].textContent, kind === 'yes' ? /YES/ : kind === 'no' ? /NO/ : new RegExp(kind), `${ticker} is labelled ${kind}`);
+  }
   assert.ok(doc.body.textContent.includes('settled before first tracked'), 'early-settled markets are flagged');
 });
 
@@ -111,7 +136,9 @@ test('topic, status, search and sort filters change the view', async () => {
   doc.getElementById('ledgerStatus').value = 'mixed';
   doc.getElementById('ledgerStatus').dispatchEvent(new window.Event('change'));
   const mixed = rows(window);
-  assert.equal(mixed.length, 2, 'mixed filter returns both split-outcome events');
+  const expectedMixed = [...snapshotResolutionKinds()].filter(([, kind]) => kind === 'mixed').map(([ticker]) => ticker).sort();
+  const actualMixed = mixed.map((tr) => tr.getAttribute('data-ledger')).sort();
+  assert.deepEqual(actualMixed, expectedMixed, 'mixed filter returns every event with both YES and NO settlements in the committed snapshot');
   assert.ok(mixed.every((tr) => tr.textContent.includes('mixed')));
   doc.getElementById('ledgerStatus').value = 'all';
   doc.getElementById('ledgerStatus').dispatchEvent(new window.Event('change'));
@@ -126,8 +153,11 @@ test('topic, status, search and sort filters change the view', async () => {
 
   doc.getElementById('ledgerSort').value = 'biggest';
   doc.getElementById('ledgerSort').dispatchEvent(new window.Event('change'));
-  const biggest = rows(window)[0].textContent;
-  assert.match(biggest, /\$0\.98/, 'largest-swing sort puts the $0.98 move first');
+  const alerts = JSON.parse(fs.readFileSync(path.join(dataDir, 'alerts.json'), 'utf8')).alerts;
+  const maxSwing = Math.max(...alerts.map((alert) => Math.abs(Number(alert.delta) || 0)));
+  const maxEvents = new Set(alerts.filter((alert) => Math.abs(Number(alert.delta) || 0) === maxSwing).map((alert) => alert.event_ticker));
+  const firstTicker = rows(window)[0]?.getAttribute('data-ledger');
+  assert.ok(maxEvents.has(firstTicker), 'largest-swing sort puts an event with the snapshot maximum first');
 });
 
 test('every row carries an official Kalshi event link', async () => {
