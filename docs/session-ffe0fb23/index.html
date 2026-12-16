@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GitHub-only acceptance review of the Kalshi Demo research desk, strategy evidence, account status, and connected-tool limits.">
+  <title>Acceptance review — Kalshi Demo research desk</title>
+  <style>
+    :root{color-scheme:light;--ink:#172033;--muted:#637189;--line:#dce4ee;--paper:#f5f8fc;--card:#fff;--blue:#195bb8;--bluewash:#eaf2ff;--amber:#875600;--amberwash:#fff5dc;--red:#9b3434;--redwash:#fff0ef;--green:#176244;--greenwash:#eaf8f1;--shadow:0 8px 24px #26364b0b}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:var(--blue);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}.wrap{width:min(1120px,calc(100% - 32px));margin:0 auto}.top{padding:18px 0;border-bottom:1px solid var(--line);background:#fff}.nav{display:flex;flex-wrap:wrap;gap:16px;align-items:center}.nav .brand{font-weight:800;color:var(--ink);text-decoration:none;margin-right:auto}.nav a{font-size:14px}.hero{padding:44px 0 28px}.eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--blue)}h1{font-size:clamp(32px,5vw,48px);line-height:1.08;margin:10px 0 14px;letter-spacing:-.035em}.lede{max-width:820px;font-size:18px;color:var(--muted);margin:0}.stamp{display:inline-flex;margin-top:18px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12px;color:var(--muted)}main{padding-bottom:56px}.notice{border:1px solid #f0d58d;background:var(--amberwash);color:#5a410d;border-radius:12px;padding:16px 18px;margin:0 0 24px}.notice strong{display:block;margin-bottom:4px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--shadow);margin:16px 0}.card h2{font-size:21px;margin:0 0 8px;letter-spacing:-.02em}.card h3{font-size:16px;margin:18px 0 6px}.card p{margin:7px 0;color:var(--muted)}.card ul{margin:10px 0 0;padding-left:20px}.card li{margin:7px 0}.status{display:inline-block;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:750;white-space:nowrap}.ok{background:var(--greenwash);color:var(--green)}.warn{background:var(--amberwash);color:var(--amber)}.bad{background:var(--redwash);color:var(--red)}.neutral{background:#eef2f7;color:#59677b}.table-wrap{overflow-x:auto;margin-top:14px}table{width:100%;border-collapse:collapse;min-width:760px;font-size:14px}th,td{padding:11px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}th{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:#f8fafd}td p{margin:0!important}td small{display:block;color:var(--muted);margin-top:4px}.source{white-space:nowrap}.pill-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.pill{display:inline-block;padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:#fff;text-decoration:none;font-size:13px}.metric{font-size:26px;font-weight:850;letter-spacing:-.04em}.metric-label{font-size:13px;color:var(--muted)}.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}.section-note{font-size:13px!important}.foot{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--muted);font-size:13px}.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:#f0f3f7;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}.list-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}.list-links a{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:white;text-decoration:none;font-weight:650}.list-links a span{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:3px}
+    @media(max-width:760px){.grid{grid-template-columns:1fr}.hero{padding-top:30px}.card{padding:17px}.nav{gap:10px}.nav .brand{width:100%}}
+  </style>
+</head>
+<body>
+  <div class="top"><nav class="nav wrap" aria-label="Project navigation">
+    <a class="brand" href="../../index.html">Zencoryx · Kalshi Demo</a>
+    <a href="../terminal/index.html">Live terminal</a>
+    <a href="../research/index.html">Research desk</a>
+    <a href="../kalshi-live/demo-account.html">Demo account</a>
+    <a href="flagged.html">Flagged for review</a>
+    <a href="../../COORDINATION.md">Coordination log</a>
+  </nav></div>
+  <header class="hero wrap">
+    <div class="eyebrow">GitHub-only acceptance review · 16 December 2026</div>
+    <h1>Evidence before execution.</h1>
+    <p class="lede">A focused review of the existing five-topic dashboard, strategy evidence, paper/demo boundaries, GitHub Pages release state, and manual-review limitations. This report links to the canonical desk rather than duplicating it.</p>
+    <span class="stamp">Audited checkout: <span class="code">3618e0148b92e65369b92c7efb121248d164ed10</span> · review branch: <span class="code">arena/ffe0fb23-zencoryx1</span></span>
+  </header>
+  <main class="wrap">
+    <aside class="notice" role="note">
+      <strong>Security hold: the Demo private key included in the request is treated as exposed.</strong>
+      It was not copied into the repository, logged, sent to Kalshi, or used for authenticated calls. Revoke/rotate it before any future account access; store any replacement only in GitHub Actions secrets. See <a href="flagged.html#FFE-01">Flagged for Review · FFE-01</a>.
+    </aside>
+
+    <section class="card" aria-labelledby="exec-title">
+      <h2 id="exec-title">Executive summary</h2>
+      <p>The repository already has a canonical live terminal and a research desk with topic pages, price charts, two swing chats, order-book depth, source links, resolution tracking, and paper-trade views. This review found that the dashboard acceptance test was stale: it expected one nested contract group per event even though the current snapshot supplies no nested list for one event. The test now checks every rendered event and only expects contract details where the snapshot contains them.</p>
+      <p>The frozen strategy rerun is not a profitability result. H-EED-1 is rejected and structurally duplicates its own fade rule; H-EED-2 has a positive historical sum but fails the pre-registered statistical evidence gate. The latest research snapshot reports <span class="code">account=not_configured</span>, <span class="code">order=skipped</span>, and <span class="code">publicFetch=partial</span>. No actual Demo account performance is verified by this review.</p>
+      <p>GitHub Pages currently reports <span class="status ok">built</span>. GitHub was the only project/app platform queried, as requested. <code>npm ci</code> fetched lockfile-pinned packages solely to run local checks; no Kalshi API or non-GitHub app connector was called. Other platform integrations and current external documentation were not re-queried. Full gaps and review actions are in <a href="flagged.html">Flagged for Review</a>.</p>
+      <div class="pill-row" aria-label="Main project pages">
+        <a class="pill" href="../terminal/index.html">Open canonical live terminal →</a>
+        <a class="pill" href="../research/index.html">Open research desk →</a>
+        <a class="pill" href="../research/strategies.html">Strategy lab →</a>
+        <a class="pill" href="../research/portfolio.html">Portfolio &amp; trades →</a>
+        <a class="pill" href="../research/flagged.html">Existing research flags →</a>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="status-title">
+      <h2 id="status-title">What was checked</h2>
+      <p>Repository content and GitHub Actions/Pages metadata were inspected. External Kalshi endpoints were not called, and the browser feed was not tested against the live network in this review.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Area</th><th>Observed result</th><th>Interpretation</th><th>Sources</th></tr></thead>
+        <tbody>
+          <tr><td><strong>GitHub Pages</strong></td><td><span class="status ok">Built</span><small>Pages API: main, root path; last observed build on commit 3618e01.</small></td><td>Release is published on GitHub Pages. This verifies GitHub's build state, not external hosting or live Kalshi connectivity.</td><td class="source"><a href="https://github.com/itchywonton558-del/Zencoryx1/actions/runs/49731250974">GitHub Pages run ↗</a></td></tr>
+          <tr><td><strong>Research snapshot</strong></td><td>Generated 2026-12-16 03:46:37 UTC; public fetch marked <span class="status warn">partial</span>.</td><td>Snapshot values are not a complete live-market guarantee. The UI attempts browser polling, but that network path was not exercised here.</td><td class="source"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/3618e0148b92e65369b92c7efb121248d164ed10/docs/research/data/status.json">status.json ↗</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets">Official markets API reference ↗</a></td></tr>
+          <tr><td><strong>Five-topic event table</strong></td><td>25 supported snapshot rows (5 per topic); 24 have a non-empty nested <span class="code">contracts</span> array.</td><td>All 25 event rows render. One snapshot row has no nested contract list; its full event membership remains unverified and is flagged. The acceptance test now follows the available input instead of asserting an invented group.</td><td class="source"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/3618e0148b92e65369b92c7efb121248d164ed10/docs/research/data/markets.json">Market snapshot ↗</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/arena/ffe0fb23-zencoryx1/tests/research-dashboard.test.mjs">Updated acceptance test ↗</a></td></tr>
+          <tr><td><strong>Demo-account status</strong></td><td><span class="status warn">Not configured</span> · order <span class="code">skipped</span>.</td><td>Latest research output does not verify signed balance, positions, fills, orders, or a new account trade. The separate demo-order workflow has explicit gates; this session did not dispatch it.</td><td class="source"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/3618e0148b92e65369b92c7efb121248d164ed10/docs/research/data/account.json">account.json ↗</a> · <a href="https://docs.kalshi.com/api-reference/portfolio/get-balance">Official balance API ↗</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/3618e0148b92e65369b92c7efb121248d164ed10/.github/workflows/kalshi-demo-trading.yml">Demo workflow gates ↗</a></td></tr>
+          <tr><td><strong>Research CI</strong></td><td>Latest visible scheduled research run succeeded at 2026-12-16 03:46:25 UTC.</td><td>The run produced a partial public fetch and an unconfigured account status; green CI is not proof of a live, authenticated account or full-market coverage.</td><td class="source"><a href="https://github.com/itchywonton558-del/Zencoryx1/actions/runs/49712776926">GitHub research run ↗</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/3618e0148b92e65369b92c7efb121248d164ed10/.github/workflows/research.yml">Workflow source ↗</a></td></tr>
+          <tr><td><strong>Local acceptance suite</strong></td><td>After correction: <span class="status ok">npm run check passed</span>; 297 HTML docs, 3,888 relative links, 0 broken; research tests 24/24.</td><td>The test verifies the current committed snapshot and mocked dashboard behavior. It does not assert a successful authenticated API call.</td><td class="source"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/arena/ffe0fb23-zencoryx1/tests/research-dashboard.test.mjs">Test source ↗</a> · <a href="https://docs.kalshi.com/api-reference/events/get-events">Official events API reference ↗</a></td></tr>
+        </tbody>
+      </table></div>
+      <p class="section-note">External links are official-source references already used by the project; they were not fetched or re-verified in this GitHub-only session. Do not treat this page as an official-documentation refresh.</p>
+    </section>
+
+    <section class="card" aria-labelledby="strategy-title">
+      <h2 id="strategy-title">Frozen strategy rerun · no profitable strategy established</h2>
+      <p>Reproduced on 2026-12-16 06:48:51 UTC using the frozen rules in <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/3618e0148b92e65369b92c7efb121248d164ed10/scripts/session-eed557b7/HYPOTHESIS.md">HYPOTHESIS.md</a> and current committed input hashes captured in <a href="../../data/session-ffe0fb23/results.json">the rerun evidence JSON</a>. Historical replay only; it is not a forward test or Demo-account return.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Hypothesis</th><th>Resolved trades</th><th>Net after stated fees</th><th>Permutation p</th><th>Robustness critique</th><th>Verdict / sources</th></tr></thead>
+        <tbody>
+          <tr><td><strong>H-EED-1</strong><small>Two-signal consensus fade</small></td><td>n = 7</td><td>−$0.4978 total<small>95% bootstrap CI for mean/trade: −$0.4114 to +$0.3509</small></td><td>0.6245</td><td>The model side is defined as the fade side, so the “agreement” filter is vacuous; only crypto appears in this resolved sample.</td><td><span class="status bad">REJECTED</span><br><a href="../../data/session-ffe0fb23/results.json">Rerun record ↗</a> · <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf">Official fee schedule ↗</a></td></tr>
+          <tr><td><strong>H-EED-2</strong><small>Liquidity-filtered swing fade</small></td><td>n = 34</td><td>+$1.903 total<small>95% bootstrap CI for mean/trade: −$0.1263 to +$0.2367</small></td><td>0.2245</td><td>Observed net is positive, but the bootstrap interval includes zero and the pre-registered permutation gate fails. Result is not robust evidence of an edge.</td><td><span class="status bad">REJECTED</span><br><a href="../../data/session-ffe0fb23/results.json">Rerun record ↗</a> · <a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks">Official candle API ↗</a></td></tr>
+        </tbody>
+      </table></div>
+      <p class="section-note">H-EED-2's rerun has +$1.563 and +$1.223 total net under the recorded +$0.01 / +$0.02 per-side cost stress; those positive stress totals do not overcome p=0.2245 and a confidence interval crossing zero. Multiple-testing and demo-market limitations remain.</p>
+      <p class="section-note"><strong>H-EED-1 execution-price and event-dependence caveat:</strong> its seven rows fall into five <span class="code">event_ticker</span> groups; three sibling threshold markets share <span class="code">KXBTCD-26DEC1503</span>, so seven rows are not seven independent event-level opportunities. The frozen entry is <span class="code">model.price</span>, derived from the alert's side-transformed <span class="code">to</span>; for <span class="code">quote_mid</span> alerts, <span class="code">to</span> is a midpoint, while <span class="code">last_price</span> is a last trade—not necessarily an executable ask. All seven stored order-book snapshots match their alert timestamps; the side-implied top ask differs from the frozen entry on six rows (three entries below ask, three above, one equal). A descriptive same-fee reprice at those asks is −$0.4951 versus the frozen −$0.4978. This is not a fill simulation or a new significance test; no event-clustered inference was run. The frozen verdict remains rejected. See the <a href="../../data/session-ffe0fb23/quote-entry-sensitivity.json">price/event audit ↗</a>, <a href="../../scripts/session-ffe0fb23/quote-entry-audit.mjs">reproducible local audit script ↗</a>, and <a href="flagged.html#FFE-08">FFE-08 ↗</a>.</p>
+      <div class="pill-row"><a class="pill" href="../research/strategies.html">Inspect live research strategy lab →</a><a class="pill" href="../../data/session-ffe0fb23/report.md">Read full reproducible rerun report →</a><a class="pill" href="flagged.html#FFE-03">View strategy flag →</a></div>
+    </section>
+
+    <section class="card" aria-labelledby="desk-title">
+      <h2 id="desk-title">Canonical operator pages</h2>
+      <p>Use the existing desk; the new audit pages are not a second trading dashboard.</p>
+      <div class="list-links">
+        <a href="../terminal/index.html">Live terminal<span>Topic leaders, books, alerts and resolutions</span></a>
+        <a href="../research/gas.html">Gas prices<span>Gas and diesel topic view</span></a>
+        <a href="../research/elections.html">Elections<span>Election market view</span></a>
+        <a href="../research/culture.html">Culture<span>Culture market view</span></a>
+        <a href="../research/crypto.html">Crypto<span>Crypto market view</span></a>
+        <a href="../research/golf.html">Golf<span>Golf market view</span></a>
+        <a href="../research/portfolio.html">Portfolio<span>Paper ledger and account-status separation</span></a>
+        <a href="../research/connections.html">Connected tools<span>Prior project record; not re-queried here</span></a>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="limits-title">
+      <h2 id="limits-title">Connected-tool limitations · manual review</h2>
+      <p>This session followed the instruction to use GitHub only. A tool not queried is not treated as disconnected, configured, healthy, or deployed.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Tool</th><th>This session</th><th>Limitation / next review</th><th>Official site</th></tr></thead>
+        <tbody>
+          <tr><td><strong>GitHub</strong></td><td><span class="status ok">Used</span></td><td>Repository, Actions and Pages status were checked. Secret values were not read. Current branch PR checks are separate from the successful baseline Pages build.</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1">Repository ↗</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/actions">Actions ↗</a></td></tr>
+          <tr><td><strong>Vercel</strong></td><td>Not queried</td><td>No deployment, project setting, or secret status is asserted for this review. Check manually if a Vercel deployment is still required; GitHub Pages is the requested publication target.</td><td><a href="https://vercel.com/docs">Vercel docs ↗</a></td></tr>
+          <tr><td><strong>Supabase</strong></td><td>Not queried</td><td>No current database schema, Edge Function health, or write/read verification is asserted. Existing repository evidence is historical until re-checked.</td><td><a href="https://supabase.com/docs">Supabase docs ↗</a></td></tr>
+          <tr><td><strong>Linear</strong></td><td>Not queried</td><td>No new issue or project was created; use this repository's <a href="../../COORDINATION.md">coordination log</a> for this review.</td><td><a href="https://linear.app">Linear ↗</a></td></tr>
+          <tr><td><strong>Notion</strong></td><td>Not queried</td><td>No page or database was read or changed. Existing Notion links in prior records are not re-verified.</td><td><a href="https://www.notion.so">Notion ↗</a></td></tr>
+          <tr><td><strong>Google Docs</strong></td><td>Not queried</td><td>No document was read or changed; this executive summary is published in GitHub Pages.</td><td><a href="https://docs.google.com/document/">Google Docs ↗</a></td></tr>
+          <tr><td><strong>Google Sheets</strong></td><td>Not queried</td><td>No spreadsheet was read or changed; no current Sheet mirror is claimed.</td><td><a href="https://docs.google.com/spreadsheets/">Google Sheets ↗</a></td></tr>
+        </tbody>
+      </table></div>
+      <p class="section-note">These rows record only this session's actions. They do not change the connection state of any tool or supersede historical evidence. Official external references are pointers, not fresh verification.</p>
+      <div class="pill-row"><a class="pill" href="flagged.html#FFE-06">Open tool/source verification flags →</a><a class="pill" href="../connections.html">View prior connection evidence →</a></div>
+    </section>
+
+    <section class="card" aria-labelledby="next-title">
+      <h2 id="next-title">Suggestions to improve live usability</h2>
+      <ul>
+        <li>Keep the public-market browser poll and static GitHub snapshot timestamps visible; alert on stale or partial feeds instead of presenting a partial fetch as a full global scan.</li>
+        <li>Keep actual Demo fills, paper fills, and historical backtests in separate ledgers and labels. The current account snapshot is not configured.</li>
+        <li>Before any account execution, rotate the exposed key and verify the replacement using the signed Demo read path; retain order-attempt, accepted, fill and reconciliation states separately.</li>
+        <li>Do not promote either current strategy. Require a pre-registered independent signal, enough forward resolved trades, cost/latency stress, and a positive out-of-sample result before any profitability claim.</li>
+      </ul>
+    </section>
+  </main>
+  <footer class="foot"><div class="wrap">Research and Demo only — no profitability claim. <a href="flagged.html">Flagged for Review</a> · <a href="../../index.html">Project home</a> · <a href="../../COORDINATION.md">Coordination log</a></div></footer>
+</body>
+</html>
