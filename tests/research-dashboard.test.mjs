@@ -27,12 +27,30 @@ test('all 12 generated pages execute without runtime errors and static evidence 
   for(const page of pages){const x=open(page);await waitFor(()=>x.document.body.dataset.ready==='true'&&x.document.body.dataset.polling!=='busy');assert.deepEqual(x.errors,[],page);const staticRows=[...x.document.querySelectorAll('tbody tr')].filter((r)=>!r.querySelector('[colspan]'));if(['flagged','connections','sources'].includes(page)){assert.ok(staticRows.length>0,page);for(const row of staticRows)assert.ok(row.querySelector('a[href^="https://"]'),page);}x.window.close();}
 });
 
-test('overview renders 25 strict events, grouped contracts, both chats and source-linked orderbook', async () => {
-  const x=open('index');await waitFor(()=>x.document.querySelector('#kpiMarkets')?.textContent==='25');
-  assert.equal(x.document.querySelectorAll('#marketRows tr').length,25);
-  assert.equal(x.document.querySelectorAll('#marketRows details').length,25);
-  assert.ok(x.document.querySelector('#marketRows details a[data-chart]'));
-  assert.equal(x.document.querySelector('#marketRows details a[data-chart]').getAttribute('href'),'#priceChart');
+test('overview renders every supported event, evidence-backed contract groups, both chats and source-linked orderbook', async () => {
+  const x=open('index');await waitFor(()=>x.document.body.dataset.ready==='true'&&x.document.body.dataset.polling==='idle');
+  const supportedMarkets=snapshots.markets.markets.filter((m)=>m&&['gas','elections','culture','crypto','golf'].includes(m.topic));
+  const rows=[...x.document.querySelectorAll('#marketRows tr')];
+  assert.equal(Number(x.document.querySelector('#kpiMarkets').textContent),supportedMarkets.length);
+  assert.equal(rows.length,supportedMarkets.length,'one rendered row per supported event in the published snapshot');
+  for(const market of supportedMarkets){
+    const row=rows.find((candidate)=>candidate.querySelector('a[data-chart]')?.dataset.chart===market.ticker);
+    assert.ok(row,`event ${market.ticker} is rendered`);
+    assert.ok(row.querySelector('a[href^="https://"]'),`event ${market.ticker} has an official source link`);
+    const contracts=Array.isArray(market.contracts)?market.contracts:[];
+    const details=row.querySelector('details');
+    assert.equal(Boolean(details),contracts.length>0,`contract group matches source data for ${market.ticker}`);
+    if(details){
+      const entries=[...details.querySelectorAll('li')];
+      assert.equal(entries.length,contracts.length,`contract count matches source data for ${market.ticker}`);
+      for(const entry of entries)assert.ok(entry.querySelector('a[href^="https://"]'),`contract entry for ${market.ticker} has an official source link`);
+    }
+  }
+  const contractChart=x.document.querySelector('#marketRows details a[data-chart]');
+  if(supportedMarkets.some((market)=>Array.isArray(market.contracts)&&market.contracts.length>0)){
+    assert.ok(contractChart);
+    assert.equal(contractChart.getAttribute('href'),'#priceChart');
+  }
   assert.ok(x.document.querySelector('#marketRows').textContent.includes('Event API'));
   assert.ok(x.document.querySelector('#marketRows').textContent.includes('KXAAAGASM'));
   assert.ok(!x.document.querySelector('#marketRows').textContent.includes('KXWTIMAX'));
