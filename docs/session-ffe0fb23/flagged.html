@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Open manual-review items for the GitHub-only Kalshi Demo acceptance review.">
+  <title>Flagged for Review — Kalshi Demo acceptance review</title>
+  <style>
+    :root{--ink:#172033;--muted:#637189;--line:#dce4ee;--paper:#f5f8fc;--card:#fff;--blue:#195bb8;--amber:#875600;--amberwash:#fff5dc;--red:#9b3434;--redwash:#fff0ef;--green:#176244;--greenwash:#eaf8f1}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:var(--blue);text-underline-offset:3px}.wrap{width:min(1120px,calc(100% - 32px));margin:0 auto}.top{padding:18px 0;border-bottom:1px solid var(--line);background:#fff}.nav{display:flex;flex-wrap:wrap;gap:16px;align-items:center}.nav .brand{font-weight:800;color:var(--ink);text-decoration:none;margin-right:auto}.nav a{font-size:14px}.hero{padding:38px 0 22px}.eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--red)}h1{font-size:clamp(32px,5vw,46px);line-height:1.1;margin:10px 0 12px;letter-spacing:-.035em}.lede{max-width:850px;font-size:17px;color:var(--muted);margin:0}main{padding-bottom:50px}.notice{border:1px solid #efb8b3;background:var(--redwash);color:#672824;border-radius:12px;padding:16px 18px;margin:0 0 22px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:21px;box-shadow:0 8px 24px #26364b0b;margin:16px 0}.card h2{font-size:21px;margin:0 0 8px}.card p{color:var(--muted)}.table-wrap{overflow-x:auto;margin-top:14px}table{width:100%;border-collapse:collapse;min-width:850px;font-size:14px}th,td{padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}th{background:#f8fafd;color:var(--muted);text-transform:uppercase;font-size:12px;letter-spacing:.04em}.flag{font-weight:850;color:var(--red);white-space:nowrap}.status{display:inline-block;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:750;white-space:nowrap}.open{background:var(--redwash);color:var(--red)}.review{background:var(--amberwash);color:var(--amber)}.done{background:var(--greenwash);color:var(--green)}.source a{display:block;margin:0 0 5px}.small{font-size:13px;color:var(--muted)}.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:#f0f3f7;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}.foot{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--muted);font-size:13px}@media(max-width:720px){.nav{gap:10px}.nav .brand{width:100%}.card{padding:16px}}
+  </style>
+</head>
+<body>
+  <div class="top"><nav class="nav wrap" aria-label="Project navigation">
+    <a class="brand" href="../../index.html">Zencoryx · Kalshi Demo</a>
+    <a href="index.html">Acceptance summary</a>
+    <a href="../terminal/index.html">Live terminal</a>
+    <a href="../research/index.html">Research desk</a>
+    <a href="../../COORDINATION.md">Coordination log</a>
+  </nav></div>
+  <header class="hero wrap">
+    <div class="eyebrow">Manual review required</div>
+    <h1>Flagged for Review</h1>
+    <p class="lede">Open items and verification boundaries from the 2026-12-16 GitHub-only review. Blank or unverified values are not inferred. Official-source URLs below are references; they were not fetched again during this session.</p>
+  </header>
+  <main class="wrap">
+    <aside class="notice" role="alert"><strong>Do not use the Demo private key pasted in the request.</strong> Treat it as compromised. Revoke or rotate it in Kalshi Demo before any authenticated use; only a replacement may be stored as a GitHub Actions secret. No private key material is reproduced on this page.</aside>
+
+    <section class="card" aria-labelledby="flags-title">
+      <h2 id="flags-title">Open findings</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>ID / severity</th><th>Finding</th><th>Evidence verified in this review</th><th>Manual action / unresolved value</th><th>Sources</th></tr></thead>
+        <tbody>
+          <tr id="FFE-01">
+            <td><span class="flag">FFE-01</span><br><span class="status open">High · open</span></td>
+            <td><strong>Credential exposure</strong></td>
+            <td>A Demo private key was included in the conversation. It was not copied into tracked files, shell output, a URL, or an API request in this review.</td>
+            <td>Revoke/rotate that key in Kalshi Demo. The current key validity is <strong>unverified</strong>. Never paste the replacement into GitHub issues, commits, or chat; configure it only as an Actions secret after rotation.</td>
+            <td class="source"><a href="https://docs.kalshi.com/getting_started/quick_start_authenticated_requests">Kalshi authenticated-request guide ↗</a><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/3618e0148b92e65369b92c7efb121248d164ed10/.github/workflows/research.yml">GitHub secret/rotation gate ↗</a><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/3618e0148b92e65369b92c7efb121248d164ed10/docs/research/data/account.json">Latest account snapshot ↗</a></td>
+          </tr>
+          <tr id="FFE-02">
+            <td><span class="flag">FFE-02</span><br><span class="status review">Unverified</span></td>
+            <td><strong>Actual Demo account tracking / fills</strong></td>
+            <td>The latest committed research status is <span class="code">not_configured</span> with order <span class="code">skipped</span>; no authenticated account balance or fill is asserted by this review. The account snapshot is dated 2026-12-16 03:46 UTC.</td>
+            <td>Current replacement-key provisioning, signed account access, and actual fill reconciliation are <strong>unverified</strong>. Do not treat simulated paper trades as account trades. Demo order workflow was not dispatched.</td>
+            <td class="source"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/3618e0148b92e65369b92c7efb121248d164ed10/docs/research/data/status.json">Research status ↗</a><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/3618e0148b92e65369b92c7efb121248d164ed10/docs/research/data/account.json">Account record ↗</a><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance">Official balance API ↗</a><a href="https://docs.kalshi.com/api-reference/portfolio/get-fills">Official fills API ↗</a></td>
+          </tr>
+          <tr id="FFE-03">
+            <td><span class="flag">FFE-03</span><br><span class="status open">Open · research</span></td>
+            <td><strong>No profitable strategy established</strong></td>
+            <td>Fresh frozen-lab rerun (2026-12-16 06:48 UTC): H-EED-1 n=7, net −$0.4978, p=0.6245; H-EED-2 n=34, net +$1.903, p=0.2245. H-EED-1's “agreement” is structurally identical to its fade side. H-EED-2's bootstrap mean interval includes zero.</td>
+            <td>Do not call either rule profitable or enable it for production. Continue prospective paper observation; require stronger independent signal, cost/latency stress, and positive out-of-sample evidence. Multiple-testing risk remains.</td>
+            <td class="source"><a href="../../data/session-ffe0fb23/results.json">Exact rerun + input SHA-256 values ↗</a><a href="../../data/session-ffe0fb23/report.md">Generated critique ↗</a><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/3618e0148b92e65369b92c7efb121248d164ed10/scripts/session-eed557b7/HYPOTHESIS.md">Frozen pre-registration ↗</a><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf">Official fee schedule ↗</a></td>
+          </tr>
+          <tr id="FFE-04">
+            <td><span class="flag">FFE-04</span><br><span class="status review">Completeness</span></td>
+            <td><strong>One event lacks nested contracts in the snapshot</strong></td>
+            <td>The 2026-12-16 03:46 UTC snapshot contains 25 supported event rows; 24 have a non-empty <span class="code">contracts</span> array. The event with no array still renders as a representative event row. No omitted contract values were invented.</td>
+            <td>Whether the missing nested list means a single-market event, an upstream omission, or incomplete collection is <strong>unverified</strong>. Confirm the official event response before treating the event's contract universe as complete.</td>
+            <td class="source"><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/3618e0148b92e65369b92c7efb121248d164ed10/docs/research/data/markets.json">Committed market snapshot ↗</a><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/arena/ffe0fb23-zencoryx1/tests/research-dashboard.test.mjs">Acceptance test ↗</a><a href="https://docs.kalshi.com/api-reference/events/get-events">Official events API reference ↗</a></td>
+          </tr>
+          <tr id="FFE-05">
+            <td><span class="flag">FFE-05</span><br><span class="status review">Freshness</span></td>
+            <td><strong>Live-data freshness and schedule cadence</strong></td>
+            <td>The latest research run visible here succeeded at 03:46 UTC but recorded <span class="code">publicFetch=partial</span>. The latest scheduled <span class="code">kalshi-live</span> run visible in GitHub history was 2026-12-15 19:12 UTC; a later run at 19:28 was push-triggered.</td>
+            <td>Whether 15-second browser polling is currently succeeding across all five topics and whether scheduled collection is reliable are <strong>unverified</strong>. Monitor snapshot age, partial/failed fetch state, and Actions schedule events.</td>
+            <td class="source"><a href="https://github.com/itchywonton558-del/Zencoryx1/actions/runs/49712776926">Research run ↗</a><a href="https://github.com/itchywonton558-del/Zencoryx1/actions/runs/49624409537">Latest scheduled collector run observed ↗</a><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/3618e0148b92e65369b92c7efb121248d164ed10/.github/workflows/kalshi-live.yml">Collector schedule/source ↗</a><a href="https://docs.kalshi.com/getting_started/api_environments">Official API environment reference ↗</a></td>
+          </tr>
+          <tr id="FFE-06">
+            <td><span class="flag">FFE-06</span><br><span class="status review">Tool limits</span></td>
+            <td><strong>Non-GitHub integrations not re-verified</strong></td>
+            <td>This review used Git/GitHub CLI, Actions metadata, and Pages status only. The current published connector configuration, Vercel state, Supabase data/functions, and external project/document mirrors were not queried.</td>
+            <td>Current status for Vercel, Supabase, Linear, Notion, Google Docs, and Google Sheets is <strong>blank / unverified in this review</strong>. Do not infer that they are disconnected or healthy from their absence here.</td>
+            <td class="source"><a href="index.html#limits-title">This session's tool boundary ↗</a><a href="../connections.html">Prior GitHub connection record ↗</a><a href="https://vercel.com/docs">Vercel ↗</a><a href="https://supabase.com/docs">Supabase ↗</a><a href="https://linear.app">Linear ↗</a><a href="https://www.notion.so">Notion ↗</a><a href="https://docs.google.com/document/">Google Docs ↗</a><a href="https://docs.google.com/spreadsheets/">Google Sheets ↗</a></td>
+          </tr>
+          <tr id="FFE-07">
+            <td><span class="flag">FFE-07</span><br><span class="status review">Source check</span></td>
+            <td><strong>Official documentation not re-fetched</strong></td>
+            <td>Repository code and local tests were inspected. External Kalshi official documentation/API pages were not fetched because this session was restricted to GitHub.</td>
+            <td>Current endpoint/schema/fee details should be manually rechecked against official docs before any live order. The values in the local report remain sourced to committed repo artifacts and are not newly verified external facts.</td>
+            <td class="source"><a href="https://docs.kalshi.com/getting_started/api_environments">Official API environments ↗</a><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2">Official Create Order V2 ↗</a><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf">Official fee schedule ↗</a><a href="../../VERIFICATION.md">Repository verification log ↗</a></td>
+          </tr>
+          <tr id="FFE-08">
+            <td><span class="flag">FFE-08</span><br><span class="status review">Modeling · open</span></td>
+            <td><strong>H-EED-1 entry price and event concentration</strong></td>
+            <td>The seven frozen trades map to five <span class="code">event_ticker</span> groups; three sibling threshold contracts share <span class="code">KXBTCD-26DEC1503</span>. The lab uses <span class="code">model.price</span>, derived from side-transformed alert <span class="code">to</span>; <span class="code">to</span> is a midpoint for <span class="code">quote_mid</span> alerts and a last trade for <span class="code">last_price</span> alerts. The generated critique's blanket “model ask” wording is therefore too strong. All seven stored order books match their alert timestamps, but the side-implied ask differs from the frozen entry on six rows (three below ask, three above, one equal). The descriptive same-fee snapshot-ask sensitivity is −$0.4951 vs. the frozen −$0.4978.</td>
+            <td>Keep H-EED-1 rejected. Do not count the seven rows as seven independent event-level observations or treat a snapshot quote as a fill. Any future strategy revision should pre-register executable side-specific asks, fee/latency/size assumptions, and event-clustered inference with enough independent events. Correct the generic report wording in a separately scoped change; this review leaves the frozen primary result untouched.</td>
+            <td class="source"><a href="../../data/session-ffe0fb23/quote-entry-sensitivity.json">Reproducible quote/event audit ↗</a><a href="../../scripts/session-ffe0fb23/quote-entry-audit.mjs">Audit script ↗</a><a href="../../data/session-ffe0fb23/results.json">Frozen primary replay ↗</a><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/3618e0148b92e65369b92c7efb121248d164ed10/scripts/session-eed557b7/lab.mjs">Frozen entry calculation source ↗</a><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/3618e0148b92e65369b92c7efb121248d164ed10/scripts/kalshi/lib.mjs">Swing/model calculation source ↗</a><a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook">Official order-book reference ↗</a></td>
+          </tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card">
+      <h2>Recommended review order</h2>
+      <ol>
+        <li>Revoke/rotate the exposed Demo key and verify that any stored Actions secret is the replacement, not the exposed key.</li>
+        <li>Confirm the account status is signed and verified before enabling any order path; reconcile new orders against actual fills.</li>
+        <li>Check current GitHub Actions schedule events and the partial-fetch warning before relying on the live alert feed.</li>
+        <li>Inspect the event response with the official Kalshi API to resolve the missing nested-contract list.</li>
+        <li>Keep both current strategy hypotheses rejected until new, pre-registered out-of-sample evidence passes all gates.</li>
+      </ol>
+      <p class="small">No external connector settings or secrets were changed by this review. The demo order workflows were not run.</p>
+    </section>
+  </main>
+  <footer class="foot"><div class="wrap">Open items do not block GitHub Pages publication, but they do block any claim of verified live-account performance or strategy profitability. <a href="index.html">Acceptance summary</a> · <a href="../../COORDINATION.md">Coordination log</a></div></footer>
+</body>
+</html>
