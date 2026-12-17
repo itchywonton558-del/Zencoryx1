@@ -1,7 +1,7 @@
 {
   "schema": "zencoryx-eed-lab-v1",
-  "generatedAt": 1797518387403,
-  "generatedIso": "2026-12-17T14:39:47.403Z",
+  "generatedAt": 1797535502533,
+  "generatedIso": "2026-12-17T19:25:02.533Z",
   "environment": "kalshi-demo",
   "preRegistration": "scripts/session-eed557b7/HYPOTHESIS.md",
   "seeds": {
@@ -13,13 +13,13 @@
   "inputs": [
     {
       "path": "data/live/alerts.json",
-      "sha256": "eb69173d113f36c46aa0d50468efe99bdd1ccd245272d972f96f451836fc282e",
-      "bytes": 675628
+      "sha256": "e12eae962b9ad2267433bc1edff352b360679abe36ef8c178dbc63184eea90db",
+      "bytes": 661211
     },
     {
       "path": "data/live/resolutions.json",
-      "sha256": "dce6b2858c5e0d854b09c94063110faa6aa19f986132c5bacc8a2f1b7d7d2162",
-      "bytes": 66890
+      "sha256": "5e64a73cb6880b624b95ff5d021405eb93e5be7fd47906b11015a368ce865739",
+      "bytes": 67361
     },
     {
       "path": "docs/strategy-lab/data/history-dataset.json",
@@ -51,75 +51,75 @@
       "claim": "Consensus swing-fade entries (fade side == model side), held to resolution, are net-positive after official Kalshi taker fees.",
       "universe": {
         "alertsTotal": 400,
-        "uniqueTickers": 98,
+        "uniqueTickers": 99,
         "excludedDirection": 0,
         "excludedModel": 0,
         "excludedPrice": 0,
-        "pendingUnresolved": 69,
-        "resolvedUniverse": 29,
-        "agreementTrades": 29,
-        "b1PricedRows": 29
+        "pendingUnresolved": 71,
+        "resolvedUniverse": 28,
+        "agreementTrades": 28,
+        "b1PricedRows": 28
       },
       "threshold": 0.1,
       "base": {
-        "n": 29,
+        "n": 28,
         "wins": 14,
-        "losses": 15,
-        "winRate": 0.4828,
+        "losses": 14,
+        "winRate": 0.5,
         "wilson95": {
-          "lo": 0.3139,
-          "hi": 0.6557
+          "lo": 0.3263,
+          "hi": 0.6737
         },
-        "net": 4.0545,
-        "meanPerTrade": 0.1398,
+        "net": 4.5852,
+        "meanPerTrade": 0.1638,
         "grossPayout": 14,
-        "totalFees": 0.3055,
-        "totalStake": 9.64,
-        "roiOnStake": 0.4206
+        "totalFees": 0.2898,
+        "totalStake": 9.125,
+        "roiOnStake": 0.5025
       },
       "controls": {
         "B1_fade_only": {
-          "n": 29,
+          "n": 28,
           "wins": 14,
-          "losses": 15,
-          "winRate": 0.4828,
+          "losses": 14,
+          "winRate": 0.5,
           "wilson95": {
-            "lo": 0.3139,
-            "hi": 0.6557
+            "lo": 0.3263,
+            "hi": 0.6737
           },
-          "net": 4.0545,
-          "meanPerTrade": 0.1398,
+          "net": 4.5852,
+          "meanPerTrade": 0.1638,
           "grossPayout": 14,
-          "totalFees": 0.3055,
-          "totalStake": 9.64,
-          "roiOnStake": 0.4206,
+          "totalFees": 0.2898,
+          "totalStake": 9.125,
+          "roiOnStake": 0.5025,
           "note": "full deduped resolved universe, fade side, recorded-last-price basis (erratum §1)"
         },
         "B2_model_only": {
-          "n": 29,
+          "n": 28,
           "wins": 14,
-          "losses": 15,
-          "winRate": 0.4828,
+          "losses": 14,
+          "winRate": 0.5,
           "wilson95": {
-            "lo": 0.3139,
-            "hi": 0.6557
+            "lo": 0.3263,
+            "hi": 0.6737
           },
-          "net": 4.0545,
-          "meanPerTrade": 0.1398,
+          "net": 4.5852,
+          "meanPerTrade": 0.1638,
           "grossPayout": 14,
-          "totalFees": 0.3055,
-          "totalStake": 9.64,
-          "roiOnStake": 0.4206,
+          "totalFees": 0.2898,
+          "totalStake": 9.125,
+          "roiOnStake": 0.5025,
           "note": "full deduped resolved universe, model side at model price"
         },
         "B3": "coin-flip null scored by the permutation test"
       },
       "agreement": {
-        "resolvedUniverse": 29,
-        "agreeCount": 29,
+        "resolvedUniverse": 28,
+        "agreeCount": 28,
         "agreeRate": 1,
         "wilson95": {
-          "lo": 0.883,
+          "lo": 0.8794,
           "hi": 1
         },
         "structuralNote": "model.side is DEFINED as the fade side by modelScore() in scripts/kalshi/lib.mjs (side = d > 0 ? no : yes), so agreement holds by construction whenever direction is up/down. The filter is vacuous on this data: H-EED-1 is effectively the plain fade rule held to resolution. Recorded as a structural finding, not evidence.",
@@ -127,40 +127,40 @@
       },
       "battery": {
         "bootstrap": {
-          "n": 29,
-          "mean": 0.1356,
+          "n": 28,
+          "mean": 0.1596,
           "ci95": [
-            -0.0824,
-            0.3481
+            -0.0656,
+            0.3826
           ],
           "reps": 2000,
           "seed": 5577
         },
         "permutation": {
-          "actual": 4.0545,
-          "nullMean": -0.1574,
-          "nullP95": 5.1445,
-          "p": 0.1005,
+          "actual": 4.5852,
+          "nullMean": -0.3042,
+          "nullP95": 5.0757,
+          "p": 0.067,
           "reps": 2000,
           "seed": 5578
         },
         "walkForward": {
           "trainN": 14,
-          "testN": 15,
-          "trainNet": -2.0788,
-          "testNet": 6.1333,
+          "testN": 14,
+          "trainNet": -3.2432,
+          "testNet": 7.8284,
           "oosPositive": true
         },
         "leaveOneTopicOut": {
-          "overall": 4.0545,
+          "overall": 4.5852,
           "rows": [
             {
               "topic": "crypto",
-              "netWithout": 1.9594
+              "netWithout": 2.717
             },
             {
               "topic": "gas",
-              "netWithout": 2.0951
+              "netWithout": 1.8682
             }
           ],
           "signFlipsWhenRemoved": [],
@@ -168,23 +168,23 @@
         },
         "topicBreadth": {
           "byTopic": {
-            "crypto": 16,
-            "gas": 13
+            "crypto": 14,
+            "gas": 14
           },
           "topicsWith3": [
             "crypto",
             "gas"
           ],
-          "maxShare": 0.5517,
+          "maxShare": 0.5,
           "ok": false
         },
         "costStress": {
           "slip1": {
-            "net": 3.7645,
+            "net": 4.3052,
             "ok": true
           },
           "slip2": {
-            "net": 3.4745,
+            "net": 4.0252,
             "ok": true
           }
         }
@@ -201,52 +201,6 @@
       },
       "verdict": "LOW_N",
       "trades": [
-        {
-          "ticker": "KXBTCD-26DEC1500-T44699.99",
-          "topic": "crypto",
-          "ts": 1797310370,
-          "iso": "2026-12-15T04:52:50.000Z",
-          "direction": "down",
-          "fadeSide": "yes",
-          "modelSide": "yes",
-          "agree": true,
-          "modelPrice": 0.19,
-          "fadeEntryLast": 0.19,
-          "settlementTs": "2026-12-15T05:25:48.196717Z",
-          "result": "no",
-          "delta": -0.38,
-          "alertId": "KXBTCD-26DEC1500-T44699.99|last_price|1797310370",
-          "kalshi_url": "https://kalshi.com/events/KXBTCD-26DEC1500",
-          "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1500-T44699.99",
-          "strategy": "H-EED-1",
-          "side": "yes",
-          "entry": 0.19,
-          "fee": 0.0108,
-          "payout": 0
-        },
-        {
-          "ticker": "KXBTC15M-26DEC150015-15",
-          "topic": "crypto",
-          "ts": 1797311200,
-          "iso": "2026-12-15T05:06:40.000Z",
-          "direction": "down",
-          "fadeSide": "yes",
-          "modelSide": "yes",
-          "agree": true,
-          "modelPrice": 0.555,
-          "fadeEntryLast": 0.555,
-          "settlementTs": "2026-12-15T05:24:47.956183Z",
-          "result": "yes",
-          "delta": -0.1,
-          "alertId": "KXBTC15M-26DEC150015-15|quote_mid|1797311200",
-          "kalshi_url": "https://kalshi.com/events/KXBTC15M-26DEC150015",
-          "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC150015-15",
-          "strategy": "H-EED-1",
-          "side": "yes",
-          "entry": 0.555,
-          "fee": 0.0173,
-          "payout": 1
-        },
         {
           "ticker": "KXBTCD-26DEC1517-T42499.99",
           "topic": "crypto",
@@ -866,6 +820,29 @@
           "side": "no",
           "entry": 0.03,
           "fee": 0.0021,
+          "payout": 1
+        },
+        {
+          "ticker": "KXAAAGASD-26DEC17-3.3650",
+          "topic": "gas",
+          "ts": 1797469197,
+          "iso": "2026-12-17T00:59:57.000Z",
+          "direction": "down",
+          "fadeSide": "yes",
+          "modelSide": "yes",
+          "agree": true,
+          "modelPrice": 0.23,
+          "fadeEntryLast": 0.23,
+          "settlementTs": "2026-12-17T15:29:50.700265Z",
+          "result": "yes",
+          "delta": -0.11,
+          "alertId": "KXAAAGASD-26DEC17-3.3650|last_price|1797469197",
+          "kalshi_url": "https://kalshi.com/events/KXAAAGASD-26DEC17",
+          "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC17-3.3650",
+          "strategy": "H-EED-1",
+          "side": "yes",
+          "entry": 0.23,
+          "fee": 0.0124,
           "payout": 1
         }
       ]
@@ -2070,8 +2047,8 @@
   },
   "critique": [
     "STRUCTURAL: the \"agreement filter\" of H-EED-1 is vacuous — model.side is defined as the fade side in scripts/kalshi/lib.mjs modelScore() (side = d > 0 ? no : yes), so agreement holds by construction. H-EED-1 therefore tests the plain fade rule held to resolution on n deduped resolved alerts; a non-vacuous consensus test would need a side signal independent of the swing, which this repo does not produce.",
-    "Sample sizes at run time: H-EED-1 n=29, H-EED-2 n=41; promotion gate is N>=30.",
-    "H-EED-1 is under-powered (n=29): the frozen sample gate caps the verdict at LOW_N; a positive sign at this N proves nothing — every prior session hit the same wall.",
+    "Sample sizes at run time: H-EED-1 n=28, H-EED-2 n=41; promotion gate is N>=30.",
+    "H-EED-1 is under-powered (n=28): the frozen sample gate caps the verdict at LOW_N; a positive sign at this N proves nothing — every prior session hit the same wall.",
     "Multiple comparisons: this is the fourth independent hypothesis family in this repo; raw p-values are reported and a lone p<0.05 would not constitute discovery without prospective confirmation.",
     "Fees use the frozen standard taker formula without series overrides (erratum §3); any fee-free series present makes reported costs conservative (higher than actual).",
     "H-EED-1 entries are the model ask at alert time — an observed quote, but fills are assumed at that price with no queue/latency model; the ±1¢/±2¢ stress is the only slippage model.",
