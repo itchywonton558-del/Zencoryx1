@@ -60,6 +60,22 @@ test('integration status never fabricates remote evidence or account activity', 
     assert.ok(status.fullNpmCheck.details);
     assert.match(status.fullNpmCheck.scope, /exact pushed-head evidence must come from GitHub Actions/);
   }
+  if (status.workflow.status === 'PASS') {
+    assert.match(status.workflow.headSha, /^[0-9a-f]{40}$/);
+    assert.match(status.workflow.scope, /exact head [0-9a-f]{7} before this status-only refresh; later heads require new runs/);
+    assert.equal(status.workflow.pushConclusion, 'success');
+    assert.equal(status.workflow.pullRequestConclusion, 'success');
+    assert.ok(status.workflow.pushRunUrl.includes(status.workflow.pushRunId));
+    assert.ok(status.workflow.pullRequestRunUrl.includes(status.workflow.pullRequestRunId));
+    assert.ok(status.workflow.dashboardRunUrl);
+    assert.ok(status.workflow.demoExecRunUrl);
+  }
+  if (status.workflow.legacyEvaluate) {
+    assert.ok(status.workflow.legacyEvaluate.url.includes(status.workflow.legacyEvaluate.runId));
+    assert.ok(status.workflow.legacyEvaluate.conclusion);
+    assert.match(status.workflow.legacyEvaluate.scope, /UNRELATED_EXISTING_SESSION/);
+    assert.ok(status.workflow.legacyEvaluate.localReproduction);
+  }
   if (status.workflow.manualRunId) {
     assert.ok(status.workflow.manualRunUrl);
     assert.ok(status.workflow.conclusion);

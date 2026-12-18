@@ -36,13 +36,42 @@ function layout(title, current, body) {
 
 function integrationTable(status) {
   const fullCheck = status.fullNpmCheck;
+  const workflow = status.workflow;
   const fullCheckEvidence = [fullCheck.runAt, fullCheck.commit ? `commit ${fullCheck.commit}` : null, fullCheck.details, fullCheck.scope].filter(Boolean).map(esc).join('<br>') || 'No completion evidence recorded';
+  const workflowEvidence = [
+    workflow.scope ? esc(workflow.scope) : null,
+    workflow.headSha ? `head <code>${esc(workflow.headSha)}</code>` : null,
+    workflow.pushRunUrl ? external(workflow.pushRunUrl, `push audit ${esc(workflow.pushConclusion || '')}`) : null,
+    workflow.pullRequestRunUrl ? external(workflow.pullRequestRunUrl, `PR audit ${esc(workflow.pullRequestConclusion || '')}`) : null,
+    workflow.dashboardRunUrl ? external(workflow.dashboardRunUrl, 'dashboard validation') : null,
+    workflow.demoExecRunUrl ? external(workflow.demoExecRunUrl, 'demo exec validation') : null,
+    workflow.manualRunUrl ? external(workflow.manualRunUrl, 'manual run') : null,
+  ].filter(Boolean).join('<br>') || esc(workflow.manualRunId || 'No Actions run ID recorded');
+  const legacy = workflow.legacyEvaluate;
+  const legacyEvidence = legacy ? [
+    external(legacy.url, `legacy run ${legacy.runId}`),
+    esc(legacy.scope),
+    esc(legacy.localReproduction),
+    esc(legacy.logDownloadError),
+  ].filter(Boolean).join('<br>') : 'No legacy check recorded';
+  const pr = status.pullRequest;
+  const prEvidence = [
+    pr.url ? external(pr.url, `PR #${esc(pr.number)}`) : 'No PR URL recorded',
+    pr.headSha ? `head <code>${esc(pr.headSha)}</code>` : null,
+    pr.mergeable ? esc(pr.mergeable) : null,
+    pr.mergeStateStatus ? esc(pr.mergeStateStatus) : null,
+  ].filter(Boolean).join('<br>');
+  const pagesEvidence = [
+    status.pages.url ? external(status.pages.url, 'Open deployed page') : 'No deployed URL verified',
+    status.pages.runUrl ? external(status.pages.runUrl, 'Pages run') : null,
+  ].filter(Boolean).join('<br>');
   const rows = [
     ['Targeted synthetic/artifact tests', status.targetedTests.status, esc(status.targetedTests.note)],
     ['Full local `npm run check`', fullCheck.status, fullCheckEvidence],
-    ['GitHub workflow', status.workflow.status, status.workflow.manualRunUrl ? external(status.workflow.manualRunUrl, 'Open run evidence') : esc(status.workflow.manualRunId || 'No Actions run ID recorded')],
-    ['Pull request', status.pullRequest.state, status.pullRequest.url ? external(status.pullRequest.url, 'Open PR') : 'No PR URL recorded'],
-    ['GitHub Pages', status.pages.status, status.pages.url ? external(status.pages.url, 'Open page') : 'No deployed URL verified'],
+    ['GitHub workflow', workflow.status, workflowEvidence],
+    ['Legacy concurrent session check', legacy?.conclusion || 'NOT_RUN', legacyEvidence],
+    ['Pull request', pr.state, prEvidence],
+    ['GitHub Pages', status.pages.status, pagesEvidence],
     ['Vercel', status.vercel.status, esc(status.vercel.operations)],
     ['Shared navigation', status.sharedNavigation, 'No shared root navigation file edited by this session'],
   ];
@@ -121,7 +150,7 @@ node --test scripts/strategy-lab/test.mjs</pre>${integration}</section>
   const limitations = `<h1>Limitations and evidence boundaries</h1>${commonDecision}<section><h2>What this audit cannot establish</h2><ul>${limitationItems.map((item) => `<li>${esc(item)}</li>`).join('')}</ul></section>
     <section><h2>Data availability and causal execution</h2><p>Compact candles omit some explicit open fields when open equals close. Missing opens are treated as unavailable rather than substituted with closes, so simulated fill availability is conservative and incomplete. Candle opens still do not establish depth, queue position, quote freshness, or a real fill.</p><p>Forward processing records the actual delayed quote-observation time as paper entry and requires settlement after that time. Missing first books, stale signals/quotes, insufficient depth, history revisions, and ordering conflicts fail closed or block acceptance.</p><p>${repo('scripts/session-1c3faa12/FORWARD_INPUT.md', 'Sealed input and timing contract')} · ${external('https://docs.kalshi.com/api-reference/market/get-market-candlesticks', 'Candlestick reference')}</p></section>
     <section><h2>Fees and account reconstruction</h2><p>The general fee schedule and rounding documentation were reviewed, but the repository override map is not exhaustive. In particular, <code>KXSUPERBOWLHEADLINE</code> was observed with multipliers 1/1 while absent from the repository override map; this is a coverage flag, not a claim that every series was reviewed. Direct/non-direct balance precision and rounding fees/rebates require account-level reconciliation.</p><p>${external('https://kalshi.com/docs/kalshi-fee-schedule.pdf', 'Official fee schedule PDF')} · ${external('https://docs.kalshi.com/getting_started/fee_rounding.md', 'Official fee rounding')} · ${external('https://kalshi.com/fee-schedule', 'Non-standard series index')}</p></section>
-    <section><h2>Integration and operations</h2>${integration}<p>GitHub Actions schedules can be delayed and queued jobs dropped under high load; this workflow intentionally defines no schedule. ${external('https://github.com/github/docs/blob/main/data/reusables/actions/schedule-delay.md', 'GitHub schedule-delay note')}.</p><p>No Vercel deployment or setting was changed or verified. No external-app writes, authenticated Kalshi reads, real orders, actual fills, or production deployment are claimed.</p></section>`;
+    <section><h2>Integration and operations</h2>${integration}<p>GitHub Actions schedules can be delayed and queued jobs dropped under high load; this workflow intentionally defines no schedule. ${external('https://github.com/github/docs/blob/main/data/reusables/actions/schedule-delay.md', 'GitHub schedule-delay note')}.</p><p>GitHub's PR rollup separately records automatic Vercel build-rate-limit contexts; no direct Vercel deployment or setting was changed or verified. The unrelated legacy session failure is retained in the evidence table and is not hidden or counted as a passing check. No external-app writes, authenticated Kalshi reads, real orders, actual fills, or production deployment are claimed.</p></section>`;
 
   const flaggedRows = [
     ['BLOCKER', 'No proven profitable strategy', 'All cohorts remain insufficient; overall headline is NO_STRATEGY_PROVEN_PROFITABLE.', 'Do not deploy or advertise returns.', repo('data/session-1c3faa12/results.json', 'results.json')],
@@ -133,7 +162,7 @@ node --test scripts/strategy-lab/test.mjs</pre>${integration}</section>
     ['MEDIUM', 'Fragile isolated daily positive', 'One +$0.03 event disappears under slippage and extra delay; LOEO remainder is zero.', 'Do not generalize from one event.', repo('data/session-1c3faa12/results.json', 'Daily scenarios')],
     ['MEDIUM', 'Drawdown mark gaps', 'Hourly base has 14 missing marks; observed-only sensitivity differs and no threshold gate was registered.', 'Obtain valid liquidation bids and pre-register a drawdown gate before acceptance.', repo('scripts/session-1c3faa12/protocol.json', 'Drawdown protocol')],
     ['MEDIUM', 'Seal is not provenance', 'Owner-supplied historyComplete and collectedAt cannot be verified by hashing alone.', 'Independently review original API responses and collection logs before scoring.', repo('scripts/session-1c3faa12/FORWARD_INPUT.md', 'Trust boundary')],
-    ['INTEGRATION', 'Actions / Pages / PR / Vercel', `${status.workflow.status}; ${status.pages.status}; ${status.pullRequest.state}; Vercel ${status.vercel.status}.`, 'Record run/deployment URLs only after they exist and are fetched.', repo('data/session-1c3faa12/integration-status.json', 'Integration status')],
+    ['INTEGRATION', 'Actions / legacy / Pages / PR / Vercel', `Audit ${status.workflow.status}; legacy ${status.workflow.legacyEvaluate?.conclusion || 'NOT_RUN'}; ${status.pages.status}; PR ${status.pullRequest.state}; Vercel ${status.vercel.status}.`, 'The legacy owner must repair its stale evidence. Record Pages only after deployment and fetch; no direct Vercel operation is authorized.', repo('data/session-1c3faa12/integration-status.json', 'Integration status')],
     ['CONCURRENCY', 'Shared and concurrent work', 'Merged session 8e42d440 is distinct prior art; PR #187/#188/#189 ownership boundaries remain.', 'Preserve concurrent files and shared navigation; rebase/union only append-only coordination conflicts after review.', repo('COORDINATION.md', 'Coordination board')],
   ];
   const flagged = `<h1>Flagged review register</h1>${commonDecision}<section><h2>Open blockers and required actions</h2><div class="scroll"><table><thead><tr><th>Severity</th><th>Item</th><th>Observed issue</th><th>Required action</th><th>Source</th></tr></thead><tbody>${flaggedRows.map((row) => `<tr><td>${badge(row[0], row[0] === 'BLOCKER' ? 'fail' : 'review')}</td><td>${esc(row[1])}</td><td>${esc(row[2])}</td><td>${esc(row[3])}</td><td>${row[4]}</td></tr>`).join('')}</tbody></table></div></section><section><h2>Acceptance remains closed</h2><p class="danger"><strong>No paper or live acceptance is granted.</strong> Closing this register requires genuine forward evidence, robustness, fee/account reconciliation, independent integration review, and explicit source-linked evidence. This harness can never emit live-trading acceptance.</p></section>`;
