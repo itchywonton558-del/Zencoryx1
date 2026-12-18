@@ -2999,7 +2999,7 @@ EFBD replay done: node scripts/efbd.mjs checked 65 market URL patterns, counts a
 |---|---|---|---|---|
 | E311-1 inspect board, open scopes and reproduce tests | done | e3118877 | `COORDINATION.md` | Checked open PR file lists; full check passed after `npm ci`; targeted suite reproduced 1 stale count assertion (61/62). |
 | E311-2 correct snapshot-dependent scanner assertions | done | e3118877 | `tests/session-90276244-core.test.mjs` | Derives eligible leader count from active in-scope fixture rows; checks unique leader events and derives rotation slicing from leader counts. |
-| E311-3 rerun targeted and full verification, PR/Pages record | in progress | e3118877 | `tests/session-90276244-core.test.mjs`, `COORDINATION.md` | Targeted demo/strategy suite 62/62; `npm run check` PASS; PR/Pages record pending. |
+| E311-3 rerun targeted and full verification, PR/Pages record | done | e3118877 | `tests/session-90276244-core.test.mjs`, `COORDINATION.md` | PR #181 merged; required GitHub checks passed; a subsequent Pages run on a later main commit succeeded and Pages API reports built. |
 
 ### E311 rebase note (2026-12-18)
 - `git pull --rebase origin main` encountered append-only `COORDINATION.md` conflicts with concurrent session `efbd3a5a` and a later E311 progress append. Resolved by preserving the concurrent session's record, recording the resolution, and retaining the E311 completion evidence; no other session text was discarded.
@@ -3131,3 +3131,24 @@ Claim: isolated execution-evidence acceptance audit (`reports/03ce53fc/`, `scrip
 - **Automation follow-up:** initial post-merge scheduled workflow successfully ran the lab and targeted tests but its attempt to publish refreshed JSON directly to `main` failed (run `50247163046`, publish step). The reason could not be verified from logs (GitHub log endpoint returned EOF). To prevent unsafe/concurrent writes and recurring red runs, workflow changed to read-only permissions and artifact-only uploads, retention 30 days. It still replays committed snapshot data every 30 minutes; it does **not** refresh the static Pages data or contact Kalshi. This is explicitly reflected in the executive summary and is a limitation, not a live-bot claim.
 - **Final research outcome:** H-79-1 n=54 net −$14.7217 REJECTED; H-79-2 n=71 net −$3.5879 REJECTED. The paper ledger is simulated only, no orders/account claims. Kalshi API/docs unreachable; supplied private key was not used and must be rotated.
 - **Task status:** 79-1 through 79-5 done for PR #185 and Pages publication. Follow-up workflow hardening is a separate small PR on the same Arena-fixed branch; no branch switch.
+### E311 close-out — PR #181, merge and Pages (2026-12-18)
+- **PR:** [#181](https://github.com/itchywonton558-del/Zencoryx1/pull/181), `test: derive scanner expectations from current fixture`; merged to `main` at `2026-12-18T07:15:44Z` as `e06e78b19ecc2979d3f208bd6616761a2c82de6c`.
+- **Checks:** GitHub `validate`, `evaluate`, `isolated-tests`, and `public-release-probe` passed. Four Vercel status contexts were reported as failed with `upgradeToPro=build-rate-limit` targets. This session used GitHub only and did not inspect or change Vercel; deployment health there remains unverified and this tooling limitation is logged for manual review. Those contexts are separate from GitHub Pages.
+- **Pages:** concurrent main updates canceled several intermediate Pages runs; a later run [50246935217](https://github.com/itchywonton558-del/Zencoryx1/actions/runs/50246935217) completed with build, deploy and status-report jobs successful. The run used main SHA `eb974574fcb72868fa28dbb1d04e0eed902061d9`, which is later than and includes PR #181. GitHub Pages API reported `status=built`, source `main:/`; GitHub Contents API confirmed the updated scanner test is present on main. No direct browser fetch of the published page was made.
+- **Final test record:** full `npm run check` passed; targeted session/demo suite 62/62 passed; no code or strategy runtime changes. No live account read, Kalshi API call, order, external app write, or profitability claim. The user-supplied Demo signing key remains treated as exposed and should be revoked/rotated before authenticated use.
+
+
+### E311 coordination rebase note (2026-12-18)
+- A rebase against concurrent main update `79dbc82d` conflicted only on append-only `COORDINATION.md`. Both the `79dbc82d` active-session claim and E311 close-out were retained; no other session record was removed.
+
+
+### E311 shared-log conflict note (2026-12-18)
+- The follow-up PR rebase encountered a second append-only coordination conflict as session `79dbc82d` added its PR #184/Pages close-out. Kept both that session’s completion evidence and E311’s prior completion record verbatim.
+
+
+### E311 shared-log conflict note (2026-12-18, follow-up)
+- Rebase against the subsequent main update `e269dfa` conflicted only on the shared append-only log; retained its Pages recovery update and the full E311 PR/merge record.
+
+
+### E311 shared-log conflict note (2026-12-18, integration append)
+- Rebase against main update `32828c4` conflicted only on `COORDINATION.md` due concurrent session `678fb3c7` completion text. Preserved both session records in full.
