@@ -44,6 +44,13 @@ async function fetchOne(t) {
     rec.http_status = res.status;
     rec.content_type = res.headers.get('content-type');
     rec.access_control_allow_origin = res.headers.get('access-control-allow-origin');
+    rec.cache_control = res.headers.get('cache-control');
+    rec.ratelimit = {
+      limit: res.headers.get('x-ratelimit-limit'),
+      remaining: res.headers.get('x-ratelimit-remaining'),
+      reset: res.headers.get('x-ratelimit-reset'),
+      cost: res.headers.get('x-ratelimit-cost'),
+    };
     rec.bytes = buf.length;
     rec.sha256 = createHash('sha256').update(buf).digest('hex');
     const max = t.max_bytes ?? 4_000_000;
