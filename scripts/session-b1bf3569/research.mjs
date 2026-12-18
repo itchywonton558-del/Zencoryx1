@@ -6,7 +6,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import path from 'node:path';
 import { CATEGORY_LABELS, isoFromSec, rng, round } from './lib/core.mjs';
-import { buildSeries, dayNet, simulate, tradeNet, tradeNetWithSide } from './lib/engine.mjs';
+import { adjustRedenominations, buildSeries, dayNet, simulate, tradeNet, tradeNetWithSide } from './lib/engine.mjs';
 import { blockBootstrapMean, holm, maxDrawdown, mean, quantile, sampleSd, sharpeDaily, sum, tStat } from './lib/stats.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
@@ -14,6 +14,8 @@ const DIR = path.join(ROOT, 'data/session-b1bf3569/research');
 const regBuf = await readFile(path.join(ROOT, 'scripts/session-b1bf3569/hypotheses.json'));
 const REG = JSON.parse(regBuf.toString('utf8'));
 const regSha = createHash('sha256').update(regBuf).digest('hex');
+const { amendments: _amendments, ...regCore } = REG;
+const regCoreSha = createHash('sha256').update(JSON.stringify(regCore)).digest('hex');
 const gz = await readFile(path.join(DIR, 'dataset.json.gz'));
 const ds = JSON.parse(gunzipSync(gz).toString('utf8'));
 const dsSha = createHash('sha256').update(gz).digest('hex');
@@ -21,7 +23,7 @@ const dsSha = createHash('sha256').update(gz).digest('hex');
 const FEE = REG.execution_model.taker_fee_rate_per_side;
 const NOTIONAL = REG.execution_model.notional_per_leg_usd;
 const MAX_OPEN = REG.execution_model.max_open_positions_per_hypothesis;
-const S = buildSeries(ds, { maxSpread: REG.bars.max_spread, minBars: REG.universe.min_bars });
+const adjusted = adjustRedenominations(ds, { maxSpread: REG.bars.max_spread });
 const unitOf = (t) => (t.group ? `${t.group}@${t.decision_ts}` : t.id);
 
 function evaluate(sim, seedIdx) {
@@ -100,8 +102,10 @@ function evaluate(sim, seedIdx) {
 }
 
 const retro = REG.hypotheses.filter((h) => h.retrospective);
-const results = {}; const allTrades = {};
 const started = Date.now();
+
+function runAll(S, label) {
+const results = {}; const allTrades = {};
 retro.forEach((h, i) => {
   const base = simulate(h.id, S, h.params, { delay: 0, notional: NOTIONAL, maxOpen: MAX_OPEN });
   const ev = evaluate(base, i);
@@ -113,7 +117,7 @@ retro.forEach((h, i) => {
     return { override: over, legs: sim.trades.length, total_net: round(sum(sim.trades.map((t) => tradeNet(t, FEE, 1))), 2), mean_daily_net: round(mean(series), 4), days: series.length };
   });
   results[h.id] = ev; allTrades[h.id] = base.trades;
-  console.log(`${h.id}: legs ${ev.legs_total}, units closed ${ev.units_closed}, days ${ev.days}, total net ${ev.total_net}, p ${ev.bootstrap.p_mean_le_zero}`);
+  console.log(`[${label}] ${h.id}: legs ${ev.legs_total}, units closed ${ev.units_closed}, days ${ev.days}, total net ${ev.total_net}, p ${ev.bootstrap.p_mean_le_zero}`);
 });
 
 // Holm across the retrospective family, then the frozen verdict mapping.
@@ -142,6 +146,20 @@ retro.forEach((h, i) => {
   else r.verdict = 'INCONCLUSIVE';
   r.failed_gates = gates.filter((x) => !x.pass).map((x) => x.gate);
 });
+return { results, allTrades };
+}
+
+const S_RAW = buildSeries(ds, { maxSpread: REG.bars.max_spread, minBars: REG.universe.min_bars });
+const S = buildSeries(adjusted.ds, { maxSpread: REG.bars.max_spread, minBars: REG.universe.min_bars });
+const asRegistered = runAll(S_RAW, 'as registered');
+const amended = runAll(S, 'amended A1');
+const results = amended.results; const allTrades = amended.allTrades;
+const ORDER = ['REJECTED_NET', 'INSUFFICIENT_SAMPLE', 'INCONCLUSIVE', 'SUPPORTED_ON_DEMO'];
+for (const h of retro) {
+  const a = asRegistered.results[h.id].verdict; const b = results[h.id].verdict;
+  results[h.id].verdict_as_registered = a; results[h.id].verdict_amended = b;
+  results[h.id].published_verdict = ORDER.indexOf(a) <= ORDER.indexOf(b) ? a : b;
+}
 
 const universe = {
   markets_in_dataset: Object.keys(ds.markets).length, markets_used: S.names.length, min_bars: REG.universe.min_bars,
@@ -154,16 +172,18 @@ const universe = {
 
 const out = {
   session: 'b1bf3569', generated_at: new Date().toISOString(),
-  registry: { sha256: regSha, frozen_at: REG.frozen_at, version: REG.version, amendments: REG.amendments.length },
+  registry: { sha256: regSha, frozen_core_sha256: regCoreSha, frozen_at: REG.frozen_at, version: REG.version, amendments: REG.amendments },
+  amendment_A1: { events: adjusted.events.map((e) => ({ ...e, bar_end_iso: isoFromSec(e.bar_end_ts) })) },
   dataset: { sha256_gz: dsSha, generated_at: ds.generated_at, source: ds.source, window: [isoFromSec(ds.start_ts), isoFromSec(ds.end_ts)] },
   assumptions: { taker_fee_rate_per_side: FEE, notional_per_leg_usd: NOTIONAL, impact: 'per-market depth walk measured at research time', funding_sign: 'positive rate: longs pay shorts (assumed)' },
   universe, category_labels: CATEGORY_LABELS,
   hypotheses: REG.hypotheses.map((h) => ({ id: h.id, name: h.name, claim: h.claim, rule: h.rule, params: h.params, retrospective: h.retrospective, retrospective_reason: h.retrospective_reason || null })),
   results,
+  results_as_registered: Object.fromEntries(retro.map((h) => { const { daily, ...rest } = asRegistered.results[h.id]; return [h.id, rest]; })),
   verdict_definitions: REG.verdicts,
   runtime_ms: Date.now() - started,
 };
 await writeFile(path.join(DIR, 'results.json'), `${JSON.stringify(out)}\n`);
-const tr = gzipSync(Buffer.from(JSON.stringify({ session: 'b1bf3569', registry_sha256: regSha, dataset_sha256_gz: dsSha, columns: 'see scripts/session-b1bf3569/lib/engine.mjs tradeRow()', trades: allTrades })), { level: 9 });
+const tr = gzipSync(Buffer.from(JSON.stringify({ session: 'b1bf3569', registry_sha256: regSha, dataset_sha256_gz: dsSha, columns: 'see scripts/session-b1bf3569/lib/engine.mjs tradeRow()', trades_amended_A1: allTrades, trades_as_registered: asRegistered.allTrades })), { level: 9 });
 await writeFile(path.join(DIR, 'backtest-trades.json.gz'), tr);
-console.log(JSON.stringify(Object.fromEntries(retro.map((h) => [h.id, { verdict: results[h.id].verdict, total_net: results[h.id].total_net, p_adj: results[h.id].holm_adjusted_p }]))));
+console.log(JSON.stringify({ a1_events: adjusted.events.length, ...Object.fromEntries(retro.map((h) => [h.id, { published: results[h.id].published_verdict, as_registered: [asRegistered.results[h.id].verdict, asRegistered.results[h.id].total_net], amended: [results[h.id].verdict, results[h.id].total_net], p_adj: results[h.id].holm_adjusted_p }])) }));

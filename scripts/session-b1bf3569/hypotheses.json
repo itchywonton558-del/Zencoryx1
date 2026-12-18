@@ -128,5 +128,17 @@
     "definition": "The live paper ledger written by the bot after the freeze is the out-of-sample record. The same rules, sizes and cost assumptions apply, except that live fills walk the real public order book instead of using the impact estimate.",
     "minimum_before_any_claim": "30 closed forward trades and 20 forward days per hypothesis."
   },
-  "amendments": []
+  "amendments": [
+    {
+      "id": "A1",
+      "logged_at": "2026-12-18T08:05:00Z",
+      "after_first_results": true,
+      "type": "data integrity (not a rule change)",
+      "finding": "The first evaluation showed gains of about 90 USD per 100 USD leg on short positions in KXETHPERP1 and KXXRPPERP1 on 2026-09-14. The candles show that Kalshi re-denominated four DEMO perps by a factor of ten on 2026-09-14/15 (KXETHPERP1, KXXRPPERP1, KXXLMPERP1, KXBCHPERP1; each after a gap with no usable quotes). A holder would not have realised that as profit or loss.",
+      "rule": "Level shift = consecutive usable mids differing by a factor in [8,12] or its inverse AND the medians of the 24 usable bars before and after differing by the same kind of factor. Every earlier price of that market (bars and funding mark prices) is multiplied by the power of ten, like a split adjustment. Nothing else changes.",
+      "direction_of_effect": "Removes artefact gains from XA-H1, XA-H2 and XA-H4, i.e. makes the published numbers less favourable.",
+      "reporting": "Both evaluations are published: as registered (raw candles) and amended (A1). The verdict shown for a hypothesis is the LESS favourable of the two.",
+      "not_adjusted": "KXLINKPERP1 swings of 2-4x within hours with usable quotes and funding at the +/-2% cap. They are not a persistent level shift, so they stay in the data and are flagged as a demo anomaly."
+    }
+  ]
 }

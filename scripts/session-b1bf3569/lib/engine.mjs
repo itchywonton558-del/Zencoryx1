@@ -394,3 +394,48 @@ export function tradeNetWithSide(t, side, fee, impactMult) {
   const exit = side > 0 ? t.exit_bid : t.exit_ask;
   return side * t.qty * (exit - entry) - t.funding_pnl - fee * t.fee_notional - impactMult * t.impact_w;
 }
+
+// ---------------------------------------------------------------------------
+// Amendment A1 (data integrity, logged in hypotheses.json → amendments).
+// Kalshi re-denominated some DEMO perps by a factor of ten (contract-size change). A raw
+// candle series shows that as a 90% "price move", which no holder would have realised.
+// Detection: consecutive usable mids differ by a factor in [8,12] (or its inverse) AND the
+// medians of the 24 usable bars before and after differ by the same kind of factor.
+// Treatment: like a stock-split adjustment — every earlier price of that market (bars and
+// funding mark prices) is multiplied by the power of ten, so the series is continuous.
+// ---------------------------------------------------------------------------
+export function adjustRedenominations(ds, { maxSpread = 0.01, window = 24 } = {}) {
+  const inBand = (r) => (r >= 8 && r <= 12) || (r >= 1 / 12 && r <= 1 / 8);
+  const median = (a) => { const s = [...a].sort((x, y) => x - y); const n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
+  const events = []; const bars = { ...ds.bars }; const funding = { ...(ds.funding || {}) };
+  for (const t of Object.keys(ds.bars)) {
+    const src = ds.bars[t];
+    const usable = [];
+    src.forEach((b, i) => { if (usableQuote(b[BAR.BC], b[BAR.AC], maxSpread)) usable.push([i, (b[BAR.BC] + b[BAR.AC]) / 2]); });
+    const found = [];
+    for (let k = 1; k < usable.length; k += 1) {
+      const r = usable[k][1] / usable[k - 1][1];
+      if (!inBand(r)) continue;
+      const before = median(usable.slice(Math.max(0, k - window), k).map((x) => x[1]));
+      const after = median(usable.slice(k, k + window).map((x) => x[1]));
+      if (before === null || after === null || !inBand(after / before)) continue;
+      found.push({ barIndex: usable[k][0], factor: r > 1 ? 10 : 0.1, ratio: r, prevIndex: usable[k - 1][0] });
+    }
+    if (!found.length) continue;
+    const out = src.map((b) => b.slice());
+    const f = (funding[t] || []).map((x) => x.slice());
+    for (const e of found) {
+      // open quotes of the event bar still belong to the old denomination when the bar opened before the change
+      for (let i = 0; i < e.barIndex; i += 1) for (const c of [BAR.BO, BAR.AO, BAR.BC, BAR.AC, BAR.PC]) if (out[i][c] !== null) out[i][c] = round(out[i][c] * e.factor, 6);
+      const evBar = out[e.barIndex];
+      const openMid = evBar[BAR.BO] !== null && evBar[BAR.AO] !== null ? (evBar[BAR.BO] + evBar[BAR.AO]) / 2 : null;
+      const closeMid = (evBar[BAR.BC] + evBar[BAR.AC]) / 2;
+      if (openMid !== null && inBand(closeMid / openMid)) for (const c of [BAR.BO, BAR.AO]) evBar[c] = round(evBar[c] * e.factor, 6);
+      const cutTs = src[e.barIndex][BAR.T];
+      for (const row of f) if (row[0] < cutTs && row[2] !== null) row[2] = round(row[2] * e.factor, 6);
+      events.push({ ticker: t, bar_end_ts: cutTs, previous_usable_bar_ts: src[e.prevIndex][BAR.T], observed_ratio: round(e.ratio, 4), factor_applied_to_earlier_prices: e.factor });
+    }
+    bars[t] = out; funding[t] = f;
+  }
+  return { ds: { ...ds, bars, funding }, events };
+}
