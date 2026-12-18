@@ -26,7 +26,7 @@
 
   <h1>Paper portfolio — forward ledger of H-65CD-1</h1>
   <p class="lead">Simulated paper trades only: 1 contract per event, filled at the observed YES ask, fee = cent-rounded taker fee, held to settlement.
-  No order is placed; the loop reads public unauthenticated demo data only. Generated 2026-12-18 07:49:00Z · source <code>live-demo-rest</code> · runs 5.</p>
+  No order is placed; the loop reads public unauthenticated demo data only. Generated 2026-12-18 07:51:42Z · source <code>live-demo-rest</code> · runs 6.</p>
   <div class="disclaimer">⚠️ Research on Kalshi <b>demo</b> data (mock funds, <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">official demo environment ↗</a>).
 No real money, no live orders, no profitability claim — <b>not financial advice</b>. Where a value cannot be verified from an official source it is left blank and listed on <a href="flagged.html">Flagged for review</a>.</div>
 
@@ -122,23 +122,22 @@ No real money, no live orders, no profitability claim — <b>not financial advic
   <div class="table-scroll"><table class="data">
     <thead><tr><th>Metric</th><th>Value</th></tr></thead>
     <tbody>
-      <tr><td>Markets scanned (all returned for the 1–24 h close window)</td><td class="num">15,000</td></tr>
-      <tr><td>Markets inside 1–24 h window</td><td class="num">15,000</td></tr>
-      <tr><td>Markets with a valid two-sided quote (not MVE, 0 &lt; bid &lt; ask &lt; 1)</td><td class="num">31</td></tr>
+      <tr><td>Markets scanned (all returned for the 1–24 h close window)</td><td class="num">18,000</td></tr>
+      <tr><td>Markets inside 1–24 h window</td><td class="num">18,000</td></tr>
+      <tr><td>Markets with a valid two-sided quote (not MVE, 0 &lt; bid &lt; ask &lt; 1)</td><td class="num">0</td></tr>
       <tr><td><b>Cheap-YES candidates (frozen rule)</b></td><td class="num">0</td></tr>
       <tr><td>Out-of-topic candidates skipped by the forward topic scope</td><td class="num">—</td></tr>
       <tr><td>Cheap-NO candidates (control arm, not traded in paper)</td><td class="num">0</td></tr>
       <tr><td>Opened this run</td><td class="mono">none</td></tr>
       <tr><td>Exchange status</td><td>exchange_active=true, trading_active=true</td></tr>
-      <tr><td>Sweep coverage</td><td><span class="chip">not recorded</span></td></tr>
+      <tr><td>Sweep coverage</td><td><span class="chip warn">incomplete — page cap hit</span> · 18 pages · windows [18,0,0,0]</td></tr>
       <tr><td>Candidate topics</td><td>—</td></tr>
-      <tr><td>Source</td><td>live-demo-rest at 2026-12-18 07:49:00Z</td></tr>
+      <tr><td>Source</td><td>live-demo-rest at 2026-12-18 07:51:42Z</td></tr>
     </tbody>
   </table></div>
   <h3>Why in-window markets did not qualify</h3>
-  <div class="table-scroll"><table class="data"><thead><tr><th>Reason</th><th class="num">count</th></tr></thead><tbody><tr><td>no yes_bid (one-sided book)</td><td class="num">11390</td></tr><tr><td>status=initialized</td><td class="num">3445</td></tr><tr><td>status=inactive</td><td class="num">75</td></tr><tr><td>yes_ask at bound (0 or 1)</td><td class="num">59</td></tr><tr><td>yes_ask # &gt; #</td><td class="num">31</td></tr></tbody></table></div>
-  <h3>Lowest valid YES asks in the window (closest to the $0.05 threshold)</h3>
-  <div class="table-scroll"><table class="data"><thead><tr><th>Ticker</th><th class="num">yes bid</th><th class="num">yes ask</th><th class="num">vol 24h</th><th class="num">h to close</th><th>Source</th></tr></thead><tbody><tr><td class="mono">KXWTIW-26DEC1814-B80.50</td><td class="num">0.02</td><td class="num">0.36</td><td class="num">0</td><td class="num">11.6831</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTIW-26DEC1814-B80.50" target="_blank" rel="noopener">Demo API ↗</a></td></tr><tr><td class="mono">KXWTIW-26DEC1814-B78.50</td><td class="num">0.17</td><td class="num">0.84</td><td class="num">0</td><td class="num">11.6831</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTIW-26DEC1814-B78.50" target="_blank" rel="noopener">Demo API ↗</a></td></tr><tr><td class="mono">KXWTIW-26DEC1814-B79.50</td><td class="num">0.18</td><td class="num">0.84</td><td class="num">0</td><td class="num">11.6831</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTIW-26DEC1814-B79.50" target="_blank" rel="noopener">Demo API ↗</a></td></tr><tr><td class="mono">KXWTIW-26DEC1814-B81.50</td><td class="num">0.2</td><td class="num">0.95</td><td class="num">0</td><td class="num">11.6831</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTIW-26DEC1814-B81.50" target="_blank" rel="noopener">Demo API ↗</a></td></tr><tr><td class="mono">KXWTIW-26DEC1814-B82.50</td><td class="num">0.08</td><td class="num">0.95</td><td class="num">0</td><td class="num">11.6831</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTIW-26DEC1814-B82.50" target="_blank" rel="noopener">Demo API ↗</a></td></tr><tr><td class="mono">KXINXU-26DEC18H1500-T7139.9999</td><td class="num">0.02</td><td class="num">0.98</td><td class="num">12</td><td class="num">12.1831</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXINXU-26DEC18H1500-T7139.9999" target="_blank" rel="noopener">Demo API ↗</a></td></tr><tr><td class="mono">KXINXU-26DEC18H1500-T7144.9999</td><td class="num">0.02</td><td class="num">0.98</td><td class="num">8</td><td class="num">12.1831</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXINXU-26DEC18H1500-T7144.9999" target="_blank" rel="noopener">Demo API ↗</a></td></tr><tr><td class="mono">KXINXU-26DEC18H1500-T7149.9999</td><td class="num">0.02</td><td class="num">0.98</td><td class="num">8</td><td class="num">12.1831</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXINXU-26DEC18H1500-T7149.9999" target="_blank" rel="noopener">Demo API ↗</a></td></tr><tr><td class="mono">KXINXU-26DEC18H1500-T7154.9999</td><td class="num">0.02</td><td class="num">0.98</td><td class="num">3</td><td class="num">12.1831</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXINXU-26DEC18H1500-T7154.9999" target="_blank" rel="noopener">Demo API ↗</a></td></tr><tr><td class="mono">KXINXU-26DEC18H1500-T7159.9999</td><td class="num">0.02</td><td class="num">0.98</td><td class="num">1</td><td class="num">12.1831</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXINXU-26DEC18H1500-T7159.9999" target="_blank" rel="noopener">Demo API ↗</a></td></tr></tbody></table></div>
+  <div class="table-scroll"><table class="data"><thead><tr><th>Reason</th><th class="num">count</th></tr></thead><tbody><tr><td>no yes_bid (one-sided book)</td><td class="num">13096</td></tr><tr><td>status=initialized</td><td class="num">4903</td></tr><tr><td>yes_ask at bound (0 or 1)</td><td class="num">1</td></tr></tbody></table></div>
+  
   
 
 <footer class="site">
