@@ -1,18 +1,18 @@
 {
   "schema": "zencoryx-strategy-lab-v1",
-  "generatedAt": 1797580498,
-  "generatedIso": "2026-12-18T07:54:58.072Z",
-  "snapshotIso": "2026-12-18T07:54:18.000Z",
+  "generatedAt": 1797580739,
+  "generatedIso": "2026-12-18T07:58:59.097Z",
+  "snapshotIso": "2026-12-18T07:57:58.000Z",
   "environment": "demo",
   "dataSummary": {
     "historyMarkets": 125,
-    "observations": 2274,
-    "spanHours": 194.9,
+    "observations": 2290,
+    "spanHours": 195,
     "startIso": "2026-12-10T05:00:00.000Z",
-    "endIso": "2026-12-18T07:54:18.000Z",
+    "endIso": "2026-12-18T07:57:58.000Z",
     "resolutions": 146,
     "alerts": 400,
-    "orderbooks": 44,
+    "orderbooks": 45,
     "marketsScanned": 875
   },
   "feeSchedule": {
@@ -58,16 +58,16 @@
       "https://kalshi.com/research/kalshi-research-calibration.pdf"
     ]
   },
-  "executiveFinding": "Zero strategies earn a ROBUST verdict on the current Kalshi demo dataset (2274 observations across 125 markets, 146 pre-existing resolutions). Do not deploy real capital on these signals until prospective two-sided ticks reach statistical power (N≥30 closed trades per hypothesis).",
+  "executiveFinding": "Zero strategies earn a ROBUST verdict on the current Kalshi demo dataset (2290 observations across 125 markets, 146 pre-existing resolutions). Do not deploy real capital on these signals until prospective two-sided ticks reach statistical power (N≥30 closed trades per hypothesis).",
   "verdictCounts": {
     "INSUFFICIENT_SAMPLE": 4,
     "REJECTED": 3
   },
   "microstructure": {
     "totalMarkets": 875,
-    "twoSidedCount": 250,
+    "twoSidedCount": 242,
     "medianSpread": 0.01,
-    "p75Spread": 0.85,
+    "p75Spread": 0.89,
     "p90Spread": 0.95,
     "maxSpread": 0.97,
     "byTopic": {
@@ -80,10 +80,10 @@
       },
       "crypto": {
         "total": 114,
-        "twoSided": 56,
-        "tight5c": 56,
+        "twoSided": 48,
+        "tight5c": 48,
         "wide20c": 0,
-        "zeroQuote": 58
+        "zeroQuote": 66
       },
       "culture": {
         "total": 175,
@@ -161,12 +161,12 @@
     "legacySummary": {
       "start": 40000,
       "cash": 39596.31,
-      "equity": 39857.3,
+      "equity": 39857.2,
       "realizedPnl": -113.6,
-      "unrealizedPnl": -29.1,
+      "unrealizedPnl": -29.2,
       "openPositions": 48,
       "openCost": 290.09,
-      "openValue": 260.99,
+      "openValue": 260.89,
       "closedTrades": 25,
       "wins": 6,
       "losses": 19,
@@ -177,8 +177,8 @@
           "cash": 9946.2,
           "start": 10000,
           "realizedPnl": 2.5,
-          "unrealizedPnl": -27.2,
-          "equity": 9975.3,
+          "unrealizedPnl": -26.8,
+          "equity": 9975.7,
           "openPositions": 12,
           "openCost": 56.3,
           "closedTrades": 2,
@@ -186,15 +186,15 @@
           "losses": 1,
           "winRate": 0.5,
           "avgRoiOnCost": 0.3333,
-          "openValue": 29.1,
-          "returnPct": -0.0025
+          "openValue": 29.5,
+          "returnPct": -0.0024
         },
         "model-high-roi": {
           "cash": 9953.6,
           "start": 10000,
           "realizedPnl": -4.2,
-          "unrealizedPnl": -9.8,
-          "equity": 9986,
+          "unrealizedPnl": -10,
+          "equity": 9985.8,
           "openPositions": 12,
           "openCost": 42.2,
           "closedTrades": 10,
@@ -202,15 +202,15 @@
           "losses": 5,
           "winRate": 0.5,
           "avgRoiOnCost": -0.0775,
-          "openValue": 32.4,
+          "openValue": 32.2,
           "returnPct": -0.0014
         },
         "momentum": {
           "cash": 9910.5,
           "start": 10000,
           "realizedPnl": -9.8,
-          "unrealizedPnl": 11.5,
-          "equity": 10001.7,
+          "unrealizedPnl": 11.1,
+          "equity": 10001.3,
           "openPositions": 12,
           "openCost": 79.7,
           "closedTrades": 2,
@@ -218,15 +218,15 @@
           "losses": 2,
           "winRate": 0,
           "avgRoiOnCost": -1,
-          "openValue": 91.2,
-          "returnPct": 0.0002
+          "openValue": 90.8,
+          "returnPct": 0.0001
         },
         "resolution-hold": {
           "cash": 9786.01,
           "start": 10000,
           "realizedPnl": -102.1,
-          "unrealizedPnl": -3.6,
-          "equity": 9894.3,
+          "unrealizedPnl": -3.5,
+          "equity": 9894.4,
           "openPositions": 12,
           "openCost": 111.89,
           "closedTrades": 11,
@@ -234,7 +234,7 @@
           "losses": 11,
           "winRate": 0,
           "avgRoiOnCost": -1,
-          "openValue": 108.29,
+          "openValue": 108.39,
           "returnPct": -0.0106
         }
       }
@@ -246,16 +246,50 @@
     "netClosedPnlStd": -115.45,
     "alertsAudited": 400,
     "alertQualityCounts": {
-      "liquid": 244,
-      "wide_spread": 59,
+      "liquid": 241,
+      "wide_spread": 61,
       "one_sided": 7,
       "illiquid_flicker": 60,
-      "no_book": 30
+      "no_book": 31
     },
-    "highRoiTotal": 169,
+    "highRoiTotal": 167,
     "highRoiSuspectCount": 93,
-    "highRoiSuspectShare": 0.5503,
+    "highRoiSuspectShare": 0.5569,
     "flickerExamples": [
+      {
+        "id": "KXBRENTMON-26DEC3117-T89.99|quote_mid|1797580678",
+        "iso": "2026-12-18T07:57:58.000Z",
+        "ticker": "KXBRENTMON-26DEC3117-T89.99",
+        "topic": "gas",
+        "origin": "live",
+        "basis": "quote_mid",
+        "from": 0.5,
+        "to": 0.65,
+        "delta": 0.15,
+        "highRoi": false,
+        "liquidityFlag": "wide_spread",
+        "spread": 0.66,
+        "reason": "Two-sided spread $0.660 > $0.08",
+        "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTMON-26DEC3117-T89.99",
+        "kalshi_url": "https://kalshi.com/events/KXBRENTMON-26DEC3117"
+      },
+      {
+        "id": "KXBRENTMON-26DEC3117-T87.99|quote_mid|1797580678",
+        "iso": "2026-12-18T07:57:58.000Z",
+        "ticker": "KXBRENTMON-26DEC3117-T87.99",
+        "topic": "gas",
+        "origin": "live",
+        "basis": "quote_mid",
+        "from": 0.715,
+        "to": 0.5,
+        "delta": -0.215,
+        "highRoi": false,
+        "liquidityFlag": "wide_spread",
+        "spread": 0.96,
+        "reason": "Two-sided spread $0.960 > $0.08",
+        "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTMON-26DEC3117-T87.99",
+        "kalshi_url": "https://kalshi.com/events/KXBRENTMON-26DEC3117"
+      },
       {
         "id": "KXAAAGASMINTX-26DEC31-2.10|last_price|1797580045",
         "iso": "2026-12-18T07:47:25.000Z",
@@ -302,8 +336,8 @@
         "delta": 0.22,
         "highRoi": true,
         "liquidityFlag": "wide_spread",
-        "spread": 0.53,
-        "reason": "Two-sided spread $0.530 > $0.08",
+        "spread": 0.96,
+        "reason": "Two-sided spread $0.960 > $0.08",
         "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTMON-26DEC3117-T87.99",
         "kalshi_url": "https://kalshi.com/events/KXBRENTMON-26DEC3117"
       },
@@ -476,40 +510,6 @@
         "reason": "Extreme jump ($0.98) touching 1–2¢/98–99¢ pin — likely dead-book print bounce",
         "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCY/markets/KXBTCY-27JAN0100-B87500/candlesticks?start_ts=1796943213&end_ts=1797548013&period_interval=60",
         "kalshi_url": "https://kalshi.com/events/KXBTCY-27JAN0100"
-      },
-      {
-        "id": "KX2028RRUN-28-SHS|last_price|1797517507",
-        "iso": "2026-12-17T14:25:07.000Z",
-        "ticker": "KX2028RRUN-28-SHS",
-        "topic": "elections",
-        "origin": "live",
-        "basis": "last_price",
-        "from": 0.97,
-        "to": 0.06,
-        "delta": -0.91,
-        "highRoi": true,
-        "liquidityFlag": "illiquid_flicker",
-        "spread": 0.93,
-        "reason": "Extreme jump ($0.91) — likely dead-book print bounce",
-        "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KX2028RRUN-28-SHS",
-        "kalshi_url": "https://kalshi.com/events/KX2028RRUN-28"
-      },
-      {
-        "id": "KX2028DRUN-28-RKHA|quote_mid|1797517507",
-        "iso": "2026-12-17T14:25:07.000Z",
-        "ticker": "KX2028DRUN-28-RKHA",
-        "topic": "elections",
-        "origin": "live",
-        "basis": "quote_mid",
-        "from": 0.945,
-        "to": 0.495,
-        "delta": -0.45,
-        "highRoi": true,
-        "liquidityFlag": "wide_spread",
-        "spread": 0.97,
-        "reason": "Two-sided spread $0.970 > $0.08",
-        "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KX2028DRUN-28-RKHA",
-        "kalshi_url": "https://kalshi.com/events/KX2028DRUN-28"
       }
     ],
     "strategyConcentration": {
@@ -1191,12 +1191,12 @@
         "topic": "crypto",
         "side": "yes",
         "entryPrice": 0.99,
-        "markSide": 0.99,
-        "unrealizedGross": 0,
+        "markSide": 0.94,
+        "unrealizedGross": -0.5,
         "entryFeeVerified": 0.007,
-        "unrealizedNet": -0.007,
-        "liquidityFlag": "liquid",
-        "spreadAtAudit": 0.02,
+        "unrealizedNet": -0.507,
+        "liquidityFlag": "no_book",
+        "spreadAtAudit": null,
         "mirageWarning": false,
         "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1803-T44599.99",
         "kalshi_url": "https://kalshi.com/events/KXBTCD-26DEC1803"
@@ -1208,12 +1208,12 @@
         "topic": "crypto",
         "side": "yes",
         "entryPrice": 0.99,
-        "markSide": 0.99,
-        "unrealizedGross": 0,
+        "markSide": 0.96,
+        "unrealizedGross": -0.3,
         "entryFeeVerified": 0.007,
-        "unrealizedNet": -0.007,
-        "liquidityFlag": "liquid",
-        "spreadAtAudit": 0.01,
+        "unrealizedNet": -0.307,
+        "liquidityFlag": "no_book",
+        "spreadAtAudit": null,
         "mirageWarning": false,
         "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1803-T44499.99",
         "kalshi_url": "https://kalshi.com/events/KXBTCD-26DEC1803"
@@ -1242,12 +1242,12 @@
         "topic": "gas",
         "side": "yes",
         "entryPrice": 0.53,
-        "markSide": 0.68,
-        "unrealizedGross": 1.5,
+        "markSide": 0.65,
+        "unrealizedGross": 1.2,
         "entryFeeVerified": 0.1744,
-        "unrealizedNet": 1.3256,
+        "unrealizedNet": 1.0256,
         "liquidityFlag": "liquid",
-        "spreadAtAudit": 0.01,
+        "spreadAtAudit": 0.04,
         "mirageWarning": true,
         "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26DEC21-3.3400",
         "kalshi_url": "https://kalshi.com/events/KXAAAGASW-26DEC21"
@@ -1293,12 +1293,12 @@
         "topic": "crypto",
         "side": "yes",
         "entryPrice": 0.92,
-        "markSide": 0.83,
-        "unrealizedGross": -0.9,
+        "markSide": 0.92,
+        "unrealizedGross": 0,
         "entryFeeVerified": 0.0516,
-        "unrealizedNet": -0.9516,
-        "liquidityFlag": "liquid",
-        "spreadAtAudit": 0.02,
+        "unrealizedNet": -0.0516,
+        "liquidityFlag": "no_book",
+        "spreadAtAudit": null,
         "mirageWarning": false,
         "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1817-T43499.99",
         "kalshi_url": "https://kalshi.com/events/KXBTCD-26DEC1817"
@@ -1446,12 +1446,12 @@
         "topic": "culture",
         "side": "no",
         "entryPrice": 0.18,
-        "markSide": 0.27,
-        "unrealizedGross": 0.9,
+        "markSide": 0.28,
+        "unrealizedGross": 1,
         "entryFeeVerified": 0.1034,
-        "unrealizedNet": 0.7966,
+        "unrealizedNet": 0.8966,
         "liquidityFlag": "liquid",
-        "spreadAtAudit": 0.01,
+        "spreadAtAudit": 0.03,
         "mirageWarning": false,
         "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-MAR",
         "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
@@ -1463,10 +1463,10 @@
         "topic": "culture",
         "side": "no",
         "entryPrice": 0.23,
-        "markSide": 0.11,
-        "unrealizedGross": -1.2,
+        "markSide": 0.1,
+        "unrealizedGross": -1.3,
         "entryFeeVerified": 0.124,
-        "unrealizedNet": -1.324,
+        "unrealizedNet": -1.424,
         "liquidityFlag": "liquid",
         "spreadAtAudit": 0.02,
         "mirageWarning": true,
@@ -1480,12 +1480,12 @@
         "topic": "culture",
         "side": "yes",
         "entryPrice": 0.5,
-        "markSide": 0.37,
-        "unrealizedGross": -1.3,
+        "markSide": 0.41,
+        "unrealizedGross": -0.9,
         "entryFeeVerified": 0.175,
-        "unrealizedNet": -1.475,
+        "unrealizedNet": -1.075,
         "liquidityFlag": "liquid",
-        "spreadAtAudit": 0.01,
+        "spreadAtAudit": 0.02,
         "mirageWarning": false,
         "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-TOM",
         "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
@@ -1565,12 +1565,12 @@
         "topic": "culture",
         "side": "no",
         "entryPrice": 0.18,
-        "markSide": 0.27,
-        "unrealizedGross": 0.9,
+        "markSide": 0.28,
+        "unrealizedGross": 1,
         "entryFeeVerified": 0.1034,
-        "unrealizedNet": 0.7966,
+        "unrealizedNet": 0.8966,
         "liquidityFlag": "liquid",
-        "spreadAtAudit": 0.01,
+        "spreadAtAudit": 0.03,
         "mirageWarning": false,
         "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-MAR",
         "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
@@ -1684,12 +1684,12 @@
         "topic": "culture",
         "side": "yes",
         "entryPrice": 0.89,
-        "markSide": 0.73,
-        "unrealizedGross": -1.6,
+        "markSide": 0.72,
+        "unrealizedGross": -1.7,
         "entryFeeVerified": 0.0686,
-        "unrealizedNet": -1.6686,
+        "unrealizedNet": -1.7686,
         "liquidityFlag": "liquid",
-        "spreadAtAudit": 0.01,
+        "spreadAtAudit": 0.03,
         "mirageWarning": false,
         "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-MAR",
         "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
@@ -1701,10 +1701,10 @@
         "topic": "culture",
         "side": "yes",
         "entryPrice": 0.88,
-        "markSide": 0.89,
-        "unrealizedGross": 0.1,
+        "markSide": 0.9,
+        "unrealizedGross": 0.2,
         "entryFeeVerified": 0.074,
-        "unrealizedNet": 0.026,
+        "unrealizedNet": 0.126,
         "liquidityFlag": "liquid",
         "spreadAtAudit": 0.02,
         "mirageWarning": true,
@@ -1718,12 +1718,12 @@
         "topic": "culture",
         "side": "no",
         "entryPrice": 0.58,
-        "markSide": 0.63,
-        "unrealizedGross": 0.5,
+        "markSide": 0.59,
+        "unrealizedGross": 0.1,
         "entryFeeVerified": 0.1706,
-        "unrealizedNet": 0.3294,
+        "unrealizedNet": -0.0706,
         "liquidityFlag": "liquid",
-        "spreadAtAudit": 0.01,
+        "spreadAtAudit": 0.02,
         "mirageWarning": false,
         "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-TOM",
         "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY"
@@ -2034,13 +2034,13 @@
         },
         "grossPnl": 8.2,
         "closedFees": 0.25,
-        "openFees": 0.99,
-        "totalFees": 1.24,
+        "openFees": 0.97,
+        "totalFees": 1.22,
         "realizedNetPnl": 7.95,
-        "unrealizedNetPnl": -28.58,
-        "totalNetPnl": -20.63,
-        "equity": 9979.37,
-        "returnPct": -0.002063,
+        "unrealizedNetPnl": -26.01,
+        "totalNetPnl": -18.06,
+        "equity": 9981.94,
+        "returnPct": -0.001806,
         "maxDrawdown": 0,
         "profitFactor": null,
         "meanTradePnl": 3.9744,
@@ -2286,9 +2286,9 @@
             "delta": -0.2,
             "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26DEC21-3.3400",
             "kalshi_url": "https://kalshi.com/events/KXAAAGASW-26DEC21",
-            "markPrice": 0.325,
-            "value": 3.25,
-            "unrealizedNet": -5.9074
+            "markPrice": 0.33,
+            "value": 3.3,
+            "unrealizedNet": -5.8574
           },
           {
             "ticker": "KXRT-AVE-60",
@@ -2314,19 +2314,19 @@
             "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
             "series_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
             "topic": "culture",
-            "side": "no",
+            "side": "yes",
             "contracts": 10,
-            "entryPrice": 0.46,
-            "grossCost": 4.6,
-            "entryFee": 0.1739,
-            "openedAt": 1797361253,
-            "spreadAtEntry": 0.14,
-            "delta": -0.15,
+            "entryPrice": 0.67,
+            "grossCost": 6.7,
+            "entryFee": 0.1548,
+            "openedAt": 1797361396,
+            "spreadAtEntry": 0.13,
+            "delta": 0.13,
             "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-MAR",
             "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY",
-            "markPrice": 0.275,
-            "value": 2.75,
-            "unrealizedNet": -2.0239
+            "markPrice": 0.735,
+            "value": 7.35,
+            "unrealizedNet": 0.4952
           },
           {
             "ticker": "KXROLEINPRODUCTIONDOOMSDAY-BRI",
@@ -2416,7 +2416,7 @@
             "openFees": 0,
             "fees": 0,
             "realizedNetPnl": 8.2,
-            "totalNetPnl": -19.39
+            "totalNetPnl": -16.84
           },
           {
             "label": "maker (0.0175, M=1)",
@@ -2426,37 +2426,37 @@
             "openFees": 0.25,
             "fees": 0.31,
             "realizedNetPnl": 8.14,
-            "totalNetPnl": -19.7
+            "totalNetPnl": -17.15
           },
           {
             "label": "1.0x taker (official)",
             "closed": 2,
             "grossPnl": 8.2,
             "closedFees": 0.25,
-            "openFees": 0.99,
-            "fees": 1.24,
+            "openFees": 0.97,
+            "fees": 1.22,
             "realizedNetPnl": 7.95,
-            "totalNetPnl": -20.63
+            "totalNetPnl": -18.06
           },
           {
             "label": "1.5x taker",
             "closed": 2,
             "grossPnl": 8.2,
             "closedFees": 0.38,
-            "openFees": 1.5,
-            "fees": 1.88,
+            "openFees": 1.47,
+            "fees": 1.85,
             "realizedNetPnl": 7.82,
-            "totalNetPnl": -21.26
+            "totalNetPnl": -18.69
           },
           {
             "label": "2.0x taker",
             "closed": 2,
             "grossPnl": 8.2,
             "closedFees": 0.5,
-            "openFees": 2,
-            "fees": 2.5,
+            "openFees": 1.96,
+            "fees": 2.46,
             "realizedNetPnl": 7.7,
-            "totalNetPnl": -21.89
+            "totalNetPnl": -19.3
           }
         ],
         "slippageStress": [
@@ -2464,31 +2464,31 @@
             "label": "mid (optimistic)",
             "closed": 2,
             "realizedNetPnl": 8.88,
-            "totalNetPnl": -5.74
+            "totalNetPnl": -3.24
           },
           {
             "label": "crossing bid/ask",
             "closed": 2,
             "realizedNetPnl": 7.95,
-            "totalNetPnl": -20.63
+            "totalNetPnl": -18.06
           },
           {
             "label": "cross +1¢/leg",
             "closed": 4,
             "realizedNetPnl": 1.08,
-            "totalNetPnl": -17.06
+            "totalNetPnl": -14.18
           },
           {
             "label": "cross +2¢/leg",
             "closed": 4,
             "realizedNetPnl": 0.69,
-            "totalNetPnl": -17.34
+            "totalNetPnl": -14.46
           },
           {
             "label": "cross +5¢/leg",
             "closed": 4,
             "realizedNetPnl": -0.28,
-            "totalNetPnl": -16.79
+            "totalNetPnl": -13.65
           }
         ],
         "flickerAblation": {
@@ -2571,112 +2571,112 @@
               "colLabel": "≤$0.04",
               "closed": 10,
               "netPnl": 10.48,
-              "totalNetPnl": -15.68
+              "totalNetPnl": -15.73
             },
             {
               "rowLabel": "TP +$0.04",
               "colLabel": "≤$0.08",
               "closed": 7,
               "netPnl": 11.63,
-              "totalNetPnl": -20.15
+              "totalNetPnl": -20
             },
             {
               "rowLabel": "TP +$0.04",
               "colLabel": "≤$0.15",
-              "closed": 11,
-              "netPnl": 6.79,
-              "totalNetPnl": -26.55
+              "closed": 9,
+              "netPnl": 13.33,
+              "totalNetPnl": -20.7
             },
             {
               "rowLabel": "TP +$0.04",
               "colLabel": "any",
               "closed": 9,
-              "netPnl": 13.27,
-              "totalNetPnl": -35.05
+              "netPnl": 13.33,
+              "totalNetPnl": -27.69
             },
             {
               "rowLabel": "TP +$0.08",
               "colLabel": "≤$0.04",
               "closed": 8,
               "netPnl": 13.21,
-              "totalNetPnl": -11.1
+              "totalNetPnl": -11.15
             },
             {
               "rowLabel": "TP +$0.08",
               "colLabel": "≤$0.08",
               "closed": 6,
               "netPnl": 15.34,
-              "totalNetPnl": -15.63
+              "totalNetPnl": -15.48
             },
             {
               "rowLabel": "TP +$0.08",
               "colLabel": "≤$0.15",
-              "closed": 8,
-              "netPnl": 17.69,
-              "totalNetPnl": -15.99
+              "closed": 7,
+              "netPnl": 16.64,
+              "totalNetPnl": -12.39
             },
             {
               "rowLabel": "TP +$0.08",
               "colLabel": "any",
-              "closed": 8,
-              "netPnl": 17.69,
-              "totalNetPnl": -22.96
+              "closed": 7,
+              "netPnl": 16.64,
+              "totalNetPnl": -19.96
             },
             {
               "rowLabel": "TP +$0.12",
               "colLabel": "≤$0.04",
               "closed": 7,
               "netPnl": 12.29,
-              "totalNetPnl": -14.27
+              "totalNetPnl": -14.22
             },
             {
               "rowLabel": "TP +$0.12",
               "colLabel": "≤$0.08",
               "closed": 6,
               "netPnl": 15.34,
-              "totalNetPnl": -15.63
+              "totalNetPnl": -15.48
             },
             {
               "rowLabel": "TP +$0.12",
               "colLabel": "≤$0.15",
-              "closed": 8,
-              "netPnl": 17.69,
-              "totalNetPnl": -15.99
+              "closed": 7,
+              "netPnl": 16.64,
+              "totalNetPnl": -12.39
             },
             {
               "rowLabel": "TP +$0.12",
               "colLabel": "any",
-              "closed": 8,
-              "netPnl": 17.69,
-              "totalNetPnl": -22.96
+              "closed": 7,
+              "netPnl": 16.64,
+              "totalNetPnl": -19.96
             },
             {
               "rowLabel": "hold",
               "colLabel": "≤$0.04",
               "closed": 2,
               "netPnl": 0.37,
-              "totalNetPnl": -11.19
+              "totalNetPnl": -11.24
             },
             {
               "rowLabel": "hold",
               "colLabel": "≤$0.08",
               "closed": 2,
               "netPnl": 6.63,
-              "totalNetPnl": -14.83
+              "totalNetPnl": -14.43
             },
             {
               "rowLabel": "hold",
               "colLabel": "≤$0.15",
               "closed": 2,
               "netPnl": 7.95,
-              "totalNetPnl": -13.66
+              "totalNetPnl": -10.5
             },
             {
               "rowLabel": "hold",
               "colLabel": "any",
               "closed": 2,
               "netPnl": 7.95,
-              "totalNetPnl": -20.63
+              "totalNetPnl": -18.06
             }
           ],
           "totalCells": 16,
@@ -2685,7 +2685,7 @@
           "pctPositive": 1
         },
         "outOfSample": {
-          "splitIso": "2026-12-15T01:56:34.800Z",
+          "splitIso": "2026-12-15T01:58:46.800Z",
           "inSample": {
             "closed": 0,
             "realizedNetPnl": 0,
@@ -2791,10 +2791,10 @@
         "Low sample (N=1 closed < 5)"
       ],
       "baseline": {
-        "signalsSeen": 12,
+        "signalsSeen": 11,
         "signalsSkipped": 0,
         "closedCount": 1,
-        "openCount": 11,
+        "openCount": 10,
         "wins": 1,
         "losses": 0,
         "winRate": 1,
@@ -2805,13 +2805,13 @@
         },
         "grossPnl": 0.4,
         "closedFees": 0.03,
-        "openFees": 0.68,
-        "totalFees": 0.71,
+        "openFees": 0.61,
+        "totalFees": 0.64,
         "realizedNetPnl": 0.37,
-        "unrealizedNetPnl": -11.48,
-        "totalNetPnl": -11.11,
-        "equity": 9988.89,
-        "returnPct": -0.001111,
+        "unrealizedNetPnl": -11.26,
+        "totalNetPnl": -10.89,
+        "equity": 9989.11,
+        "returnPct": -0.001089,
         "maxDrawdown": 0,
         "profitFactor": null,
         "meanTradePnl": 0.3731,
@@ -2821,56 +2821,56 @@
           "resolved": 1
         },
         "concentration": {
-          "count": 12,
+          "count": 11,
           "uniqueEvents": 7,
           "uniqueTopics": 4,
-          "hhi": 0.1667,
-          "effectiveBets": 6,
-          "topEvent": "KXBTCD-26DEC1817",
-          "topEventShare": 0.25,
-          "cryptoShare": 0.4167,
+          "hhi": 0.157,
+          "effectiveBets": 6.37,
+          "topEvent": "KXRT-DUNE",
+          "topEventShare": 0.1818,
+          "cryptoShare": 0.3636,
           "byEvent": [
-            {
-              "event_ticker": "KXBTCD-26DEC1817",
-              "count": 3,
-              "share": 0.25
-            },
             {
               "event_ticker": "KXRT-DUNE",
               "count": 2,
-              "share": 0.1667
+              "share": 0.1818
             },
             {
               "event_ticker": "KXAAAGASW-26DEC21",
               "count": 2,
-              "share": 0.1667
+              "share": 0.1818
+            },
+            {
+              "event_ticker": "KXBTCD-26DEC1817",
+              "count": 2,
+              "share": 0.1818
             },
             {
               "event_ticker": "KXBTCD-26DEC1803",
               "count": 2,
-              "share": 0.1667
+              "share": 0.1818
             },
             {
               "event_ticker": "KXBILLS",
               "count": 1,
-              "share": 0.0833
+              "share": 0.0909
             },
             {
               "event_ticker": "KXRT-AVE",
               "count": 1,
-              "share": 0.0833
+              "share": 0.0909
             },
             {
               "event_ticker": "KXAAAGASD-26DEC18",
               "count": 1,
-              "share": 0.0833
+              "share": 0.0909
             }
           ],
           "byTopic": {
             "elections": 1,
             "culture": 3,
             "gas": 3,
-            "crypto": 5
+            "crypto": 4
           }
         },
         "equityCurve": [
@@ -2995,17 +2995,17 @@
             "topic": "culture",
             "side": "yes",
             "contracts": 10,
-            "entryPrice": 0.87,
-            "grossCost": 8.7,
-            "entryFee": 0.0792,
-            "openedAt": 1797360928,
-            "spreadAtEntry": 0.01,
+            "entryPrice": 0.9,
+            "grossCost": 9,
+            "entryFee": 0.063,
+            "openedAt": 1797361004,
+            "spreadAtEntry": 0.02,
             "delta": 0,
             "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-AVE-45",
             "kalshi_url": "https://kalshi.com/events/KXRT-AVE",
-            "markPrice": 0.045,
-            "value": 0.45,
-            "unrealizedNet": -8.3292
+            "markPrice": 0.055,
+            "value": 0.55,
+            "unrealizedNet": -8.513
           },
           {
             "ticker": "KXAAAGASW-26DEC21-3.3200",
@@ -3065,25 +3065,6 @@
             "unrealizedNet": -4.2442
           },
           {
-            "ticker": "KXBTCD-26DEC1817-T43499.99",
-            "event_ticker": "KXBTCD-26DEC1817",
-            "series_ticker": "KXBTCD",
-            "topic": "crypto",
-            "side": "yes",
-            "contracts": 10,
-            "entryPrice": 0.92,
-            "grossCost": 9.2,
-            "entryFee": 0.0516,
-            "openedAt": 1797548013,
-            "spreadAtEntry": 0.01,
-            "delta": 0,
-            "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1817-T43499.99",
-            "kalshi_url": "https://kalshi.com/events/KXBTCD-26DEC1817",
-            "markPrice": 0.82,
-            "value": 8.2,
-            "unrealizedNet": -1.0516
-          },
-          {
             "ticker": "KXBTCD-26DEC1803-T44499.99",
             "event_ticker": "KXBTCD-26DEC1803",
             "series_ticker": "KXBTCD",
@@ -3098,9 +3079,9 @@
             "delta": 0,
             "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1803-T44499.99",
             "kalshi_url": "https://kalshi.com/events/KXBTCD-26DEC1803",
-            "markPrice": 0.985,
-            "value": 9.85,
-            "unrealizedNet": -0.057
+            "markPrice": 0.96,
+            "value": 9.6,
+            "unrealizedNet": -0.307
           },
           {
             "ticker": "KXBTCD-26DEC1803-T44599.99",
@@ -3117,9 +3098,9 @@
             "delta": 0,
             "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1803-T44599.99",
             "kalshi_url": "https://kalshi.com/events/KXBTCD-26DEC1803",
-            "markPrice": 0.98,
-            "value": 9.8,
-            "unrealizedNet": -0.107
+            "markPrice": 0.94,
+            "value": 9.4,
+            "unrealizedNet": -0.507
           }
         ]
       },
@@ -3133,47 +3114,47 @@
             "openFees": 0,
             "fees": 0,
             "realizedNetPnl": 0.4,
-            "totalNetPnl": -10.4
+            "totalNetPnl": -10.25
           },
           {
             "label": "maker (0.0175, M=1)",
             "closed": 1,
             "grossPnl": 0.4,
             "closedFees": 0.01,
-            "openFees": 0.17,
-            "fees": 0.18,
+            "openFees": 0.15,
+            "fees": 0.16,
             "realizedNetPnl": 0.39,
-            "totalNetPnl": -10.58
+            "totalNetPnl": -10.41
           },
           {
             "label": "1.0x taker (official)",
             "closed": 1,
             "grossPnl": 0.4,
             "closedFees": 0.03,
-            "openFees": 0.68,
-            "fees": 0.71,
+            "openFees": 0.61,
+            "fees": 0.64,
             "realizedNetPnl": 0.37,
-            "totalNetPnl": -11.11
+            "totalNetPnl": -10.89
           },
           {
             "label": "1.5x taker",
             "closed": 1,
             "grossPnl": 0.4,
             "closedFees": 0.04,
-            "openFees": 1.02,
-            "fees": 1.06,
+            "openFees": 0.92,
+            "fees": 0.96,
             "realizedNetPnl": 0.36,
-            "totalNetPnl": -11.46
+            "totalNetPnl": -11.21
           },
           {
             "label": "2.0x taker",
             "closed": 1,
             "grossPnl": 0.4,
             "closedFees": 0.05,
-            "openFees": 1.36,
-            "fees": 1.42,
+            "openFees": 1.23,
+            "fees": 1.28,
             "realizedNetPnl": 0.35,
-            "totalNetPnl": -11.82
+            "totalNetPnl": -11.53
           }
         ],
         "slippageStress": [
@@ -3181,31 +3162,31 @@
             "label": "mid (optimistic)",
             "closed": 1,
             "realizedNetPnl": 0.51,
-            "totalNetPnl": -6.3
+            "totalNetPnl": -6.08
           },
           {
             "label": "crossing bid/ask",
             "closed": 1,
             "realizedNetPnl": 0.37,
-            "totalNetPnl": -11.11
+            "totalNetPnl": -10.89
           },
           {
             "label": "cross +1¢/leg",
             "closed": 1,
             "realizedNetPnl": 0.28,
-            "totalNetPnl": -11.89
+            "totalNetPnl": -11.18
           },
           {
             "label": "cross +2¢/leg",
             "closed": 1,
             "realizedNetPnl": 0.19,
-            "totalNetPnl": -12.84
+            "totalNetPnl": -12.22
           },
           {
             "label": "cross +5¢/leg",
             "closed": 0,
             "realizedNetPnl": 0,
-            "totalNetPnl": -15.07
+            "totalNetPnl": -14.24
           }
         ],
         "flickerAblation": {
@@ -3223,56 +3204,56 @@
           "deltaNetPnl": -0.09
         },
         "concentration": {
-          "count": 12,
+          "count": 11,
           "uniqueEvents": 7,
           "uniqueTopics": 4,
-          "hhi": 0.1667,
-          "effectiveBets": 6,
-          "topEvent": "KXBTCD-26DEC1817",
-          "topEventShare": 0.25,
-          "cryptoShare": 0.4167,
+          "hhi": 0.157,
+          "effectiveBets": 6.37,
+          "topEvent": "KXRT-DUNE",
+          "topEventShare": 0.1818,
+          "cryptoShare": 0.3636,
           "byEvent": [
-            {
-              "event_ticker": "KXBTCD-26DEC1817",
-              "count": 3,
-              "share": 0.25
-            },
             {
               "event_ticker": "KXRT-DUNE",
               "count": 2,
-              "share": 0.1667
+              "share": 0.1818
             },
             {
               "event_ticker": "KXAAAGASW-26DEC21",
               "count": 2,
-              "share": 0.1667
+              "share": 0.1818
+            },
+            {
+              "event_ticker": "KXBTCD-26DEC1817",
+              "count": 2,
+              "share": 0.1818
             },
             {
               "event_ticker": "KXBTCD-26DEC1803",
               "count": 2,
-              "share": 0.1667
+              "share": 0.1818
             },
             {
               "event_ticker": "KXBILLS",
               "count": 1,
-              "share": 0.0833
+              "share": 0.0909
             },
             {
               "event_ticker": "KXRT-AVE",
               "count": 1,
-              "share": 0.0833
+              "share": 0.0909
             },
             {
               "event_ticker": "KXAAAGASD-26DEC18",
               "count": 1,
-              "share": 0.0833
+              "share": 0.0909
             }
           ],
           "byTopic": {
             "elections": 1,
             "culture": 3,
             "gas": 3,
-            "crypto": 5
+            "crypto": 4
           }
         },
         "sensitivitySummary": {
@@ -3282,112 +3263,112 @@
               "colLabel": "≤$0.03",
               "closed": 1,
               "netPnl": 0.37,
-              "totalNetPnl": -19.87
+              "totalNetPnl": -19.81
             },
             {
               "rowLabel": "fav≥$0.65",
               "colLabel": "≤$0.05",
               "closed": 1,
               "netPnl": 0.37,
-              "totalNetPnl": -23.96
+              "totalNetPnl": -23.45
             },
             {
               "rowLabel": "fav≥$0.65",
               "colLabel": "≤$0.10",
               "closed": 1,
               "netPnl": 0.37,
-              "totalNetPnl": -23.96
+              "totalNetPnl": -23.45
             },
             {
               "rowLabel": "fav≥$0.65",
               "colLabel": "any",
               "closed": 1,
               "netPnl": 0.37,
-              "totalNetPnl": -23.96
+              "totalNetPnl": -23.45
             },
             {
               "rowLabel": "fav≥$0.70",
               "colLabel": "≤$0.03",
               "closed": 1,
               "netPnl": 0.37,
-              "totalNetPnl": -6.87
+              "totalNetPnl": -6.65
             },
             {
               "rowLabel": "fav≥$0.70",
               "colLabel": "≤$0.05",
               "closed": 1,
               "netPnl": 0.37,
-              "totalNetPnl": -6.87
+              "totalNetPnl": -6.65
             },
             {
               "rowLabel": "fav≥$0.70",
               "colLabel": "≤$0.10",
               "closed": 1,
               "netPnl": 0.37,
-              "totalNetPnl": -11.11
+              "totalNetPnl": -10.89
             },
             {
               "rowLabel": "fav≥$0.70",
               "colLabel": "any",
               "closed": 1,
               "netPnl": 0.37,
-              "totalNetPnl": -11.11
+              "totalNetPnl": -10.89
             },
             {
               "rowLabel": "fav≥$0.75",
               "colLabel": "≤$0.03",
               "closed": 1,
               "netPnl": 0.37,
-              "totalNetPnl": -6.87
+              "totalNetPnl": -6.65
             },
             {
               "rowLabel": "fav≥$0.75",
               "colLabel": "≤$0.05",
               "closed": 1,
               "netPnl": 0.37,
-              "totalNetPnl": -6.87
+              "totalNetPnl": -6.65
             },
             {
               "rowLabel": "fav≥$0.75",
               "colLabel": "≤$0.10",
               "closed": 1,
               "netPnl": 0.37,
-              "totalNetPnl": -6.87
+              "totalNetPnl": -6.65
             },
             {
               "rowLabel": "fav≥$0.75",
               "colLabel": "any",
               "closed": 1,
               "netPnl": 0.37,
-              "totalNetPnl": -6.87
+              "totalNetPnl": -6.65
             },
             {
               "rowLabel": "fav≥$0.80",
               "colLabel": "≤$0.03",
               "closed": 1,
               "netPnl": 0.37,
-              "totalNetPnl": -6.87
+              "totalNetPnl": -6.65
             },
             {
               "rowLabel": "fav≥$0.80",
               "colLabel": "≤$0.05",
               "closed": 1,
               "netPnl": 0.37,
-              "totalNetPnl": -6.87
+              "totalNetPnl": -6.65
             },
             {
               "rowLabel": "fav≥$0.80",
               "colLabel": "≤$0.10",
               "closed": 1,
               "netPnl": 0.37,
-              "totalNetPnl": -6.87
+              "totalNetPnl": -6.65
             },
             {
               "rowLabel": "fav≥$0.80",
               "colLabel": "any",
               "closed": 1,
               "netPnl": 0.37,
-              "totalNetPnl": -6.87
+              "totalNetPnl": -6.65
             }
           ],
           "totalCells": 16,
@@ -3396,7 +3377,7 @@
           "pctPositive": 1
         },
         "outOfSample": {
-          "splitIso": "2026-12-15T01:56:34.800Z",
+          "splitIso": "2026-12-15T01:58:46.800Z",
           "inSample": {
             "closed": 0,
             "realizedNetPnl": 0,
@@ -3424,9 +3405,9 @@
         },
         "placebo": {
           "runs": 200,
-          "meanPlaceboPnl": 0.2522,
-          "stdPlaceboPnl": 0.1525,
-          "pValue": 0.4876,
+          "meanPlaceboPnl": 0.242,
+          "stdPlaceboPnl": 0.1575,
+          "pValue": 0.4677,
           "beatsMeanPlacebo": true
         }
       }
@@ -3445,13 +3426,13 @@
       "verdict": "INSUFFICIENT_SAMPLE",
       "critiqueFlags": [
         "Low sample (N=3 closed < 5)",
-        "Negative realized net P&L ($-6.62)",
-        "Out-of-sample loss ($-6.62)",
+        "Negative realized net P&L ($-6.90)",
+        "Out-of-sample loss ($-6.90)",
         "Sensitive parameters: only 0% of active cells profitable"
       ],
       "baseline": {
-        "signalsSeen": 13,
-        "signalsSkipped": 23,
+        "signalsSeen": 7,
+        "signalsSkipped": 21,
         "closedCount": 3,
         "openCount": 2,
         "wins": 0,
@@ -3462,19 +3443,19 @@
           "low": 0,
           "high": 0.5615
         },
-        "grossPnl": -5.9,
-        "closedFees": 0.72,
+        "grossPnl": -6.2,
+        "closedFees": 0.7,
         "openFees": 0.13,
-        "totalFees": 0.85,
-        "realizedNetPnl": -6.62,
+        "totalFees": 0.83,
+        "realizedNetPnl": -6.9,
         "unrealizedNetPnl": 1.32,
-        "totalNetPnl": -5.3,
-        "equity": 9994.7,
-        "returnPct": -0.00053,
-        "maxDrawdown": 6.62,
+        "totalNetPnl": -5.58,
+        "equity": 9994.42,
+        "returnPct": -0.000558,
+        "maxDrawdown": 6.9,
         "profitFactor": 0,
-        "meanTradePnl": -2.2066,
-        "stdTradePnl": 0.6904,
+        "meanTradePnl": -2.3012,
+        "stdTradePnl": 0.792,
         "minTradesFor80Power": null,
         "exitBreakdown": {
           "stop_loss": 3
@@ -3529,13 +3510,13 @@
           },
           {
             "ts": 1797404303,
-            "equity": 9994.79,
-            "grossEquity": 9995.3
+            "equity": 9994.51,
+            "grossEquity": 9995
           },
           {
             "ts": 1797537600,
-            "equity": 9993.38,
-            "grossEquity": 9994.1
+            "equity": 9993.1,
+            "grossEquity": 9993.8
           }
         ],
         "closedTrades": [
@@ -3569,20 +3550,20 @@
             "topic": "culture",
             "side": "yes",
             "contracts": 10,
-            "openedAt": 1797360928,
+            "openedAt": 1797361004,
             "closedAt": 1797404303,
-            "holdHours": 12.05,
-            "entryPrice": 0.87,
+            "holdHours": 12.03,
+            "entryPrice": 0.9,
             "exitPrice": 0.63,
-            "grossCost": 8.7,
-            "entryFee": 0.0792,
+            "grossCost": 9,
+            "entryFee": 0.063,
             "exitFee": 0.1632,
-            "totalFee": 0.2424,
-            "grossPnl": -2.4,
-            "netPnl": -2.6424,
+            "totalFee": 0.2262,
+            "grossPnl": -2.7,
+            "netPnl": -2.9262,
             "reason": "stop_loss",
             "resolution": null,
-            "spreadAtEntry": 0.01,
+            "spreadAtEntry": 0.02,
             "delta": 0,
             "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-AVE-45",
             "kalshi_url": "https://kalshi.com/events/KXRT-AVE"
@@ -3658,99 +3639,99 @@
           {
             "label": "0x (gross)",
             "closed": 3,
-            "grossPnl": -5.9,
+            "grossPnl": -6.2,
             "closedFees": 0,
             "openFees": 0,
             "fees": 0,
-            "realizedNetPnl": -5.9,
-            "totalNetPnl": -4.45
+            "realizedNetPnl": -6.2,
+            "totalNetPnl": -4.75
           },
           {
             "label": "maker (0.0175, M=1)",
             "closed": 3,
-            "grossPnl": -5.9,
+            "grossPnl": -6.2,
             "closedFees": 0.18,
             "openFees": 0.03,
             "fees": 0.21,
-            "realizedNetPnl": -6.08,
-            "totalNetPnl": -4.66
+            "realizedNetPnl": -6.38,
+            "totalNetPnl": -4.96
           },
           {
             "label": "1.0x taker (official)",
             "closed": 3,
-            "grossPnl": -5.9,
-            "closedFees": 0.72,
+            "grossPnl": -6.2,
+            "closedFees": 0.7,
             "openFees": 0.13,
-            "fees": 0.85,
-            "realizedNetPnl": -6.62,
-            "totalNetPnl": -5.3
+            "fees": 0.83,
+            "realizedNetPnl": -6.9,
+            "totalNetPnl": -5.58
           },
           {
             "label": "1.5x taker",
             "closed": 3,
-            "grossPnl": -5.9,
-            "closedFees": 1.08,
+            "grossPnl": -6.2,
+            "closedFees": 1.06,
             "openFees": 0.19,
-            "fees": 1.27,
-            "realizedNetPnl": -6.98,
-            "totalNetPnl": -5.72
+            "fees": 1.24,
+            "realizedNetPnl": -7.26,
+            "totalNetPnl": -5.99
           },
           {
             "label": "2.0x taker",
             "closed": 3,
-            "grossPnl": -5.9,
-            "closedFees": 1.44,
+            "grossPnl": -6.2,
+            "closedFees": 1.41,
             "openFees": 0.25,
-            "fees": 1.69,
-            "realizedNetPnl": -7.34,
-            "totalNetPnl": -6.14
+            "fees": 1.66,
+            "realizedNetPnl": -7.61,
+            "totalNetPnl": -6.41
           }
         ],
         "slippageStress": [
           {
             "label": "mid (optimistic)",
             "closed": 3,
-            "realizedNetPnl": -6.74,
-            "totalNetPnl": -5.32
+            "realizedNetPnl": -6.97,
+            "totalNetPnl": -5.56
           },
           {
             "label": "crossing bid/ask",
             "closed": 3,
-            "realizedNetPnl": -6.62,
-            "totalNetPnl": -5.3
+            "realizedNetPnl": -6.9,
+            "totalNetPnl": -5.58
           },
           {
             "label": "cross +1¢/leg",
             "closed": 3,
-            "realizedNetPnl": -7,
-            "totalNetPnl": -5.87
+            "realizedNetPnl": -7.29,
+            "totalNetPnl": -6.15
           },
           {
             "label": "cross +2¢/leg",
             "closed": 3,
-            "realizedNetPnl": -7.59,
-            "totalNetPnl": -6.55
+            "realizedNetPnl": -6.03,
+            "totalNetPnl": -4.99
           },
           {
             "label": "cross +5¢/leg",
             "closed": 3,
-            "realizedNetPnl": -4.65,
-            "totalNetPnl": -4.39
+            "realizedNetPnl": -4.57,
+            "totalNetPnl": -4.32
           }
         ],
         "flickerAblation": {
           "rawClosed": 3,
-          "rawNetPnl": -6.62,
+          "rawNetPnl": -6.9,
           "filteredClosed": 3,
-          "filteredNetPnl": -6.62,
+          "filteredNetPnl": -6.9,
           "deltaNetPnl": 0
         },
         "latencyStress": {
-          "t0NetPnl": -6.62,
+          "t0NetPnl": -6.9,
           "t0Closed": 3,
           "tPlus1NetPnl": -7.32,
           "tPlus1Closed": 3,
-          "deltaNetPnl": -0.7
+          "deltaNetPnl": -0.42
         },
         "concentration": {
           "count": 5,
@@ -3823,85 +3804,85 @@
               "rowLabel": "fav≥$0.70",
               "colLabel": "≤$0.03",
               "closed": 3,
-              "netPnl": -6.62,
-              "totalNetPnl": -5.3
+              "netPnl": -6.9,
+              "totalNetPnl": -5.58
             },
             {
               "rowLabel": "fav≥$0.70",
               "colLabel": "≤$0.05",
               "closed": 3,
-              "netPnl": -6.62,
-              "totalNetPnl": -5.3
+              "netPnl": -6.9,
+              "totalNetPnl": -5.58
             },
             {
               "rowLabel": "fav≥$0.70",
               "colLabel": "≤$0.10",
               "closed": 4,
-              "netPnl": -12.55,
-              "totalNetPnl": -11.22
+              "netPnl": -12.83,
+              "totalNetPnl": -11.51
             },
             {
               "rowLabel": "fav≥$0.70",
               "colLabel": "any",
               "closed": 4,
-              "netPnl": -12.55,
-              "totalNetPnl": -11.22
+              "netPnl": -12.83,
+              "totalNetPnl": -11.51
             },
             {
               "rowLabel": "fav≥$0.75",
               "colLabel": "≤$0.03",
               "closed": 3,
-              "netPnl": -6.62,
-              "totalNetPnl": -5.3
+              "netPnl": -6.9,
+              "totalNetPnl": -5.58
             },
             {
               "rowLabel": "fav≥$0.75",
               "colLabel": "≤$0.05",
               "closed": 3,
-              "netPnl": -6.62,
-              "totalNetPnl": -5.3
+              "netPnl": -6.9,
+              "totalNetPnl": -5.58
             },
             {
               "rowLabel": "fav≥$0.75",
               "colLabel": "≤$0.10",
               "closed": 3,
-              "netPnl": -6.62,
-              "totalNetPnl": -5.3
+              "netPnl": -6.9,
+              "totalNetPnl": -5.58
             },
             {
               "rowLabel": "fav≥$0.75",
               "colLabel": "any",
               "closed": 3,
-              "netPnl": -6.62,
-              "totalNetPnl": -5.3
+              "netPnl": -6.9,
+              "totalNetPnl": -5.58
             },
             {
               "rowLabel": "fav≥$0.80",
               "colLabel": "≤$0.03",
               "closed": 3,
-              "netPnl": -6.62,
-              "totalNetPnl": -5.3
+              "netPnl": -6.9,
+              "totalNetPnl": -5.58
             },
             {
               "rowLabel": "fav≥$0.80",
               "colLabel": "≤$0.05",
               "closed": 3,
-              "netPnl": -6.62,
-              "totalNetPnl": -5.3
+              "netPnl": -6.9,
+              "totalNetPnl": -5.58
             },
             {
               "rowLabel": "fav≥$0.80",
               "colLabel": "≤$0.10",
               "closed": 3,
-              "netPnl": -6.62,
-              "totalNetPnl": -5.3
+              "netPnl": -6.9,
+              "totalNetPnl": -5.58
             },
             {
               "rowLabel": "fav≥$0.80",
               "colLabel": "any",
               "closed": 3,
-              "netPnl": -6.62,
-              "totalNetPnl": -5.3
+              "netPnl": -6.9,
+              "totalNetPnl": -5.58
             }
           ],
           "totalCells": 16,
@@ -3910,7 +3891,7 @@
           "pctPositive": 0
         },
         "outOfSample": {
-          "splitIso": "2026-12-15T01:56:34.800Z",
+          "splitIso": "2026-12-15T01:58:46.800Z",
           "inSample": {
             "closed": 0,
             "realizedNetPnl": 0,
@@ -3918,74 +3899,74 @@
           },
           "outOfSample": {
             "closed": 3,
-            "realizedNetPnl": -6.62,
+            "realizedNetPnl": -6.9,
             "winRate": 0
           }
         },
         "bootstrap": {
           "iterations": 1000,
-          "mean": -2.2008,
-          "ci95Low": -2.6424,
+          "mean": -2.2969,
+          "ci95Low": -2.9262,
           "ci95High": -1.4105,
           "probLoss": 1,
           "bins": [
             {
-              "from": -2.6424,
-              "to": -2.5397,
-              "count": 286
+              "from": -2.9262,
+              "to": -2.7999,
+              "count": 146
             },
             {
-              "from": -2.5397,
-              "to": -2.4371,
+              "from": -2.7999,
+              "to": -2.6736,
+              "count": 114
+            },
+            {
+              "from": -2.6736,
+              "to": -2.5473,
+              "count": 26
+            },
+            {
+              "from": -2.5473,
+              "to": -2.421,
               "count": 0
             },
             {
-              "from": -2.4371,
-              "to": -2.3344,
+              "from": -2.421,
+              "to": -2.2947,
+              "count": 349
+            },
+            {
+              "from": -2.2947,
+              "to": -2.1684,
+              "count": 108
+            },
+            {
+              "from": -2.1684,
+              "to": -2.042,
               "count": 0
             },
             {
-              "from": -2.3344,
-              "to": -2.2318,
-              "count": 123
-            },
-            {
-              "from": -2.2318,
-              "to": -2.1291,
-              "count": 334
-            },
-            {
-              "from": -2.1291,
-              "to": -2.0264,
+              "from": -2.042,
+              "to": -1.9157,
               "count": 0
             },
             {
-              "from": -2.0264,
-              "to": -1.9238,
-              "count": 0
-            },
-            {
-              "from": -1.9238,
-              "to": -1.8211,
-              "count": 0
-            },
-            {
-              "from": -1.8211,
-              "to": -1.7185,
+              "from": -1.9157,
+              "to": -1.7894,
               "count": 212
             },
             {
-              "from": -1.7185,
-              "to": -1.6158,
+              "from": -1.7894,
+              "to": -1.6631,
               "count": 0
             },
             {
-              "from": -1.6158,
-              "to": -1.5132,
+              "from": -1.6631,
+              "to": -1.5368,
               "count": 0
             },
             {
-              "from": -1.5132,
+              "from": -1.5368,
               "to": -1.4105,
               "count": 45
             }
@@ -3993,9 +3974,9 @@
         },
         "placebo": {
           "runs": 200,
-          "meanPlaceboPnl": -6.8827,
-          "stdPlaceboPnl": 0.3726,
-          "pValue": 0.2587,
+          "meanPlaceboPnl": -7.0489,
+          "stdPlaceboPnl": 0.3061,
+          "pValue": 0.393,
           "beatsMeanPlacebo": true
         }
       }
@@ -4032,13 +4013,13 @@
         },
         "grossPnl": -10.1,
         "closedFees": 0.28,
-        "openFees": 1.09,
-        "totalFees": 1.37,
+        "openFees": 1.11,
+        "totalFees": 1.39,
         "realizedNetPnl": -10.38,
-        "unrealizedNetPnl": -2.33,
-        "totalNetPnl": -12.71,
-        "equity": 9987.29,
-        "returnPct": -0.001271,
+        "unrealizedNetPnl": -4.8,
+        "totalNetPnl": -15.18,
+        "equity": 9984.82,
+        "returnPct": -0.001518,
         "maxDrawdown": 10.38,
         "profitFactor": 0,
         "meanTradePnl": -5.1896,
@@ -4284,9 +4265,9 @@
             "delta": -0.2,
             "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26DEC21-3.3400",
             "kalshi_url": "https://kalshi.com/events/KXAAAGASW-26DEC21",
-            "markPrice": 0.675,
-            "value": 6.75,
-            "unrealizedNet": 5.687
+            "markPrice": 0.67,
+            "value": 6.7,
+            "unrealizedNet": 5.637
           },
           {
             "ticker": "KXRT-AVE-60",
@@ -4312,19 +4293,19 @@
             "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
             "series_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
             "topic": "culture",
-            "side": "yes",
+            "side": "no",
             "contracts": 10,
-            "entryPrice": 0.68,
-            "grossCost": 6.8,
-            "entryFee": 0.1524,
-            "openedAt": 1797361253,
-            "spreadAtEntry": 0.14,
-            "delta": -0.15,
+            "entryPrice": 0.46,
+            "grossCost": 4.6,
+            "entryFee": 0.1739,
+            "openedAt": 1797361396,
+            "spreadAtEntry": 0.13,
+            "delta": 0.13,
             "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-MAR",
             "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY",
-            "markPrice": 0.725,
-            "value": 7.25,
-            "unrealizedNet": 0.2976
+            "markPrice": 0.265,
+            "value": 2.65,
+            "unrealizedNet": -2.1239
           },
           {
             "ticker": "KXROLEINPRODUCTIONDOOMSDAY-BRI",
@@ -4414,7 +4395,7 @@
             "openFees": 0,
             "fees": 0,
             "realizedNetPnl": -10.1,
-            "totalNetPnl": -11.34
+            "totalNetPnl": -13.79
           },
           {
             "label": "maker (0.0175, M=1)",
@@ -4424,37 +4405,37 @@
             "openFees": 0.28,
             "fees": 0.35,
             "realizedNetPnl": -10.17,
-            "totalNetPnl": -11.69
+            "totalNetPnl": -14.14
           },
           {
             "label": "1.0x taker (official)",
             "closed": 2,
             "grossPnl": -10.1,
             "closedFees": 0.28,
-            "openFees": 1.09,
-            "fees": 1.37,
+            "openFees": 1.11,
+            "fees": 1.39,
             "realizedNetPnl": -10.38,
-            "totalNetPnl": -12.71
+            "totalNetPnl": -15.18
           },
           {
             "label": "1.5x taker",
             "closed": 2,
             "grossPnl": -10.1,
             "closedFees": 0.42,
-            "openFees": 1.65,
-            "fees": 2.07,
+            "openFees": 1.68,
+            "fees": 2.1,
             "realizedNetPnl": -10.52,
-            "totalNetPnl": -13.41
+            "totalNetPnl": -15.89
           },
           {
             "label": "2.0x taker",
             "closed": 2,
             "grossPnl": -10.1,
             "closedFees": 0.56,
-            "openFees": 2.2,
-            "fees": 2.76,
+            "openFees": 2.24,
+            "fees": 2.8,
             "realizedNetPnl": -10.66,
-            "totalNetPnl": -14.1
+            "totalNetPnl": -16.59
           }
         ],
         "slippageStress": [
@@ -4462,31 +4443,31 @@
             "label": "mid (optimistic)",
             "closed": 2,
             "realizedNetPnl": -9.42,
-            "totalNetPnl": 2.31
+            "totalNetPnl": -0.19
           },
           {
             "label": "crossing bid/ask",
             "closed": 2,
             "realizedNetPnl": -10.38,
-            "totalNetPnl": -12.71
+            "totalNetPnl": -15.18
           },
           {
             "label": "cross +1¢/leg",
             "closed": 2,
             "realizedNetPnl": -10.58,
-            "totalNetPnl": -14.07
+            "totalNetPnl": -16.54
           },
           {
             "label": "cross +2¢/leg",
             "closed": 2,
             "realizedNetPnl": -10.78,
-            "totalNetPnl": -5.24
+            "totalNetPnl": -8.32
           },
           {
             "label": "cross +5¢/leg",
             "closed": 2,
             "realizedNetPnl": -11.37,
-            "totalNetPnl": -9.46
+            "totalNetPnl": -12.55
           }
         ],
         "flickerAblation": {
@@ -4569,112 +4550,112 @@
               "colLabel": "≤$0.04",
               "closed": 15,
               "netPnl": 23.39,
-              "totalNetPnl": 9.37
+              "totalNetPnl": 9.47
             },
             {
               "rowLabel": "TP +$0.04",
               "colLabel": "≤$0.08",
               "closed": 16,
               "netPnl": 18.35,
-              "totalNetPnl": 4.25
+              "totalNetPnl": 4.3
             },
             {
               "rowLabel": "TP +$0.04",
               "colLabel": "≤$0.15",
-              "closed": 25,
-              "netPnl": 26.54,
-              "totalNetPnl": 10.83
+              "closed": 24,
+              "netPnl": 24.19,
+              "totalNetPnl": 8.43
             },
             {
               "rowLabel": "TP +$0.04",
               "colLabel": "any",
-              "closed": 21,
-              "netPnl": 23.47,
-              "totalNetPnl": 2.62
+              "closed": 20,
+              "netPnl": 21.12,
+              "totalNetPnl": 0.02
             },
             {
               "rowLabel": "TP +$0.08",
               "colLabel": "≤$0.04",
               "closed": 11,
               "netPnl": 23.32,
-              "totalNetPnl": -0.4
+              "totalNetPnl": -0.2
             },
             {
               "rowLabel": "TP +$0.08",
               "colLabel": "≤$0.08",
               "closed": 10,
               "netPnl": 12.36,
-              "totalNetPnl": -11.27
+              "totalNetPnl": -11.12
             },
             {
               "rowLabel": "TP +$0.08",
               "colLabel": "≤$0.15",
-              "closed": 15,
-              "netPnl": 19.25,
-              "totalNetPnl": -3.95
+              "closed": 17,
+              "netPnl": 22.08,
+              "totalNetPnl": -3.3
             },
             {
               "rowLabel": "TP +$0.08",
               "colLabel": "any",
-              "closed": 13,
-              "netPnl": 16.85,
-              "totalNetPnl": -11.77
+              "closed": 15,
+              "netPnl": 19.67,
+              "totalNetPnl": -11.11
             },
             {
               "rowLabel": "TP +$0.12",
               "colLabel": "≤$0.04",
               "closed": 11,
               "netPnl": 25.51,
-              "totalNetPnl": 4.39
+              "totalNetPnl": 4.59
             },
             {
               "rowLabel": "TP +$0.12",
               "colLabel": "≤$0.08",
               "closed": 10,
               "netPnl": 14.56,
-              "totalNetPnl": -6.48
+              "totalNetPnl": -6.33
             },
             {
               "rowLabel": "TP +$0.12",
               "colLabel": "≤$0.15",
-              "closed": 13,
-              "netPnl": 18.51,
-              "totalNetPnl": -2.09
+              "closed": 15,
+              "netPnl": 21.34,
+              "totalNetPnl": -1.43
             },
             {
               "rowLabel": "TP +$0.12",
               "colLabel": "any",
-              "closed": 9,
-              "netPnl": 12.87,
-              "totalNetPnl": -16.34
+              "closed": 11,
+              "netPnl": 15.7,
+              "totalNetPnl": -15.43
             },
             {
               "rowLabel": "hold",
               "colLabel": "≤$0.04",
               "closed": 2,
               "netPnl": -0.43,
-              "totalNetPnl": 7.37
+              "totalNetPnl": 7.42
             },
             {
               "rowLabel": "hold",
               "colLabel": "≤$0.08",
               "closed": 2,
               "netPnl": -7.65,
-              "totalNetPnl": 8.18
+              "totalNetPnl": 7.78
             },
             {
               "rowLabel": "hold",
               "colLabel": "≤$0.15",
               "closed": 2,
               "netPnl": -10.38,
-              "totalNetPnl": 3.7
+              "totalNetPnl": 0.62
             },
             {
               "rowLabel": "hold",
               "colLabel": "any",
               "closed": 2,
               "netPnl": -10.38,
-              "totalNetPnl": -12.71
+              "totalNetPnl": -15.18
             }
           ],
           "totalCells": 16,
@@ -4683,7 +4664,7 @@
           "pctPositive": 0.75
         },
         "outOfSample": {
-          "splitIso": "2026-12-15T01:56:34.800Z",
+          "splitIso": "2026-12-15T01:58:46.800Z",
           "inSample": {
             "closed": 0,
             "realizedNetPnl": 0,
@@ -4792,8 +4773,8 @@
         "Does not beat random-direction placebo (p=0.1244)"
       ],
       "baseline": {
-        "signalsSeen": 48,
-        "signalsSkipped": 30,
+        "signalsSeen": 47,
+        "signalsSkipped": 29,
         "closedCount": 6,
         "openCount": 12,
         "wins": 3,
@@ -4809,10 +4790,10 @@
         "openFees": 0.4,
         "totalFees": 0.5,
         "realizedNetPnl": -0.1,
-        "unrealizedNetPnl": 13.16,
-        "totalNetPnl": 13.06,
-        "equity": 10013.06,
-        "returnPct": 0.001306,
+        "unrealizedNetPnl": 13.11,
+        "totalNetPnl": 13.01,
+        "equity": 10013.01,
+        "returnPct": 0.001301,
         "maxDrawdown": 0.43,
         "profitFactor": 0.87,
         "meanTradePnl": -0.016,
@@ -5155,9 +5136,9 @@
             "delta": -0.2,
             "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26DEC21-3.3400",
             "kalshi_url": "https://kalshi.com/events/KXAAAGASW-26DEC21",
-            "markPrice": 0.675,
-            "value": 6.75,
-            "unrealizedNet": 5.687
+            "markPrice": 0.67,
+            "value": 6.7,
+            "unrealizedNet": 5.637
           },
           {
             "ticker": "KXPRESNOMD-28-ESLO",
@@ -5304,7 +5285,7 @@
             "openFees": 0,
             "fees": 0,
             "realizedNetPnl": 0,
-            "totalNetPnl": 13.56
+            "totalNetPnl": 13.51
           },
           {
             "label": "maker (0.0175, M=1)",
@@ -5314,7 +5295,7 @@
             "openFees": 0.1,
             "fees": 0.13,
             "realizedNetPnl": -0.02,
-            "totalNetPnl": 13.43
+            "totalNetPnl": 13.38
           },
           {
             "label": "1.0x taker (official)",
@@ -5324,7 +5305,7 @@
             "openFees": 0.4,
             "fees": 0.5,
             "realizedNetPnl": -0.1,
-            "totalNetPnl": 13.06
+            "totalNetPnl": 13.01
           },
           {
             "label": "1.5x taker",
@@ -5334,7 +5315,7 @@
             "openFees": 0.62,
             "fees": 0.77,
             "realizedNetPnl": -0.14,
-            "totalNetPnl": 12.79
+            "totalNetPnl": 12.74
           },
           {
             "label": "2.0x taker",
@@ -5344,7 +5325,7 @@
             "openFees": 0.83,
             "fees": 1.02,
             "realizedNetPnl": -0.19,
-            "totalNetPnl": 12.54
+            "totalNetPnl": 12.49
           }
         ],
         "slippageStress": [
@@ -5352,31 +5333,31 @@
             "label": "mid (optimistic)",
             "closed": 6,
             "realizedNetPnl": 13.58,
-            "totalNetPnl": 39.84
+            "totalNetPnl": 39.79
           },
           {
             "label": "crossing bid/ask",
             "closed": 6,
             "realizedNetPnl": -0.1,
-            "totalNetPnl": 13.06
+            "totalNetPnl": 13.01
           },
           {
             "label": "cross +1¢/leg",
             "closed": 6,
             "realizedNetPnl": -0.7,
-            "totalNetPnl": 11.28
+            "totalNetPnl": 11.23
           },
           {
             "label": "cross +2¢/leg",
             "closed": 2,
             "realizedNetPnl": -0.85,
-            "totalNetPnl": 10.85
+            "totalNetPnl": 11.15
           },
           {
             "label": "cross +5¢/leg",
             "closed": 2,
             "realizedNetPnl": -1.49,
-            "totalNetPnl": 6.46
+            "totalNetPnl": 6.76
           }
         ],
         "flickerAblation": {
@@ -5459,7 +5440,7 @@
               "colLabel": "≤$0.04",
               "closed": 11,
               "netPnl": 20.05,
-              "totalNetPnl": 16.01
+              "totalNetPnl": 16.11
             },
             {
               "rowLabel": "TP +$0.04",
@@ -5487,7 +5468,7 @@
               "colLabel": "≤$0.04",
               "closed": 11,
               "netPnl": 20.05,
-              "totalNetPnl": 16.01
+              "totalNetPnl": 16.11
             },
             {
               "rowLabel": "TP +$0.08",
@@ -5515,21 +5496,21 @@
               "colLabel": "≤$0.04",
               "closed": 11,
               "netPnl": 20.05,
-              "totalNetPnl": 16.01
+              "totalNetPnl": 16.11
             },
             {
               "rowLabel": "TP +$0.12",
               "colLabel": "≤$0.08",
               "closed": 13,
               "netPnl": 26.93,
-              "totalNetPnl": 25.34
+              "totalNetPnl": 25.09
             },
             {
               "rowLabel": "TP +$0.12",
               "colLabel": "≤$0.15",
               "closed": 15,
               "netPnl": 38.56,
-              "totalNetPnl": 37.76
+              "totalNetPnl": 37.51
             },
             {
               "rowLabel": "TP +$0.12",
@@ -5543,28 +5524,28 @@
               "colLabel": "≤$0.04",
               "closed": 5,
               "netPnl": -1.81,
-              "totalNetPnl": 23.31
+              "totalNetPnl": 23.26
             },
             {
               "rowLabel": "hold",
               "colLabel": "≤$0.08",
               "closed": 4,
               "netPnl": -1.17,
-              "totalNetPnl": 26.28
+              "totalNetPnl": 26.48
             },
             {
               "rowLabel": "hold",
               "colLabel": "≤$0.15",
               "closed": 2,
               "netPnl": -0.43,
-              "totalNetPnl": 19.48
+              "totalNetPnl": 19.78
             },
             {
               "rowLabel": "hold",
               "colLabel": "any",
               "closed": 6,
               "netPnl": -0.1,
-              "totalNetPnl": 13.06
+              "totalNetPnl": 13.01
             }
           ],
           "totalCells": 16,
@@ -5573,7 +5554,7 @@
           "pctPositive": 0.75
         },
         "outOfSample": {
-          "splitIso": "2026-12-15T01:56:34.800Z",
+          "splitIso": "2026-12-15T01:58:46.800Z",
           "inSample": {
             "closed": 0,
             "realizedNetPnl": 0,
@@ -5676,43 +5657,42 @@
       "sourceUrl": "https://kalshi.com/docs/kalshi-fee-schedule.pdf",
       "verdict": "REJECTED",
       "critiqueFlags": [
-        "Underpowered sample (N=27 < 30)",
-        "Negative realized net P&L ($-6.51)",
-        "Gross positive but net negative after official fees",
-        "Out-of-sample loss ($-6.20)",
-        "Does not beat random-direction placebo (p=0.2886)",
+        "Underpowered sample (N=28 < 30)",
+        "Negative realized net P&L ($-7.65)",
+        "Out-of-sample loss ($-7.34)",
+        "Does not beat random-direction placebo (p=0.3035)",
         "Sensitive parameters: only 6% of active cells profitable"
       ],
       "baseline": {
-        "signalsSeen": 118,
-        "signalsSkipped": 86,
-        "closedCount": 27,
-        "openCount": 5,
+        "signalsSeen": 117,
+        "signalsSkipped": 85,
+        "closedCount": 28,
+        "openCount": 4,
         "wins": 6,
-        "losses": 21,
-        "winRate": 0.2222,
+        "losses": 22,
+        "winRate": 0.2143,
         "wilsonCi95": {
-          "p": 0.2222,
-          "low": 0.1061,
-          "high": 0.4076
+          "p": 0.2143,
+          "low": 0.1021,
+          "high": 0.3954
         },
-        "grossPnl": 0.35,
-        "closedFees": 6.86,
-        "openFees": 0.75,
-        "totalFees": 7.62,
-        "realizedNetPnl": -6.51,
-        "unrealizedNetPnl": -0.65,
-        "totalNetPnl": -7.17,
-        "equity": 9992.83,
-        "returnPct": -0.000717,
+        "grossPnl": -0.65,
+        "closedFees": 7,
+        "openFees": 0.66,
+        "totalFees": 7.66,
+        "realizedNetPnl": -7.65,
+        "unrealizedNetPnl": -0.66,
+        "totalNetPnl": -8.31,
+        "equity": 9991.69,
+        "returnPct": -0.000831,
         "maxDrawdown": 17.42,
-        "profitFactor": 0.76,
-        "meanTradePnl": -0.2412,
-        "stdTradePnl": 2.6512,
+        "profitFactor": 0.73,
+        "meanTradePnl": -0.2731,
+        "stdTradePnl": 2.6071,
         "minTradesFor80Power": null,
         "exitBreakdown": {
           "time_stop": 5,
-          "stop_loss": 17,
+          "stop_loss": 18,
           "take_profit": 4,
           "resolved": 1
         },
@@ -5915,6 +5895,11 @@
             "ts": 1797580458,
             "equity": 9993.49,
             "grossEquity": 10000.35
+          },
+          {
+            "ts": 1797580678,
+            "equity": 9992.35,
+            "grossEquity": 9999.35
           }
         ],
         "closedTrades": [
@@ -6565,6 +6550,30 @@
             "delta": -0.21,
             "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1803-T44799.99",
             "kalshi_url": "https://kalshi.com/events/KXBTCD-26DEC1803"
+          },
+          {
+            "ticker": "KXBTCD-26DEC1803-T44799.99",
+            "event_ticker": "KXBTCD-26DEC1803",
+            "topic": "crypto",
+            "side": "yes",
+            "contracts": 10,
+            "openedAt": 1797580458,
+            "closedAt": 1797580678,
+            "holdHours": 0.06,
+            "entryPrice": 0.16,
+            "exitPrice": 0.06,
+            "grossCost": 1.6,
+            "entryFee": 0.0941,
+            "exitFee": 0.0395,
+            "totalFee": 0.1336,
+            "grossPnl": -1,
+            "netPnl": -1.1336,
+            "reason": "stop_loss",
+            "resolution": null,
+            "spreadAtEntry": 0.01,
+            "delta": -0.29,
+            "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1803-T44799.99",
+            "kalshi_url": "https://kalshi.com/events/KXBTCD-26DEC1803"
           }
         ],
         "openPositions": [
@@ -6583,9 +6592,9 @@
             "delta": 0.29,
             "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-TEY",
             "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY",
-            "markPrice": 0.38,
-            "value": 3.8,
-            "unrealizedNet": 0.1407
+            "markPrice": 0.355,
+            "value": 3.55,
+            "unrealizedNet": -0.1093
           },
           {
             "ticker": "KXAAAGASW-26DEC21-3.3400",
@@ -6602,9 +6611,9 @@
             "delta": 0.18,
             "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26DEC21-3.3400",
             "kalshi_url": "https://kalshi.com/events/KXAAAGASW-26DEC21",
-            "markPrice": 0.325,
-            "value": 3.25,
-            "unrealizedNet": -0.3071
+            "markPrice": 0.33,
+            "value": 3.3,
+            "unrealizedNet": -0.2571
           },
           {
             "ticker": "KXTRUMPADMINLEAVE-26DEC31-MWAL",
@@ -6621,9 +6630,9 @@
             "delta": -0.13,
             "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXTRUMPADMINLEAVE-26DEC31-MWAL",
             "kalshi_url": "https://kalshi.com/events/KXTRUMPADMINLEAVE-26DEC31",
-            "markPrice": 0.415,
-            "value": 4.15,
-            "unrealizedNet": -0.1194
+            "markPrice": 0.42,
+            "value": 4.2,
+            "unrealizedNet": -0.0694
           },
           {
             "ticker": "KXOSCARPIC-27-ODY",
@@ -6643,25 +6652,6 @@
             "markPrice": 0.545,
             "value": 5.45,
             "unrealizedNet": -0.2233
-          },
-          {
-            "ticker": "KXBTCD-26DEC1803-T44799.99",
-            "event_ticker": "KXBTCD-26DEC1803",
-            "series_ticker": "KXBTCD",
-            "topic": "crypto",
-            "side": "yes",
-            "contracts": 10,
-            "entryPrice": 0.16,
-            "grossCost": 1.6,
-            "entryFee": 0.0941,
-            "openedAt": 1797580458,
-            "spreadAtEntry": 0.01,
-            "delta": -0.29,
-            "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1803-T44799.99",
-            "kalshi_url": "https://kalshi.com/events/KXBTCD-26DEC1803",
-            "markPrice": 0.155,
-            "value": 1.55,
-            "unrealizedNet": -0.1441
           }
         ]
       },
@@ -6669,100 +6659,100 @@
         "feeStress": [
           {
             "label": "0x (gross)",
-            "closed": 27,
-            "grossPnl": 0.35,
+            "closed": 28,
+            "grossPnl": -0.65,
             "closedFees": 0,
             "openFees": 0,
             "fees": 0,
-            "realizedNetPnl": 0.35,
-            "totalNetPnl": 0.45
+            "realizedNetPnl": -0.65,
+            "totalNetPnl": -0.65
           },
           {
             "label": "maker (0.0175, M=1)",
-            "closed": 27,
-            "grossPnl": 0.35,
-            "closedFees": 1.72,
-            "openFees": 0.19,
-            "fees": 1.91,
-            "realizedNetPnl": -1.37,
-            "totalNetPnl": -1.46
+            "closed": 28,
+            "grossPnl": -0.65,
+            "closedFees": 1.75,
+            "openFees": 0.16,
+            "fees": 1.92,
+            "realizedNetPnl": -2.4,
+            "totalNetPnl": -2.57
           },
           {
             "label": "1.0x taker (official)",
-            "closed": 27,
-            "grossPnl": 0.35,
-            "closedFees": 6.86,
-            "openFees": 0.75,
-            "fees": 7.62,
-            "realizedNetPnl": -6.51,
-            "totalNetPnl": -7.17
+            "closed": 28,
+            "grossPnl": -0.65,
+            "closedFees": 7,
+            "openFees": 0.66,
+            "fees": 7.66,
+            "realizedNetPnl": -7.65,
+            "totalNetPnl": -8.31
           },
           {
             "label": "1.5x taker",
-            "closed": 27,
-            "grossPnl": 0.35,
-            "closedFees": 10.29,
-            "openFees": 1.13,
-            "fees": 11.42,
-            "realizedNetPnl": -9.94,
-            "totalNetPnl": -10.97
+            "closed": 28,
+            "grossPnl": -0.65,
+            "closedFees": 10.49,
+            "openFees": 0.99,
+            "fees": 11.48,
+            "realizedNetPnl": -11.14,
+            "totalNetPnl": -12.13
           },
           {
             "label": "2.0x taker",
-            "closed": 27,
-            "grossPnl": 0.35,
-            "closedFees": 13.72,
-            "openFees": 1.51,
-            "fees": 15.23,
-            "realizedNetPnl": -13.37,
-            "totalNetPnl": -14.78
+            "closed": 28,
+            "grossPnl": -0.65,
+            "closedFees": 13.99,
+            "openFees": 1.32,
+            "fees": 15.31,
+            "realizedNetPnl": -14.64,
+            "totalNetPnl": -15.96
           }
         ],
         "slippageStress": [
           {
             "label": "mid (optimistic)",
-            "closed": 27,
-            "realizedNetPnl": -1.39,
-            "totalNetPnl": -1.68
+            "closed": 28,
+            "realizedNetPnl": -2.47,
+            "totalNetPnl": -2.82
           },
           {
             "label": "crossing bid/ask",
-            "closed": 27,
-            "realizedNetPnl": -6.51,
-            "totalNetPnl": -7.17
+            "closed": 28,
+            "realizedNetPnl": -7.65,
+            "totalNetPnl": -8.31
           },
           {
             "label": "cross +1¢/leg",
-            "closed": 27,
-            "realizedNetPnl": -9.24,
-            "totalNetPnl": -9.28
+            "closed": 28,
+            "realizedNetPnl": -10.57,
+            "totalNetPnl": -10.56
           },
           {
             "label": "cross +2¢/leg",
-            "closed": 30,
-            "realizedNetPnl": -12.59,
-            "totalNetPnl": -12.39
+            "closed": 32,
+            "realizedNetPnl": -14.94,
+            "totalNetPnl": -14.32
           },
           {
             "label": "cross +5¢/leg",
-            "closed": 27,
-            "realizedNetPnl": -25.09,
-            "totalNetPnl": -27.95
+            "closed": 28,
+            "realizedNetPnl": -27.22,
+            "totalNetPnl": -29.31
           }
         ],
         "flickerAblation": {
           "rawClosed": 71,
-          "rawNetPnl": -34.78,
-          "filteredClosed": 27,
-          "filteredNetPnl": -6.51,
-          "deltaNetPnl": 28.27
+          "rawNetPnl": -34.18,
+          "filteredClosed": 28,
+          "filteredNetPnl": -7.65,
+          "deltaNetPnl": 26.53
         },
         "latencyStress": {
-          "t0NetPnl": -6.51,
-          "t0Closed": 27,
-          "tPlus1NetPnl": -25.37,
-          "tPlus1Closed": 20,
-          "deltaNetPnl": -18.86
+          "t0NetPnl": -7.65,
+          "t0Closed": 28,
+          "tPlus1NetPnl": -27.39,
+          "tPlus1Closed": 22,
+          "deltaNetPnl": -19.74
         },
         "concentration": {
           "count": 32,
@@ -6828,114 +6818,114 @@
             {
               "rowLabel": "TP +$0.04",
               "colLabel": "≤$0.04",
-              "closed": 23,
-              "netPnl": 2.51,
-              "totalNetPnl": 1.86
+              "closed": 24,
+              "netPnl": 1.38,
+              "totalNetPnl": 0.72
             },
             {
               "rowLabel": "TP +$0.04",
               "colLabel": "≤$0.08",
-              "closed": 27,
-              "netPnl": -2.43,
-              "totalNetPnl": -3.08
+              "closed": 28,
+              "netPnl": -3.56,
+              "totalNetPnl": -4.22
             },
             {
               "rowLabel": "TP +$0.04",
               "colLabel": "≤$0.15",
               "closed": 41,
-              "netPnl": -20.39,
-              "totalNetPnl": -21.04
+              "netPnl": -19.79,
+              "totalNetPnl": -20.45
             },
             {
               "rowLabel": "TP +$0.04",
               "colLabel": "any",
               "closed": 41,
-              "netPnl": -20.39,
-              "totalNetPnl": -22.12
+              "netPnl": -19.79,
+              "totalNetPnl": -21.53
             },
             {
               "rowLabel": "TP +$0.08",
               "colLabel": "≤$0.04",
-              "closed": 23,
-              "netPnl": -1.57,
-              "totalNetPnl": -2.23
+              "closed": 24,
+              "netPnl": -2.71,
+              "totalNetPnl": -3.37
             },
             {
               "rowLabel": "TP +$0.08",
               "colLabel": "≤$0.08",
-              "closed": 27,
-              "netPnl": -6.51,
-              "totalNetPnl": -7.17
+              "closed": 28,
+              "netPnl": -7.65,
+              "totalNetPnl": -8.31
             },
             {
               "rowLabel": "TP +$0.08",
               "colLabel": "≤$0.15",
               "closed": 40,
-              "netPnl": -23.66,
-              "totalNetPnl": -24.31
+              "netPnl": -23.07,
+              "totalNetPnl": -23.72
             },
             {
               "rowLabel": "TP +$0.08",
               "colLabel": "any",
               "closed": 40,
-              "netPnl": -23.66,
-              "totalNetPnl": -25.39
+              "netPnl": -23.07,
+              "totalNetPnl": -24.81
             },
             {
               "rowLabel": "TP +$0.12",
+              "colLabel": "≤$0.04",
+              "closed": 22,
+              "netPnl": -3.42,
+              "totalNetPnl": -3.27
+            },
+            {
+              "rowLabel": "TP +$0.12",
+              "colLabel": "≤$0.08",
+              "closed": 27,
+              "netPnl": -8.19,
+              "totalNetPnl": -8.04
+            },
+            {
+              "rowLabel": "TP +$0.12",
+              "colLabel": "≤$0.15",
+              "closed": 39,
+              "netPnl": -23.61,
+              "totalNetPnl": -23.46
+            },
+            {
+              "rowLabel": "TP +$0.12",
+              "colLabel": "any",
+              "closed": 39,
+              "netPnl": -23.61,
+              "totalNetPnl": -24.54
+            },
+            {
+              "rowLabel": "hold",
               "colLabel": "≤$0.04",
               "closed": 21,
-              "netPnl": -2.29,
-              "totalNetPnl": -2.13
+              "netPnl": -7.39,
+              "totalNetPnl": -7.24
             },
             {
-              "rowLabel": "TP +$0.12",
+              "rowLabel": "hold",
               "colLabel": "≤$0.08",
               "closed": 26,
-              "netPnl": -7.06,
-              "totalNetPnl": -6.9
-            },
-            {
-              "rowLabel": "TP +$0.12",
-              "colLabel": "≤$0.15",
-              "closed": 39,
-              "netPnl": -24.21,
-              "totalNetPnl": -24.05
-            },
-            {
-              "rowLabel": "TP +$0.12",
-              "colLabel": "any",
-              "closed": 39,
-              "netPnl": -24.21,
-              "totalNetPnl": -25.13
-            },
-            {
-              "rowLabel": "hold",
-              "colLabel": "≤$0.04",
-              "closed": 20,
-              "netPnl": -6.25,
-              "totalNetPnl": -6.1
-            },
-            {
-              "rowLabel": "hold",
-              "colLabel": "≤$0.08",
-              "closed": 25,
-              "netPnl": -11.02,
-              "totalNetPnl": -10.87
+              "netPnl": -12.16,
+              "totalNetPnl": -12.01
             },
             {
               "rowLabel": "hold",
               "colLabel": "≤$0.15",
               "closed": 38,
-              "netPnl": -28.17,
-              "totalNetPnl": -28.01
+              "netPnl": -27.57,
+              "totalNetPnl": -27.43
             },
             {
               "rowLabel": "hold",
               "colLabel": "any",
               "closed": 38,
-              "netPnl": -28.17,
-              "totalNetPnl": -29.09
+              "netPnl": -27.57,
+              "totalNetPnl": -28.51
             }
           ],
           "totalCells": 16,
@@ -6944,92 +6934,92 @@
           "pctPositive": 0.0625
         },
         "outOfSample": {
-          "splitIso": "2026-12-15T01:56:34.800Z",
+          "splitIso": "2026-12-15T01:58:46.800Z",
           "inSample": {
             "closed": 1,
             "realizedNetPnl": -0.31,
             "winRate": 0
           },
           "outOfSample": {
-            "closed": 26,
-            "realizedNetPnl": -6.2,
-            "winRate": 0.2308
+            "closed": 27,
+            "realizedNetPnl": -7.34,
+            "winRate": 0.2222
           }
         },
         "bootstrap": {
           "iterations": 1000,
-          "mean": -0.2516,
-          "ci95Low": -1.1308,
-          "ci95High": 0.7929,
-          "probLoss": 0.722,
+          "mean": -0.2626,
+          "ci95Low": -1.1407,
+          "ci95High": 0.7284,
+          "probLoss": 0.721,
           "bins": [
             {
-              "from": -1.4737,
-              "to": -1.2332,
-              "count": 15
+              "from": -1.5602,
+              "to": -1.3129,
+              "count": 4
             },
             {
-              "from": -1.2332,
-              "to": -0.9927,
-              "count": 42
+              "from": -1.3129,
+              "to": -1.0657,
+              "count": 31
             },
             {
-              "from": -0.9927,
-              "to": -0.7521,
-              "count": 85
+              "from": -1.0657,
+              "to": -0.8185,
+              "count": 65
             },
             {
-              "from": -0.7521,
-              "to": -0.5116,
-              "count": 166
+              "from": -0.8185,
+              "to": -0.5713,
+              "count": 181
             },
             {
-              "from": -0.5116,
-              "to": -0.2711,
-              "count": 202
+              "from": -0.5713,
+              "to": -0.3241,
+              "count": 197
             },
             {
-              "from": -0.2711,
-              "to": -0.0306,
-              "count": 192
+              "from": -0.3241,
+              "to": -0.0769,
+              "count": 181
             },
             {
-              "from": -0.0306,
-              "to": 0.21,
-              "count": 129
+              "from": -0.0769,
+              "to": 0.1703,
+              "count": 161
             },
             {
-              "from": 0.21,
-              "to": 0.4505,
-              "count": 84
+              "from": 0.1703,
+              "to": 0.4175,
+              "count": 100
             },
             {
-              "from": 0.4505,
-              "to": 0.691,
-              "count": 52
+              "from": 0.4175,
+              "to": 0.6648,
+              "count": 41
             },
             {
-              "from": 0.691,
-              "to": 0.9315,
-              "count": 16
+              "from": 0.6648,
+              "to": 0.912,
+              "count": 27
             },
             {
-              "from": 0.9315,
-              "to": 1.1721,
-              "count": 12
+              "from": 0.912,
+              "to": 1.1592,
+              "count": 9
             },
             {
-              "from": 1.1721,
-              "to": 1.4126,
-              "count": 5
+              "from": 1.1592,
+              "to": 1.4064,
+              "count": 3
             }
           ]
         },
         "placebo": {
           "runs": 200,
-          "meanPlaceboPnl": -14.6625,
-          "stdPlaceboPnl": 13.2395,
-          "pValue": 0.2886,
+          "meanPlaceboPnl": -14.9675,
+          "stdPlaceboPnl": 13.309,
+          "pValue": 0.3035,
           "beatsMeanPlacebo": true
         }
       }
@@ -7050,12 +7040,12 @@
         "Underpowered sample (N=29 < 30)",
         "Negative realized net P&L ($-24.67)",
         "Out-of-sample loss ($-24.46)",
-        "Does not beat random-direction placebo (p=0.7761)",
+        "Does not beat random-direction placebo (p=0.7711)",
         "Sensitive parameters: only 0% of active cells profitable"
       ],
       "baseline": {
-        "signalsSeen": 118,
-        "signalsSkipped": 85,
+        "signalsSeen": 117,
+        "signalsSkipped": 84,
         "closedCount": 29,
         "openCount": 4,
         "wins": 6,
@@ -7071,10 +7061,10 @@
         "openFees": 0.58,
         "totalFees": 8.29,
         "realizedNetPnl": -24.67,
-        "unrealizedNetPnl": -0.88,
-        "totalNetPnl": -25.55,
-        "equity": 9974.45,
-        "returnPct": -0.002555,
+        "unrealizedNetPnl": -0.03,
+        "totalNetPnl": -24.7,
+        "equity": 9975.3,
+        "returnPct": -0.00247,
         "maxDrawdown": 27.01,
         "profitFactor": 0.36,
         "meanTradePnl": -0.8507,
@@ -8011,9 +8001,9 @@
             "delta": 0.18,
             "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26DEC21-3.3400",
             "kalshi_url": "https://kalshi.com/events/KXAAAGASW-26DEC21",
-            "markPrice": 0.675,
-            "value": 6.75,
-            "unrealizedNet": -0.2024
+            "markPrice": 0.67,
+            "value": 6.7,
+            "unrealizedNet": -0.2524
           },
           {
             "ticker": "KXTRUMPADMINLEAVE-26DEC31-MWAL",
@@ -8030,9 +8020,9 @@
             "delta": -0.13,
             "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXTRUMPADMINLEAVE-26DEC31-MWAL",
             "kalshi_url": "https://kalshi.com/events/KXTRUMPADMINLEAVE-26DEC31",
-            "markPrice": 0.585,
-            "value": 5.85,
-            "unrealizedNet": -0.318
+            "markPrice": 0.58,
+            "value": 5.8,
+            "unrealizedNet": -0.368
           },
           {
             "ticker": "KXOSCARPIC-27-ODY",
@@ -8068,9 +8058,9 @@
             "delta": -0.29,
             "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1803-T44799.99",
             "kalshi_url": "https://kalshi.com/events/KXBTCD-26DEC1803",
-            "markPrice": 0.845,
-            "value": 8.45,
-            "unrealizedNet": -0.1393
+            "markPrice": 0.94,
+            "value": 9.4,
+            "unrealizedNet": 0.8107
           }
         ]
       },
@@ -8084,7 +8074,7 @@
             "openFees": 0,
             "fees": 0,
             "realizedNetPnl": -16.96,
-            "totalNetPnl": -17.26
+            "totalNetPnl": -16.41
           },
           {
             "label": "maker (0.0175, M=1)",
@@ -8094,7 +8084,7 @@
             "openFees": 0.15,
             "fees": 2.08,
             "realizedNetPnl": -18.89,
-            "totalNetPnl": -19.34
+            "totalNetPnl": -18.49
           },
           {
             "label": "1.0x taker (official)",
@@ -8104,7 +8094,7 @@
             "openFees": 0.58,
             "fees": 8.29,
             "realizedNetPnl": -24.67,
-            "totalNetPnl": -25.55
+            "totalNetPnl": -24.7
           },
           {
             "label": "1.5x taker",
@@ -8114,7 +8104,7 @@
             "openFees": 0.88,
             "fees": 12.44,
             "realizedNetPnl": -28.52,
-            "totalNetPnl": -29.7
+            "totalNetPnl": -28.85
           },
           {
             "label": "2.0x taker",
@@ -8124,7 +8114,7 @@
             "openFees": 1.17,
             "fees": 16.59,
             "realizedNetPnl": -32.38,
-            "totalNetPnl": -33.85
+            "totalNetPnl": -33
           }
         ],
         "slippageStress": [
@@ -8132,39 +8122,39 @@
             "label": "mid (optimistic)",
             "closed": 29,
             "realizedNetPnl": -20.74,
-            "totalNetPnl": -21.38
+            "totalNetPnl": -20.53
           },
           {
             "label": "crossing bid/ask",
             "closed": 29,
             "realizedNetPnl": -24.67,
-            "totalNetPnl": -25.55
+            "totalNetPnl": -24.7
           },
           {
             "label": "cross +1¢/leg",
             "closed": 28,
             "realizedNetPnl": -21.08,
-            "totalNetPnl": -22.35
+            "totalNetPnl": -21.5
           },
           {
             "label": "cross +2¢/leg",
             "closed": 31,
             "realizedNetPnl": -34.17,
-            "totalNetPnl": -34.92
+            "totalNetPnl": -33.97
           },
           {
             "label": "cross +5¢/leg",
             "closed": 33,
             "realizedNetPnl": -58.54,
-            "totalNetPnl": -59.15
+            "totalNetPnl": -58.2
           }
         ],
         "flickerAblation": {
-          "rawClosed": 73,
-          "rawNetPnl": -91.31,
+          "rawClosed": 72,
+          "rawNetPnl": -89.78,
           "filteredClosed": 29,
           "filteredNetPnl": -24.67,
-          "deltaNetPnl": 66.64
+          "deltaNetPnl": 65.11
         },
         "latencyStress": {
           "t0NetPnl": -24.67,
@@ -8237,114 +8227,114 @@
             {
               "rowLabel": "TP +$0.04",
               "colLabel": "≤$0.04",
-              "closed": 25,
-              "netPnl": -22.64,
-              "totalNetPnl": -23.53
+              "closed": 26,
+              "netPnl": -21.87,
+              "totalNetPnl": -22.72
             },
             {
               "rowLabel": "TP +$0.04",
+              "colLabel": "≤$0.08",
+              "closed": 31,
+              "netPnl": -28.64,
+              "totalNetPnl": -29.48
+            },
+            {
+              "rowLabel": "TP +$0.04",
+              "colLabel": "≤$0.15",
+              "closed": 44,
+              "netPnl": -46.68,
+              "totalNetPnl": -47.52
+            },
+            {
+              "rowLabel": "TP +$0.04",
+              "colLabel": "any",
+              "closed": 44,
+              "netPnl": -49.43,
+              "totalNetPnl": -51.4
+            },
+            {
+              "rowLabel": "TP +$0.08",
+              "colLabel": "≤$0.04",
+              "closed": 25,
+              "netPnl": -17.14,
+              "totalNetPnl": -17.98
+            },
+            {
+              "rowLabel": "TP +$0.08",
               "colLabel": "≤$0.08",
               "closed": 30,
-              "netPnl": -29.41,
-              "totalNetPnl": -30.29
-            },
-            {
-              "rowLabel": "TP +$0.04",
-              "colLabel": "≤$0.15",
-              "closed": 44,
-              "netPnl": -48.98,
-              "totalNetPnl": -49.87
-            },
-            {
-              "rowLabel": "TP +$0.04",
-              "colLabel": "any",
-              "closed": 44,
-              "netPnl": -51.73,
-              "totalNetPnl": -58.03
-            },
-            {
-              "rowLabel": "TP +$0.08",
-              "colLabel": "≤$0.04",
-              "closed": 24,
-              "netPnl": -17.91,
-              "totalNetPnl": -18.79
-            },
-            {
-              "rowLabel": "TP +$0.08",
-              "colLabel": "≤$0.08",
-              "closed": 29,
-              "netPnl": -24.67,
-              "totalNetPnl": -25.55
+              "netPnl": -23.9,
+              "totalNetPnl": -24.74
             },
             {
               "rowLabel": "TP +$0.08",
               "colLabel": "≤$0.15",
               "closed": 43,
-              "netPnl": -44.25,
-              "totalNetPnl": -45.13
+              "netPnl": -41.94,
+              "totalNetPnl": -42.79
             },
             {
               "rowLabel": "TP +$0.08",
               "colLabel": "any",
               "closed": 43,
-              "netPnl": -46.99,
-              "totalNetPnl": -53.29
+              "netPnl": -44.69,
+              "totalNetPnl": -46.66
             },
             {
               "rowLabel": "TP +$0.12",
               "colLabel": "≤$0.04",
               "closed": 24,
               "netPnl": -17.91,
-              "totalNetPnl": -18.79
+              "totalNetPnl": -17.94
             },
             {
               "rowLabel": "TP +$0.12",
               "colLabel": "≤$0.08",
               "closed": 29,
               "netPnl": -24.67,
-              "totalNetPnl": -25.55
+              "totalNetPnl": -24.7
             },
             {
               "rowLabel": "TP +$0.12",
               "colLabel": "≤$0.15",
-              "closed": 43,
-              "netPnl": -44.25,
-              "totalNetPnl": -45.13
+              "closed": 42,
+              "netPnl": -42.71,
+              "totalNetPnl": -42.75
             },
             {
               "rowLabel": "TP +$0.12",
               "colLabel": "any",
-              "closed": 43,
-              "netPnl": -46.99,
-              "totalNetPnl": -53.29
+              "closed": 42,
+              "netPnl": -45.46,
+              "totalNetPnl": -46.62
             },
             {
               "rowLabel": "hold",
               "colLabel": "≤$0.04",
               "closed": 22,
               "netPnl": -21.41,
-              "totalNetPnl": -19.67
+              "totalNetPnl": -18.82
             },
             {
               "rowLabel": "hold",
               "colLabel": "≤$0.08",
               "closed": 27,
               "netPnl": -28.17,
-              "totalNetPnl": -26.44
+              "totalNetPnl": -25.59
             },
             {
               "rowLabel": "hold",
               "colLabel": "≤$0.15",
-              "closed": 40,
-              "netPnl": -47.99,
-              "totalNetPnl": -46.26
+              "closed": 39,
+              "netPnl": -46.46,
+              "totalNetPnl": -43.88
             },
             {
               "rowLabel": "hold",
               "colLabel": "any",
-              "closed": 40,
-              "netPnl": -47.99,
-              "totalNetPnl": -51.67
+              "closed": 39,
+              "netPnl": -46.46,
+              "totalNetPnl": -45
             }
           ],
           "totalCells": 16,
@@ -8353,7 +8343,7 @@
           "pctPositive": 0
         },
         "outOfSample": {
-          "splitIso": "2026-12-15T01:56:34.800Z",
+          "splitIso": "2026-12-15T01:58:46.800Z",
           "inSample": {
             "closed": 1,
             "realizedNetPnl": -0.22,
@@ -8436,9 +8426,9 @@
         },
         "placebo": {
           "runs": 200,
-          "meanPlaceboPnl": -14.0826,
-          "stdPlaceboPnl": 12.8193,
-          "pValue": 0.7761,
+          "meanPlaceboPnl": -14.649,
+          "stdPlaceboPnl": 12.8673,
+          "pValue": 0.7711,
           "beatsMeanPlacebo": false
         }
       }
