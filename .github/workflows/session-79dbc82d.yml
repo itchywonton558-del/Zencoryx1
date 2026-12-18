@@ -1,8 +1,8 @@
 name: Session 79dbc82d hypothesis lab and paper ledger
 
 # Scheduled repeatable simulation on committed snapshot data. This does not
-# connect to Kalshi or place orders: the hosted runner is deliberately limited
-# to repository inputs, and no credentials are required or configured.
+# connect to Kalshi or place orders: the hosted runner uses repository inputs
+# and publishes run outputs as a workflow artifact, not by writing to main.
 on:
   schedule:
     - cron: '17,47 * * * *'
@@ -16,7 +16,7 @@ on:
       - '.github/workflows/session-79dbc82d.yml'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: session-79dbc82d
@@ -43,15 +43,16 @@ jobs:
           cp data/session-79dbc82d/results.json data/session-79dbc82d/paper-ledger.json data/session-79dbc82d/chart-data.json docs/session-79dbc82d/data/
       - name: Test session lab
         run: node --test tests/session-79dbc82d-lab.test.mjs
-      - name: Publish refreshed evidence to main
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/session-79dbc82d docs/session-79dbc82d/data
-          if git diff --cached --quiet; then
-            echo "Evidence unchanged; no commit needed."
-          else
-            git commit -m "chore(session-79dbc82d): refresh scheduled paper evidence"
-            git pull --rebase origin main
-            git push origin HEAD:main
-          fi
+      - name: Upload run outputs for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: session-79dbc82d-paper-evidence
+          path: |
+            data/session-79dbc82d/results.json
+            data/session-79dbc82d/paper-ledger.json
+            data/session-79dbc82d/chart-data.json
+            docs/session-79dbc82d/data/results.json
+            docs/session-79dbc82d/data/paper-ledger.json
+            docs/session-79dbc82d/data/chart-data.json
+          if-no-files-found: error
+          retention-days: 30
