@@ -1,0 +1,106 @@
+name: b1bf3569 cross-asset perps bot (24/7 paper loop + fail-closed demo executor)
+
+# What it does, every 15 minutes, around the clock:
+#   public Kalshi DEMO market data (no auth) → frozen rules (scripts/session-b1bf3569/hypotheses.json)
+#   → PAPER fills against the live public order book → categorised reason ledger
+#   → optional authenticated DEMO orders (fail-closed; see lib/executor.mjs) → commit to main.
+#
+# Why it restarts itself: GitHub delays and drops `schedule` events under load and runs them
+# only on the default branch, so cron alone is not a 24/7 clock
+# (https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+# `workflow_dispatch` events created with GITHUB_TOKEN do start new runs
+# (https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow),
+# so each run loops for about 50 minutes and then dispatches its successor. The watchdog
+# workflow restarts the chain if it ever breaks. Stop everything by setting
+# "enabled": false in data/session-b1bf3569/control.json or by disabling this workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      chain:
+        description: 'Keep the 24/7 chain going after this run (main only)'
+        type: boolean
+        default: true
+  push:
+    branches: [main, 'arena/b1bf3569-zencoryx1']
+    paths:
+      - 'scripts/session-b1bf3569/bot.mjs'
+      - 'scripts/session-b1bf3569/lib/**'
+      - 'scripts/session-b1bf3569/hypotheses.json'
+      - '.github/workflows/session-b1bf3569-bot.yml'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: session-b1bf3569-bot-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    env:
+      # Secrets are only ever exposed on main and only when the owner has confirmed rotation.
+      KALSHI_DEMO_KEY_ID: ${{ github.ref == 'refs/heads/main' && vars.KALSHI_DEMO_KEY_ROTATED == '1' && secrets.KALSHI_DEMO_KEY_ID || '' }}
+      KALSHI_DEMO_PRIVATE_KEY: ${{ github.ref == 'refs/heads/main' && vars.KALSHI_DEMO_KEY_ROTATED == '1' && secrets.KALSHI_DEMO_PRIVATE_KEY || '' }}
+      KALSHI_DEMO_KEY_ROTATED: ${{ github.ref == 'refs/heads/main' && vars.KALSHI_DEMO_KEY_ROTATED || '' }}
+      KALSHI_DEMO_EXECUTION: ${{ github.ref == 'refs/heads/main' && vars.KALSHI_DEMO_EXECUTION || '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 30
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Offline self-test (no network, throwaway keys)
+        run: node --test tests/session-b1bf3569-*.test.mjs
+      - name: Run cycles
+        id: loop
+        run: |
+          set -u
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          publish() {
+            git add data/session-b1bf3569/live
+            if git diff --cached --quiet; then return 0; fi
+            git commit -q -m "data(b1bf3569): bot cycle $(date -u +%FT%H:%MZ) [skip ci]"
+            for i in 1 2 3 4 5 6; do
+              if git push -q origin "HEAD:${GITHUB_REF_NAME}"; then return 0; fi
+              git pull -q --rebase origin "${GITHUB_REF_NAME}" || { git rebase --abort 2>/dev/null || true; sleep $((i * 3)); }
+            done
+            echo "::warning::could not push this cycle; it will go out with the next one"
+          }
+          enabled() { node -e "const c=require('./data/session-b1bf3569/control.json');process.exit(c.enabled===false?1:0)"; }
+          setting() { node -e "const c=require('./data/session-b1bf3569/control.json');console.log(Number(c['$1'])||$2)"; }
+          if [ "${GITHUB_REF_NAME}" != "main" ]; then
+            echo "branch run: one cycle, no chain"
+            node scripts/session-b1bf3569/bot.mjs || echo "::warning::cycle failed"
+            publish
+            echo "chain=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          RUN_MIN=$(setting run_minutes 50); CADENCE=$(setting cadence_seconds 900)
+          END=$((SECONDS + RUN_MIN * 60))
+          while :; do
+            git pull -q --rebase origin main || { git rebase --abort 2>/dev/null || true; }
+            if ! enabled; then echo "control.json: enabled=false — stopping"; echo "chain=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+            node scripts/session-b1bf3569/bot.mjs || echo "::warning::cycle failed"
+            publish
+            NOW=$(date +%s); NEXT=$(( (NOW / CADENCE + 1) * CADENCE + 100 )); WAIT=$(( NEXT - NOW ))
+            if [ $((SECONDS + WAIT + 150)) -gt "$END" ]; then break; fi
+            sleep "$WAIT"
+          done
+          echo "chain=true" >> "$GITHUB_OUTPUT"
+      - name: Hand over to the next run (keeps the loop alive without cron)
+        if: always() && github.ref == 'refs/heads/main' && steps.loop.outputs.chain != 'false' && (github.event_name != 'workflow_dispatch' || inputs.chain)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if node -e "const c=require('./data/session-b1bf3569/control.json');process.exit(c.enabled===false?1:0)"; then
+            gh workflow run session-b1bf3569-bot.yml --ref main -f chain=true
+            echo "successor dispatched"
+          else
+            echo "disabled by control.json — chain ends here"
+          fi
