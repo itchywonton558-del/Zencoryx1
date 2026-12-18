@@ -1,6 +1,6 @@
 # Session eed557b7 — pre-registered lab report
 
-- Generated: 2026-12-18T02:29:16.083Z (deterministic run; seeds fixed)
+- Generated: 2026-12-18T08:53:05.206Z (deterministic run; seeds fixed)
 - Pre-registration: `scripts/session-eed557b7/HYPOTHESIS.md`
 - Environment: Kalshi **demo** — https://docs.kalshi.com/getting_started/demo_env
 - Fee formula: round_up(0.07 * P * (1 - P)) per contract, $0.0001 units (Kalshi Fee Schedule, July 7 2026)
@@ -9,18 +9,18 @@
 
 | File | SHA-256 | Bytes |
 |---|---|---|
-| `data/live/alerts.json` | `0ca6a26c4749310e0e004c0f9be825a847167a402fc32244715e5a0273933aeb` | 658767 |
-| `data/live/resolutions.json` | `b9855ae8d43fede8e5598f6426304588c156c863d5030ac840ca11ba5a458934` | 71689 |
-| `docs/strategy-lab/data/history-dataset.json` | `c28053a8a9255aef959739ba027d490387d16926e5af11dbff8a9f65190f9b93` | 1090786 |
+| `data/live/alerts.json` | `ccad8e89e181b493812a330fda1d6c408e7f6eb446017ff3bc08979e384a9cb3` | 642079 |
+| `data/live/resolutions.json` | `a1caa1d901d544f1771278141ae62ebf6c71232fc9244649819b7b1298315ac3` | 73530 |
+| `docs/strategy-lab/data/history-dataset.json` | `0f6606d09a29260159293c7b6ece92352814ea29026e47c0ddffc50cd4afe5ff` | 1068732 |
 | `scripts/session-eed557b7/HYPOTHESIS.md` | `f246f16b5c85be0b80061ba6dcd46ba0d1a993bdba903357ffc22937917926d3` | 8805 |
 
 ## H-EED-1 — Two-signal consensus fade (agreement filter)
 
 **Claim:** Consensus swing-fade entries (fade side == model side), held to resolution, are net-positive after official Kalshi taker fees.
 
-**Verdict: `LOW_N`** — n=30, net=$8.9508, mean/trade=$0.2984, win rate=0.5667 (Wilson95 0.392–0.7262), fees=$0.2792.
+**Verdict: `LOW_N`** — n=33, net=$9.9253, mean/trade=$0.3008, win rate=0.5455 (Wilson95 0.3799–0.7016), fees=$0.2852.
 
-Universe accounting: {"alertsTotal":400,"uniqueTickers":94,"excludedDirection":0,"excludedModel":0,"excludedPrice":0,"pendingUnresolved":64,"resolvedUniverse":30,"agreementTrades":30,"b1PricedRows":30}
+Universe accounting: {"alertsTotal":400,"uniqueTickers":109,"excludedDirection":0,"excludedModel":0,"excludedPrice":0,"pendingUnresolved":76,"resolvedUniverse":33,"agreementTrades":33,"b1PricedRows":33}
 
 | Gate | Result |
 |---|---|
@@ -33,29 +33,29 @@ Universe accounting: {"alertsTotal":400,"uniqueTickers":94,"excludedDirection":0
 | survivesSlip1 | true |
 | survivesSlip2 | true |
 
-- Bootstrap (seed 5577, 2000 reps): mean $0.2967, 95% CI [$0.0884, $0.4935]
-- Permutation (seed 5578, 2000 reps): actual $8.9508, null mean $-0.0772, p=0.0045
-- Walk-forward halves: train n=15 net $-0.4005 → test n=15 net $9.3513 (OOS positive: true)
+- Bootstrap (seed 5577, 2000 reps): mean $0.2962, 95% CI [$0.1024, $0.4786]
+- Permutation (seed 5578, 2000 reps): actual $9.9253, null mean $-0.1564, p=0.002
+- Walk-forward halves: train n=16 net $0.4564 → test n=17 net $9.4689 (OOS positive: true)
 - Leave-one-topic-out: sign flips when removed: none
-- Topic breadth: {"crypto":12,"gas":18} (max share 0.6, ok=false)
-- Cost stress: +1¢ → net $8.6508; +2¢ → net $8.3508
+- Topic breadth: {"crypto":15,"gas":18} (max share 0.5455, ok=false)
+- Cost stress: +1¢ → net $9.5953; +2¢ → net $9.2653
 
 Controls:
 
-- B1_fade_only: n=30 net=$8.9508 mean=$0.2984 — full deduped resolved universe, fade side, recorded-last-price basis (erratum §1)
-- B2_model_only: n=30 net=$8.9508 mean=$0.2984 — full deduped resolved universe, model side at model price
+- B1_fade_only: n=33 net=$9.9253 mean=$0.3008 — full deduped resolved universe, fade side, recorded-last-price basis (erratum §1)
+- B2_model_only: n=33 net=$9.9253 mean=$0.3008 — full deduped resolved universe, model side at model price
 - B3: coin-flip null scored by the permutation test
 
-Agreement diagnostic: 30/30 resolved deduped alerts are consensus (1), Wilson95 [0.8865, 1].
+Agreement diagnostic: 33/33 resolved deduped alerts are consensus (1), Wilson95 [0.8957, 1].
 > **Structural note:** model.side is DEFINED as the fade side by modelScore() in scripts/kalshi/lib.mjs (side = d > 0 ? no : yes), so agreement holds by construction whenever direction is up/down. The filter is vacuous on this data: H-EED-1 is effectively the plain fade rule held to resolution. Recorded as a structural finding, not evidence.
 
 ## H-EED-2 — Liquidity-filtered swing fade on settled candlesticks
 
 **Claim:** First ≥$0.10 bar-to-bar swing with volume in the topic top tercile, fade side at next-bar ask (spread ≤ $0.06), held to resolution, is net-positive after taker fees.
 
-**Verdict: `REJECTED`** — n=35, net=$-1.6093, mean/trade=$-0.046, win rate=0.3429 (Wilson95 0.2083–0.5085), fees=$0.4393.
+**Verdict: `REJECTED`** — n=35, net=$-1.197, mean/trade=$-0.0342, win rate=0.3429 (Wilson95 0.2083–0.5085), fees=$0.423.
 
-Universe accounting: {"marketsTotal":375,"strictWithResult":353,"trades":35,"excluded":{"noSwing":128,"volume":174,"other":16},"datasetStats":{"totalBars":9322,"marketsStored":375,"earliestSettlementIso":"2026-01-01T06:30:28.000Z","latestSettlementIso":"2026-12-17T22:00:02.000Z"}}
+Universe accounting: {"marketsTotal":376,"strictWithResult":354,"trades":35,"excluded":{"noSwing":141,"volume":162,"other":16},"datasetStats":{"totalBars":9046,"marketsStored":376,"earliestSettlementIso":"2026-01-01T06:30:28.000Z","latestSettlementIso":"2026-12-18T07:30:05.000Z"}}
 
 | Gate | Result |
 |---|---|
@@ -69,23 +69,23 @@ Universe accounting: {"marketsTotal":375,"strictWithResult":353,"trades":35,"exc
 | survivesSlip2 | false |
 | filterRobustnessNoSignFlip | false |
 
-- Bootstrap (seed 5579, 2000 reps): mean $-0.0442, 95% CI [$-0.22, $0.134]
-- Permutation (seed 5580, 2000 reps): actual $-1.6093, null mean $-0.5334, p=0.6335
-- Walk-forward halves: train n=17 net $-0.1865 → test n=18 net $-1.4228 (OOS positive: false)
+- Bootstrap (seed 5579, 2000 reps): mean $-0.0337, 95% CI [$-0.2154, $0.1449]
+- Permutation (seed 5580, 2000 reps): actual $-1.197, null mean $-0.3195, p=0.6065
+- Walk-forward halves: train n=17 net $-1.1039 → test n=18 net $-0.0931 (OOS positive: false)
 - Leave-one-topic-out: sign flips when removed: crypto, culture, gas
 - Topic breadth: {"gas":13,"culture":12,"crypto":10} (max share 0.3714, ok=true)
-- Cost stress: +1¢ → net $-1.9593; +2¢ → net $-2.3093
-- Filter robustness (item 8): full-data OOS n=18 net $-1.4228; fold-derived OOS n=24 net $1.5622; signFlipped=true
+- Cost stress: +1¢ → net $-1.547; +2¢ → net $-1.897
+- Filter robustness (item 8): full-data OOS n=18 net $-0.0931; fold-derived OOS n=31 net $1.1282; signFlipped=true
 
 Controls:
 
-- B1_unfiltered_fade: n=98 net=$2.3734 mean=$0.0242 — same first-swing trigger, no volume filter
-- B2_momentum: n=35 net=$0.096 mean=$0.0027 — same trigger + filter, opposite (moved) side
+- B1_unfiltered_fade: n=101 net=$1.768 mean=$0.0175 — same first-swing trigger, no volume filter
+- B2_momentum: n=35 net=$-0.2651 mean=$-0.0076 — same trigger + filter, opposite (moved) side
 
 ## Vigorous critique
 
 - STRUCTURAL: the "agreement filter" of H-EED-1 is vacuous — model.side is defined as the fade side in scripts/kalshi/lib.mjs modelScore() (side = d > 0 ? no : yes), so agreement holds by construction. H-EED-1 therefore tests the plain fade rule held to resolution on n deduped resolved alerts; a non-vacuous consensus test would need a side signal independent of the swing, which this repo does not produce.
-- Sample sizes at run time: H-EED-1 n=30, H-EED-2 n=35; promotion gate is N>=30.
+- Sample sizes at run time: H-EED-1 n=33, H-EED-2 n=35; promotion gate is N>=30.
 - Multiple comparisons: this is the fourth independent hypothesis family in this repo; raw p-values are reported and a lone p<0.05 would not constitute discovery without prospective confirmation.
 - Fees use the frozen standard taker formula without series overrides (erratum §3); any fee-free series present makes reported costs conservative (higher than actual).
 - H-EED-1 entries are the model ask at alert time — an observed quote, but fills are assumed at that price with no queue/latency model; the ±1¢/±2¢ stress is the only slippage model.
