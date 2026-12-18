@@ -50,21 +50,15 @@ test('captured successful run timestamps expose cadence gaps without claiming wh
   assert.match(evidence.observationLimit, /or a count of orders\/fills/i);
 });
 
-test('automated order workflows preserve manual gates and disclose the separate scheduled gate', () => {
-  const manual = evidence.gatedOrderWorkflow;
-  assert.equal(manual.scheduleConfigured, false);
-  assert.equal(manual.dispatchOnlyOrderWrites, true);
-  assert.equal(manual.requiresDispatchPlaceOrders, true);
-  assert.equal(manual.requiresExecutionVariable, true);
-  assert.equal(manual.requiresRotatedKeyFlag, true);
-  assert.equal(manual.latestMainRun.event, 'push');
-  const scheduledSource = read('.github/workflows/session-94307ecf-strategy-lab.yml');
-  const runnerSource = read('scripts/session-94307ecf/run.mjs');
-  const credentialSource = read('scripts/session-94307ecf/demo.mjs');
-  assert.match(scheduledSource, /run\.mjs --demo/);
-  assert.match(scheduledSource, /vars\.STRATEGY_LAB_DEMO_EXECUTION \|\| '1'/);
-  assert.match(runnerSource, /process\.env\.STRATEGY_LAB_DEMO_EXECUTION !== '0'/);
-  assert.match(credentialSource, /EXPOSED_ID_FINGERPRINT/);
+test('primary forward-test workflow has no schedule and gate review is explicitly deferred', () => {
+  const orderPath = evidence.gatedOrderWorkflow;
+  assert.equal(orderPath.scheduleConfigured, false);
+  assert.equal(orderPath.latestMainRun.event, 'push');
+  assert.match(orderPath.sourceNote, /Detailed order-gate behavior is deferred to concurrent PR #187/);
+  assert.equal(Object.hasOwn(orderPath, 'requiresExecutionVariable'), false);
+  assert.equal(Object.hasOwn(orderPath, 'requiresRotatedKeyFlag'), false);
+  const html = read('docs/session-06d0df4b/index.html');
+  assert.match(html, /PR #187/);
 });
 
 test('GitHub Actions variables access failure remains explicitly unverified', () => {
