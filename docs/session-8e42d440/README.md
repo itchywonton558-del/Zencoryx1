@@ -17,4 +17,4 @@ node scripts/session-8e42d440/build-site.mjs
 node --test tests/session-8e42d440-*.test.mjs
 ```
 
-The replay uses committed records and fixed seeds. It does not make authenticated requests or submit orders. The six public Demo resolution responses were fetched read-only during the session; they are not a full historical market-data refresh.
+The replay uses frozen copies of committed records and fixed seeds. It does not make authenticated requests or submit orders. The six public Demo resolution responses were fetched read-only during the session; they are not a full historical market-data refresh.
