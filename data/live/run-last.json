@@ -1,6 +1,6 @@
 {
-  "now": 1797580996,
-  "iso": "2026-12-18T08:03:16.000Z",
+  "now": 1797581540,
+  "iso": "2026-12-18T08:12:20.000Z",
   "apiBase": "https://external-api.demo.kalshi.co/trade-api/v2",
   "dryRun": false,
   "steps": [
@@ -14,9 +14,9 @@
     {
       "step": "open_events_sweep",
       "ok": true,
-      "pages": 100,
+      "pages": 101,
       "cursor_exhausted": true,
-      "events": 19928
+      "events": 20020
     },
     {
       "step": "series_sweep",
@@ -39,7 +39,7 @@
         "crypto": 523,
         "golf": 33
       },
-      "bytes": 1007829
+      "bytes": 1006551
     },
     {
       "step": "classify",
@@ -62,7 +62,7 @@
       "requested": 25,
       "empty": 12,
       "failed": 0,
-      "points": 1231,
+      "points": 1196,
       "swings": 34,
       "markets": 25
     },
@@ -75,25 +75,96 @@
   "warnings": [],
   "stats": {
     "seen": 875,
-    "newAlerts": 0,
-    "highRoiAlerts": 0,
-    "newTicks": 82,
+    "newAlerts": 4,
+    "highRoiAlerts": 4,
+    "newTicks": 86,
     "newResolutions": 0,
     "opened": 0,
     "settled": 0,
-    "skipped": []
+    "skipped": [
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXAAAGASMINTX-26DEC31-2.00",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXWTI-26DEC2118-T81.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXWTI-26DEC2118-T80.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXWTI-26DEC2118-T79.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "model-high-roi",
+        "ticker": "KXAAAGASMINTX-26DEC31-2.00",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "model-high-roi",
+        "ticker": "KXWTI-26DEC2118-T81.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "model-high-roi",
+        "ticker": "KXWTI-26DEC2118-T80.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "model-high-roi",
+        "ticker": "KXWTI-26DEC2118-T79.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXAAAGASMINTX-26DEC31-2.00",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXWTI-26DEC2118-T81.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXWTI-26DEC2118-T80.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXWTI-26DEC2118-T79.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "resolution-hold",
+        "ticker": "KXWTI-26DEC2118-T81.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "resolution-hold",
+        "ticker": "KXWTI-26DEC2118-T80.99",
+        "reason": "max_open"
+      }
+    ]
   },
-  "equity": 39857,
+  "equity": 39857.1,
   "counts": {
     "events": 10032,
     "markets": 91462,
     "watch": 875,
     "alerts": 400,
-    "highRoiAlerts": 167,
+    "highRoiAlerts": 171,
     "resolutions": 146,
     "openPositions": 48,
     "closedTrades": 25,
-    "runs": 136
+    "runs": 137
   },
   "supabase": false
 }
