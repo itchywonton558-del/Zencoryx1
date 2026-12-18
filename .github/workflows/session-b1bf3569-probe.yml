@@ -1,0 +1,51 @@
+name: b1bf3569 read-only probe (official docs + public demo data)
+
+# Session b1bf3569. Read-only: downloads official Kalshi docs/specs and public
+# DEMO market-data responses, records URL + status + sha256 + fetch time, and
+# commits them under data/session-b1bf3569/probe/ so claims can be verified
+# line by line. GET only. No credential value is read (presence booleans only).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['arena/b1bf3569-zencoryx1']
+    paths:
+      - 'scripts/session-b1bf3569/probe.mjs'
+      - 'scripts/session-b1bf3569/probe-targets.json'
+      - '.github/workflows/session-b1bf3569-probe.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: b1bf3569-probe-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run probe (GET only)
+        env:
+          HAS_KEY_ID: ${{ secrets.KALSHI_DEMO_KEY_ID != '' }}
+          HAS_PRIVATE_KEY: ${{ secrets.KALSHI_DEMO_PRIVATE_KEY != '' }}
+          VAR_ROTATED: ${{ vars.KALSHI_DEMO_KEY_ROTATED }}
+          VAR_EXECUTION: ${{ vars.KALSHI_DEMO_EXECUTION }}
+        run: node scripts/session-b1bf3569/probe.mjs
+      - name: Commit probe evidence
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/session-b1bf3569/probe
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -q -m "data(b1bf3569): read-only probe evidence $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
+          for i in 1 2 3 4 5; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
+          exit 1
