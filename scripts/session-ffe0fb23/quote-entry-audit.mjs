@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { feePerContract } from '../session-eed557b7/lab.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const ALERT_PATH = 'data/session-ffe0fb23/quote-entry-alerts.json';
 const OUT = path.join(ROOT, 'data/session-ffe0fb23/quote-entry-sensitivity.json');
 
 function readJson(relativePath) {
@@ -46,7 +47,7 @@ export function buildQuoteEntryAudit({ alertsDoc, resultsDoc, generatedAt, sourc
   const alertById = new Map((alertsDoc?.alerts || []).map((alert) => [alert.id, alert]));
   const trades = hypothesis.trades.map((trade) => {
     const alert = alertById.get(trade.alertId);
-    if (!alert) throw new Error(`Alert ${trade.alertId} is missing from data/live/alerts.json.`);
+    if (!alert) throw new Error(`Alert ${trade.alertId} is missing from ${ALERT_PATH}.`);
     if (alert.ticker !== trade.ticker) throw new Error(`Ticker mismatch for alert ${trade.alertId}.`);
 
     const entry = Number(trade.entry);
@@ -119,7 +120,8 @@ export function buildQuoteEntryAudit({ alertsDoc, resultsDoc, generatedAt, sourc
     generatedAt: generatedAt || new Date().toISOString(),
     scope: 'Offline audit of committed H-EED-1 replay and stored alert-time order-book snapshots; no network or Kalshi API calls.',
     sources: {
-      alerts: 'data/live/alerts.json',
+      alerts: ALERT_PATH,
+      alertProvenance: alertsDoc?.source || null,
       frozenLabResult: 'data/session-ffe0fb23/results.json',
       frozenLabEntryAndFeeLogic: 'scripts/session-eed557b7/lab.mjs',
       swingBasisAndBinaryBookLogic: 'scripts/kalshi/lib.mjs',
@@ -161,7 +163,7 @@ export function buildQuoteEntryAudit({ alertsDoc, resultsDoc, generatedAt, sourc
 }
 
 function main() {
-  const alertPath = 'data/live/alerts.json';
+  const alertPath = ALERT_PATH;
   const resultPath = 'data/session-ffe0fb23/results.json';
   const codePaths = [
     'scripts/session-eed557b7/lab.mjs',

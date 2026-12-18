@@ -1,0 +1,125 @@
+{
+  "schema": "zencoryx-d69d5d37-inventory-audit-v1",
+  "observedDate": "2026-12-18",
+  "environment": "kalshi-demo",
+  "authentication": "none",
+  "method": "Read-only fetch_page GET requests to public demo market endpoints; selected static fields transcribed from the returned JSON. No account, portfolio, order, or credential endpoint was called.",
+  "completeInventory": false,
+  "inventoryCounts": null,
+  "limitations": [
+    "This is a bounded representative audit, not an exhaustive Kalshi inventory or a live feed.",
+    "The margin list endpoint ignored the attempted limit and asset_class query parameters in this environment; only explicit tickers queries are used as row evidence.",
+    "An empty response for one series ticker does not prove that other stock, futures, or commodity series are unavailable.",
+    "Perps are perpetual futures; they are not double-counted as dated futures. Direct binary stock and dated-futures coverage is not established by this audit.",
+    "Observed statuses and static contract fields are point-in-time evidence; no current price or account state is inferred."
+  ],
+  "officialDocs": {
+    "demoEnvironment": "https://docs.kalshi.com/getting_started/demo_env",
+    "apiEnvironments": "https://docs.kalshi.com/getting_started/api_environments",
+    "eventMarkets": "https://docs.kalshi.com/api-reference/market/get-markets",
+    "perpsOverview": "https://docs.kalshi.com/margin",
+    "perpsMarkets": "https://docs.kalshi.com/margin-rest/market/get-markets"
+  },
+  "marginResponse": {
+    "url": "https://external-api.demo.kalshi.co/trade-api/v2/margin/markets?tickers=KXAAPLPERP1,KXAAVEPERP1,KXGOLDPERP1,KXWTIPERP1,KXBTCPERP1",
+    "returnedRows": 5,
+    "completeInventory": false,
+    "note": "The response contained the five requested known tickers. Unknown tickers in a multi-ticker query are ignored by the endpoint; this is not a total-inventory count."
+  },
+  "marginRows": [
+    {
+      "ticker": "KXAAPLPERP1",
+      "title": "AAPLPERP",
+      "asset_class": "Equities",
+      "underlying_ticker": "AAPL",
+      "contract_size": "0.020000",
+      "status": "active",
+      "sourceUrl": "https://external-api.demo.kalshi.co/trade-api/v2/margin/markets?tickers=KXAAPLPERP1,KXAAVEPERP1,KXGOLDPERP1,KXWTIPERP1,KXBTCPERP1",
+      "docsUrl": "https://docs.kalshi.com/margin-rest/market/get-markets"
+    },
+    {
+      "ticker": "KXAAVEPERP1",
+      "title": "0.01 AAVE",
+      "asset_class": "Crypto",
+      "underlying_ticker": "AAVEUSD_RTI",
+      "contract_size": "0.010000",
+      "status": "active",
+      "sourceUrl": "https://external-api.demo.kalshi.co/trade-api/v2/margin/markets?tickers=KXAAPLPERP1,KXAAVEPERP1,KXGOLDPERP1,KXWTIPERP1,KXBTCPERP1",
+      "docsUrl": "https://docs.kalshi.com/margin-rest/market/get-markets"
+    },
+    {
+      "ticker": "KXBTCPERP1",
+      "title": ".0001 BTC",
+      "asset_class": "Crypto",
+      "underlying_ticker": "BRTI",
+      "contract_size": "0.000100",
+      "status": "active",
+      "sourceUrl": "https://external-api.demo.kalshi.co/trade-api/v2/margin/markets?tickers=KXAAPLPERP1,KXAAVEPERP1,KXGOLDPERP1,KXWTIPERP1,KXBTCPERP1",
+      "docsUrl": "https://docs.kalshi.com/margin-rest/market/get-markets"
+    },
+    {
+      "ticker": "KXGOLDPERP1",
+      "title": "Gold",
+      "asset_class": "Metals",
+      "underlying_ticker": "Metal.Index.1OZGOLD/USD",
+      "contract_size": "0.001000",
+      "status": "active",
+      "sourceUrl": "https://external-api.demo.kalshi.co/trade-api/v2/margin/markets?tickers=KXAAPLPERP1,KXAAVEPERP1,KXGOLDPERP1,KXWTIPERP1,KXBTCPERP1",
+      "docsUrl": "https://docs.kalshi.com/margin-rest/market/get-markets"
+    },
+    {
+      "ticker": "KXWTIPERP1",
+      "title": "WTI",
+      "asset_class": "Energy",
+      "underlying_ticker": "Commodities.Index.WTI1M/USD",
+      "contract_size": "0.100000",
+      "status": "finalized",
+      "sourceUrl": "https://external-api.demo.kalshi.co/trade-api/v2/margin/markets?tickers=KXAAPLPERP1,KXAAVEPERP1,KXGOLDPERP1,KXWTIPERP1,KXBTCPERP1",
+      "docsUrl": "https://docs.kalshi.com/margin-rest/market/get-markets"
+    }
+  ],
+  "eventContractRows": [
+    {
+      "ticker": "KXAAAGASW-26DEC21-3.5800",
+      "event_ticker": "KXAAAGASW-26DEC21",
+      "market_type": "binary",
+      "title": "Will average **gas prices** be above $3.5800?",
+      "status": "active",
+      "result": "",
+      "querySeries": "KXAAAGASW",
+      "sourceUrl": "https://external-api.demo.kalshi.co/trade-api/v2/markets?series_ticker=KXAAAGASW&limit=2",
+      "docsUrl": "https://docs.kalshi.com/api-reference/market/get-markets"
+    },
+    {
+      "ticker": "KXWTIMAX-26NOV30-T123.50",
+      "event_ticker": "KXWTIMAX-26NOV30",
+      "market_type": "binary",
+      "title": "Will the maximum WTI front month settle price reach $123.50 by Nov 30, 2026?",
+      "status": "finalized",
+      "result": "no",
+      "querySeries": "KXWTIMAX",
+      "sourceUrl": "https://external-api.demo.kalshi.co/trade-api/v2/markets?series_ticker=KXWTIMAX&limit=2",
+      "docsUrl": "https://docs.kalshi.com/api-reference/market/get-markets"
+    }
+  ],
+  "emptySeriesChecks": [
+    {
+      "querySeries": "KXAAPL",
+      "returnedRows": 0,
+      "sourceUrl": "https://external-api.demo.kalshi.co/trade-api/v2/markets?series_ticker=KXAAPL&limit=2",
+      "interpretation": "Empty for this one series only; not evidence that all direct stock event contracts are unavailable."
+    },
+    {
+      "querySeries": "KXSP500",
+      "returnedRows": 0,
+      "sourceUrl": "https://external-api.demo.kalshi.co/trade-api/v2/markets?series_ticker=KXSP500&limit=2",
+      "interpretation": "Empty for this one series only; not evidence that all index or futures markets are unavailable."
+    },
+    {
+      "querySeries": "KXCL",
+      "returnedRows": 0,
+      "sourceUrl": "https://external-api.demo.kalshi.co/trade-api/v2/markets?series_ticker=KXCL&limit=2",
+      "interpretation": "Empty for this one series only; not evidence that all energy futures are unavailable."
+    }
+  ]
+}
