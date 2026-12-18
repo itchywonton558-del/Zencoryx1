@@ -25,7 +25,16 @@ const res = (id) => R.results[id];
 const hyp = (id) => R.hypotheses.find((h) => h.id === id);
 const counts = ids.reduce((a, id) => { a[res(id).published_verdict] = (a[res(id).published_verdict] || 0) + 1; return a; }, {});
 const U = R.universe;
-const days = Math.max(...ids.map((id) => res(id).days));
+const days = Math.round((Date.parse(U.grid.end) - Date.parse(U.grid.start)) / 86400000);
+const usdAbs = (x, dp = 0) => `$${Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp })}`;
+const AN = Object.fromEntries((R.anomalies || []).map((a) => [a.ticker, a]));
+const link = AN.KXLINKPERP1 || { hourly_moves_over_20pct: 0, hourly_returns: 0, funding_prints_at_cap: 0, funding_prints: 0 };
+const silver = AN.KXSILVERPERP1 || { hourly_moves_over_20pct: 0, hourly_returns: 0 };
+const n0 = (x) => Number(x).toLocaleString('en-US');
+// which single market each paper gain leans on
+const gainers = ids.filter((id) => res(id).total_net > 0);
+const leanOn = gainers.reduce((a, id) => { const m = res(id).concentration.best_market; (a[m] ||= []).push(id); return a; }, {});
+const leanText = Object.entries(leanOn).sort((a, b) => b[1].length - a[1].length).map(([m, list]) => `${m} for ${list.join(', ')}`).join('; ');
 const BUILD = new Date().toISOString();
 
 const NAV = [
@@ -163,7 +172,7 @@ pages.push({ file: 'strategies.html', page: 'strategies', title: 'Strategies', d
 <div class="eyebrow">Pre-registered rules</div>
 <h1>Strategies under test</h1>
 <p class="lede">Six rules were written down, with their parameters, cost assumptions, statistical test and pass/fail gates, at ${esc(REG.frozen_at)} — before any of them was run on any data. Five can be tested on history; one can only be tested forward.</p>
-<div class="note"><b>Result so far.</b> ${counts.SUPPORTED_ON_DEMO || 0} of 5 rules passed every gate on history. ${counts.REJECTED_NET || 0} lost money outright; ${counts.INCONCLUSIVE || 0} made money on paper but failed at least one gate — in every case because the gain came from a single demo market. None of this says anything about real markets: Kalshi states that demo prices and behaviour may not reflect real ones.</div>
+<div class="note"><b>Result so far.</b> ${counts.SUPPORTED_ON_DEMO || 0} of 5 rules passed every gate on history. ${counts.REJECTED_NET || 0} lost money outright; ${counts.INCONCLUSIVE || 0} made money on paper but failed at least one gate — in every case because more than half of the gain came from a single demo market. None of this says anything about real markets: Kalshi states that demo prices and behaviour may not reflect real ones.</div>
 <p class="small">Registry: <a href="../../scripts/session-b1bf3569/hypotheses.json"><code>scripts/session-b1bf3569/hypotheses.json</code></a> (frozen core sha256 <code>${esc(R.registry.frozen_core_sha256)}</code>; a test fails if it is edited). Plain-language version: <a href="../../scripts/session-b1bf3569/HYPOTHESES.md">HYPOTHESES.md</a>.</p>
 <div class="grid" id="st-list"><div class="empty">Loading…</div></div>` });
 
@@ -173,7 +182,7 @@ pages.push({ file: 'robustness.html', page: 'robustness', title: 'Robustness', d
 <div class="eyebrow">Robustness and challenger critique</div>
 <h1>Does anything survive being attacked?</h1>
 <p class="lede">Each rule is run through the same frozen battery: a significance test corrected for testing five rules at once, both halves of the sample, double costs, a one-hour execution delay, removal of its best market and best day, and a comparison with the same trades taken in a random direction. A rule is called “supported on demo” only if it passes all of them.</p>
-<div class="note bad"><b>Verdict.</b> Nothing passes. ${esc(hyp('XA-H3').name)} loses ${usd(Math.abs(h3.total_net))} on $100 legs and is rejected. The other four show a paper gain, and each one fails the concentration gates: remove one demo market and the gain shrinks to a fraction or turns into a loss.</div>
+<div class="note bad"><b>Verdict.</b> Nothing passes. ${esc(hyp('XA-H3').name)} loses ${usdAbs(h3.total_net)} on $100 legs and is rejected. The other four show a paper gain, and each one fails the concentration gates: remove one demo market and the gain shrinks to a fraction or turns into a loss.</div>
 
 <h2>The gates, rule by rule</h2>
 <div id="rb-gates"></div>
@@ -185,7 +194,7 @@ pages.push({ file: 'robustness.html', page: 'robustness', title: 'Robustness', d
 <h2>A skeptic’s reading</h2>
 <div class="card">
 <ul class="clean">
-<li><b>One erratic demo market carries the results.</b> KXLINKPERP1 moved more than 20% in a single hour ${esc(String(158))} times in the sample while quoting spreads under 1%, and ${esc(String(220))} of its 325 funding prints sat at the ±2% cap. It supplies ${pct(h1.concentration.best_market_share)} of the funding-carry gain; without it the cross-sectional carry rule is at ${usd(h2.concentration.total_without_best_market)} and the reversal rule at ${usd(h4.concentration.total_without_best_market)}. A rule that needs one broken market is not a rule.</li>
+<li><b>Each gain leans on one erratic demo market.</b> KXLINKPERP1 moved more than 20% from one hour to the next ${n0(link.hourly_moves_over_20pct)} times in ${n0(link.hourly_returns)} hourly changes while quoting spreads under 1%, and ${n0(link.funding_prints_at_cap)} of its ${n0(link.funding_prints)} funding prints sat at the ±2% cap. It supplies ${pct(h1.concentration.best_market_share)} of the funding-carry gain; without it the cross-sectional carry rule is at ${usd(h2.concentration.total_without_best_market)} and the reversal rule at ${usd(h4.concentration.total_without_best_market)}. The pairs rule leans on KXSILVERPERP1 (${n0(silver.hourly_moves_over_20pct)} such moves); without it that rule is at ${usd(h5.concentration.total_without_best_market)}. A rule that needs one broken market is not a rule.</li>
 <li><b>The “carry” gain is mostly price, not funding.</b> Of the funding-carry rule’s ${usd(h1.total_net)}, ${usd(h1.decomposition.price)} is price change and ${usd(h1.decomposition.funding)} is funding. Crypto fell during the window and the rule was mostly short; an always-short benchmark in the same slots makes ${usd(h1.challenger_drift.all_short)}.</li>
 <li><b>Timing is fragile.</b> Filling one hourly bar later cuts funding carry to ${usd(h1.delay_one_bar.total_net)}, cross-sectional carry to ${usd(h2.delay_one_bar.total_net)}, and turns reversal into ${usd(h4.delay_one_bar.total_net)}. The live bot runs when GitHub lets it, so delays of that size are normal.</li>
 <li><b>Costs are assumed, not observed.</b> The 12 bp taker fee is an example from the API schema text, and depth cost was measured once. At double fees and double depth cost the reversal rule is at ${usd(h4.stress['fee_0.0024_impact_x2'])} and the pairs rule at ${usd(h5.stress['fee_0.0024_impact_x2'])}.</li>
@@ -267,8 +276,8 @@ pages.push({ file: 'executive-summary.html', page: 'static', title: 'Executive s
 </ul></div>
 <div class="card"><h3>What the evidence says</h3><ul class="clean">
 <li>${counts.SUPPORTED_ON_DEMO || 0} of 5 rules passed the frozen gates.</li>
-<li>${counts.REJECTED_NET || 0} rejected: 24-hour momentum lost ${usd(Math.abs(h3.total_net))} on $100 legs.</li>
-<li>${counts.INCONCLUSIVE || 0} inconclusive: paper gains that depend on one demo market.</li>
+<li>${counts.REJECTED_NET || 0} rejected: 24-hour momentum lost ${usdAbs(h3.total_net)} on $100 legs.</li>
+<li>${counts.INCONCLUSIVE || 0} inconclusive: paper gains that each depend on a single demo market.</li>
 <li>Forward test: just started; too few trades and days for any statement.</li>
 </ul></div>
 <div class="card"><h3>Not done</h3><ul class="clean">
@@ -287,7 +296,7 @@ ${ids.map(vrow).join('\n')}
 
 <h2>The honest reading</h2>
 <ul class="clean">
-<li><b>No strategy is profitable on this evidence.</b> The four paper gains come from one erratic demo market, KXLINKPERP1, or from being short while crypto fell. Each fails the test “still positive without its best market” or “best market ≤ 50% of the gain”.</li>
+<li><b>No strategy is profitable on this evidence.</b> Each of the ${gainers.length} paper gains leans on a single erratic demo market (${esc(leanText)}), and the carry gain is mostly from being short while crypto fell. Each fails the test “still positive without its best market” or “best market ≤ 50% of the gain”.</li>
 <li><b>Demo results would not transfer anyway.</b> Kalshi says demo prices and behaviour may not reflect real markets, and the data shows it: BTC demo funding near +0.75% per eight hours, ten-fold re-denominations, order books that are deep on one side and empty on the other.</li>
 <li><b>The first run contained an artefact and it was removed in the open.</b> Four demo perps were re-denominated ten-fold in September; the raw candles turned that into fake gains. Both evaluations are published and the less favourable verdict is the one shown.</li>
 </ul>
@@ -341,7 +350,7 @@ const F = [
   ['assumption', 'Perps fee schedule is not public', 'Fee tiers are served only to authenticated accounts. 12 bp per side is an example in the schema text.', 'Read the fee tier once a key is in place; the bot shows it on the Demo account page.', 'https://docs.kalshi.com/perps_openapi.yaml'],
   ['discrepancy', 'Order book levels arrive best-level-last', 'The API specification describes bids “from best bid downward” and asks “from best ask upward”. Demo responses on 2026-12-18 list the best level last on both sides. The bot re-sorts every book.', 'No action; noted in case the specification or the API changes.', '../../data/session-b1bf3569/probe/api-margin-orderbooks-multi.json'],
   ['data anomaly', 'Ten-fold re-denominations on 2026-09-14/15', 'KXETHPERP1, KXXRPPERP1, KXXLMPERP1 and KXBCHPERP1 were re-denominated by a factor of ten, each after a gap without usable quotes. Raw candles are discontinuous there.', 'Handled by amendment A1; both evaluations are published.', 'robustness.html#a1'],
-  ['data anomaly', 'KXLINKPERP1 behaves unlike a market', '158 hourly moves above 20% with spreads under 1%, and 220 of 325 funding prints at the ±2% cap. It supplies most of every paper gain.', 'Treat any result that depends on it as a demo artefact. A pre-registered data-quality filter is suggested.', 'market.html?t=KXLINKPERP1'],
+  ['data anomaly', 'KXLINKPERP1 (and KXSILVERPERP1) behave unlike a market', `KXLINKPERP1: ${n0(link.hourly_moves_over_20pct)} hour-to-hour moves above 20% in ${n0(link.hourly_returns)} with spreads under 1%, and ${n0(link.funding_prints_at_cap)} of ${n0(link.funding_prints)} funding prints at the ±2% cap. KXSILVERPERP1: ${n0(silver.hourly_moves_over_20pct)} such moves. Every paper gain leans on one of them (${leanText}).`, 'Treat any result that depends on them as a demo artefact. A pre-registered data-quality filter is suggested.', 'market.html?t=KXLINKPERP1'],
   ['data anomaly', 'Persistent BTC demo premium and funding', 'BTC demo funding averaged about +0.75% per eight hours over the week before the freeze, with the perp quoted 1–1.6% above its index. The carry and basis rules therefore keep shorting BTC.', 'Expected on demo; would not persist in a real market.', 'market.html?t=KXBTCPERP1'],
   ['owner decision', 'F-b1bf-08 · How the bot is clocked on GitHub', 'GitHub’s terms for Actions say hosted runners should not be used as part of a serverless application or for activity unrelated to building, testing, deploying or publishing the repository’s software, and that excessive use in public repositories may lead to restrictions. Default here: short runs on triggers, no runner held, irregular cadence. Optional: “continuous”: true in control.json holds one runner around the clock for an exact 15-minute cadence.', 'Keep the default unless you accept that risk. For a strict clock without it, run the same script on a small always-on machine.', 'https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features#actions'],
   ['overlap', 'Other sessions built related pages today', 'Session 873e53ce published a perps evidence page (12 curated markets, a 2% hourly momentum/fade rule, no signals yet); session 8e42d440 published stocks, commodities, futures and perps acceptance pages. This site covers the full universe with funding, costs and a running bot, and links to them rather than copying.', 'Decide which page is canonical and link the others from it.', '../session-873e53ce/index.html'],

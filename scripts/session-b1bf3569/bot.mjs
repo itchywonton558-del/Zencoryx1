@@ -240,7 +240,8 @@ const trades = tradesFile.trades.concat(closed).slice(-1500);
 await wr(path.join(LIVE, 'trades.json'), { session: 'b1bf3569', generated_at: nowIso, simulated: true, note: 'PAPER trades: simulated fills against the public DEMO order book. Not exchange fills.', total_closed: Object.values(state.sleeves).reduce((s, x) => s + x.closed, 0), trades });
 
 const decFile = await rd(path.join(LIVE, 'decisions.json'), { events: [] });
-await wr(path.join(LIVE, 'decisions.json'), { session: 'b1bf3569', generated_at: nowIso, categories: CATEGORIES, events: decFile.events.concat(events).slice(-800) });
+// sentences are regenerated from code + inputs so wording fixes apply to old rows too (the .jsonl ledger keeps the original)
+await wr(path.join(LIVE, 'decisions.json'), { session: 'b1bf3569', generated_at: nowIso, categories: CATEGORIES, events: decFile.events.concat(events).slice(-800).map((e) => ({ ...e, text: reasonText(e.code, e.inputs) })) });
 if (events.length) await appendFile(path.join(LIVE, 'ledger', `${today}.jsonl`), events.map((e) => JSON.stringify(e)).join('\n') + '\n');
 
 const eqFile = await rd(path.join(LIVE, 'equity.json'), { columns: ['ts', ...HYP_IDS, 'total'], rows: [] });

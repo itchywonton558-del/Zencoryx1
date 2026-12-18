@@ -129,15 +129,15 @@ retro.forEach((h, i) => {
   const enough = r.units_closed >= 30 && r.days >= 20;
   const gates = [
     ['sample: >= 30 closed trades and >= 20 days', enough, `${r.units_closed} closed, ${r.days} days`],
-    ['mean daily net P&L > 0 at baseline costs', r.mean_daily_net > 0, `${r.mean_daily_net} USD/day`],
+    ['mean daily net P&L > 0 at baseline costs', r.mean_daily_net > 0, `${r.mean_daily_net} USD per day`],
     ['Holm-adjusted p <= 0.05', r.holm_adjusted_p !== null && r.holm_adjusted_p <= 0.05, `p_adj = ${r.holm_adjusted_p}`],
-    ['both chronological halves positive', r.halves.first > 0 && r.halves.second > 0, `${r.halves.first} / ${r.halves.second}`],
-    ['positive at fee 0.0024 with impact x2', r.stress['fee_0.0024_impact_x2'] > 0, `${r.stress['fee_0.0024_impact_x2']}`],
-    ['positive with a one-bar execution delay', r.delay_one_bar.total_net > 0, `${r.delay_one_bar.total_net}`],
-    ['positive without the best market', r.concentration.total_without_best_market > 0, `${r.concentration.total_without_best_market}`],
-    ['positive without the best day', r.concentration.total_without_best_day > 0, `${r.concentration.total_without_best_day}`],
-    ['best-market share <= 50%', r.concentration.best_market_share !== null && r.concentration.best_market_share <= 0.5, `${r.concentration.best_market_share}`],
-    ['above the 95th percentile of the random-direction challenger', r.total_net > r.challenger_random_direction.p95, `${r.total_net} vs p95 ${r.challenger_random_direction.p95}`],
+    ['both chronological halves positive', r.halves.first > 0 && r.halves.second > 0, `${r.halves.first} / ${r.halves.second} USD`],
+    ['positive at fee 0.0024 with impact x2', r.stress['fee_0.0024_impact_x2'] > 0, `${r.stress['fee_0.0024_impact_x2']} USD`],
+    ['positive with a one-bar execution delay', r.delay_one_bar.total_net > 0, `${r.delay_one_bar.total_net} USD`],
+    ['positive without the best market', r.concentration.total_without_best_market > 0, `${r.concentration.total_without_best_market} USD without ${r.concentration.best_market}`],
+    ['positive without the best day', r.concentration.total_without_best_day > 0, `${r.concentration.total_without_best_day} USD without ${r.concentration.best_day}`],
+    ['best-market share <= 50%', r.concentration.best_market_share !== null && r.concentration.best_market_share <= 0.5, r.concentration.best_market_share === null ? 'n/a (net is not positive)' : `${Math.round(r.concentration.best_market_share * 100)}% from ${r.concentration.best_market}`],
+    ['above the 95th percentile of the random-direction challenger', r.total_net > r.challenger_random_direction.p95, `${r.total_net} vs p95 ${r.challenger_random_direction.p95} USD`],
   ].map(([gate, pass, value]) => ({ gate, pass: !!pass, value }));
   r.gates = gates;
   if (!enough) r.verdict = 'INSUFFICIENT_SAMPLE';
@@ -170,13 +170,22 @@ const universe = {
   impact_bps: { median: round(quantile(S.names.map((t) => S.m[t].impactBps).sort((a, b) => a - b), 0.5), 2), max: Math.max(...S.names.map((t) => S.m[t].impactBps)) },
 };
 
+// Demo-data anomalies (on the A1-adjusted hour grid): outsized hourly moves and funding prints at the cap.
+const anomalies = S.names.map((t) => {
+  const mk = S.m[t]; let jumps = 0; let n = 0;
+  for (let g = 1; g < S.G; g += 1) { const a = mk.mid[g]; const b = mk.mid[g - 1]; if (!Number.isNaN(a) && !Number.isNaN(b)) { n += 1; if (Math.abs(a / b - 1) > 0.2) jumps += 1; } }
+  const cap = Number(ds.markets[t].funding_cap) || null;
+  const atCap = cap && ds.markets[t].funding_limit_unit !== 'dollar' ? mk.fr.filter((x) => Math.abs(x) >= cap * 0.995).length : 0;
+  return { ticker: t, asset_class: ds.markets[t].asset_class, hourly_returns: n, hourly_moves_over_20pct: jumps, funding_prints: mk.fr.length, funding_prints_at_cap: atCap, funding_cap: cap, mean_funding_rate: mk.fr.length ? round(mean(mk.fr), 6) : null };
+}).filter((x) => x.hourly_moves_over_20pct >= 5 || x.funding_prints_at_cap >= 20).sort((a, b) => b.hourly_moves_over_20pct - a.hourly_moves_over_20pct || b.funding_prints_at_cap - a.funding_prints_at_cap);
+
 const out = {
   session: 'b1bf3569', generated_at: new Date().toISOString(),
   registry: { sha256: regSha, frozen_core_sha256: regCoreSha, frozen_at: REG.frozen_at, version: REG.version, amendments: REG.amendments },
   amendment_A1: { events: adjusted.events.map((e) => ({ ...e, bar_end_iso: isoFromSec(e.bar_end_ts) })) },
   dataset: { sha256_gz: dsSha, generated_at: ds.generated_at, source: ds.source, window: [isoFromSec(ds.start_ts), isoFromSec(ds.end_ts)] },
   assumptions: { taker_fee_rate_per_side: FEE, notional_per_leg_usd: NOTIONAL, impact: 'per-market depth walk measured at research time', funding_sign: 'positive rate: longs pay shorts (assumed)' },
-  universe, category_labels: CATEGORY_LABELS,
+  universe, anomalies, category_labels: CATEGORY_LABELS,
   hypotheses: REG.hypotheses.map((h) => ({ id: h.id, name: h.name, claim: h.claim, rule: h.rule, params: h.params, retrospective: h.retrospective, retrospective_reason: h.retrospective_reason || null })),
   results,
   results_as_registered: Object.fromEntries(retro.map((h) => { const { daily, ...rest } = asRegistered.results[h.id]; return [h.id, rest]; })),

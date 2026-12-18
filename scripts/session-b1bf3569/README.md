@@ -70,5 +70,5 @@ a workflow input or a commit, and the tests check that.
 ## What the evidence says
 
 On 108 days of hourly demo history no rule passed the frozen gates: 24-hour momentum is
-rejected, the other four are inconclusive because their paper gains depend on one erratic
+rejected, the other four are inconclusive because each paper gain leans on a single erratic
 demo market. Demo prices need not reflect real markets. See `docs/session-b1bf3569/`.
