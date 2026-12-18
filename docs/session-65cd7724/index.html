@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Executive summary — Zencoryx session 65cd7724</title>
+<link rel="stylesheet" href="style.css">
+<script src="charts.js" defer></script>
+</head>
+<body data-page="index">
+<header class="site"><div class="bar">
+  <div class="brand">Zencoryx · session 65cd7724 <small>late cheap-YES longshot · pre-registered lab · 24/7 paper loop</small></div>
+  <nav class="top" aria-label="Session pages">
+    <a href="index.html" class="active">Executive summary</a>
+    <a href="strategy.html">Hypothesis &amp; rule</a>
+    <a href="lab.html">Lab results</a>
+    <a href="portfolio.html">Paper portfolio</a>
+    <a href="charts.html">Live chart</a>
+    <a href="actual.html">Actual account</a>
+    <a href="verification.html">Verification</a>
+    <a href="limitations.html">Limitations</a>
+    <a href="flagged.html">Flagged for review</a>
+  </nav>
+</div></header>
+<div class="wrap">
+
+  <h1>Late cheap-YES longshots on Kalshi demo — pre-registered, then tracked 24/7</h1>
+  <p class="lead">Session <code>65cd7724</code> tests a single falsifiable claim: in the last 24 hours before a market closes, a YES contract offered at
+  <b>$0.05 or less</b> with a live quote and real volume is <i>under-priced</i> relative to its fee-adjusted payoff. The rule was frozen in writing before scoring,
+  scored against the committed demo candlestick history, and is now paper-traded by a scheduled GitHub Actions loop on public demo data.</p>
+  <div class="disclaimer">⚠️ Research on Kalshi <b>demo</b> data (mock funds, <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">official demo environment ↗</a>).
+No real money, no live orders, no profitability claim — <b>not financial advice</b>. Where a value cannot be verified from an official source it is left blank and listed on <a href="flagged.html">Flagged for review</a>.</div>
+
+  <div class="grid kpis">
+    <div class="card kpi"><small>H-65CD-1 · primary verdict</small><strong class="verdict NOT_ROBUST">NOT ROBUST</strong><small>n=37 events · 6 wins · p=0.001</small></div>
+    <div class="card kpi"><small>H-65CD-2 · cheap-NO control</small><strong class="verdict UNDERPOWERED">UNDERPOWERED</strong><small>n=8 events · 2 wins</small></div>
+    <div class="card kpi"><small>Forward paper ledger</small><strong>0 open</strong><small>0 total · 0 settled · realized $0.00</small></div>
+    <div class="card kpi"><small>Loop state</small><strong>2 runs</strong><small>last 2026-12-18 07:44:38Z · <span class="chip ok">active</span></small></div>
+  </div>
+
+  <h2>Executive summary</h2>
+  <ul class="tight">
+    <li><b>The hypothesis is frozen before scoring.</b> Rules, universe, seeds and gates live in
+      <a href="strategy.html">Hypothesis &amp; rule</a> and <a href="../../scripts/session-65cd7724/HYPOTHESIS.md">HYPOTHESIS.md</a>; the runner pins the input file by SHA-256 (<span class="hash">2f13c803ad6df742…</span>) and refuses to score a changed input.</li>
+    <li><b>Honest pre-registration.</b> A scripted exploratory pass ran before the hypothesis file was written. The spec was then fixed to the exact cell it surfaced, with no further search and a same-family control arm. Nominal p-values are therefore optimistic; this is stated on the limitations page and charged against the result.</li>
+    <li><b>The lab verdict is deliberately unimpressive.</b> H-65CD-1 is <b>NOT ROBUST (positive but fragile)</b> on n=37 events: it survives bootstrap, calibrated-null permutation, +1¢ slippage and 1.5× fees, but fails the pre-registered walk-forward gate (2/4 folds positive; the two most recent folds are negative because the demo history is dominated by Nov–Dec 2026 markets with zero cheap-tail wins).</li>
+    <li><b>The control arm is underpowered.</b> H-65CD-2 (cheap-NO tail) has n=8 and verdict <b>UNDERPOWERED</b>; it cannot confirm or refute that the effect is specific to the YES tail.</li>
+    <li><b>Paper trading only.</b> A scheduled workflow sweeps live demo markets closing in 1–24 h, opens at most one new 1-contract paper position per run (one per event ever), and settles only from a recorded <code>result</code>. Every trade carries a reasoning log with categories for later analysis (topic, series, price bucket, hours-to-close bucket).</li>
+    <li><b>Live sweep snapshot 2026-12-18 07:44:38Z:</b> 34 demo markets closing in 1–24 h, 13 with a valid two-sided quote, <b>0</b> qualifying cheap-YES candidate(s) (ask ≤ $0.05 with bid &gt; 0). Sparse entries are expected and are part of the protocol (kill rule: 14 days with no entry).</li>
+    <li><b>Actual demo account (read-only).</b> A public, sanitized projection of the signed demo account maintained by another session is mirrored for comparison on <a href="actual.html">Actual account</a>; this session places <b>no orders</b> and holds no credentials.</li>
+    <li><b>Security.</b> The demo API key id and Ed25519 private key pasted into the session brief are treated as <b>exposed</b> (existing F-01/F-KEY-01). No key material is written to any tracked file, log, URL or workflow; the loop uses unauthenticated public reads only. Owner rotation is still required — see <a href="flagged.html">Flagged for review</a>.</li>
+  </ul>
+
+  <p class="badge-source">Long-form write-up: <a href="PAPER_NARRATIVE.md">PAPER_NARRATIVE.md</a> (narrative, result, critique, forward protocol, security).</p>
+
+  <h2>What is on this site</h2>
+  <div class="table-scroll"><table class="data">
+    <thead><tr><th>Page</th><th>What it shows</th><th>Official source for the data</th></tr></thead>
+    <tbody>
+      <tr><td><a href="strategy.html">Hypothesis &amp; rule</a></td><td>Frozen rule text, universe, gates, verdict map, prior art (why this is not a duplicate)</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets">/markets ↗</a> · <a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks">candlesticks ↗</a> · <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf">fee schedule ↗</a></td></tr>
+      <tr><td><a href="lab.html">Lab results</a></td><td>Deterministic replay: per-gate results, bootstrap, permutation, folds, concentration, calibration, every trade row</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks">candlesticks ↗</a> · <a href="https://docs.kalshi.com/getting_started/fee_rounding">fee rounding ↗</a></td></tr>
+      <tr><td><a href="portfolio.html">Paper portfolio</a></td><td>Forward ledger with reasoning logs, categories and settlement provenance</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets">/markets ↗</a> · <a href="https://docs.kalshi.com/getting_started/market_lifecycle">market lifecycle ↗</a></td></tr>
+      <tr><td><a href="charts.html">Live chart</a></td><td>Interactive annotated price chart for open/filled paper tickers, with event markers and candidate headlines</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks">candlesticks ↗</a></td></tr>
+      <tr><td><a href="actual.html">Actual account</a></td><td>Sanitized read-only demo account summary (cash, positions, orders) — not this session's trading</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance">/portfolio/balance ↗</a> · <a href="https://docs.kalshi.com/api-reference/portfolio/get-positions">/portfolio/positions ↗</a> · <a href="https://docs.kalshi.com/api-reference/orders/get-orders">/portfolio/orders ↗</a></td></tr>
+      <tr><td><a href="verification.html">Verification</a></td><td>Line-by-line check of every field/claim against official docs and API responses</td><td>docs.kalshi.com</td></tr>
+      <tr><td><a href="limitations.html">Limitations</a></td><td>Connected-tool state, sandbox egress limits, data caveats, why Vercel cron is not used</td><td><a href="https://vercel.com/docs/schedules/cron-jobs/usage-and-pricing">Vercel cron usage ↗</a> · <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows">GH Actions schedule ↗</a></td></tr>
+      <tr><td><a href="flagged.html">Flagged for review</a></td><td>Blank/unconfirmable values, exposed key, journaling gap, owner actions</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Next steps the loop will take</h2>
+  <ul class="tight">
+    <li>Every scheduled run refreshes <code>data/session-65cd7724/{scan,paper-ledger,loop-state,candles,actual-summary}.json</code> and rebuilds this site; rows are added only when the frozen rule qualifies, settlements only from a recorded <code>result</code>.</li>
+    <li>Promotion out of paper is <b>not</b> automatic: it needs prospective confirmation over ≥ 14 days of entries/in-settlement and an owner-reviewed decision, because the historical lab failed walk-forward.</li>
+    <li>Last paper activity: <i>no qualifying entry yet</i>.</li>
+  </ul>
+  <div class="notice">Known gaps are listed rather than hidden: the forward loop has produced no entries yet, the dataset's only large-n cheap-tail winners sit in 2026-05..10, and the exploratory pass preceded the pre-registration. See <a href="flagged.html">Flagged for review</a>.</div>
+
+<footer class="site">
+  <div>Kalshi <b>DEMO</b> environment only (mock funds) — research and simulation, <b>not financial advice</b>.
+  Session <code>65cd7724</code> · branch <code>arena/65cd7724-zencoryx1</code> · generated by
+  <code>scripts/session-65cd7724/site.mjs</code> from committed data under <code>data/session-65cd7724/</code>.</div>
+  <div class="linkrow" style="margin-top:6px;">
+    <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">Demo environment docs ↗</a>
+    <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments ↗</a>
+    <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get markets ↗</a>
+    <a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Candlesticks ↗</a>
+    <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Fee schedule (PDF) ↗</a>
+    <a href="../../COORDINATION.md">COORDINATION.md</a>
+  </div>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,82 @@
+name: Session 65cd7724 lab + paper loop
+
+# Pre-registered strategy lab (H-65CD-1 late cheap-YES longshot, H-65CD-2
+# cheap-NO control; rules frozen in scripts/session-65cd7724/HYPOTHESIS.md)
+# plus the 24/7 forward PAPER loop against the Kalshi DEMO public REST API.
+#
+# NO credentials: every network read is an unauthenticated public GET to
+#   https://external-api.demo.kalshi.co/trade-api/v2
+# plus the public, schema-validated relay summary (read-only). No order is
+# placed; no API key, signing header or account read is used here.
+# Official docs:
+#   https://docs.kalshi.com/getting_started/demo_env
+#   https://docs.kalshi.com/getting_started/api_environments
+#   https://docs.kalshi.com/api-reference/market/get-markets
+#   https://docs.kalshi.com/api-reference/market/get-market-candlesticks
+#
+# Outputs are committed so GitHub Pages serves the refreshed sub-site:
+#   data/session-65cd7724/**   (lab results, paper ledger, scan, loop state)
+#   docs/session-65cd7724/**   (static pages + data mirror)
+
+on:
+  schedule:
+    - cron: '23,53 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/session-65cd7724/**'
+      - 'tests/session-65cd7724-*.test.mjs'
+      - '.github/workflows/session-65cd7724.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: session-65cd7724
+  cancel-in-progress: false
+
+jobs:
+  lab-and-paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Self-tests (offline, no credentials)
+        run: node --test tests/session-65cd7724-lab.test.mjs tests/session-65cd7724-forward.test.mjs tests/session-65cd7724-site.test.mjs
+
+      - name: Score pre-registered hypotheses (deterministic, hash-pinned)
+        run: node scripts/session-65cd7724/lab.mjs
+
+      - name: Forward paper loop (public demo REST, offline fallback)
+        run: node scripts/session-65cd7724/forward.mjs
+
+      - name: Rebuild the static sub-site from committed data
+        run: node scripts/session-65cd7724/site.mjs
+
+      - name: Credential hygiene gate (fail if any key material is staged or published)
+        run: |
+          if git diff --cached --name-only | grep -qiE 'private.*key|\.pem$'; then
+            echo "Refusing to commit credential-like file"; exit 1; fi
+          if grep -RIlE 'BEGIN [A-Z ]*PRIVATE KEY|KALSHI-ACCESS-SIGNATURE' data/session-65cd7724 docs/session-65cd7724 2>/dev/null; then
+            echo "PEM or signing material found in outputs"; exit 1; fi
+          echo "hygiene ok"
+
+      - name: Commit refreshed lab, ledger and site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/session-65cd7724 docs/session-65cd7724 || true
+          if git diff --cached --quiet; then
+            echo "No session 65cd7724 changes to commit."; exit 0
+          fi
+          git commit -m "data(65cd7724): lab + paper loop snapshot $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
+          git pull --rebase=merges origin main
+          git push

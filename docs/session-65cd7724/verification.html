@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verification — Zencoryx session 65cd7724</title>
+<link rel="stylesheet" href="style.css">
+<script src="charts.js" defer></script>
+</head>
+<body data-page="verification">
+<header class="site"><div class="bar">
+  <div class="brand">Zencoryx · session 65cd7724 <small>late cheap-YES longshot · pre-registered lab · 24/7 paper loop</small></div>
+  <nav class="top" aria-label="Session pages">
+    <a href="index.html">Executive summary</a>
+    <a href="strategy.html">Hypothesis &amp; rule</a>
+    <a href="lab.html">Lab results</a>
+    <a href="portfolio.html">Paper portfolio</a>
+    <a href="charts.html">Live chart</a>
+    <a href="actual.html">Actual account</a>
+    <a href="verification.html" class="active">Verification</a>
+    <a href="limitations.html">Limitations</a>
+    <a href="flagged.html">Flagged for review</a>
+  </nav>
+</div></header>
+<div class="wrap">
+
+  <h1>Verification — line-by-line against official sources</h1>
+  <p class="lead">Every external fact this session relies on, with the official page it was checked against and how the code uses it. Anything that could not be confirmed is blank on the pages and listed on <a href="flagged.html">Flagged for review</a>.</p>
+  <div class="disclaimer">⚠️ Research on Kalshi <b>demo</b> data (mock funds, <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">official demo environment ↗</a>).
+No real money, no live orders, no profitability claim — <b>not financial advice</b>. Where a value cannot be verified from an official source it is left blank and listed on <a href="flagged.html">Flagged for review</a>.</div>
+  <div class="table-scroll"><table class="data">
+    <thead><tr><th>Field / fact</th><th>What was verified</th><th>Official source</th><th>How it is used</th></tr></thead>
+    <tbody><tr><td>Demo REST base and WebSocket hosts</td><td class="mono">https://external-api.demo.kalshi.co/trade-api/v2</td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">api_environments ↗</a></td><td>Mastercard/Production/WS hosts listed for demo; this session only calls the demo REST base.</td></tr><tr><td>Public market fields</td><td class="mono">yes_bid_dollars, yes_ask_dollars, no_bid_dollars, no_ask_dollars, last_price_dollars, volume_fp, volume_24h_fp, open_interest_fp, close_time, settlement_ts, settlement_value_dollars, result, market_type, mve_*</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">get-markets ↗</a></td><td>Field names read verbatim from the API reference schema; fixed-point dollar strings parsed to numbers, nulls preserved.</td></tr><tr><td>Candlestick bar fields</td><td class="mono">end_period_ts, price.close_dollars, yes_bid.close_dollars, yes_ask.close_dollars, volume</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">get-market-candlesticks ↗</a></td><td>Used in the forward candles fetch and consistent with the committed history dataset bars (t, c, bid, ask, v).</td></tr><tr><td>Market lifecycle / close vs settlement</td><td class="mono">orders after close rejected; settled markets end at finalized with settlement_ts</td><td><a href="https://docs.kalshi.com/getting_started/market_lifecycle" target="_blank" rel="noopener">market_lifecycle ↗</a></td><td>Entry window anchored on close_time; settlement only from recorded result.</td></tr><tr><td>Fee formula</td><td class="mono">taker 0.07 × P × (1 − P) per contract; maker 0.0175; series overrides</td><td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">fee schedule PDF ↗</a> · <a href="https://kalshi.com/fee-schedule" target="_blank" rel="noopener">fee page ↗</a></td><td>Computed via the repo calculator scripts/strategy-lab/fees.mjs; cent rounding (conservative).</td></tr><tr><td>Fee rounding</td><td class="mono">Kalshi rounds to $0.000001; balance grid $0.0001 (direct) / $0.01 (non-direct)</td><td><a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">fee_rounding ↗</a></td><td>Cent rounding can only overstate cost; disclosed in HYPOTHESIS.md.</td></tr><tr><td>Order V2 shape (reference only)</td><td class="mono">POST /portfolio/events/orders, single book bid/ask, fixed-point dollars</td><td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">create-order-v2 ↗</a></td><td>This session places NO orders; the reference is cited only for the single-book identity no_ask = 1 − yes_bid.</td></tr><tr><td>GitHub Actions schedule</td><td class="mono">cron schedules on the default branch; manual dispatch supported</td><td><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows" target="_blank" rel="noopener">workflow events ↗</a></td><td>The loop runs on schedule and workflow_dispatch; outputs are committed so Pages serves them.</td></tr><tr><td>GitHub Pages source</td><td class="mono">main branch root</td><td><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">Pages docs ↗</a></td><td>Sub-site served at /Zencoryx1/docs/session-65cd7724/.</td></tr><tr><td>Vercel cron limits</td><td class="mono">Hobby: minimum interval once per day</td><td><a href="https://vercel.com/docs/schedules/cron-jobs/usage-and-pricing" target="_blank" rel="noopener">cron usage & pricing ↗</a></td><td>Why the 24/7 loop uses GitHub Actions instead of a Vercel cron.</td></tr></tbody>
+  </table></div>
+
+  <h2>Pinned inputs</h2>
+  <div class="table-scroll"><table class="data"><thead><tr><th>Input</th><th>Value</th></tr></thead><tbody>
+    <tr><td><code>docs/strategy-lab/data/history-dataset.json</code> SHA-256</td><td class="hash">2f13c803ad6df742ea0f691605b223c3e4c1755af22eed0a2848701c44b325b0</td></tr>
+    <tr><td>Dataset collected at</td><td class="mono">2026-12-18T05:32:17.581Z</td></tr>
+    <tr><td>Dataset markets / settled with result</td><td class="mono">379 / 379</td></tr>
+    <tr><td>Dataset API base / auth used</td><td class="mono">https://external-api.demo.kalshi.co/trade-api/v2 / authUsed=false</td></tr>
+    <tr><td>Lab seeds</td><td class="mono">bootstrap 6501 · permutation 6502 · control 6511/6512 · 5,000 draws</td></tr>
+  </tbody></table></div>
+
+  <h2>Credential hygiene</h2>
+  <ul class="tight">
+    <li>The loop issues <b>only</b> unauthenticated public GETs to <code>external-api.demo.kalshi.co</code> and the public relay summary; no signing headers are constructed anywhere in <code>scripts/session-65cd7724/</code>.</li>
+    <li>No API key, private key or token is stored in any tracked file, workflow, log or URL. A test greps the session outputs for PEM/header material.</li>
+    <li>The key material pasted into the session brief is treated as exposed and is <b>not</b> used; owner rotation is required (see <a href="flagged.html">Flagged for review</a>).</li>
+  </ul>
+
+  <h2>Re-run the chain</h2>
+  <pre class="mono" style="white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;">node scripts/session-65cd7724/lab.mjs
+node --test tests/session-65cd7724-lab.test.mjs tests/session-65cd7724-forward.test.mjs
+FORWARD_OFFLINE=1 node scripts/session-65cd7724/forward.mjs
+node scripts/session-65cd7724/site.mjs
+node scripts/check-links.js</pre>
+
+<footer class="site">
+  <div>Kalshi <b>DEMO</b> environment only (mock funds) — research and simulation, <b>not financial advice</b>.
+  Session <code>65cd7724</code> · branch <code>arena/65cd7724-zencoryx1</code> · generated by
+  <code>scripts/session-65cd7724/site.mjs</code> from committed data under <code>data/session-65cd7724/</code>.</div>
+  <div class="linkrow" style="margin-top:6px;">
+    <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">Demo environment docs ↗</a>
+    <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments ↗</a>
+    <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get markets ↗</a>
+    <a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Candlesticks ↗</a>
+    <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Fee schedule (PDF) ↗</a>
+    <a href="../../COORDINATION.md">COORDINATION.md</a>
+  </div>
+</footer>
+</div>
+</body>
+</html>

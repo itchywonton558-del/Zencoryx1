@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper portfolio — Zencoryx session 65cd7724</title>
+<link rel="stylesheet" href="style.css">
+<script src="charts.js" defer></script>
+</head>
+<body data-page="portfolio">
+<header class="site"><div class="bar">
+  <div class="brand">Zencoryx · session 65cd7724 <small>late cheap-YES longshot · pre-registered lab · 24/7 paper loop</small></div>
+  <nav class="top" aria-label="Session pages">
+    <a href="index.html">Executive summary</a>
+    <a href="strategy.html">Hypothesis &amp; rule</a>
+    <a href="lab.html">Lab results</a>
+    <a href="portfolio.html" class="active">Paper portfolio</a>
+    <a href="charts.html">Live chart</a>
+    <a href="actual.html">Actual account</a>
+    <a href="verification.html">Verification</a>
+    <a href="limitations.html">Limitations</a>
+    <a href="flagged.html">Flagged for review</a>
+  </nav>
+</div></header>
+<div class="wrap">
+
+  <h1>Paper portfolio — forward ledger of H-65CD-1</h1>
+  <p class="lead">Simulated paper trades only: 1 contract per event, filled at the observed YES ask, fee = cent-rounded taker fee, held to settlement.
+  No order is placed; the loop reads public unauthenticated demo data only. Generated 2026-12-18 07:44:38Z · source <code>offline-snapshot-fallback</code> · runs 2.</p>
+  <div class="disclaimer">⚠️ Research on Kalshi <b>demo</b> data (mock funds, <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">official demo environment ↗</a>).
+No real money, no live orders, no profitability claim — <b>not financial advice</b>. Where a value cannot be verified from an official source it is left blank and listed on <a href="flagged.html">Flagged for review</a>.</div>
+
+  <div class="grid kpis">
+    <div class="card kpi"><small>Open positions</small><strong>0</strong></div>
+    <div class="card kpi"><small>Settled</small><strong>0</strong><small>wins 0 · losses 0 </small></div>
+    <div class="card kpi"><small>Realized paper P&amp;L</small><strong>$0.00</strong><small>fees paid $0.00</small></div>
+    <div class="card kpi"><small>Loop</small><strong>Active</strong><small>first run 2026-12-18 07:42:46Z · entry deadline 2027-01-01 07:42:46Z</small></div>
+  </div>
+  
+
+  <h2>Categorized breakdown</h2>
+  <div class="grid cards">
+    <div class="card"><h3>By topic</h3><div class="table-scroll"><table class="data"><thead><tr><th>Topic</th><th class="num">n</th><th class="num">open</th><th class="num">settled</th><th class="num">wins</th><th class="num">realized</th><th class="num">fees</th></tr></thead><tbody><tr><td colspan="7" class="empty">no trades yet</td></tr></tbody></table></div></div>
+    <div class="card"><h3>By series</h3><div class="table-scroll"><table class="data"><thead><tr><th>Series</th><th class="num">n</th><th class="num">open</th><th class="num">settled</th><th class="num">wins</th><th class="num">realized</th><th class="num">fees</th></tr></thead><tbody><tr><td colspan="7" class="empty">no trades yet</td></tr></tbody></table></div></div>
+    <div class="card"><h3>By price bucket</h3><div class="table-scroll"><table class="data"><thead><tr><th>Entry ask</th><th class="num">n</th><th class="num">open</th><th class="num">settled</th><th class="num">wins</th><th class="num">realized</th><th class="num">fees</th></tr></thead><tbody><tr><td colspan="7" class="empty">no trades yet</td></tr></tbody></table></div></div>
+  </div>
+
+  <h2>Positions &amp; reasoning logs</h2>
+  <div class="empty">No paper positions yet. The loop only opens when a live demo market qualifies under the frozen rule (ask ≤ $0.05, bid &gt; 0, volume_24h &gt; 0, 1–24 h before close). Sparse entries are expected — see the scan below.</div>
+
+  <h2>Latest scan (what the loop saw this run)</h2>
+  
+  <div class="table-scroll"><table class="data">
+    <thead><tr><th>Metric</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>Markets scanned (all returned for the 1–24 h close window)</td><td class="num">875</td></tr>
+      <tr><td>Markets inside 1–24 h window</td><td class="num">34</td></tr>
+      <tr><td>Markets with a valid two-sided quote (not MVE, 0 &lt; bid &lt; ask &lt; 1)</td><td class="num">13</td></tr>
+      <tr><td><b>Cheap-YES candidates (frozen rule)</b></td><td class="num">0</td></tr>
+      <tr><td>Cheap-NO candidates (control arm, not traded in paper)</td><td class="num">3</td></tr>
+      <tr><td>Opened this run</td><td class="mono">none</td></tr>
+      <tr><td>Exchange status</td><td>exchange_active=null, trading_active=null</td></tr>
+      <tr><td>Source</td><td>offline-snapshot-fallback at 2026-12-18 07:44:38Z</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Why in-window markets did not qualify</h3>
+  <div class="table-scroll"><table class="data"><thead><tr><th>Reason</th><th class="num">count</th></tr></thead><tbody><tr><td>yes_ask # &gt; #</td><td class="num">13</td></tr><tr><td>yes_ask at bound (0 or 1)</td><td class="num">11</td></tr><tr><td>no yes_bid (one-sided book)</td><td class="num">10</td></tr></tbody></table></div>
+  <h3>Lowest valid YES asks in the window (closest to the $0.05 threshold)</h3>
+  <div class="table-scroll"><table class="data"><thead><tr><th>Ticker</th><th class="num">yes bid</th><th class="num">yes ask</th><th class="num">vol 24h</th><th class="num">h to close</th><th>Source</th></tr></thead><tbody><tr><td class="mono">KXWTI-26DEC1818-T79.99</td><td class="num">0.06</td><td class="num">0.77</td><td class="num">16</td><td class="num">15.7559</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1818-T79.99" target="_blank" rel="noopener">Demo API ↗</a></td></tr><tr><td class="mono">KXWTI-26DEC1818-T82.49</td><td class="num">0.17</td><td class="num">0.77</td><td class="num">19</td><td class="num">15.7559</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1818-T82.49" target="_blank" rel="noopener">Demo API ↗</a></td></tr><tr><td class="mono">KXBTCD-26DEC1817-T43499.99</td><td class="num">0.82</td><td class="num">0.83</td><td class="num">922,378.49</td><td class="num">14.2559</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1817-T43499.99" target="_blank" rel="noopener">Demo API ↗</a></td></tr><tr><td class="mono">KXWTIW-26DEC1814-B78.50</td><td class="num">0.17</td><td class="num">0.84</td><td class="num">0</td><td class="num">11.7559</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTIW-26DEC1814-B78.50" target="_blank" rel="noopener">Demo API ↗</a></td></tr><tr><td class="mono">KXBTCD-26DEC1817-T42999.99</td><td class="num">0.89</td><td class="num">0.9</td><td class="num">941,734.57</td><td class="num">14.2559</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1817-T42999.99" target="_blank" rel="noopener">Demo API ↗</a></td></tr><tr><td class="mono">KXWTI-26DEC1818-T80.49</td><td class="num">0.06</td><td class="num">0.93</td><td class="num">5</td><td class="num">15.7559</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1818-T80.49" target="_blank" rel="noopener">Demo API ↗</a></td></tr><tr><td class="mono">KXBRENTW-26DEC1817-T87.99</td><td class="num">0.05</td><td class="num">0.94</td><td class="num">14</td><td class="num">14.2559</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTW-26DEC1817-T87.99" target="_blank" rel="noopener">Demo API ↗</a></td></tr><tr><td class="mono">KXWTI-26DEC1818-T80.99</td><td class="num">0.06</td><td class="num">0.94</td><td class="num">20</td><td class="num">15.7559</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1818-T80.99" target="_blank" rel="noopener">Demo API ↗</a></td></tr><tr><td class="mono">KXBTCD-26DEC1817-T42499.99</td><td class="num">0.93</td><td class="num">0.95</td><td class="num">922,861.43</td><td class="num">14.2559</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1817-T42499.99" target="_blank" rel="noopener">Demo API ↗</a></td></tr><tr><td class="mono">KXBTCD-26DEC1817-T41999.99</td><td class="num">0.94</td><td class="num">0.97</td><td class="num">950,849.22</td><td class="num">14.2559</td><td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1817-T41999.99" target="_blank" rel="noopener">Demo API ↗</a></td></tr></tbody></table></div>
+  
+
+<footer class="site">
+  <div>Kalshi <b>DEMO</b> environment only (mock funds) — research and simulation, <b>not financial advice</b>.
+  Session <code>65cd7724</code> · branch <code>arena/65cd7724-zencoryx1</code> · generated by
+  <code>scripts/session-65cd7724/site.mjs</code> from committed data under <code>data/session-65cd7724/</code>.</div>
+  <div class="linkrow" style="margin-top:6px;">
+    <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">Demo environment docs ↗</a>
+    <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments ↗</a>
+    <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get markets ↗</a>
+    <a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Candlesticks ↗</a>
+    <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Fee schedule (PDF) ↗</a>
+    <a href="../../COORDINATION.md">COORDINATION.md</a>
+  </div>
+</footer>
+</div>
+</body>
+</html>
