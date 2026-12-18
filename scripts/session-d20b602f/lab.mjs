@@ -339,9 +339,8 @@ if (fs.existsSync(prevPath)) {
     const prev = JSON.parse(fs.readFileSync(prevPath, 'utf8'));
     runHistory = Array.isArray(prev.run_history) ? prev.run_history : [];
     const prevSha = prev.inputs?.[0]?.sha256;
-    if (prev.generatedIso && prevSha && prevSha !== currentInputSha) {
+    if (prevSha && prevSha !== currentInputSha) {
       runHistory.push({
-        generatedIso: prev.generatedIso,
         inputSha256: prevSha,
         h_d1: { verdict: prev.h_d1?.verdict, n_settled: prev.h_d1?.n_settled, mean_net: prev.h_d1?.mean_net_per_contract },
         h_d2: { verdict: prev.h_d2?.verdict, n_settled: prev.h_d2?.n_settled, mean_net: prev.h_d2?.mean_net_per_contract },
