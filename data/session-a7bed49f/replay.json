@@ -1,7 +1,7 @@
 {
   "schema": "zencoryx-a7bed49f-audit-v1",
   "replayGeneratedIso": "2026-12-18T02:29:16.083Z",
-  "inputCommit": "5e2d754b0de71ae60fd5998cac0364f83aa6d17a",
+  "inputCommit": "52ffe29fc89d1776bfe0d2055163d29e3120a660",
   "workingTreeDirty": false,
   "githubOnly": true,
   "externalApiCalls": 0,
@@ -10,12 +10,12 @@
   "inputHashes": [
     {
       "path": "data/live/alerts.json",
-      "sha256": "9b8947a18148ad81ecc2ac5275f1d460bf8433907d0a14fdccb9866b4994f974",
+      "sha256": "f5c9b8910b7707b8aa85b8fe6e2cd0634963f5a91a1e45309e147eb26810a1d1",
       "bytes": 653433
     },
     {
       "path": "data/live/resolutions.json",
-      "sha256": "b106cccdfdc555513500cc86980f2f2e6c02e501b9b13d1cd71fe361686f4e9d",
+      "sha256": "25cc4b33c7bb58eae2382d982d6b2faa3ec8965c6023b6eef44fc41c9acb3ffd",
       "bytes": 72149
     },
     {
@@ -1407,6 +1407,21 @@
       "sources": [
         "https://github.com/itchywonton558-del/Zencoryx1/blob/main/tests/session-ffe0fb23-quote-entry-audit.test.mjs",
         "https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-ffe0fb23/quote-entry-audit.mjs",
+        "https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/alerts.json"
+      ],
+      "unverifiedValue": null
+    },
+    {
+      "id": "A7-09",
+      "severity": "high",
+      "status": "needs review",
+      "title": "Concurrent 8e42d440 evidence is stale after live snapshot drift",
+      "evidence": "The PR evaluate workflow failed in tests/session-8e42d440-acceptance.test.mjs: recorded input hashes no longer match refreshed live inputs, and an isolated site rebuild differs from the committed account page after a newer research snapshot. A7 does not modify those session files.",
+      "manualAction": "The 8e42d440 owner should refresh its verification inputs and generated desk, or make its reproducibility checks explicitly snapshot-pinned. A7 validate and offline-audit checks are reported separately from this inherited failure.",
+      "sources": [
+        "https://github.com/itchywonton558-del/Zencoryx1/blob/main/tests/session-8e42d440-acceptance.test.mjs",
+        "https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-8e42d440/verification.json",
+        "https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/session-8e42d440/account.html",
         "https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/alerts.json"
       ],
       "unverifiedValue": null
