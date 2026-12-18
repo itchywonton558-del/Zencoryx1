@@ -255,3 +255,17 @@ test('429 is retried with backoff and a later window failure is reported as inco
   assert.match(out.warnings.join(' | '), /HTTP 429/);
   assert.ok(out.markets.length === 1, 'the successful window still returned its market');
 });
+
+test('topic scope: new forward entries must be in the five brief topics; out-of-topic candidates are counted', () => {
+  const weather = parsePublicMarket(market({ ticker: 'KXLOW-1', event_ticker: 'KXLOW', title: 'Will the minimum temperature be 32-33 degrees?', yes_sub_title: '32-33' }));
+  const q = qualify(weather, NOW);
+  assert.equal(q.ok, false);
+  assert.match(q.reason, /outside the five brief topics/);
+  assert.equal(q.outOfTopic, true);
+  const scan = scanUniverse([weather], NOW);
+  assert.equal(scan.candidates.length, 0);
+  assert.equal(scan.outOfTopic, 1);
+  // The scored historical rules are unaffected (qualify with topicScope:false keeps the universe rule).
+  const q2 = qualify(weather, NOW, { topicScope: false });
+  assert.equal(q2.ok, true);
+});

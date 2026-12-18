@@ -211,6 +211,7 @@ export function scanUniverse(markets, now, opts = {}) {
     windowMarkets: inWin.length,
     scanned: markets.length,
     candidates,
+    outOfTopic,
     cheapNoCandidates: cheapNo.length,
     rejectedReasons: rejected,
     validQuoteCount: validAsks.length,
