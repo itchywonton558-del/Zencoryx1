@@ -2,22 +2,133 @@
   "schema": "zencoryx-session-65cd7724-paper-ledger-v1",
   "hypothesis": "H-65CD-1",
   "note": "Simulated paper trades only (1 contract each, Kalshi DEMO data, public unauthenticated reads). No order was placed.",
-  "trades": [],
-  "generatedAtMs": 1797579962009,
-  "generatedIso": "2026-12-18T07:46:02.009Z",
+  "trades": [
+    {
+      "id": "H-65CD-1|KXLOWTNYC-26DEC18-B32.5|1797580045",
+      "strategy": "H-65CD-1",
+      "label": "H-65CD-1 late cheap-YES longshot (pre-registered, paper)",
+      "ticker": "KXLOWTNYC-26DEC18-B32.5",
+      "event_ticker": "KXLOWTNYC-26DEC18",
+      "series_ticker": "KXLOWTNYC",
+      "topic": "other",
+      "title": "Will the minimum temperature be 32-33° on Dec 18, 2026?",
+      "side": "yes",
+      "contracts": 1,
+      "entry_price": 0.05,
+      "entry_fee": 0.01,
+      "entry_bid": 0.02,
+      "entry_spread": 0.03,
+      "volume_24h": 60,
+      "hours_to_close_at_entry": 21.1928,
+      "window_tag": "24h",
+      "price_bucket": "0.04-0.05",
+      "status": "open",
+      "result": null,
+      "payout": null,
+      "pnl": null,
+      "opened_ts": 1797580045,
+      "opened_iso": "2026-12-18T07:47:25.994Z",
+      "close_time": "2026-12-19T04:59:00Z",
+      "settled_ts": null,
+      "settled_iso": null,
+      "reasoning": {
+        "rule": "ask <= $0.05, 0 < bid < ask < 1, volume_24h > 0, 1h..24h before close_time, 1 contract, hold to settlement",
+        "why": "qualifies",
+        "ask_vs_fair": "market implies 5.0% YES; historical demo calibration for this ask bucket was higher (see lab.html)",
+        "fee_model": "takerFee(0.05, 1) cent-rounded = 0.01",
+        "breakeven_win_rate": 0.06,
+        "categories": {
+          "topic": "other",
+          "series": "KXLOWTNYC",
+          "price_bucket": "0.04-0.05",
+          "hours_to_close_bucket": "12-24h"
+        }
+      },
+      "catalysts": [
+        {
+          "title": "Daily Low Temperature in Washington DC December 18 2026 - Robinhood",
+          "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxOSmdfOEhMRURPQnNYQ0NYc2lQNEpnVWo0Umw4VHRVczF4Z05ZU0hDWWJ3V3V5SWR4cWhXNG9XQXRCdmdyVzRPYXBWZjdBYy12VHBXV1N1ZVZmaFIzTG45cmo4NF9pbVQ4dy1yN2w1eTZLY0g3X29pSjFtbXpDeHZPREFTaGJsS0RTQUlPanJmMktrRFRwbW92dWdDRFlmOFM1czZUSnZpUFdxenN4aDRBWG1YN1hNWkFPQU0yQlE4YldGWmVxeXhIVV93?oc=5",
+          "published": "Fri, 18 Dec 2026 05:32:42 GMT",
+          "source": "Robinhood",
+          "note": "candidate headline from Google News RSS; causality with the market price is NOT established"
+        },
+        {
+          "title": "Lowest temperature in NYC on December 18? - Decrypt",
+          "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9ybFFLY2dPLUc1TnZMeTFzSDFYYUNjS0xvUHV0UTRsTy1kVUk3OU5OM0ZnbUlXWExUbVJmRnBSZUUxQXFTb1lMY0JfaUVXOHI0eVl1SW5kQ1U3WkhLQVFYTURBOEFrNHI2ME4wYnlud2lSTDJfZ0NPWE5OOGlSNXc?oc=5",
+          "published": "Thu, 17 Dec 2026 14:04:19 GMT",
+          "source": "Decrypt",
+          "note": "candidate headline from Google News RSS; causality with the market price is NOT established"
+        },
+        {
+          "title": "Daily Low Temperature in Miami December 18 2026 - Robinhood",
+          "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQRjBZclRETmNmME5BMjBSYjhsUnJoZlBlVnpqd1VVTFkySlBtRDZJamRmc0hoTkljNlpPWDV2Y2NTdmJDb0NtX0UtaldPNDU2SXVPdkxmaDBRV3lONFVBcGpFektrdGxCOUNWRnFtSVZSc2l1SC1yUWY5XzNobTI3ejg5ZGR4VnllUVhZNGw4S0E0Yi1MUzRJS203NG5QSTFtTWZuUDR3dUdrdmotU3BSRWtucmdmYUo5azAwU1hpbw?oc=5",
+          "published": "Fri, 18 Dec 2026 05:23:46 GMT",
+          "source": "Robinhood",
+          "note": "candidate headline from Google News RSS; causality with the market price is NOT established"
+        }
+      ],
+      "sources": {
+        "market_api": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXLOWTNYC-26DEC18-B32.5",
+        "kalshi_event": "https://kalshi.com/events/KXLOWTNYC-26DEC18",
+        "candles_api": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXLOWTNYC/markets/KXLOWTNYC-26DEC18-B32.5/candlesticks?period_interval=60",
+        "hypothesis": "scripts/session-65cd7724/HYPOTHESIS.md",
+        "fee_schedule": "https://kalshi.com/docs/kalshi-fee-schedule.pdf",
+        "lifecycle": "https://docs.kalshi.com/getting_started/market_lifecycle",
+        "markets_doc": "https://docs.kalshi.com/api-reference/market/get-markets"
+      }
+    }
+  ],
+  "generatedAtMs": 1797580045994,
+  "generatedIso": "2026-12-18T07:47:25.994Z",
   "summary": {
-    "total": 0,
-    "open": 0,
+    "total": 1,
+    "open": 1,
     "settled": 0,
     "wins": 0,
     "losses": 0,
     "winRate": null,
     "realizedPnl": 0,
-    "feesPaid": 0,
-    "avgEntryPrice": null,
-    "byTopic": {},
-    "bySeries": {},
-    "byStatus": {},
-    "byPriceBucket": {}
+    "feesPaid": 0.01,
+    "avgEntryPrice": 0.05,
+    "byTopic": {
+      "other": {
+        "trades": 1,
+        "open": 1,
+        "settled": 0,
+        "wins": 0,
+        "realizedPnl": 0,
+        "fees": 0.01
+      }
+    },
+    "bySeries": {
+      "KXLOWTNYC": {
+        "trades": 1,
+        "open": 1,
+        "settled": 0,
+        "wins": 0,
+        "realizedPnl": 0,
+        "fees": 0.01
+      }
+    },
+    "byStatus": {
+      "open": {
+        "trades": 1,
+        "open": 1,
+        "settled": 0,
+        "wins": 0,
+        "realizedPnl": 0,
+        "fees": 0.01
+      }
+    },
+    "byPriceBucket": {
+      "0.04-0.05": {
+        "trades": 1,
+        "open": 1,
+        "settled": 0,
+        "wins": 0,
+        "realizedPnl": 0,
+        "fees": 0.01
+      }
+    }
   }
 }
