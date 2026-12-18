@@ -76,8 +76,14 @@ async function fetchOne(t) {
       }
     }
     const file = `${t.id}.${t.ext || 'json'}`;
-    await writeFile(path.join(OUT, file), body);
-    rec.file = `data/session-b1bf3569/probe/${file}`;
+    if (t.store === false) {
+      // hash-only pin: URL, status, size and sha256 are recorded, the body is not committed
+      rec.stored = false;
+      rec.store_reason = t.store_reason || null;
+    } else {
+      await writeFile(path.join(OUT, file), body);
+      rec.file = `data/session-b1bf3569/probe/${file}`;
+    }
   } catch (err) {
     rec.error = String(err && err.message ? err.message : err).slice(0, 300);
   }
