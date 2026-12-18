@@ -3245,3 +3245,14 @@ Claim: isolated execution-evidence acceptance audit (`reports/03ce53fc/`, `scrip
 
 ### E44 rebase conflict log — regression-test gate replay (2026-12-18)
 - Kept the full current main board, preserved the prior E44 claim and scope amendment, and restored the scoped `package.json` check-hook note.
+
+### E44 implementation, verification, and PR status (2026-12-18)
+- **Revised deliverable complete:** standalone searchable Research & Review Library at `docs/session-ed44d73d/`, with existing evidence pages, GitHub source links, accessible category/search controls, a manual-review panel, and no new strategy/performance/API claims. Root `index.html` and shared navigation remain unchanged; integrator links and concurrent-report links are deferred under the scope amendment.
+- **Automated coverage:** `tests/session-ed44d73d.test.mjs` now runs as part of `npm run check`; it covers required sections, DOM-level filter/count behavior, source-linked rows, local-reference resolution, and paper/account plus context/causality boundaries.
+- **Local verification on the latest rebased tree (`origin/main` `5b19524`):** `npm run check` passed; 78 JavaScript files, 338 HTML documents, 4,587 relative links, 0 broken; terminal 39/39, research 24/24, connections 7/7, event ledger 5/5, E44 library 5/5. `git diff origin/main...HEAD --check` passed. A pre-existing non-fatal Node module-type warning appeared.
+- **PR:** [#202](https://github.com/itchywonton558-del/Zencoryx1/pull/202) is open from the fixed branch. GitHub `Validate Dashboard` runs pass. `Strategy lab 82e871ee (demo paper)` run `50248409120` failed in the separate `8e42d440` acceptance-test suite before its full-check command: local reproduction shows stale frozen-input hash and generated-page byte mismatches against refreshed upstream snapshot inputs. Those session files are not in this PR and were not edited; the GitHub run-log endpoint returned EOF, so the local reproduction is the available failure detail. Vercel status contexts report rate-limit failures; no Vercel deployment/tool was used.
+- **Merge / Pages:** PR #202 is deliberately not merged while the repository-level evaluation check is red. No E44 publication is claimed: GitHub Pages is sourced from `main:/`, and the new page has not been confirmed deployed. Re-check the PR/rebase and Pages build after the independent acceptance check is repaired or otherwise clears; only then mark E44-4 complete.
+- **Safety boundary:** no Kalshi API/account request, order, key use, or external connector action occurred. The exposed key remains a manual owner rotation requirement.
+
+### E44 rebase conflict log — final status replay (2026-12-18)
+- Replayed this session's implementation and PR-status note after retaining the latest main board and all previously preserved E44 scope entries.
