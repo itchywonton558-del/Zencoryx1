@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>H7 · Demo strategy audit</title>
+<style>body{font:1rem/1.55 system-ui;margin:3rem auto;padding:0 1rem;max-width:52rem;color:#172536}th,td{padding:.4rem;text-align:left;border-bottom:1px solid #ccd5df}table{width:100%}a{color:#18528c}</style>
+<main><h1>Can volume distinguish momentum from overreaction?</h1>
+<p><strong>H7 failed its promotion screen.</strong> In the later historical slice it earned $0.62 across 36 simulated events; with added delay and slippage it lost $0.31 across 35. No demo account orders or fills were recorded by this experiment.</p>
+<p><a href="protocol.md">Registered protocol</a> · <a href="replay.json">Reason-coded trade ledger and equity series</a> · <a href="../kalshi-live/">Live desk</a></p>
+<table><caption>Derived historical simulation, not account performance</caption><thead><tr><th>Slice</th><th>Execution</th><th>Rule</th><th>Events</th><th>Net P&amp;L</th><th>Input reference</th></tr></thead><tbody><tr><td>earlier</td><td>Base</td><td>conditioned</td><td>11</td><td>-2.12 USD</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks">Kalshi candles</a></td></tr>
+<tr><td>earlier</td><td>Base</td><td>follow</td><td>11</td><td>-0.93 USD</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks">Kalshi candles</a></td></tr>
+<tr><td>earlier</td><td>Base</td><td>fade</td><td>11</td><td>0.35 USD</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks">Kalshi candles</a></td></tr>
+<tr><td>earlier</td><td>Stress</td><td>conditioned</td><td>13</td><td>-2.45 USD</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks">Kalshi candles</a></td></tr>
+<tr><td>earlier</td><td>Stress</td><td>follow</td><td>13</td><td>-1.36 USD</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks">Kalshi candles</a></td></tr>
+<tr><td>earlier</td><td>Stress</td><td>fade</td><td>13</td><td>-0.10 USD</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks">Kalshi candles</a></td></tr>
+<tr><td>later</td><td>Base</td><td>conditioned</td><td>36</td><td>0.62 USD</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks">Kalshi candles</a></td></tr>
+<tr><td>later</td><td>Base</td><td>follow</td><td>36</td><td>-1.29 USD</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks">Kalshi candles</a></td></tr>
+<tr><td>later</td><td>Base</td><td>fade</td><td>36</td><td>-0.48 USD</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks">Kalshi candles</a></td></tr>
+<tr><td>later</td><td>Stress</td><td>conditioned</td><td>35</td><td>-0.31 USD</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks">Kalshi candles</a></td></tr>
+<tr><td>later</td><td>Stress</td><td>follow</td><td>35</td><td>-2.50 USD</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks">Kalshi candles</a></td></tr>
+<tr><td>later</td><td>Stress</td><td>fade</td><td>35</td><td>-0.76 USD</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks">Kalshi candles</a></td></tr>
+</tbody></table><h2>Flagged for Review</h2><ul>
+<li>Live account values are unverified and omitted. The disclosed credential was not used; revoke and replace it before signed execution. <a href="https://docs.kalshi.com/getting_started/api_keys">Kalshi API keys</a></li>
+<li>Historical candles cannot verify depth, fills, or causality. The shared simulator can fall back to the delayed candle close quote when its opening quote is missing. <a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks">Kalshi candles</a></li>
+<li>The snapshot contains binary event contracts, not direct stocks, perpetuals or futures. External market coverage and golf performance are unverified for this experiment. <a href="https://docs.kalshi.com/api-reference/market/get-markets">Kalshi markets</a></li></ul>
+<h2>Next dashboard improvement</h2><p>Plot cumulative simulated P&amp;L separately from reconciled demo equity. On market charts, mark large moves only with timestamped primary-source links and label those links as possible catalysts, not causes. Show the data age and leave an unverified cause blank.</p></main>

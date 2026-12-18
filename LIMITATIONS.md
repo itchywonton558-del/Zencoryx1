@@ -385,3 +385,7 @@ Re-validated the full connected-tools suite with live connector calls (supersede
 - **Sub-penny tick structures & early-closed sub-strikes (`F-39`):** Elections (`KXPRESNOMD-28-KH`) uses `deci_cent` (`$0.0010`) steps and Golf (`KXPGATOUR-MAST27-SSCH`) uses `tapered_deci_cent`, while multi-strike energy events (`KXWTIMAX-26DEC31`) contain early-closed sub-strikes (`T85` closed `2026-03-09`) alongside active strikes.
 - **Connected-tool boundaries:** Arena `github` connector is `unsupported` (`git`/`gh` CLI used); Vercel Hobby team enforces a 100-deploy/24h rolling burst cap; Notion, Linear (`X24-33`), and Google Docs/Sheets/Slides (`1URA59G...`, `1Fg_YQu...`, `1Ya_o9s...`) store synchronized point-in-time mirrors rather than live sub-second orderbook streams; `F-01` Demo key rotation remains an owner action in Kalshi Account & Security.
 
+
+### H7 operational review
+
+The H7 workflow reads committed [Kalshi demo candle data](https://docs.kalshi.com/api-reference/market/get-market-candlesticks) and uploads simulation artifacts only. A GitHub schedule is not a continuous trader. Vercel readiness does not verify account access; Supabase, Linear, Notion, Google Docs and Google Sheets were not exercised by this workflow. See [connector limitations](docs/CONNECTOR_LIMITATIONS.md) and the [H7 flagged findings](docs/session-9fd364f4/index.html).

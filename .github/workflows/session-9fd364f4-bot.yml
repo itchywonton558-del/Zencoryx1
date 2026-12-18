@@ -1,0 +1,26 @@
+name: H7 historical paper replay
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/session-9fd364f4/**'
+      - '.github/workflows/session-9fd364f4-bot.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test scripts/session-9fd364f4/replay.test.mjs
+      - run: node scripts/session-9fd364f4/replay.mjs > replay.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h7-historical-replay
+          path: replay.json

@@ -3009,3 +3009,10 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 | Y3 Forward paper bot + 24/7 workflow | pending | 9fd364f4 | `scripts/session-9fd364f4/bot.mjs`, `.github/workflows/session-9fd364f4-bot.yml` | Paper default; demo orders require secrets + explicit flags |
 | Y4 Session site + exec summary + limitations | pending | 9fd364f4 | `docs/session-9fd364f4/**`, addenda | Every row source-linked or flagged unverified |
 | Y5 QA + PR → merge → Pages | pending | 9fd364f4 | repo, PR metadata | `npm run check` + new tests green before PR |
+
+### 9fd364f4 outcome — historical replay complete, live execution needs review
+
+- Y2 done: protocol committed before running. Later H7 +$0.62 (36 events), stressed −$0.31 (35); no promotion. Ledger records simulated reasoning, fees and sources.
+- Y3 needs review: scheduled read-only replay replaces the proposed forward trader in this scope; no signed access or actual demo performance verified. Disclosed key not used. GitHub cron is not continuous uptime.
+- Y4 done for isolated page; shared navigation unchanged. GitHub runs the experiment; Vercel deployment readiness is not account access. Supabase, Linear, Notion, Google Docs and Google Sheets were not exercised; existing connector limits are documented in `docs/CONNECTOR_LIMITATIONS.md`.
+- Sources: [official demo hosts verified](https://docs.kalshi.com/getting_started/api_environments); [candle field reference](https://docs.kalshi.com/api-reference/market/get-market-candlesticks). Input rows were replayed from the committed snapshot, not independently refetched. `npm run check` and both H7 unit tests passed.
