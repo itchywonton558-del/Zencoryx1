@@ -3023,3 +3023,28 @@ EFBD replay done: node scripts/efbd.mjs checked 65 market URL patterns, counts a
 | P1 Review current repo, collector snapshot, and existing workflow posture | done | 1758c27c | read-only inspection | Found mature public-data/paper pipeline; authenticated account snapshot dry-run and 23 closed paper trades in recorded robustness data. |
 | P2 Correct current executive snapshot and flag missing cross-asset coverage | done | 1758c27c | `docs/kalshi-live/executive-summary.html`, `docs/kalshi-live/flagged.html` | Current values linked to committed report; unverified scope gap marked F-1758-01. |
 | P3 Add regression check and run full repo verification | done | 1758c27c | `tests/strategy-current-summary.test.mjs`, `COORDINATION.md` | Targeted test and full `npm run check` pass; source limitations documented above. |
+
+---
+
+## Arena Session `8beae616` — 2026-12-18 | CLAIMED / IN PROGRESS
+
+- **Session / fixed branch:** `8beae616` / `arena/8beae616-zencoryx1`, branched from `main@c87be830c96aff8ef01b7c08b21674072bffad56`. Arena forbids creating or switching branches, so the requested `session-<id>/<task>` branch convention cannot be used; this is a coordination limitation, not a silent deviation.
+- **Baseline:** clean checkout at `c87be83`; `origin/main` was the same commit at claim time. Open PRs #76, #84, #119 and #120 are old/inactive and are **not** claimed or edited by this session.
+- **Connected tools:** the current message enables Vercel only. Its tool list was inspected read-only; no Vercel project, deployment, setting, domain, or secret was changed. Project writes use Git/GitHub only. Supabase, Linear, Notion, Google Docs and Google Sheets are not enabled in the current message; their current account-level state is therefore not asserted.
+- **Credential boundary:** the Demo Ed25519 private key and key ID in the request are treated as exposed. Neither is copied into files, commands, logs, URLs, or connector writes; no authenticated request or order is made with them. Rotation/revocation remains an owner action and a non-blocking Flagged for Review item.
+- **Initial non-overlapping claim (new paths only):**
+  - `scripts/session-8beae616/**`
+  - `data/session-8beae616/**`
+  - `docs/session-8beae616/**`
+  - `tests/session-8beae616-*.test.mjs`
+  - `.github/workflows/session-8beae616.yml`
+  - this append-only section of `COORDINATION.md`
+- **Not claimed yet:** root `index.html`, shared navigation, existing strategy/collector/account files, existing workflows, other sessions' reports, `data/live/**`, `api/**`, `server/**`, `backend/**`, `supabase/**`, and root summary/limitation documents. A separate integration-scope amendment will be recorded only after isolated QA and a fresh active-claim review.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| 8B-1 Claim + baseline review | in progress | `8beae616` | `COORDINATION.md` | Claim to be committed and pushed before implementation. |
+| 8B-2 Reproducible hypothesis, causal paper simulation, robustness critique | unclaimed→claimed | `8beae616` | `scripts/session-8beae616/**`, `data/session-8beae616/**` | Pre-register before running; no profitability claim without out-of-sample evidence. |
+| 8B-3 Source-linked static dashboard + verification/limitations/flagged pages | unclaimed→claimed | `8beae616` | `docs/session-8beae616/**` | Missing values stay blank and flagged; every evidence row has an official source or project-artifact link. |
+| 8B-4 Automated tests + safe scheduled paper loop | unclaimed→claimed | `8beae616` | `tests/session-8beae616-*.test.mjs`, `.github/workflows/session-8beae616.yml` | Public data and paper simulation only; signed execution remains disabled. |
+| 8B-5 Final shared integration | unclaimed |  | To be amended after fresh scope review | No shared output is edited under the initial claim. |
