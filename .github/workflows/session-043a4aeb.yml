@@ -54,9 +54,12 @@ jobs:
       - name: Paper cycle (offline snapshot; --ci persists only material changes)
         run: node scripts/session-043a4aeb/paper-run.mjs --offline --ci
 
+      - name: Regenerate site pages from the updated data
+        run: node scripts/session-043a4aeb/build-site.mjs
+
       - name: Commit cycle data if changed
         run: |
-          git add data/session-043a4aeb
+          git add data/session-043a4aeb docs/session-043a4aeb
           if git diff --cached --quiet; then
             echo "No material changes to commit."
             exit 0
