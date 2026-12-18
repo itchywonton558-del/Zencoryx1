@@ -77,10 +77,11 @@ const viewOf = (sl) => ({
 });
 
 /** Run the frozen bar rules for the completed hour at grid index g. */
-export function decideHourly(state, S, g, hypotheses) {
+export function decideHourly(state, S, g, hypotheses, only = null) {
   const orders = [];
   for (const h of hypotheses) {
     if (!h.retrospective || !STRATEGIES[h.id] || !state.sleeves[h.id]) continue;
+    if (only && !only.includes(h.id)) continue;
     for (const o of STRATEGIES[h.id](S, g, viewOf(state.sleeves[h.id]), h.params)) orders.push({ ...o, hyp: h.id, decision_ts: S.grid[g] });
   }
   return orders;

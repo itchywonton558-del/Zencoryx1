@@ -21,7 +21,7 @@ const regBuf = await readFile(path.join(ROOT, 'scripts/session-b1bf3569/hypothes
 const REG = JSON.parse(regBuf.toString('utf8'));
 const { amendments: _a, ...regCore } = REG;
 const regCoreSha = createHash('sha256').update(JSON.stringify(regCore)).digest('hex');
-const control = { enabled: true, cadence_seconds: 900, demo_execution: false, ...(await rd(path.join(ROOT, 'data/session-b1bf3569/control.json'), {})) };
+const control = { enabled: true, continuous: false, cadence_seconds: 900, min_interval_seconds: 600, demo_execution: false, ...(await rd(path.join(ROOT, 'data/session-b1bf3569/control.json'), {})) };
 
 const CFG = {
   fee: REG.execution_model.taker_fee_rate_per_side, notional: REG.execution_model.notional_per_leg_usd, maxOpen: REG.execution_model.max_open_positions_per_hypothesis,
@@ -106,7 +106,18 @@ if (hourT > state.last_decided_hour && nowSec >= hourT + CFG.hourlyDelaySeconds)
     const share = openNames.length ? have / openNames.length : 0;
     if (share < CFG.completeness && nowSec < hourT + 40 * 60) return { ran: false, reason: `only ${have}/${openNames.length} open markets have the ${isoFromSec(hourT)} bar; retrying next cycle` };
     if (have < openNames.length) dataEvent('DATA_NO_NEW_BAR', { missing: openNames.length - have, markets: openNames.length, hour: isoFromSec(hourT) });
-    const o = decideHourly(state, S, g, REG.hypotheses);
+    // GitHub delivers runs irregularly: say so in the ledger, then catch up what can be caught up.
+    const missed = state.last_decided_hour ? Math.round((hourT - state.last_decided_hour) / 3600) - 1 : 0;
+    if (missed > 0) { dataEvent('DATA_HOURS_MISSED', { hours: missed, last_decided: isoFromSec(state.last_decided_hour), now_deciding: isoFromSec(hourT) }); state.missed_hours_total = (state.missed_hours_total || 0) + missed; }
+    S.printWindow = state.last_decided_hour ? Math.min(24 * 3600, Math.max(3600, hourT - state.last_decided_hour)) : 3600; // funding prints since the last decision
+    const o = [];
+    const dailyHour = REG.hypotheses.find((h) => h.id === 'XA-H3').params.decision_hour_utc;
+    const dayStart = Math.floor(hourT / 86400) * 86400; const dailyT = dayStart + dailyHour * 3600;
+    if (state.last_decided_hour && state.last_decided_hour < dailyT && dailyT < hourT) {
+      const gd = Math.round((dailyT - S.t0) / 3600);
+      if (gd >= 0 && gd < S.G) o.push(...decideHourly(state, S, gd, REG.hypotheses, ['XA-H3']).map((x) => ({ ...x, inputs: { ...x.inputs, decided_late_by_hours: Math.round((hourT - dailyT) / 3600) } })));
+    }
+    o.push(...decideHourly(state, S, g, REG.hypotheses));
     orders.push(...o);
     state.last_decided_hour = hourT;
     // derived fields for the site: 24h change and a 48h sparkline of usable mids
@@ -270,11 +281,12 @@ const totals = { equity: round(Object.values(sum.sleeves).reduce((s, x) => s + x
 const cats = {}; for (const e of events) cats[e.category] = (cats[e.category] || 0) + 1;
 const prevStatus = await rd(path.join(LIVE, 'status.json'), {});
 await wr(path.join(LIVE, 'status.json'), {
-  session: 'b1bf3569', generated_at: nowIso, enabled: true, cycle: state.cycle, started_at: state.created_at, cadence_seconds: control.cadence_seconds, runner,
+  session: 'b1bf3569', generated_at: nowIso, enabled: true, cycle: state.cycle, started_at: state.created_at, runner,
+  schedule: { mode: control.continuous ? 'continuous (one runner held, self-dispatching)' : 'event-driven (short runs whenever GitHub fires a trigger)', cadence_seconds: control.continuous ? control.cadence_seconds : null, min_interval_seconds: control.min_interval_seconds, stale_after_seconds: control.continuous ? 2400 : 7200, missed_hours_total: state.missed_hours_total || 0, seconds_since_previous_cycle: state.last_cycle_ts ? nowSec - state.last_cycle_ts : null },
   registry: { frozen_core_sha256: regCoreSha, frozen_at: REG.frozen_at, amendments: REG.amendments.map((a) => a.id) },
   exchange: exch || null,
   universe: { listed_active: listed.length, eligible: eligible.length, open_now: openNow, by_asset_class: eligible.reduce((a, m) => { a[m.asset_class] = (a[m.asset_class] || 0) + 1; return a; }, {}) },
-  hourly, last_decided_hour: state.last_decided_hour ? isoFromSec(state.last_decided_hour) : null, last_funding_print: state.last_funding_ts ? isoFromSec(state.last_funding_ts) : null,
+  hourly, last_decided_hour: state.last_decided_hour ? isoFromSec(state.last_decided_hour) : null, funding_booked_through: state.last_funding_ts ? isoFromSec(state.last_funding_ts) : null,
   this_cycle: { orders_considered: orders.length, events: events.length, by_category: cats, closed_trades: closed.length },
   paper: { simulated: true, fee_rate_assumed: CFG.fee, notional_per_leg_usd: CFG.notional, max_open_per_sleeve: CFG.maxOpen, daily_loss_stop_usd: CFG.dailyLossStop, entry_max_slip: CFG.entrySlip, exit_max_slip: CFG.exitSlip },
   totals, sleeves: sum.sleeves,

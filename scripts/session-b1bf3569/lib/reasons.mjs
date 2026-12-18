@@ -51,6 +51,7 @@ const TEXT = {
   RISK_DAILY_LOSS_STOP: (i) => `Sleeve is down ${n(i.day_pnl)} USD today (limit −${n(i.limit)}); no new entries until the next UTC day. Exits continue.`,
   FUNDING_APPLIED: (i) => `${i.prints} funding print(s) booked on ${i.positions} open position(s): ${n(i.cash, 4)} USD net (sign convention assumed, see limitations).`,
   DATA_NO_NEW_BAR: (i) => `No completed hourly bar for ${i.missing} of ${i.markets} markets at the decision time; those markets had no signal this hour.`,
+  DATA_HOURS_MISSED: (i) => `The bot did not run for ${i.hours} completed hour(s) before this cycle (last decision ${i.last_decided}); hourly signals in that gap were not evaluated. GitHub delivers scheduled runs irregularly.`,
   DATA_CYCLE_ERROR: (i) => `Cycle step failed: ${i.message}. No decision was taken from incomplete data.`,
   EXEC_BLOCKED_NO_CREDENTIALS: () => 'No DEMO API key is configured in GitHub Actions secrets, so no authenticated order can be sent. Paper simulation continues.',
   EXEC_BLOCKED_NOT_ROTATED: () => 'DEMO credentials exist but the owner has not confirmed that the key was rotated (KALSHI_DEMO_KEY_ROTATED=1). Nothing is signed.',

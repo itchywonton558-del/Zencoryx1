@@ -53,9 +53,10 @@ export function buildSeries(ds, { maxSpread = 0.01, minBars = 200, tickers = nul
 // ---------------------------------------------------------------------------
 
 /** Index of the latest funding print with time <= T that is NEW since the previous hour, else -1. */
-function newPrintIndex(mk, T) {
+function newPrintIndex(mk, T, windowSec = H) {
   // cursor only moves forward (backtest); for a fresh Series it scans once (live).
-  while (mk.fcur < mk.ft.length && mk.ft[mk.fcur] <= T - H) mk.fcur += 1;
+  // windowSec is one hour in the backtest; the live bot widens it after missed hours.
+  while (mk.fcur < mk.ft.length && mk.ft[mk.fcur] <= T - windowSec) mk.fcur += 1;
   let idx = -1; let k = mk.fcur;
   while (k < mk.ft.length && mk.ft[k] <= T) { idx = k; k += 1; }
   return idx;
@@ -67,7 +68,7 @@ export const STRATEGIES = {
     for (const t of S.names) {
       const mk = S.m[t];
       if (!mk.ft.length) continue;
-      const idx = newPrintIndex(mk, T);
+      const idx = newPrintIndex(mk, T, S.printWindow || H);
       if (idx < 0 || idx + 1 < p.lookback_prints) continue;
       let s = 0; for (let k = idx - p.lookback_prints + 1; k <= idx; k += 1) s += mk.fr[k];
       const f = s / p.lookback_prints;
@@ -86,7 +87,7 @@ export const STRATEGIES = {
     for (const t of S.names) {
       const mk = S.m[t];
       if (mk.meta.asset_class !== p.asset_class || !mk.ft.length) continue;
-      const idx = newPrintIndex(mk, T);
+      const idx = newPrintIndex(mk, T, S.printWindow || H);
       if (idx >= 0) rows.push({ t, ft: mk.ft[idx], rate: mk.fr[idx] });
     }
     if (!rows.length) return [];
