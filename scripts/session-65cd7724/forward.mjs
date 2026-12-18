@@ -366,21 +366,53 @@ export function killCheck(state, ledger, now) {
 }
 
 // ---------------------------------------------------------------- network IO
-async function getJson(url, { fetchImpl = fetch, timeout = 20000 } = {}) {
-  const res = await fetchImpl(url, { headers: { Accept: 'application/json', 'User-Agent': 'zencoryx-session-65cd7724-paper/1.0' }, signal: AbortSignal.timeout(timeout) });
-  if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
-  return res.json();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const RETRY_STATUS = new Set([429, 500, 502, 503, 504]);
+
+/**
+ * Public GET with bounded retry + backoff. The demo REST API rate-limits
+ * bursts (HTTP 429); honour Retry-After when present, else exponential
+ * backoff with jitter. Every attempt is a plain unauthenticated GET.
+ */
+async function getJson(url, { fetchImpl = fetch, timeout = 20000, tries = 4, baseDelayMs = 1200, maxDelayMs = 9000, sleepImpl = sleep } = {}) {
+  let lastErr = null;
+  for (let attempt = 0; attempt < tries; attempt += 1) {
+    try {
+      const res = await fetchImpl(url, { headers: { Accept: 'application/json', 'User-Agent': 'zencoryx-session-65cd7724-paper/1.0' }, signal: AbortSignal.timeout(timeout) });
+      if (RETRY_STATUS.has(res.status)) {
+        const retryAfter = Number(res.headers && typeof res.headers.get === 'function' ? res.headers.get('retry-after') : NaN);
+        const delay = Number.isFinite(retryAfter) && retryAfter > 0
+          ? Math.min(maxDelayMs, retryAfter * 1000)
+          : Math.min(maxDelayMs, baseDelayMs * 2 ** attempt);
+        await sleepImpl(delay + 200);
+        lastErr = new Error(`HTTP ${res.status} for ${url}`);
+        continue;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+      return await res.json();
+    } catch (e) {
+      lastErr = e;
+      const retryable = /HTTP (429|5\d\d)|fetch failed|timeout|ECONNRESET|ETIMEDOUT|EAI_AGAIN/i.test(String(e.message || e));
+      if (!retryable || attempt === tries - 1) break;
+      await sleepImpl(Math.min(maxDelayMs, baseDelayMs * 2 ** attempt) + 200);
+    }
+  }
+  throw lastErr || new Error(`request failed for ${url}`);
 }
 
-export async function fetchUniverse(now, { fetchImpl = fetch, maxPagesPerWindow = 50, windows = 4 } = {}) {
+export async function fetchUniverse(now, { fetchImpl = fetch, maxPagesPerWindow = 40, windows = 4, paceMs = 150, budgetMs = 480000, sleepImpl = sleep } = {}) {
   // Split the 24 h window into `windows` contiguous chunks so pagination order
   // (close-time desc) cannot hide the soonest-closing markets behind a cursor cap.
+  // Pages are paced (paceMs) and retried with backoff (getJson) because the
+  // public demo API returns HTTP 429 on bursts. A wall-clock budget bounds the
+  // sweep; hitting it marks coverage incomplete instead of running forever.
   const out = [];
   const perWindow = [];
   const warnings = [];
   const t0 = sec(now) + RULE.minLeadSeconds;
   const t1 = sec(now) + RULE.windowSeconds;
   const span = Math.max(1, Math.floor((t1 - t0) / windows));
+  const deadline = Date.now() + budgetMs;
   let coveredAll = true;
   for (let w = 0; w < windows; w += 1) {
     const lo = t0 + w * span;
@@ -388,7 +420,13 @@ export async function fetchUniverse(now, { fetchImpl = fetch, maxPagesPerWindow 
     let cursor = '';
     let pages = 0;
     let exhausted = false;
+    let failed = null;
     do {
+      if (Date.now() > deadline) {
+        failed = 'sweep budget exhausted';
+        break;
+      }
+      if (pages > 0) await sleepImpl(paceMs);
       const qs = new URLSearchParams({
         min_close_ts: String(lo),
         max_close_ts: String(hi),
@@ -398,22 +436,24 @@ export async function fetchUniverse(now, { fetchImpl = fetch, maxPagesPerWindow 
       if (cursor) qs.set('cursor', cursor);
       const url = `${API_BASE}/markets?${qs.toString()}`;
       try {
-        const page = await getJson(url, { fetchImpl });
+        const page = await getJson(url, { fetchImpl, sleepImpl });
         out.push(...(page.markets || []).map(parsePublicMarket).filter(Boolean));
         cursor = page.cursor || '';
         pages += 1;
       } catch (e) {
-        warnings.push(`window ${w + 1}: ${String(e.message || e).slice(0, 160)}`);
+        failed = String(e.message || e).slice(0, 160);
+        warnings.push(`window ${w + 1}: ${failed}`);
         coveredAll = false;
         break;
       }
     } while (cursor && pages < maxPagesPerWindow);
-    exhausted = !cursor;
+    exhausted = !cursor && !failed;
     if (!exhausted) {
       coveredAll = false;
-      warnings.push(`window ${w + 1} hit the ${maxPagesPerWindow}-page cap; some markets in [${lo},${hi}] may be unscanned`);
+      if (failed) warnings.push(`window ${w + 1} incomplete (${failed}); some markets in [${lo},${hi}] may be unscanned`);
+      else warnings.push(`window ${w + 1} hit the ${maxPagesPerWindow}-page cap; some markets in [${lo},${hi}] may be unscanned`);
     }
-    perWindow.push({ fromTs: lo, toTs: hi, pages, exhausted });
+    perWindow.push({ fromTs: lo, toTs: hi, pages, exhausted, failed });
   }
   const dedup = new Map();
   for (const m of out) dedup.set(m.ticker, m);

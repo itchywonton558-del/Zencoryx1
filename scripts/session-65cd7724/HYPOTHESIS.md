@@ -198,3 +198,10 @@ Recorded after the first live Actions run so the written protocol matches the co
    `volume_24h_fp` first, one per run.
 4. Nothing above changes the historical scoring rules, gates, seeds or verdict
    map in the sections above.
+
+5. **Rate limiting (2026-12-18T07:53Z, operational only).** The demo REST API
+   answered some sweep pages with HTTP 429 after the first live run. `getJson`
+   now retries 429/5xx with backoff (honouring `Retry-After`), pages are paced
+   (150 ms), and the sweep has a wall-clock budget. An incomplete sweep is
+   reported (`coverage.complete=false` + warnings, F-65CD-10), never treated as
+   complete. No effect on the scored rules.

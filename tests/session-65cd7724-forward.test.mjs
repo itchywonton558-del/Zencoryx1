@@ -232,3 +232,26 @@ test('no credential-like material is accepted in markets rows (defensive)', () =
   const raw = JSON.stringify([market()]);
   assert.equal(/BEGIN [A-Z ]*PRIVATE KEY|KALSHI-ACCESS-KEY/i.test(raw), false);
 });
+
+test('429 is retried with backoff and a later window failure is reported as incomplete, not silent', async () => {
+  const { fetchUniverse } = await import('../scripts/session-65cd7724/forward.mjs');
+  const mkResp = (status, body) => ({ ok: status >= 200 && status < 300, status, headers: { get: () => null }, json: async () => body });
+  let windowCalls = 0;
+  const fetchImpl = async (url) => {
+    const u = new URL(url);
+    const lo = Number(u.searchParams.get('min_close_ts'));
+    windowCalls += 1;
+    // window 1: first call 429 then success with one page; windows 2-4: always 429
+    if (windowCalls === 1) return mkResp(429, {});
+    if (lo < 1797604602) return mkResp(200, { markets: [market()], cursor: '' });
+    return mkResp(429, {});
+  };
+  const sleeps = [];
+  const out = await fetchUniverse(NOW, { fetchImpl, sleepImpl: async (ms) => { sleeps.push(ms); }, windows: 4, paceMs: 0, budgetMs: 60000, maxPagesPerWindow: 2 });
+  assert.ok(sleeps.length >= 2, 'backoff sleeps happened');
+  assert.equal(out.cursorExhausted, false, 'coverage must be reported incomplete');
+  assert.equal(out.windows[0].exhausted, true);
+  assert.ok(out.windows.slice(1).every((w) => w.exhausted === false && w.failed));
+  assert.match(out.warnings.join(' | '), /HTTP 429/);
+  assert.ok(out.markets.length === 1, 'the successful window still returned its market');
+});
