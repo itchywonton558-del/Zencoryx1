@@ -160,7 +160,7 @@ function indexPage(d) {
   <h2>Executive summary</h2>
   <ul class="tight">
     <li><b>The hypothesis is frozen before scoring.</b> Rules, universe, seeds and gates live in
-      <a href="strategy.html">Hypothesis &amp; rule</a> and <a href="../../scripts/session-65cd7724/HYPOTHESIS.md">HYPOTHESIS.md</a>; the runner pins the input file by SHA-256 (<span class="hash">${esc(lab?.dataset?.sha256?.slice(0, 16) || '—')}…</span>) and refuses to score a changed input.</li>
+      <a href="strategy.html">Hypothesis &amp; rule</a> and <a href="../../scripts/session-65cd7724/HYPOTHESIS.md">HYPOTHESIS.md</a>; the runner pins the <b>scored row set</b> (<code>scripts/session-65cd7724/frozen-input.json</code>, 37 primary + 8 control rows) and refuses to score a dataset that changes any frozen row or adds a qualifying row — the upstream collector refreshes the file every ~2 h, so the contract is the rows, with the initial SHA recorded (<span class="hash">${esc(lab?.inputCheck?.frozenDatasetSha256?.slice(0, 16) || lab?.dataset?.sha256?.slice(0, 16) || '—')}…</span>).</li>
     <li><b>Honest pre-registration.</b> A scripted exploratory pass ran before the hypothesis file was written. The spec was then fixed to the exact cell it surfaced, with no further search and a same-family control arm. Nominal p-values are therefore optimistic; this is stated on the limitations page and charged against the result.</li>
     <li><b>The lab verdict is deliberately unimpressive.</b> H-65CD-1 is <b>${esc(h1?.verdict || '—')}</b> on n=${num(h1?.summary?.events)} events: it survives bootstrap, calibrated-null permutation, +1¢ slippage and 1.5× fees, but fails the pre-registered walk-forward gate (${h1?.walkForward?.positiveFolds ?? '—'}/4 folds positive; the two most recent folds are negative because the demo history is dominated by Nov–Dec 2026 markets with zero cheap-tail wins).</li>
     <li><b>The control arm is underpowered.</b> H-65CD-2 (cheap-NO tail) has n=${num(h2?.summary?.events)} and verdict <b>${esc(h2?.verdict || '—')}</b>; it cannot confirm or refute that the effect is specific to the YES tail.</li>
@@ -327,7 +327,8 @@ function labPage(d) {
   const body = `
   <h1>Lab results — deterministic replay of the frozen rule</h1>
   <p class="lead">Input: <code>${esc(lab.dataset.path)}</code> (Kalshi DEMO official hourly candlesticks, ${num(lab.dataset.markets)} markets, collected ${esc(when(lab.dataset.collectedAt))}),
-  SHA-256 <span class="hash">${esc(lab.dataset.sha256)}</span>. Runner: <code>scripts/session-65cd7724/lab.mjs</code>. Seeds frozen. Two runs produce identical numbers (asserted in tests).</p>
+  current SHA-256 <span class="hash">${esc(lab.dataset.sha256)}</span>. Runner: <code>scripts/session-65cd7724/lab.mjs</code>. Seeds frozen. Two runs produce identical numbers (asserted in tests).</p>
+  <div class="notice"><b>Frozen-input check:</b> ${lab.inputCheck ? `<code>${esc(lab.inputCheck.mode)}</code> — the ${num(lab.inputCheck.frozenRows?.primary)} primary + ${num(lab.inputCheck.frozenRows?.control)} control frozen rows are reproduced exactly on the current dataset (initial SHA <span class="hash">${esc((lab.inputCheck.frozenDatasetSha256 || '').slice(0, 16))}…</span>, frozen ${esc(when(lab.inputCheck.frozenDatasetCollectedAt))}; current universe ${num(lab.inputCheck.currentMarkets)} markets vs ${num(lab.inputCheck.initialMarkets)} initially). ${esc(lab.inputCheck.note || '')}` : 'not verified'}</div>
   ${disclaimer}
 
   <h2>Verdicts</h2>
@@ -591,8 +592,11 @@ function verificationPage(d) {
 
   <h2>Pinned inputs</h2>
   <div class="table-scroll"><table class="data"><thead><tr><th>Input</th><th>Value</th></tr></thead><tbody>
-    <tr><td><code>docs/strategy-lab/data/history-dataset.json</code> SHA-256</td><td class="hash">${esc(lab?.dataset?.sha256 || '—')}</td></tr>
-    <tr><td>Dataset collected at</td><td class="mono">${esc(lab?.dataset?.collectedAt || '—')}</td></tr>
+    <tr><td>Frozen input (scored rows)</td><td class="hash">${esc(lab?.inputCheck?.rowSetHash || '—')}</td></tr>
+    <tr><td>Input check mode</td><td class="mono">${esc(lab?.inputCheck?.mode || '—')} — all frozen rows reproduced: ${lab?.inputCheck?.allFrozenRowsReproduced === true}</td></tr>
+    <tr><td>Current dataset SHA-256</td><td class="hash">${esc(lab?.dataset?.sha256 || '—')}</td></tr>
+    <tr><td>Initial frozen dataset SHA-256 / collected</td><td class="hash">${esc(lab?.inputCheck?.frozenDatasetSha256 || '—')} · ${esc(lab?.inputCheck?.frozenDatasetCollectedAt || '—')}</td></tr>
+    <tr><td>Dataset collected at (current)</td><td class="mono">${esc(lab?.dataset?.collectedAt || '—')}</td></tr>
     <tr><td>Dataset markets / settled with result</td><td class="mono">${num(lab?.dataset?.markets)} / ${num(lab?.dataset?.settledWithResult)}</td></tr>
     <tr><td>Dataset API base / auth used</td><td class="mono">${esc(lab?.dataset?.apiBase || '—')} / authUsed=${lab?.dataset?.authUsed}</td></tr>
     <tr><td>Lab seeds</td><td class="mono">bootstrap 6501 · permutation 6502 · control 6511/6512 · 5,000 draws</td></tr>

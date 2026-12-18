@@ -24,6 +24,7 @@ import { takerFee } from '../strategy-lab/fees.mjs';
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const DATASET_PATH = path.join(ROOT, 'docs/strategy-lab/data/history-dataset.json');
 export const DATASET_SHA256 = '2f13c803ad6df742ea0f691605b223c3e4c1755af22eed0a2848701c44b325b0';
+export const FROZEN_INPUT_PATH = path.join(ROOT, 'scripts/session-65cd7724/frozen-input.json');
 
 export const WINDOW_SECONDS = 86400;
 export const MIN_LEAD_SECONDS = 3600;
@@ -320,20 +321,61 @@ export function calibration(markets) {
   };
 }
 
-export function runLab({ datasetPath = DATASET_PATH, verifyHash = true } = {}) {
+const rowKey = (r) => [r.ticker, r.event_ticker, r.bar_t, r.bar_bid, r.bar_ask, r.bar_volume, r.price, r.fee, r.result, r.pnl].join('|');
+
+export function loadFrozenInput(frozenPath = FROZEN_INPUT_PATH) {
+  return JSON.parse(readFileSync(frozenPath, 'utf8'));
+}
+
+export function runLab({ datasetPath = DATASET_PATH, verifyHash = true, frozenPath = FROZEN_INPUT_PATH } = {}) {
   const raw = readFileSync(datasetPath);
   const sha = datasetSha256(raw);
-  if (verifyHash && sha !== DATASET_SHA256) {
-    throw new Error(`Dataset SHA-256 mismatch: expected ${DATASET_SHA256}, got ${sha}. The pre-registered inputs are frozen; refusing to score.`);
-  }
+  const frozen = verifyHash ? loadFrozenInput(frozenPath) : null;
   const dataset = JSON.parse(raw.toString('utf8'));
   const markets = dataset.markets || [];
   const yes = scoreArm(markets, 'yes', { bootstrap: SEEDS.bootstrapYes, permutation: SEEDS.permutationYes });
   const no = scoreArm(markets, 'no', { bootstrap: SEEDS.bootstrapNo, permutation: SEEDS.permutationNo });
+  let inputCheck = { mode: 'unverified', sha256: sha };
+  if (verifyHash) {
+    // The upstream collector refreshes the dataset every ~2 h (newly settled
+    // 15-minute crypto markets churn the universe). The frozen contract is the
+    // scored row set: every frozen row must be reproduced exactly. The initial
+    // dataset SHA is recorded for provenance; a differing SHA is reported as a
+    // refresh, not silently accepted.
+    const mismatches = [];
+    for (const [armName, frozenRows, liveArm] of [['primary', frozen.primary, yes], ['control', frozen.control, no]]) {
+      const live = new Map(liveArm.rows.map((r) => [r.ticker, r]));
+      const frozenMap = new Map(frozenRows.map((r) => [r.ticker, r]));
+      for (const fr of frozenRows) {
+        const lr = live.get(fr.ticker);
+        if (!lr) { mismatches.push(`${armName}:${fr.ticker}: missing from refreshed public rows`); continue; }
+        if (rowKey(fr) !== rowKey(lr)) mismatches.push(`${armName}:${fr.ticker}: row changed`);
+      }
+      for (const [t] of live) if (!frozenMap.has(t)) mismatches.push(`${armName}:${t}: NEW qualifying row not in frozen pre-registration`);
+    }
+    if (mismatches.length) {
+      throw new Error(`Frozen pre-registered input violated (${mismatches.length}): ${mismatches.slice(0, 6).join('; ')}. The rules are fixed; refusing to re-score a changed row set.`);
+    }
+    inputCheck = {
+      mode: sha === DATASET_SHA256 ? 'exact-dataset-sha' : 'frozen-rows-reproduced-on-refreshed-dataset',
+      sha256: sha,
+      frozenDatasetSha256: frozen.datasetSha256Initial,
+      frozenDatasetCollectedAt: frozen.datasetCollectedAtInitial,
+      frozenRows: { primary: frozen.primary.length, control: frozen.control.length },
+      rowSetHash: datasetSha256(Buffer.from(JSON.stringify([...frozen.primary, ...frozen.control]))),
+      allFrozenRowsReproduced: true,
+      universeChanged: sha !== DATASET_SHA256,
+      initialMarkets: frozen.datasetMarketsInitial,
+      currentMarkets: markets.length,
+      note: sha === DATASET_SHA256 ? 'Dataset byte-identical to the frozen run.' : 'The upstream collector refreshed the dataset (newly settled 15-minute markets); every frozen scored row is reproduced exactly and no new qualifying row appeared.',
+    };
+  }
   return {
     schema: 'zencoryx-session-65cd7724-lab-v1',
     hypothesisFile: 'scripts/session-65cd7724/HYPOTHESIS.md',
+    frozenInputFile: 'scripts/session-65cd7724/frozen-input.json',
     environment: 'kalshi-demo',
+    inputCheck,
     dataset: {
       path: 'docs/strategy-lab/data/history-dataset.json',
       sha256: sha,
@@ -364,6 +406,7 @@ export function runLab({ datasetPath = DATASET_PATH, verifyHash = true } = {}) {
       'No look-ahead: entry bar is at or before close_ts - 1h and within 24h of close_ts.',
       'Missing quotes are missing; no price is inferred or carried forward.',
       'Data-informed pre-registration: an exploratory pass preceded HYPOTHESIS.md (see its Status note).',
+      'Frozen contract: the scored row set in scripts/session-65cd7724/frozen-input.json must be reproduced exactly; an upstream dataset refresh that changes any frozen row or adds a qualifying row aborts the run.',
     ],
   };
 }

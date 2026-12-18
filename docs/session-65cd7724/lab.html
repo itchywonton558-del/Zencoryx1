@@ -25,8 +25,9 @@
 <div class="wrap">
 
   <h1>Lab results — deterministic replay of the frozen rule</h1>
-  <p class="lead">Input: <code>docs/strategy-lab/data/history-dataset.json</code> (Kalshi DEMO official hourly candlesticks, 379 markets, collected 2026-12-18 05:32:17Z),
-  SHA-256 <span class="hash">2f13c803ad6df742ea0f691605b223c3e4c1755af22eed0a2848701c44b325b0</span>. Runner: <code>scripts/session-65cd7724/lab.mjs</code>. Seeds frozen. Two runs produce identical numbers (asserted in tests).</p>
+  <p class="lead">Input: <code>docs/strategy-lab/data/history-dataset.json</code> (Kalshi DEMO official hourly candlesticks, 376 markets, collected 2026-12-18 07:42:56Z),
+  current SHA-256 <span class="hash">0f6606d09a29260159293c7b6ece92352814ea29026e47c0ddffc50cd4afe5ff</span>. Runner: <code>scripts/session-65cd7724/lab.mjs</code>. Seeds frozen. Two runs produce identical numbers (asserted in tests).</p>
+  <div class="notice"><b>Frozen-input check:</b> <code>frozen-rows-reproduced-on-refreshed-dataset</code> — the 37 primary + 8 control frozen rows are reproduced exactly on the current dataset (initial SHA <span class="hash">2f13c803ad6df742…</span>, frozen 2026-12-18 05:32:17Z; current universe 376 markets vs 379 initially). The upstream collector refreshed the dataset (newly settled 15-minute markets); every frozen scored row is reproduced exactly and no new qualifying row appeared.</div>
   <div class="disclaimer">⚠️ Research on Kalshi <b>demo</b> data (mock funds, <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">official demo environment ↗</a>).
 No real money, no live orders, no profitability claim — <b>not financial advice</b>. Where a value cannot be verified from an official source it is left blank and listed on <a href="flagged.html">Flagged for review</a>.</div>
 

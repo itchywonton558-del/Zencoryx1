@@ -17,7 +17,16 @@ financial advice. All trades are paper/simulated or demo-money only.
 API, `authUsed:false`; 379 settled markets, 9,077 official hourly candles),
 SHA-256
 `2f13c803ad6df742ea0f691605b223c3e4c1755af22eed0a2848701c44b325b0`
-(pinned by the runner — a mismatch fails the run). Bar fields used: `t`
+(**erratum 2026-12-18T07:47Z:** the scheduled upstream collector refreshed this
+file at 07:42Z — 379→376 markets, 9,077→9,046 bars, newly settled 15-minute
+crypto markets churning the universe — so a bare file hash cannot be a stable
+contract. The frozen contract is now the **scored row set** in
+`scripts/session-65cd7724/frozen-input.json`: the 37 primary + 8 control rows
+captured from the original 05:32Z file. The runner recomputes the rows on the
+current dataset and **aborts** if any frozen row is missing/changed or if a
+new qualifying row appears; the initial SHA is still recorded for provenance.
+The refreshed dataset reproduces all 45 frozen rows exactly — results
+unchanged). Bar fields used: `t`
 (unix ts, bar end), `c` (close), `v` (volume), `bid`, `ask` (YES-side quote at
 the bar end). Official docs:
 <https://docs.kalshi.com/api-reference/market/get-market-candlesticks> ·

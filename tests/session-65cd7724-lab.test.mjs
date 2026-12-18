@@ -1,13 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { runLab, selectRows, scoreArm, entryForMarket, entryFee, datasetSha256, DATASET_PATH, DATASET_SHA256, SEEDS, mulberry32 } from '../scripts/session-65cd7724/lab.mjs';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { runLab, selectRows, scoreArm, entryForMarket, entryFee, datasetSha256, loadFrozenInput, DATASET_PATH, DATASET_SHA256, FROZEN_INPUT_PATH, SEEDS, mulberry32 } from '../scripts/session-65cd7724/lab.mjs';
 
 const dataset = JSON.parse(readFileSync(DATASET_PATH, 'utf8'));
 
-test('dataset hash matches the frozen pre-registered input', () => {
-  const buf = readFileSync(DATASET_PATH);
-  assert.equal(datasetSha256(buf), DATASET_SHA256);
+test('frozen pre-registered row set exists and the current dataset reproduces every frozen row', () => {
+  const frozen = loadFrozenInput(FROZEN_INPUT_PATH);
+  assert.equal(frozen.schema, 'zencoryx-session-65cd7724-frozen-input-v1');
+  assert.equal(frozen.primary.length, 37);
+  assert.equal(frozen.control.length, 8);
+  assert.equal(frozen.datasetSha256Initial, DATASET_SHA256);
+  const lab = runLab();
+  assert.equal(lab.inputCheck.allFrozenRowsReproduced, true);
+  assert.equal(lab.inputCheck.frozenRows.primary, 37);
+  assert.equal(lab.inputCheck.frozenRows.control, 8);
+  // Exact-dataset mode when the file is byte-identical to the frozen run; otherwise a reported refresh.
+  assert.ok(['exact-dataset-sha', 'frozen-rows-reproduced-on-refreshed-dataset'].includes(lab.inputCheck.mode));
 });
 
 test('lab is deterministic across two runs (same seeds, same numbers)', () => {
@@ -75,8 +87,22 @@ test('frozen control verdict matches (H-65CD-2 UNDERPOWERED)', () => {
   assert.equal(control.concentration.flagTriggered, true);
 });
 
-test('the runner refuses a tampered dataset (hash pin)', () => {
-  assert.throws(() => runLab({ datasetPath: 'package.json' }), /SHA-256 mismatch/);
+test('the runner refuses a dataset or frozen file that breaks the frozen contract', () => {
+  // A dataset without the frozen rows (package.json is not a valid dataset).
+  assert.throws(() => runLab({ datasetPath: 'package.json' }), /Frozen pre-registered input violated|Unexpected token|missing from refreshed public rows/);
+  // A tampered frozen row must abort: mutate one frozen row's ask and expect the verifier to fail.
+  const frozen = JSON.parse(readFileSync(FROZEN_INPUT_PATH, 'utf8'));
+  const dir = path.join(os.tmpdir(), `frozen-tamper-${process.pid}`);
+  fs.mkdirSync(dir, { recursive: true });
+  const tampered = path.join(dir, 'frozen.json');
+  const bad = structuredClone(frozen);
+  bad.primary[0].bar_ask = 0.99;
+  fs.writeFileSync(tampered, JSON.stringify(bad));
+  try {
+    assert.throws(() => runLab({ frozenPath: tampered }), /row changed/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('no look-ahead: entry bar is strictly before close_ts by >= 1h for every row', () => {
