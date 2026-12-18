@@ -224,20 +224,80 @@
         "lifecycle": "https://docs.kalshi.com/getting_started/market_lifecycle",
         "markets_doc": "https://docs.kalshi.com/api-reference/market/get-markets"
       }
+    },
+    {
+      "id": "H-65CD-1|KXAAAGASD-26DEC19-3.3600|1797621634",
+      "strategy": "H-65CD-1",
+      "label": "H-65CD-1 late cheap-YES longshot (pre-registered, paper)",
+      "ticker": "KXAAAGASD-26DEC19-3.3600",
+      "event_ticker": "KXAAAGASD-26DEC19",
+      "series_ticker": "KXAAAGASD",
+      "topic": "gas",
+      "title": "Will average **gas prices** be above $3.3600?",
+      "side": "yes",
+      "contracts": 1,
+      "entry_price": 0.02,
+      "entry_fee": 0.01,
+      "entry_bid": 0.01,
+      "entry_spread": 0.01,
+      "volume_24h": 6,
+      "hours_to_close_at_entry": 9.6403,
+      "window_tag": "24h",
+      "price_bucket": "<=0.02",
+      "status": "open",
+      "result": null,
+      "payout": null,
+      "pnl": null,
+      "opened_ts": 1797621634,
+      "opened_iso": "2026-12-18T19:20:34.939Z",
+      "close_time": "2026-12-19T04:59:00Z",
+      "settled_ts": null,
+      "settled_iso": null,
+      "reasoning": {
+        "rule": "ask <= $0.05, 0 < bid < ask < 1, volume_24h > 0, 1h..24h before close_time, 1 contract, hold to settlement",
+        "why": "qualifies",
+        "ask_vs_fair": "market implies 2.0% YES; historical demo calibration for this ask bucket was higher (see lab.html)",
+        "fee_model": "takerFee(0.02, 1) cent-rounded = 0.01",
+        "breakeven_win_rate": 0.03,
+        "categories": {
+          "topic": "gas",
+          "series": "KXAAAGASD",
+          "price_bucket": "<=0.02",
+          "hours_to_close_bucket": "3-12h"
+        }
+      },
+      "catalysts": [
+        {
+          "title": "US gas prices tomorrow | Prediction Markets - Coinbase",
+          "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE93RGNweHZFTGdfNTlaU1VJWHY1ejVzd0FZVHRRaGE3enZMSGdLdEZMSXNybnJKelVMZjZMZmNyQ09JZjY0QkNvM2ZfeFIyU3E2QWRSWjFRZnN3UUZzNm0ybXFGeGk0cHRvbWxXdQ?oc=5",
+          "published": "Thu, 17 Dec 2026 23:06:49 GMT",
+          "source": "Coinbase",
+          "note": "candidate headline from Google News RSS; causality with the market price is NOT established"
+        }
+      ],
+      "sources": {
+        "market_api": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC19-3.3600",
+        "kalshi_event": "https://kalshi.com/events/KXAAAGASD-26DEC19",
+        "candles_api": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASD/markets/KXAAAGASD-26DEC19-3.3600/candlesticks?period_interval=60",
+        "hypothesis": "scripts/session-65cd7724/HYPOTHESIS.md",
+        "fee_schedule": "https://kalshi.com/docs/kalshi-fee-schedule.pdf",
+        "lifecycle": "https://docs.kalshi.com/getting_started/market_lifecycle",
+        "markets_doc": "https://docs.kalshi.com/api-reference/market/get-markets"
+      }
     }
   ],
-  "generatedAtMs": 1797604039804,
-  "generatedIso": "2026-12-18T14:27:19.804Z",
+  "generatedAtMs": 1797621634939,
+  "generatedIso": "2026-12-18T19:20:34.939Z",
   "summary": {
-    "total": 3,
-    "open": 3,
+    "total": 4,
+    "open": 4,
     "settled": 0,
     "wins": 0,
     "losses": 0,
     "winRate": null,
     "realizedPnl": 0,
-    "feesPaid": 0.03,
-    "avgEntryPrice": 0.03,
+    "feesPaid": 0.04,
+    "avgEntryPrice": 0.0275,
     "byTopic": {
       "other": {
         "trades": 1,
@@ -254,6 +314,14 @@
         "wins": 0,
         "realizedPnl": 0,
         "fees": 0.02
+      },
+      "gas": {
+        "trades": 1,
+        "open": 1,
+        "settled": 0,
+        "wins": 0,
+        "realizedPnl": 0,
+        "fees": 0.01
       }
     },
     "bySeries": {
@@ -280,16 +348,24 @@
         "wins": 0,
         "realizedPnl": 0,
         "fees": 0.01
+      },
+      "KXAAAGASD": {
+        "trades": 1,
+        "open": 1,
+        "settled": 0,
+        "wins": 0,
+        "realizedPnl": 0,
+        "fees": 0.01
       }
     },
     "byStatus": {
       "open": {
-        "trades": 3,
-        "open": 3,
+        "trades": 4,
+        "open": 4,
         "settled": 0,
         "wins": 0,
         "realizedPnl": 0,
-        "fees": 0.03
+        "fees": 0.04
       }
     },
     "byPriceBucket": {
@@ -302,12 +378,12 @@
         "fees": 0.01
       },
       "<=0.02": {
-        "trades": 2,
-        "open": 2,
+        "trades": 3,
+        "open": 3,
         "settled": 0,
         "wins": 0,
         "realizedPnl": 0,
-        "fees": 0.02
+        "fees": 0.03
       }
     }
   }
