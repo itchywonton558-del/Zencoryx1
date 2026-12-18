@@ -172,8 +172,16 @@ export function checkRiskGuards(candidate, state, limits) {
   if (contracts > limits.maxContractsPerOrder) return { ok: false, reason: `contracts_exceed_cap(${contracts}>${limits.maxContractsPerOrder})` };
   if (limitPrice < limits.minPrice || limitPrice > limits.maxPrice) return { ok: false, reason: `price_out_of_bounds(${limitPrice})` };
   if (spread === null || spread === undefined || spread > limits.maxSpread) return { ok: false, reason: `spread_too_wide(${spread})` };
-  if (role === 'taker' && bookDepth !== null && bookDepth !== undefined && bookDepth < contracts) {
-    return { ok: false, reason: `insufficient_depth(${bookDepth}<${contracts})` };
+  // Depth is fail-closed by default for taker orders. Paper-only proposal
+  // scans may explicitly opt out; every actually armed live taker order must
+  // have a finite, sufficiently deep book response.
+  if (role === 'taker' && candidate.depthRequired !== false) {
+    if (bookDepth === null || bookDepth === undefined || !Number.isFinite(Number(bookDepth))) {
+      return { ok: false, reason: 'depth_unavailable' };
+    }
+    if (Number(bookDepth) < contracts) {
+      return { ok: false, reason: `insufficient_depth(${bookDepth}<${contracts})` };
+    }
   }
   if (state.ordersThisRun >= limits.maxOrdersPerRun) return { ok: false, reason: 'max_orders_per_run' };
   if (state.eventsUsed.has(eventTicker)) return { ok: false, reason: 'max_orders_per_event' };
@@ -224,8 +232,9 @@ export async function runTrader({
     try { privateKey = loadPrivateKey(privateKeyPem); } catch (e) { keyError = e.message; }
   }
   const authConfigured = Boolean(keyId && privateKey);
-  const liveEnabled = mode === 'live-demo' && Boolean(allowLiveEnv) && authConfigured;
-  const liveGateReason = mode !== 'live-demo'
+  const liveRequested = mode === 'live-demo' && Boolean(allowLiveEnv) && authConfigured;
+  let liveEnabled = liveRequested;
+  let liveGateReason = mode !== 'live-demo'
     ? 'paper_mode_default'
     : !allowLiveEnv
       ? 'ALLOW_DEMO_AUTO_TRADE_not_enabled'
@@ -250,6 +259,7 @@ export async function runTrader({
   // 1) Read-only authenticated reconciliation (whenever secrets exist)
   const reconciliation = {
     attempted: authConfigured,
+    complete: false,
     keyError,
     balance: null,
     positionsCount: null,
@@ -257,6 +267,8 @@ export async function runTrader({
     fillsCount: null,
     positions: [],
     recentFills: [],
+    reads: { balance: false, positions: false, orders: false, fills: false },
+    pages: { positions: 0, orders: 0, fills: 0 },
     errors: [],
     sources: {
       balance: 'https://docs.kalshi.com/api-reference/portfolio/get-balance',
@@ -270,65 +282,96 @@ export async function runTrader({
   let demoBalanceDollars = null;
 
   if (authConfigured) {
+    const readAllPages = async (step, basePath, listKey) => {
+      const items = [];
+      const seenCursors = new Set();
+      let cursor = '';
+      let pages = 0;
+      while (pages < 5) {
+        const sep = basePath.includes('?') ? '&' : '?';
+        const pagePath = `${basePath}${cursor ? `${sep}cursor=${encodeURIComponent(cursor)}` : ''}`;
+        let response;
+        try {
+          response = await req('GET', pagePath, { signed: true });
+        } catch (e) {
+          reconciliation.errors.push(`${step}: ${e.message}`);
+          return { complete: false, items, pages };
+        }
+        pages++;
+        if (!response.ok || !response.json || !Array.isArray(response.json[listKey])) {
+          reconciliation.errors.push(`GET ${basePath} -> HTTP ${response.status} or missing ${listKey}`);
+          return { complete: false, items, pages };
+        }
+        items.push(...response.json[listKey]);
+        const nextCursor = response.json.cursor === null || response.json.cursor === undefined ? '' : String(response.json.cursor);
+        if (!nextCursor) return { complete: true, items, pages };
+        if (seenCursors.has(nextCursor)) {
+          reconciliation.errors.push(`${step}: repeated pagination cursor`);
+          return { complete: false, items, pages };
+        }
+        seenCursors.add(nextCursor);
+        cursor = nextCursor;
+      }
+      reconciliation.errors.push(`${step}: pagination exceeded 5 pages`);
+      return { complete: false, items, pages };
+    };
+
     try {
       const bal = await req('GET', '/portfolio/balance', { signed: true });
-      if (bal.ok && bal.json) {
-        demoBalanceDollars = bal.json.balance_dollars != null ? parseFloat(bal.json.balance_dollars) : (bal.json.balance != null ? bal.json.balance / 100 : null);
+      const parsedBalance = bal.json && bal.json.balance_dollars != null
+        ? Number(bal.json.balance_dollars)
+        : (bal.json && bal.json.balance != null ? Number(bal.json.balance) / 100 : NaN);
+      if (bal.ok && bal.json && Number.isFinite(parsedBalance)) {
+        demoBalanceDollars = parsedBalance;
+        reconciliation.reads.balance = true;
         reconciliation.balance = {
           balance_dollars: bal.json.balance_dollars ?? null,
           portfolio_value_dollars: bal.json.portfolio_value_dollars ?? null,
           updated_ts: bal.json.updated_ts ?? null,
         };
       } else {
-        reconciliation.errors.push(`GET /portfolio/balance -> HTTP ${bal.status}`);
+        reconciliation.errors.push(`GET /portfolio/balance -> HTTP ${bal.status} or invalid balance`);
       }
     } catch (e) { reconciliation.errors.push(`balance: ${e.message}`); }
 
-    try {
-      const pos = await req('GET', '/portfolio/positions?limit=200&count_filter=position', { signed: true });
-      if (pos.ok && pos.json) {
-        const list = pos.json.market_positions || [];
-        reconciliation.positionsCount = list.length;
-        for (const p of list) {
-          existingTickers.add(p.ticker);
-          reconciliation.positions.push({
-            ticker: p.ticker,
-            position_fp: p.position_fp ?? null,
-            market_exposure_dollars: p.market_exposure_dollars ?? null,
-            realized_pnl_dollars: p.realized_pnl_dollars ?? null,
-            fees_paid_dollars: p.fees_paid_dollars ?? null,
-          });
-        }
-      } else {
-        reconciliation.errors.push(`GET /portfolio/positions -> HTTP ${pos.status}`);
-      }
-    } catch (e) { reconciliation.errors.push(`positions: ${e.message}`); }
+    const pos = await readAllPages('positions', '/portfolio/positions?limit=200&count_filter=position', 'market_positions');
+    reconciliation.pages.positions = pos.pages;
+    reconciliation.reads.positions = pos.complete;
+    reconciliation.positionsCount = pos.items.length;
+    for (const p of pos.items) {
+      existingTickers.add(p.ticker);
+      reconciliation.positions.push({
+        ticker: p.ticker,
+        position_fp: p.position_fp ?? null,
+        market_exposure_dollars: p.market_exposure_dollars ?? null,
+        realized_pnl_dollars: p.realized_pnl_dollars ?? null,
+        fees_paid_dollars: p.fees_paid_dollars ?? null,
+      });
+    }
 
-    try {
-      const ord = await req('GET', '/portfolio/orders?status=resting&limit=200', { signed: true });
-      if (ord.ok && ord.json) {
-        const list = ord.json.orders || [];
-        reconciliation.restingOrdersCount = list.length;
-        for (const o of list) existingTickers.add(o.ticker);
-      } else {
-        reconciliation.errors.push(`GET /portfolio/orders -> HTTP ${ord.status}`);
-      }
-    } catch (e) { reconciliation.errors.push(`orders: ${e.message}`); }
+    const ord = await readAllPages('orders', '/portfolio/orders?status=resting&limit=200', 'orders');
+    reconciliation.pages.orders = ord.pages;
+    reconciliation.reads.orders = ord.complete;
+    reconciliation.restingOrdersCount = ord.items.length;
+    for (const o of ord.items) existingTickers.add(o.ticker);
 
-    try {
-      const fl = await req('GET', '/portfolio/fills?limit=50', { signed: true });
-      if (fl.ok && fl.json) {
-        const list = fl.json.fills || [];
-        reconciliation.fillsCount = list.length;
-        reconciliation.recentFills = list.slice(0, 15).map((f) => ({
-          ticker: f.ticker, side: f.side, action: f.action ?? null,
-          count_fp: f.count_fp ?? f.count ?? null,
-          yes_price_dollars: f.yes_price_dollars ?? null,
-          no_price_dollars: f.no_price_dollars ?? null,
-          created_time: f.created_time ?? null,
-        }));
-      }
-    } catch (e) { reconciliation.errors.push(`fills: ${e.message}`); }
+    const fl = await readAllPages('fills', '/portfolio/fills?limit=50', 'fills');
+    reconciliation.pages.fills = fl.pages;
+    reconciliation.reads.fills = fl.complete;
+    reconciliation.fillsCount = fl.items.length;
+    reconciliation.recentFills = fl.items.slice(0, 15).map((f) => ({
+      ticker: f.ticker, side: f.side, action: f.action ?? null,
+      count_fp: f.count_fp ?? f.count ?? null,
+      yes_price_dollars: f.yes_price_dollars ?? null,
+      no_price_dollars: f.no_price_dollars ?? null,
+      created_time: f.created_time ?? null,
+    }));
+  }
+
+  reconciliation.complete = Object.values(reconciliation.reads).every(Boolean);
+  if (liveRequested && !reconciliation.complete) {
+    liveEnabled = false;
+    liveGateReason = 'reconciliation_incomplete';
   }
 
   // 2) Scan current open markets with chosen strategy
@@ -372,6 +415,7 @@ export async function runTrader({
       strategy: strategyId, ticker: m.ticker, eventTicker: m.event_ticker, seriesTicker,
       topic: m.topic, title: m.title, outcomeSide: sig.side, role: sig.role || strategy.execution,
       limitPrice: sig.limitPrice, contracts: risk.maxContractsPerOrder, spread, bookDepth,
+      depthRequired: liveEnabled && (sig.role || strategy.execution) !== 'maker',
       reason: sig.reason, source_url: m.api_url || `${cleanBase}/markets/${encodeURIComponent(m.ticker)}`,
     };
     const check = checkRiskGuards(candidate, runState, risk);
@@ -417,6 +461,7 @@ export async function runTrader({
     requestedMode: mode,
     strategyId,
     authConfigured,
+    liveRequested,
     liveEnabled,
     liveGateReason,
     riskLimits: risk,

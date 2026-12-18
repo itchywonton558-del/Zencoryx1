@@ -59,9 +59,12 @@ test('intentsFromAlert: fade takes the cheap side, momentum takes the moving sid
   const momo = intents.find((i) => i.strategy === 'demo-swing-momentum');
   assert.equal(fade.economic_side, 'no');          // cheap side after upswing
   assert.equal(fade.book_side, 'ask');             // sell YES = buy NO
-  assert.equal(fade.yes_price, 0.56);              // 1 - no_ask
+  assert.equal(fade.outcome_price, 0.44);          // economic NO ask
+  assert.equal(fade.yes_price, 0.56);              // V2 YES price = 1 - no_ask
+  assert.equal(buildOrderPayload({ ticker: fade.ticker, bookSide: fade.book_side, yesPrice: fade.yes_price, count: fade.count, clientOrderId: 'fade-1' }).price, '0.5600');
   assert.equal(momo.economic_side, 'yes');
   assert.equal(momo.book_side, 'bid');
+  assert.equal(momo.outcome_price, 0.64);
   assert.equal(momo.yes_price, 0.64);              // take the ask
 });
 

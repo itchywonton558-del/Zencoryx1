@@ -86,9 +86,12 @@ jobs:
 
       - name: Run demo trader (paper default; read-only reconcile if secrets set)
         env:
-          KALSHI_DEMO_KEY_ID: ${{ secrets.KALSHI_DEMO_KEY_ID || secrets.KALSHI_KEY_ID }}
-          KALSHI_DEMO_PRIVATE_KEY: ${{ secrets.KALSHI_DEMO_PRIVATE_KEY || secrets.KALSHI_PRIVATE_KEY_PEM || secrets.KALSHI_PRIVATE_KEY }}
-          ALLOW_DEMO_AUTO_TRADE: ${{ (github.event_name == 'workflow_dispatch' && inputs.mode == 'live-demo' && inputs.confirm_demo_orders == 'DEMO-ONLY') && '1' || '0' }}
+          # Credentials are unavailable until the owner confirms rotation. Live
+          # submission additionally requires the separate execution variable;
+          # schedule/push runs always remain paper with zero order writes.
+          KALSHI_DEMO_KEY_ID: ${{ vars.KALSHI_DEMO_KEY_ROTATED == '1' && (secrets.KALSHI_DEMO_KEY_ID || secrets.KALSHI_KEY_ID) || '' }}
+          KALSHI_DEMO_PRIVATE_KEY: ${{ vars.KALSHI_DEMO_KEY_ROTATED == '1' && (secrets.KALSHI_DEMO_PRIVATE_KEY || secrets.KALSHI_PRIVATE_KEY_PEM || secrets.KALSHI_PRIVATE_KEY) || '' }}
+          ALLOW_DEMO_AUTO_TRADE: ${{ (github.event_name == 'workflow_dispatch' && inputs.mode == 'live-demo' && inputs.confirm_demo_orders == 'DEMO-ONLY' && vars.KALSHI_DEMO_EXECUTION == '1' && vars.KALSHI_DEMO_KEY_ROTATED == '1') && '1' || '0' }}
         run: |
           MODE="${{ inputs.mode || 'paper' }}"
           STRAT="${{ inputs.strategy || 'H2a-favorite-calibration-carry' }}"

@@ -1,0 +1,58 @@
+{
+  "session": "1c3faa12",
+  "version": 1,
+  "frozenAt": "2026-12-18T07:19:00Z",
+  "preRunClarificationsAt": "2026-12-18T07:22:25Z",
+  "firstScoredRunCompletedAtFreeze": false,
+  "strategyId": "H2a-favorite-calibration-carry",
+  "contracts": 1,
+  "startingCash": 10000,
+  "maxPerEvent": 1,
+  "intervals": [1, 60, 1440],
+  "executionOffsets": {
+    "base": 2,
+    "extra_delay": 3
+  },
+  "scenarios": [
+    { "id": "base", "offset": 2, "slippage": 0, "feeMultiplier": 1 },
+    { "id": "slippage_1c", "offset": 2, "slippage": 0.01, "feeMultiplier": 1 },
+    { "id": "slippage_2c", "offset": 2, "slippage": 0.02, "feeMultiplier": 1 },
+    { "id": "fee_1_5x", "offset": 2, "slippage": 0, "feeMultiplier": 1.5 },
+    { "id": "fee_2x", "offset": 2, "slippage": 0, "feeMultiplier": 2 },
+    { "id": "extra_delay", "offset": 3, "slippage": 0, "feeMultiplier": 1 }
+  ],
+  "gates": {
+    "minimumEvents": 30,
+    "productionTargetEvents": 200,
+    "forwardMinimumEventsPerInterval": 30,
+    "bootstrapIterations": 2000,
+    "bootstrapSeed": 20261218,
+    "signFlipIterations": 2000,
+    "signFlipSeed": 20261219,
+    "signFlipAlpha": 0.05,
+    "chronologicalEarlierFraction": 0.6
+  },
+  "forward": {
+    "maximumSignalLagSeconds": "min(300, period_interval * 60)",
+    "maximumExecutionObservationLagSeconds": 120,
+    "requiredDepthContracts": 1,
+    "historyRevisionPolicy": "flag_and_block_acceptance"
+  },
+  "drawdown": {
+    "missingLiquidationBidPrimaryMark": 0,
+    "sensitivity": "observed_only_last_valid_carried_forward",
+    "thresholdGate": null
+  },
+  "sources": {
+    "strategies.mjs": "8d43a63d214bfacee794ecbb290b45bf1c67cdfa9a9c94da6e1a6c90f51eac63",
+    "fees.mjs": "28cedfec793c1f47b3b6f0c33b263218995dafdba9e803b3116a674671ae735f",
+    "history-dataset.json": "2f13c803ad6df742ea0f691605b223c3e4c1755af22eed0a2848701c44b325b0",
+    "report.json": "ec73c5458f1d1081fd8789b170ae4ffa924f01d451fb1378b80cab9bb90a07d6"
+  },
+  "sourcePaths": {
+    "strategies.mjs": "scripts/strategy-lab/strategies.mjs",
+    "fees.mjs": "scripts/strategy-lab/fees.mjs",
+    "history-dataset.json": "docs/strategy-lab/data/history-dataset.json",
+    "report.json": "docs/strategy-lab/data/report.json"
+  }
+}
