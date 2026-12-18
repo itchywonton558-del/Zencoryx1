@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limitations — session d20b602f</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="brand">Zencoryx1 · <span>trade intelligence</span> · session d20b602f</div>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="analysis.html">Trade analysis</a>
+    <a href="candidate.html">Candidate strategy</a>
+    <a href="robustness.html">Robustness &amp; challenges</a>
+    <a href="verification.html">Verification</a>
+    <a class="active" href="limitations.html">Limitations</a>
+    <a href="flagged.html">Flagged for Review</a>
+    <a href="../../index.html">Repo home</a>
+  </nav>
+</header>
+<main>
+  <h1>Limitations of connected tools &amp; platform — maintained log</h1>
+  <p class="lead">Requested by the project brief for manual review. This log is appended with dated entries; nothing is deleted.</p>
+
+  <h2>Connected-tool state (checked 2026-12-18 via connector tool listing)</h2>
+  <table>
+    <thead><tr><th>Tool</th><th>State on 2026-12-18</th><th>Impact on this project</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>GitHub</td><td>no Arena connector; <code>git</code>/<code>gh</code> CLI used</td><td>Fine — repo, Actions, Pages are the system of record</td><td><a class="ext" href="https://github.com/itchywonton558-del/Zencoryx1">repository</a></td></tr>
+      <tr><td>Vercel</td><td>enabled</td><td>Read-only use at most this session (instruction: "use only github"); Hobby plan deployment quota has failed PR checks before (rate-limit)</td><td>connector listing 2026-12-18 · <a class="ext" href="https://vercel.com/docs/limits">Vercel limits</a></td></tr>
+      <tr><td>Supabase</td><td>disconnected</td><td>Cross-app records cannot be refreshed; prior sessions' records (2026-12-15) remain the last write</td><td>connector listing 2026-12-18</td></tr>
+      <tr><td>Linear</td><td>disconnected</td><td>Issue sync paused; prior issues X24-* remain for manual review</td><td>connector listing 2026-12-18</td></tr>
+      <tr><td>Notion</td><td>disconnected</td><td>Summary page sync paused</td><td>connector listing 2026-12-18</td></tr>
+      <tr><td>Google Docs</td><td>disconnected</td><td>Doc mirror sync paused</td><td>connector listing 2026-12-18</td></tr>
+      <tr><td>Google Sheets</td><td>disconnected</td><td>Sheet mirror sync paused</td><td>connector listing 2026-12-18</td></tr>
+    </tbody>
+  </table>
+  <div class="note warn">All six external connectors except Vercel are <strong>disconnected</strong> as of this session, while earlier records (2026-12-15) show them enabled. The change is logged here for manual review; this session made no external writes either way ("use only github").</div>
+
+  <h2>Platform limitations</h2>
+  <table>
+    <thead><tr><th>Limitation</th><th>Effect</th><th>Workaround in place</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Sandbox egress is restricted (GitHub + npm + PyPI hosts only); Kalshi hosts unreachable from the sandbox</td><td>No direct API calls or authenticated order verification from agent sessions</td><td>GitHub Actions runners do the 24/7 collection/testing; analysis runs offline on committed evidence</td><td>internal test 2026-12-18 (<code>SSL_ERROR_SYSCALL</code> to demo hosts)</td></tr>
+      <tr><td>GitHub Actions cron is per-run (no persistent process) and can delay under load</td><td>"24/7" is heartbeat-granularity (15–30 min), not tick-level</td><td>Staggered crons across workflows; documented cadence</td><td><a class="ext" href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule">GitHub Actions schedule</a></td></tr>
+      <tr><td>Pushes made with the default <code>GITHUB_TOKEN</code> do not trigger other workflows; concurrent bot commits race plain pushes</td><td>Published-snapshot steps can fail intermittently (observed: run 50247163046, session-79dbc82d "Publish refreshed evidence to main")</td><td>This session's publish step uses a retry loop with rebase; the failure is logged for the owning session</td><td>GitHub Actions run 50247163046 (2026-12-18)</td></tr>
+      <tr><td>Demo prices may not reflect production</td><td>All results are demo-only</td><td>Labelled on every page; challenge log entry C-07</td><td><a class="ext" href="https://docs.kalshi.com/getting_started/demo_env">Kalshi demo docs</a></td></tr>
+      <tr><td>Secrets cannot be read back with the integration token (<code>gh secret list</code> → 403 in prior sessions)</td><td>Key-rotation status cannot be verified programmatically</td><td>Rotation advisory stays open (F-01) on the Flagged page</td><td>COORDINATION.md R-25/F-33 carry</td></tr>
+      <tr><td>History dataset is a selected subset (379 of 14,761 candidates)</td><td>Selection bias risk for any measured edge</td><td>Challenge log entry C-06; benchmarks beside every verdict</td><td><a class="ext" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/strategy-lab/data/history-dataset.json">dataset stats</a></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Maintained log (newest last)</h2>
+  <table>
+    <thead><tr><th>Date</th><th>Entry</th><th>Where</th></tr></thead>
+    <tbody>
+      <tr><td>2026-12-15</td><td>All eight connectors verified and cross-app records created (sessions 1d5c25be / e312263b)</td><td><a class="ext" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md">COORDINATION.md</a></td></tr>
+      <tr><td>2026-12-16</td><td>Acceptance findings; Vercel deployment contexts failing with <code>upgradeToPro=build-rate-limit</code> on PR checks</td><td><a class="ext" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md">COORDINATION.md</a> (FFE record)</td></tr>
+      <tr><td>2026-12-18</td><td>Connector state change observed (vercel on; 5 disconnected) — logged for manual review; no external writes made</td><td>this page</td></tr>
+      <tr><td>2026-12-18</td><td>Publish-race failure diagnosed on <code>session-79dbc82d.yml</code> run 50247163046; note logged for the owner instead of editing their files</td><td><a class="ext" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md">COORDINATION.md</a> (D-1)</td></tr>
+      <tr><td>2026-12-18</td><td>Trade-intelligence pipeline added: unified ledger (318 rows), category stats, pre-registered H-D-1/H-D-2 lab (NOT ROBUST + LOW_N), challenge log (10 items)</td><td><a href="index.html">this sub-site</a></td></tr>
+    </tbody>
+  </table>
+</main>
+<footer class="site">Log maintained per project brief. Connector states change over time — re-check before relying on any row.</footer>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Candidate strategy — session d20b602f</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="brand">Zencoryx1 · <span>trade intelligence</span> · session d20b602f</div>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="analysis.html">Trade analysis</a>
+    <a class="active" href="candidate.html">Candidate strategy</a>
+    <a href="robustness.html">Robustness &amp; challenges</a>
+    <a href="verification.html">Verification</a>
+    <a href="limitations.html">Limitations</a>
+    <a href="flagged.html">Flagged for Review</a>
+    <a href="../../index.html">Repo home</a>
+  </nav>
+</header>
+<main>
+  <h1>H-D-1 / H-D-2 — pre-registered candidate strategies</h1>
+  <p class="lead">Rules, seeds and gates were frozen in
+    <a class="ext" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-d20b602f/HYPOTHESIS.md">HYPOTHESIS.md</a>
+    before the first scored run. Verdicts are computed by the runner, never hand-written.</p>
+
+  <h2>H-D-1 (primary) — near-expiry drift continuation</h2>
+  <div class="note">
+    <p><strong>Claim.</strong> When a market's recorded price drifts strictly monotonically across 4 consecutive hourly bars in the final 24h before close — while still priced in the uncertain band 0.20–0.80 — the market underreacts to the information arriving with that drift. Taking the drift side at the trigger bar and holding to resolution is net-positive per contract after official taker fees.</p>
+    <p><strong>Why it is a new mechanism.</strong> H2 exited momentum trades after 30 minutes; H-D-1 holds to resolution. H-79-1 buys static favorites ≥ 0.85; H-D-1 only trades 0.20–0.80. H-79-2 fades opening moves; H-D-1 follows late drifts. H1/H-EED-* fade moves — H-D-1 rides them.</p>
+  </div>
+
+  <h2>H-D-2 (secondary) — H-D-1 restricted to the derived topics</h2>
+  <div class="note warn">
+    <p><strong>DERIVED-DATA-DEPENDENT.</strong> The topics
+      (crypto, gas — exactly the top-2 forward topics recorded in
+      <a class="ext" href="data/derivation.json">derivation.json</a> before rules were frozen) were selected
+      using forward-execution outcomes. Disjoint from the candle test set, but still outcome-informed —
+      its evidential value is strictly weaker than H-D-1's. On the current data H-D-2's trades are
+      identical to H-D-1's because every qualifying trade already falls in these topics.</p>
+  </div>
+
+  <h2>Scored trades (reasoning logged per trade)</h2>
+  <div class="loading" id="tradeTable">Loading trade rows…</div>
+
+  <h2>Benchmarks (descriptive controls, never gates)</h2>
+  <div class="loading" id="benchmarkTable">Loading benchmarks…</div>
+
+  <h2>Verdicts</h2>
+  <div class="cards" id="statusCards"><div class="loading">Loading verdicts…</div></div>
+
+  <h2>Sequential-testing record</h2>
+  <p>Because the scheduled pipeline re-runs the frozen rules as the committed dataset grows,
+    <a class="ext" href="data/results.json">results.json</a> keeps a <code>run_history</code> of every prior
+    scored run (input hash + verdicts). Verdicts may only upgrade through the same gates, and the
+    challenge log discounts any upgrade for repeated looks.</p>
+</main>
+<footer class="site">
+  Environment: Kalshi demo (mock funds) — <a class="ext" href="https://docs.kalshi.com/getting_started/demo_env">official</a>.
+  Fees: <a class="ext" href="https://kalshi.com/docs/kalshi-fee-schedule.pdf">official fee schedule</a>, taker, centicent rounding.
+  Nothing here is financial advice.
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

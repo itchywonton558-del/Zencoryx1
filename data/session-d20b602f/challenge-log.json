@@ -1,0 +1,176 @@
+{
+ "schema": "zencoryx-challenge-log-v1",
+ "session": "d20b602f",
+ "summary": "H-D-1 verdict NOT ROBUST (flags: LOW_N, PERMUTATION_MISS); H-D-2 verdict NOT ROBUST. Fundamental reading: a directional curiosity in late gas-threshold drift, not an established edge. The honest position is \"keep collecting, keep re-testing the frozen rule, do not trade size\".",
+ "challenges": [
+  {
+   "id": "C-01",
+   "severity": "high",
+   "title": "Sample size is far below any inference threshold",
+   "statement": "H-D-1 settled only 4 trades (gate G5 requires >= 30). A mean of 0.3548 on 4 trades has a bootstrap interval wide enough to include large losses. The correct reading is \"mechanism untested\", not \"mechanism profitable\".",
+   "evidence": [
+    {
+     "label": "results.json gates",
+     "url": "https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-d20b602f/results.json"
+    }
+   ],
+   "status": "open",
+   "mitigation": "24/7 scheduled refresh keeps re-running the frozen rules as the committed history dataset grows; verdict may only upgrade through the same gates."
+  },
+  {
+   "id": "C-02",
+   "severity": "high",
+   "title": "Permutation gate did not pass",
+   "statement": "G2 required p < 0.05 against coin-flip entry sides; the observed p is 0.0639. With 4 trades, four wins can arise from the positive-skew structure of binary payoffs alone (a 0.66-price NO win pays +0.32 while a loss costs −0.68 — the asymmetry is the price you paid, not skill).",
+   "evidence": [
+    {
+     "label": "permutation gate",
+     "url": "https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-d20b602f/results.json"
+    }
+   ],
+   "status": "open",
+   "mitigation": "none — the gate stands as pre-registered."
+  },
+  {
+   "id": "C-03",
+   "severity": "high",
+   "title": "Multiple-testing and repeated-looks risk (data snooping)",
+   "statement": "This is the ninth-and-tenth hypothesis tested on the same dataset family (H1/H2/H3, H-EED-1/2, H-79-1/2, H-D-1/2). Even pre-registered rules accumulate false-positive risk across a research program; worse, the scheduled pipeline will re-look at H-D-1 as data accrues. Any future SUPPORTED verdict must survive a Bonferroni-style discount for the number of looks before it is believed.",
+   "evidence": [
+    {
+     "label": "prior art register",
+     "url": "https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-d20b602f/results.json"
+    }
+   ],
+   "status": "open",
+   "mitigation": "verdicts are only reported through the frozen gates; no parameter tuning is performed after seeing results."
+  },
+  {
+   "id": "C-04",
+   "severity": "medium",
+   "title": "H-D-2 is data-dependent by construction",
+   "statement": "H-D-2's topic restriction [crypto, gas] was derived from forward-execution trade outcomes (derivation.json) before the rules were frozen — disjoint data from the candle history test set, but the selection is still outcome-informed. Its evidential value is strictly weaker than H-D-1's and it should never out-rank the primary claim. Derivation basis: best forward category 'momentum' on 3 settled forward rows — a handful of trades.",
+   "evidence": [
+    {
+     "label": "derivation.json",
+     "url": "https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-d20b602f/derivation.json"
+    }
+   ],
+   "status": "open",
+   "mitigation": "labelled DERIVED-DATA-DEPENDENT in every output; H-D-2 identical to H-D-1 on current data because all qualifying trades already fall in the derived topics."
+  },
+  {
+   "id": "C-05",
+   "severity": "medium",
+   "title": "Execution assumptions may be optimistic",
+   "statement": "Entries price at the trigger bar ask (or close fallback). A real taker order at that moment may fill worse or not at all; the 15-minute collector cadence also means the \"trigger bar\" is only observable after the hour closes. Fee stress at 2x helps but does not model queue position, partial fills, or latency.",
+   "evidence": [
+    {
+     "label": "candlestick endpoint semantics",
+     "url": "https://docs.kalshi.com/api-reference/market/get-market-candlesticks"
+    }
+   ],
+   "status": "open",
+   "mitigation": "entry basis recorded per trade; fee stress gate G3; conservative fallbacks (close when quote missing)."
+  },
+  {
+   "id": "C-06",
+   "severity": "medium",
+   "title": "Dataset selection bias in the committed history",
+   "statement": "The history dataset stores 376 markets with candles out of 14761 swept candidates (collector selection: topic filters + candle availability). If the collector preferentially keeps active markets, edge measured on the kept subset need not exist in the full universe. The universe base rate is also asymmetric (0.2774 YES), so a strategy leaning NO can look good without skill — the always-NO benchmark (-0.0651) is the honest control and it is negative after fees.",
+   "evidence": [
+    {
+     "label": "history dataset stats",
+     "url": "https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/strategy-lab/data/history-dataset.json"
+    }
+   ],
+   "status": "open",
+   "mitigation": "benchmarks reported beside every verdict; collector selection documented in the dataset file."
+  },
+  {
+   "id": "C-07",
+   "severity": "medium",
+   "title": "Demo environment prices may not reflect real markets",
+   "statement": "Official Kalshi documentation states: \"The price and behavior of markets in the demo environment may not be reflective of those in real markets.\" Every number in this project is demo-only; nothing here transfers to production without a fresh test.",
+   "evidence": [
+    {
+     "label": "Kalshi demo environment",
+     "url": "https://docs.kalshi.com/getting_started/demo_env"
+    }
+   ],
+   "status": "open",
+   "mitigation": "environment labelled on every page and record."
+  },
+  {
+   "id": "C-08",
+   "severity": "low",
+   "title": "Fee multipliers are default for most series in this universe",
+   "statement": "The official Non-Standard Fees table lists multipliers for some series (KXAAAGASM = 1/1 verified; KXBTCY/KXETHY fee-exempt); most series in the test universe are not in the table and default to M=1 per the official general rule. If a future fee update adds overrides, historical net figures shift.",
+   "evidence": [
+    {
+     "label": "fee schedule",
+     "url": "https://kalshi.com/docs/kalshi-fee-schedule.pdf"
+    }
+   ],
+   "status": "open",
+   "mitigation": "per-trade fee_multiplier_source recorded ('official-schedule' vs 'default-1'); fee table effective date (July 7, 2026) cited."
+  },
+  {
+   "id": "C-09",
+   "severity": "low",
+   "title": "Forward execution ledger is tiny and partly dry-run",
+   "statement": "The unified ledger holds 12 forward rows (12 after dedup), several of them dry-run decisions never submitted to the exchange. Category rankings derived from it (momentum > others) are descriptive curiosities, not evidence of edge.",
+   "evidence": [
+    {
+     "label": "category-stats.json",
+     "url": "https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-d20b602f/category-stats.json"
+    }
+   ],
+   "status": "open",
+   "mitigation": "forward vs replay classes never summed; simulated holds labelled pnl_basis."
+  },
+  {
+   "id": "C-10",
+   "severity": "low",
+   "title": "Positive H-D-1 trades cluster in one instrument family",
+   "statement": "All 4 qualifying H-D-1 trades are KXAAAGASD (daily gas threshold) markets. One instrument, one regime (December gas range-bound around $3.4-3.5): a single-market cluster cannot separate mechanism from instrument luck.",
+   "evidence": [
+    {
+     "label": "trade rows",
+     "url": "https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-d20b602f/results.json"
+    }
+   ],
+   "status": "open",
+   "mitigation": "split-half gate G4 passed but is weak at n=4; topic breakdown published; more data required."
+  }
+ ],
+ "verdictRegister": [
+  {
+   "id": "H-D-1",
+   "verdict": "NOT ROBUST",
+   "flags": [
+    "LOW_N",
+    "PERMUTATION_MISS"
+   ],
+   "n": 4,
+   "mean_net": 0.3548
+  },
+  {
+   "id": "H-D-2",
+   "verdict": "NOT ROBUST",
+   "flags": [
+    "LOW_N",
+    "PERMUTATION_MISS"
+   ],
+   "n": 4,
+   "mean_net": 0.3548
+  }
+ ],
+ "officialDocs": {
+  "feeSchedule": "https://kalshi.com/docs/kalshi-fee-schedule.pdf",
+  "demoEnv": "https://docs.kalshi.com/getting_started/demo_env",
+  "candlesticks": "https://docs.kalshi.com/api-reference/market/get-market-candlesticks",
+  "apiEnvironments": "https://docs.kalshi.com/getting_started/api_environments",
+  "createOrder": "https://docs.kalshi.com/api-reference/orders/create-order-v2"
+ }
+}

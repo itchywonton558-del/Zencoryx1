@@ -1,0 +1,68 @@
+name: Session d20b602f trade intelligence refresh
+
+# 24/7 scheduled re-analysis over committed evidence only. No credentials are
+# required or configured: this job never calls the Kalshi API and never places
+# orders. It re-runs ingest/stats/lab/challenge and republishes the session
+# sub-site data so the dashboard stays live.
+#
+# Publish note: plain `git push` races the repo's [skip ci] snapshot commits
+# (observed failure: session-79dbc82d.yml run 50247163046). This workflow uses
+# a bounded retry loop with rebase instead of a single push.
+
+on:
+  schedule:
+    - cron: '8,38 * * * *'   # every 30 minutes, staggered off other crons
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/session-d20b602f/**'
+      - 'tests/session-d20b602f-*.test.mjs'
+      - 'data/live/demo-trades.json'
+      - 'data/live/resolutions.json'
+      - 'docs/research/data/paper.json'
+      - '.github/workflows/session-d20b602f.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: session-d20b602f
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run the trade-intelligence pipeline
+        run: node scripts/session-d20b602f/run-all.mjs
+      - name: Run session tests
+        run: node --test tests/session-d20b602f-*.test.mjs
+      - name: Publish refreshed analysis to main (retry loop)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/session-d20b602f docs/session-d20b602f/data
+          if git diff --cached --quiet; then
+            echo "Analysis unchanged; no commit needed."
+            exit 0
+          fi
+          git commit -m "chore(session-d20b602f): refresh trade intelligence [skip ci]"
+          for i in 1 2 3 4 5; do
+            if git fetch origin main && git rebase origin/main && git push origin HEAD:main; then
+              echo "Published on attempt $i."
+              exit 0
+            fi
+            echo "Publish attempt $i failed; retrying..."
+            git rebase --abort >/dev/null 2>&1 || true
+            sleep $((i * 10))
+          done
+          echo "Publish failed after 5 attempts." >&2
+          exit 1

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session d20b602f — Trade Intelligence &amp; Strategy Generation</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="brand">Zencoryx1 · <span>trade intelligence</span> · session d20b602f</div>
+  <nav>
+    <a class="active" href="index.html">Overview</a>
+    <a href="analysis.html">Trade analysis</a>
+    <a href="candidate.html">Candidate strategy</a>
+    <a href="robustness.html">Robustness &amp; challenges</a>
+    <a href="verification.html">Verification</a>
+    <a href="limitations.html">Limitations</a>
+    <a href="flagged.html">Flagged for Review</a>
+    <a href="../../index.html">Repo home</a>
+  </nav>
+</header>
+<main>
+  <h1>Trade intelligence: categorize trades, generate strategies, challenge everything</h1>
+  <p class="lead">Session d20b602f · offline analysis over committed evidence only (no credentials, no live orders) · refreshed 24/7 by GitHub Actions · last refresh <span class="refresh-stamp mono">…</span></p>
+
+  <div class="cards" id="statusCards"><div class="loading">Loading analysis data…</div></div>
+
+  <h2>Executive summary</h2>
+  <div class="note">
+    <p><strong>What this is.</strong> Every trade and paper record committed anywhere in the repository (live dry-run ledger, forward paper loop, four prior strategy labs) is normalized into one <a class="ext" href="data/unified-ledger.json">unified ledger</a> with per-row provenance and a frozen trade-type vocabulary. Category performance is measured with bootstrap intervals and fee stress. The best-performing forward category then <em>generates</em> a pre-registered candidate strategy (<a href="candidate.html">H-D-1 / H-D-2</a>) that is tested on the committed history dataset under a six-gate falsification battery — and then attacked in a <a href="robustness.html">fundamental challenge log</a>.</p>
+    <p><strong>Result (honest).</strong> H-D-1 — near-expiry drift continuation — settled only 4 trades (mean +$0.35/contract) and is <span class="badge warn">NOT ROBUST</span> with a <span class="badge warn">LOW_N</span> flag: the permutation gate missed (p=0.064) and the sample is far below the pre-registered minimum of 30. Benchmarks show both always-YES (−0.032) and always-NO (−0.065) lose to fees on the same universe, so the direction is curious but unestablished. All four qualifying trades cluster in one instrument family (daily gas thresholds). <strong>No edge is claimed.</strong> The frozen rule keeps re-testing as data accrues.</p>
+  </div>
+
+  <h2>How the loop works</h2>
+  <ul class="tight">
+    <li><strong>Ingest</strong> — every committed trade evidence file is normalized with file + JSON-pointer + GitHub-blob provenance; nothing is inferred (missing fields stay blank).</li>
+    <li><strong>Categorize</strong> — trade types map through a frozen vocabulary (momentum, mean-reversion, favorite-longshot, overreaction-fade, consensus-fade, liquidity-fade); forward decisions and historical replays are never summed.</li>
+    <li><strong>Generate</strong> — the best forward category and topics (from <a class="ext" href="data/derivation.json">derivation.json</a>, recorded before the rules were frozen) produce candidate H-D-2; H-D-1 is mechanism-first and derivation-independent.</li>
+    <li><strong>Test</strong> — pre-registered rules, seeds, fees and gates in <a class="ext" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-d20b602f/HYPOTHESIS.md">HYPOTHESIS.md</a>; the runner computes every verdict from trade rows.</li>
+    <li><strong>Challenge</strong> — a regenerated fundamental critique (data snooping, execution assumptions, base rates, selection bias) keeps the findings honest.</li>
+    <li><strong>24/7</strong> — a scheduled GitHub Actions job re-runs the whole pipeline over committed evidence and republishes this sub-site; verdicts may only move through the same frozen gates.</li>
+  </ul>
+
+  <h2>Analysis provenance</h2>
+  <div class="loading" id="runMeta">Loading provenance…</div>
+
+  <h2>Suggestions — making the site more live and interactive</h2>
+  <table>
+    <thead><tr><th>Suggestion</th><th>Why</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Auto-refreshing dashboards with a visible "data as of" stamp</td><td>Readers must always know how stale a number is</td><td><span class="badge ok">done here</span> — every page stamps the last pipeline refresh</td></tr>
+      <tr><td>Event-linked price charts (clickable markers opening the Kalshi event page and news search)</td><td>Large moves need context; links beat prose</td><td><span class="badge mute">implemented in <a class="ext" href="../kalshi-live/event-ledger.html">docs/kalshi-live event ledger</a></span></td></tr>
+      <tr><td>One-click "why this trade?" — hover/click a row to see its logged reasoning</td><td>The reasoning log is the strategy library; it must be readable</td><td><span class="badge ok">done here</span> — reasoning on every trade row</td></tr>
+      <tr><td>Strategy verdict cards that change only via gates (no hand edits)</td><td>Trust: the reader knows the verdict cannot be marketing</td><td><span class="badge ok">done here</span></td></tr>
+      <tr><td>Live WebSocket tape / order-book depth on the main desk</td><td>Interactivity and real-time feel on the trading pages</td><td><span class="badge warn">flagged</span> — needs a persistent host (Actions runners are per-run); see <a href="limitations.html">limitations</a></td></tr>
+    </tbody>
+  </table>
+</main>
+<footer class="site">
+  Offline analysis of committed Kalshi DEMO evidence. Not financial advice. Demo prices may not reflect real markets
+  (<a class="ext" href="https://docs.kalshi.com/getting_started/demo_env">official demo docs</a>).
+  Fee math from the <a class="ext" href="https://kalshi.com/docs/kalshi-fee-schedule.pdf">official fee schedule</a> (eff. July 7, 2026).
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
