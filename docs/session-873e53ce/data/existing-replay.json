@@ -1,6 +1,6 @@
 {
   "schema": "zencoryx-873-existing-replay-v1",
-  "generatedAt": "2026-12-18T07:20:01.835Z",
+  "generatedAt": "2026-12-18T07:24:50.334Z",
   "mode": "read-only-summary",
   "sourceFiles": [
     {
@@ -9,7 +9,7 @@
     },
     {
       "path": "data/live/robustness.json",
-      "sha256": "dbd08aad63aa7671fa57c121ce9c3bbf9f34221592bd94e7f894ccf8023767e5"
+      "sha256": "8bc803b36cf19a3aa8fda3d9f83c9dafa0d14eef11b8a3f2f2834705da17a9a3"
     },
     {
       "path": "data/live/demo-account.json",
@@ -92,25 +92,25 @@
     }
   ],
   "liveRobustness": {
-    "generatedIso": "2026-12-18T02:00:24.000Z",
+    "generatedIso": "2026-12-18T07:22:54.000Z",
     "verdict": "insufficient-sample",
     "overall": {
-      "n": 23,
+      "n": 24,
       "wins": 6,
-      "losses": 17,
-      "winRate": 0.2609,
+      "losses": 18,
+      "winRate": 0.25,
       "wilson95": {
-        "lo": 0.1255,
-        "hi": 0.4647
+        "lo": 0.12,
+        "hi": 0.449
       },
-      "totalPnl": -96.4,
-      "totalCost": 156.4,
-      "expectancy": -4.1913,
-      "roiOnCost": -0.6164,
-      "meanEntry": 0.68,
-      "breakevenWinRate": 0.68,
+      "totalPnl": -106,
+      "totalCost": 166,
+      "expectancy": -4.4167,
+      "roiOnCost": -0.6386,
+      "meanEntry": 0.6917,
+      "breakevenWinRate": 0.6917,
       "clearsBreakeven": false,
-      "avgHoldHours": 21.62,
+      "avgHoldHours": 23.82,
       "maxLoss": -9.8
     },
     "source": "data/live/engine-state.json (SIMULATED paper trades only; no Kalshi account orders)",
@@ -122,5 +122,5 @@
       "Demo-exchange prices are noisy (F-17) and do not imply production-market behaviour."
     ]
   },
-  "note": "Committed historical records only; no fresh EED trades or account orders were created by this session."
+  "note": "Committed historical records only; no fresh EED trades or account orders were created by this session. Shared live input hashes are from the rebased main snapshot."
 }
