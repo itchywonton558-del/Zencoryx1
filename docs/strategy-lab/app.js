@@ -28,6 +28,7 @@
     ['robustness.html', 'Robustness & Audit', 'robustness'],
     ['trades.html', 'Trades', 'trades'],
     ['automation.html', 'Automation & Tools', 'automation'],
+    ['../session-9f1c13dc/coverage.html', 'Asset Coverage', 'coverage'],
     ['flagged.html', 'Flagged', 'flagged'],
     ['../kalshi-live/index.html', 'Live Desk ↗', 'external'],
   ];
