@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flagged for Review — session 678fb3c7</title>
+<link rel="stylesheet" href="assets/s678.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top">
+  <a href="index.html">Overview</a>
+  <a href="strategy.html">Strategy test (H-678)</a>
+  <a href="verification.html">Verification</a>
+  <a class="active" href="flagged.html">Flagged for review</a>
+  <a class="ext" href="../../index.html">Site root</a>
+  <a class="ext" href="../kalshi-live/flagged.html">Repo-wide flagged register</a>
+</nav>
+
+<h1>Flagged for review — session 678fb3c7 (2026-12-18)</h1>
+<p class="sub">Irregularities, unverified values, and open limitations found by this session. None blocks the merge; all are published here with sources so they can be reviewed after the site is live. Repo-wide items carried from earlier sessions (F-01 exposed key, F-17 demo noise, F-1758-01 five-topic scope, F-33 secret 403) are cross-referenced, not re-litigated.</p>
+
+<table>
+<thead><tr><th>ID</th><th>Item</th><th>Detail &amp; evidence</th><th>Severity</th><th>Status</th><th>Source / review links</th></tr></thead>
+<tbody>
+<tr id="f678-01">
+<td><strong>F-678-01</strong></td>
+<td>Exposed demo API key; authenticated forward-test cannot be enabled from this session</td>
+<td>The Ed25519 key pasted in the task is public in chat history — treat as compromised; <strong>revoke/rotate in Kalshi account settings before any authenticated use</strong> (F-01/X24-2 lineage). Separately, <code>gh secret list</code> → HTTP 403 from this session’s token, so <code>KALSHI_DEMO_KEY_ID</code>/<code>KALSHI_DEMO_PRIVATE_KEY</code> and the <code>KALSHI_DEMO_EXECUTION</code>/<code>KALSHI_DEMO_KEY_ROTATED</code> owner-gates can neither be read nor set here. Result: zero authenticated reads, zero orders, this session. Forward-test stays owner-gated by design.</td>
+<td><span class="tag bad">HIGH (security) · BLOCKING for live execution (owner action)</span></td>
+<td><span class="tag warn">OPEN — owner action</span></td>
+<td><a href="https://docs.kalshi.com/getting_started/api_keys">API keys docs</a> · <a href="https://kalshi.com/account/profile">key management</a> · <a href="../../.github/workflows/kalshi-demo-trading.yml">gated workflow</a> · F-33 in <a href="../../COORDINATION.md">COORDINATION.md</a></td>
+</tr>
+<tr id="f678-02">
+<td><strong>F-678-02</strong></td>
+<td>Force-push history rewrite on <code>main</code> during this session window</td>
+<td>My branch point <code>9568ad52</code> (“Kalshi demo snapshot 2026-12-18T07:15Z”) was replaced by <code>9e0b73f</code> (“sanitized demo account status”) via force-push; while working, PR #182 also merged (tip → <code>b93d2da</code>). Verified the diff between the two is a newer research snapshot + coordination append only (no data loss observed). This session rebased onto the new tip before any edits. Worth an owner review of who force-pushes <code>main</code> in a multi-session repo.</td>
+<td><span class="tag warn">LOW (process)</span></td>
+<td><span class="tag mut">LOGGED</span></td>
+<td>git evidence: <code>git log --oneline origin/main</code> · <a href="../../COORDINATION.md">COORDINATION.md</a></td>
+</tr>
+<tr id="f678-03">
+<td><strong>F-678-03</strong></td>
+<td>Candle-history truncation: collectors use the standard endpoint, not the historical one</td>
+<td>Official docs (verified today): candlesticks for markets that settled before the historical cutoff are only available via <code>GET /historical/markets/{ticker}/candlesticks</code>. The repo’s <code>collect-history.mjs</code> uses only <code>GET /series/{s}/markets/{t}/candlesticks</code>. Measured on the frozen dataset: <strong>202 of 379 markets have bar history covering &lt;30% of market life</strong> (median 1.01 bars/day vs ≤24 for hourly). Consequence: “long history” claims on this dataset describe the standard endpoint’s window, whose cutoff date is <em>not documented</em> (left blank — unverified). The H-678 72h-horizon design is robust to this (markets lacking the bar are excluded, counted), but any future long-window study needs the historical endpoint.</td>
+<td><span class="tag warn">MEDIUM (data provenance)</span></td>
+<td><span class="tag warn">OPEN — collector change needed</span></td>
+<td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks">candlesticks docs (cutoff note)</a> · <a href="https://docs.kalshi.com/getting_started/historical_data">historical data docs</a> · <a href="../../scripts/strategy-lab/collect-history.mjs">collector</a></td>
+</tr>
+<tr id="f678-04">
+<td><strong>F-678-04</strong></td>
+<td>Perps (margin) API not connected to the pipeline — perps/stocks requirement only partially met</td>
+<td>Kalshi now operates a Perps (perpetual futures) API under <code>/trade-api/v2/margin/</code> (demo + production rolling out; verified today). The current pipeline covers only the five event-contract topics (F-1758-01). Concretely missing: margin exchange status, perp market discovery, funding rates, and <code>/margin/enabled</code> account check. Suggested next task: add a public-data margin probe (no credentials needed for market data) to the collector, mirroring <code>collect.mjs</code>.</td>
+<td><span class="tag bad">HIGH (product coverage gap)</span></td>
+<td><span class="tag warn">OPEN — roadmap</span></td>
+<td><a href="https://docs.kalshi.com/margin">Perps API docs (verified today)</a> · F-1758-01 in <a href="../kalshi-live/flagged.html">repo flagged register</a></td>
+</tr>
+<tr id="f678-05">
+<td><strong>F-678-05</strong></td>
+<td>Largest-move feed is dominated by thin-book 0.01↔0.99 flips (demo noise)</td>
+<td>8 of the 10 largest |Δ| alerts in <code>data/live/alerts.json</code> are <code>KXBTCY-27JAN0100-*</code> range buckets bouncing between $0.01 and $0.99 with no catalyst — one-hour candle closes on a far-dated, low-liquidity market. The ≥$0.10 alert basis does not distinguish thin-book noise from information-driven moves; the “large moves” display should consider a minimum-depth or $-liquidity filter (orderbook data exists in the snapshot).</td>
+<td><span class="tag mut">LOW (interpretation)</span></td>
+<td><span class="tag warn">OPEN — improvement idea</span></td>
+<td><a href="../../data/live/alerts.json">alerts.json</a> · <a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook">orderbook shape</a> · F-17 (demo noise) in <a href="../kalshi-live/flagged.html">repo register</a></td>
+</tr>
+<tr id="f678-06">
+<td><strong>F-678-06</strong></td>
+<td>Single-stock perps: existence verified, ticker list NOT verified</td>
+<td>The Perps docs (verified today) reference a <code>corporate_actions</code> WebSocket channel “for single-stock perps”, so the product exists. <em>Which stocks are listed</em> was not confirmable from an official page fetched this session (third-party sources exist but were not relied on). Left blank in the asset-universe table per the no-inference rule.</td>
+<td><span class="tag warn">MEDIUM (unverified value, left blank)</span></td>
+<td><span class="tag warn">OPEN — needs authenticated margin call or official listing page</span></td>
+<td><a href="https://docs.kalshi.com/margin">Perps docs</a> · <a href="index.html">asset-universe table</a></td>
+</tr>
+<tr id="f678-07">
+<td><strong>F-678-07</strong></td>
+<td>Calibration “convex bow” rests partly on tiny bins — hypothesis generator, not evidence</td>
+<td>In the 72h-horizon calibration table, bins [0.7,0.8) and [0.9,1.0) have n=1 and n=4. The binomial z-scores there are fragile. The finding (favorites overpriced / longshots underpriced at this horizon) is supported more solidly by the H-678-A trade-level result (n=61, bootstrap CI entirely negative) than by any single bin. Any longshot-side strategy (H-678-C candidate) must be pre-registered with small-n guards.</td>
+<td><span class="tag warn">MEDIUM (statistical)</span></td>
+<td><span class="tag mut">LOGGED (documented in critique)</span></td>
+<td><a href="strategy.html">critique §2</a> · <a href="../../data/session-678fb3c7/h678-results.json">results JSON</a></td>
+</tr>
+<tr id="f678-08">
+<td><strong>F-678-08</strong></td>
+<td>Supabase sync disabled on every collector run</td>
+<td><code>run-last.json</code> (2026-12-18T07:14:30Z): <code>supabase_sync: false — “SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not set”</code>. The repo’s Supabase mirror tables exist (schema verified by prior sessions) but receive no data from the workflow. Either set the secrets (owner action) or remove the step to avoid a permanent silent no-op.</td>
+<td><span class="tag mut">LOW (config)</span></td>
+<td><span class="tag warn">OPEN — owner action</span></td>
+<td><a href="../../data/live/run-last.json">run-last.json</a> · <a href="../../.github/workflows/kalshi-live.yml">workflow</a></td>
+</tr>
+<tr id="f678-09">
+<td><strong>F-678-09</strong></td>
+<td><code>reports/efbd.html</code> (session efbd3a5a) was not linked from any navigation</td>
+<td>Session <code>efbd3a5a</code> completed an isolated stress-replay report and explicitly requested the final integrator add a link. Fixed in this session: the root <code>index.html</code> nav block now links it, and this session’s overview links it too.</td>
+<td><span class="tag mut">LOW (integration)</span></td>
+<td><span class="tag ok">FIXED this session</span></td>
+<td><a href="../../reports/efbd.html">the report</a> · <a href="../../index.html">root nav</a></td>
+</tr>
+<tr id="f678-10">
+<td><strong>F-678-10</strong></td>
+<td>Method note: one-sided permutation gate can vacuously “pass” on strongly negative net</td>
+<td>H-678-A’s G2 (p = P(null ≥ observed) &lt; 0.05) returned p=0 because the observed net was far <em>worse</em> than the coin-flip null — a vacuous pass in the wrong direction. The verdict map (net ≤ 0 → REJECTED) caught it, so the outcome is correct, but future pre-registrations should state G2 as “significant in the <em>positive</em> direction” (or require net &gt; 0 as an explicit co-condition of G2).</td>
+<td><span class="tag mut">LOW (methodology)</span></td>
+<td><span class="tag mut">LOGGED for next pre-registration</span></td>
+<td><a href="strategy.html">gate scorecard</a> · <a href="../../scripts/session-678fb3c7/HYPOTHESIS.md">HYPOTHESIS.md</a></td>
+</tr>
+</tbody>
+</table>
+
+<h2>Connected-tool limitations (manual review section)</h2>
+<table>
+<thead><tr><th>Tool</th><th>State this session (2026-12-18)</th><th>Limitation / effect</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>GitHub (git/gh CLI)</td><td><span class="tag ok">USED</span> (connector app unsupported; CLI works)</td><td>Integration token: <code>gh secret list/set</code> → 403 → cannot provision forward-test credentials or read repo variables. Everything else (branches, PRs, Actions, Pages API) works.</td><td><a href="https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actions">Actions secrets docs</a> · observed 403 response</td></tr>
+<tr><td>Vercel (connector on)</td><td><span class="tag mut">NOT USED</span> — user instruction: GitHub-only for this session</td><td>No Vercel deploys/reads performed; the existing Vercel relay (prior sessions) remains as-is.</td><td>session instruction · <a href="../../COORDINATION.md">COORDINATION.md</a></td></tr>
+<tr><td>Supabase / Linear / Notion / Google Docs / Google Sheets</td><td><span class="tag mut">NOT USED</span> (off this session)</td><td>No cross-app records created this session; prior sessions’ records remain authoritative (linked in COORDINATION.md). Collector Supabase sync separately disabled (F-678-08).</td><td>session note · <a href="../../COORDINATION.md">COORDINATION.md</a></td></tr>
+<tr><td>Sandbox network egress</td><td><span class="tag warn">RESTRICTED</span></td><td>Direct <code>curl</code> from the sandbox to kalshi.co fails (allow-list: github.com, npm, pypi only). All Kalshi verification in this session used platform-side fetch tools; all Kalshi market data used is <em>committed repo snapshots</em> of the official demo API, each with its collection timestamp and API URL.</td><td><a href="flagged.html#f678-03">this page</a> · <a href="../../data/live/meta.json">snapshot provenance</a></td></tr>
+<tr><td>24/7 bot operation</td><td><span class="tag warn">PARTIAL</span></td><td>Market-data + paper engine runs 24/7 via the 15-minute <code>kalshi-live.yml</code> workflow (commits snapshots; verified running — today’s 07:14:30Z snapshot). <strong>Real demo order placement is NOT running 24/7</strong>: it is manual-dispatch + owner-variable gated (F-678-01) — an intentional safety gate, not a failure. Enabling it is a two-step owner action (rotate key; set secrets/vars).</td><td><a href="../../.github/workflows/kalshi-live.yml">collector</a> · <a href="../../.github/workflows/kalshi-demo-trading.yml">forward-test</a></td></tr>
+</tbody>
+</table>
+
+<p class="small">Session 678fb3c7 · flagged items do not block merge · repo-wide register: <a href="../kalshi-live/flagged.html">docs/kalshi-live/flagged.html</a></p>
+</div>
+</body>
+</html>
