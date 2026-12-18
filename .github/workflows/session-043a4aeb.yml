@@ -1,0 +1,68 @@
+name: 24/7 Paper Loop (session 043a4aeb)
+
+# Offline paper-trading cycle for session 043a4aeb. NO credentials, NO orders,
+# NO network calls to Kalshi: the loop reads the committed data/live snapshot
+# (markets + resolutions), detects signals from the three pre-registered rules,
+# settles positions with the official fee model, and commits only material
+# changes with [skip ci]. Entry execution stays simulated-only — consistent
+# with issue #118 / F-B3-3, which requires deliberate opt-in for any real
+# demo order submission.
+#
+# Gates before every cycle:
+#   1. lab.mjs --check  — the pre-registered lab output (frozen b51a1cf) must
+#                         still reproduce byte-for-byte.
+#   2. session test suites (determinism, fee math, no-lookahead, verdict ladder).
+#   3. npm run check    — full repo checks (syntax, links, all test suites).
+# The site build (session-043a4aeb-site.yml) validates the dashboard separately.
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: session-043a4aeb-paper-loop
+  cancel-in-progress: false
+
+jobs:
+  cycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Gate — pre-registered lab output unchanged
+        run: node scripts/session-043a4aeb/lab.mjs --check
+
+      - name: Gate — session test suites
+        run: npm run check:session-043a4aeb
+
+      - name: Gate — full repo checks
+        run: npm run check
+
+      - name: Paper cycle (offline snapshot; --ci persists only material changes)
+        run: node scripts/session-043a4aeb/paper-run.mjs --offline --ci
+
+      - name: Commit cycle data if changed
+        run: |
+          git add data/session-043a4aeb
+          if git diff --cached --quiet; then
+            echo "No material changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data(043a4aeb): paper cycle $(date -u +%FT%TZ) [skip ci]"
+          git pull --rebase=merges origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

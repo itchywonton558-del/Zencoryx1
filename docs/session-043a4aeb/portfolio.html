@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio · Zencoryx1 Kalshi Demo</title>
+<meta name="description" content="Session 043a4aeb: pre-registered Kalshi demo hypotheses, deterministic lab, 24/7 paper-trading loop. No strategy claimed profitable.">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="site">
+  <div class="brandrow">
+    <span class="brand">Zencoryx1 · Kalshi Demo Research<small>session 043a4aeb</small></span>
+    <span class="src">paper trading only — no orders placed</span>
+  </div>
+  <nav class="pages">
+    <a href="index.html">Home</a>
+    <a href="executive-summary.html">Executive Summary</a>
+    <a href="analysis.html">Analysis</a>
+    <a href="portfolio.html" class="active" aria-current="page">Portfolio</a>
+    <a href="flagged.html">Flagged for Review</a>
+    <a href="limitations.html">Limitations</a>
+    <a href="interactivity.html">Interactivity</a>
+    <a href="verification.html">Verification</a>
+  </nav>
+</header>
+<main class="wrap">
+
+<h1>Portfolio — 24/7 Paper Loop</h1>
+<p class="muted">Simulated trading only. The loop never signs a request and never places an order (issue #118
+opt-in gates). Cash invariant: <code>cash = start + Σ closed nets − Σ open entry costs</code> — opening escrows
+the entry price; settlement returns <code>(won ? 1 : 0) − fee</code>.</p>
+
+<div class="cards">
+  <div class="card"><div class="k">Paper cash</div><div class="v">$9991.17</div><div class="s">start $10000.00 · escrow model</div></div>
+  <div class="card"><div class="k">Open positions</div><div class="v">16</div><div class="s">escrowed cost $8.83</div></div>
+  <div class="card"><div class="k">Closed positions</div><div class="v">0</div><div class="s">no settlements yet</div></div>
+  <div class="card"><div class="k">Cycle</div><div class="v">2</div><div class="s">mode offline-snapshot · as of 2026-12-18T07:44:35.057Z</div></div>
+</div>
+<h2>Performance by hypothesis</h2>
+<div class="tablewrap"><table class="sortable">
+<thead><tr><th>Rule</th><th>n</th><th>Wins</th><th>Win rate</th><th>Net</th><th>Fees</th></tr></thead>
+<tbody>
+<tr><td colspan="6" class="muted">No closed trades yet — Hypothesis breakdown appears after the first settlement.</td></tr>
+</tbody>
+</table></div>
+<h2>Performance by topic (asset category)</h2>
+<div class="tablewrap"><table class="sortable">
+<thead><tr><th>Topic</th><th>n</th><th>Wins</th><th>Win rate</th><th>Net</th><th>Fees</th></tr></thead>
+<tbody>
+<tr><td colspan="6" class="muted">No closed trades yet — Topic breakdown appears after the first settlement.</td></tr>
+</tbody>
+</table></div>
+<h2>Performance by asset class</h2>
+<div class="tablewrap"><table class="sortable">
+<thead><tr><th>Asset class</th><th>n</th><th>Wins</th><th>Win rate</th><th>Net</th><th>Fees</th></tr></thead>
+<tbody>
+<tr><td colspan="6" class="muted">No closed trades yet — Asset class breakdown appears after the first settlement.</td></tr>
+</tbody>
+</table></div>
+<h2>Performance by direction</h2>
+<div class="tablewrap"><table class="sortable">
+<thead><tr><th>Direction</th><th>n</th><th>Wins</th><th>Win rate</th><th>Net</th><th>Fees</th></tr></thead>
+<tbody>
+<tr><td colspan="6" class="muted">No closed trades yet — Direction breakdown appears after the first settlement.</td></tr>
+</tbody>
+</table></div>
+<p class="note">All aggregates <span class="tag ">derived</span> from <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/paper-ledger.json" target="_blank" rel="noopener">paper-ledger.json</a> — recompute with <code>buildPerformance()</code> in <code>paper-run.mjs</code>.</p>
+<h2>Open positions (16)</h2>
+<div class="tablewrap"><table class="sortable">
+<thead><tr><th>Ticker (official event)</th><th>Rule</th><th>Backtest verdict</th><th>Asset class</th><th>Direction</th><th>Entry</th><th>Fee</th><th>Opened (UTC)</th><th>Reasoning (first 160 chars)</th></tr></thead>
+<tbody>
+<tr><a href="https://kalshi.com/events/GTA6" target="_blank" rel="noopener">GTA6-26MAY31</a>H-Z-3-FH-Z-3event-culturebuy-no<span class="num">0.01</span><span class="num">0.0007</span>2026-12-18T07:44:34.995Z<span class="src">Same-cycle event sum 1.05 &gt;= 1.05 across 4 legs; prospective H-Z-3-F buy NO on richest leg GTA6-26MAY31 (mid 0.99) at 0.01. Backtest verdict of frozen rule: H-Z…</span></tr>
+<tr><a href="https://kalshi.com/events/KX2028DRUN-28" target="_blank" rel="noopener">KX2028DRUN-28-GWHI</a>H-Z-3-FH-Z-3event-politicsbuy-no<span class="num">0.50</span><span class="num">0.0175</span>2026-12-18T07:44:34.995Z<span class="src">Same-cycle event sum 3.975 &gt;= 1.05 across 8 legs; prospective H-Z-3-F buy NO on richest leg KX2028DRUN-28-GWHI (mid 0.5) at 0.5. Backtest verdict of frozen rule…</span></tr>
+<tr><a href="https://kalshi.com/events/KX2028RRUN-28" target="_blank" rel="noopener">KX2028RRUN-28-SHS</a>H-Z-3-FH-Z-3event-politicsbuy-no<span class="num">0.48</span><span class="num">0.0175</span>2026-12-18T07:44:34.995Z<span class="src">Same-cycle event sum 3.985 &gt;= 1.05 across 8 legs; prospective H-Z-3-F buy NO on richest leg KX2028RRUN-28-SHS (mid 0.515) at 0.485. Backtest verdict of frozen r…</span></tr>
+<tr><a href="https://kalshi.com/events/KXAAAGASD-26DEC18" target="_blank" rel="noopener">KXAAAGASD-26DEC18-3.3250</a>H-Z-3-FH-Z-3commoditybuy-no<span class="num">0.01</span><span class="num">0.0007</span>2026-12-18T07:44:34.995Z<span class="src">Same-cycle event sum 3.14 &gt;= 1.05 across 6 legs; prospective H-Z-3-F buy NO on richest leg KXAAAGASD-26DEC18-3.3250 (mid 0.99) at 0.01. Backtest verdict of froz…</span></tr>
+<tr><a href="https://kalshi.com/events/KX2028DRUN-28" target="_blank" rel="noopener">KX2028DRUN-28-ABES</a>H-Z-1-FH-Z-1event-politicsbuy-yes<span class="num">0.85</span><span class="num">0.0090</span>2026-12-18T07:44:34.995Z<span class="src">Open market last price 0.85 in [0.85, 0.99]; prospective H-Z-1-F buy YES at taker fee. Backtest verdict of frozen rule: H-Z-1 (recorded, not endorsement).</span></tr>
+<tr><a href="https://kalshi.com/events/KX2028DRUN-28" target="_blank" rel="noopener">KX2028DRUN-28-JPRI</a>H-Z-1-FH-Z-1event-politicsbuy-yes<span class="num">0.97</span><span class="num">0.0021</span>2026-12-18T07:44:34.995Z<span class="src">Open market last price 0.97 in [0.85, 0.99]; prospective H-Z-1-F buy YES at taker fee. Backtest verdict of frozen rule: H-Z-1 (recorded, not endorsement).</span></tr>
+<tr><a href="https://kalshi.com/events/KX2028DRUN-28" target="_blank" rel="noopener">KX2028DRUN-28-JSHA</a>H-Z-1-FH-Z-1event-politicsbuy-yes<span class="num">0.87</span><span class="num">0.0080</span>2026-12-18T07:44:34.995Z<span class="src">Open market last price 0.87 in [0.85, 0.99]; prospective H-Z-1-F buy YES at taker fee. Backtest verdict of frozen rule: H-Z-1 (recorded, not endorsement).</span></tr>
+<tr><a href="https://kalshi.com/events/KX2028DRUN-28" target="_blank" rel="noopener">KX2028DRUN-28-RKHA</a>H-Z-1-FH-Z-1event-politicsbuy-yes<span class="num">0.97</span><span class="num">0.0021</span>2026-12-18T07:44:34.995Z<span class="src">Open market last price 0.97 in [0.85, 0.99]; prospective H-Z-1-F buy YES at taker fee. Backtest verdict of frozen rule: H-Z-1 (recorded, not endorsement).</span></tr>
+<tr><a href="https://kalshi.com/events/KXAAAGASM-26DEC31" target="_blank" rel="noopener">KXAAAGASM-26DEC31-2.70</a>H-Z-3-FH-Z-3commoditybuy-no<span class="num">0.01</span><span class="num">0.0011</span>2026-12-18T07:44:35.057Z<span class="src">Same-cycle event sum 3.635 &gt;= 1.05 across 5 legs; prospective H-Z-3-F buy NO on richest leg KXAAAGASM-26DEC31-2.70 (mid 0.985) at 0.015. Backtest verdict of fro…</span></tr>
+<tr><a href="https://kalshi.com/events/KXAAAGASMAX-26DEC31" target="_blank" rel="noopener">KXAAAGASMAX-26DEC31-7.00</a>H-Z-3-FH-Z-3commoditybuy-no<span class="num">0.10</span><span class="num">0.0063</span>2026-12-18T07:44:35.057Z<span class="src">Same-cycle event sum 1.39 &gt;= 1.05 across 8 legs; prospective H-Z-3-F buy NO on richest leg KXAAAGASMAX-26DEC31-7.00 (mid 0.9) at 0.1. Backtest verdict of frozen…</span></tr>
+<tr><a href="https://kalshi.com/events/KXAAAGASMAXCA-26DEC31" target="_blank" rel="noopener">KXAAAGASMAXCA-26DEC31-8.00</a>H-Z-3-FH-Z-3commoditybuy-no<span class="num">0.10</span><span class="num">0.0063</span>2026-12-18T07:44:35.057Z<span class="src">Same-cycle event sum 1.47 &gt;= 1.05 across 6 legs; prospective H-Z-3-F buy NO on richest leg KXAAAGASMAXCA-26DEC31-8.00 (mid 0.9) at 0.1. Backtest verdict of froz…</span></tr>
+<tr><a href="https://kalshi.com/events/KXAAAGASMAXFL-26DEC31" target="_blank" rel="noopener">KXAAAGASMAXFL-26DEC31-5.90</a>H-Z-3-FH-Z-3commoditybuy-no<span class="num">0.10</span><span class="num">0.0063</span>2026-12-18T07:44:35.057Z<span class="src">Same-cycle event sum 1.31 &gt;= 1.05 across 7 legs; prospective H-Z-3-F buy NO on richest leg KXAAAGASMAXFL-26DEC31-5.90 (mid 0.9) at 0.1. Backtest verdict of froz…</span></tr>
+<tr><a href="https://kalshi.com/events/KX2028DRUN-28" target="_blank" rel="noopener">KX2028DRUN-28-TWAL</a>H-Z-1-FH-Z-1event-politicsbuy-yes<span class="num">0.96</span><span class="num">0.0027</span>2026-12-18T07:44:35.057Z<span class="src">Open market last price 0.96 in [0.85, 0.99]; prospective H-Z-1-F buy YES at taker fee. Backtest verdict of frozen rule: H-Z-1 (recorded, not endorsement).</span></tr>
+<tr><a href="https://kalshi.com/events/KX2028RRUN-28" target="_blank" rel="noopener">KX2028RRUN-28-BKEM</a>H-Z-1-FH-Z-1event-politicsbuy-yes<span class="num">0.97</span><span class="num">0.0021</span>2026-12-18T07:44:35.057Z<span class="src">Open market last price 0.97 in [0.85, 0.99]; prospective H-Z-1-F buy YES at taker fee. Backtest verdict of frozen rule: H-Z-1 (recorded, not endorsement).</span></tr>
+<tr><a href="https://kalshi.com/events/KX2028RRUN-28" target="_blank" rel="noopener">KX2028RRUN-28-DJT</a>H-Z-1-FH-Z-1event-politicsbuy-yes<span class="num">0.96</span><span class="num">0.0027</span>2026-12-18T07:44:35.057Z<span class="src">Open market last price 0.96 in [0.85, 0.99]; prospective H-Z-1-F buy YES at taker fee. Backtest verdict of frozen rule: H-Z-1 (recorded, not endorsement).</span></tr>
+<tr><a href="https://kalshi.com/events/KX2028RRUN-28" target="_blank" rel="noopener">KX2028RRUN-28-GABB</a>H-Z-1-FH-Z-1event-politicsbuy-yes<span class="num">0.96</span><span class="num">0.0027</span>2026-12-18T07:44:35.057Z<span class="src">Open market last price 0.96 in [0.85, 0.99]; prospective H-Z-1-F buy YES at taker fee. Backtest verdict of frozen rule: H-Z-1 (recorded, not endorsement).</span></tr>
+</tbody>
+</table></div>
+<h2>Closed positions (0)</h2>
+<div class="tablewrap"><table class="sortable">
+<thead><tr><th>Ticker</th><th>Rule</th><th>Entry</th><th>Result</th><th>Fee</th><th>Net</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td colspan="7" class="muted">No settlements yet. Positions were opened against the committed snapshot; they settle automatically in later CI cycles once results appear in data/live (collector commits).</td></tr>
+</tbody>
+</table></div>
+<h2>Recent decisions (last 60 of 500)</h2>
+<div class="toolbar">
+  <label>Filter: <input type="search" data-filter-table="decisions" placeholder="ticker, rule, reason…"></label>
+</div>
+<div class="tablewrap"><table id="decisions" class="sortable">
+<thead><tr><th>Time (UTC)</th><th>Action</th><th>Rule</th><th>Ticker</th><th>Price</th><th>Reasoning</th></tr></thead>
+<tbody>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/RSENATESEATS" target="_blank" rel="noopener">RSENATESEATS-27-B45</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXWTIW" target="_blank" rel="noopener">KXWTIW-26DEC1814-B78.50</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXWTIMIN" target="_blank" rel="noopener">KXWTIMIN-26DEC31-T64</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXWTIMAX" target="_blank" rel="noopener">KXWTIMAX-26DEC31-T180</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXWTI" target="_blank" rel="noopener">KXWTI-26DEC1818-T80.99</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXWTI" target="_blank" rel="noopener">KXWTI-26DEC1818-T79.99</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXWTI" target="_blank" rel="noopener">KXWTI-26DEC1818-T78.99</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXWTI" target="_blank" rel="noopener">KXWTI-26DEC1818-T78.49</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXWTI" target="_blank" rel="noopener">KXWTI-26DEC1818-T77.49</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXWRAPPEDGLOBAL" target="_blank" rel="noopener">KXWRAPPEDGLOBAL-27ART2-NOAHKAHAN</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXWITHDRAW" target="_blank" rel="noopener">KXWITHDRAW-29-WTO</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXWITHDRAW" target="_blank" rel="noopener">KXWITHDRAW-29-G20</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXVPRESNOMR" target="_blank" rel="noopener">KXVPRESNOMR-28-RDS</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXVPRESNOMR" target="_blank" rel="noopener">KXVPRESNOMR-28-JH</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXVPRESNOMR" target="_blank" rel="noopener">KXVPRESNOMR-28-JDV</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXVPRESNOMR" target="_blank" rel="noopener">KXVPRESNOMR-28-GY</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXVPRESNOMR" target="_blank" rel="noopener">KXVPRESNOMR-28-ES</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXVPRESNOMD" target="_blank" rel="noopener">KXVPRESNOMD-28-PB</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXVENEZUELALEADER" target="_blank" rel="noopener">KXVENEZUELALEADER-26DEC31-PHEG</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXVENEZUELALEADER" target="_blank" rel="noopener">KXVENEZUELALEADER-26DEC31-NMAD</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXVENEZUELALEADER" target="_blank" rel="noopener">KXVENEZUELALEADER-26DEC31-FDON</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXVENEZUELALEADER" target="_blank" rel="noopener">KXVENEZUELALEADER-26DEC31-DCAI</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXUSOPENAIANTH" target="_blank" rel="noopener">KXUSOPENAIANTH-29JAN29-29JAN20</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXUSAIRANAGREEMENT" target="_blank" rel="noopener">KXUSAIRANAGREEMENT-27-27MAR</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXTRUMPPARDONS" target="_blank" rel="noopener">KXTRUMPPARDONS-29JAN21-RSMI</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXTRUMPPARDONS" target="_blank" rel="noopener">KXTRUMPPARDONS-29JAN21-PMIC</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXTRUMPPARDONS" target="_blank" rel="noopener">KXTRUMPPARDONS-29JAN21-MBOR</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXTRUMPPARDONS" target="_blank" rel="noopener">KXTRUMPPARDONS-29JAN21-LHOU</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXTRUMPPARDONS" target="_blank" rel="noopener">KXTRUMPPARDONS-29JAN21-KAND</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXTRUMPPARDONS" target="_blank" rel="noopener">KXTRUMPPARDONS-29JAN21-DJTR</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXTRUMPADMINLEAVE" target="_blank" rel="noopener">KXTRUMPADMINLEAVE-26DEC31-KHAS</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXTOPALBUMRECORDSWAG" target="_blank" rel="noopener">KXTOPALBUMRECORDSWAG-SWA-6</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXTOPALBUMRECORDSWAG" target="_blank" rel="noopener">KXTOPALBUMRECORDSWAG-SWA-4</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXSENATESEATSD" target="_blank" rel="noopener">KXSENATESEATSD-29-51</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXSENATESEATSD" target="_blank" rel="noopener">KXSENATESEATSD-29-50</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXSENATESEATSD" target="_blank" rel="noopener">KXSENATESEATSD-29-49</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXSENATESEATSD" target="_blank" rel="noopener">KXSENATESEATSD-29-48</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXSENATESEATSD" target="_blank" rel="noopener">KXSENATESEATSD-29-47</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXSENATESEATSD" target="_blank" rel="noopener">KXSENATESEATSD-29-46</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXSENATESEATSD" target="_blank" rel="noopener">KXSENATESEATSD-29-44</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXSENATESEATSD" target="_blank" rel="noopener">KXSENATESEATSD-29-42</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXSENATENYD" target="_blank" rel="noopener">KXSENATENYD-28-AOC</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXSCOTUSRESIGN" target="_blank" rel="noopener">KXSCOTUSRESIGN-29-SA</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXSCOTUSRESIGN" target="_blank" rel="noopener">KXSCOTUSRESIGN-29-NG</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXSCOTUSRESIGN" target="_blank" rel="noopener">KXSCOTUSRESIGN-29-JR</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXSCOTUSPOWER" target="_blank" rel="noopener">KXSCOTUSPOWER-29-29JAN20-R9-0</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXSCOTUSPOWER" target="_blank" rel="noopener">KXSCOTUSPOWER-29-29JAN20-R7-2</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXSCOTUSPOWER" target="_blank" rel="noopener">KXSCOTUSPOWER-29-29JAN20-R0-0</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXSBHEADLINE" target="_blank" rel="noopener">KXSBHEADLINE-26-TAY</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXSBHEADLINE" target="_blank" rel="noopener">KXSBHEADLINE-26-SAB</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXSBHEADLINE" target="_blank" rel="noopener">KXSBHEADLINE-26-DUA</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXSBHEADLINE" target="_blank" rel="noopener">KXSBHEADLINE-26-BIL</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXSBHEADLINE" target="_blank" rel="noopener">KXSBHEADLINE-26-BAD</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXRYDERCUPCAPTAIN" target="_blank" rel="noopener">KXRYDERCUPCAPTAIN-2027USA-ZJOH</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXRYDERCUPCAPTAIN" target="_blank" rel="noopener">KXRYDERCUPCAPTAIN-2027EUR-TBJO</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXRT" target="_blank" rel="noopener">KXRT-WER-60</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXRT" target="_blank" rel="noopener">KXRT-WER-55</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXRT" target="_blank" rel="noopener">KXRT-WER-50</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXRT" target="_blank" rel="noopener">KXRT-WER-45</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+<tr>2026-12-18 07:44:35<span class="tag skip">skip</span>H-Z-1-F<a href="https://kalshi.com/events/KXRT" target="_blank" rel="noopener">KXRT-DUNE-70</a>—<span class="src">per-rule entry cap (4) reached</span></tr>
+</tbody>
+</table></div>
+<p class="note">Every enter and skip is logged with structured reasoning; H-Z-2-F entries carry the F-043-02
+catalyst deviation flag. Full log: <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/paper-ledger.json" target="_blank" rel="noopener">paper-ledger.json</a>.</p>
+<h2>Actual demo account (read-only relay snapshot)</h2>
+<div class="tablewrap"><table class="sortable">
+<thead><tr><th>Field</th><th>Verified value</th><th>Source</th><th>As of</th></tr></thead>
+<tbody>
+<tr>Environmentdemo<a href="https://zencoryx1-kalshi-relay.vercel.app/api/health" target="_blank" rel="noopener">relay /api/health</a>2026-12-18T07:21:54Z</tr>
+<tr>Cash$4986.67<a href="https://zencoryx1-kalshi-relay.vercel.app/api/account/summary" target="_blank" rel="noopener">relay /api/account/summary</a>2026-12-18T07:21:54Z</tr>
+<tr>Portfolio value$7.07<a href="https://zencoryx1-kalshi-relay.vercel.app/api/account/summary" target="_blank" rel="noopener">relay /api/account/summary</a>2026-12-18T07:21:54Z</tr>
+<tr>Open positions5<a href="https://zencoryx1-kalshi-relay.vercel.app/api/account/summary" target="_blank" rel="noopener">relay /api/account/summary</a>2026-12-18T07:21:54Z</tr>
+<tr>Executed orders50<a href="https://zencoryx1-kalshi-relay.vercel.app/api/account/summary" target="_blank" rel="noopener">relay /api/account/summary</a>2026-12-18T07:21:54Z</tr>
+<tr>Auth configured / private routes lockedtrue / false<a href="https://zencoryx1-kalshi-relay.vercel.app/api/health" target="_blank" rel="noopener">relay /api/health</a>2026-12-18T07:21:54Z</tr>
+<tr>Position-level rows (ticker, size, price)</tr>
+</tbody>
+</table></div>
+      <p class="note">Position-level account rows are intentionally <strong>blank</strong> — they were not persisted
+      to a file this session (flagged F-043-07). The aggregates above were fetched live from the public sanitized
+      relay on 2026-12-18T07:21:54Z and are re-checkable at the linked URL. Entry-price feasibility caps for the loop:
+      min 0.01 / max 0.99 / max notional $5 per order — <a href="https://zencoryx1-kalshi-relay.vercel.app/api/demo-exec?action=health" target="_blank" rel="noopener">relay demo-exec health</a>.</p>
+</main>
+<footer class="site">
+  Data as of <strong>2026-12-18T07:44:35.057Z</strong> · generated by <code>scripts/session-043a4aeb/build-site.mjs</code><br>
+  Official sources: <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">fee schedule PDF</a> · <a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">fee rounding</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">get markets</a> · <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments</a><br>
+  <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/" target="_blank" rel="noopener">Repository</a> · <a href="verification.html">How every row was verified</a> · <a href="flagged.html">Flagged items</a>
+</footer>
+</body>
+</html>

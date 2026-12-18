@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Executive Summary · Zencoryx1 Kalshi Demo</title>
+<meta name="description" content="Session 043a4aeb: pre-registered Kalshi demo hypotheses, deterministic lab, 24/7 paper-trading loop. No strategy claimed profitable.">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="site">
+  <div class="brandrow">
+    <span class="brand">Zencoryx1 · Kalshi Demo Research<small>session 043a4aeb</small></span>
+    <span class="src">paper trading only — no orders placed</span>
+  </div>
+  <nav class="pages">
+    <a href="index.html">Home</a>
+    <a href="executive-summary.html" class="active" aria-current="page">Executive Summary</a>
+    <a href="analysis.html">Analysis</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="flagged.html">Flagged for Review</a>
+    <a href="limitations.html">Limitations</a>
+    <a href="interactivity.html">Interactivity</a>
+    <a href="verification.html">Verification</a>
+  </nav>
+</header>
+<main class="wrap">
+
+<h1>Executive Summary</h1>
+<div class="banner">
+  <strong>Claim:</strong> re-test three pre-registered hypotheses on committed Kalshi demo snapshots with a frozen
+  fee model and frozen statistical gates. Pre-registration: <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-043a4aeb/HYPOTHESIS.md" target="_blank" rel="noopener">HYPOTHESIS.md</a>
+  frozen at commit <code>b51a1cf</code> — <em>before</em> the first lab run (<code>1321719</code>).
+</div>
+<h2>Verdicts (pre-registered ladder applied mechanically)</h2>
+<div class="tablewrap"><table class="sortable">
+<thead><tr><th>ID</th><th>Claim</th><th>n</th><th>Mean net</th><th>Total net</th><th>Perm. p</th><th>Walk-fwd</th><th>LOEO</th><th>HHI</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><strong>H-Z-1</strong><span class="muted">Markets whose last observed YES price &gt;= 0.85 settle YES more often than price + taker fee implies (favorite-side convergence).</span>27<span class="num">-$0.4102</span><span class="num">-$11.0766</span><span class="num">0.999600</span><span class="tag ">fail</span><span class="tag ">fail</span>0.1807<span class="verdict rejected">REJECTED</span></tr>
+<tr><strong>H-Z-2</strong><span class="muted">Catalyst-less &gt;= $0.10 quote_mid swings confirmed by a two-sided book are overreactions; fading them to settlement has positive fee-adjusted expectancy.</span>13<span class="num">$0.1840</span><span class="num">$2.3926</span><span class="num">0.108789</span><span class="tag ">pass</span><span class="tag ">pass</span>0.2248<span class="verdict not-supported">NOT SUPPORTED</span></tr>
+<tr><strong>H-Z-3</strong><span class="muted">When same-timestamp YES-mid sums across &gt;= 3 legs of a resolved event reach &gt;= 1.05, the richest leg is overpriced; buying NO on it has positive fee-adjusted expectancy.</span>3<span class="num">$0.6204</span><span class="num">$1.8612</span><span class="num">0.242876</span><span class="tag ">pass</span><span class="tag ">pass</span>0.4740 <span class="tag ">HHI&gt;0.25</span><span class="verdict insufficient-sample">INSUFFICIENT_SAMPLE</span></tr>
+</tbody>
+</table></div>
+<p class="note">Ladder: n=0 → NOT TESTABLE · n&lt;10 → INSUFFICIENT_SAMPLE · mean≤0 → REJECTED · p≥0.05 → NOT SUPPORTED ·
+n≥30 + gates → ROBUST else PROMISING_LOW_N. ROBUST requires n≥30, permutation p&lt;0.05, both walk-forward folds
+positive, LOEO pass, HHI≤0.25 and slippage-tolerant means.</p>
+<div class="banner danger"><strong>Executive finding (verbatim from <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a>):</strong><br>Pre-registered re-test on committed demo snapshots (2026-12-18): H-Z-1: REJECTED (n=27, meanNet=$-0.4102) · H-Z-2: NOT SUPPORTED (n=13, meanNet=$0.184) · H-Z-3: INSUFFICIENT_SAMPLE (n=3, meanNet=$0.6204). No hypothesis reached ROBUST; profitability is NOT demonstrated on this data. Do not deploy capital on these signals.</div>
+<h2>What was run</h2>
+<ul class="tight">
+  <li><strong>Environment:</strong> demo · offline=true · data: 873 markets (99 finalized), 144 resolutions, 400 alerts, 2161 history observations across 125 tickers.</li>
+  <li><strong>Fee model:</strong> <code>ceil_to_0.0001(ceil_6dp(M * 0.07 * C * P * (1 - P))), C=1</code> — source <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">fee schedule PDF</a> · <a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">fee rounding</a>.</li>
+  <li><strong>Execution guard:</strong> entry price in [0.01, 0.99] — https://zencoryx1-kalshi-relay.vercel.app/api/demo-exec?action=health (caps verified live 2026-12-18) + https://docs.kalshi.com/api-reference/orders/create-order-v2.</li>
+  <li><strong>Guard exclusions:</strong> H-Z-1 3 rows, H-Z-2 0, H-Z-3 0 (all excluded rows are listed in the <a href="flagged.html">flagged log</a>).</li>
+  <li><strong>24/7 automation:</strong> <code>.github/workflows/session-043a4aeb.yml</code> runs a paper cycle every 30 minutes with lab-determinism, test and repo-check gates; entries settle with the official fee model as results arrive. Simulated only — issue #118 opt-in gates mean no session workflow can place an order.</li>
+</ul>
+<h2>What would change a verdict</h2>
+<p class="muted">Nothing short of new data and a re-run under the same frozen rules: the ladder, seeds
+(20261218 permutation / 20261219 bootstrap), thresholds and
+universes are pre-registered and enforced by <code>lab.mjs --check</code>. A verdict may only move upward through
+more sample size with all gates passing — never by editing thresholds after seeing results.</p>
+<h2>Prior work (for context, not re-claimed here)</h2>
+<div class="tablewrap"><table class="sortable">
+<thead><tr><th>Ref</th><th>Hypothesis (prior session)</th><th>Closed</th><th>Verdict</th><th>Source</th></tr></thead>
+<tbody>
+<tr><strong>H1</strong><span class="muted">Swing mean reversion (&quot;fade the move&quot;) — After a &gt;= $0.10 dislocation, buying the side that just got cheaper at the ask, only when the spread is &lt;= $0.06, is profitable after fees within a 15-minute ti…</span>48NOT SUPPORTED — negative expected value after costs on recorded data<a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/report.json" target="_blank" rel="noopener">report.json</a></tr>
+<tr><strong>H2</strong><span class="muted">Swing momentum (&quot;follow the move&quot;) — After a &gt;= $0.10 move, continuation is profitable: buy the side that moved at the ask, exit at +$0.12 / -$0.06 / 30 minutes / resolution.</span>62NOT SUPPORTED — negative expected value after costs on recorded data<a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/report.json" target="_blank" rel="noopener">report.json</a></tr>
+<tr><strong>H3</strong><span class="muted">Execution-quality filtered moves (high-ROI heuristic) — Restricting momentum entries to execution-quality candidates (spread &lt;= $0.08, &gt;= 50 contracts 24h volume, &lt;= 72h to close, &gt;= 100% gross winning payoff) raises…</span>0NOT TESTABLE — 0 trades passed the pre-registered rule on recorded data (data gap, not a profit verdict)<a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/report.json" target="_blank" rel="noopener">report.json</a></tr>
+</tbody>
+</table></div>
+<p class="note">See also the <a href="../session-eed557b7/index.html" target="_blank" rel="noopener">session eed557b7 site</a> and the
+<a href="../kalshi-live/index.html" target="_blank" rel="noopener">kalshi-live desk</a> for earlier sessions' own pages.</p>
+</main>
+<footer class="site">
+  Data as of <strong>2026-12-18T07:44:35.057Z</strong> · generated by <code>scripts/session-043a4aeb/build-site.mjs</code><br>
+  Official sources: <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">fee schedule PDF</a> · <a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">fee rounding</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">get markets</a> · <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments</a><br>
+  <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/" target="_blank" rel="noopener">Repository</a> · <a href="verification.html">How every row was verified</a> · <a href="flagged.html">Flagged items</a>
+</footer>
+</body>
+</html>

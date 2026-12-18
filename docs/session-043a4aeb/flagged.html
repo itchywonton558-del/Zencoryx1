@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flagged for Review · Zencoryx1 Kalshi Demo</title>
+<meta name="description" content="Session 043a4aeb: pre-registered Kalshi demo hypotheses, deterministic lab, 24/7 paper-trading loop. No strategy claimed profitable.">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="site">
+  <div class="brandrow">
+    <span class="brand">Zencoryx1 · Kalshi Demo Research<small>session 043a4aeb</small></span>
+    <span class="src">paper trading only — no orders placed</span>
+  </div>
+  <nav class="pages">
+    <a href="index.html">Home</a>
+    <a href="executive-summary.html">Executive Summary</a>
+    <a href="analysis.html">Analysis</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="flagged.html" class="active" aria-current="page">Flagged for Review</a>
+    <a href="limitations.html">Limitations</a>
+    <a href="interactivity.html">Interactivity</a>
+    <a href="verification.html">Verification</a>
+  </nav>
+</header>
+<main class="wrap">
+
+<h1>Flagged for Review</h1>
+<p class="muted">Irregularities, deviations and blanks discovered during line-by-line verification. Flagged items do
+not block publication, but each one carries a status and a manual-review action.</p>
+<div class="tablewrap"><table class="sortable">
+<thead><tr><th>ID</th><th>Type</th><th>Description</th><th>Status</th><th>Source / action</th></tr></thead>
+<tbody>
+<tr>F-01<span class="tag irregularity">irregularity</span>Demo API credentials (key id + Ed25519 private key) were exposed in the session prompt. Treated as compromised: never written to tracked files, never used for authenticated calls from the sandbox.OPEN — rotation advisory stands<a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener">COORDINATION.md claim section</a></tr>
+<tr>F-043-01<span class="tag finding">finding</span>H-Z-1 pre-registered hypothesis REJECTED (n=27, mean -$0.4102, p=0.999600). Published as-is; no re-tuning.RECORDED<a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>F-043-02<span class="tag irregularity">irregularity</span>H-Z-2 requires a catalyst/news confirmation that cannot be verified inside an offline snapshot loop. Forward H-Z-2-F trades are executed with the deviation recorded on every trade and decision row.OPEN — inherent loop limitation<a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-043a4aeb/HYPOTHESIS.md" target="_blank" rel="noopener">HYPOTHESIS.md</a></tr>
+<tr>F-043-03<span class="tag finding">finding</span>H-Z-3 n=3 < 10 → INSUFFICIENT_SAMPLE (100 qualifying groups exist; window/cap constraints limit entries). Not a profit verdict.OPEN — needs more data<a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>F-043-04<span class="tag irregularity">irregularity</span>Account numbers come from a third-party public relay projection of the demo account (sanitized), not an official Kalshi statement. Aggregates re-verified live 2026-12-18T07:21:54Z.OPEN — use official statements for anything material<a href="https://zencoryx1-kalshi-relay.vercel.app/api/account/summary" target="_blank" rel="noopener">relay source</a></tr>
+<tr>F-043-05<span class="tag irregularity">irregularity</span>Fee-schedule PDF summary table (1-contract column) shows whole-cent round-ups (e.g. $0.02 at P=$0.50) while the formula + fee_rounding doc + live-observed $0.0674 reconcile to the $0.0001 grid. The lab uses the formula (empirically verified).OPEN — manual review of PDF table vs formula suggested<a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">PDF</a> · <a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">rounding doc</a></tr>
+<tr>F-043-06<span class="tag finding">finding</span>Execution guard excluded 3 H-Z-1 rows with last > 0.99 (0.995 / 0.997 / 0.999). All three settled YES, so the exclusion is conservative for the rejection. Recorded as post-run amendment (restriction only — no threshold, gate or seed changed).RECORDED<a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-043a4aeb/HYPOTHESIS.md" target="_blank" rel="noopener">amendment</a></tr>
+<tr>F-043-07<span class="tag irregularity">irregularity</span>Position-level rows of the actual demo account were not persisted this session; only relay aggregates are published (blank row on the Portfolio page).OPEN — live-mode paper-run writes actual-account.json on first live cycle<a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener">claim Z-3/Z-5</a></tr>
+<tr>F-043-08<span class="tag policy">policy</span>Blank cells anywhere on this site mean: no official source verified the value. Nothing is inferred. Every blank is listed here.POLICY — standing<a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-043a4aeb/HYPOTHESIS.md" target="_blank" rel="noopener">verification rule</a></tr>
+<tr>prior<span class="tag finding">finding</span>Earlier sessions maintain their own flagged logs (credentials, data gaps, execution findings).SEE THEIR PAGES<a href="../kalshi-live/flagged.html" target="_blank" rel="noopener">kalshi-live flagged</a> · <a href="../session-eed557b7/flagged.html" target="_blank" rel="noopener">eed557b7 flagged</a></tr>
+</tbody>
+</table></div>
+<h2>Manual review checklist</h2>
+<ul class="tight">
+  <li>F-01: rotate the exposed demo credentials in the Kalshi dashboard and re-issue keys (owner action).</li>
+  <li>F-043-05: reconcile the PDF summary table against the formula with a Kalshi support answer before quoting table values.</li>
+  <li>F-043-07: confirm position-level rows on the first live-mode cycle (<code>data/session-043a4aeb/actual-account.json</code>).</li>
+  <li>F-043-02: if catalyst data becomes available (news feed connector), re-test H-Z-2 with the confirmation step included.</li>
+</ul>
+</main>
+<footer class="site">
+  Data as of <strong>2026-12-18T07:44:35.057Z</strong> · generated by <code>scripts/session-043a4aeb/build-site.mjs</code><br>
+  Official sources: <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">fee schedule PDF</a> · <a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">fee rounding</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">get markets</a> · <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments</a><br>
+  <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/" target="_blank" rel="noopener">Repository</a> · <a href="verification.html">How every row was verified</a> · <a href="flagged.html">Flagged items</a>
+</footer>
+</body>
+</html>

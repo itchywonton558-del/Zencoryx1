@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verification · Zencoryx1 Kalshi Demo</title>
+<meta name="description" content="Session 043a4aeb: pre-registered Kalshi demo hypotheses, deterministic lab, 24/7 paper-trading loop. No strategy claimed profitable.">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="site">
+  <div class="brandrow">
+    <span class="brand">Zencoryx1 · Kalshi Demo Research<small>session 043a4aeb</small></span>
+    <span class="src">paper trading only — no orders placed</span>
+  </div>
+  <nav class="pages">
+    <a href="index.html">Home</a>
+    <a href="executive-summary.html">Executive Summary</a>
+    <a href="analysis.html">Analysis</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="flagged.html">Flagged for Review</a>
+    <a href="limitations.html">Limitations</a>
+    <a href="interactivity.html">Interactivity</a>
+    <a href="verification.html" class="active" aria-current="page">Verification</a>
+  </nav>
+</header>
+<main class="wrap">
+
+<h1>Verification</h1>
+<div class="banner ok">
+  <strong>Row policy:</strong> every table row either links to an official source (kalshi.com event page,
+  external-api.demo.kalshi.co REST URL, docs.kalshi.com, or the read-only relay) or is intentionally blank and
+  listed in <a href="flagged.html">Flagged for Review</a>. Nothing is inferred. Aggregates computed by the lab are
+  tagged <em>derived</em> and link to the exact JSON they come from — reproducible with the commands below.
+</div>
+<h2>Official sources used</h2>
+<div class="tablewrap"><table class="sortable">
+<thead><tr><th>URL</th><th>What it verified</th><th>Fetched</th></tr></thead>
+<tbody>
+<tr><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">docs.kalshi.com/getting_started/api_environments</a>Demo REST bases (external-api.demo.kalshi.co recommended), demo WS URL, credentials not shared with production2026-12-18</tr>
+<tr><a href="https://docs.kalshi.com/getting_started/quick_start_market_data" target="_blank" rel="noopener">docs.kalshi.com/getting_started/quick_start_market_data</a>Market-data endpoints need no auth at the external-api base; cached short time2026-12-18</tr>
+<tr><a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">docs.kalshi.com/getting_started/fee_rounding</a>Six-decimal fees, direct members aligned to $0.0001, fee accumulator per order2026-12-18</tr>
+<tr><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">kalshi.com/docs/kalshi-fee-schedule.pdf</a>Taker formula round_up(M·0.07·C·P·(1−P)), maker 0.0175, no settlement fee, multipliers KXBTCY/KXCITRINI=0 (eff. 2026-07-07)2026-12-18</tr>
+<tr><a href="https://external-api.demo.kalshi.co/trade-api/v2/exchange/status" target="_blank" rel="noopener">external-api.demo.kalshi.co/trade-api/v2/exchange/status</a>exchange_active=true, trading_active=true (live probe)2026-12-18</tr>
+<tr><a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">docs.kalshi.com/api-reference/market/get-markets</a>GET /markets fields used by the tables; status filter values2026-12-18</tr>
+<tr><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">docs.kalshi.com/api-reference/orders/create-order-v2</a>POST /portfolio/events/orders, side bid/ask, fixed-point strings, 201≠resting (check remaining_count)2026-12-18</tr>
+<tr><a href="https://zencoryx1-kalshi-relay.vercel.app/api/account/summary" target="_blank" rel="noopener">zencoryx1-kalshi-relay.vercel.app/api/account/summary</a>Sanitized demo-account aggregates: cash, portfolio value, position count, executed orders2026-12-18T07:21:54Z</tr>
+<tr><a href="https://zencoryx1-kalshi-relay.vercel.app/api/health" target="_blank" rel="noopener">zencoryx1-kalshi-relay.vercel.app/api/health</a>authConfigured=true, privateRoutesLocked=false, environment=demo2026-12-18T07:21:54Z</tr>
+<tr><a href="https://zencoryx1-kalshi-relay.vercel.app/api/demo-exec?action=health" target="_blank" rel="noopener">zencoryx1-kalshi-relay.vercel.app/api/demo-exec?action=healt…</a>Entry caps: minPrice 0.01, maxPrice 0.99, max orders/count/notional per call2026-12-18T07:21:54Z</tr>
+<tr><a href="https://docs.github.com/en/pages/..." target="_blank" rel="noopener">docs.github.com/en/pages/...</a>Pages publishing sources (branch or Actions); workflow GITHUB_TOKEN commits do not retrigger Pages2026-12-18</tr>
+</tbody>
+</table></div>
+<h2>Determinism evidence</h2>
+<ul class="tight">
+  <li><code>b51a1cf</code> — HYPOTHESIS.md frozen <strong>before</strong> any lab output existed in git.</li>
+  <li><code>1321719</code> — first lab run (verdicts as published today).</li>
+  <li><code>709ac6b</code> — fee-ceiling fix (0.06734→0.0674) with exact-rational re-verification; verdicts unchanged.</li>
+  <li>CI gate: <code>node scripts/session-043a4aeb/lab.mjs --check</code> must pass before every paper cycle.</li>
+</ul>
+<h2>Test suites</h2>
+<div class="tablewrap"><table class="sortable">
+<thead><tr><th>Area</th><th>What it proves</th><th>File</th></tr></thead>
+<tbody>
+<tr>lab fee exactnesstakerFee vs exact rationals incl. 0.06734→0.0674 ceiling<code>tests/session-043a4aeb-lab.test.mjs</code></tr>
+<tr>determinismlab --check byte-for-byte + in-process rerun equals committed verdicts<code>tests/session-043a4aeb-lab.test.mjs</code></tr>
+<tr>no lookaheadevery lab trade uses a final recorded result from data/live<code>tests/session-043a4aeb-lab.test.mjs</code></tr>
+<tr>verdict ladderladder re-derived from n/mean/p/gates matches published verdicts<code>tests/session-043a4aeb-lab.test.mjs</code></tr>
+<tr>pre-reg orderHYPOTHESIS.md first commit precedes lab-results.json (full clone)<code>tests/session-043a4aeb-lab.test.mjs</code></tr>
+<tr>signal caps &amp; idempotencyper-rule/per-cycle caps, re-entry blocks, deterministic fixtures<code>tests/session-043a4aeb-paper.test.mjs</code></tr>
+<tr>settlement mathwin/loss net = payout − entry − official fee<code>tests/session-043a4aeb-paper.test.mjs</code></tr>
+<tr>cash invariantescrow recompute passes paper-run --check on the committed ledger<code>tests/session-043a4aeb-paper.test.mjs</code></tr>
+<tr>reasoning completenessevery ledger trade has reasoning, category, direction, official source<code>tests/session-043a4aeb-paper.test.mjs</code></tr>
+<tr>site freshnessbuild-site --check: published pages byte-match committed JSON<code>scripts/session-043a4aeb/build-site.mjs --check</code></tr>
+</tbody>
+</table></div>
+<p class="note">All of the above run inside <code>npm run check</code> (wired as
+<code>check:session-043a4aeb</code>) on every push and every CI cycle.</p>
+<h2>Re-verify yourself</h2>
+<details open>
+<pre><code>node scripts/session-043a4aeb/lab.mjs --check        # frozen lab output
+node scripts/session-043a4aeb/paper-run.mjs --check  # ledger invariants
+node --test tests/session-043a4aeb-lab.test.mjs tests/session-043a4aeb-paper.test.mjs
+node scripts/session-043a4aeb/build-site.mjs --check  # pages match data
+npm run check                                         # full repo gates</code></pre>
+</details>
+<h2>Fee reconciliation (worked example)</h2>
+<ul class="tight">
+  <li>Formula: <code>ceil_to_0.0001(ceil_6dp(M · 0.07 · C · P · (1 − P)))</code> with C=1 per contract.</li>
+  <li>5 contracts @ P=$0.26 → 0.07·5·0.26·0.74 = 0.06734 → ceil to the $0.0001 grid = <strong>$0.0674</strong> — exactly the fee observed on the demo account (reconciled by session fc965e31).</li>
+  <li>P=$0.50 → 0.0175 (PDF summary table shows $0.02 — flagged F-043-05; formula + live observation govern).</li>
+  <li>KXBTCY / KXCITRINI multipliers M=0 → fee $0.00 (official PDF).</li>
+</ul>
+</main>
+<footer class="site">
+  Data as of <strong>2026-12-18T07:44:35.057Z</strong> · generated by <code>scripts/session-043a4aeb/build-site.mjs</code><br>
+  Official sources: <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">fee schedule PDF</a> · <a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">fee rounding</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">get markets</a> · <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments</a><br>
+  <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/" target="_blank" rel="noopener">Repository</a> · <a href="verification.html">How every row was verified</a> · <a href="flagged.html">Flagged items</a>
+</footer>
+</body>
+</html>
