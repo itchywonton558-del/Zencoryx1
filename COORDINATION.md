@@ -3148,3 +3148,20 @@ Claim: isolated execution-evidence acceptance audit (`reports/03ce53fc/`, `scrip
 
 - **Scope note / handoff (A7-08):** the optional legacy `tests/session-ffe0fb23-quote-entry-audit.test.mjs` run failed because its frozen alert is absent from the refreshed `data/live/alerts.json`. This is a stale-fixture handoff, not authorization to edit the FFE session's test, script, result, or collector data. The finding is published in the A7 Flagged for Review register; the FFE owner must rebase or deliberately archive that fixture.
 - **Scope note / handoff (A7-09):** PR #197's inherited `evaluate` job failed because session `8e42d440` verification hashes and generated account output are stale after concurrent live/research snapshot commits. A7 did not edit those files. The owner must refresh or snapshot-pin that session's evidence; A7's own validate/offline checks and Flagged for Review entry are separate.
+
+## Arena Session `06d0df4b` — GitHub-only automation freshness and strategy-safety audit (2026-12-18)
+- **Session ID:** `06d0df4b`. **Branch:** `arena/06d0df4b-zencoryx1`, fixed by Arena from `0d39310c992f8d6bddcf41f80251e538c86c3db1` on `main`. All changes, commits, push, and any PR stay on this branch. The requested session-named worktree/branch cannot be used under the platform's fixed-branch constraint.
+- **Coordination review:** read the existing board through the last completed session record (`ffe0fb23`, PRs #177/#178). No newer task rows or active ownership were present in the checked-out board. This is a focused, additive GitHub-only operational audit; it does not change production workflow behavior, shared data, existing strategy verdicts, or secret settings.
+- **Tool boundary:** GitHub only (`git`/`gh` and checked-out GitHub-hosted repository files). No Vercel connector, external-app connector, Kalshi request, or authenticated account operation will be used. The private-key material included in the request is treated as compromised: do not reproduce, store, test, or use it; recommend revoke/rotate.
+- **Claimed scope:**
+  - `COORDINATION.md` (append-only claim, evidence, completion and PR/Pages record)
+  - new `scripts/session-06d0df4b/**`, `tests/session-06d0df4b.test.mjs`, `data/session-06d0df4b/**`, `docs/session-06d0df4b/**`
+  - one additive link to the new audit in root `index.html` (final integration only)
+  - **Not touched:** `.github/workflows/**`, `scripts/kalshi/**`, `scripts/strategy-lab/**`, `data/live/**`, `docs/kalshi-live/data/**`, other sessions' files, any API keys/secrets, live or demo account.
+- **Tasks:**
+  | Task | Status | Owner | Files | Notes |
+  |---|---|---|---|---|
+  | GHA-1 Claim and review repository/board | in progress | 06d0df4b | `COORDINATION.md` | Initial claim committed before implementation. |
+  | GHA-2 Verify GitHub automation freshness, demo-order gates, and current run evidence | unclaimed | 06d0df4b | `scripts/session-06d0df4b/**`, `data/session-06d0df4b/**`, `tests/session-06d0df4b.test.mjs` | GitHub workflow files and GitHub Actions run metadata only; no Kalshi API. |
+  | GHA-3 Publish source-linked executive audit and review flags | unclaimed | `docs/session-06d0df4b/**`, `index.html` (one additive link) | Leave unavailable values blank; distinguish configured schedules from observed execution; no profitability claim. |
+  | GHA-4 Run checks, open PR, merge only if healthy, verify Pages | unclaimed | claimed scope + `COORDINATION.md` | If required checks/Pages fail, fix or leave unmerged and document why. |
