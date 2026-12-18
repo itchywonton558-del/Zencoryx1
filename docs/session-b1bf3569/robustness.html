@@ -60,13 +60,15 @@
 <div id="rb-a1"></div>
 <p class="small">KXLINKPERP1 is deliberately <em>not</em> adjusted: its swings are not a persistent level shift, so they stay in the data and are flagged instead.</p>
 
+<h2>An unplanned second download</h2>
+<p>Forty-two minutes after the first download a workflow trigger fetched the whole history again (run 50256892262; the trigger has been removed and the second dataset was not adopted). Evaluating the same frozen rules on it gives <b>the same verdict for all five rules</b>, but the totals move: XA-H1 +$1,191 → +$1,210, XA-H2 +$1,058 → +$1,174, XA-H3 −$3,245 → −$2,901, XA-H4 +$563 → +$1,030, XA-H5 +$247 → +$285. Most of that movement is the depth cost, which is measured once per download from the order book of that moment. It is a reminder to read the dollar totals as rough. Evidence: <a href="../../data/session-b1bf3569/research/recollection-check.json">recollection-check.json</a>.</p>
 <h2>Data and method</h2>
 <div class="card" id="rb-universe"></div>
 <p class="small">Method in one paragraph: rules are evaluated at the close of each hourly bar using earlier data only; orders fill at the next bar’s opening bid or ask; funding prints are booked from the public history with the assumed sign; daily net P&amp;L is tested with a moving-block bootstrap (block 3 days, 10,000 resamples) and Holm–Bonferroni across the five rules. Code: <a href="../../scripts/session-b1bf3569/lib/engine.mjs">lib/engine.mjs</a>, <a href="../../scripts/session-b1bf3569/research.mjs">research.mjs</a>; tests: <a href="../../tests/session-b1bf3569-engine.test.mjs">engine tests</a>; raw results: <a href="../../data/session-b1bf3569/research/results.json">results.json</a>.</p>
 </main>
 <footer><div class="in">
 <div>Session b1bf3569 · Kalshi <b>demo</b> exchange (mock funds) · trades shown are <b>simulated paper trades</b> unless a row says “demo order” · not investment advice · nothing here is evidence about real markets.</div>
-<div>Data: public Kalshi demo API (<a href="https://docs.kalshi.com/margin" target="_blank" rel="noopener noreferrer">official perps documentation</a>). Rules frozen 2026-12-18T07:50:00Z · registry sha256 <code>1fe360b6b8136862…</code> · pages built 2026-12-18T08:30Z.</div>
+<div>Data: public Kalshi demo API (<a href="https://docs.kalshi.com/margin" target="_blank" rel="noopener noreferrer">official perps documentation</a>). Rules frozen 2026-12-18T07:50:00Z · registry sha256 <code>1fe360b6b8136862…</code> · pages built 2026-12-18T08:31Z.</div>
 <div>Elsewhere in this repository: <a href="../../index.html">site hub</a> · <a href="../terminal/index.html">canonical live terminal (event contracts)</a> · <a href="../kalshi-live/executive-summary.html">desk executive summary</a> · <a href="../kalshi-live/flagged.html">desk review flags</a> · <a href="../session-873e53ce/index.html">perps evidence (session 873e53ce)</a> · <a href="../session-8e42d440/dashboard.html">acceptance dashboard (session 8e42d440)</a> · <a href="../session-9f1c13dc/coverage.html">coverage map (session 9f1c13dc)</a></div>
 </div></footer>
 <script src="app.js"></script>
