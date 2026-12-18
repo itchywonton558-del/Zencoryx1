@@ -2987,3 +2987,4 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 
 ### efbd3a5a — 2026-12-18 07:11 UTC | in progress
 Fixed Arena branch arena/efbd3a5a-zencoryx1. Isolated strategy stress replay and executive/flagged dashboard: scripts/efbd.mjs, reports/efbd.html, COORDINATION.md. No shared navigation edits; request final integrator link reports/efbd.html.
+EFBD replay done: node scripts/efbd.mjs checked 65 market URL patterns, counts and net reconciliation against [frozen lab](https://github.com/itchywonton558-del/Zencoryx1/blob/0d39310/scripts/session-eed557b7/lab.mjs). npm run check passed. Needs review: topic clustering, midpoint execution, external verification, exposed credential and scheduling limitations in reports/efbd.html#flags. Isolated report integration only; other PR scopes untouched.
