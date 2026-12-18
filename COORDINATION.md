@@ -3153,15 +3153,15 @@ Claim: isolated execution-evidence acceptance audit (`reports/03ce53fc/`, `scrip
 - **Session ID:** `06d0df4b`. **Branch:** `arena/06d0df4b-zencoryx1`, fixed by Arena from `0d39310c992f8d6bddcf41f80251e538c86c3db1` on `main`. All changes, commits, push, and any PR stay on this branch. The requested session-named worktree/branch cannot be used under the platform's fixed-branch constraint.
 - **Coordination review:** read the existing board through the last completed session record (`ffe0fb23`, PRs #177/#178). No newer task rows or active ownership were present in the checked-out board. This is a focused, additive GitHub-only operational audit; it does not change production workflow behavior, shared data, existing strategy verdicts, or secret settings.
 - **Tool boundary:** GitHub only (`git`/`gh` and checked-out GitHub-hosted repository files). No Vercel connector, external-app connector, Kalshi request, or authenticated account operation will be used. The private-key material included in the request is treated as compromised: do not reproduce, store, test, or use it; recommend revoke/rotate.
-- **Claimed scope:**
+- **Claimed scope (revised after checking live GitHub PR #180):**
   - `COORDINATION.md` (append-only claim, evidence, completion and PR/Pages record)
   - new `scripts/session-06d0df4b/**`, `tests/session-06d0df4b.test.mjs`, `data/session-06d0df4b/**`, `docs/session-06d0df4b/**`
-  - one additive link to the new audit in root `index.html` (final integration only)
-  - **Not touched:** `.github/workflows/**`, `scripts/kalshi/**`, `scripts/strategy-lab/**`, `data/live/**`, `docs/kalshi-live/data/**`, other sessions' files, any API keys/secrets, live or demo account.
+  - **No shared navigation/index edits in this task.** The current in-progress session `efbd3a5a` requests final integration of `reports/efbd.html`; its PR #180 is open. Once both independent outputs are ready, request a single final integration link for both reports rather than editing `index.html` here.
+  - **Not touched:** `.github/workflows/**`, `scripts/kalshi/**`, strategy/backtest/replay code or findings, `data/live/**`, `docs/kalshi-live/data/**`, other sessions' files, any API keys/secrets, live or demo account. Scope is limited to GitHub Actions schedule/run evidence and whether existing gates are configured; no strategy efficacy analysis (avoids overlap with PR #180).
 - **Tasks:**
   | Task | Status | Owner | Files | Notes |
   |---|---|---|---|---|
-  | GHA-1 Claim and review repository/board | in progress | 06d0df4b | `COORDINATION.md` | Initial claim committed before implementation. |
-  | GHA-2 Verify GitHub automation freshness, demo-order gates, and current run evidence | unclaimed | 06d0df4b | `scripts/session-06d0df4b/**`, `data/session-06d0df4b/**`, `tests/session-06d0df4b.test.mjs` | GitHub workflow files and GitHub Actions run metadata only; no Kalshi API. |
-  | GHA-3 Publish source-linked executive audit and review flags | unclaimed | `docs/session-06d0df4b/**`, `index.html` (one additive link) | Leave unavailable values blank; distinguish configured schedules from observed execution; no profitability claim. |
+  | GHA-1 Claim and review repository/board | done | 06d0df4b | `COORDINATION.md` | Initial claim committed before implementation; inspected live PR #180 and session `efbd3a5a` scope. |
+  | GHA-2 Verify scheduled automation and demo-order gates using GitHub only | in progress | `scripts/session-06d0df4b/**`, `data/session-06d0df4b/**`, `tests/session-06d0df4b.test.mjs` | GitHub workflow files and Actions run metadata only; no Kalshi API or strategy replay. |
+  | GHA-3 Publish source-linked executive audit and review flags | unclaimed | `docs/session-06d0df4b/**` | Leave unavailable values blank; distinguish configured schedules from observed execution; no profitability claim. |
   | GHA-4 Run checks, open PR, merge only if healthy, verify Pages | unclaimed | claimed scope + `COORDINATION.md` | If required checks/Pages fail, fix or leave unmerged and document why. |
