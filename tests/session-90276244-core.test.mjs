@@ -154,11 +154,21 @@ test('complete-scan scanner is bounded, rotates without duplicates and rejects s
   const contracts = JSON.parse(fs.readFileSync(new URL('../docs/terminal/data/live-contracts.json', import.meta.url)));
   const now = Date.parse(snapshot.meta.generated_at) + 1000;
   const a = prepareUniverse(snapshot, contracts, now, 0), b = prepareUniverse(snapshot, contracts, now, a.nextCursor);
-  assert.equal(a.leaders, 25);
+  const eventTickers = new Set((snapshot.events || []).map((event) => event.event_ticker));
+  const eligibleLeaderEvents = new Set([
+    ...(snapshot.markets || []),
+    ...Object.values(contracts.contracts || {}).flat(),
+  ].filter((row) => row?.ticker && row.status === 'active' && row.market_type === 'binary' &&
+    eventTickers.has(row.event_ticker) && scopeTopic(row)).map((row) => row.event_ticker));
+  assert.equal(a.leaders, eligibleLeaderEvents.size);
+  assert.ok(a.leaders > 0 && a.leaders <= snapshot.events.length);
+  assert.equal(new Set(a.markets.slice(0, a.leaders).map((m) => m.event_ticker)).size, a.leaders);
   assert.ok(a.universe > 500 && a.markets.length <= 60);
   assert.equal(new Set(a.markets.map((m) => m.ticker)).size, a.markets.length);
   assert.ok(a.markets.every((m) => scopeTopic(m)));
-  assert.ok(b.markets.slice(25).every((m) => !a.markets.slice(25).some((x) => x.ticker === m.ticker)));
+  const firstRotatingBatch = a.markets.slice(a.leaders);
+  const secondRotatingBatch = b.markets.slice(b.leaders);
+  assert.ok(secondRotatingBatch.every((m) => !firstRotatingBatch.some((x) => x.ticker === m.ticker)));
   assert.throws(() => prepareUniverse(snapshot, contracts, now + 11 * 60_000, 0), /stale/);
 });
 

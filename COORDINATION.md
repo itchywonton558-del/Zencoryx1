@@ -2998,8 +2998,14 @@ EFBD replay done: node scripts/efbd.mjs checked 65 market URL patterns, counts a
 | Task | Status | Owner | Files | Notes |
 |---|---|---|---|---|
 | E311-1 inspect board, open scopes and reproduce tests | done | e3118877 | `COORDINATION.md` | Checked open PR file lists; full check passed after `npm ci`; targeted suite reproduced 1 stale count assertion (61/62). |
-| E311-2 correct snapshot-dependent scanner assertions | in progress | e3118877 | `tests/session-90276244-core.test.mjs` | Derive distinct leader count/cursor boundary from fixture semantics; retain scanner invariant checks. |
-| E311-3 rerun targeted and full verification, PR/Pages record | unclaimed | e3118877 | `tests/session-90276244-core.test.mjs`, `COORDINATION.md` | Must pass before PR; report external live trading state as unverified. |
+| E311-2 correct snapshot-dependent scanner assertions | done | e3118877 | `tests/session-90276244-core.test.mjs` | Derives eligible leader count from active in-scope fixture rows; checks unique leader events and derives rotation slicing from leader counts. |
+| E311-3 rerun targeted and full verification, PR/Pages record | in progress | e3118877 | `tests/session-90276244-core.test.mjs`, `COORDINATION.md` | Targeted demo/strategy suite 62/62; `npm run check` PASS; PR/Pages record pending. |
 
 ### E311 rebase note (2026-12-18)
-- `git pull --rebase origin main` encountered an append-only `COORDINATION.md` conflict with concurrent session `efbd3a5a`. Resolved by preserving both records verbatim; no concurrent session text was discarded.
+- `git pull --rebase origin main` encountered append-only `COORDINATION.md` conflicts with concurrent session `efbd3a5a` and a later E311 progress append. Resolved by preserving the concurrent session's record, recording the resolution, and retaining the E311 completion evidence; no other session text was discarded.
+
+### E311 verification — test correction completed (2026-12-18)
+- The source fixture has 25 reported event rows, but `prepareUniverse` returns only 24 eligible leader events after active/binary/topic-scope filtering; a fixed test expectation incorrectly equated those different quantities. The test now derives the expected eligible event set from the committed fixture and uses the resulting leader count, rather than `25`, for leader and rotation boundaries. The implementation and live/paper trading configuration were not changed.
+- **Verification:** `node --test tests/session-90276244-core.test.mjs` passed 14/14; combined demo/strategy targeted suite passed 62/62; `npm run check` passed (76 JS files, 299 HTML documents, 3,941 relative links, 0 broken; terminal 39/39, research 24/24, connector snapshot 7/7, event ledger 5/5); `git diff --check` passed. A harmless pre-existing Node module-type warning appeared.
+- **GitHub review links:** [scanner test](https://github.com/itchywonton558-del/Zencoryx1/blob/main/tests/session-90276244-core.test.mjs), [snapshot fixture](https://github.com/itchywonton558-del/Zencoryx1/tree/main/docs/terminal/data).
+- No live account probe, Kalshi API call, trade/order, or external connector action was performed. No claim is made here about current account state, deployment health, or strategy profitability.
