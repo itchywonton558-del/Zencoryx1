@@ -2988,3 +2988,18 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 ### efbd3a5a — 2026-12-18 07:11 UTC | in progress
 Fixed Arena branch arena/efbd3a5a-zencoryx1. Isolated strategy stress replay and executive/flagged dashboard: scripts/efbd.mjs, reports/efbd.html, COORDINATION.md. No shared navigation edits; request final integrator link reports/efbd.html.
 EFBD replay done: node scripts/efbd.mjs checked 65 market URL patterns, counts and net reconciliation against [frozen lab](https://github.com/itchywonton558-del/Zencoryx1/blob/0d39310/scripts/session-eed557b7/lab.mjs). npm run check passed. Needs review: topic clustering, midpoint execution, external verification, exposed credential and scheduling limitations in reports/efbd.html#flags. Isolated report integration only; other PR scopes untouched.
+
+## Arena Session `e3118877` — current-branch test drift correction (2026-12-18)
+- **Session ID:** `e3118877`; **branch:** `arena/e3118877-zencoryx1` (fixed by Arena; all work and any PR remain on this branch).
+- **Claim:** after reading the coordination board and checking open PR file scopes (#119, #120, #84, #76), claim only the stale fixture-dependent assertion in `tests/session-90276244-core.test.mjs` plus this append-only coordination record. No open PR touches the test file. Existing cross-app, live account, integration/nav and strategy-execution scopes are not claimed.
+- **Reason:** baseline full `npm run check` could not begin because lockfile dependencies were not installed. `npm ci` installed pinned packages (0 reported vulnerabilities). After that, `npm run check` passed, but additional targeted tests exposed one failure: a test hardcodes 25 “leaders” and a cursor boundary, whereas the current checked-in snapshot produces 24 distinct eligible leader events. The snapshot advertises 25 events; not all meet the scanner's active/in-scope eligibility rules. Scope is limited to making those test expectations derive from the fixture and validating leader/cursor behavior without fabricated counts.
+- **Use boundary:** GitHub repository/workflow/local test evidence only. No external app connector, Kalshi endpoint, credential, signed request, order or live-account action is used. The pasted Demo private key is treated as exposed and is not copied or used; revoke/rotate it before any future authenticated use.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| E311-1 inspect board, open scopes and reproduce tests | done | e3118877 | `COORDINATION.md` | Checked open PR file lists; full check passed after `npm ci`; targeted suite reproduced 1 stale count assertion (61/62). |
+| E311-2 correct snapshot-dependent scanner assertions | in progress | e3118877 | `tests/session-90276244-core.test.mjs` | Derive distinct leader count/cursor boundary from fixture semantics; retain scanner invariant checks. |
+| E311-3 rerun targeted and full verification, PR/Pages record | unclaimed | e3118877 | `tests/session-90276244-core.test.mjs`, `COORDINATION.md` | Must pass before PR; report external live trading state as unverified. |
+
+### E311 rebase note (2026-12-18)
+- `git pull --rebase origin main` encountered an append-only `COORDINATION.md` conflict with concurrent session `efbd3a5a`. Resolved by preserving both records verbatim; no concurrent session text was discarded.
