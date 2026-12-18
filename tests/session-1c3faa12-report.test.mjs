@@ -54,7 +54,12 @@ test('integration status never fabricates remote evidence or account activity', 
   assert.equal(status.account.balance, null);
   assert.equal(status.account.realizedPnl, null);
   assert.equal(status.sharedNavigation, 'NOT_EDITED');
-  if (status.fullNpmCheck.status === 'PASS') assert.ok(status.fullNpmCheck.runAt);
+  if (status.fullNpmCheck.status === 'PASS') {
+    assert.ok(status.fullNpmCheck.runAt);
+    assert.match(status.fullNpmCheck.commit, /^[0-9a-f]{40}$/);
+    assert.ok(status.fullNpmCheck.details);
+    assert.match(status.fullNpmCheck.scope, /exact pushed-head evidence must come from GitHub Actions/);
+  }
   if (status.workflow.manualRunId) {
     assert.ok(status.workflow.manualRunUrl);
     assert.ok(status.workflow.conclusion);

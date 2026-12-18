@@ -3152,11 +3152,11 @@ Claim: isolated execution-evidence acceptance audit (`reports/03ce53fc/`, `scrip
 
 | Task | Status | Owner | Files | Notes |
 |---|---|---|---|---|
-| C1 Claim + baseline repo/official-source review | in progress | `1c3faa12` | `COORDINATION.md` | Claim commit/push precedes implementation. |
-| C2 Reproduce frozen strategy results and identify concrete acceptance gaps | unclaimed | `1c3faa12` | isolated scope above | Values must derive from committed official-API snapshots or fresh official docs; blanks + flags otherwise. |
-| C3 Isolated paper/mock E2E harness + reason ledger + safety tests | unclaimed | `1c3faa12` | isolated scope above | No real orders; deterministic simulated fills labelled as such. |
-| C4 Source-linked sub-site, executive summary, limitations and flags | unclaimed | `1c3faa12` | isolated scope above | Every evidence row has an official/primary source or is blank + flagged. |
-| C5 Combined QA, integration amendment if clear, PR → merge → Pages verification | unclaimed | `1c3faa12` | repo/integration record | Do not merge a broken site; preserve all concurrent work. |
+| C1 Claim + baseline repo/official-source review | done | `1c3faa12` | `COORDINATION.md` | Claim commit/push preceded implementation; baseline and official-source review completed. |
+| C2 Reproduce frozen strategy results and identify concrete acceptance gaps | done | `1c3faa12` | isolated scope above | Legacy evidence reproduced; run 001 preserved with explicit insufficiency and execution/data gaps. |
+| C3 Isolated paper/mock E2E harness + reason ledger + safety tests | done | `1c3faa12` | isolated scope above | Deterministic mock and offline forward processor tested; no real orders. Genuine forward collection/evidence remains open and acceptance is closed. |
+| C4 Source-linked sub-site, executive summary, limitations and flags | done | `1c3faa12` | isolated scope above | Four static source-linked pages generated and checked locally; deployed Pages verification remains pending. |
+| C5 Combined QA, integration amendment if clear, PR → merge → Pages verification | in progress | `1c3faa12` | repo/integration record | Post-merge local QA passed; push, PR, exact-head Actions and Pages verification remain pending. |
 
 ### `1c3faa12` claim amendment A1 — confirmed execution defect + exact legacy files (2026-12-18)
 
@@ -3259,3 +3259,12 @@ Claim: isolated execution-evidence acceptance audit (`reports/03ce53fc/`, `scrip
 - **Verification / irregularities:** `npm run check` passed locally on the latest rebased main (77 JavaScript files; 347 HTML documents / 4,712 relative links / 0 broken; 39 terminal, 24 research, 7 connection, 5 event-ledger tests), and the combined session/EED targeted suite passed 29/29. The unrelated existing `evaluate` job for session `8e42d440` fails because its frozen hashes and generated HTML timestamp expectations are stale after concurrent main updates; reproducing its exact tests locally gives 23/25 with two failures in `tests/session-8e42d440-acceptance.test.mjs`. Those files are outside this claim and were not changed. Four existing Vercel status checks report the repository build-rate limit; this session did not use Vercel. GitHub Pages merge/build verification is still pending.
 
 - **Integration request for the final shared-output owner:** after combined QA, consider one additive canonical link to `docs/session-873e53ce/index.html`; this session does not edit shared navigation or index files under its isolated claim.
+
+---
+
+### `1c3faa12` post-run harness and concurrent-main merge record (2026-12-18T07:34:46Z)
+- **Run-001 preservation:** added only new reporting/mock/forward tooling after the scored run. `HYPOTHESIS.md`, `protocol.json`, `causal-replay.mjs`, all four frozen input blobs, and original `results.json` / `trades.json` / `reason-ledger.json` remain byte-identical; no scored-rule correction or erratum was needed. Byte-stable `--check` reproduction still returns 0/96/3 first signals, 91 scenario trade rows, 594 reason rows, overall `INSUFFICIENT_DATA`, and no paper/live acceptance.
+- **New isolated evidence:** deterministic in-memory paper mock passed 6/6; offline sealed-public-snapshot forward processor passed 18/18 synthetic/empty-ledger tests; artifact audit passed 5/5; report/integration suite passed 9/9; combined session suite passed 51/51. Corrected A1/A2 execution suites passed 28/28 and 15/15 after the merge. Synthetic +$0.09 round trips are mechanics only. The checked-in forward ledger still has zero real batches/observations/fills and `NO_POST_FREEZE_EVIDENCE`.
+- **Concurrent integration:** merged `origin/main` `e9608e6deb74f7d726f70ae50b7d6e3b188e0fdf` as merge commit `1c9b6a0b0aa9d97e9e7232d24e6a848488796f98`, deliberately preserving scored-run ancestor `5548bd54f01f5b724fdf25962871dab31604bf17` rather than rewriting its ancestry. The only conflict was append-only `COORDINATION.md`; both sides were retained verbatim by removing only conflict markers. Incoming collector-owned CRLF whitespace was not rewritten. No direct shared-navigation edit or other-session file edit was made by this session.
+- **Full local QA on merge `1c9b6a0`:** `npm run check` passed: 77 JavaScript files; 351 HTML documents / 4,733 relative links / 0 broken; terminal 39/39; research 24/24; connections 7/7; event-ledger 5/5. Generated artifacts remained byte-stable afterward. This local result is scoped to that merge before the status/report refresh; exact pushed-head evidence must come from GitHub Actions.
+- **Still open:** push, PR, exact-head Actions, deployed Pages fetch, and any genuine post-freeze forward collection/integrator review. No authenticated account read, real order, actual fill, external-app write, Vercel operation, deployment claim, or 24/7 operation is recorded. The supplied credential remains unused and awaits owner rotation/revocation.

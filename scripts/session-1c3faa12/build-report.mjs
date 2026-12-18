@@ -35,13 +35,15 @@ function layout(title, current, body) {
 }
 
 function integrationTable(status) {
+  const fullCheck = status.fullNpmCheck;
+  const fullCheckEvidence = [fullCheck.runAt, fullCheck.commit ? `commit ${fullCheck.commit}` : null, fullCheck.details, fullCheck.scope].filter(Boolean).map(esc).join('<br>') || 'No completion evidence recorded';
   const rows = [
-    ['Targeted synthetic/artifact tests', status.targetedTests.status, status.targetedTests.note],
-    ['Full local `npm run check`', status.fullNpmCheck.status, status.fullNpmCheck.runAt || 'No completion timestamp recorded'],
-    ['GitHub workflow', status.workflow.status, status.workflow.manualRunUrl ? external(status.workflow.manualRunUrl, 'Open run evidence') : (status.workflow.manualRunId || 'No Actions run ID recorded')],
+    ['Targeted synthetic/artifact tests', status.targetedTests.status, esc(status.targetedTests.note)],
+    ['Full local `npm run check`', fullCheck.status, fullCheckEvidence],
+    ['GitHub workflow', status.workflow.status, status.workflow.manualRunUrl ? external(status.workflow.manualRunUrl, 'Open run evidence') : esc(status.workflow.manualRunId || 'No Actions run ID recorded')],
     ['Pull request', status.pullRequest.state, status.pullRequest.url ? external(status.pullRequest.url, 'Open PR') : 'No PR URL recorded'],
     ['GitHub Pages', status.pages.status, status.pages.url ? external(status.pages.url, 'Open page') : 'No deployed URL verified'],
-    ['Vercel', status.vercel.status, status.vercel.operations],
+    ['Vercel', status.vercel.status, esc(status.vercel.operations)],
     ['Shared navigation', status.sharedNavigation, 'No shared root navigation file edited by this session'],
   ];
   return `<div class="scroll"><table><thead><tr><th>Integration surface</th><th>Recorded status</th><th>Evidence / limitation</th></tr></thead><tbody>${rows.map((row) => `<tr><td>${esc(row[0])}</td><td>${badge(row[1], row[1] === 'PASS' ? 'pass' : 'review')}</td><td>${row[2]}</td></tr>`).join('')}</tbody></table></div>`;
