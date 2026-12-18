@@ -2984,3 +2984,28 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 - **Local verification:** after a post-merge snapshot made two event-ledger test expectations stale, the scope was amended to change only `tests/event-ledger.test.mjs` to derive resolution categories and largest-swing expectations from the committed snapshot; no app code or data changed. The updated targeted event-ledger tests passed 5/5. Final `npm run check` passed (76 JS files; 299 HTML documents; 3,941 relative links, 0 broken; terminal 39/39, research 24/24, connections 7/7, event ledger 5/5). Targeted frozen-lab, paper-runner, and quote-entry audit tests passed 13/13. All 15 executive-summary and 8 flagged-review evidence-table rows include HTTPS source links. `git diff --check` passed.
 - **Strategy/safety outcome:** both frozen hypotheses remain rejected. H-EED-1's seven rows span five event groups, with three sibling markets in `KXBTCD-26DEC1503`; its side-implied ask reprice is a timestamp-matched descriptive sensitivity, not a fill or replacement test. No Kalshi API call, order, or live-account performance verification occurred. The supplied Demo private key remains treated as exposed; revoke/rotate it before any authenticated use. Official external documentation was not fetched under the GitHub-only boundary.
 - **Build/tool warnings:** Pages logs noted the existing Node.js 20 action-runtime deprecation warning; local checks emitted existing Node module-type warnings. They did not fail the successful checks/deployment.
+
+## Arena Session `arena/9fd364f4` (2026-12-18, IN PROGRESS)
+
+- **Session ID:** `9fd364f4`
+- **Branch:** `arena/9fd364f4-zencoryx1` (Arena-fixed; branched from `0d39310` on `main`)
+- **Connected apps:** `vercel` = enabled (checked 2026-12-18 via `list_connector_tools`). Others not enabled in this session — GitHub via `git`/`gh` CLI only, per user instruction "Use only github for these sessions".
+- **Claimed scope (non-overlapping):**
+  - `COORDINATION.md` (append-only claim + final log)
+  - `scripts/session-9fd364f4/**` (new hypothesis H7 backtest + forward paper bot + tests)
+  - `data/session-9fd364f4/**` (generated outputs: backtest report, paper trades journal, portfolio)
+  - `docs/session-9fd364f4/**` (new session site page)
+  - `.github/workflows/session-9fd364f4-bot.yml` (new 24/7 paper-bot schedule)
+  - Additive addenda only: end of `EXECUTIVE_SUMMARY.md`, end of `LIMITATIONS.md`
+  - One additive link card in `docs/kalshi-live/index.html` (session page discovery)
+- **Not touched:** `scripts/strategy-lab/**`, `scripts/kalshi/**`, `api/**`, `server/**`, `data/live/**`, `docs/strategy-lab/**`, other sessions' trees.
+- **Baseline:** `npm run check` exit 0 after `npm install` (39 terminal + 24 research + 7 connections + 5 event-ledger tests pass). Sandbox egress to `*.kalshi.co` / `*.vercel.app` = HTTP 000 (blocked, re-confirmed 2026-12-18) — all live data work uses committed snapshots + GitHub Actions runners. Vercel `zencoryx-kalshi-api` production READY at main `20a9c39` (verified via connector 2026-12-18, read-only).
+- **Task:** H7 volume-conditioned swing hypothesis (new, falsifiable) → causal backtest on `docs/strategy-lab/data/history-dataset.json` → robustness critique (bootstrap/permutation/OOS/stress) → forward paper trades on `data/live/` snapshot with categorized reasoning log → 24/7 GitHub Actions bot (paper default, demo orders double-gated) → session site page → PR → merge → Pages verify.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| Y1 Claim + baseline | done | 9fd364f4 | `COORDINATION.md` | This claim; baseline `npm run check` exit 0 |
+| Y2 H7 hypothesis + backtest + robustness | in progress | 9fd364f4 | `scripts/session-9fd364f4/**`, `data/session-9fd364f4/**` | Volume-conditioned swing: high-vol → momentum, low-vol → reversion |
+| Y3 Forward paper bot + 24/7 workflow | pending | 9fd364f4 | `scripts/session-9fd364f4/bot.mjs`, `.github/workflows/session-9fd364f4-bot.yml` | Paper default; demo orders require secrets + explicit flags |
+| Y4 Session site + exec summary + limitations | pending | 9fd364f4 | `docs/session-9fd364f4/**`, addenda | Every row source-linked or flagged unverified |
+| Y5 QA + PR → merge → Pages | pending | 9fd364f4 | repo, PR metadata | `npm run check` + new tests green before PR |
