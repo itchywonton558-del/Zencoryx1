@@ -42,11 +42,16 @@ jobs:
           else
             echo "research.mjs not present yet — dataset only"
           fi
-      - name: Commit dataset and results
+      - name: Rebuild the static pages from the new results
+        run: |
+          if [ -f scripts/session-b1bf3569/build-site.mjs ] && [ -f data/session-b1bf3569/research/results.json ]; then
+            node scripts/session-b1bf3569/build-site.mjs
+          fi
+      - name: Commit dataset, results and pages
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/session-b1bf3569/research
+          git add data/session-b1bf3569/research data/session-b1bf3569/sources.json docs/session-b1bf3569
           if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
           git commit -q -m "data(b1bf3569): research dataset/results $(date -u +%FT%H:%MZ) [skip ci]"
           for i in 1 2 3 4 5; do
