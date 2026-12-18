@@ -3239,3 +3239,9 @@ Claim: isolated execution-evidence acceptance audit (`reports/03ce53fc/`, `scrip
 
 ### E44 rebase conflict log — navigation-only scope replay (2026-12-18)
 - Restored the E44 library-only scope amendment after preserving all current main entries; no concurrent coordination text was lost.
+
+### E44 scope amendment — register the library regression test in the standard check (2026-12-18, before editing)
+- The isolated test passed locally but was not yet part of `npm run check`. The current open PR file lists (#183, #187–#189, #193–#194) contain no `package.json` edits. Add only the `package.json` test-script/standard-check wiring needed to keep this library's link and source-row regression test in the routine validation gate. No dependency or lockfile changes are required.
+
+### E44 rebase conflict log — regression-test gate replay (2026-12-18)
+- Kept the full current main board, preserved the prior E44 claim and scope amendment, and restored the scoped `package.json` check-hook note.
