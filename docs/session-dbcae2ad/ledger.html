@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Auditable paper trades and categorized decision reasons from the public Demo Perps observer.">
+  <title>Trade &amp; Reasoning Ledger — Zencoryx Perps Research</title>
+  <link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
+</head>
+<body data-view="ledger">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar"><div class="topbar-inner">
+    <a class="brand" href="index.html">ZENCORYX <small>Kalshi Demo · Perps observer</small></a>
+    <nav class="nav-links" aria-label="Primary navigation"><a href="index.html">Dashboard</a><a href="bot.html">Bot</a><a href="executive-summary.html">Executive summary</a><a href="mapping.html">Coverage map</a><a href="strategy.html">Strategy lab</a><a href="portfolio.html">Paper portfolio</a><a href="ledger.html" aria-current="page">Trade ledger</a><a href="sources.html">Sources</a><a href="verification.html">Verification</a><a href="flagged.html">Flagged</a><a href="limitations.html">Limitations</a></nav>
+  </div></header>
+  <main id="main" class="container">
+    <p class="breadcrumb"><a href="index.html">Dashboard</a> / Trade ledger</p>
+    <div class="page-head"><div><p class="eyebrow">Append-only reasoning categories · public sources</p><h1>Trade &amp; decision ledger</h1><p class="lede">This ledger records simulated entries, exits, skips, and data-quality decisions. A “paper position” is a model state, not an exchange order or fill.</p></div></div>
+    <div class="risk-banner"><strong>No account trading.</strong> Every row is from the local paper engine. Source links point to the corresponding official market/candlestick endpoint; missing source values remain blank.</div>
+    <section class="section card">
+      <div class="section-head"><div><p class="eyebrow">All simulated positions</p><h2>Trade history</h2></div><span id="ledger-count" class="muted">0 trade rows · 0 reasoning/decision rows</span></div>
+      <div class="table-wrap"><table><caption class="visually-hidden">Local paper trade history with reason and official endpoint</caption><thead><tr><th>Ticker</th><th>Asset class</th><th>Side</th><th>Status</th><th>Entry time</th><th class="number">Entry price</th><th>Exit / expiry</th><th class="number">P&amp;L before fees/funding</th><th>Reason</th><th>Source</th></tr></thead><tbody id="trades-body"></tbody></table></div>
+      <p id="trades-empty" class="muted">No paper positions have been recorded.</p>
+    </section>
+    <section class="section card">
+      <h2>Decision and reasoning history</h2>
+      <p class="muted">Categories include signal baseline, entry, exit, exit-pending, skipped signal, and data-gap. A skipped decision does not imply a tradable or executable order.</p>
+      <div class="table-wrap"><table><caption class="visually-hidden">Categorized paper decisions and reasons with official source links</caption><thead><tr><th>Time</th><th>Ticker</th><th>Asset class</th><th>Category</th><th>Result</th><th>Side</th><th class="number">Signal return</th><th>Reason / evidence</th><th>Source</th></tr></thead><tbody id="decisions-body"></tbody></table></div>
+      <p id="decisions-empty" class="muted">No decision rows have been recorded.</p>
+    </section>
+    <section class="section card">
+      <h2>Raw snapshot access</h2>
+      <p class="toolbar"><a class="button secondary" href="data/ledger.json">Ledger JSON</a><a class="button secondary" href="data/portfolio.json">Portfolio JSON</a><a class="button secondary" href="data/current.json">Market snapshot JSON</a><a class="button secondary" href="data/run.json">Run status JSON</a></p>
+      <p class="muted">Runtime state (`state.json`) is intentionally not published to the Pages data folder. No credentials are included in these public snapshots.</p>
+    </section>
+    <footer class="footer">Ledger methodology: <a href="strategy.html">H-DBCAE2AD-1</a> · Market sources: <a href="sources.html">official sources</a>.</footer>
+  </main>
+</body>
+</html>

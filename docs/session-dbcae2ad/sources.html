@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Official Kalshi and GitHub documentation used for the Perps observer, paper replay, and scheduled workflow.">
+  <title>Sources &amp; Verification — Zencoryx Perps Research</title>
+  <link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
+</head>
+<body data-view="sources">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar"><div class="topbar-inner">
+    <a class="brand" href="index.html">ZENCORYX <small>Kalshi Demo · Perps observer</small></a>
+    <nav class="nav-links" aria-label="Primary navigation"><a href="index.html">Dashboard</a><a href="bot.html">Bot</a><a href="executive-summary.html">Executive summary</a><a href="mapping.html">Coverage map</a><a href="strategy.html">Strategy lab</a><a href="portfolio.html">Paper portfolio</a><a href="ledger.html">Trade ledger</a><a href="sources.html" aria-current="page">Sources</a><a href="verification.html">Verification</a><a href="flagged.html">Flagged</a><a href="limitations.html">Limitations</a></nav>
+  </div></header>
+  <main id="main" class="container">
+    <p class="breadcrumb"><a href="index.html">Dashboard</a> / Sources &amp; verification</p>
+    <div class="page-head"><div><p class="eyebrow">Official documentation first</p><h1>Sources &amp; verification</h1><p class="lede">Official documentation supports product boundaries, endpoint schemas, rollout labels, and experiment rules. It does not establish current Demo account access, live availability, fills, or strategy profitability.</p></div></div>
+    <div class="notice"><strong>Evidence rule:</strong> snapshot values are repository observations with a generated timestamp. Documentation links below support how the endpoints and product are described; they do not independently verify every current market value.</div>
+    <section class="section card">
+      <h2>Perps: official API references</h2>
+      <ul class="source-list">
+        <li><a href="https://docs.kalshi.com/margin" target="_blank" rel="noopener noreferrer">Perps API overview</a><span>Separate `/margin` REST/WebSocket namespace and product/API boundary. Does not establish per-account eligibility.</span></li>
+        <li><a href="https://docs.kalshi.com/margin/decimal-order-entry" target="_blank" rel="noopener noreferrer">Decimal order entry &amp; rollout groups</a><span>Source for the documented ticker/category/date mapping; not a current Demo availability check.</span></li>
+        <li><a href="https://docs.kalshi.com/margin-rest/exchange/get-exchange-status" target="_blank" rel="noopener noreferrer">Get Exchange Status</a><span>Reference for `exchange_active` and `trading_active` status fields.</span></li>
+        <li><a href="https://docs.kalshi.com/margin-rest/market/get-markets" target="_blank" rel="noopener noreferrer">Get Markets (Perps)</a><span>Reference for public market metadata, status, quotes, sizes, volume, tick size, and schedules.</span></li>
+        <li><a href="https://docs.kalshi.com/margin-rest/market/get-market-candlesticks" target="_blank" rel="noopener noreferrer">Get Market Candlesticks (Perps)</a><span>Reference for hourly candle fields and period limits used by the lab/observer.</span></li>
+        <li><a href="https://docs.kalshi.com/margin-rest/corporate-actions/get-margin-corporate-actions" target="_blank" rel="noopener noreferrer">Get Margin Corporate Actions</a><span>Official notices are displayed as time context only; no causal attribution is made.</span></li>
+        <li><a href="https://docs.kalshi.com/margin-rest/fees/get-fee-tiers" target="_blank" rel="noopener noreferrer">Get Fee Tiers</a><span>Fee references; exact user/account fee coverage remains unavailable in this public-only run.</span></li>
+        <li><a href="https://docs.kalshi.com/margin-rest/funding/get-historical-funding-rates" target="_blank" rel="noopener noreferrer">Get Historical Funding Rates</a><span>Funding rate endpoint reference; realized account cash flows are not computed or inferred.</span></li>
+        <li><a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener noreferrer">Demo environment</a><span>Mock funds; Kalshi warns Demo prices and behavior may not reflect live markets.</span></li>
+        <li><a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener noreferrer">API key security</a><span>Official credential guidance. This project is unauthenticated and does not read keys; exposed user-supplied key material must be rotated by its owner.</span></li>
+      </ul>
+    </section>
+    <section class="section card">
+      <h2>Event contracts are a separate surface</h2>
+      <p>The existing repository event-contract snapshot lists topic counts below. Those snapshot counts are not a Perps universe and not an official assertion of all listed event contracts. The source link in each row documents the official event-market API, not the repository's snapshot count.</p>
+      <div class="table-wrap"><table><caption class="visually-hidden">Existing event-contract topic snapshot, separate from Perps</caption><thead><tr><th>Repository topic</th><th class="number">Events</th><th class="number">Markets</th><th>Snapshot generated</th><th>Official endpoint reference</th></tr></thead><tbody id="event-topics-body"></tbody></table></div>
+      <p id="event-topics-empty" class="muted">No event-contract topic counts were copied into the current mapping snapshot.</p>
+      <p class="muted">Official event-contract references: <a href="https://docs.kalshi.com/api-reference/events/get-events" target="_blank" rel="noopener noreferrer">Get Events</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener noreferrer">Get Markets</a>. Do not use event-contract market prices as if they were Perps underlying prices.</p>
+    </section>
+    <section class="section card">
+      <h2>Reproducible local evidence</h2>
+      <p class="toolbar"><a class="button secondary" href="data/current.json">Current public snapshot</a><a class="button secondary" href="data/mapping.json">Rollout mapping JSON</a><a class="button secondary" href="data/lab.json">Lab report JSON</a><a class="button secondary" href="data/run.json">Run status JSON</a><a class="button secondary" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-dbcae2ad/HYPOTHESIS.md" target="_blank" rel="noopener noreferrer">Frozen preregistration</a></p>
+      <p class="muted">The published page-data folder deliberately excludes `state.json`, which is local runtime state. No account credential or private key belongs in this public archive.</p>
+    </section>
+    <footer class="footer">See <a href="flagged.html">Flagged for review</a> for unsupported or unverified items and <a href="limitations.html">Limitations</a> for the automation boundary.</footer>
+  </main>
+</body>
+</html>

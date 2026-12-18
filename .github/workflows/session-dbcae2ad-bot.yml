@@ -1,0 +1,112 @@
+name: Session dbcae2ad public Perps paper observer
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/session-dbcae2ad/**'
+      - 'docs/session-dbcae2ad/**'
+      - 'data/session-dbcae2ad/**'
+      - 'tests/session-dbcae2ad-*.test.mjs'
+      - '.github/workflows/session-dbcae2ad-bot.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/session-dbcae2ad/**'
+      - 'docs/session-dbcae2ad/**'
+      - 'data/session-dbcae2ad/**'
+      - 'tests/session-dbcae2ad-*.test.mjs'
+      - '.github/workflows/session-dbcae2ad-bot.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: session-dbcae2ad-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  offline-regression:
+    name: Offline regression and report validation
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Syntax checks
+        run: |
+          node --check scripts/session-dbcae2ad/mapping.mjs
+          node --check scripts/session-dbcae2ad/lab.mjs
+          node --check scripts/session-dbcae2ad/bot.mjs
+          node --check docs/session-dbcae2ad/app.js
+      - name: Offline bot, lab and Pages UI regression tests
+        run: node --test tests/session-dbcae2ad-*.test.mjs
+      - name: Rebuild the committed empty-data lab snapshot to a temporary file
+        run: node scripts/session-dbcae2ad/lab.mjs --input data/session-dbcae2ad/current.json --out /tmp/session-dbcae2ad-lab.json
+
+  public-paper-observer:
+    name: Public Demo reads and paper ledger only
+    needs: offline-regression
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'push')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout default branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read public Demo market data and advance simulated ledger
+        id: observer
+        continue-on-error: true
+        run: node scripts/session-dbcae2ad/bot.mjs
+      - name: Persist only when the bot requests a state, reasoning, or heartbeat update
+        if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'push')
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f data/session-dbcae2ad/run.json ]; then
+            echo 'No run report was produced; nothing will be committed.'
+            exit 0
+          fi
+          should_commit="$(node -e "const r=require('./data/session-dbcae2ad/run.json'); process.stdout.write(r.commitRecommended === true ? 'yes' : 'no')")"
+          if [ "$should_commit" != yes ]; then
+            echo 'No material ledger/status/heartbeat change; leaving the working tree uncommitted.'
+            exit 0
+          fi
+          git add \
+            data/session-dbcae2ad/current.json \
+            data/session-dbcae2ad/portfolio.json \
+            data/session-dbcae2ad/ledger.json \
+            data/session-dbcae2ad/run.json \
+            data/session-dbcae2ad/lab.json \
+            data/session-dbcae2ad/mapping.json \
+            data/session-dbcae2ad/state.json \
+            docs/session-dbcae2ad/data/current.json \
+            docs/session-dbcae2ad/data/portfolio.json \
+            docs/session-dbcae2ad/data/ledger.json \
+            docs/session-dbcae2ad/data/run.json \
+            docs/session-dbcae2ad/data/lab.json \
+            docs/session-dbcae2ad/data/mapping.json
+          if git diff --cached --quiet; then
+            echo 'Report requested persistence but no tracked bytes changed.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'data(session-dbcae2ad): refresh public Perps paper snapshots'
+          git push origin HEAD:main

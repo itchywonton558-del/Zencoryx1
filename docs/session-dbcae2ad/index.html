@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Read-only Kalshi Demo Perps monitoring and preregistered paper research dashboard.">
+  <title>Perps Research Dashboard — Zencoryx</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body data-view="dashboard">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">ZENCORYX <small>Kalshi Demo · Perps observer</small></a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" aria-current="page">Dashboard</a><a href="bot.html">Bot</a>
+        <a href="executive-summary.html">Executive summary</a>
+        <a href="mapping.html">Coverage map</a>
+        <a href="strategy.html">Strategy lab</a>
+        <a href="portfolio.html">Paper portfolio</a>
+        <a href="ledger.html">Trade ledger</a>
+        <a href="sources.html">Sources</a><a href="verification.html">Verification</a>
+        <a href="flagged.html">Flagged</a>
+        <a href="limitations.html">Limitations</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="container">
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Public Demo reads · paper-only analytics</p>
+        <h1>Cross-asset Perps monitor</h1>
+        <p class="lede">A read-only dashboard for Kalshi's separate Perps API, a frozen momentum hypothesis, and a local simulated ledger. Nothing here places orders or represents a connected Kalshi account.</p>
+      </div>
+      <span id="bot-status" class="status-pill warn">Bot has not run</span>
+    </div>
+
+    <div class="risk-banner"><strong>Research, not trading advice.</strong> Demo prices and behavior may not reflect live markets. Strategy performance is unverified; fees, funding, margin, liquidation and account access are not modeled. Never paste API keys into this site. The supplied key material is treated as exposed and must be revoked/rotated by its owner before any authenticated use.</div>
+
+    <section class="grid kpis" aria-label="Current summary">
+      <article class="card"><span class="kpi-label">Active Perps returned</span><strong id="kpi-active" class="kpi-value">—</strong><span class="kpi-note">Public Demo response; blank until observed</span></article>
+      <article class="card"><span class="kpi-label">Selected watchlist</span><strong id="kpi-watch" class="kpi-value">—</strong><span class="kpi-note">Up to 2 active tickers per reported asset class</span></article>
+      <article class="card"><span class="kpi-label">Paper P&amp;L</span><strong id="kpi-paper-pnl" class="kpi-value">—</strong><span class="kpi-note">Before fees and funding; not account equity</span></article>
+      <article class="card"><span class="kpi-label">Paper trades</span><strong id="kpi-trades" class="kpi-value">—</strong><span class="kpi-note">Local simulated ledger only</span></article>
+    </section>
+    <p id="dashboard-updated" class="muted">No successful live read has been recorded yet.</p>
+    <div class="notice"><strong>Run state:</strong> <span id="run-message">Waiting for the first successful public Demo read.</span> <a href="data/run.json">Open run snapshot</a>.</div>
+
+    <section class="section card">
+      <div class="section-head">
+        <div><p class="eyebrow">Current public observation</p><h2>Markets in the last snapshot</h2></div>
+        <div class="toolbar">
+          <span id="market-count" class="muted">0 rows</span>
+          <button id="refresh-live" class="button" type="button">Try public Demo read</button>
+          <a class="button secondary" href="mapping.html">Coverage map · <span id="coverage-count">—</span></a>
+        </div>
+      </div>
+      <p class="muted">The browser read is anonymous and GET-only. Perps browser CORS behavior is not established; if blocked, the last published snapshot remains visible. Values below are not rewritten when a refresh fails.</p>
+      <p id="live-refresh-status" class="callout-small" aria-live="polite">Live refresh has not been requested.</p>
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">Kalshi Demo Perps markets from the most recent public snapshot</caption>
+          <thead><tr><th>Ticker</th><th>Market</th><th>Asset class</th><th>Status</th><th class="number">Bid</th><th class="number">Ask</th><th class="number">Reported 24h notional</th><th>Schedule</th><th>Source</th></tr></thead>
+          <tbody id="markets-body"></tbody>
+        </table>
+      </div>
+      <p id="market-empty" class="muted">No successful market snapshot yet. The blank state is intentional; no ticker availability is inferred from the rollout map.</p>
+    </section>
+
+    <section class="section card">
+      <div class="section-head">
+        <div><p class="eyebrow">Hourly contract-price history</p><h2>Selected Perps chart</h2></div>
+        <div class="toolbar">
+          <label for="chart-ticker" class="muted">Market</label>
+          <select id="chart-ticker" aria-label="Choose a Perps market for the chart"><option value="">No chart data yet</option></select>
+          <button id="chart-refresh" class="button secondary" type="button">Redraw</button>
+        </div>
+      </div>
+      <p id="chart-meta" class="muted">Waiting for official Demo candlestick data.</p>
+      <p class="muted">Chart schema/source: <a href="https://docs.kalshi.com/margin-rest/market/get-market-candlesticks" target="_blank" rel="noopener noreferrer">official Perps candlestick docs</a>. Prices are contract prices, not the underlying asset spot chart.</p>
+      <div class="chart-wrap">
+        <svg id="price-chart" viewBox="0 0 900 260" role="img" aria-label="Hourly Perps price history"><text x="24" y="45" class="chart-axis">Waiting for official Demo candlestick data</text></svg>
+      </div>
+      <h3>Official notices &amp; context</h3>
+      <p class="muted">Corporate-action notices, when returned for the selected ticker, are shown as timing context only. Their proximity does not prove a price move was caused by a notice. No external news matching or causal event attribution is implemented.</p>
+      <ul id="chart-events" class="event-list"><li>No matching corporate-action notice has been observed.</li></ul>
+      <p class="muted">Perps and event-contract markets are different product/API surfaces: <a href="https://docs.kalshi.com/margin" target="_blank" rel="noopener noreferrer">Perps API overview</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener noreferrer">event-contract Get Markets</a> · <a href="https://docs.kalshi.com/margin-rest/corporate-actions/get-margin-corporate-actions" target="_blank" rel="noopener noreferrer">Perps corporate actions</a>.</p>
+    </section>
+
+    <section class="grid two-col section">
+      <article class="card">
+        <p class="eyebrow">Pre-registered evaluation</p>
+        <h2>H-DBCAE2AD-1</h2>
+        <p>Four-hour continuation after a four-hour move, with next-bar side-specific replay entries, four-period exits, UTC-day bootstrap, paired direction reversal, chronological folds, and a one-tick-per-side stress.</p>
+        <p><strong>Current verdict:</strong> <span id="home-lab-verdict">See the strategy report for the latest verdict.</span></p>
+        <a class="button secondary" href="strategy.html">Open Strategy Lab</a>
+      </article>
+      <article class="card">
+        <p class="eyebrow">Account boundary</p>
+        <h2>Simulated positions only</h2>
+        <p>The paper ledger uses one-contract model entries from observed public quotes. It does not read account balances or positions, submit orders, or include fees, funding, margin, liquidation, or corporate-action cash flows.</p>
+        <a class="button secondary" href="portfolio.html">Open paper portfolio</a>
+        <a class="button secondary" href="ledger.html">Inspect reasoning ledger</a>
+      </article>
+    </section>
+
+    <footer class="footer">Session dbcae2ad · Demo-only · No financial advice · <a href="executive-summary.html">Executive summary</a> · <a href="flagged.html">Flagged for review</a> · <a href="limitations.html">Limitations</a></footer>
+  </main>
+</body>
+</html>

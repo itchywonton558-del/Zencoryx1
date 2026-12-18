@@ -1,0 +1,481 @@
+{
+  "hypothesis": {
+    "id": "H-DBCAE2AD-1",
+    "title": "Four-hour continuation after a four-hour Perps move",
+    "registeredAt": "2026-12-18",
+    "primary": {
+      "lookbackBars": 4,
+      "thresholdPct": 0.005,
+      "holdingBars": 4,
+      "contracts": 1
+    },
+    "universe": "For each raw asset_class value returned by GET /margin/markets, select at most the two active tickers with the highest reported 24-hour notional volume; require a valid reported volume. The sample is current-market-only and may have survivorship/selection bias.",
+    "entry": "At completed hourly close i, long if close(i)/close(i-4)-1 >= 0.005; short if <= -0.005. Backtest enters at the next bar open: ask.open for long, bid.open for short. Live paper entries use the then-current reported top of book after the signal bar is complete.",
+    "exit": "Backtest exits after four full hourly periods at the opposite top-of-book close: bid.close for long, ask.close for short. Live paper positions are held at most four hours and close only when a current executable two-sided quote and open market schedule are observed.",
+    "size": "One contract per trade; one open paper position per ticker; 12-position and 3-per-asset-class caps. These are experiment controls, not Kalshi limits or account settings.",
+    "costModel": "Bid/ask crossing is represented by the bid/ask OHLC where available. Reported P&L is before account-specific fees and funding. An additional one-tick-per-side stress is shown using the market tick_size. Unknown fee/funding values are not filled in.",
+    "falsification": [
+      "At least 100 closed trades overall and 20 in each claimed asset class.",
+      "One-tick-per-side stressed total P&L is positive and the daily-block bootstrap 95% interval for average daily P&L excludes zero.",
+      "At least 3 of 4 chronological walk-forward folds remain positive under one-tick-per-side stress.",
+      "Paired direction-reversal randomization test has p < 0.05 against the reversed-signal alternative.",
+      "Exact applicable margin fees and realized funding are included and the result remains positive after costs.",
+      "Forward paper run covers at least 30 calendar days and 100 closed trades without data gaps or account actions.",
+      "Deflated Sharpe Ratio is reported with a defensible, predeclared trial count; no winning parameter is selected from the sensitivity grid."
+    ]
+  },
+  "generatedAt": "2026-12-18T07:37:09.355Z",
+  "environment": "demo",
+  "execution": "read-only candle replay; no orders placed",
+  "primary": {
+    "parameters": {
+      "lookbackBars": 4,
+      "thresholdPct": 0.005,
+      "holdingBars": 4,
+      "contracts": 1
+    },
+    "sourceUrl": "https://docs.kalshi.com/margin-rest/market/get-market-candlesticks",
+    "inputMarkets": 0,
+    "marketsWithCandles": 0,
+    "trades": [],
+    "summary": {
+      "n": 0,
+      "wins": 0,
+      "losses": 0,
+      "winRate": null,
+      "totalPnl": null,
+      "meanPnl": null,
+      "medianPnl": null,
+      "profitFactor": null,
+      "maxDrawdown": null
+    },
+    "oneTickStress": {
+      "n": 0,
+      "wins": 0,
+      "losses": 0,
+      "winRate": null,
+      "totalPnl": null,
+      "meanPnl": null,
+      "medianPnl": null,
+      "profitFactor": null,
+      "maxDrawdown": null
+    },
+    "reverseDirectionPlacebo": {
+      "summary": {
+        "n": 0,
+        "wins": 0,
+        "losses": 0,
+        "winRate": null,
+        "totalPnl": null,
+        "meanPnl": null,
+        "medianPnl": null,
+        "profitFactor": null,
+        "maxDrawdown": null
+      },
+      "sourceUrl": "https://docs.kalshi.com/margin-rest/market/get-market-candlesticks"
+    },
+    "dailyBlockBootstrap": {
+      "blockUnit": "UTC day",
+      "blocks": 0,
+      "iterations": 0,
+      "meanDailyPnl": null,
+      "ci95Low": null,
+      "ci95High": null,
+      "probabilityMeanAtOrBelowZero": null
+    },
+    "pairedPermutation": {
+      "pairs": 0,
+      "dayBlocks": 0,
+      "iterations": 0,
+      "observedMeanDifference": null,
+      "pValueOneSided": null
+    },
+    "walkForward": {
+      "folds": [],
+      "positiveFolds": 0,
+      "sourceUrl": "https://docs.kalshi.com/margin-rest/market/get-market-candlesticks"
+    },
+    "byAssetClass": {},
+    "skipped": {}
+  },
+  "sensitivityGrid": [
+    {
+      "thresholdPct": 0.25,
+      "lookbackBars": 4,
+      "holdingBars": 2,
+      "summary": {
+        "n": 0,
+        "wins": 0,
+        "losses": 0,
+        "winRate": null,
+        "totalPnl": null,
+        "meanPnl": null,
+        "medianPnl": null,
+        "profitFactor": null,
+        "maxDrawdown": null
+      },
+      "oneTickStress": {
+        "n": 0,
+        "wins": 0,
+        "losses": 0,
+        "winRate": null,
+        "totalPnl": null,
+        "meanPnl": null,
+        "medianPnl": null,
+        "profitFactor": null,
+        "maxDrawdown": null
+      },
+      "sourceUrl": "https://docs.kalshi.com/margin-rest/market/get-market-candlesticks",
+      "selectedForPromotion": false
+    },
+    {
+      "thresholdPct": 0.25,
+      "lookbackBars": 4,
+      "holdingBars": 4,
+      "summary": {
+        "n": 0,
+        "wins": 0,
+        "losses": 0,
+        "winRate": null,
+        "totalPnl": null,
+        "meanPnl": null,
+        "medianPnl": null,
+        "profitFactor": null,
+        "maxDrawdown": null
+      },
+      "oneTickStress": {
+        "n": 0,
+        "wins": 0,
+        "losses": 0,
+        "winRate": null,
+        "totalPnl": null,
+        "meanPnl": null,
+        "medianPnl": null,
+        "profitFactor": null,
+        "maxDrawdown": null
+      },
+      "sourceUrl": "https://docs.kalshi.com/margin-rest/market/get-market-candlesticks",
+      "selectedForPromotion": false
+    },
+    {
+      "thresholdPct": 0.25,
+      "lookbackBars": 4,
+      "holdingBars": 8,
+      "summary": {
+        "n": 0,
+        "wins": 0,
+        "losses": 0,
+        "winRate": null,
+        "totalPnl": null,
+        "meanPnl": null,
+        "medianPnl": null,
+        "profitFactor": null,
+        "maxDrawdown": null
+      },
+      "oneTickStress": {
+        "n": 0,
+        "wins": 0,
+        "losses": 0,
+        "winRate": null,
+        "totalPnl": null,
+        "meanPnl": null,
+        "medianPnl": null,
+        "profitFactor": null,
+        "maxDrawdown": null
+      },
+      "sourceUrl": "https://docs.kalshi.com/margin-rest/market/get-market-candlesticks",
+      "selectedForPromotion": false
+    },
+    {
+      "thresholdPct": 0.5,
+      "lookbackBars": 4,
+      "holdingBars": 2,
+      "summary": {
+        "n": 0,
+        "wins": 0,
+        "losses": 0,
+        "winRate": null,
+        "totalPnl": null,
+        "meanPnl": null,
+        "medianPnl": null,
+        "profitFactor": null,
+        "maxDrawdown": null
+      },
+      "oneTickStress": {
+        "n": 0,
+        "wins": 0,
+        "losses": 0,
+        "winRate": null,
+        "totalPnl": null,
+        "meanPnl": null,
+        "medianPnl": null,
+        "profitFactor": null,
+        "maxDrawdown": null
+      },
+      "sourceUrl": "https://docs.kalshi.com/margin-rest/market/get-market-candlesticks",
+      "selectedForPromotion": false
+    },
+    {
+      "thresholdPct": 0.5,
+      "lookbackBars": 4,
+      "holdingBars": 4,
+      "summary": {
+        "n": 0,
+        "wins": 0,
+        "losses": 0,
+        "winRate": null,
+        "totalPnl": null,
+        "meanPnl": null,
+        "medianPnl": null,
+        "profitFactor": null,
+        "maxDrawdown": null
+      },
+      "oneTickStress": {
+        "n": 0,
+        "wins": 0,
+        "losses": 0,
+        "winRate": null,
+        "totalPnl": null,
+        "meanPnl": null,
+        "medianPnl": null,
+        "profitFactor": null,
+        "maxDrawdown": null
+      },
+      "sourceUrl": "https://docs.kalshi.com/margin-rest/market/get-market-candlesticks",
+      "selectedForPromotion": false
+    },
+    {
+      "thresholdPct": 0.5,
+      "lookbackBars": 4,
+      "holdingBars": 8,
+      "summary": {
+        "n": 0,
+        "wins": 0,
+        "losses": 0,
+        "winRate": null,
+        "totalPnl": null,
+        "meanPnl": null,
+        "medianPnl": null,
+        "profitFactor": null,
+        "maxDrawdown": null
+      },
+      "oneTickStress": {
+        "n": 0,
+        "wins": 0,
+        "losses": 0,
+        "winRate": null,
+        "totalPnl": null,
+        "meanPnl": null,
+        "medianPnl": null,
+        "profitFactor": null,
+        "maxDrawdown": null
+      },
+      "sourceUrl": "https://docs.kalshi.com/margin-rest/market/get-market-candlesticks",
+      "selectedForPromotion": false
+    },
+    {
+      "thresholdPct": 1,
+      "lookbackBars": 4,
+      "holdingBars": 2,
+      "summary": {
+        "n": 0,
+        "wins": 0,
+        "losses": 0,
+        "winRate": null,
+        "totalPnl": null,
+        "meanPnl": null,
+        "medianPnl": null,
+        "profitFactor": null,
+        "maxDrawdown": null
+      },
+      "oneTickStress": {
+        "n": 0,
+        "wins": 0,
+        "losses": 0,
+        "winRate": null,
+        "totalPnl": null,
+        "meanPnl": null,
+        "medianPnl": null,
+        "profitFactor": null,
+        "maxDrawdown": null
+      },
+      "sourceUrl": "https://docs.kalshi.com/margin-rest/market/get-market-candlesticks",
+      "selectedForPromotion": false
+    },
+    {
+      "thresholdPct": 1,
+      "lookbackBars": 4,
+      "holdingBars": 4,
+      "summary": {
+        "n": 0,
+        "wins": 0,
+        "losses": 0,
+        "winRate": null,
+        "totalPnl": null,
+        "meanPnl": null,
+        "medianPnl": null,
+        "profitFactor": null,
+        "maxDrawdown": null
+      },
+      "oneTickStress": {
+        "n": 0,
+        "wins": 0,
+        "losses": 0,
+        "winRate": null,
+        "totalPnl": null,
+        "meanPnl": null,
+        "medianPnl": null,
+        "profitFactor": null,
+        "maxDrawdown": null
+      },
+      "sourceUrl": "https://docs.kalshi.com/margin-rest/market/get-market-candlesticks",
+      "selectedForPromotion": false
+    },
+    {
+      "thresholdPct": 1,
+      "lookbackBars": 4,
+      "holdingBars": 8,
+      "summary": {
+        "n": 0,
+        "wins": 0,
+        "losses": 0,
+        "winRate": null,
+        "totalPnl": null,
+        "meanPnl": null,
+        "medianPnl": null,
+        "profitFactor": null,
+        "maxDrawdown": null
+      },
+      "oneTickStress": {
+        "n": 0,
+        "wins": 0,
+        "losses": 0,
+        "winRate": null,
+        "totalPnl": null,
+        "meanPnl": null,
+        "medianPnl": null,
+        "profitFactor": null,
+        "maxDrawdown": null
+      },
+      "sourceUrl": "https://docs.kalshi.com/margin-rest/market/get-market-candlesticks",
+      "selectedForPromotion": false
+    }
+  ],
+  "costCoverage": {
+    "spread": "represented using public bid/ask OHLC when present",
+    "additionalSlippageStress": "one market tick adverse on entry and one on exit; experiment stress only",
+    "userSpecificFees": null,
+    "realizedFunding": null,
+    "netAfterAllCosts": null,
+    "sourceUrls": [
+      "https://docs.kalshi.com/margin-rest/fees/get-fee-tiers",
+      "https://docs.kalshi.com/margin-rest/funding/get-historical-funding-rates"
+    ],
+    "complete": false
+  },
+  "falsificationGates": [
+    {
+      "id": "G1",
+      "criterion": "At least 100 closed trades overall",
+      "status": "not-met",
+      "result": 0,
+      "sourceUrl": "https://docs.kalshi.com/margin-rest/market/get-market-candlesticks"
+    },
+    {
+      "id": "G1b",
+      "criterion": "At least 20 closed trades in every claimed asset_class",
+      "status": "not-met",
+      "result": {},
+      "sourceUrl": "https://docs.kalshi.com/margin-rest/market/get-market-candlesticks"
+    },
+    {
+      "id": "G2",
+      "criterion": "One-tick-per-side stress total remains positive before account fees/funding",
+      "status": "not-testable",
+      "result": null,
+      "sourceUrl": "https://docs.kalshi.com/margin-rest/market/get-markets"
+    },
+    {
+      "id": "G3",
+      "criterion": "UTC-calendar-day block-bootstrap 95% lower bound > 0 under one-tick stress",
+      "status": "not-testable",
+      "result": null,
+      "sourceUrl": "https://docs.kalshi.com/margin-rest/market/get-market-candlesticks"
+    },
+    {
+      "id": "G4",
+      "criterion": "At least 3 of 4 chronological folds positive under one-tick stress",
+      "status": "not-testable",
+      "result": {
+        "positiveFolds": 0,
+        "totalFolds": 0
+      },
+      "sourceUrl": "https://docs.kalshi.com/margin-rest/market/get-market-candlesticks"
+    },
+    {
+      "id": "G5",
+      "criterion": "Day-blocked paired direction-reversal randomization p < 0.05",
+      "status": "not-testable",
+      "result": null,
+      "sourceUrl": "https://docs.kalshi.com/margin-rest/market/get-market-candlesticks"
+    },
+    {
+      "id": "G6",
+      "criterion": "Exact user/account margin fees included",
+      "status": "not-testable",
+      "result": "",
+      "reason": "User-specific fee schedule requires authenticated account access; this run is public read-only.",
+      "sourceUrl": "https://docs.kalshi.com/margin-rest/fees/get-fee-tiers"
+    },
+    {
+      "id": "G7",
+      "criterion": "Realized funding cash flows included",
+      "status": "not-testable",
+      "result": "",
+      "reason": "No authenticated account fills/positions or reconciled funding cash flows were read; no rate-to-cash assumption is made.",
+      "sourceUrl": "https://docs.kalshi.com/margin-rest/funding/get-historical-funding-rates"
+    },
+    {
+      "id": "G8",
+      "criterion": "Forward paper evidence: at least 30 days and 100 closed trades",
+      "status": "not-testable",
+      "result": "",
+      "reason": "Forward paper period is reported separately; not yet established.",
+      "sourceUrl": "https://docs.kalshi.com/getting_started/demo_env"
+    },
+    {
+      "id": "G9",
+      "criterion": "Deflated Sharpe Ratio computed with a defensible frozen trial count",
+      "status": "not-testable",
+      "result": "",
+      "reason": "Not calculated; the strategy has not passed cost-completeness and sample requirements. No parameter is promoted from the sensitivity grid.",
+      "sourceUrl": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2460551"
+    },
+    {
+      "id": "G10",
+      "criterion": "Universe survivorship/selection bias removed",
+      "status": "not-met",
+      "result": "",
+      "reason": "The observable demo universe and volume-ranked watchlist are current-market-only; historical membership is not available from this workflow.",
+      "sourceUrl": "https://docs.kalshi.com/margin-rest/market/get-markets"
+    }
+  ],
+  "verdict": "NOT TESTABLE — no candle history",
+  "noProfitClaim": true,
+  "irregularities": [
+    "A demo-market result is not evidence of live-market profitability; Kalshi warns demo prices/behavior may not reflect real markets.",
+    "Current-market universe selection can introduce survivorship and volume-selection bias.",
+    "Perps historical endpoints are not listed in the Perps API overview; this replay uses current market candlesticks and cannot establish archived-universe coverage.",
+    "Fees, realized funding, margin, liquidation, corporate-action cash flows and account eligibility are not included in the replay."
+  ],
+  "sourceUrls": [
+    "https://docs.kalshi.com/margin",
+    "https://docs.kalshi.com/margin-rest/market/get-markets",
+    "https://docs.kalshi.com/margin-rest/market/get-market-candlesticks",
+    "https://docs.kalshi.com/margin-rest/fees/get-fee-tiers",
+    "https://docs.kalshi.com/margin-rest/funding/get-historical-funding-rates",
+    "https://docs.kalshi.com/getting_started/demo_env",
+    "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2460551"
+  ],
+  "inputs": []
+}

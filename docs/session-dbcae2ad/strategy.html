@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Preregistered H-DBCAE2AD-1 causal Kalshi Perps candle replay and falsification gates.">
+  <title>Strategy Lab — Zencoryx Perps Research</title>
+  <link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
+</head>
+<body data-view="lab">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar"><div class="topbar-inner">
+    <a class="brand" href="index.html">ZENCORYX <small>Kalshi Demo · Perps observer</small></a>
+    <nav class="nav-links" aria-label="Primary navigation"><a href="index.html">Dashboard</a><a href="bot.html">Bot</a><a href="executive-summary.html">Executive summary</a><a href="mapping.html">Coverage map</a><a href="strategy.html" aria-current="page">Strategy lab</a><a href="portfolio.html">Paper portfolio</a><a href="ledger.html">Trade ledger</a><a href="sources.html">Sources</a><a href="verification.html">Verification</a><a href="flagged.html">Flagged</a><a href="limitations.html">Limitations</a></nav>
+  </div></header>
+  <main id="main" class="container">
+    <p class="breadcrumb"><a href="index.html">Dashboard</a> / Strategy lab</p>
+    <div class="page-head"><div><p class="eyebrow">Frozen before evaluation · 2026-12-18</p><h1>H-DBCAE2AD-1 · four-hour continuation</h1><p class="lede">A deliberately falsifiable, one-contract paper hypothesis on public Demo Perps hourly candles. This is a research artifact, not a trade recommendation or an account return.</p></div></div>
+    <div class="risk-banner"><strong id="lab-verdict">NOT TESTABLE — awaiting candle history</strong><br>Empty or undersized data is not evidence of profitability or rejection. A statistical gate is labelled “not-testable” when its required observations are missing. No parameter from the sensitivity grid is promoted.</div>
+
+    <section class="grid kpis" aria-label="Replay metrics">
+      <article class="card"><span class="kpi-label">Primary trades</span><strong id="lab-n" class="kpi-value">—</strong><span class="kpi-note">Pre-registered minimum: 100 overall and 20 per claimed class</span></article>
+      <article class="card"><span class="kpi-label">Spread-aware gross P&amp;L</span><strong id="lab-pnl" class="kpi-value">—</strong><span class="kpi-note">Before account-specific fees and funding</span></article>
+      <article class="card"><span class="kpi-label">One-tick-per-side stress</span><strong id="lab-stress-pnl" class="kpi-value">—</strong><span class="kpi-note">Investigator-defined stress, not a fee schedule</span></article>
+      <article class="card"><span class="kpi-label">Observed win rate</span><strong id="lab-win-rate" class="kpi-value">—</strong><span class="kpi-note">Descriptive only; not proof of edge</span></article>
+    </section>
+    <div class="grid three-col section">
+      <article class="card"><span class="kpi-label">Daily block bootstrap lower 95% bound</span><strong id="lab-bootstrap" class="kpi-value">—</strong></article>
+      <article class="card"><span class="kpi-label">Direction-reversal p-value</span><strong id="lab-pvalue" class="kpi-value">—</strong></article>
+      <article class="card"><span class="kpi-label">Positive walk-forward folds</span><strong id="lab-walk-forward" class="kpi-value">—</strong></article>
+    </div>
+    <p id="lab-updated" class="muted">No replay has been generated.</p>
+
+    <section class="section card">
+      <div class="section-head"><div><p class="eyebrow">Pre-registration</p><h2>Signal, entry, exit, and universe</h2></div><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-dbcae2ad/HYPOTHESIS.md" target="_blank" rel="noopener noreferrer">Full frozen hypothesis</a></div>
+      <ul class="list-clean">
+        <li>Signal: at the close of a complete 60-minute candle, compute <code>close[t] / close[t-4] - 1</code>. Go long at or above +0.5%, short at or below −0.5%; otherwise do nothing.</li>
+        <li>Replay entry: next candle's <code>ask.open</code> for a long or <code>bid.open</code> for a short. Exit four full hourly periods later at <code>bid.close</code> (long) or <code>ask.close</code> (short).</li>
+        <li>Universe: at most the two currently active tickers per reported <code>asset_class</code> with highest reported 24-hour notional; missing class or volume is excluded. Current-market selection can create survivorship bias.</li>
+        <li>Live paper entries use the observed current quote only after a new completed signal candle is observed; no past candle open is used for a forward fill. One contract, one open position per ticker, maximum 12 overall and 3 per class.</li>
+        <li>Missing quotes and hourly gaps are skipped, not interpolated. Spread uses the bid/ask candle fields when present; one extra tick against entry and exit is a stress sensitivity.</li>
+      </ul>
+      <p id="lab-cost-coverage" class="callout-small">Fees and funding are unknown; results are not fully costed.</p>
+      <p class="muted">Official schema and method links: <a href="https://docs.kalshi.com/margin-rest/market/get-markets" target="_blank" rel="noopener noreferrer">Perps Get Markets</a> · <a href="https://docs.kalshi.com/margin-rest/market/get-market-candlesticks" target="_blank" rel="noopener noreferrer">Perps candlesticks</a> · <a href="https://docs.kalshi.com/margin-rest/fees/get-fee-tiers" target="_blank" rel="noopener noreferrer">Perps fee tiers</a> · <a href="https://docs.kalshi.com/margin-rest/funding/get-historical-funding-rates" target="_blank" rel="noopener noreferrer">historical funding</a>.</p>
+    </section>
+
+    <section class="section card">
+      <h2>Frozen falsification gates</h2>
+      <p class="muted">“Not-met” describes an unmet sample or known universe requirement. “Not-testable” means the required statistic or account cost cannot be measured from this public unauthenticated snapshot. Each criterion links to an official method or API source.</p>
+      <div class="table-wrap"><table><caption class="visually-hidden">H-DBCAE2AD-1 falsification gates with linked official sources</caption><thead><tr><th>Gate</th><th>Criterion</th><th>Status</th><th>Result</th><th>Reason / limitation</th><th>Source</th></tr></thead><tbody id="gates-body"></tbody></table></div>
+    </section>
+
+    <section class="section card">
+      <h2>Frozen sensitivity grid</h2>
+      <p id="grid-count" class="muted">Sensitivity grid is descriptive only; no parameter is selected for promotion.</p>
+      <div class="table-wrap"><table><caption class="visually-hidden">Unselected sensitivity settings and replay results</caption><thead><tr><th>Threshold</th><th>Lookback</th><th>Hold</th><th class="number">Trades</th><th class="number">Gross P&amp;L</th><th class="number">One-tick stress</th><th>Promoted?</th><th>Source</th></tr></thead><tbody id="grid-body"></tbody></table></div>
+    </section>
+
+    <section class="section card">
+      <h2>Observed primary replay rows</h2>
+      <p class="muted">Rows are observations from the committed candle snapshot, not fills. Values remain blank if not present in the source series. Fee and funding fields are excluded.</p>
+      <div class="table-wrap"><table><caption class="visually-hidden">Most recent primary strategy replay rows</caption><thead><tr><th>Ticker</th><th>Asset class</th><th>Side</th><th class="number">Signal move</th><th>Entry time</th><th>Exit time</th><th class="number">P&amp;L before fees/funding</th><th class="number">One-tick stress</th><th>Source</th></tr></thead><tbody id="lab-trades-body"></tbody></table></div>
+      <p id="lab-trades-empty" class="muted">No replay trade rows are available yet.</p>
+    </section>
+
+    <footer class="footer">No profitability claim. Demo prices and behavior may differ from live markets. See <a href="flagged.html">Flagged for review</a>, <a href="limitations.html">Limitations</a>, and <a href="sources.html">Sources</a>.</footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Scheduled, anonymous Kalshi Demo Perps observer and simulated paper-ledger workflow.">
+  <title>Public Paper Bot — Zencoryx Perps Research</title>
+  <link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
+</head>
+<body data-view="bot">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar"><div class="topbar-inner">
+    <a class="brand" href="index.html">ZENCORYX <small>Kalshi Demo · Perps observer</small></a>
+    <nav class="nav-links" aria-label="Primary navigation"><a href="index.html">Dashboard</a><a href="bot.html" aria-current="page">Bot</a><a href="executive-summary.html">Executive summary</a><a href="mapping.html">Coverage map</a><a href="strategy.html">Strategy lab</a><a href="portfolio.html">Paper portfolio</a><a href="ledger.html">Trade ledger</a><a href="sources.html">Sources</a><a href="verification.html">Verification</a><a href="flagged.html">Flagged</a><a href="limitations.html">Limitations</a></nav>
+  </div></header>
+  <main id="main" class="container">
+    <p class="breadcrumb"><a href="index.html">Dashboard</a> / Public paper bot</p>
+    <div class="page-head"><div><p class="eyebrow">Recurring observation · no order execution</p><h1>Public Demo observer</h1><p class="lede">The GitHub Actions job reads public Demo Perps status, market metadata, hourly candles and corporate-action notices. It advances a local paper ledger and publishes snapshots only when its state/reasoning/status heartbeat warrants it.</p></div><span id="bot-page-status" class="status-pill warn">No run yet</span></div>
+    <div class="risk-banner"><strong>This is not guaranteed 24/7 service.</strong> GitHub scheduled workflows are best-effort. The configured 15-minute cadence is a monitoring attempt, not a guarantee of uninterrupted availability or freshness. No API key is read and no order endpoint is called.</div>
+    <section class="grid kpis" aria-label="Latest bot run">
+      <article class="card"><span class="kpi-label">Last run</span><strong id="bot-run-time" class="kpi-value">—</strong><span class="kpi-note">UTC timestamp from the run snapshot</span></article>
+      <article class="card"><span class="kpi-label">Public markets returned</span><strong id="bot-active-markets" class="kpi-value">—</strong><span class="kpi-note">Active status reported by the Demo response</span></article>
+      <article class="card"><span class="kpi-label">Selected watchlist</span><strong id="bot-watchlist" class="kpi-value">—</strong><span class="kpi-note">Highest reported notional per asset class</span></article>
+      <article class="card"><span class="kpi-label">Paper-only orders sent</span><strong id="bot-orders" class="kpi-value">—</strong><span class="kpi-note">Must remain 0; this workflow has no order code</span></article>
+    </section>
+    <section class="grid three-col section">
+      <article class="card"><span class="kpi-label">Read mode</span><strong id="bot-read-mode" class="kpi-value">Unverified</strong></article>
+      <article class="card"><span class="kpi-label">Open model positions</span><strong id="bot-open-positions" class="kpi-value">—</strong></article>
+      <article class="card"><span class="kpi-label">Trade rows</span><strong id="bot-paper-trades" class="kpi-value">—</strong></article>
+    </section>
+    <section class="section card">
+      <h2>Latest run status</h2>
+      <p id="bot-run-message" class="notice">No run result is available.</p>
+      <p><strong>Last successful snapshot:</strong> <span id="bot-last-good">—</span></p>
+      <p><strong>Corporate-action feed:</strong> <span id="bot-corporate-status">No successful notice response is confirmed.</span></p>
+      <p><strong>Commit reasons:</strong> <span id="bot-commit-reasons">No state-changing commit was requested by the last run.</span></p>
+      <p class="toolbar"><a class="button secondary" href="data/run.json">Run status JSON</a><a class="button secondary" href="data/current.json">Last-good market snapshot</a><a class="button secondary" href="data/ledger.json">Paper ledger</a></p>
+    </section>
+    <section class="section card">
+      <h2>Scheduled workflow</h2>
+      <ul class="list-clean">
+        <li>Configured cron: every 15 minutes on the repository default branch, plus manual dispatch and path-filtered tests.</li>
+        <li>Regression job uses offline fixtures; live observation runs only from <code>main</code>, not on pull requests.</li>
+        <li>Uses the official Demo host and anonymous GET requests; stores no credentials and makes no authenticated account calls.</li>
+        <li>Writes local paper trades, categorized reasoning, run status, and sanitized public snapshots. Private runtime state is not copied into Pages data.</li>
+        <li>Commits are requested for new trades/decisions, run or feed-status changes, market-universe or corporate-action changes, and a 45-minute persistence heartbeat; otherwise snapshots remain at their last published commit.</li>
+        <li>On public-read failure, it retains the last-good current snapshot and publishes an error/run timestamp when a status/heartbeat update is due.</li>
+      </ul>
+      <p><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/.github/workflows/session-dbcae2ad-bot.yml" target="_blank" rel="noopener noreferrer">View the workflow source</a> · <a href="https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#schedule" target="_blank" rel="noopener noreferrer">GitHub scheduled workflow documentation</a></p>
+    </section>
+    <section class="section card">
+      <h2>Public read sequence</h2>
+      <div class="table-wrap"><table><caption class="visually-hidden">Anonymous Perps endpoints and source documentation used by the bot</caption><thead><tr><th>Step</th><th>Official Demo endpoint</th><th>Use</th><th>Official documentation</th></tr></thead><tbody>
+        <tr><td>Exchange status</td><td><code>GET /margin/exchange/status</code></td><td>Requires exchange and trading status to be explicitly active before paper entries/exits.</td><td><a class="source-link" href="https://docs.kalshi.com/margin-rest/exchange/get-exchange-status" target="_blank" rel="noopener noreferrer">Get Exchange Status</a></td></tr>
+        <tr><td>Market list</td><td><code>GET /margin/markets</code></td><td>Reads active status, class, reported notional, quotes, displayed size, tick size, schedule and market version.</td><td><a class="source-link" href="https://docs.kalshi.com/margin-rest/market/get-markets" target="_blank" rel="noopener noreferrer">Get Markets (Perps)</a></td></tr>
+        <tr><td>Hourly candles</td><td><code>GET /margin/markets/{ticker}/candlesticks</code></td><td>Replays completed hourly bars; rejects gaps and missing bid/ask data.</td><td><a class="source-link" href="https://docs.kalshi.com/margin-rest/market/get-market-candlesticks" target="_blank" rel="noopener noreferrer">Get Market Candlesticks</a></td></tr>
+        <tr><td>Corporate actions</td><td><code>GET /margin/corporate_actions</code></td><td>Adds official ticker notice timing context only, never a causal attribution.</td><td><a class="source-link" href="https://docs.kalshi.com/margin-rest/corporate-actions/get-margin-corporate-actions" target="_blank" rel="noopener noreferrer">Get Margin Corporate Actions</a></td></tr>
+      </tbody></table></div>
+    </section>
+    <section class="section card"><h2>Safety references</h2><p>See the official <a href="https://docs.kalshi.com/margin" target="_blank" rel="noopener noreferrer">Perps API overview</a>, <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener noreferrer">Demo environment</a>, and <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener noreferrer">API key guidance</a>. Key rotation is not verified in this project; do not use exposed key material.</p></section>
+    <footer class="footer">No financial advice · No production trades · See <a href="flagged.html">Flagged for review</a> for unresolved issues.</footer>
+  </main>
+</body>
+</html>

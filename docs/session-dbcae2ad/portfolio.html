@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Local simulated Kalshi Demo Perps portfolio, with account balances left blank unless authenticated evidence is available.">
+  <title>Paper Portfolio — Zencoryx Perps Research</title>
+  <link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
+</head>
+<body data-view="portfolio">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar"><div class="topbar-inner">
+    <a class="brand" href="index.html">ZENCORYX <small>Kalshi Demo · Perps observer</small></a>
+    <nav class="nav-links" aria-label="Primary navigation"><a href="index.html">Dashboard</a><a href="bot.html">Bot</a><a href="executive-summary.html">Executive summary</a><a href="mapping.html">Coverage map</a><a href="strategy.html">Strategy lab</a><a href="portfolio.html" aria-current="page">Paper portfolio</a><a href="ledger.html">Trade ledger</a><a href="sources.html">Sources</a><a href="verification.html">Verification</a><a href="flagged.html">Flagged</a><a href="limitations.html">Limitations</a></nav>
+  </div></header>
+  <main id="main" class="container">
+    <p class="breadcrumb"><a href="index.html">Dashboard</a> / Paper portfolio</p>
+    <div class="page-head"><div><p class="eyebrow">Model-only ledger · not an account</p><h1>Paper portfolio</h1><p class="lede">Simulated positions are estimates based on public quotes and a fixed one-contract experiment rule. They are not Kalshi account positions, fills, balances, or realized customer performance.</p></div></div>
+    <div class="risk-banner"><strong>Account data is not connected.</strong> Balance, account orders, account positions, leverage, margin, and liquidation are not read. Blank values are not zero. No authenticated request or order submission is made by this project.</div>
+    <section class="section card">
+      <h2>Connection boundary</h2>
+      <p><strong>Account status:</strong> <span id="account-status">Not connected; no authenticated API request was made.</span></p>
+      <p><strong>Account balance:</strong> <span id="account-balance">—</span> <span class="muted">(unverified; intentionally blank)</span></p>
+      <p id="portfolio-updated" class="muted">Waiting for the first successful paper run.</p>
+      <p class="muted">Public market-price and portfolio-account endpoints are different evidence. See official <a href="https://docs.kalshi.com/margin-rest/portfolio/get-balance" target="_blank" rel="noopener noreferrer">Perps account balance</a> and <a href="https://docs.kalshi.com/margin-rest/market/get-markets" target="_blank" rel="noopener noreferrer">public Perps market data</a> docs.</p>
+    </section>
+    <section class="grid kpis" aria-label="Paper portfolio statistics">
+      <article class="card"><span class="kpi-label">Realized paper P&amp;L</span><strong id="realized-pnl" class="kpi-value">—</strong><span class="kpi-note">Before fees and funding</span></article>
+      <article class="card"><span class="kpi-label">Open paper P&amp;L</span><strong id="open-pnl" class="kpi-value">—</strong><span class="kpi-note">Marked at opposing top-of-book when available</span></article>
+      <article class="card"><span class="kpi-label">Total paper P&amp;L</span><strong id="total-pnl" class="kpi-value">—</strong><span class="kpi-note">Not account equity or return on capital</span></article>
+      <article class="card"><span class="kpi-label">Closed paper trades</span><strong id="closed-count" class="kpi-value">—</strong><span class="kpi-note">Win rate: <span id="win-rate">—</span></span></article>
+    </section>
+    <section class="section card">
+      <div class="section-head"><div><p class="eyebrow">Exposure</p><h2>Open paper positions</h2></div><a href="data/portfolio.json">Portfolio snapshot</a></div>
+      <div class="table-wrap"><table><caption class="visually-hidden">Open positions in local simulated paper ledger</caption><thead><tr><th>Ticker</th><th>Asset class</th><th>Side</th><th class="number">Quantity</th><th class="number">Entry</th><th class="number">Mark</th><th class="number">Unrealized P&amp;L</th><th>Mark quality</th><th>Source</th></tr></thead><tbody id="open-positions-body"></tbody></table></div>
+      <p id="open-empty" class="muted">No open paper positions.</p>
+    </section>
+    <section class="section card">
+      <h2>Closed paper trades</h2>
+      <div class="table-wrap"><table><caption class="visually-hidden">Closed positions and model P&amp;L in the local simulated ledger</caption><thead><tr><th>Ticker</th><th>Asset class</th><th>Side</th><th>Entry time</th><th>Exit time</th><th class="number">Entry</th><th class="number">Exit</th><th class="number">P&amp;L before costs</th><th>Source</th></tr></thead><tbody id="closed-trades-body"></tbody></table></div>
+      <p id="closed-empty" class="muted">No closed paper trades.</p>
+    </section>
+    <footer class="footer">For the underlying signals and categorized reasoning, open the <a href="ledger.html">Trade ledger</a>. For frozen methodology, see <a href="strategy.html">Strategy Lab</a>.</footer>
+  </main>
+</body>
+</html>

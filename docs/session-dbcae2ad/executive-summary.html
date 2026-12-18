@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Executive summary of the read-only Kalshi Demo Perps monitoring, paper ledger, and preregistered strategy evidence.">
+  <title>Executive Summary — Zencoryx Perps Research</title>
+  <link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
+</head>
+<body data-view="summary">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar"><div class="topbar-inner">
+    <a class="brand" href="index.html">ZENCORYX <small>Kalshi Demo · Perps observer</small></a>
+    <nav class="nav-links" aria-label="Primary navigation"><a href="index.html">Dashboard</a><a href="bot.html">Bot</a><a href="executive-summary.html" aria-current="page">Executive summary</a><a href="mapping.html">Coverage map</a><a href="strategy.html">Strategy lab</a><a href="portfolio.html">Paper portfolio</a><a href="ledger.html">Trade ledger</a><a href="sources.html">Sources</a><a href="verification.html">Verification</a><a href="flagged.html">Flagged</a><a href="limitations.html">Limitations</a></nav>
+  </div></header>
+  <main id="main" class="container">
+    <p class="breadcrumb"><a href="index.html">Dashboard</a> / Executive summary</p>
+    <div class="page-head"><div><p class="eyebrow">Decision brief · current snapshot status</p><h1>What this project does—and does not establish</h1><p class="lede">Kalshi Demo Perps public-market observation, a fixed research protocol, and a local paper portfolio. No live account access, authenticated behavior, or production trading is claimed.</p></div><span id="summary-bot-status" class="status-pill warn">No successful public read</span></div>
+    <div class="risk-banner"><strong>No profitable strategy has been established.</strong> The current seeded sample has no verified Perps candle history; H-DBCAE2AD-1 therefore remains “NOT TESTABLE,” not supported or profitable. This is a research dashboard, not financial advice.</div>
+    <p id="summary-live-status" class="notice">No successful public Perps snapshot has been recorded. Values are blank rather than inferred.</p>
+    <section class="grid kpis" aria-label="Executive snapshot">
+      <article class="card"><span class="kpi-label">Documented rollout tickers</span><strong id="summary-rollouts" class="kpi-value">—</strong><span class="kpi-note">Static official rollout list; not current market availability</span></article>
+      <article class="card"><span class="kpi-label">Markets with candle history</span><strong id="summary-candles" class="kpi-value">—</strong><span class="kpi-note">Committed public snapshot only</span></article>
+      <article class="card"><span class="kpi-label">Paper trades</span><strong id="summary-trades" class="kpi-value">—</strong><span class="kpi-note">Local model ledger; not exchange fills</span></article>
+      <article class="card"><span class="kpi-label">Paper P&amp;L</span><strong id="summary-paper-pnl" class="kpi-value">—</strong><span class="kpi-note">Blank unless fully calculable; before fees/funding</span></article>
+    </section>
+    <section class="section card">
+      <h2>Evidence status</h2>
+      <p><strong>H-DBCAE2AD-1 verdict:</strong> <span id="summary-lab-verdict">NOT TESTABLE — no verified replay report</span></p>
+      <p><strong>Account connection:</strong> <span id="summary-account">Not verified</span></p>
+      <p><strong>Cost coverage:</strong> <span id="summary-costs">Fees and funding unknown / not included</span></p>
+      <p><strong>Latest lab report time:</strong> <span id="summary-report-time">—</span></p>
+      <p><strong>Latest run note:</strong> <span id="summary-run-message">No run result is available.</span></p>
+      <p class="toolbar"><a class="button" href="strategy.html">Review strategy gates</a><a class="button secondary" href="mapping.html">Review rollout map</a><a class="button secondary" href="ledger.html">Inspect paper ledger</a></p>
+    </section>
+    <section class="grid two-col section">
+      <article class="card"><h2>Product &amp; scope</h2><p>Perps use Kalshi's separate <code>/margin</code> API and are not the standard event-contract markets. The official rollout mapping includes stocks/equities, metals, energy, indices and crypto categories; it does not prove access or current tradability for any account. The broader event-contract scanner remains a separate data and strategy system.</p><p><a href="https://docs.kalshi.com/margin" target="_blank" rel="noopener noreferrer">Official Perps overview</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener noreferrer">Event-contract market API</a></p></article>
+      <article class="card"><h2>Automation posture</h2><p>The scheduled runner is designed for unauthenticated public GETs, paper-state persistence, and a 15-minute GitHub Actions cadence. Scheduled execution is best-effort, not continuous uptime. The workflow has no API key and no order route; missed or delayed runs must be monitored.</p><p><a href="limitations.html">Full limitations and manual review</a> · <a href="https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#schedule" target="_blank" rel="noopener noreferrer">GitHub schedule event documentation</a></p></article>
+    </section>
+    <footer class="footer">Last report generation <span id="summary-report-time-footer">shown above</span>. Open <a href="flagged.html">Flagged for review</a> for unresolved and unverified items.</footer>
+  </main>
+</body>
+</html>

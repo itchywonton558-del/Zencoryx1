@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Operational, data, statistical, account, and integration limitations for this Kalshi Demo Perps observer.">
+  <title>Limitations &amp; Operations — Zencoryx Perps Research</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar"><div class="topbar-inner">
+    <a class="brand" href="index.html">ZENCORYX <small>Kalshi Demo · Perps observer</small></a>
+    <nav class="nav-links" aria-label="Primary navigation"><a href="index.html">Dashboard</a><a href="bot.html">Bot</a><a href="executive-summary.html">Executive summary</a><a href="mapping.html">Coverage map</a><a href="strategy.html">Strategy lab</a><a href="portfolio.html">Paper portfolio</a><a href="ledger.html">Trade ledger</a><a href="sources.html">Sources</a><a href="verification.html">Verification</a><a href="flagged.html">Flagged</a><a href="limitations.html" aria-current="page">Limitations</a></nav>
+  </div></header>
+  <main id="main" class="container">
+    <p class="breadcrumb"><a href="index.html">Dashboard</a> / Limitations</p>
+    <div class="page-head"><div><p class="eyebrow">Read this before interpreting any metric</p><h1>Limitations &amp; operations</h1><p class="lede">A complete inventory of what the observer can measure, what remains blank, and where owners must verify the system before relying on it.</p></div></div>
+    <div class="risk-banner"><strong>No production trading, financial advice, or profitability claim.</strong> The bot is designed for anonymous Demo-market GETs and a local one-contract paper ledger. It must not be configured to place orders.</div>
+    <section class="section card">
+      <h2>Operational and evidence limits</h2>
+      <div class="table-wrap"><table><caption class="visually-hidden">System limitations with impact and official references</caption><thead><tr><th>Area</th><th>Limit / current posture</th><th>Impact</th><th>Official reference</th></tr></thead><tbody>
+        <tr><td>Data environment</td><td>Kalshi Demo public endpoints only; no account authentication.</td><td>Demo values are not live market/account values; Demo behavior may differ from production.</td><td><a class="source-link" href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener noreferrer">Kalshi Demo documentation</a></td></tr>
+        <tr><td>Product coverage</td><td>Perps use the `/margin` API; the event-contract collector is a separate product/API.</td><td>Event-contract market counts and price histories are not Perps availability or P&amp;L.</td><td><a class="source-link" href="https://docs.kalshi.com/margin" target="_blank" rel="noopener noreferrer">Perps API overview</a> · <a class="source-link" href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener noreferrer">Event-contract markets</a></td></tr>
+        <tr><td>Availability</td><td>The rollout list is documentation only; current Demo presence and account eligibility need separate evidence.</td><td>Blank or absent ticker status is unverified, not a claim that the ticker is unavailable.</td><td><a class="source-link" href="https://docs.kalshi.com/margin-rest/market/get-markets" target="_blank" rel="noopener noreferrer">Perps Get Markets</a> · <a class="source-link" href="https://docs.kalshi.com/margin/decimal-order-entry" target="_blank" rel="noopener noreferrer">Rollout groups</a></td></tr>
+        <tr><td>Polling cadence</td><td>The workflow is configured for 15-minute scheduled reads, subject to GitHub Actions scheduling and runner availability.</td><td>“24/7” describes intended recurring automation, not uninterrupted collection, a service-level objective, or guaranteed freshness.</td><td><a class="source-link" href="https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#schedule" target="_blank" rel="noopener noreferrer">GitHub schedule event docs</a></td></tr>
+        <tr><td>Historical coverage</td><td>The lab uses current per-market hourly candles; no archived historical Perps universe is collected.</td><td>Survivorship/volume-selection bias remains; maximum candle-history limits apply.</td><td><a class="source-link" href="https://docs.kalshi.com/margin-rest/market/get-market-candlesticks" target="_blank" rel="noopener noreferrer">Perps candlesticks</a> · <a class="source-link" href="https://docs.kalshi.com/margin-rest/market/get-markets" target="_blank" rel="noopener noreferrer">Perps markets</a></td></tr>
+        <tr><td>Backtest costs</td><td>Quote spread is represented where available; a one-tick-per-side stress is investigator-defined.</td><td>Account-specific fees, realized funding, borrow/leverage, margin, liquidation, and execution effects are not included.</td><td><a class="source-link" href="https://docs.kalshi.com/margin-rest/fees/get-fee-tiers" target="_blank" rel="noopener noreferrer">Fee tiers</a> · <a class="source-link" href="https://docs.kalshi.com/margin-rest/funding/get-historical-funding-rates" target="_blank" rel="noopener noreferrer">Funding rates</a></td></tr>
+        <tr><td>Corporate actions</td><td>Official notices are time context only; price changes are not attributed to a notice.</td><td>Market-version and position adjustments need notice-by-notice review; account cash flows are not simulated.</td><td><a class="source-link" href="https://docs.kalshi.com/margin/corporate-actions" target="_blank" rel="noopener noreferrer">Corporate-action overview</a></td></tr>
+        <tr><td>Browser refresh</td><td>Anonymous direct Perps REST refresh is best-effort; Perps-specific browser CORS behavior is not independently verified.</td><td>If the browser blocks a request, use the last successful published snapshot; no failed refresh overwrites it.</td><td><a class="source-link" href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener noreferrer">Kalshi API environments</a></td></tr>
+        <tr><td>Credential posture</td><td>A prior user-supplied Demo key is treated as exposed. This observer reads no secret and makes no authenticated request.</td><td>Owner must revoke/rotate the key before any authorized authenticated use. Never commit or paste private keys.</td><td><a class="source-link" href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener noreferrer">Official API key guidance</a></td></tr>
+      </tbody></table></div>
+    </section>
+    <section class="section card">
+      <h2>GitHub-only integration boundary</h2>
+      <p>This work is coordinated and persisted in GitHub. No Vercel deployment, Supabase database, Linear issue, Notion page, Google Drive document, or Sheets spreadsheet was queried or changed. This does not assert whether any connection is enabled or healthy. If another integration is desired, the owner should review it manually before granting access or authorizing writes.</p>
+      <ul class="source-list">
+        <li><a href="https://vercel.com/docs" target="_blank" rel="noopener noreferrer">Vercel documentation</a><span>No deployment or project status was inspected.</span></li>
+        <li><a href="https://supabase.com/docs" target="_blank" rel="noopener noreferrer">Supabase documentation</a><span>No database, authentication state, or project schema was inspected.</span></li>
+        <li><a href="https://developers.linear.app/docs" target="_blank" rel="noopener noreferrer">Linear documentation</a><span>No issue or project was created.</span></li>
+        <li><a href="https://developers.notion.com/" target="_blank" rel="noopener noreferrer">Notion API documentation</a><span>No page or database was queried or written.</span></li>
+        <li><a href="https://developers.google.com/drive/api/guides/about-sdk" target="_blank" rel="noopener noreferrer">Google Drive API</a> · <a href="https://developers.google.com/sheets/api/guides/concepts" target="_blank" rel="noopener noreferrer">Google Sheets API</a><span>No Drive document or spreadsheet was queried or written.</span></li>
+      </ul>
+    </section>
+    <section class="section card">
+      <h2>Operational review checklist</h2>
+      <ol class="list-clean">
+        <li>Verify GitHub Pages status and the latest workflow run after changes to the default branch.</li>
+        <li>Monitor the run timestamp and explicitly flag missed scheduled invocations; do not interpret stale snapshots as live.</li>
+        <li>Keep the runtime `state.json` separate from public Pages JSON and never store keys in data or code.</li>
+        <li>Require offline regression tests before changing signal, quote, risk, or paper-accounting behavior.</li>
+        <li>Do not enable or introduce an order route; if the owner authorizes a separate Demo execution experiment, require a rotated key, explicit secrets, limits, and a separate review.</li>
+      </ol>
+    </section>
+    <footer class="footer">Unresolved issues remain on the <a href="flagged.html">Flagged for review</a> page. Method and references are in <a href="sources.html">Sources</a>.</footer>
+  </main>
+</body>
+</html>
