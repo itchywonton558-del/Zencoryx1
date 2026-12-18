@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Verification · session 3fbef4a3</title>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><a href="../../index.html">Zencoryx1</a> <span>/</span> session 3fbef4a3</div>
+  <nav><a href="index.html">Dashboard</a><a href="strategy.html">Strategy lab</a><a href="paper.html">Paper loop</a><a href="verification.html" class="active">Verification</a><a href="limitations.html">Connected tools</a><a href="flagged.html">Flagged for review</a></nav>
+</header>
+<main>
+
+<section class="hero">
+  <h1>Line-by-line verification</h1>
+  <p class="sub">Every row is checked against an official source. If a value cannot be confirmed, the value cell is
+  <strong>left blank</strong> and the row is marked unverified — nothing is inferred or filled in.</p>
+</section>
+<section>
+  <table class="data">
+    <thead><tr><th>#</th><th>Claim / value</th><th>Value</th><th>Official source</th><th>Status</th><th>How checked</th></tr></thead>
+    <tbody>
+    <tr class="">
+      <td>1</td><td>Dataset market count</td>
+      <td>379</td>
+      <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/strategy-lab/data/history-dataset.json" target="_blank" rel="noopener">github.com/itchywonton558-del/Zencoryx1/blob/main/docs/strat</a></td>
+      <td>✅ verified</td>
+      <td>lab output fl-lab.json.dataset.markets</td>
+    </tr>
+    <tr class="">
+      <td>2</td><td>Resolved-with-settlement count</td>
+      <td>379</td>
+      <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/strategy-lab/data/history-dataset.json" target="_blank" rel="noopener">github.com/itchywonton558-del/Zencoryx1/blob/main/docs/strat</a></td>
+      <td>✅ verified</td>
+      <td>fl-lab.json.dataset</td>
+    </tr>
+    <tr class="">
+      <td>3</td><td>Selected variant</td>
+      <td>primary</td>
+      <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/fl-lab.json" target="_blank" rel="noopener">github.com/itchywonton558-del/Zencoryx1/blob/main/data/sessi</a></td>
+      <td>✅ verified</td>
+      <td>fl-lab.json.selectedVariant</td>
+    </tr>
+    <tr class="">
+      <td>4</td><td>Verdict</td>
+      <td>NOT SUPPORTED — negative expected value after costs on recorded data</td>
+      <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/fl-lab.json" target="_blank" rel="noopener">github.com/itchywonton558-del/Zencoryx1/blob/main/data/sessi</a></td>
+      <td>✅ verified</td>
+      <td>fl-lab.json.verdict (criteria in HYPOTHESIS.md)</td>
+    </tr>
+    <tr class="">
+      <td>5</td><td>Closed trades (selected)</td>
+      <td>81</td>
+      <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/fl-trades.json" target="_blank" rel="noopener">github.com/itchywonton558-del/Zencoryx1/blob/main/data/sessi</a></td>
+      <td>✅ verified</td>
+      <td>fl-trades.json rows</td>
+    </tr>
+    <tr class="">
+      <td>6</td><td>Net PnL after fees</td>
+      <td>−$105.48</td>
+      <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/fl-trades.json" target="_blank" rel="noopener">github.com/itchywonton558-del/Zencoryx1/blob/main/data/sessi</a></td>
+      <td>✅ verified</td>
+      <td>sum of trade.pnl with official fee math</td>
+    </tr>
+    <tr class="">
+      <td>7</td><td>Permutation p-value</td>
+      <td>0.9950</td>
+      <td><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.permutation_test.html" target="_blank" rel="noopener">docs.scipy.org/doc/scipy/reference/generated/scipy.stats.per</a></td>
+      <td>✅ verified</td>
+      <td>fl-lab.json.permutation (seed 43, 200 draws)</td>
+    </tr>
+    <tr class="">
+      <td>8</td><td>Bootstrap 95% CI</td>
+      <td>[−$2.17, −$0.53]</td>
+      <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/fl-lab.json" target="_blank" rel="noopener">github.com/itchywonton558-del/Zencoryx1/blob/main/data/sessi</a></td>
+      <td>✅ verified</td>
+      <td>fl-lab.json.bootstrap (seed 42, 2000 reps)</td>
+    </tr>
+    <tr class="">
+      <td>9</td><td>Walk-forward positive folds</td>
+      <td>0 / 4</td>
+      <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/fl-lab.json" target="_blank" rel="noopener">github.com/itchywonton558-del/Zencoryx1/blob/main/data/sessi</a></td>
+      <td>✅ verified</td>
+      <td>fl-lab.json.walkForwardFolds</td>
+    </tr>
+    <tr class="">
+      <td>10</td><td>Longshot contrast net (modeled)</td>
+      <td>$2227.91</td>
+      <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/fl-lab.json" target="_blank" rel="noopener">github.com/itchywonton558-del/Zencoryx1/blob/main/data/sessi</a></td>
+      <td>⚑ flagged</td>
+      <td>modeled PnL without fill/size constraints — see F-3F-01</td>
+    </tr>
+    <tr class="">
+      <td>11</td><td>Taker fee example C=1,P=0.01</td>
+      <td>$0.01</td>
+      <td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">kalshi.com/docs/kalshi-fee-schedule.pdf</a></td>
+      <td>✅ verified</td>
+      <td>printed General Trading Fees Table; unit-tested in tests/session-3fbef4a3-lab.test.mjs</td>
+    </tr>
+    <tr class="">
+      <td>12</td><td>Taker fee example C=100,P=0.05</td>
+      <td>$0.34</td>
+      <td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">kalshi.com/docs/kalshi-fee-schedule.pdf</a></td>
+      <td>✅ verified</td>
+      <td>printed table; unit-tested</td>
+    </tr>
+    <tr class="">
+      <td>13</td><td>Taker fee example C=100,P=0.35</td>
+      <td>$1.60</td>
+      <td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">kalshi.com/docs/kalshi-fee-schedule.pdf</a></td>
+      <td>✅ verified</td>
+      <td>printed table; unit-tested</td>
+    </tr>
+    <tr class="">
+      <td>14</td><td>Demo account cash</td>
+      <td>$4986.6701</td>
+      <td><a href="https://zencoryx1-kalshi-relay.vercel.app/api/account/summary" target="_blank" rel="noopener">zencoryx1-kalshi-relay.vercel.app/api/account/summary</a></td>
+      <td>✅ verified</td>
+      <td>relay projection of official Get Balance — evidence JSON</td>
+    </tr>
+    <tr class="">
+      <td>15</td><td>Demo account portfolio value</td>
+      <td>$7.21</td>
+      <td><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener">docs.kalshi.com/api-reference/portfolio/get-positions</a></td>
+      <td>✅ verified</td>
+      <td>relay evidence JSON</td>
+    </tr>
+    <tr class="">
+      <td>16</td><td>Demo open positions</td>
+      <td>5</td>
+      <td><a href="https://docs.kalshi.com/api-reference/portfolio/get-positions" target="_blank" rel="noopener">docs.kalshi.com/api-reference/portfolio/get-positions</a></td>
+      <td>✅ verified</td>
+      <td>relay evidence JSON</td>
+    </tr>
+    <tr class="">
+      <td>17</td><td>Demo executed orders returned</td>
+      <td>50</td>
+      <td><a href="https://docs.kalshi.com/api-reference/orders/get-orders" target="_blank" rel="noopener">docs.kalshi.com/api-reference/orders/get-orders</a></td>
+      <td>✅ verified</td>
+      <td>relay evidence JSON (hasMore=true — full list not transcribed)</td>
+    </tr>
+    <tr class="">
+      <td>18</td><td>Relay environment</td>
+      <td>demo</td>
+      <td><a href="https://zencoryx1-kalshi-relay.vercel.app/api/health" target="_blank" rel="noopener">zencoryx1-kalshi-relay.vercel.app/api/health</a></td>
+      <td>✅ verified</td>
+      <td>health response verbatim</td>
+    </tr>
+    <tr class="">
+      <td>19</td><td>Paper loop trades opened</td>
+      <td>7</td>
+      <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/paper-ledger.json" target="_blank" rel="noopener">github.com/itchywonton558-del/Zencoryx1/blob/main/data/sessi</a></td>
+      <td>✅ verified</td>
+      <td>paper-ledger.json</td>
+    </tr>
+    <tr class="">
+      <td>20</td><td>Paper realized PnL</td>
+      <td>$0.00</td>
+      <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/paper-ledger.json" target="_blank" rel="noopener">github.com/itchywonton558-del/Zencoryx1/blob/main/data/sessi</a></td>
+      <td>✅ verified</td>
+      <td>sum of settled trade.pnl</td>
+    </tr>
+    <tr class="">
+      <td>21</td><td>Paper loop schedule</td>
+      <td>cron 30 min + push trigger</td>
+      <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/.github/workflows/session-3fbef4a3.yml" target="_blank" rel="noopener">github.com/itchywonton558-del/Zencoryx1/blob/main/.github/wo</a></td>
+      <td>✅ verified</td>
+      <td>workflow YAML on main</td>
+    </tr>
+    <tr class="">
+      <td>22</td><td>Vercel relay production state</td>
+      <td>READY</td>
+      <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/evidence/vercel-readonly-2026-12-18.json" target="_blank" rel="noopener">github.com/itchywonton558-del/Zencoryx1/blob/main/data/sessi</a></td>
+      <td>✅ verified</td>
+      <td>connector list_projects read-only capture</td>
+    </tr>
+    <tr class="">
+      <td>23</td><td>Vercel relay project id</td>
+      <td>prj_ut1316S7aFYpMF6b2HD1olMnaEVS</td>
+      <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/evidence/vercel-readonly-2026-12-18.json" target="_blank" rel="noopener">github.com/itchywonton558-del/Zencoryx1/blob/main/data/sessi</a></td>
+      <td>✅ verified</td>
+      <td>connector capture</td>
+    </tr>
+    <tr class="">
+      <td>24</td><td>Connector: github</td>
+      <td>unsupported</td>
+      <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/evidence/connector-states-2026-12-18.json" target="_blank" rel="noopener">github.com/itchywonton558-del/Zencoryx1/blob/main/data/sessi</a></td>
+      <td>✅ verified</td>
+      <td>list_connector_tools (unsupported → git/gh CLI)</td>
+    </tr>
+    <tr class="">
+      <td>25</td><td>Connector: vercel</td>
+      <td>enabled</td>
+      <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/evidence/connector-states-2026-12-18.json" target="_blank" rel="noopener">github.com/itchywonton558-del/Zencoryx1/blob/main/data/sessi</a></td>
+      <td>✅ verified</td>
+      <td>list_connector_tools</td>
+    </tr>
+    <tr class="">
+      <td>26</td><td>Connector: supabase</td>
+      <td>disconnected</td>
+      <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/evidence/connector-states-2026-12-18.json" target="_blank" rel="noopener">github.com/itchywonton558-del/Zencoryx1/blob/main/data/sessi</a></td>
+      <td>✅ verified</td>
+      <td>list_connector_tools</td>
+    </tr>
+    <tr class="">
+      <td>27</td><td>Connector: linear</td>
+      <td>disconnected</td>
+      <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/evidence/connector-states-2026-12-18.json" target="_blank" rel="noopener">github.com/itchywonton558-del/Zencoryx1/blob/main/data/sessi</a></td>
+      <td>✅ verified</td>
+      <td>list_connector_tools</td>
+    </tr>
+    <tr class="">
+      <td>28</td><td>Connector: notion</td>
+      <td>disconnected</td>
+      <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/evidence/connector-states-2026-12-18.json" target="_blank" rel="noopener">github.com/itchywonton558-del/Zencoryx1/blob/main/data/sessi</a></td>
+      <td>✅ verified</td>
+      <td>list_connector_tools</td>
+    </tr>
+    <tr class="">
+      <td>29</td><td>Connector: google_docs</td>
+      <td>disconnected</td>
+      <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/evidence/connector-states-2026-12-18.json" target="_blank" rel="noopener">github.com/itchywonton558-del/Zencoryx1/blob/main/data/sessi</a></td>
+      <td>✅ verified</td>
+      <td>list_connector_tools</td>
+    </tr>
+    <tr class="">
+      <td>30</td><td>Connector: google_sheets</td>
+      <td>disconnected</td>
+      <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/evidence/connector-states-2026-12-18.json" target="_blank" rel="noopener">github.com/itchywonton558-del/Zencoryx1/blob/main/data/sessi</a></td>
+      <td>✅ verified</td>
+      <td>list_connector_tools</td>
+    </tr>
+    <tr class="row-unverified">
+      <td>31</td><td>Kalshi WebSocket live subscription from sandbox</td>
+      <td><span class="unverified">— left blank</span></td>
+      <td><a href="https://docs.kalshi.com/api-reference/websocket/get-ws-v2" target="_blank" rel="noopener">docs.kalshi.com/api-reference/websocket/get-ws-v2</a></td>
+      <td>⚠ unverified (blank)</td>
+      <td>sandbox egress blocks kalshi.co — left blank, see F-3F-04</td>
+    </tr>
+    <tr class="row-unverified">
+      <td>32</td><td>Authenticated order placement by this session</td>
+      <td><span class="unverified">— left blank</span></td>
+      <td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">docs.kalshi.com/api-reference/orders/create-order-v2</a></td>
+      <td>⚠ unverified (blank)</td>
+      <td>no credentials used, no order placed — left blank, see F-3F-03</td>
+    </tr>
+    <tr class="row-unverified">
+      <td>33</td><td>Supabase / Linear / Notion / Google writes this session</td>
+      <td><span class="unverified">— left blank</span></td>
+      <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/evidence/connector-states-2026-12-18.json" target="_blank" rel="noopener">github.com/itchywonton558-del/Zencoryx1/blob/main/data/sessi</a></td>
+      <td>⚠ unverified (blank)</td>
+      <td>connectors disconnected — left blank, see F-3F-05 and limitations.html</td>
+    </tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+<footer>
+  <p>Kalshi <strong>DEMO</strong> environment only (mock funds) · <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">demo docs</a> ·
+  Generated by <code>scripts/session-3fbef4a3/build-site.mjs</code> · Not financial advice.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Connected tools · session 3fbef4a3</title>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><a href="../../index.html">Zencoryx1</a> <span>/</span> session 3fbef4a3</div>
+  <nav><a href="index.html">Dashboard</a><a href="strategy.html">Strategy lab</a><a href="paper.html">Paper loop</a><a href="verification.html">Verification</a><a href="limitations.html" class="active">Connected tools</a><a href="flagged.html">Flagged for review</a></nav>
+</header>
+<main>
+
+<section class="hero">
+  <h1>Limitations of connected tools — manual review</h1>
+  <p class="sub">State checked 2026-12-18 via <code>list_connector_tools</code> (source of truth for this session):
+  <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/evidence/connector-states-2026-12-18.json" target="_blank" rel="noopener">evidence JSON</a>. Vercel details: <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/evidence/vercel-readonly-2026-12-18.json" target="_blank" rel="noopener">read-only capture</a>.</p>
+</section>
+
+<section>
+  <h2>Connected apps</h2>
+  <table class="data">
+    <thead><tr><th>App</th><th>State</th><th>Limitation / what was (not) done</th><th>Source</th></tr></thead>
+    <tbody>
+    <tr><td>github</td><td>unsupported by Arena connector</td><td>git/gh CLI used for all repo operations (claim, push, PR, merge, Pages).</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/evidence/connector-states-2026-12-18.json" target="_blank" rel="noopener">connector evidence</a></td></tr>
+    <tr><td>vercel</td><td>enabled</td><td>Read-only list_projects used; zero deploys/setting changes. Full project list truncated by the API response — only captured rows are published.</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/evidence/connector-states-2026-12-18.json" target="_blank" rel="noopener">connector evidence</a></td></tr>
+    <tr><td>supabase</td><td>disconnected</td><td>No schema read, no edge-function call, no evidence table this session.</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/evidence/connector-states-2026-12-18.json" target="_blank" rel="noopener">connector evidence</a></td></tr>
+    <tr><td>linear</td><td>disconnected</td><td>No issues/comments created or read this session.</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/evidence/connector-states-2026-12-18.json" target="_blank" rel="noopener">connector evidence</a></td></tr>
+    <tr><td>notion</td><td>disconnected</td><td>No page created or read this session.</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/evidence/connector-states-2026-12-18.json" target="_blank" rel="noopener">connector evidence</a></td></tr>
+    <tr><td>google_docs</td><td>disconnected</td><td>No document created or read this session.</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/evidence/connector-states-2026-12-18.json" target="_blank" rel="noopener">connector evidence</a></td></tr>
+    <tr><td>google_sheets</td><td>disconnected</td><td>No workbook created or read this session.</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/evidence/connector-states-2026-12-18.json" target="_blank" rel="noopener">connector evidence</a></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Environment &amp; platform limitations</h2>
+  <table class="data">
+    <thead><tr><th>Limitation</th><th>Detail</th><th>Source</th></tr></thead>
+    <tbody>
+    <tr><td>Sandbox egress allowlist</td><td>Only github.com / npm / pypi reachable from bash — kalshi.co and vercel.app fetches fail (SSL/connection). Live demo REST is exercised by GitHub Actions runners instead; relay snapshots were read via the platform page fetch.</td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">source</a></td></tr>
+    <tr><td>GitHub secrets management</td><td>`gh secret list` returns HTTP 403 for this integration (previously logged by other sessions) — no secret could be added or rotated from here. The signed demo-order path stays env-gated and OFF.</td><td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">source</a></td></tr>
+    <tr><td>Schedule reliability</td><td>GitHub cron on this repo has been unreliable historically; the workflow therefore also refreshes on every push touching its inputs and on manual dispatch.</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/.github/workflows/session-3fbef4a3.yml" target="_blank" rel="noopener">source</a></td></tr>
+    <tr><td>Demo data artifacts</td><td>Demo volumes include test markets and unrealistic open interest; all lab conclusions are demo-only.</td><td><a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">source</a></td></tr>
+    <tr><td>Hourly quote granularity</td><td>Candlestick yes_bid/yes_ask are hourly closes — intra-hour path unknown; entries modeled at the ask with no queue/fill simulation.</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">source</a></td></tr>
+    <tr><td>Carry-to-resolution tails</td><td>A single favorite loss ≈ −$9 on a $10 notional; small-n PnL is heavy-tailed. Bootstrap CI reported for that reason.</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-3fbef4a3/HYPOTHESIS.md" target="_blank" rel="noopener">source</a></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Vercel (read-only) — captured projects</h2>
+  <table class="data">
+    <thead><tr><th>Project</th><th>Linked repo</th><th>Production</th><th>Secret keys present (values not exposed)</th><th>Source</th></tr></thead>
+    <tbody>
+    <tr><td>zencoryx1-kalshi-relay</td><td>itchywonton558-del/Zencoryx1</td><td>READY</td><td>KALSHI_BASE_URL, KALSHI_DEMO_KEY_ID, KALSHI_DEMO_PRIVATE_KEY, DESK_ACCESS_TOKEN, ALLOW_DEMO_TRADES</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/evidence/vercel-readonly-2026-12-18.json" target="_blank" rel="noopener">evidence JSON</a></td></tr>
+    <tr><td>zencoryx-kalshi-demo</td><td><span class="unverified">— not linked / not captured</span></td><td>READY</td><td></td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/evidence/vercel-readonly-2026-12-18.json" target="_blank" rel="noopener">evidence JSON</a></td></tr>
+    <tr><td>zencoryx-demo-exec</td><td><span class="unverified">— not linked / not captured</span></td><td><span class="unverified">— none</span></td><td></td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/evidence/vercel-readonly-2026-12-18.json" target="_blank" rel="noopener">evidence JSON</a></td></tr>
+    <tr><td>zencoryx3-demo-relay</td><td>itchywonton558-del/Zencoryx3</td><td>READY</td><td></td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/evidence/vercel-readonly-2026-12-18.json" target="_blank" rel="noopener">evidence JSON</a></td></tr>
+    </tbody>
+  </table>
+  <p class="muted">This session made <strong>zero</strong> Vercel setting changes and <strong>zero</strong> deploys.</p>
+</section>
+
+<section>
+  <h2>How to review manually</h2>
+  <ol>
+    <li>Open each evidence JSON (GitHub links above) and compare with the live endpoint it was captured from.</li>
+    <li>Re-run <code>node scripts/session-3fbef4a3/lab.mjs</code> locally — output must match committed <code>fl-lab.json</code> byte-for-byte except <code>generatedAt</code>.</li>
+    <li>Run <code>node --test tests/session-3fbef4a3-lab.test.mjs tests/session-3fbef4a3-paper.test.mjs tests/session-3fbef4a3-site.test.mjs</code>.</li>
+    <li>Check <a href="flagged.html">Flagged for review</a> for everything that remains unverified.</li>
+  </ol>
+</section>
+
+</main>
+<footer>
+  <p>Kalshi <strong>DEMO</strong> environment only (mock funds) · <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">demo docs</a> ·
+  Generated by <code>scripts/session-3fbef4a3/build-site.mjs</code> · Not financial advice.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Flagged for review · session 3fbef4a3</title>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><a href="../../index.html">Zencoryx1</a> <span>/</span> session 3fbef4a3</div>
+  <nav><a href="index.html">Dashboard</a><a href="strategy.html">Strategy lab</a><a href="paper.html">Paper loop</a><a href="verification.html">Verification</a><a href="limitations.html">Connected tools</a><a href="flagged.html" class="active">Flagged for review</a></nav>
+</header>
+<main>
+
+<section class="hero">
+  <h1>Flagged for review</h1>
+  <p class="sub">Irregularities, unverified items and open risks — published with sources so they can be reviewed after the site is live.
+  Flagged items do <strong>not</strong> block the merge.</p>
+</section>
+<section>
+  <table class="data">
+    <thead><tr><th>ID</th><th>Item</th><th>Detail</th><th>Source</th></tr></thead>
+    <tbody>
+    <tr id="f-3f-01"><td>F-3F-01</td><td>Longshot contrast PnL is modeled, not fillable</td><td>The pre-registered contrast shows $2227.91 modeled PnL because qty = floor($10/entry) reaches hundreds of contracts at penny prices (up to 1,000 at $0.01). Demo relay caps are 10 contracts/order · 20 orders/call, and no book-depth check is modeled. Do NOT treat this as an edge. A future pre-registered hypothesis (H5) must add size caps and depth-aware fills before any claim.</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/fl-trades.json" target="_blank" rel="noopener">source</a></td></tr>
+    <tr id="f-3f-02"><td>F-3F-02</td><td>Demo quotes overconfident in favorites near settlement</td><td>Observed favorite win rates sit below recorded mids (e.g. bucket [0.95,1.00]: 87.3% observed vs recorded mid 97.5%). Could be genuine demo miscalibration OR an artifact of hourly close quotes / sparse settlement timing. Needs second-level data to confirm (no verified second-level endpoint: F-06).</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/strategy-lab/data/history-dataset.json" target="_blank" rel="noopener">source</a></td></tr>
+    <tr id="f-3f-03"><td>F-3F-03</td><td>Demo API key material in the request is treated as exposed</td><td>The API key id and Ed25519 private key pasted into the session request were NOT copied into any tracked file, log, command or URL, and no authenticated request was made with them. Rotate/revoke the key pair before any authenticated use. The relay stores its own copies as Vercel secrets (values never returned by the API).</td><td><a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">source</a></td></tr>
+    <tr id="f-3f-04"><td>F-3F-04</td><td>Sandbox egress blocks kalshi.co — offline fallback in local runs</td><td>From this sandbox, fetches to demo REST fail (allowlist: github.com, npm, pypi). paper-run.mjs therefore falls back to the committed data/live/markets.json snapshot and labels mode "offline-after-fetch-error". On GitHub Actions runners (open egress) the same script uses live demo REST. WebSocket could not be tested from here at all.</td><td><a href="https://docs.kalshi.com/api-reference/websocket/get-ws-v2" target="_blank" rel="noopener">source</a></td></tr>
+    <tr id="f-3f-05"><td>F-3F-05</td><td>Five of seven connectors disconnected this session</td><td>supabase, linear, notion, google_docs, google_sheets = disconnected (list_connector_tools 2026-12-18). No cross-app mirrors were created this session; prior sessions' records remain in COORDINATION.md. Reconnect the apps to enable the cross-app suite again.</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-3fbef4a3/evidence/connector-states-2026-12-18.json" target="_blank" rel="noopener">source</a></td></tr>
+    <tr id="f-3f-06"><td>F-3F-06</td><td>GitHub secrets API returns 403 for this integration</td><td>`gh secret list` → HTTP 403 "Resource not accessible by integration" (consistent with prior session records). Consequence: the optional signed demo-order path cannot be configured from here; it stays double-gated and OFF (paper only).</td><td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2" target="_blank" rel="noopener">source</a></td></tr>
+    <tr id="f-3f-07"><td>F-3F-07</td><td>Scheduled workflows historically unreliable on this repo</td><td>Prior sessions recorded missed GitHub cron fires; the session workflow therefore also triggers on push-to-main (input paths) and workflow_dispatch. A missed cron means stale paper data until the next push/dispatch — monitor the workflow run list.</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/.github/workflows/session-3fbef4a3.yml" target="_blank" rel="noopener">source</a></td></tr>
+    <tr id="f-3f-08"><td>F-3F-08</td><td>Relay order list truncated at fetch time</td><td>The relay account summary returned 50 executed orders with hasMore=true; the platform page fetch truncated the body, so only summary counts and the 5 open positions were transcribed into evidence. Individual historical order rows are NOT published here (blank, not guessed).</td><td><a href="https://zencoryx1-kalshi-relay.vercel.app/api/account/summary" target="_blank" rel="noopener">source</a></td></tr>
+    <tr id="f-3f-09"><td>F-3F-09</td><td>Full Deflated Sharpe Ratio not computed</td><td>Only 4 pre-declared parameter variants exist — far below the trials/T the DSR method needs for a hard verdict. Reported as descriptive context per the frozen pre-registration instead.</td><td><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2460551" target="_blank" rel="noopener">source</a></td></tr>
+    </tbody>
+  </table>
+</section>
+<section>
+  <h2>Unverified-by-design cells</h2>
+  <p>Any table on this sub-site whose value cell shows <span class="unverified">— left blank</span> could not be confirmed from an official
+  source from inside this session. They are listed with reasons on <a href="verification.html">Verification</a> row-by-row.</p>
+</section>
+
+</main>
+<footer>
+  <p>Kalshi <strong>DEMO</strong> environment only (mock funds) · <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">demo docs</a> ·
+  Generated by <code>scripts/session-3fbef4a3/build-site.mjs</code> · Not financial advice.</p>
+</footer>
+</body>
+</html>
