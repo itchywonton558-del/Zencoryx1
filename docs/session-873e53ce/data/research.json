@@ -1,0 +1,317 @@
+{
+  "schema": "zencoryx-873-research-v1",
+  "generatedAt": "2026-12-18T07:00:00.000Z",
+  "generatedAtUnix": 1797577200,
+  "environment": "kalshi-demo",
+  "mode": "offline-replay",
+  "preRegistration": "scripts/session-873e53ce/HYPOTHESIS.md",
+  "official": {
+    "demo": "https://docs.kalshi.com/getting_started/demo_env",
+    "environments": "https://docs.kalshi.com/getting_started/api_environments",
+    "margin": "https://docs.kalshi.com/margin",
+    "marginMarkets": "https://docs.kalshi.com/margin-rest/market/get-markets",
+    "marginOrderbook": "https://docs.kalshi.com/margin-rest/market/get-market-orderbook",
+    "marginCandles": "https://docs.kalshi.com/margin-rest/market/get-market-candlesticks",
+    "marginBalance": "https://docs.kalshi.com/margin-rest/portfolio/get-balance",
+    "marginPositions": "https://docs.kalshi.com/margin-rest/portfolio/get-positions",
+    "marginFills": "https://docs.kalshi.com/margin-rest/portfolio/get-fills",
+    "marginOrders": "https://docs.kalshi.com/margin-rest/orders/get-orders",
+    "binaryMarkets": "https://docs.kalshi.com/api-reference/market/get-markets",
+    "binaryOrderbook": "https://docs.kalshi.com/api-reference/market/get-market-orderbook",
+    "binaryBalance": "https://docs.kalshi.com/api-reference/portfolio/get-balance",
+    "binaryPositions": "https://docs.kalshi.com/api-reference/portfolio/get-positions",
+    "binaryFills": "https://docs.kalshi.com/api-reference/portfolio/get-fills",
+    "binaryOrders": "https://docs.kalshi.com/api-reference/orders/get-orders",
+    "pages": "https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site"
+  },
+  "hypotheses": [
+    {
+      "hypothesis": "H-873-MOMENTUM",
+      "strategy": "perp-momentum",
+      "tradeType": "momentum",
+      "ticker": "KXBTCPERP1",
+      "family": "crypto",
+      "product": "perpetual-future",
+      "summary": {
+        "n": 0,
+        "open": 0,
+        "wins": 0,
+        "losses": 0,
+        "flat": 0,
+        "winRate": null,
+        "totalGrossPnl": null,
+        "meanGrossReturnPct": null,
+        "grossRoiOnEntryNotional": null,
+        "netPnl": null,
+        "costsIncluded": false,
+        "note": "Gross simulation only. Perps fees, funding, slippage and liquidation are not observed; no net profitability claim."
+      },
+      "signalScan": {
+        "bars": 24,
+        "signals": [],
+        "eligible": 0,
+        "skipped": [],
+        "qualityFlags": [
+          {
+            "t": 1797552000,
+            "flag": "bid-low-disagrees-with-price-low"
+          }
+        ]
+      },
+      "verdict": "INSUFFICIENT_SAMPLE",
+      "robustness": {
+        "bootstrap": {
+          "reps": 1000,
+          "seed": 873001,
+          "ci95": [
+            null,
+            null
+          ]
+        },
+        "permutation": {
+          "reps": 1000,
+          "seed": 873001,
+          "alternative": "two-sided sign flip",
+          "p": null,
+          "nullMean": null,
+          "nullP95": null
+        },
+        "walkForward": {
+          "trainN": 0,
+          "testN": 0,
+          "trainMeanGrossReturnPct": null,
+          "testMeanGrossReturnPct": null,
+          "testPositive": false
+        },
+        "costs": {
+          "fees": null,
+          "funding": null,
+          "slippage": null,
+          "liquidation": null,
+          "tickSize": null
+        },
+        "note": "Resampling is descriptive and gross-only; it does not repair missing costs or a short, correlated sample."
+      },
+      "trades": [],
+      "open": []
+    },
+    {
+      "hypothesis": "H-873-MOMENTUM",
+      "strategy": "perp-momentum",
+      "tradeType": "momentum",
+      "ticker": "KXGOLDPERP1",
+      "family": "commodities",
+      "product": "perpetual-future",
+      "summary": {
+        "n": 0,
+        "open": 0,
+        "wins": 0,
+        "losses": 0,
+        "flat": 0,
+        "winRate": null,
+        "totalGrossPnl": null,
+        "meanGrossReturnPct": null,
+        "grossRoiOnEntryNotional": null,
+        "netPnl": null,
+        "costsIncluded": false,
+        "note": "Gross simulation only. Perps fees, funding, slippage and liquidation are not observed; no net profitability claim."
+      },
+      "signalScan": {
+        "bars": 24,
+        "signals": [],
+        "eligible": 0,
+        "skipped": [],
+        "qualityFlags": [
+          {
+            "t": 1797552000,
+            "flag": "bid-low-disagrees-with-price-low"
+          }
+        ]
+      },
+      "verdict": "INSUFFICIENT_SAMPLE",
+      "robustness": {
+        "bootstrap": {
+          "reps": 1000,
+          "seed": 873001,
+          "ci95": [
+            null,
+            null
+          ]
+        },
+        "permutation": {
+          "reps": 1000,
+          "seed": 873001,
+          "alternative": "two-sided sign flip",
+          "p": null,
+          "nullMean": null,
+          "nullP95": null
+        },
+        "walkForward": {
+          "trainN": 0,
+          "testN": 0,
+          "trainMeanGrossReturnPct": null,
+          "testMeanGrossReturnPct": null,
+          "testPositive": false
+        },
+        "costs": {
+          "fees": null,
+          "funding": null,
+          "slippage": null,
+          "liquidation": null,
+          "tickSize": null
+        },
+        "note": "Resampling is descriptive and gross-only; it does not repair missing costs or a short, correlated sample."
+      },
+      "trades": [],
+      "open": []
+    },
+    {
+      "hypothesis": "H-873-FADE",
+      "strategy": "perp-fade",
+      "tradeType": "mean-reversion",
+      "ticker": "KXBTCPERP1",
+      "family": "crypto",
+      "product": "perpetual-future",
+      "summary": {
+        "n": 0,
+        "open": 0,
+        "wins": 0,
+        "losses": 0,
+        "flat": 0,
+        "winRate": null,
+        "totalGrossPnl": null,
+        "meanGrossReturnPct": null,
+        "grossRoiOnEntryNotional": null,
+        "netPnl": null,
+        "costsIncluded": false,
+        "note": "Gross simulation only. Perps fees, funding, slippage and liquidation are not observed; no net profitability claim."
+      },
+      "signalScan": {
+        "bars": 24,
+        "signals": [],
+        "eligible": 0,
+        "skipped": [],
+        "qualityFlags": [
+          {
+            "t": 1797552000,
+            "flag": "bid-low-disagrees-with-price-low"
+          }
+        ]
+      },
+      "verdict": "INSUFFICIENT_SAMPLE",
+      "robustness": {
+        "bootstrap": {
+          "reps": 1000,
+          "seed": 873002,
+          "ci95": [
+            null,
+            null
+          ]
+        },
+        "permutation": {
+          "reps": 1000,
+          "seed": 873002,
+          "alternative": "two-sided sign flip",
+          "p": null,
+          "nullMean": null,
+          "nullP95": null
+        },
+        "walkForward": {
+          "trainN": 0,
+          "testN": 0,
+          "trainMeanGrossReturnPct": null,
+          "testMeanGrossReturnPct": null,
+          "testPositive": false
+        },
+        "costs": {
+          "fees": null,
+          "funding": null,
+          "slippage": null,
+          "liquidation": null,
+          "tickSize": null
+        },
+        "note": "Resampling is descriptive and gross-only; it does not repair missing costs or a short, correlated sample."
+      },
+      "trades": [],
+      "open": []
+    },
+    {
+      "hypothesis": "H-873-FADE",
+      "strategy": "perp-fade",
+      "tradeType": "mean-reversion",
+      "ticker": "KXGOLDPERP1",
+      "family": "commodities",
+      "product": "perpetual-future",
+      "summary": {
+        "n": 0,
+        "open": 0,
+        "wins": 0,
+        "losses": 0,
+        "flat": 0,
+        "winRate": null,
+        "totalGrossPnl": null,
+        "meanGrossReturnPct": null,
+        "grossRoiOnEntryNotional": null,
+        "netPnl": null,
+        "costsIncluded": false,
+        "note": "Gross simulation only. Perps fees, funding, slippage and liquidation are not observed; no net profitability claim."
+      },
+      "signalScan": {
+        "bars": 24,
+        "signals": [],
+        "eligible": 0,
+        "skipped": [],
+        "qualityFlags": [
+          {
+            "t": 1797552000,
+            "flag": "bid-low-disagrees-with-price-low"
+          }
+        ]
+      },
+      "verdict": "INSUFFICIENT_SAMPLE",
+      "robustness": {
+        "bootstrap": {
+          "reps": 1000,
+          "seed": 873002,
+          "ci95": [
+            null,
+            null
+          ]
+        },
+        "permutation": {
+          "reps": 1000,
+          "seed": 873002,
+          "alternative": "two-sided sign flip",
+          "p": null,
+          "nullMean": null,
+          "nullP95": null
+        },
+        "walkForward": {
+          "trainN": 0,
+          "testN": 0,
+          "trainMeanGrossReturnPct": null,
+          "testMeanGrossReturnPct": null,
+          "testPositive": false
+        },
+        "costs": {
+          "fees": null,
+          "funding": null,
+          "slippage": null,
+          "liquidation": null,
+          "tickSize": null
+        },
+        "note": "Resampling is descriptive and gross-only; it does not repair missing costs or a short, correlated sample."
+      },
+      "trades": [],
+      "open": []
+    }
+  ],
+  "critique": [
+    "Gross-only perps simulation: fees, funding, liquidation and net P&L remain unobserved.",
+    "Short correlated Demo samples and multiple hypothesis families prohibit a general profitability claim.",
+    "Gapped or missing candles are censored; no synthetic prices or inferred resolutions are used.",
+    "Stock perps are not cash shares; unresolved FUTURE names are flagged rather than classified as dated futures.",
+    "Observed schedules do not establish continuous 24/7 operation."
+  ],
+  "inputSha256": "9ac9e81272e2028121cfb3d48e37ee6016d93294a47bd913127378a8d32b7f1b"
+}
