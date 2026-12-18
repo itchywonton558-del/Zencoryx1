@@ -3123,8 +3123,10 @@ Claim: isolated execution-evidence acceptance audit (`reports/03ce53fc/`, `scrip
 
 | Task | Status | Owner | Files | Notes |
 |---|---|---|---|---|
-| F3-1 Claim + baseline | in progress | f3a8adaa | `COORDINATION.md` | Claim to be committed/pushed before implementation. |
-| F3-2 Official coverage + source register | unclaimed | f3a8adaa | `scripts/session-f3a8adaa/**`, `data/session-f3a8adaa/**` | Official sources only; blank + flag where unconfirmed. |
-| F3-3 Paper execution integrity + categorized ledger | unclaimed | f3a8adaa | `scripts/session-f3a8adaa/**`, `tests/session-f3a8adaa-*.test.mjs` | Deterministic simulation; no account/fill claim. |
+| F3-1 Claim + baseline | done | f3a8adaa | `COORDINATION.md` | Claim pushed as `55e9e1b`; `npm ci` 0 vulnerabilities and `npm run check` PASS: 76 JS files, 300 documents / 3,942 relative links / 0 broken, terminal 39/39, research 24/24, connections 7/7, event ledger 5/5. |
+| F3-2 Official coverage + source register | in progress | f3a8adaa | `scripts/session-f3a8adaa/**`, `data/session-f3a8adaa/**` | Machine-readable official Perps/event schema register; official sources only, blank + flag where unconfirmed. |
+| F3-3 Paper execution integrity + categorized ledger | unclaimed | f3a8adaa | `scripts/session-f3a8adaa/**`, `tests/session-f3a8adaa-*.test.mjs` | Deterministic simulation/evidence validation; no account/fill claim. |
 | F3-4 Isolated site + scheduled validation | unclaimed | f3a8adaa | `docs/session-f3a8adaa/**`, `.github/workflows/session-f3a8adaa.yml` | Source link on every evidence row; limitations and flags published. |
 | F3-5 QA + PR/Pages handoff | unclaimed | f3a8adaa | claimed scope | Full checks before PR; record merge/deploy result here. |
+
+- **Scope amendment before implementation (2026-12-18):** new open PR #184 (`arena/9f1c13dc`) owns the narrative asset-coverage page `docs/session-9f1c13dc/coverage.html` + `docs/strategy-lab/app.js` + its test; new PR #185 (`arena/79dbc82d`) owns a separate pre-registered alpha lab, paper ledger, workflow and dashboard. Their files and hypotheses will not be duplicated or edited. F3-2 is therefore narrowed to a **machine-readable official Perps/event API schema adapter and verification register**, not another narrative coverage page. F3-3 is limited to execution-evidence validation and explicitly labelled deterministic paper fixtures/ledgers, not a new alpha hypothesis. Official Kalshi docs fetched in this session confirm that a separate Perps/Margin API exists; any older repo statement that no adapter was found is bounded to the paths that session reviewed and is not evidence of product nonexistence.
