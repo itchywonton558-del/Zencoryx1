@@ -1,0 +1,19 @@
+{
+  "schema": "zencoryx-873-verification-v1",
+  "generatedAt": "2026-12-18T07:23:29.111Z",
+  "sessionTests": {
+    "command": "node --test tests/session-873e53ce-*.test.mjs",
+    "result": "18 passed / 0 failed"
+  },
+  "existingTests": {
+    "command": "node --test tests/session-eed557b7-lab.test.mjs tests/session-eed557b7-paper.test.mjs",
+    "result": "11 passed / 0 failed; orders placed: 0"
+  },
+  "networkNote": "Direct Node fetch and curl requests to the Demo API failed TLS/network verification in this sandbox. The page-reading tool returned public Demo JSON; certificate verification was not disabled. No authenticated request was made.",
+  "accountNote": "No rotated Demo credentials were used; account surfaces are blank and ordersSubmitted=0.",
+  "scopeNote": "Only claimed session paths were written. Existing data/live and prior-session outputs were read but not modified.",
+  "fullRepositoryCheck": {
+    "command": "npm run check",
+    "result": "passed; 39 terminal, 24 research, 7 connection, 5 event-ledger tests; 309 HTML documents / 4,096 relative links / 0 broken"
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "schema": "zencoryx-873-paper-ledger-v1",
+  "generatedAt": "2026-12-18T07:00:00.000Z",
+  "generatedAtUnix": 1797577200,
+  "environment": "kalshi-demo",
+  "mode": "offline-replay",
+  "fillsVerified": false,
+  "accountFills": [],
+  "ordersSubmitted": 0,
+  "note": "Simulated next-open entries and executable exits only. These are not account orders or fills.",
+  "official": {
+    "candles": "https://docs.kalshi.com/margin-rest/market/get-market-candlesticks",
+    "margin": "https://docs.kalshi.com/margin"
+  },
+  "summary": {
+    "n": 0,
+    "open": 0,
+    "wins": 0,
+    "losses": 0,
+    "flat": 0,
+    "winRate": null,
+    "totalGrossPnl": null,
+    "meanGrossReturnPct": null,
+    "grossRoiOnEntryNotional": null,
+    "netPnl": null,
+    "costsIncluded": false,
+    "note": "Gross simulation only. Perps fees, funding, slippage and liquidation are not observed; no net profitability claim.",
+    "byRule": {
+      "H-873-MOMENTUM": {
+        "n": 0,
+        "open": 0,
+        "wins": 0,
+        "losses": 0,
+        "flat": 0,
+        "winRate": null,
+        "totalGrossPnl": null,
+        "meanGrossReturnPct": null,
+        "grossRoiOnEntryNotional": null,
+        "netPnl": null,
+        "costsIncluded": false,
+        "note": "Gross simulation only. Perps fees, funding, slippage and liquidation are not observed; no net profitability claim.",
+        "rule": "H-873-MOMENTUM",
+        "strategy": "perp-momentum",
+        "tradeType": "momentum",
+        "verdict": "INSUFFICIENT_SAMPLE",
+        "robustness": {
+          "bootstrap": {
+            "reps": 1000,
+            "seed": 873001,
+            "ci95": [
+              null,
+              null
+            ]
+          },
+          "permutation": {
+            "reps": 1000,
+            "seed": 873001,
+            "alternative": "two-sided sign flip",
+            "p": null,
+            "nullMean": null,
+            "nullP95": null
+          },
+          "walkForward": {
+            "trainN": 0,
+            "testN": 0,
+            "trainMeanGrossReturnPct": null,
+            "testMeanGrossReturnPct": null,
+            "testPositive": false
+          },
+          "costs": {
+            "fees": null,
+            "funding": null,
+            "slippage": null,
+            "liquidation": null,
+            "tickSize": null
+          },
+          "note": "Resampling is descriptive and gross-only; it does not repair missing costs or a short, correlated sample."
+        }
+      },
+      "H-873-FADE": {
+        "n": 0,
+        "open": 0,
+        "wins": 0,
+        "losses": 0,
+        "flat": 0,
+        "winRate": null,
+        "totalGrossPnl": null,
+        "meanGrossReturnPct": null,
+        "grossRoiOnEntryNotional": null,
+        "netPnl": null,
+        "costsIncluded": false,
+        "note": "Gross simulation only. Perps fees, funding, slippage and liquidation are not observed; no net profitability claim.",
+        "rule": "H-873-FADE",
+        "strategy": "perp-fade",
+        "tradeType": "mean-reversion",
+        "verdict": "INSUFFICIENT_SAMPLE",
+        "robustness": {
+          "bootstrap": {
+            "reps": 1000,
+            "seed": 873002,
+            "ci95": [
+              null,
+              null
+            ]
+          },
+          "permutation": {
+            "reps": 1000,
+            "seed": 873002,
+            "alternative": "two-sided sign flip",
+            "p": null,
+            "nullMean": null,
+            "nullP95": null
+          },
+          "walkForward": {
+            "trainN": 0,
+            "testN": 0,
+            "trainMeanGrossReturnPct": null,
+            "testMeanGrossReturnPct": null,
+            "testPositive": false
+          },
+          "costs": {
+            "fees": null,
+            "funding": null,
+            "slippage": null,
+            "liquidation": null,
+            "tickSize": null
+          },
+          "note": "Resampling is descriptive and gross-only; it does not repair missing costs or a short, correlated sample."
+        }
+      }
+    }
+  },
+  "trades": [],
+  "warnings": [
+    {
+      "endpoint": "curated-snapshot",
+      "status": null,
+      "code": "not-complete-universe",
+      "message": "Values are a dated snapshot, not current quotes or a complete market inventory."
+    },
+    {
+      "endpoint": "offline-evidence",
+      "status": null,
+      "code": "short-correlated-sample",
+      "message": "Only BTC and gold perps; outliers and missing costs remain. No net performance claim."
+    },
+    {
+      "endpoint": "candle-quality:KXBTCPERP1",
+      "t": 1797552000,
+      "code": "bid-low-disagrees-with-price-low"
+    },
+    {
+      "endpoint": "candle-quality:KXGOLDPERP1",
+      "t": 1797552000,
+      "code": "bid-low-disagrees-with-price-low"
+    }
+  ]
+}
