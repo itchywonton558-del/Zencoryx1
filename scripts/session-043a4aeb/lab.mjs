@@ -95,16 +95,21 @@ export function seriesMultiplier(ticker) {
   return 1; // default M = 1 per the PDF
 }
 
+// Scaled-space epsilon guards floating-point noise without truncating real
+// fractional centicents (0.06734 must ceil to 0.0674, matching the live-observed
+// $0.0674 taker fee reconciled by session fc965e31).
+const EPS_SCALED = 1e-6;
 function ceil6(x) {
-  return Math.ceil(Math.round(x * 1e6) / 1) / 1e6;
+  return Math.ceil(x * 1e6 - EPS_SCALED) / 1e6;
 }
 function ceilToCenticent(x) {
-  return Math.ceil(Math.round(x * 1e4) / 1) / 1e4;
+  return Math.ceil(x * 1e4 - EPS_SCALED) / 1e4;
 }
 
 /** Official taker fee for 1 contract at price p, rounded to the $0.0001 grid. */
 export function takerFee(price, ticker) {
   const M = seriesMultiplier(ticker);
+  if (M === 0) return 0; // fee-free series: exact +0 (never -0 from ceil paths)
   const model = M * 0.07 * 1 * price * (1 - price);
   const tradeFee = ceil6(model); // ceil_6dp
   return ceilToCenticent(tradeFee); // direct-member $0.0001 alignment
