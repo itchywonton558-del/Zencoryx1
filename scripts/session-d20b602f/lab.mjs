@@ -284,8 +284,6 @@ const g2 = gatesFor(run2.trades, run2.placeboTrades, SEEDS);
 
 const results = {
   schema: 'zencoryx-candidate-lab-v1',
-  generatedAt: Date.now(),
-  generatedIso: nowIso(),
   session: 'd20b602f',
   environment: 'kalshi-demo (offline replay over committed history)',
   preRegistration: HYP_REL,

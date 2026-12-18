@@ -330,8 +330,6 @@ for (const r of rows) counts[r.evidence_class] = (counts[r.evidence_class] || 0)
 
 const out = {
   schema: 'zencoryx-unified-trade-ledger-v1',
-  generatedAt: Date.now(),
-  generatedIso: nowIso(),
   session: 'd20b602f',
   evidence_classes: {
     forward_execution: 'decisions recorded before their outcome was known (dry-run + forward paper)',

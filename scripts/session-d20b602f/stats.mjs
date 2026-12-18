@@ -106,8 +106,6 @@ for (const t of [...topics].sort()) {
 
 const categoryStats = {
   schema: 'zencoryx-category-stats-v1',
-  generatedAt: Date.now(),
-  generatedIso: nowIso(),
   session: 'd20b602f',
   method: {
     bootstrap: 'percentile bootstrap of the mean, 2000 resamples, seeded 20261218+',
@@ -150,7 +148,6 @@ const fwdTopics = [...groupBy(forwardDeduped, (r) => r.topic).entries()]
 
 const derivation = {
   schema: 'zencoryx-derivation-v1',
-  generatedIso: nowIso(),
   session: 'd20b602f',
   basis: 'forward_execution deduplicated rows only (live dry-run + forward paper). Offline replay rows are excluded because they replay the same history family the candidate lab tests on.',
   best_category: fwdCats[0] ?? null,
