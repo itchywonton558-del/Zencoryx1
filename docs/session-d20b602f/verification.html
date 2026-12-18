@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verification — session d20b602f</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="brand">Zencoryx1 · <span>trade intelligence</span> · session d20b602f</div>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="analysis.html">Trade analysis</a>
+    <a href="candidate.html">Candidate strategy</a>
+    <a href="robustness.html">Robustness &amp; challenges</a>
+    <a class="active" href="verification.html">Verification</a>
+    <a href="limitations.html">Limitations</a>
+    <a href="flagged.html">Flagged for Review</a>
+    <a href="../../index.html">Repo home</a>
+  </nav>
+</header>
+<main>
+  <h1>Verification matrix</h1>
+  <p class="lead">Every external claim below was re-verified from the linked official page on 2026-12-18 (fetched during this session). Values that could not be confirmed are left <strong>blank</strong> and listed on the <a href="flagged.html">Flagged for Review</a> page — never inferred.</p>
+
+  <h2>Official-source claims</h2>
+  <table>
+    <thead><tr><th>#</th><th>Claim</th><th>Verified value</th><th>Official source</th></tr></thead>
+    <tbody>
+      <tr><td>V-1</td><td>General taker fee formula</td><td><code>round_up(M × 0.07 × C × P × (1−P))</code>; fee + positionCost rounded up to a centicent; M defaults to 1</td><td><a class="ext" href="https://kalshi.com/docs/kalshi-fee-schedule.pdf">Kalshi Fee Schedule</a></td></tr>
+      <tr><td>V-2</td><td>Display table "Fee for 1 contract" at P = 0.05 / 0.20 / 0.50 / 0.85</td><td>$0.01 / $0.02 / $0.02 / $0.01 (reproduced by the fee tests)</td><td><a class="ext" href="https://kalshi.com/docs/kalshi-fee-schedule.pdf">Kalshi Fee Schedule</a></td></tr>
+      <tr><td>V-3</td><td>Fee-exempt series (taker multiplier 0)</td><td>KXBTCY, KXETHY listed 0/0 (plus others); not in test universe</td><td><a class="ext" href="https://kalshi.com/docs/kalshi-fee-schedule.pdf">Kalshi Fee Schedule</a></td></tr>
+      <tr><td>V-4</td><td>Maker fee</td><td><code>round up(M × 0.0175 × C × P × (1−P))</code>; not modeled (taker fills assumed)</td><td><a class="ext" href="https://kalshi.com/docs/kalshi-fee-schedule.pdf">Kalshi Fee Schedule</a></td></tr>
+      <tr><td>V-5</td><td>Settlement fee</td><td>None</td><td><a class="ext" href="https://kalshi.com/docs/kalshi-fee-schedule.pdf">Kalshi Fee Schedule</a></td></tr>
+      <tr><td>V-6</td><td>Perpetual futures fee tiers exist</td><td>Taker 12.0 bps at tier 0 down to 2.6 bps at tier 10 (perps + prediction volume tiers)</td><td><a class="ext" href="https://kalshi.com/docs/kalshi-fee-schedule.pdf">Kalshi Fee Schedule</a></td></tr>
+      <tr><td>V-7</td><td>Demo REST root</td><td><code>https://external-api.demo.kalshi.co/trade-api/v2</code> recommended; <code>demo-api.kalshi.co</code> also supported</td><td><a class="ext" href="https://docs.kalshi.com/getting_started/demo_env">Test In The Demo Environment</a></td></tr>
+      <tr><td>V-8</td><td>Demo realism caveat</td><td>"The price and behavior of markets in the demo environment may not be reflective of those in real markets."</td><td><a class="ext" href="https://docs.kalshi.com/getting_started/demo_env">Test In The Demo Environment</a></td></tr>
+      <tr><td>V-9</td><td>Candlestick endpoint</td><td><code>period_interval</code> ∈ {1, 60, 1440} minutes; ≤ 5,000 periods per request; recent bars can lag trades by seconds</td><td><a class="ext" href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks">Get Market Candlesticks</a></td></tr>
+      <tr><td>V-10</td><td>Candlestick fields used in the dataset</td><td><code>end_period_ts</code>, <code>yes_bid</code>/<code>yes_ask</code> OHLC dollars, <code>price</code> OHLC, <code>volume_fp</code></td><td><a class="ext" href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks">Get Market Candlesticks</a></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Repository-evidence claims</h2>
+  <table>
+    <thead><tr><th>#</th><th>Claim</th><th>Verified value</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>R-1</td><td>Unified ledger row count at first run</td><td>318 rows (12 forward, 306 replay)</td><td><a class="ext" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-d20b602f/unified-ledger.json">unified-ledger.json</a></td></tr>
+      <tr><td>R-2</td><td>History dataset size</td><td>379 markets stored of 14,761 swept candidates; 9,077 bars</td><td><a class="ext" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/strategy-lab/data/history-dataset.json">history-dataset.json</a></td></tr>
+      <tr><td>R-3</td><td>H-D-1 scored trades / mean net</td><td>4 settled / +0.3548 per contract</td><td><a class="ext" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-d20b602f/results.json">results.json</a></td></tr>
+      <tr><td>R-4</td><td>H-D-1 gates</td><td>G1 ✓, G2 ✗ (p 0.0639), G3 ✓, G4 ✓, G5 ✗ (n=4), G6 ✓ → NOT ROBUST + LOW_N</td><td><a class="ext" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-d20b602f/results.json">results.json</a></td></tr>
+      <tr><td>R-5</td><td>Prior-art verdicts cited on this sub-site</td><td>H1/H2/H3 NOT SUPPORTED; H-EED-1/2 REJECTED (rerun p=0.6245/0.2245)</td><td><a class="ext" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/report.json">strategy-lab/report.json</a> · <a class="ext" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-ffe0fb23/results.json">ffe0fb23/results.json</a></td></tr>
+      <tr><td>R-6</td><td>Fee tests reproduce the official display table</td><td>21 + 21 display cells asserted in tests</td><td><a class="ext" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/tests/session-d20b602f-fee.test.mjs">fee.test.mjs</a></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Blank / unverified cells</h2>
+  <p>Anything not confirmed from an official source is left blank in the tables above and on the
+    <a href="flagged.html">Flagged for Review</a> page. In particular: production-account performance
+    (no authenticated call was made in this session), and demo-order fill quality (no orders placed).</p>
+</main>
+<footer class="site">Verification performed 2026-12-18 by session d20b602f. Official pages fetched during the session; see the challenge log for residual risks.</footer>
+</body>
+</html>
