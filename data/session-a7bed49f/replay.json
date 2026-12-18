@@ -1,0 +1,1537 @@
+{
+  "schema": "zencoryx-a7bed49f-audit-v1",
+  "replayGeneratedIso": "2026-12-18T02:29:16.083Z",
+  "inputCommit": "ddbf54013d6e3b5a769bdb022c537f06e59efc33",
+  "workingTreeDirty": true,
+  "githubOnly": true,
+  "externalApiCalls": 0,
+  "ordersPlaced": 0,
+  "officialDocsFetched": false,
+  "inputHashes": [
+    {
+      "path": "data/live/alerts.json",
+      "sha256": "813219b4b00b56d059dedd2c6f4eccb5ec1f053cafc7976d0373d1e528b3faca",
+      "bytes": 653433
+    },
+    {
+      "path": "data/live/resolutions.json",
+      "sha256": "13ae022b8135c60d0c5646a3f542a0f703618ffab9e625494a2e63adcef342a9",
+      "bytes": 72149
+    },
+    {
+      "path": "docs/strategy-lab/data/history-dataset.json",
+      "sha256": "2f13c803ad6df742ea0f691605b223c3e4c1755af22eed0a2848701c44b325b0",
+      "bytes": 1073336
+    },
+    {
+      "path": "scripts/session-eed557b7/HYPOTHESIS.md",
+      "sha256": "f246f16b5c85be0b80061ba6dcd46ba0d1a993bdba903357ffc22937917926d3",
+      "bytes": 8805
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H-EED-1",
+      "name": "Two-signal consensus fade (agreement filter)",
+      "frozenVerdict": "LOW_N",
+      "n": 30,
+      "net": 8.9508,
+      "eventCount": 15,
+      "allListedGatesPass": false,
+      "failedGates": [
+        "topicBreadth"
+      ],
+      "gateReview": {
+        "gateCount": 8,
+        "allListedGatesPass": false,
+        "failedGates": [
+          "topicBreadth"
+        ],
+        "note": "Independent review of every gate present in the frozen result; this does not rewrite the frozen verdict."
+      },
+      "clusterBootstrap": {
+        "method": "event-cluster bootstrap sensitivity (not the frozen gate)",
+        "clusters": 15,
+        "trades": 30,
+        "reps": 2000,
+        "seed": 7301,
+        "observedMean": 0.29836,
+        "bootstrapMean": 0.2944570480660754,
+        "ci95": [
+          0.07389582997311826,
+          0.49739995
+        ]
+      },
+      "stress": {
+        "firstPerEventNet": 2.3520000000000003,
+        "highestNetEvent": {
+          "key": "https://kalshi.com/events/KXBTCD-26DEC1515",
+          "count": 4,
+          "net": 2.3628
+        },
+        "withoutHighestNetEvent": 6.588000000000001
+      },
+      "trades": [
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "crypto",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXBTCD-26DEC1503"
+          },
+          "ts": 1797320140,
+          "ticker": "KXBTCD-26DEC1503-T44299.99",
+          "topic": "crypto",
+          "side": "yes",
+          "entry": 0.285,
+          "fee": 0.0143,
+          "payout": 0,
+          "net": -0.29929999999999995,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1503-T44299.99",
+          "eventSource": "https://kalshi.com/events/KXBTCD-26DEC1503"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "crypto",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXBTCD-26DEC1503"
+          },
+          "ts": 1797320140,
+          "ticker": "KXBTCD-26DEC1503-T44199.99",
+          "topic": "crypto",
+          "side": "yes",
+          "entry": 0.475,
+          "fee": 0.0175,
+          "payout": 0,
+          "net": -0.4925,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1503-T44199.99",
+          "eventSource": "https://kalshi.com/events/KXBTCD-26DEC1503"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "crypto",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXBTCD-26DEC1503"
+          },
+          "ts": 1797320547,
+          "ticker": "KXBTCD-26DEC1503-T44099.99",
+          "topic": "crypto",
+          "side": "no",
+          "entry": 0.075,
+          "fee": 0.0049,
+          "payout": 1,
+          "net": 0.9201,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1503-T44099.99",
+          "eventSource": "https://kalshi.com/events/KXBTCD-26DEC1503"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "gas",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXBRENTD-26DEC1517"
+          },
+          "ts": 1797323933,
+          "ticker": "KXBRENTD-26DEC1517-T82.50",
+          "topic": "gas",
+          "side": "yes",
+          "entry": 0.06,
+          "fee": 0.004,
+          "payout": 0,
+          "net": -0.064,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1517-T82.50",
+          "eventSource": "https://kalshi.com/events/KXBRENTD-26DEC1517"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "gas",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXBRENTD-26DEC1517"
+          },
+          "ts": 1797323933,
+          "ticker": "KXBRENTD-26DEC1517-T83.50",
+          "topic": "gas",
+          "side": "yes",
+          "entry": 0.06,
+          "fee": 0.004,
+          "payout": 0,
+          "net": -0.064,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1517-T83.50",
+          "eventSource": "https://kalshi.com/events/KXBRENTD-26DEC1517"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "gas",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXBRENTD-26DEC1517"
+          },
+          "ts": 1797323933,
+          "ticker": "KXBRENTD-26DEC1517-T84",
+          "topic": "gas",
+          "side": "no",
+          "entry": 0.16,
+          "fee": 0.0095,
+          "payout": 1,
+          "net": 0.8305,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1517-T84",
+          "eventSource": "https://kalshi.com/events/KXBRENTD-26DEC1517"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "gas",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXWTI-26DEC1614"
+          },
+          "ts": 1797358979,
+          "ticker": "KXWTI-26DEC1614-T75.99",
+          "topic": "gas",
+          "side": "yes",
+          "entry": 0.04,
+          "fee": 0.0027,
+          "payout": 0,
+          "net": -0.0427,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1614-T75.99",
+          "eventSource": "https://kalshi.com/events/KXWTI-26DEC1614"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "gas",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXWTI-26DEC1614"
+          },
+          "ts": 1797358979,
+          "ticker": "KXWTI-26DEC1614-T77.49",
+          "topic": "gas",
+          "side": "yes",
+          "entry": 0.09,
+          "fee": 0.0058,
+          "payout": 0,
+          "net": -0.0958,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1614-T77.49",
+          "eventSource": "https://kalshi.com/events/KXWTI-26DEC1614"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "gas",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXWTI-26DEC1514"
+          },
+          "ts": 1797358979,
+          "ticker": "KXWTI-26DEC1514-T76.49",
+          "topic": "gas",
+          "side": "yes",
+          "entry": 0.77,
+          "fee": 0.0124,
+          "payout": 0,
+          "net": -0.7824,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1514-T76.49",
+          "eventSource": "https://kalshi.com/events/KXWTI-26DEC1514"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "crypto",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXBTC15M-26DEC151330"
+          },
+          "ts": 1797359142,
+          "ticker": "KXBTC15M-26DEC151330-30",
+          "topic": "crypto",
+          "side": "yes",
+          "entry": 0.62,
+          "fee": 0.0165,
+          "payout": 0,
+          "net": -0.6365,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC151330-30",
+          "eventSource": "https://kalshi.com/events/KXBTC15M-26DEC151330"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "gas",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXDIESELD-26DEC16"
+          },
+          "ts": 1797359142,
+          "ticker": "KXDIESELD-26DEC16-T5.185",
+          "topic": "gas",
+          "side": "no",
+          "entry": 0.755,
+          "fee": 0.013,
+          "payout": 0,
+          "net": -0.768,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXDIESELD-26DEC16-T5.185",
+          "eventSource": "https://kalshi.com/events/KXDIESELD-26DEC16"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "gas",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXAAAGASD-26DEC16"
+          },
+          "ts": 1797359560,
+          "ticker": "KXAAAGASD-26DEC16-3.3800",
+          "topic": "gas",
+          "side": "yes",
+          "entry": 0.16,
+          "fee": 0.0095,
+          "payout": 0,
+          "net": -0.1695,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC16-3.3800",
+          "eventSource": "https://kalshi.com/events/KXAAAGASD-26DEC16"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "crypto",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXBTC15M-26DEC151345"
+          },
+          "ts": 1797359703,
+          "ticker": "KXBTC15M-26DEC151345-45",
+          "topic": "crypto",
+          "side": "yes",
+          "entry": 0.205,
+          "fee": 0.0115,
+          "payout": 0,
+          "net": -0.2165,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC151345-45",
+          "eventSource": "https://kalshi.com/events/KXBTC15M-26DEC151345"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "crypto",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXBTCD-26DEC1514"
+          },
+          "ts": 1797360368,
+          "ticker": "KXBTCD-26DEC1514-T45199.99",
+          "topic": "crypto",
+          "side": "no",
+          "entry": 0.15,
+          "fee": 0.009,
+          "payout": 1,
+          "net": 0.841,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45199.99",
+          "eventSource": "https://kalshi.com/events/KXBTCD-26DEC1514"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "crypto",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXBTCD-26DEC1514"
+          },
+          "ts": 1797360368,
+          "ticker": "KXBTCD-26DEC1514-T45299.99",
+          "topic": "crypto",
+          "side": "no",
+          "entry": 0.345,
+          "fee": 0.0159,
+          "payout": 1,
+          "net": 0.6391,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45299.99",
+          "eventSource": "https://kalshi.com/events/KXBTCD-26DEC1514"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "crypto",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXBTCD-26DEC1514"
+          },
+          "ts": 1797360368,
+          "ticker": "KXBTCD-26DEC1514-T45399.99",
+          "topic": "crypto",
+          "side": "no",
+          "entry": 0.655,
+          "fee": 0.0159,
+          "payout": 1,
+          "net": 0.32909999999999995,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45399.99",
+          "eventSource": "https://kalshi.com/events/KXBTCD-26DEC1514"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "gas",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXNATGASD-26DEC1517"
+          },
+          "ts": 1797361602,
+          "ticker": "KXNATGASD-26DEC1517-T3.355",
+          "topic": "gas",
+          "side": "no",
+          "entry": 0.71,
+          "fee": 0.0145,
+          "payout": 1,
+          "net": 0.2755,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXNATGASD-26DEC1517-T3.355",
+          "eventSource": "https://kalshi.com/events/KXNATGASD-26DEC1517"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "crypto",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXBTCD-26DEC1515"
+          },
+          "ts": 1797362334,
+          "ticker": "KXBTCD-26DEC1515-T45399.99",
+          "topic": "crypto",
+          "side": "no",
+          "entry": 0.355,
+          "fee": 0.0161,
+          "payout": 1,
+          "net": 0.6289,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1515-T45399.99",
+          "eventSource": "https://kalshi.com/events/KXBTCD-26DEC1515"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "crypto",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXBTCD-26DEC1515"
+          },
+          "ts": 1797362334,
+          "ticker": "KXBTCD-26DEC1515-T45299.99",
+          "topic": "crypto",
+          "side": "no",
+          "entry": 0.2,
+          "fee": 0.0112,
+          "payout": 1,
+          "net": 0.7888000000000001,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1515-T45299.99",
+          "eventSource": "https://kalshi.com/events/KXBTCD-26DEC1515"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "crypto",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXBTCD-26DEC1515"
+          },
+          "ts": 1797362334,
+          "ticker": "KXBTCD-26DEC1515-T45499.99",
+          "topic": "crypto",
+          "side": "no",
+          "entry": 0.545,
+          "fee": 0.0174,
+          "payout": 1,
+          "net": 0.4376,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1515-T45499.99",
+          "eventSource": "https://kalshi.com/events/KXBTCD-26DEC1515"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "crypto",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXBTCD-26DEC1515"
+          },
+          "ts": 1797362617,
+          "ticker": "KXBTCD-26DEC1515-T45599.99",
+          "topic": "crypto",
+          "side": "no",
+          "entry": 0.475,
+          "fee": 0.0175,
+          "payout": 1,
+          "net": 0.5075000000000001,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1515-T45599.99",
+          "eventSource": "https://kalshi.com/events/KXBTCD-26DEC1515"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "gas",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXBRENTD-26DEC1617"
+          },
+          "ts": 1797404303,
+          "ticker": "KXBRENTD-26DEC1617-T82",
+          "topic": "gas",
+          "side": "yes",
+          "entry": 0.04,
+          "fee": 0.0027,
+          "payout": 1,
+          "net": 0.9572999999999999,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1617-T82",
+          "eventSource": "https://kalshi.com/events/KXBRENTD-26DEC1617"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "gas",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXBRENTD-26DEC1617"
+          },
+          "ts": 1797404303,
+          "ticker": "KXBRENTD-26DEC1617-T81.50",
+          "topic": "gas",
+          "side": "yes",
+          "entry": 0.04,
+          "fee": 0.0027,
+          "payout": 1,
+          "net": 0.9572999999999999,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1617-T81.50",
+          "eventSource": "https://kalshi.com/events/KXBRENTD-26DEC1617"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "gas",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXWTI-26DEC1614"
+          },
+          "ts": 1797404303,
+          "ticker": "KXWTI-26DEC1614-T76.49",
+          "topic": "gas",
+          "side": "yes",
+          "entry": 0.04,
+          "fee": 0.0027,
+          "payout": 0,
+          "net": -0.0427,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1614-T76.49",
+          "eventSource": "https://kalshi.com/events/KXWTI-26DEC1614"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "gas",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXWTI-26DEC1614"
+          },
+          "ts": 1797404303,
+          "ticker": "KXWTI-26DEC1614-T75.49",
+          "topic": "gas",
+          "side": "no",
+          "entry": 0.03,
+          "fee": 0.0021,
+          "payout": 1,
+          "net": 0.9679,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1614-T75.49",
+          "eventSource": "https://kalshi.com/events/KXWTI-26DEC1614"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "gas",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXBRENTD-26DEC1717"
+          },
+          "ts": 1797469197,
+          "ticker": "KXBRENTD-26DEC1717-T84",
+          "topic": "gas",
+          "side": "no",
+          "entry": 0.06,
+          "fee": 0.004,
+          "payout": 1,
+          "net": 0.9359999999999999,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1717-T84",
+          "eventSource": "https://kalshi.com/events/KXBRENTD-26DEC1717"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "gas",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXAAAGASD-26DEC17"
+          },
+          "ts": 1797469197,
+          "ticker": "KXAAAGASD-26DEC17-3.3650",
+          "topic": "gas",
+          "side": "yes",
+          "entry": 0.23,
+          "fee": 0.0124,
+          "payout": 1,
+          "net": 0.7576,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC17-3.3650",
+          "eventSource": "https://kalshi.com/events/KXAAAGASD-26DEC17"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "gas",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXWTI-26DEC1714"
+          },
+          "ts": 1797491349,
+          "ticker": "KXWTI-26DEC1714-T75.99",
+          "topic": "gas",
+          "side": "yes",
+          "entry": 0.03,
+          "fee": 0.0021,
+          "payout": 1,
+          "net": 0.9679,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1714-T75.99",
+          "eventSource": "https://kalshi.com/events/KXWTI-26DEC1714"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "gas",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXBRENTD-26DEC1717"
+          },
+          "ts": 1797491349,
+          "ticker": "KXBRENTD-26DEC1717-T85",
+          "topic": "gas",
+          "side": "no",
+          "entry": 0.06,
+          "fee": 0.004,
+          "payout": 1,
+          "net": 0.9359999999999999,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1717-T85",
+          "eventSource": "https://kalshi.com/events/KXBRENTD-26DEC1717"
+        },
+        {
+          "hypothesis": "H-EED-1",
+          "category": {
+            "topic": "gas",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXWTI-26DEC1714"
+          },
+          "ts": 1797517507,
+          "ticker": "KXWTI-26DEC1714-T77.99",
+          "topic": "gas",
+          "side": "no",
+          "entry": 0.05,
+          "fee": 0.0034,
+          "payout": 0,
+          "net": -0.0534,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1714-T77.99",
+          "eventSource": "https://kalshi.com/events/KXWTI-26DEC1714"
+        }
+      ],
+      "profitabilityClaim": "not_demonstrated"
+    },
+    {
+      "id": "H-EED-2",
+      "name": "Liquidity-filtered swing fade on settled candlesticks",
+      "frozenVerdict": "REJECTED",
+      "n": 35,
+      "net": -1.3037,
+      "eventCount": 35,
+      "allListedGatesPass": false,
+      "failedGates": [
+        "bootstrapCiAboveZero",
+        "permutationP_lt_005",
+        "oosPositive",
+        "looNoSignFlip",
+        "survivesSlip1",
+        "survivesSlip2",
+        "filterRobustnessNoSignFlip"
+      ],
+      "gateReview": {
+        "gateCount": 9,
+        "allListedGatesPass": false,
+        "failedGates": [
+          "bootstrapCiAboveZero",
+          "permutationP_lt_005",
+          "oosPositive",
+          "looNoSignFlip",
+          "survivesSlip1",
+          "survivesSlip2",
+          "filterRobustnessNoSignFlip"
+        ],
+        "note": "Independent review of every gate present in the frozen result; this does not rewrite the frozen verdict."
+      },
+      "clusterBootstrap": {
+        "method": "event-cluster bootstrap sensitivity (not the frozen gate)",
+        "clusters": 35,
+        "trades": 35,
+        "reps": 2000,
+        "seed": 7301,
+        "observedMean": -0.03724857142857142,
+        "bootstrapMean": -0.03762606714285711,
+        "ci95": [
+          -0.20923750000000002,
+          0.13864949999999993
+        ]
+      },
+      "stress": {
+        "firstPerEventNet": -1.3036999999999999,
+        "highestNetEvent": {
+          "key": "https://kalshi.com/events/KXRT-ONE",
+          "count": 1,
+          "net": 0.9572999999999999
+        },
+        "withoutHighestNetEvent": -2.2609999999999997
+      },
+      "trades": [
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "gas",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXWTIMAX-26DEC31"
+          },
+          "ts": 1773082800,
+          "ticker": "KXWTIMAX-26DEC31-T100",
+          "topic": "gas",
+          "side": "yes",
+          "entry": 0.86,
+          "fee": 0.0085,
+          "payout": 1,
+          "net": 0.1315,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTIMAX-26DEC31-T100",
+          "eventSource": "https://kalshi.com/events/KXWTIMAX-26DEC31"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "culture",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXOSCARPIC-26"
+          },
+          "ts": 1773626400,
+          "ticker": "KXOSCARPIC-26-SIN",
+          "topic": "culture",
+          "side": "yes",
+          "entry": 0.08,
+          "fee": 0.0052,
+          "payout": 0,
+          "net": -0.0852,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXOSCARPIC-26-SIN",
+          "eventSource": "https://kalshi.com/events/KXOSCARPIC-26"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "gas",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXAAAGASW-26MAY25"
+          },
+          "ts": 1779516000,
+          "ticker": "KXAAAGASW-26MAY25-4.530",
+          "topic": "gas",
+          "side": "yes",
+          "entry": 0.29,
+          "fee": 0.0145,
+          "payout": 1,
+          "net": 0.6955,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26MAY25-4.530",
+          "eventSource": "https://kalshi.com/events/KXAAAGASW-26MAY25"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "gas",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXAAAGASW-26JUN01"
+          },
+          "ts": 1780138800,
+          "ticker": "KXAAAGASW-26JUN01-4.330",
+          "topic": "gas",
+          "side": "no",
+          "entry": 0.66,
+          "fee": 0.0158,
+          "payout": 1,
+          "net": 0.3242,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26JUN01-4.330",
+          "eventSource": "https://kalshi.com/events/KXAAAGASW-26JUN01"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "gas",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXAAAGASW-26JUN15"
+          },
+          "ts": 1781492400,
+          "ticker": "KXAAAGASW-26JUN15-4.070",
+          "topic": "gas",
+          "side": "no",
+          "entry": 0.92,
+          "fee": 0.0052,
+          "payout": 0,
+          "net": -0.9252,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26JUN15-4.070",
+          "eventSource": "https://kalshi.com/events/KXAAAGASW-26JUN15"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "culture",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXTAYLORSWIFTWEDDINGATTEND-28DEC31"
+          },
+          "ts": 1783220400,
+          "ticker": "KXTAYLORSWIFTWEDDINGATTEND-28DEC-LOR",
+          "topic": "culture",
+          "side": "yes",
+          "entry": 0.02,
+          "fee": 0.0014,
+          "payout": 0,
+          "net": -0.0214,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXTAYLORSWIFTWEDDINGATTEND-28DEC-LOR",
+          "eventSource": "https://kalshi.com/events/KXTAYLORSWIFTWEDDINGATTEND-28DEC31"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "culture",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXRT-MOA"
+          },
+          "ts": 1783551600,
+          "ticker": "KXRT-MOA-40",
+          "topic": "culture",
+          "side": "yes",
+          "entry": 0.31,
+          "fee": 0.015,
+          "payout": 1,
+          "net": 0.6749999999999999,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-MOA-40",
+          "eventSource": "https://kalshi.com/events/KXRT-MOA"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "culture",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXRT-ODY"
+          },
+          "ts": 1784070000,
+          "ticker": "KXRT-ODY-95",
+          "topic": "culture",
+          "side": "no",
+          "entry": 0.79,
+          "fee": 0.0117,
+          "payout": 0,
+          "net": -0.8017000000000001,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-ODY-95",
+          "eventSource": "https://kalshi.com/events/KXRT-ODY"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "culture",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXRT-SPI"
+          },
+          "ts": 1785448800,
+          "ticker": "KXRT-SPI-91",
+          "topic": "culture",
+          "side": "no",
+          "entry": 0.6,
+          "fee": 0.0168,
+          "payout": 1,
+          "net": 0.38320000000000004,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-SPI-91",
+          "eventSource": "https://kalshi.com/events/KXRT-SPI"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "culture",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXRT-ONE"
+          },
+          "ts": 1785996000,
+          "ticker": "KXRT-ONE-55",
+          "topic": "culture",
+          "side": "yes",
+          "entry": 0.04,
+          "fee": 0.0027,
+          "payout": 1,
+          "net": 0.9572999999999999,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-ONE-55",
+          "eventSource": "https://kalshi.com/events/KXRT-ONE"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "gas",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXAAAGASM-26AUG31"
+          },
+          "ts": 1787958000,
+          "ticker": "KXAAAGASM-26AUG31-4.09",
+          "topic": "gas",
+          "side": "yes",
+          "entry": 0.04,
+          "fee": 0.0027,
+          "payout": 0,
+          "net": -0.0427,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASM-26AUG31-4.09",
+          "eventSource": "https://kalshi.com/events/KXAAAGASM-26AUG31"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "gas",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXAAAGASW-26SEP07"
+          },
+          "ts": 1788411600,
+          "ticker": "KXAAAGASW-26SEP07-4.160",
+          "topic": "gas",
+          "side": "no",
+          "entry": 0.76,
+          "fee": 0.0128,
+          "payout": 0,
+          "net": -0.7728,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26SEP07-4.160",
+          "eventSource": "https://kalshi.com/events/KXAAAGASW-26SEP07"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "culture",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXRT-RES"
+          },
+          "ts": 1789700400,
+          "ticker": "KXRT-RES-95",
+          "topic": "culture",
+          "side": "no",
+          "entry": 0.38,
+          "fee": 0.0165,
+          "payout": 0,
+          "net": -0.3965,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-RES-95",
+          "eventSource": "https://kalshi.com/events/KXRT-RES"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "culture",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXRT-SENS"
+          },
+          "ts": 1790146800,
+          "ticker": "KXRT-SENS-80",
+          "topic": "culture",
+          "side": "yes",
+          "entry": 0.35,
+          "fee": 0.016,
+          "payout": 0,
+          "net": -0.366,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-SENS-80",
+          "eventSource": "https://kalshi.com/events/KXRT-SENS"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "culture",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXRT-YOUC"
+          },
+          "ts": 1790348400,
+          "ticker": "KXRT-YOUC-96",
+          "topic": "culture",
+          "side": "yes",
+          "entry": 0.43,
+          "fee": 0.0172,
+          "payout": 0,
+          "net": -0.4472,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-YOUC-96",
+          "eventSource": "https://kalshi.com/events/KXRT-YOUC"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "culture",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXRT-FOR"
+          },
+          "ts": 1790413200,
+          "ticker": "KXRT-FOR-93",
+          "topic": "culture",
+          "side": "no",
+          "entry": 0.16,
+          "fee": 0.0095,
+          "payout": 0,
+          "net": -0.1695,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-FOR-93",
+          "eventSource": "https://kalshi.com/events/KXRT-FOR"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "gas",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXAAAGASW-26OCT05"
+          },
+          "ts": 1790665200,
+          "ticker": "KXAAAGASW-26OCT05-4.4400",
+          "topic": "gas",
+          "side": "yes",
+          "entry": 0.23,
+          "fee": 0.0124,
+          "payout": 0,
+          "net": -0.2424,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26OCT05-4.4400",
+          "eventSource": "https://kalshi.com/events/KXAAAGASW-26OCT05"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "culture",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXRT-STRA"
+          },
+          "ts": 1791925200,
+          "ticker": "KXRT-STRA-65",
+          "topic": "culture",
+          "side": "yes",
+          "entry": 0.05,
+          "fee": 0.0034,
+          "payout": 1,
+          "net": 0.9466,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-STRA-65",
+          "eventSource": "https://kalshi.com/events/KXRT-STRA"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "gas",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXAAAGASW-26NOV02"
+          },
+          "ts": 1793336400,
+          "ticker": "KXAAAGASW-26NOV02-4.1800",
+          "topic": "gas",
+          "side": "yes",
+          "entry": 0.3,
+          "fee": 0.0147,
+          "payout": 0,
+          "net": -0.3147,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26NOV02-4.1800",
+          "eventSource": "https://kalshi.com/events/KXAAAGASW-26NOV02"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "gas",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXAAAGASW-26NOV16"
+          },
+          "ts": 1794319200,
+          "ticker": "KXAAAGASW-26NOV16-3.8200",
+          "topic": "gas",
+          "side": "yes",
+          "entry": 0.71,
+          "fee": 0.0145,
+          "payout": 0,
+          "net": -0.7244999999999999,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26NOV16-3.8200",
+          "eventSource": "https://kalshi.com/events/KXAAAGASW-26NOV16"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "culture",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXRT-IPL"
+          },
+          "ts": 1794934800,
+          "ticker": "KXRT-IPL-85",
+          "topic": "culture",
+          "side": "no",
+          "entry": 0.3,
+          "fee": 0.0147,
+          "payout": 1,
+          "net": 0.6852999999999999,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-IPL-85",
+          "eventSource": "https://kalshi.com/events/KXRT-IPL"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "gas",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXAAAGASW-26NOV30"
+          },
+          "ts": 1795618800,
+          "ticker": "KXAAAGASW-26NOV30-3.5200",
+          "topic": "gas",
+          "side": "yes",
+          "entry": 0.21,
+          "fee": 0.0117,
+          "payout": 0,
+          "net": -0.22169999999999998,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26NOV30-3.5200",
+          "eventSource": "https://kalshi.com/events/KXAAAGASW-26NOV30"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "gas",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXAAAGASD-26DEC01"
+          },
+          "ts": 1796097600,
+          "ticker": "KXAAAGASD-26DEC01-3.4850",
+          "topic": "gas",
+          "side": "yes",
+          "entry": 0.27,
+          "fee": 0.0138,
+          "payout": 0,
+          "net": -0.2838,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC01-3.4850",
+          "eventSource": "https://kalshi.com/events/KXAAAGASD-26DEC01"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "gas",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXAAAGASW-26DEC07"
+          },
+          "ts": 1796162400,
+          "ticker": "KXAAAGASW-26DEC07-3.5000",
+          "topic": "gas",
+          "side": "no",
+          "entry": 0.54,
+          "fee": 0.0174,
+          "payout": 1,
+          "net": 0.4426,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26DEC07-3.5000",
+          "eventSource": "https://kalshi.com/events/KXAAAGASW-26DEC07"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "gas",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXAAAGASD-26DEC10"
+          },
+          "ts": 1796839200,
+          "ticker": "KXAAAGASD-26DEC10-3.4650",
+          "topic": "gas",
+          "side": "yes",
+          "entry": 0.31,
+          "fee": 0.015,
+          "payout": 0,
+          "net": -0.325,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC10-3.4650",
+          "eventSource": "https://kalshi.com/events/KXAAAGASD-26DEC10"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "crypto",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXBTC15M-26DEC171900"
+          },
+          "ts": 1797551280,
+          "ticker": "KXBTC15M-26DEC171900-00",
+          "topic": "crypto",
+          "side": "yes",
+          "entry": 0.39,
+          "fee": 0.0167,
+          "payout": 1,
+          "net": 0.5932999999999999,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC171900-00",
+          "eventSource": "https://kalshi.com/events/KXBTC15M-26DEC171900"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "crypto",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXBTC15M-26DEC171930"
+          },
+          "ts": 1797553080,
+          "ticker": "KXBTC15M-26DEC171930-30",
+          "topic": "crypto",
+          "side": "no",
+          "entry": 0.34,
+          "fee": 0.0158,
+          "payout": 0,
+          "net": -0.3558,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC171930-30",
+          "eventSource": "https://kalshi.com/events/KXBTC15M-26DEC171930"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "crypto",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXBTC15M-26DEC171945"
+          },
+          "ts": 1797553980,
+          "ticker": "KXBTC15M-26DEC171945-45",
+          "topic": "crypto",
+          "side": "yes",
+          "entry": 0.72,
+          "fee": 0.0142,
+          "payout": 0,
+          "net": -0.7342,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC171945-45",
+          "eventSource": "https://kalshi.com/events/KXBTC15M-26DEC171945"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "crypto",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXBTC15M-26DEC172115"
+          },
+          "ts": 1797559440,
+          "ticker": "KXBTC15M-26DEC172115-15",
+          "topic": "crypto",
+          "side": "yes",
+          "entry": 0.32,
+          "fee": 0.0153,
+          "payout": 0,
+          "net": -0.3353,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC172115-15",
+          "eventSource": "https://kalshi.com/events/KXBTC15M-26DEC172115"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "crypto",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXBTC15M-26DEC172130"
+          },
+          "ts": 1797560280,
+          "ticker": "KXBTC15M-26DEC172130-30",
+          "topic": "crypto",
+          "side": "yes",
+          "entry": 0.22,
+          "fee": 0.0121,
+          "payout": 0,
+          "net": -0.2321,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC172130-30",
+          "eventSource": "https://kalshi.com/events/KXBTC15M-26DEC172130"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "crypto",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXBTC15M-26DEC172200"
+          },
+          "ts": 1797562080,
+          "ticker": "KXBTC15M-26DEC172200-00",
+          "topic": "crypto",
+          "side": "yes",
+          "entry": 0.58,
+          "fee": 0.0171,
+          "payout": 1,
+          "net": 0.40290000000000004,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC172200-00",
+          "eventSource": "https://kalshi.com/events/KXBTC15M-26DEC172200"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "crypto",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXBTC15M-26DEC172215"
+          },
+          "ts": 1797562980,
+          "ticker": "KXBTC15M-26DEC172215-15",
+          "topic": "crypto",
+          "side": "no",
+          "entry": 0.084,
+          "fee": 0.0054,
+          "payout": 1,
+          "net": 0.9106000000000001,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC172215-15",
+          "eventSource": "https://kalshi.com/events/KXBTC15M-26DEC172215"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "crypto",
+            "side": "no",
+            "event": "https://kalshi.com/events/KXBTC15M-26DEC172300"
+          },
+          "ts": 1797565740,
+          "ticker": "KXBTC15M-26DEC172300-00",
+          "topic": "crypto",
+          "side": "no",
+          "entry": 0.19,
+          "fee": 0.0108,
+          "payout": 0,
+          "net": -0.2008,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC172300-00",
+          "eventSource": "https://kalshi.com/events/KXBTC15M-26DEC172300"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "crypto",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXBTC15M-26DEC172330"
+          },
+          "ts": 1797567480,
+          "ticker": "KXBTC15M-26DEC172330-30",
+          "topic": "crypto",
+          "side": "yes",
+          "entry": 0.28,
+          "fee": 0.0142,
+          "payout": 0,
+          "net": -0.2942,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC172330-30",
+          "eventSource": "https://kalshi.com/events/KXBTC15M-26DEC172330"
+        },
+        {
+          "hypothesis": "H-EED-2",
+          "category": {
+            "topic": "crypto",
+            "side": "yes",
+            "event": "https://kalshi.com/events/KXBTC15M-26DEC180000"
+          },
+          "ts": 1797569280,
+          "ticker": "KXBTC15M-26DEC180000-00",
+          "topic": "crypto",
+          "side": "yes",
+          "entry": 0.15,
+          "fee": 0.009,
+          "payout": 0,
+          "net": -0.159,
+          "marketSource": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC180000-00",
+          "eventSource": "https://kalshi.com/events/KXBTC15M-26DEC180000"
+        }
+      ],
+      "profitabilityClaim": "not_demonstrated"
+    }
+  ],
+  "findings": [
+    {
+      "id": "A7-01",
+      "severity": "high",
+      "status": "needs review",
+      "title": "Frozen bootstrap is trade-level, not event-clustered",
+      "evidence": "The frozen pre-registration names an event-cluster bootstrap. The implementation at lab.mjs bootstrapMeanNet samples individual trades with trades[Math.floor(rand() * n)] and never groups by event.",
+      "manualAction": "Owner should review the pre-registration/implementation mismatch. The A7 cluster bootstrap is a separate sensitivity, not a silent replacement.",
+      "sources": [
+        "https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-eed557b7/lab.mjs",
+        "https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-eed557b7/HYPOTHESIS.md"
+      ],
+      "unverifiedValue": null
+    },
+    {
+      "id": "A7-02",
+      "severity": "high",
+      "status": "needs review",
+      "title": "H-EED-2 percentile and “top tercile” wording disagree",
+      "evidence": "topicVolThresholds uses quantile(vols, 0.75), which is a 75th-percentile/top-quartile cutoff; the frozen text repeatedly says top tercile/tercile 3.",
+      "manualAction": "Choose and pre-register one definition before a revised test. No revised H-EED-2 result is claimed here.",
+      "sources": [
+        "https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-eed557b7/lab.mjs",
+        "https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-eed557b7/HYPOTHESIS.md"
+      ],
+      "unverifiedValue": null
+    },
+    {
+      "id": "A7-03",
+      "severity": "high",
+      "status": "needs review",
+      "title": "Frozen verdict helper does not enforce every listed gate",
+      "evidence": "verdictOf receives n, net, topicGate, boot, perm, wf and stress, but not leaveOneTopicOut or filterRobustness. The latter gate is added after verdict calculation.",
+      "manualAction": "Owner should make the verdict enforce all pre-registered gates or document why they are diagnostic only. A7 reports all-listed-gate status independently.",
+      "sources": [
+        "https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-eed557b7/lab.mjs",
+        "https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-eed557b7/HYPOTHESIS.md"
+      ],
+      "unverifiedValue": null
+    },
+    {
+      "id": "A7-04",
+      "severity": "medium",
+      "status": "needs review",
+      "title": "Missing-quote bars can be skipped by the swing scan",
+      "evidence": "firstSwing leaves prevMid unchanged when a bar has an invalid midpoint, so a later valid bar can be compared with an older valid bar rather than the immediately preceding bar.",
+      "manualAction": "Check whether this affects any current trade and require consecutive valid bars in a future pre-registered revision. No impact count is inferred.",
+      "sources": [
+        "https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-eed557b7/lab.mjs",
+        "https://docs.kalshi.com/api-reference/market/get-market-candlesticks"
+      ],
+      "unverifiedValue": null
+    },
+    {
+      "id": "A7-05",
+      "severity": "high",
+      "status": "unverified",
+      "title": "Stocks, perps, futures and broad commodities are not verified",
+      "evidence": "This GitHub-only replay contains binary event-contract simulations. It does not verify direct stock, perpetual, futures or broad commodity positions or inventory.",
+      "manualAction": "Leave instrument values blank until an authorized official API/inventory check is performed. Do not equate event contracts with those instruments.",
+      "sources": [
+        "https://docs.kalshi.com/getting_started/api_environments",
+        "https://docs.kalshi.com/api-reference/market/get-markets",
+        "https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-eed557b7/lab.mjs"
+      ],
+      "unverifiedValue": null
+    },
+    {
+      "id": "A7-06",
+      "severity": "medium",
+      "status": "unverified",
+      "title": "24/7 operation is not established",
+      "evidence": "The reviewed workflows use schedules and push/manual triggers. A schedule is not a continuously running trading process, and schedule reliability is not proven by a green run.",
+      "manualAction": "Verify a persistent runner and failure alerting before claiming 24/7 operation. Current continuous uptime value is blank.",
+      "sources": [
+        "https://github.com/itchywonton558-del/Zencoryx1/blob/main/.github/workflows/strategy-lab.yml",
+        "https://github.com/itchywonton558-del/Zencoryx1/blob/main/.github/workflows/session-eed557b7.yml"
+      ],
+      "unverifiedValue": null
+    },
+    {
+      "id": "A7-07",
+      "severity": "high",
+      "status": "unverified",
+      "title": "External documentation, live market data and account state were not fetched",
+      "evidence": "This session used Git/gh and local offline replay only. Official non-GitHub URLs are supplied for manual review, not represented as freshly verified.",
+      "manualAction": "Re-check official Kalshi documentation/API and authenticated Demo reads before execution. The exposed private key must be revoked/rotated first.",
+      "sources": [
+        "https://docs.kalshi.com/getting_started/api_environments",
+        "https://docs.kalshi.com/api-reference/portfolio/get-balance",
+        "https://github.com/itchywonton558-del/Zencoryx1/blob/main/.github/workflows/session-a7bed49f.yml"
+      ],
+      "unverifiedValue": null
+    },
+    {
+      "id": "A7-08",
+      "severity": "medium",
+      "status": "needs review",
+      "title": "Legacy FFE quote-audit fixture is stale after collector refresh",
+      "evidence": "tests/session-ffe0fb23-quote-entry-audit.test.mjs fails because its frozen H-EED-1 alert is absent from the current data/live/alerts.json. The full npm run check does not include that legacy test.",
+      "manualAction": "The FFE owner should rebase or deliberately archive the old n=7 fixture. Do not rewrite historical results just to make the test pass; this session left all FFE files untouched.",
+      "sources": [
+        "https://github.com/itchywonton558-del/Zencoryx1/blob/main/tests/session-ffe0fb23-quote-entry-audit.test.mjs",
+        "https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-ffe0fb23/quote-entry-audit.mjs",
+        "https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/alerts.json"
+      ],
+      "unverifiedValue": null
+    }
+  ],
+  "coverage": [
+    {
+      "instrument": "stocks",
+      "observedValue": null,
+      "status": "unverified",
+      "reason": "No authorized official inventory/account response was fetched in this GitHub-only session; binary event contracts are not treated as this instrument.",
+      "sources": [
+        "https://docs.kalshi.com/getting_started/api_environments",
+        "https://docs.kalshi.com/api-reference/market/get-markets"
+      ]
+    },
+    {
+      "instrument": "perpetuals (perps)",
+      "observedValue": null,
+      "status": "unverified",
+      "reason": "No authorized official inventory/account response was fetched in this GitHub-only session; binary event contracts are not treated as this instrument.",
+      "sources": [
+        "https://docs.kalshi.com/getting_started/api_environments",
+        "https://docs.kalshi.com/api-reference/market/get-markets"
+      ]
+    },
+    {
+      "instrument": "futures",
+      "observedValue": null,
+      "status": "unverified",
+      "reason": "No authorized official inventory/account response was fetched in this GitHub-only session; binary event contracts are not treated as this instrument.",
+      "sources": [
+        "https://docs.kalshi.com/getting_started/api_environments",
+        "https://docs.kalshi.com/api-reference/market/get-markets"
+      ]
+    },
+    {
+      "instrument": "broad commodities",
+      "observedValue": null,
+      "status": "unverified",
+      "reason": "No authorized official inventory/account response was fetched in this GitHub-only session; binary event contracts are not treated as this instrument.",
+      "sources": [
+        "https://docs.kalshi.com/getting_started/api_environments",
+        "https://docs.kalshi.com/api-reference/market/get-markets"
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "tool": "GitHub",
+      "observed": "used for git/gh, local checks, Actions and Pages metadata",
+      "limitation": "No secret values or non-GitHub service state inspected.",
+      "sources": [
+        "https://github.com/itchywonton558-del/Zencoryx1",
+        "https://docs.github.com/en/pages"
+      ]
+    },
+    {
+      "tool": "Vercel",
+      "observed": null,
+      "limitation": "Not queried under the GitHub-only instruction; deployment health and settings are unverified.",
+      "sources": [
+        "https://vercel.com/docs"
+      ]
+    },
+    {
+      "tool": "Supabase",
+      "observed": null,
+      "limitation": "Not queried; schema, functions, data and secrets are unverified.",
+      "sources": [
+        "https://supabase.com/docs"
+      ]
+    },
+    {
+      "tool": "Linear",
+      "observed": null,
+      "limitation": "Not queried; no issue or project was created or changed.",
+      "sources": [
+        "https://linear.app/docs"
+      ]
+    },
+    {
+      "tool": "Notion",
+      "observed": null,
+      "limitation": "Not queried; no page was read or changed.",
+      "sources": [
+        "https://developers.notion.com/reference/intro"
+      ]
+    },
+    {
+      "tool": "Google Docs",
+      "observed": null,
+      "limitation": "Not queried; no document was read or changed.",
+      "sources": [
+        "https://developers.google.com/workspace/docs/api/how-tos/overview"
+      ]
+    },
+    {
+      "tool": "Google Sheets",
+      "observed": null,
+      "limitation": "Not queried; no spreadsheet was read or changed.",
+      "sources": [
+        "https://developers.google.com/workspace/sheets/api/guides/concepts"
+      ]
+    }
+  ],
+  "boundaries": {
+    "historicalReplay": "committed Demo inputs; not a forward test or account return",
+    "paperTrades": "separate paper/simulated records; not exchange fills",
+    "actualDemoAccount": null,
+    "directInstrumentCoverage": null,
+    "continuous24x7": null,
+    "causalNewsAttribution": null
+  },
+  "officialReferences": {
+    "demoEnv": "https://docs.kalshi.com/getting_started/demo_env",
+    "environments": "https://docs.kalshi.com/getting_started/api_environments",
+    "markets": "https://docs.kalshi.com/api-reference/market/get-markets",
+    "events": "https://docs.kalshi.com/api-reference/events/get-events",
+    "candles": "https://docs.kalshi.com/api-reference/market/get-market-candlesticks",
+    "orderbook": "https://docs.kalshi.com/api-reference/market/get-market-orderbook",
+    "balance": "https://docs.kalshi.com/api-reference/portfolio/get-balance",
+    "positions": "https://docs.kalshi.com/api-reference/portfolio/get-positions",
+    "orders": "https://docs.kalshi.com/api-reference/orders/get-orders",
+    "createOrder": "https://docs.kalshi.com/api-reference/orders/create-order-v2",
+    "feeSchedule": "https://kalshi.com/docs/kalshi-fee-schedule.pdf"
+  }
+}

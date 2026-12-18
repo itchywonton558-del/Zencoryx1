@@ -1,0 +1,37 @@
+name: Session a7bed49f offline acceptance audit
+
+on:
+  push:
+    branches: [main, arena/a7bed49f-zencoryx1]
+    paths:
+      - 'scripts/efbd.mjs'
+      - 'scripts/session-a7bed49f/**'
+      - 'tests/session-a7bed49f-*.test.mjs'
+      - '.github/workflows/session-a7bed49f.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: session-a7bed49f-offline
+  cancel-in-progress: false
+
+jobs:
+  offline-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Regression tests (no network or credentials)
+        run: node --test tests/session-a7bed49f-*.test.mjs
+      - name: Frozen replay report freshness
+        run: node scripts/efbd.mjs --check
+      - name: Syntax and link checks
+        run: |
+          node --check scripts/efbd.mjs
+          node --check scripts/session-a7bed49f/audit.mjs
+          node scripts/check-links.js
