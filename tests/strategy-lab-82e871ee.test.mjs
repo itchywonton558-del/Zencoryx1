@@ -12,6 +12,7 @@ import { demoBase, signHeaders, orderPayload, clientId, accountGate, submitBound
 const market = (overrides = {}) => ({ ticker: 'T-A', event_ticker: 'E-A', title: 'Bitcoin price', market_type: 'binary', status: 'active', last_price_dollars: '0.5000', yes_bid_dollars: '0.4900', yes_ask_dollars: '0.5100', no_bid_dollars: '0.4900', no_ask_dollars: '0.5100', volume_fp: '100.00', notional_value_dollars: '1.0000', ...overrides });
 const book = (yes = '0.4900', no = '0.4900', size = '10.00') => ({ orderbook_fp: { yes_dollars: [[yes, size]], no_dollars: [[no, size]] } });
 const obs = (raw, t, b = book()) => normalizeMarket(raw, 'crypto', t, b);
+const testPrivateKey = crypto.generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
 
 test('topic scope is exact and avoids generic politics and ticker false positives', () => {
   assert.deepEqual(TOPICS, ['gas', 'elections', 'culture', 'crypto', 'golf']);
@@ -100,6 +101,52 @@ test('account reads and orders fail closed without rotation confirmation and nev
   assert.equal(accountGate({}, { reads: true, execute: true }).execute, false);
   assert.equal((await reconcile({ env: {}, fetcher })).status, 'exposed_key_rotation_unverified');
   assert.equal((await submitBounded({ position: null, state: newState(), env: {}, fetcher })).status, 'blocked'); assert.equal(calls, 0);
+});
+
+test('account reconciliation projects official fields, paginates safely and never exports identifiers', async () => {
+  const keyMaterial = testPrivateKey;
+  const calls = [];
+  const payload = (path, query = '') => {
+    if (path.startsWith('/portfolio/balance')) return { balance: 123456, portfolio_value: 234567, updated_ts: 1700000000123 };
+    if (path.startsWith('/portfolio/positions')) return { cursor: '', market_positions: [{ ticker: 'T-A', position_fp: '2.00', total_traded_dollars: '1.0000', market_exposure_dollars: '1.0000', realized_pnl_dollars: '0.0200', fees_paid_dollars: '0.0030', last_updated_ts: '2026-12-18T00:00:00Z', netting_enabled: true, resting_orders_count: 7, user_id: 'private-user' }] };
+    if (path.startsWith('/portfolio/orders')) return { cursor: query.includes('cursor=') ? '' : 'next', orders: [{ order_id: 'private-order', ticker: 'T-A', status: 'resting', fill_count_fp: '0.00', remaining_count_fp: '1.00', initial_count_fp: '1.00', yes_price_dollars: '0.5000', no_price_dollars: '0.5000', created_time: '2026-12-18T00:00:00Z', last_update_time: '2026-12-18T00:00:01Z', updated_time: 'wrong-field', user_id: 'private-user' }] };
+    if (path.startsWith('/portfolio/fills')) return { cursor: '', fills: [{ fill_id: 'private-fill', market_ticker: 'T-A', count_fp: '1.00', yes_price_dollars: '0.5000', no_price_dollars: '0.5000', fee_cost: '0.0170', created_time: '2026-12-18T00:00:00Z', ts: 1700000000000, price: 'wrong-field' }] };
+    return {};
+  };
+  const env = { KALSHI_LAB_KEY_ROTATED: '1', KALSHI_DEMO_KEY_ID: 'fixture-id', KALSHI_DEMO_PRIVATE_KEY: keyMaterial };
+  const fetcher = async (url, options) => {
+    calls.push(String(url));
+    assert.equal(options.method, 'GET');
+    const path = new URL(url).pathname.replace('/trade-api/v2', '');
+    return { ok: true, status: 200, headers: new Map(), json: async () => payload(path, new URL(url).search) };
+  };
+  const result = await reconcile({ env, fetcher, delay: async () => {} });
+  assert.equal(result.status, 'verified'); // both order pages were consumed; the separate capped test covers partial status
+  assert.equal(calls.length, 5);
+  assert.ok(calls.some((url) => url.includes('settlement_status=all')));
+  assert.equal(result.balance, 1234.56); assert.equal(result.portfolioValue, 2345.67); assert.equal(result.updatedTs, 1700000000123);
+  assert.equal(result.positions.rows[0].position_fp, '2.00'); assert.equal(result.positions.rows[0].total_traded_dollars, '1.0000');
+  assert.equal(result.ordersSummary.rows[0].last_update_time, '2026-12-18T00:00:01Z'); assert.equal(result.ordersSummary.rows[0].updated_time, undefined);
+  assert.equal(result.fills.rows[0].fee_cost, '0.0170'); assert.equal(result.fills.rows[0].count_fp, '1.00'); assert.equal(result.fills.rows[0].price, undefined);
+  const serialized = JSON.stringify(result);
+  for (const forbidden of ['private-user', 'private-order', 'private-fill', 'user_id', 'order_id', 'fill_id', keyMaterial]) assert.ok(!serialized.includes(forbidden), forbidden);
+});
+
+test('account reconciliation marks capped pagination partial and preserves no-data distinctions', async () => {
+  const env = { KALSHI_LAB_KEY_ROTATED: '1', KALSHI_DEMO_KEY_ID: 'fixture-id', KALSHI_DEMO_PRIVATE_KEY: testPrivateKey };
+  const fetcher = async (url) => {
+    const path = new URL(url).pathname;
+    let body;
+    if (path.endsWith('/balance')) body = { balance_dollars: '0.0000', portfolio_value_dollars: '0.0000' };
+    else if (path.endsWith('/positions')) body = { market_positions: [], cursor: '' };
+    else if (path.endsWith('/orders')) body = { orders: [{ ticker: 'T-A', status: 'canceled', remaining_count_fp: '0.00', initial_count_fp: '1.00' }], cursor: 'more' };
+    else body = { fills: [], cursor: '' };
+    return { ok: true, status: 200, headers: new Map(), json: async () => body };
+  };
+  const result = await reconcile({ env, fetcher, maxPages: 1, delay: async () => {} });
+  assert.equal(result.status, 'partial'); assert.equal(result.ordersSummary.complete, false); assert.equal(result.ordersSummary.pageCount, 1);
+  assert.equal(result.balance, 0); assert.equal(result.portfolioValue, 0); assert.equal(result.fills.complete, true); assert.equal(result.fills.rows.length, 0);
+  assert.equal(result.summary.returnedFills, 0); assert.equal(result.summary.returnedFeeCostSum, null); assert.equal(result.summary.scope, 'Returned rows only; not lifetime account P&L and not a strategy return.');
 });
 
 test('an unavailable public run preserves durable state and labels account activity unverified', async () => {
