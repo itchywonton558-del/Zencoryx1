@@ -3188,3 +3188,71 @@ Claim: isolated execution-evidence acceptance audit (`reports/03ce53fc/`, `scrip
 - **Verification / irregularities:** `npm run check` passed locally on the latest rebased main (77 JavaScript files; 347 HTML documents / 4,712 relative links / 0 broken; 39 terminal, 24 research, 7 connection, 5 event-ledger tests), and the combined session/EED targeted suite passed 29/29. The unrelated existing `evaluate` job for session `8e42d440` fails because its frozen hashes and generated HTML timestamp expectations are stale after concurrent main updates; reproducing its exact tests locally gives 23/25 with two failures in `tests/session-8e42d440-acceptance.test.mjs`. Those files are outside this claim and were not changed. Four existing Vercel status checks report the repository build-rate limit; this session did not use Vercel. GitHub Pages merge/build verification is still pending.
 
 - **Integration request for the final shared-output owner:** after combined QA, consider one additive canonical link to `docs/session-873e53ce/index.html`; this session does not edit shared navigation or index files under its isolated claim.
+
+## Arena Session `ed44d73d` — GitHub-only operational readiness, asset coverage, and strategy status audit (2026-12-18, IN PROGRESS)
+
+- **Session/branch:** `ed44d73d`; fixed Arena branch `arena/ed44d73d-zencoryx1`, based on `c87be830c96aff8ef01b7c08b21674072bffad56`. Per platform constraint, all work, commits, push, PR, and merge remain on this branch; no branch/worktree creation or switch.
+- **Coordination review:** read this board before implementation. Existing open PRs #181 and #182 both append to `COORDINATION.md`; their code scopes are `tests/session-90276244-core.test.mjs` and the Kalshi live executive-summary/flagged pages respectively. This session does not edit those code paths, shared tables, root `index.html`, or any existing session/report paths. The previously claimed `reports/efbd.html` and `scripts/efbd.mjs` are also out of scope.
+- **User's GitHub-only constraint:** use GitHub/GitHub Actions/GitHub Pages and local repository artifacts only. No Vercel, Supabase, Linear, Notion, Google, or Kalshi connector/API calls in this session. Existing external-source URLs are carried as links only; no claim of fresh external verification will be made.
+- **Credential/order safety:** the private key included in the request is treated as exposed, will not be copied to commands/files/logs or used. No authenticated Kalshi requests, account reads, demo orders, live capital, or credential changes are in scope. Report the rotation requirement and keep execution fail-closed.
+- **Claimed isolated scope:**
+  - `COORDINATION.md` (this append-only claim plus evidence, test results, PR/merge/Pages record).
+  - New `docs/session-ed44d73d/**` (standalone executive/operations/asset-coverage/limitations/Flagged for Review page set).
+  - New `scripts/session-ed44d73d/**` and `tests/session-ed44d73d.test.mjs` (reproducible audit of committed sources/evidence and link/claim checks).
+  - New `data/session-ed44d73d/**` (sanitized GitHub run/snapshot evidence only; no secrets or account identifiers).
+  - **Not claimed:** shared landing/navigation/index, existing pages/data/workflows, live/demo API calls, external app writes, secrets, or order submission.
+- **Task board:**
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| E44-1 Board/repo/GitHub baseline review + claim | in progress | ed44d73d | `COORDINATION.md` | Confirm source commit, current Pages/Actions status, existing automation, run cadence, and open PR scope. |
+| E44-2 Reproducible coverage/operations audit | unclaimed | ed44d73d | `scripts/session-ed44d73d/**`, `data/session-ed44d73d/**`, `tests/session-ed44d73d.test.mjs` | Report only observable GitHub/repository facts; differentiate simulated Kalshi event-contract results from an authenticated demo account and from direct stock/perp/futures/commodity execution. |
+| E44-3 Standalone source-linked report + flagged items | unclaimed | ed44d73d | `docs/session-ed44d73d/**` | Publish an executive summary, strategy verdicts, operations freshness, asset-coverage limits, connected-tool restrictions, and manual-review items. Do not edit shared navigation; request an integrator link. |
+| E44-4 Checks, PR, merge, GitHub Pages confirmation, final record | unclaimed | ed44d73d | isolated scope + `COORDINATION.md` | Rebase before every push; run the relevant tests and repository checks; do not merge if validation or Pages is broken. |
+
+### E44 claim rebase conflict log (2026-12-18)
+- The required claim push rebase conflicted at the append-only end of `COORDINATION.md` with concurrent records for E311, session `1758c27c`, and session `03ce53fc`. Resolution preserved the complete upstream entries and appended this E44 claim; no other session text was discarded. No other file was in conflict.
+
+### E44 rebase conflict log — second upstream sync (2026-12-18)
+- `git pull --rebase origin main` encountered another append-only `COORDINATION.md` conflict after concurrent PR/data commits (including the session 79dbc82d integration and the 03ce53fc report record). Kept the entire incoming `origin/main` board and re-appended the complete E44 claim; no concurrent section was discarded. No other paths conflicted.
+
+### E44 rebase conflict log — upstream `a1c9427` sync (2026-12-18)
+- Rebase onto the refreshed `origin/main` conflicted only at the append-only coordination tail after concurrent main and snapshot updates. Preserved every upstream section and re-appended the full E44 claim; no other session's content was removed.
+
+### E44 rebase conflict log — latest main integration before scope commits (2026-12-18)
+- Rebase onto the latest `origin/main` conflicted in the append-only coordination tail after concurrent account-readiness and release commits. Preserved the full upstream record, including session `8e42d440` and its open PR #195 status, then restored this session's complete claim. No other session content or implementation path was modified.
+
+### E44 rebase conflict log — PR #202 integration sync (2026-12-18)
+- While PR #202 was being prepared, `main` advanced with concurrent merges. Rebase stopped at the append-only coordination log; retained the complete current main board and restored this session's claim. No other implementation file conflicted.
+
+### E44 rebase conflict log — PR #202 latest main refresh (2026-12-18)
+- `main` advanced while the PR was under review, so this sync again conflicted at the append-only coordination tail. Preserved the entire current main board and restored this session's original claim; no other file conflicted.
+
+### E44 rebase conflict log — PR #202 refresh after concurrent merges (2026-12-18)
+- `main` advanced again during PR review. Rebase conflicted only in the append-only coordination log; preserved the complete updated main board and this session's original claim.
+
+### E44 scope amendment — avoid duplicate live/strategy audits; integrate evidence navigation only (2026-12-18, before implementation)
+- After the claim was pushed, the refreshed coordination board and merged reports showed that sessions `1758c27c` and `03ce53fc` already published the current coverage/snapshot gap and GitHub Actions schedule/account-status evidence; session `79dbc82d` published a new pre-registered lab/dashboard. Active PRs #183, #187–#189, #193 and #194 cover further strategy, execution-safety, reconciliation, readiness, and release-record work. Their file scopes will not be edited here.
+- **Revised deliverable:** do not build another market/strategy/performance audit, trading loop, or duplicate Flagged page. Build a concise, searchable **Research & Review Library** under `docs/session-ed44d73d/` that organizes the existing canonical dashboard, strategy, account, operations, limitations, and flagged evidence pages by category. Every row is a navigation entry with links to existing GitHub-hosted pages and repository code/data sources. The page makes no new performance or API claims; readers are directed to each dated report for current values.
+- **Revised scope:** `COORDINATION.md`, new `docs/session-ed44d73d/index.html`, and `tests/session-ed44d73d.test.mjs` for local-link/source-row checks. The previously listed `scripts/session-ed44d73d/**` and `data/session-ed44d73d/**` are dropped. One additive link from root `index.html` to the library and links to newly merged reports are deferred until the concurrent PR scopes are complete, per the shared-navigation integration rule.
+- **Updated task board:** E44-1 baseline review/claim is done; E44-2 read existing evidence and avoid duplicate work is done; E44-3 build/test isolated evidence library is in progress; E44-4 final shared-nav integration, checks, PR, merge, and Pages confirmation remains pending.
+
+### E44 rebase conflict log — navigation-only scope replay (2026-12-18)
+- Restored the E44 library-only scope amendment after preserving all current main entries; no concurrent coordination text was lost.
+
+### E44 scope amendment — register the library regression test in the standard check (2026-12-18, before editing)
+- The isolated test passed locally but was not yet part of `npm run check`. The current open PR file lists (#183, #187–#189, #193–#194) contain no `package.json` edits. Add only the `package.json` test-script/standard-check wiring needed to keep this library's link and source-row regression test in the routine validation gate. No dependency or lockfile changes are required.
+
+### E44 rebase conflict log — regression-test gate replay (2026-12-18)
+- Kept the full current main board, preserved the prior E44 claim and scope amendment, and restored the scoped `package.json` check-hook note.
+
+### E44 implementation, verification, and PR status (2026-12-18)
+- **Revised deliverable complete:** standalone searchable Research & Review Library at `docs/session-ed44d73d/`, with existing evidence pages, GitHub source links, accessible category/search controls, a manual-review panel, and no new strategy/performance/API claims. Root `index.html` and shared navigation remain unchanged; integrator links and concurrent-report links are deferred under the scope amendment.
+- **Automated coverage:** `tests/session-ed44d73d.test.mjs` now runs as part of `npm run check`; it covers required sections, DOM-level filter/count behavior, source-linked rows, local-reference resolution, and paper/account plus context/causality boundaries.
+- **Local verification on the latest rebased tree (`origin/main` `5b19524`):** `npm run check` passed; 78 JavaScript files, 338 HTML documents, 4,587 relative links, 0 broken; terminal 39/39, research 24/24, connections 7/7, event ledger 5/5, E44 library 5/5. `git diff origin/main...HEAD --check` passed. A pre-existing non-fatal Node module-type warning appeared.
+- **PR:** [#202](https://github.com/itchywonton558-del/Zencoryx1/pull/202) is open from the fixed branch. GitHub `Validate Dashboard` runs pass. `Strategy lab 82e871ee (demo paper)` run `50248409120` failed in the separate `8e42d440` acceptance-test suite before its full-check command: local reproduction shows stale frozen-input hash and generated-page byte mismatches against refreshed upstream snapshot inputs. Those session files are not in this PR and were not edited; the GitHub run-log endpoint returned EOF, so the local reproduction is the available failure detail. Vercel status contexts report rate-limit failures; no Vercel deployment/tool was used.
+- **Merge / Pages:** PR #202 is deliberately not merged while the repository-level evaluation check is red. No E44 publication is claimed: GitHub Pages is sourced from `main:/`, and the new page has not been confirmed deployed. Re-check the PR/rebase and Pages build after the independent acceptance check is repaired or otherwise clears; only then mark E44-4 complete.
+- **Safety boundary:** no Kalshi API/account request, order, key use, or external connector action occurred. The exposed key remains a manual owner rotation requirement.
+
+### E44 rebase conflict log — final status replay (2026-12-18)
+- Replayed this session's implementation and PR-status note after retaining the latest main board and all previously preserved E44 scope entries.
