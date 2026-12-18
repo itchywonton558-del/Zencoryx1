@@ -3188,3 +3188,9 @@ Claim: isolated execution-evidence acceptance audit (`reports/03ce53fc/`, `scrip
 | D-3 Existing offline strategy/paper/demo tests | unclaimed | d69d5d37 | isolated session paths + repo test results | No new order execution; no profitability inference. |
 | D-4 Isolated review site + limitations + flags | unclaimed | d69d5d37 | `docs/session-d69d5d37/**` | Every data row has a source or is blank/unverified. |
 | D-5 Combined QA, PR, Pages, final record | unclaimed | d69d5d37 | repo + `COORDINATION.md` | Do not merge a broken site; flagged items are non-blocking. |
+
+### D scope amendment — stable historical quote-audit fixture (2026-12-18)
+- The expanded offline suite passed 78/80 tests. The two failures are in the completed session `ffe0fb23` quote-entry audit: it reads the mutable current `data/live/alerts.json`, but its frozen seven-trade replay references alerts absent from that newer snapshot. No open PR touches the audit script, test, or evidence.
+- Under the stale-completed-session handoff rule, claim only `scripts/session-ffe0fb23/quote-entry-audit.mjs`, `tests/session-ffe0fb23-quote-entry-audit.test.mjs`, new `data/session-ffe0fb23/quote-entry-alerts.json`, and regenerated `data/session-ffe0fb23/quote-entry-sensitivity.json`.
+- The fixture will contain exactly the seven alert records from Git commit `3618e0148b92e65369b92c7efb121248d164ed10`, whose full `data/live/alerts.json` SHA-256 is `8d70d3b46aeb90190d062cba64cb70be22fb6032295afab5553fb81523cca727` (matching the frozen FFE result provenance). The audit will use that stable fixture instead of the mutable live snapshot. The frozen hypothesis, result, trade rows, and verdict will not be changed; missing current alerts will not be replaced with fabricated data.
+- D-3 also runs the existing frozen lab and paper runner only with output redirected to `data/session-d69d5d37/**`; no other session's generated data or site copy is modified.
