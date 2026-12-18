@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 678fb3c7 — Hypothesis Testing, Verification, Integration (2026-12-18)</title>
+<link rel="stylesheet" href="assets/s678.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top">
+  <a class="active" href="index.html">Overview</a>
+  <a href="strategy.html">Strategy test (H-678)</a>
+  <a href="verification.html">Verification (line-by-line)</a>
+  <a href="flagged.html">Flagged for review</a>
+  <a class="ext" href="../../index.html">Site root</a>
+  <a class="ext" href="../kalshi-live/dashboard.html">Live desk</a>
+  <a class="ext" href="../../reports/efbd.html">EFBD stress replay report</a>
+  <a class="ext" href="../../COORDINATION.md">Coordination board</a>
+</nav>
+
+<h1>Session 678fb3c7 — executive summary</h1>
+<p class="sub">2026-12-18 · branch <code>arena/678fb3c7-zencoryx1</code> · Kalshi <strong>demo</strong> environment only (mock funds) · not financial advice · GitHub-only session</p>
+
+<div class="okbox">
+<strong>Bottom line.</strong> This session added a new, pre-registered hypothesis family
+(<a href="strategy.html">H-678-A / H-678-B</a>) tested on 9 months of committed, officially-collected
+demo candle history. <strong>Both hypotheses are REJECTED</strong> — consistent with every prior lab in this
+repo: no strategy is demonstrated profitable on recorded Kalshi demo data. The test produced one
+notable descriptive finding: at the 72h-before-close horizon, the <em>favorite</em> side is
+<em>overpriced</em> in demo markets (82% win rate but below breakeven, net −$77.53), and the
+calibration curve bows convex (cheap contracts hit more than their price implies). That finding
+motivated a <em>future</em> longshot-side hypothesis (H-678-C candidate) that was deliberately
+<em>not</em> tested here, to keep pre-registration honest.
+</div>
+
+<h2>Key numbers (all from committed snapshots generated 2026-12-18T07:14:30Z)</h2>
+<div class="cards">
+  <div class="card"><div class="k">Open events tracked</div><div class="v">10,047</div><div class="n"><a href="../../data/live/meta.json">data/live/meta.json</a></div></div>
+  <div class="card"><div class="k">Open markets</div><div class="v">93,398</div><div class="n">5 topics, 101 API pages swept</div></div>
+  <div class="card"><div class="k">Swing alerts (≥$0.10)</div><div class="v">400</div><div class="n">164 heuristic high-ROI picks</div></div>
+  <div class="card"><div class="k">Resolutions recorded</div><div class="v">145</div><div class="n">from Kalshi <code>result</code> field only</div></div>
+  <div class="card"><div class="k">Paper trades closed</div><div class="v">24</div><div class="n">6W / 18L · win rate 25% · <a href="../../data/live/robustness.json">robustness.json</a></div></div>
+  <div class="card"><div class="k">Paper P&amp;L (4 books)</div><div class="v">−$106.00</div><div class="n">SIMULATED — no account orders</div></div>
+  <div class="card"><div class="k">H-678-A (this session)</div><div class="v">−$77.53</div><div class="n">n=61 · REJECTED · <a href="strategy.html">details</a></div></div>
+  <div class="card"><div class="k">Official pages re-verified today</div><div class="v">5</div><div class="n">+ 1 fee-schedule page · <a href="verification.html">matrix</a></div></div>
+</div>
+
+<h2>Strategy verdict matrix (every family tested in this repo)</h2>
+<table>
+<thead><tr><th>Hypothesis family</th><th>What it tests</th><th class="num">n</th><th class="num">Net P&amp;L</th><th>Verdict</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>H0-swing-reversion</td><td>Fade ≥$0.10 moves, hold to resolution (paper engine)</td><td class="num">2</td><td class="num">+$2.50</td><td><span class="tag warn">INSUFFICIENT_SAMPLE</span></td><td><a href="../../data/live/strategy-lab.json">strategy-lab.json</a></td></tr>
+<tr><td>H1-model-high-roi</td><td>Heuristic picks (edge ≥$0.05, ROI ≥25%)</td><td class="num">10</td><td class="num">−$4.20</td><td><span class="tag bad">REJECTED</span></td><td><a href="../../data/live/strategy-lab.json">strategy-lab.json</a></td></tr>
+<tr><td>H2-momentum</td><td>Follow ≥$0.10 moves (paper engine)</td><td class="num">2</td><td class="num">−$9.80</td><td><span class="tag warn">INSUFFICIENT_SAMPLE</span></td><td><a href="../../data/live/strategy-lab.json">strategy-lab.json</a></td></tr>
+<tr><td>H3-resolution-hold</td><td>Favorite (≥$0.70) hold to resolution (first live observation)</td><td class="num">10</td><td class="num">−$94.50</td><td><span class="tag warn">INSUFFICIENT_SAMPLE</span></td><td><a href="../../data/live/strategy-lab.json">strategy-lab.json</a></td></tr>
+<tr><td>H4-liquid-reversion-tp</td><td>Liquid mean-reversion with TP/SL</td><td class="num">—</td><td class="num">—</td><td><span class="tag bad">REJECTED</span></td><td><a href="../../data/live/strategy-lab.json">strategy-lab.json</a></td></tr>
+<tr><td>H5-decorrelated-carry</td><td>Decorrelated favorite carry</td><td class="num">—</td><td class="num">—</td><td><span class="tag warn">INSUFFICIENT_SAMPLE</span></td><td><a href="../../data/live/strategy-lab.json">strategy-lab.json</a></td></tr>
+<tr><td>H6-liquid-momentum-tp</td><td>Liquid momentum breakout with TP/SL</td><td class="num">—</td><td class="num">—</td><td><span class="tag bad">REJECTED</span></td><td><a href="../../data/live/strategy-lab.json">strategy-lab.json</a></td></tr>
+<tr><td>Tick-lab H1 (swing fade)</td><td>≥$0.10 dislocation, fade at ask, 15-min stop (tick data, 2026-12-15)</td><td class="num">18</td><td class="num">−$26.79</td><td><span class="tag bad">NOT SUPPORTED</span></td><td><a href="../../data/strategy-lab/report.json">report.json</a></td></tr>
+<tr><td>Tick-lab H2 (swing momentum)</td><td>Same trigger, follow the move</td><td class="num">28</td><td class="num">−$88.31</td><td><span class="tag bad">NOT SUPPORTED</span></td><td><a href="../../data/strategy-lab/report.json">report.json</a></td></tr>
+<tr><td>Tick-lab H3 (filtered moves)</td><td>H2 + execution-quality filter</td><td class="num">0</td><td class="num">—</td><td><span class="tag mut">NOT TESTABLE</span></td><td><a href="../../data/strategy-lab/report.json">report.json</a></td></tr>
+<tr><td>H-EED-1 (consensus fade)</td><td>Alert-time fade held to resolution; “agreement” filter later shown vacuous (structural finding)</td><td class="num">30</td><td class="num">+$8.95</td><td><span class="tag warn">LOW_N</span> + structural flag</td><td><a href="../../data/session-eed557b7/report.md">EED report</a></td></tr>
+<tr><td>H-EED-2 (liquidity-filtered fade)</td><td>First ≥$0.10 candle swing, volume top-tercile, fade</td><td class="num">35</td><td class="num">−$1.61</td><td><span class="tag bad">REJECTED</span></td><td><a href="../../data/session-eed557b7/report.md">EED report</a></td></tr>
+<tr><td><strong>H-678-A (this session)</strong></td><td><strong>Buy the favorite side 72h before close (two-sided), hold to settlement</strong></td><td class="num">61</td><td class="num">−$77.53</td><td><span class="tag bad">REJECTED</span></td><td><a href="strategy.html">strategy.html</a> · <a href="../../data/session-678fb3c7/h678-results.json">results JSON</a></td></tr>
+<tr><td><strong>H-678-B (this session)</strong></td><td><strong>Interior-quote (two-sided bar) filter on H-678-A entries</strong></td><td class="num">49</td><td class="num">−$64.89</td><td><span class="tag bad">REJECTED</span> (p=0.5995)</td><td><a href="strategy.html">strategy.html</a></td></tr>
+</tbody>
+</table>
+<p class="small">Convergence across five independent hypothesis families (H0–H6 lab, tick lab, EED lab, 82e871ee candle lab, and H-678) on separate datasets:
+<strong>no rule earns a robust profitability verdict on recorded demo data</strong>. Per the repo’s own gate, nothing is promoted to live use on in-sample strength;
+prospective confirmation requires the owner-gated demo forward-test loop (see <a href="flagged.html">F-678-01</a>).</p>
+
+<h2>Asset-universe mapping (the original request: stocks, perps, futures, commodities)</h2>
+<table>
+<thead><tr><th>Requested class</th><th>What Kalshi offers (verified 2026-12-18)</th><th>Official source</th><th>Pipeline status</th></tr></thead>
+<tbody>
+<tr><td><strong>Perps</strong> (perpetual futures)</td><td>Dedicated <strong>Perps (margin) API</strong>: demo REST <code>https://external-api.demo.kalshi.co/trade-api/v2/margin/</code>, demo WS <code>wss://external-api-margin-ws.demo.kalshi.co/trade-api/ws/v2/margin</code>; same auth (RSA/Ed25519); funding rates, fee tiers, subaccounts; <code>/margin/enabled</code> checks account access. Production rolling out member-by-member.</td><td><a href="https://docs.kalshi.com/margin">docs.kalshi.com/margin</a> (fetched today)</td><td><span class="tag bad">GAP</span> pipeline not connected to <code>/margin</code> (flag <a href="flagged.html#f678-04">F-678-04</a>)</td></tr>
+<tr><td><strong>Stocks</strong></td><td>Single-stock perps exist within the Perps API (docs reference a <code>corporate_actions</code> WS channel “for single-stock perps”). <em>Which tickers are listed is not verified from an official source in this session — left blank and flagged.</em></td><td><a href="https://docs.kalshi.com/margin">docs.kalshi.com/margin</a> (fetched today)</td><td><span class="tag bad">GAP</span> + <span class="tag warn">unverified tickers</span> (<a href="flagged.html#f678-06">F-678-06</a>)</td></tr>
+<tr><td><strong>Futures / commodities (dated)</strong></td><td>Dated price-threshold &amp; range contracts on commodities and indices, e.g. WTI (<code>KXWTI-*</code>), Brent (<code>KXBRENTD-*</code>), US gas (<code>KXAAAGAS*</code> series; <code>KXAAAGASM</code> listed on the official fee schedule). Present in the committed demo snapshot (93,398 markets) and actively tracked by the pipeline under the “gas prices” topic.</td><td><a href="https://kalshi.com/fee-schedule">kalshi.com/fee-schedule</a> (fetched today) · <a href="https://docs.kalshi.com/getting_started/api_environments">demo env</a> · <a href="../../data/live/markets.json">committed snapshot</a></td><td><span class="tag ok">COVERED</span> (5-topic scope — broader scope gap flagged as F-1758-01 by session 1758c27c)</td></tr>
+<tr><td>(context) Crypto</td><td>BTC/ETH price-range and threshold contracts (<code>KXBTCY</code> fee-free series, <code>KXBTCMAX125/150</code>), plus perps for crypto per the Perps API.</td><td><a href="https://kalshi.com/fee-schedule">fee schedule</a> (fetched today) · <a href="https://docs.kalshi.com/margin">perps</a></td><td><span class="tag ok">COVERED</span> (crypto topic)</td></tr>
+</tbody>
+</table>
+<div class="note"><strong>Limitation.</strong> Kalshi is a CFTC-regulated exchange of binary/price event contracts plus (newly) a perps exchange.
+It does not list conventional equity futures the way a CME does; the dated commodity/index price contracts above are the event-contract analogues.
+Whether perps are enabled on this <em>demo</em> account could not be checked (authenticated <code>/margin/enabled</code> needs the owner-gated credentials; see <a href="flagged.html#f678-01">F-678-01</a>) — left blank, not inferred.</div>
+
+<h2>Large observed moves &amp; candidate catalysts (last 72h of collector data)</h2>
+<p class="small">Largest alert moves in the committed alert feed that carry candidate news headlines (Google News RSS via the collector).
+<strong>Causality is NOT established</strong> — headlines are timestamp-adjacent candidates only, exactly as labelled in the data.</p>
+<table>
+<thead><tr><th>Market</th><th>Move</th><th>When (UTC)</th><th>Candidate headline (source, published)</th><th>Links</th></tr></thead>
+<tbody>
+<tr><td><code>KXBRENTD-26DEC1517-T82.50</code> — Brent above $82.50 on Dec 15</td><td class="num">0.97 → 0.06 (−0.91)</td><td>2026-12-15 08:38</td><td>“Crude Oil Prices Fall Globally, 15 Dec 2026” (CMB News, 15 Dec 07:41)</td><td><a href="https://kalshi.com/events/KXBRENTD-26DEC1517">Kalshi event</a> · <a href="https://news.google.com/rss/articles/CBMimwFBVV95cUxQSmo0WWM2ZjZuZmUwWDEwWmhYSHZQYzFmcUl1MXlEaG9UU2RyYmx2U0N3ODZ3S1dIU2pfcnRhUGZ2RVFiWlJaMGpkLUwzWHN1aU1YcTdRTEZXYUg4STI0VzQ4bU9nNi13Nk10WHZuTGlBQ0U5dGlVTW4yaTRLekN1MWRYcTRXVmFUNGdSd3RFOVJOWXZXZ0kwU1YzTQ?oc=5">headline</a></td></tr>
+<tr><td><code>KXWTI-26DEC1714-T77.99</code> — WTI above $77.99 on Dec 17</td><td class="num">0.06 → 0.95 (+0.89)</td><td>2026-12-17 14:25</td><td>“Crude Oil Prices Rise on Futures Curve Contango, 17 Dec 2026” (CMB News, 17 Dec 07:51)</td><td><a href="https://kalshi.com/events/KXWTI-26DEC1714">Kalshi event</a> · <a href="https://news.google.com/rss/articles/CBMimwFBVV95cUxPNHJOYldNejFxMGNILWF0YU9BNEhQSEliTkR4b25PWVBwWHVMS1ViTTQwal92WW4tSjNTTmI5emcyeHlHeEVULXgyT1F3eEtaRjJzVWo1R1FDZk9VS1hjLXRSbXpEYU1kaW9Vb215NFZWbEhxZXZkSlZ5VnBjb2hOVW1OZE9KUko4SkxNX0ktdnVxYmMyZmp6dmQ5cw?oc=5">headline</a></td></tr>
+<tr><td><code>KXBRENTD-26DEC1717-T84</code> — Brent above $84 on Dec 17</td><td class="num">0.04 → 0.94 (+0.90)</td><td>2026-12-17 00:59</td><td>“Brent crude oil price on Dec 15, 2026 at 5:00 PM EST?” (Coinbase, 14 Dec 13:54)</td><td><a href="https://kalshi.com/events/KXBRENTD-26DEC1717">Kalshi event</a> · <a href="https://news.google.com/rss/articles/CBMipwFBVV95cUxQQThsUHVtWF9hM2NMREtRbDJsd0sxX18ydXpxN0FYVTk2RDN3dy1DV2xIejdVb3J0WHZhaXZCcXhwbC1kUE1nYndpNE9rb1dxUWNxZ1dsR2JJVXlRNEJVSDRHejF1eHRoci1MM2J5ZWVYMU1HelROampHc0VRTHUybHBqYXU3VnBMV1BXOFFZa2RlSmQ2OFF2VXhMdGV3UkYtOTZ6N2VIZw?oc=5">headline</a></td></tr>
+<tr><td><code>KXBTCY-27JAN0100-B97500</code> — BTC range bucket (Jan 1, 2027)</td><td class="num">0.97 → 0.02 (−0.95)</td><td>2026-12-15 07:27</td><td>“1 Top Cryptocurrency to Buy Before January 2027” (Nasdaq, 04 Dec 08:00)</td><td><a href="https://kalshi.com/events/KXBTCY-27JAN0100">Kalshi event</a> · <a href="https://news.google.com/rss/articles/CBMieEFVX3lxTFBvXzJOUzRnaHZ5b21NOXk2Ykt5aldvRE1IMnBaVkJtOS1RMWZPcTlZSVotUm1CM1I5OFVsRGxWX21OaHJFcGcwQ0NzOEJ4aTlZOTFvRzU0Z2FwbGZKSGFPUElJUkRoVFJSdUdDUlZDbXNGSGZ4VlRMaA?oc=5">headline</a></td></tr>
+<tr><td><code>KXWRAPPEDGLOBAL-27ART2-BRUN</code> — Spotify Wrapped 2027, Bruno Mars #2</td><td class="num">0.89 → 0.02 (−0.87)</td><td>2026-12-15 19:00</td><td>“Spotify Wrapped 2026 Top Lists…” (RouteNote, 02 Dec 08:00)</td><td><a href="https://kalshi.com/events/KXWRAPPEDGLOBAL-27ART2">Kalshi event</a> · <a href="https://news.google.com/rss/articles/CBMitgFBVV95cUxQa0pNcENwQVU3Sng4ZGlEME01QmxvY1M4OEp1SFJ6WWE2Z0daNFlqZ3hhV1VXVFM2TjJPX1ptN3pyV2RLaFhoZThPSHp3dWFBYXJMcEg1eGJLb1J6ZjR5czdBeHpMWjhkSzZkNm9QeDZtaG5jajI4NTFQanF4V1RiU1E1U2JJaGRwMHRMQno5dVZkODhLQ3lkX0t2YlFrZl9VdTlvUUQyak5MaWx3QWtsZDd1dlhiZw?oc=5">headline</a></td></tr>
+<tr><td><code>KXBRENTD-26DEC1517-T83.50</code> — Brent above $83.50 on Dec 15</td><td class="num">0.06 → 0.94 (+0.88)</td><td>2026-12-15 18:22</td><td>“Brent crude oil price on Dec 15, 2026 at 5:00 PM EST” (Robinhood, 14 Dec 12:42)</td><td><a href="https://kalshi.com/events/KXBRENTD-26DEC1517">Kalshi event</a> · <a href="https://news.google.com/rss/articles/CBMiygFBVV95cUxPeTZ2Z21VOThhR1duRzl1Nk5ZU21XX1pNTm5Sb2pzbkk4VUNGeHFqQzZtQnRZRkhkS1lYQUJXRWRxelpDQk9ubXVIZGdoc2t3WEV1UVZtNVNMLTBCV1VtVnlmcUZYV1ZHM1cwRGNZMWdSTGJUM0hmT3o2clkxSm5aWkJTT0VaTWlxWjRiRW5oSnIyclIxQjZQdnFOWHdWazhqX09JSnZQaHAtWnBnUWQteWpoTlJIVk9OcDVMaHNZcGJyR0VXOURfRHR3?oc=5">headline</a></td></tr>
+</tbody>
+</table>
+<p class="small">Full feed (400 alerts, 194 with candidate catalysts): <a href="../../data/live/alerts.json">data/live/alerts.json</a>.
+Largest raw moves (0.01↔0.99 flips) on <code>KXBTCY-27JAN0100-*</code> buckets are thin-book noise, not catalyst-driven — see <a href="flagged.html#f678-05">F-678-05</a>.</p>
+
+<h2>Making the site more live &amp; interactive</h2>
+<div class="grid2">
+<div>
+<h3>Already implemented (verified in this tree)</h3>
+<ul>
+<li>15-second browser polling of the public demo API with an honest “live poll blocked” fallback badge (<a href="../kalshi-live/dashboard.html">live desk</a>)</li>
+<li>Dual scrolling alert chats (all events; heuristic high-ROI picks) with ≥$0.10 basis printed</li>
+<li>Price chart with selectable windows (60s…7d) seeded from <em>official hourly candlesticks</em>; order-book depth panel</li>
+<li>Resolution tracker (YES/NO from the API <code>result</code> field only)</li>
+<li>Candidate-catalyst links on alert rows (news RSS, causality-labelled) — the static version of “events that may have caused moves”</li>
+<li>Portfolio page with paper P&amp;L by strategy and topic, open/closed trades</li>
+</ul>
+</div>
+<div>
+<h3>Suggestions from this session (labelled effort)</h3>
+<ul>
+<li><span class="tag info">low</span> Event annotations <em>on</em> the chart canvas: marker + catalyst link at each alert timestamp (data already exists in <code>alerts.json</code>)</li>
+<li><span class="tag info">low</span> “Last updated” badge from <code>meta.json.generatedAt</code> + auto-refresh countdown</li>
+<li><span class="tag info">low</span> P&amp;L heatmap strategy × trade-type (<code>strategies.json.tradeTypes</code> exists: mean-reversion / momentum / resolution-carry / model-selected)</li>
+<li><span class="tag warn">medium</span> Per-market sparklines in the live table (tick history for 125 watch markets is already in <code>engine-state.json.history</code>)</li>
+<li><span class="tag warn">medium</span> Parameter sliders (alert threshold, edge min, ROI min) with offline replay preview of past runs — no live effect</li>
+<li><span class="tag bad">blocked</span> True push updates via WebSocket: signed <code>KALSHI-ACCESS-*</code> headers can’t be sent by a browser (CORS preflight allow-list), per the committed CORS probe; needs a same-origin relay the owner must deploy</li>
+<li><span class="tag info">low</span> Dark mode; <span class="tag info">low</span> filter by trade category on the portfolio page</li>
+</ul>
+</div>
+</div>
+
+<h2>What this session did (scope &amp; record)</h2>
+<ul>
+<li>Pre-registered <a href="strategy.html">H-678-A/B</a> (hypothesis file committed before the first run) and ran a deterministic, fee-aware, seeded replay on the frozen 379-market candle dataset: <a href="../../data/session-678fb3c7/h678-results.json">results JSON</a> (SHA-256 pinned), <a href="../../scripts/session-678fb3c7/run-h678.mjs">runner</a>, <a href="../../tests/session-678fb3c7-h678.test.mjs">8/8 unit tests</a>.</li>
+<li>Line-by-line verification pass against official sources — 5 official pages fetched and quoted this session; full matrix with per-row source links: <a href="verification.html">verification.html</a>.</li>
+<li>Flagged irregularities for manual review (10 items, none blocking): <a href="flagged.html">flagged.html</a>.</li>
+<li>Integration: full repo check suite, index navigation link (this block + the EFBD report link requested by session <code>efbd3a5a</a>), PR to <code>main</code>, merge, GitHub Pages deploy verification — final record in <a href="../../COORDINATION.md">COORDINATION.md</a> and below.</li>
+</ul>
+
+<h2 id="integration">Integration record</h2>
+<table>
+<thead><tr><th>Step</th><th>Result</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Pull request</td><td>#200 “Session 678fb3c7: H-678 hypothesis test, line-by-line verification, session report site, final integration”</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/pull/200">github.com/…/pull/200</a></td></tr>
+<tr><td>PR checks</td><td><code>validate</code> ✓ · <code>test</code> ✓ · <code>demo</code> skipped by design · 4× <code>Vercel – *</code> failed on Hobby build-rate-limit (pre-existing quota, identical in all prior sessions; GitHub-only session — not a code failure)</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/pull/200/checks">PR checks</a></td></tr>
+<tr><td>Merge</td><td>Merged 2026-12-18T07:25:35Z via <code>gh pr merge 200 --merge</code>; merge commit <code>89acf996</code> on <code>main</code></td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/pull/200">PR 200</a></td></tr>
+<tr><td>Pre-merge verification (final tree)</td><td><code>npm run check</code> exit 0: 332 HTML docs / 4,433 relative links / 0 broken · JS 76 files 0 failures · terminal 39/39 · research 24/24 · connections 7/7 · event ledger 5/5 · session tests 8/8 · <code>verify_site.py</code> 6/6 (incl. credential hygiene) · <code>git diff --check</code> clean</td><td>this session log · <a href="../../COORDINATION.md">COORDINATION.md</a></td></tr>
+<tr><td>Conflict log</td><td>3 COORDINATION.md conflicts vs concurrent sessions (rebase at claim; rebase before PR; merge before merge) — all resolved as unions, no other session’s text discarded</td><td><a href="../../COORDINATION.md">COORDINATION.md</a></td></tr>
+<tr><td>GitHub Pages</td><td><code>pages-build-deployment</code> success on post-merge main (run for <code>1a92d9c</code>, 07:29:32Z, and <code>3a0c39e</code>, 07:27:16Z; transient cancels/errors from concurrent parallel pushes superseded by successful builds). <strong>Live site verified by fetch:</strong> <a href="https://itchywonton558-del.github.io/Zencoryx1/docs/session-678fb3c7/index.html">this page</a> and <a href="https://itchywonton558-del.github.io/Zencoryx1/docs/session-678fb3c7/strategy.html">strategy page</a> (incl. both SVG charts) served at ~07:32Z</td><td><a href="https://docs.github.com/en/pages">Pages docs</a> · <a href="https://itchywonton558-del.github.io/Zencoryx1/">live site</a></td></tr>
+</tbody>
+</table>
+
+<p class="small">Session 678fb3c7 · all data from committed repo snapshots of the Kalshi <strong>demo</strong> public API · no credentials used, no orders placed, no account reads made in this session.</p>
+</div>
+</body>
+</html>

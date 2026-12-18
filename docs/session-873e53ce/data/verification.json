@@ -1,0 +1,37 @@
+{
+  "schema": "zencoryx-873-verification-v1",
+  "generatedAt": "2026-12-18T07:29:33.017Z",
+  "sessionTests": {
+    "command": "node --test tests/session-873e53ce-*.test.mjs",
+    "result": "18 passed / 0 failed"
+  },
+  "existingTests": {
+    "command": "node --test tests/session-eed557b7-lab.test.mjs tests/session-eed557b7-paper.test.mjs",
+    "result": "11 passed / 0 failed; orders placed: 0"
+  },
+  "networkNote": "Direct Node fetch and curl requests to the Demo API failed TLS/network verification in this sandbox. Public Demo JSON was obtained through the page-reading tool and by the read-only GitHub Actions probe; certificate verification was not disabled. No authenticated request was made.",
+  "accountNote": "No rotated Demo credentials were used; account surfaces are blank and ordersSubmitted=0.",
+  "scopeNote": "Only claimed session paths were written. Existing data/live and prior-session outputs were read but not modified.",
+  "fullRepositoryCheck": {
+    "command": "npm run check",
+    "result": "passed on latest rebased main; 77 JavaScript files, 347 HTML documents / 4,712 relative links / 0 broken; 39 terminal, 24 research, 7 connection, 5 event-ledger tests"
+  },
+  "actionsProbe": {
+    "runId": 50248066930,
+    "runUrl": "https://github.com/itchywonton558-del/Zencoryx1/actions/runs/50248066930",
+    "artifactId": 17204897891,
+    "artifactUrl": "https://github.com/itchywonton558-del/Zencoryx1/actions/runs/50248066930/artifacts/17204897891",
+    "generatedAt": "2026-12-18T07:27:08.000Z",
+    "result": "passed; fresh unauthenticated Demo collection returned 12 curated markets and 12 candle series with no collector warnings; sanitized artifact uploaded",
+    "markets": 12,
+    "candleSeries": 12,
+    "collectorWarnings": [],
+    "account": {
+      "credentialsConfigured": false,
+      "eventContracts": "not_configured",
+      "perps": "not_configured",
+      "ordersSubmitted": 0
+    },
+    "note": "Runner-local probe evidence was uploaded as an Actions artifact and was not automatically committed. The repository snapshots remain the dated curated snapshots described by their own generatedAt fields."
+  }
+}

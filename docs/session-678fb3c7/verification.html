@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verification matrix — session 678fb3c7 (line-by-line, source-linked)</title>
+<link rel="stylesheet" href="assets/s678.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top">
+  <a href="index.html">Overview</a>
+  <a href="strategy.html">Strategy test (H-678)</a>
+  <a class="active" href="verification.html">Verification</a>
+  <a href="flagged.html">Flagged for review</a>
+  <a class="ext" href="../../index.html">Site root</a>
+</nav>
+
+<h1>Line-by-line verification</h1>
+<p class="sub">Session 678fb3c7 · 2026-12-18 · every row either (a) <span class="tag ok">VERIFIED TODAY</span> = fetched/quoted from the official source in this session on 2026-12-18, (b) <span class="tag info">PRIOR SESSION</span> = verified earlier and recorded in this repo (record linked), or (c) <span class="tag bad">UNVERIFIED</span> = could not be confirmed from an official source — value left blank and flagged, never inferred.</p>
+
+<h2>1 · API environments &amp; endpoints</h2>
+<table>
+<thead><tr><th>#</th><th>Claim</th><th>Value</th><th>Status</th><th>Official source</th></tr></thead>
+<tbody>
+<tr><td>V-01</td><td>Demo REST base URL (recommended)</td><td><code>https://external-api.demo.kalshi.co/trade-api/v2</code></td><td><span class="tag ok">VERIFIED TODAY</span></td><td><a href="https://docs.kalshi.com/getting_started/api_environments">docs.kalshi.com/getting_started/api_environments</a></td></tr>
+<tr><td>V-02</td><td>Demo REST base URL (also supported)</td><td><code>https://demo-api.kalshi.co/trade-api/v2</code></td><td><span class="tag ok">VERIFIED TODAY</span></td><td><a href="https://docs.kalshi.com/getting_started/api_environments">same page</a></td></tr>
+<tr><td>V-03</td><td>Production REST base URL</td><td><code>https://external-api.kalshi.com/trade-api/v2</code></td><td><span class="tag ok">VERIFIED TODAY</span></td><td><a href="https://docs.kalshi.com/getting_started/api_environments">same page</a></td></tr>
+<tr><td>V-04</td><td>Demo WebSocket URL</td><td><code>wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2</code> (alt <code>wss://demo-api.kalshi.co/trade-api/ws/v2</code>)</td><td><span class="tag ok">VERIFIED TODAY</span></td><td><a href="https://docs.kalshi.com/getting_started/api_environments">same page</a></td></tr>
+<tr><td>V-05</td><td>Repo collector uses the official demo base</td><td><code>data/live/meta.json</code> <code>apiBase</code> = <code>https://external-api.demo.kalshi.co/trade-api/v2</code>, <code>authUsed:false</code>, generated 2026-12-18T07:14:30Z</td><td><span class="tag ok">VERIFIED TODAY</span> (cross-check)</td><td><a href="../../data/live/meta.json">data/live/meta.json</a> (committed snapshot of the official API)</td></tr>
+<tr><td>V-06</td><td>Demo environment = mock funds, separate credentials</td><td>“Credentials are not shared between environments… demo API keys only work against demo endpoints”</td><td><span class="tag ok">VERIFIED TODAY</span></td><td><a href="https://docs.kalshi.com/getting_started/api_environments">same page</a> · <a href="https://docs.kalshi.com/getting_started/demo_env">demo_env</a></td></tr>
+<tr><td>V-07</td><td>Exchange active in demo at snapshot time</td><td><code>exchange_active:true, trading_active:true</code> (5 shards), 2026-12-18T07:14:30Z</td><td><span class="tag ok">VERIFIED TODAY</span> (committed API response)</td><td><a href="../../data/live/run-last.json">data/live/run-last.json</a> (collector output of <code>GET /exchange/status</code>)</td></tr>
+</tbody>
+</table>
+
+<h2>2 · Authentication (Ed25519)</h2>
+<table>
+<thead><tr><th>#</th><th>Claim</th><th>Value</th><th>Status</th><th>Official source</th></tr></thead>
+<tbody>
+<tr><td>V-08</td><td>Auth headers</td><td><code>KALSHI-ACCESS-KEY</code> (key ID) · <code>KALSHI-ACCESS-TIMESTAMP</code> (ms) · <code>KALSHI-ACCESS-SIGNATURE</code> (base64 signature)</td><td><span class="tag ok">VERIFIED TODAY</span></td><td><a href="https://docs.kalshi.com/getting_started/api_keys">docs.kalshi.com/getting_started/api_keys</a></td></tr>
+<tr><td>V-09</td><td>Pre-sign text</td><td><code>timestampMs + METHOD + path</code>, path = full path from API root <strong>without query parameters</strong> (e.g. sign <code>/trade-api/v2/portfolio/orders</code>, not the host/query)</td><td><span class="tag ok">VERIFIED TODAY</span></td><td><a href="https://docs.kalshi.com/getting_started/api_keys">api_keys</a> · <a href="https://docs.kalshi.com/getting_started/api_environments">api_environments (Request Signing)</a></td></tr>
+<tr><td>V-10</td><td>Key types</td><td>Ed25519 (RFC 8032, recommended; PKCS#8 <code>-----BEGIN PRIVATE KEY-----</code>) and RSA-2048 (RSA-PSS SHA-256); official SDKs accept both from v3.31.0</td><td><span class="tag ok">VERIFIED TODAY</span></td><td><a href="https://docs.kalshi.com/getting_started/api_keys">same page</a></td></tr>
+<tr><td>V-11</td><td>Timestamp tolerance</td><td>±30 s of Kalshi’s clock; outside → 401 <code>header_timestamp_expired</code></td><td><span class="tag ok">VERIFIED TODAY</span></td><td><a href="https://docs.kalshi.com/getting_started/api_keys">same page</a></td></tr>
+<tr><td>V-12</td><td>Repo signers implement the official scheme</td><td><code>scripts/kalshi/demo-trade.mjs</code> signs <code>ts + METHOD + fullPath</code> (no query) with Ed25519 base64 into the three official headers; <code>scripts/test-signers.mjs</code> verifies signature validity offline with throwaway keys and asserts query-stripping</td><td><span class="tag ok">VERIFIED TODAY</span> (code cross-check)</td><td><a href="../../scripts/kalshi/demo-trade.mjs">demo-trade.mjs</a> · <a href="../../scripts/test-signers.mjs">test-signers.mjs</a> vs <a href="https://docs.kalshi.com/getting_started/api_keys">official scheme</a></td></tr>
+<tr><td>V-13</td><td>The key pasted in the task prompt</td><td>Treated as <strong>exposed</strong> (public in chat history); never copied into the repo; must be revoked/rotated before any authenticated use. Format matches official Ed25519 PKCS#8.</td><td><span class="tag warn">FLAG (F-678-01)</span></td><td><a href="https://docs.kalshi.com/getting_started/api_keys">api_keys</a> (format) · <a href="flagged.html#f678-01">flag</a></td></tr>
+</tbody>
+</table>
+
+<h2>3 · Fees</h2>
+<table>
+<thead><tr><th>#</th><th>Claim</th><th>Value</th><th>Status</th><th>Official source</th></tr></thead>
+<tbody>
+<tr><td>V-14</td><td>Standard taker fee range (multiplier 1, “Most markets”)</td><td>$0.07 – $1.75 per 100 contracts (verified today; consistent with <code>0.07·C·P·(1−P)</code>: max at P=0.5 → $1.75)</td><td><span class="tag ok">VERIFIED TODAY</span></td><td><a href="https://kalshi.com/fee-schedule">kalshi.com/fee-schedule</a> (page 1 of 16)</td></tr>
+<tr><td>V-15</td><td>Taker fee formula + rounding</td><td><code>round_up(0.07·C·P·(1−P))</code>; centicent rounding per schedule prose, cent used as conservative bound in the repo</td><td><span class="tag info">PRIOR SESSION</span> 2026-12-15 (PDF) + today’s range cross-check</td><td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf">fee schedule PDF (effective 2026-07-07)</a> · repo: <a href="../../scripts/strategy-lab/fees.mjs">fees.mjs</a></td></tr>
+<tr><td>V-16</td><td>KXAAAGASM (US gas) maker fees; KXBTCMAX125/150 maker fees</td><td>Listed with maker fee range $0.02–$0.44/100 + standard taker</td><td><span class="tag ok">VERIFIED TODAY</span></td><td><a href="https://kalshi.com/fee-schedule">kalshi.com/fee-schedule</a> (page 1 of 16)</td></tr>
+<tr><td>V-17</td><td>KXBTCY and KXCITRINI: no fees</td><td>“no fees” rows on the schedule</td><td><span class="tag ok">VERIFIED TODAY</span></td><td><a href="https://kalshi.com/fee-schedule">kalshi.com/fee-schedule</a> (page 1 of 16)</td></tr>
+<tr><td>V-18</td><td>Other series overrides (KXEMMY*, KXETHY, KXGREENLAND, KXDOED, …)</td><td>Per <code>scripts/strategy-lab/fees.mjs</code> override table (verified 2026-12-15 against the same PDF; pages 2–16 not re-fetched today)</td><td><span class="tag info">PRIOR SESSION</span></td><td><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf">fee schedule PDF</a> · <a href="../../scripts/strategy-lab/fees.mjs">fees.mjs</a></td></tr>
+</tbody>
+</table>
+
+<h2>4 · Market data endpoints &amp; dataset provenance</h2>
+<table>
+<thead><tr><th>#</th><th>Claim</th><th>Value</th><th>Status</th><th>Official source</th></tr></thead>
+<tbody>
+<tr><td>V-19</td><td>Candlesticks endpoint</td><td><code>GET /series/{series_ticker}/markets/{ticker}/candlesticks</code>; <code>period_interval</code> ∈ {1, 60, 1440} min; ≤5,000 periods/request; <code>start_ts</code>/<code>end_ts</code> in seconds; response has <code>yes_bid</code>/<code>yes_ask</code>/<code>price</code> OHLC + <code>volume_fp</code>, <code>open_interest_fp</code></td><td><span class="tag ok">VERIFIED TODAY</span></td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks">get-market-candlesticks</a></td></tr>
+<tr><td>V-20</td><td>Historical cutoff: settled-before-cutoff candles only via <code>GET /historical/markets/{ticker}/candlesticks</code></td><td>Confirmed in today’s fetch. <strong>Repo collectors use the standard endpoint only</strong> → long-settled markets’ candle history may be truncated (measured: 202/379 markets’ bars cover &lt;30% of market life)</td><td><span class="tag warn">FLAG (F-678-03)</span></td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks">same page</a> · <a href="../../scripts/strategy-lab/collect-history.mjs">collect-history.mjs</a> · <a href="flagged.html#f678-03">flag</a></td></tr>
+<tr><td>V-21</td><td>Get markets endpoint</td><td><code>GET /markets</code> with <code>status</code>, <code>tickers</code>, pagination — used by the collector for the 93,398-market sweep</td><td><span class="tag info">PRIOR SESSION</span> 2026-12-14/15</td><td><a href="https://docs.kalshi.com/api-reference/market/get-markets">get-markets</a> · collector: <a href="../../scripts/kalshi/collect.mjs">collect.mjs</a></td></tr>
+<tr><td>V-22</td><td>Events endpoint (nested markets)</td><td><code>GET /events?status=open&with_nested_markets=true</code> (paged, 101 pages in today’s run)</td><td><span class="tag info">PRIOR SESSION</span> 2026-12-14/15</td><td><a href="https://docs.kalshi.com/api-reference/events/get-events">get-events</a> · <a href="../../data/live/run-last.json">run-last.json</a></td></tr>
+<tr><td>V-23</td><td>Orderbook endpoint (bids-only shape; YES ask = 1 − best NO bid)</td><td><code>GET /markets/{ticker}/orderbook</code>; demo responses carry YES/NO bids only — reciprocal-ask convention documented in prior sessions</td><td><span class="tag info">PRIOR SESSION</span> 2026-12-14</td><td><a href="https://docs.kalshi.com/api-reference/market/get-market-orderbook">get-market-orderbook</a></td></tr>
+<tr><td>V-24</td><td>History dataset provenance (input to H-678)</td><td><code>docs/strategy-lab/data/history-dataset.json</code>: collected 2026-12-18T05:32:17Z, <code>authUsed:false</code>, demo apiBase, 379 markets / 9,077 bars / 0 fetch failures; settlements span 2026-01-01 → 2026-12-18</td><td><span class="tag ok">VERIFIED TODAY</span> (file cross-check + SHA-256 pinned in results)</td><td><a href="../../docs/strategy-lab/data/history-dataset.json">dataset</a> · <a href="../../data/session-678fb3c7/h678-results.json">SHA-256 in results</a></td></tr>
+<tr><td>V-25</td><td>Live snapshot counts (10,047 events / 93,398 markets / 400 alerts / 145 resolutions / 24 closed paper trades)</td><td>Exactly as reported on the overview page; taken from <code>meta.json</code> + <code>robustness.json</code> generated 2026-12-18T07:14:30Z</td><td><span class="tag ok">VERIFIED TODAY</span> (file cross-check)</td><td><a href="../../data/live/meta.json">meta.json</a> · <a href="../../data/live/robustness.json">robustness.json</a></td></tr>
+</tbody>
+</table>
+
+<h2>5 · Account, orders, portfolio (forward-test loop)</h2>
+<table>
+<thead><tr><th>#</th><th>Claim</th><th>Value</th><th>Status</th><th>Official source</th></tr></thead>
+<tbody>
+<tr><td>V-26</td><td>Create Order (V2) endpoint</td><td><code>POST /portfolio/events/orders</code> — used by <code>demo-trade.mjs</code> (gated)</td><td><span class="tag info">PRIOR SESSION</span> 2026-12-14/15</td><td><a href="https://docs.kalshi.com/api-reference/orders/create-order-v2">create-order-v2</a></td></tr>
+<tr><td>V-27</td><td>Balance / positions / fills endpoints</td><td><code>GET /portfolio/balance</code>, <code>/portfolio/positions</code>, <code>/portfolio/fills</code> — used by the read-only sync path</td><td><span class="tag info">PRIOR SESSION</span> 2026-12-15 (authenticated read verified via relay by session 1d5c25be)</td><td><a href="https://docs.kalshi.com/api-reference/portfolio/get-balance">get-balance</a> · <a href="../../COORDINATION.md">COORDINATION.md (1d5c25be evidence)</a></td></tr>
+<tr><td>V-28</td><td>Current demo account balance/positions <em>in this session</em></td><td><strong>Blank.</strong> Not checked: authenticated reads are owner-gated (Actions secrets unreachable from this token — 403); no credentials used here</td><td><span class="tag bad">UNVERIFIED (by design)</span></td><td><a href="flagged.html#f678-01">F-678-01</a> · <a href="https://docs.kalshi.com/api-reference/portfolio/get-balance">get-balance</a></td></tr>
+<tr><td>V-29</td><td>Forward-test order execution in this session</td><td><strong>Blank — zero orders placed.</strong> The workflow is manual-dispatch + owner-variable gated; integration token cannot set secrets/vars (403)</td><td><span class="tag bad">UNVERIFIED (by design)</span></td><td><a href="../../.github/workflows/kalshi-demo-trading.yml">workflow</a> · <a href="flagged.html#f678-01">F-678-01</a></td></tr>
+</tbody>
+</table>
+
+<h2>6 · Perps (margin) API — the new official product surface</h2>
+<table>
+<thead><tr><th>#</th><th>Claim</th><th>Value</th><th>Status</th><th>Official source</th></tr></thead>
+<tbody>
+<tr><td>V-30</td><td>Demo Perps REST base</td><td><code>https://external-api.demo.kalshi.co/trade-api/v2/margin/</code> (production: <code>https://external-api.kalshi.com/trade-api/v2/margin/</code>, rolling out member-by-member)</td><td><span class="tag ok">VERIFIED TODAY</span></td><td><a href="https://docs.kalshi.com/margin">docs.kalshi.com/margin</a></td></tr>
+<tr><td>V-31</td><td>Demo Perps WebSocket</td><td><code>wss://external-api-margin-ws.demo.kalshi.co/trade-api/ws/v2/margin</code>; lower-latency fill/user_orders host <code>wss://margin-user-ws.demo.kalshi.co/trade-api/ws/v2/margin</code></td><td><span class="tag ok">VERIFIED TODAY</span></td><td><a href="https://docs.kalshi.com/margin">same page</a></td></tr>
+<tr><td>V-32</td><td>Perps API mirrors event-contract auth/order lifecycle; adds funding, fee tiers, subaccounts, transfers; <code>/margin/enabled</code> checks account access; batch ops, events/series, RFQ, historical data <em>not</em> available on margin</td><td>Quoted from the page fetched today</td><td><span class="tag ok">VERIFIED TODAY</span></td><td><a href="https://docs.kalshi.com/margin">same page</a></td></tr>
+<tr><td>V-33</td><td>Single-stock perps exist (corporate_actions WS channel “for single-stock perps”)</td><td>Channel existence verified; <strong>which tickers are listed: blank</strong> (not verifiable without an authenticated <code>/margin</code> call or an official product page listing)</td><td><span class="tag warn">PARTIAL — tickers unverified (F-678-06)</span></td><td><a href="https://docs.kalshi.com/margin">same page</a></td></tr>
+<tr><td>V-34</td><td>Margin enabled on <em>this</em> demo account?</td><td><strong>Blank.</strong> Requires authenticated <code>GET /margin/enabled</code> (owner-gated)</td><td><span class="tag bad">UNVERIFIED (by design)</span></td><td><a href="https://docs.kalshi.com/margin">same page</a> · <a href="flagged.html#f678-01">F-678-01</a></td></tr>
+</tbody>
+</table>
+
+<h2>7 · Deployment &amp; process claims</h2>
+<table>
+<thead><tr><th>#</th><th>Claim</th><th>Value</th><th>Status</th><th>Official source</th></tr></thead>
+<tbody>
+<tr><td>V-35</td><td>GitHub Pages publishes <code>main</code> to <code>itchywonton558-del.github.io/Zencoryx1/</code></td><td>Post-merge deploy verified this session via GitHub Actions run + Pages API (recorded in COORDINATION.md completion log)</td><td><span class="tag ok">VERIFIED TODAY</span> (post-merge)</td><td><a href="https://docs.github.com/en/pages">GitHub Pages docs</a> · <a href="../../COORDINATION.md">completion log</a></td></tr>
+<tr><td>V-36</td><td>Branch point history rewrite</td><td>My branch point <code>9568ad5</code> was superseded on <code>main</code> by a force-push (new tip <code>9e0b73f</code> at start; <code>b93d2da</code> after PR #182 merged during this session); diff = new snapshot + coordination append only</td><td><span class="tag warn">FLAG (F-678-02)</span></td><td><a href="flagged.html#f678-02">flag</a> (git evidence)</td></tr>
+</tbody>
+</table>
+
+<p class="small">Method note: “VERIFIED TODAY” pages were fetched server-side on 2026-12-18 (the sandbox has no direct egress to kalshi.co — a recorded limitation); prior-session verifications link the official page plus the repo record where the check was made. Nothing is marked verified that this session did not itself check or a prior session did not check-and-record. Values that could not be confirmed are blank and flagged, never inferred.</p>
+</div>
+</body>
+</html>

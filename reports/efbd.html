@@ -1,15 +1,724 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fade lab · Executive summary</title>
-<style>body{background:#101b2a;color:#e8eef6;font:16px/1.55 system-ui;margin:5% auto;padding:0 4%;max-width:950px}a,summary,small{color:#6ee7ce;cursor:pointer}section{background:#1a293d;padding:4%;border-radius:18px;margin:24px 0}h1{font-size:clamp(32px,6vw,56px);line-height:1.1}td,th{white-space:nowrap;text-align:left;padding:9px;border-bottom:1px solid #415167}table{font-size:14px;border-collapse:collapse}.bar{display:grid;grid-template-columns:2fr 2fr 5em;align-items:center;gap:8px}meter{width:100%}b{text-align:right;font-variant-numeric:tabular-nums}details{margin-top:20px}</style>
-<nav><a href="../index.html">← Dashboard</a> / Executive summary · <a href="#flags">Flagged for Review</a></nav>
-<h1>Does a sharp move reverse?</h1><p>Temporary order imbalance could push prices too far. New information could instead make the move permanent. Test both fade rules against settlement, not just the next tick. Require all frozen gates before promotion.</p>
-<p>Historical simulation only · USD after modeled fees · one contract per row. Bars show absolute size; signed totals show direction. Stress tests keep the earliest entry per linked event (ticker breaks ties), or remove the most profitable event group. Neither guarantees independent samples.</p>
-<a href="https://github.com/itchywonton558-del/Zencoryx1/blob/05449ca1ffe0fc5c2ee42afe71342d94075723af/scripts/session-eed557b7/lab.mjs">Frozen methodology</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/tree/05449ca1ffe0fc5c2ee42afe71342d94075723af">Input snapshot 05449ca1</a><section><small>H-EED-1 · LOW_N</small><h2>Two-signal consensus fade (agreement filter)</h2>
-  <p>Fade agrees with model. Buy against the move and hold to settlement. Failed gates: topicBreadth.</p>
-  <div class="bar">All 30 trades<meter min="0" max="10" value="8.950800000000001"></meter><b>8.9508</b></div><div class="bar">First per event (15)<meter min="0" max="10" value="2.3520000000000003"></meter><b>2.3520</b></div><div class="bar">Remove best event<meter min="0" max="10" value="6.588000000000001"></meter><b>6.5880</b></div>
-  <details><summary>Inspect 30 decisions · UTC</summary><div style="overflow:auto"><table><thead><tr><th>Signal / entry time<th>Market evidence<th>Topic<th>Move<th>Buy<th>Price<th>Fee<th>Payout<th>Net</tr></thead><tbody><tr><td>2026-12-15T07:35<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1503-T44199.99">KXBTCD-26DEC1503-T44199.99</a> · <a href="https://kalshi.com/events/KXBTCD-26DEC1503">event</a><td>crypto<td>-0.1600<td>yes<td>0.4750<td>0.0175<td>0.0000<td>-0.4925</tr><tr><td>2026-12-15T07:35<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1503-T44299.99">KXBTCD-26DEC1503-T44299.99</a> · <a href="https://kalshi.com/events/KXBTCD-26DEC1503">event</a><td>crypto<td>-0.1600<td>yes<td>0.2850<td>0.0143<td>0.0000<td>-0.2993</tr><tr><td>2026-12-15T07:42<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1503-T44099.99">KXBTCD-26DEC1503-T44099.99</a> · <a href="https://kalshi.com/events/KXBTCD-26DEC1503">event</a><td>crypto<td>0.1600<td>no<td>0.0750<td>0.0049<td>1.0000<td>0.9201</tr><tr><td>2026-12-15T08:38<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1517-T82.50">KXBRENTD-26DEC1517-T82.50</a> · <a href="https://kalshi.com/events/KXBRENTD-26DEC1517">event</a><td>gas<td>-0.9100<td>yes<td>0.0600<td>0.0040<td>0.0000<td>-0.0640</tr><tr><td>2026-12-15T08:38<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1517-T83.50">KXBRENTD-26DEC1517-T83.50</a> · <a href="https://kalshi.com/events/KXBRENTD-26DEC1517">event</a><td>gas<td>-0.9100<td>yes<td>0.0600<td>0.0040<td>0.0000<td>-0.0640</tr><tr><td>2026-12-15T08:38<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1517-T84">KXBRENTD-26DEC1517-T84</a> · <a href="https://kalshi.com/events/KXBRENTD-26DEC1517">event</a><td>gas<td>0.5300<td>no<td>0.1600<td>0.0095<td>1.0000<td>0.8305</tr><tr><td>2026-12-15T18:22<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1514-T76.49">KXWTI-26DEC1514-T76.49</a> · <a href="https://kalshi.com/events/KXWTI-26DEC1514">event</a><td>gas<td>-0.2000<td>yes<td>0.7700<td>0.0124<td>0.0000<td>-0.7824</tr><tr><td>2026-12-15T18:22<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1614-T75.99">KXWTI-26DEC1614-T75.99</a> · <a href="https://kalshi.com/events/KXWTI-26DEC1614">event</a><td>gas<td>-0.8900<td>yes<td>0.0400<td>0.0027<td>0.0000<td>-0.0427</tr><tr><td>2026-12-15T18:22<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1614-T77.49">KXWTI-26DEC1614-T77.49</a> · <a href="https://kalshi.com/events/KXWTI-26DEC1614">event</a><td>gas<td>-0.4100<td>yes<td>0.0900<td>0.0058<td>0.0000<td>-0.0958</tr><tr><td>2026-12-15T18:25<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC151330-30">KXBTC15M-26DEC151330-30</a> · <a href="https://kalshi.com/events/KXBTC15M-26DEC151330">event</a><td>crypto<td>-0.1000<td>yes<td>0.6200<td>0.0165<td>0.0000<td>-0.6365</tr><tr><td>2026-12-15T18:25<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXDIESELD-26DEC16-T5.185">KXDIESELD-26DEC16-T5.185</a> · <a href="https://kalshi.com/events/KXDIESELD-26DEC16">event</a><td>gas<td>0.1200<td>no<td>0.7550<td>0.0130<td>0.0000<td>-0.7680</tr><tr><td>2026-12-15T18:32<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC16-3.3800">KXAAAGASD-26DEC16-3.3800</a> · <a href="https://kalshi.com/events/KXAAAGASD-26DEC16">event</a><td>gas<td>-0.1400<td>yes<td>0.1600<td>0.0095<td>0.0000<td>-0.1695</tr><tr><td>2026-12-15T18:35<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC151345-45">KXBTC15M-26DEC151345-45</a> · <a href="https://kalshi.com/events/KXBTC15M-26DEC151345">event</a><td>crypto<td>-0.1900<td>yes<td>0.2050<td>0.0115<td>0.0000<td>-0.2165</tr><tr><td>2026-12-15T18:46<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45199.99">KXBTCD-26DEC1514-T45199.99</a> · <a href="https://kalshi.com/events/KXBTCD-26DEC1514">event</a><td>crypto<td>0.1450<td>no<td>0.1500<td>0.0090<td>1.0000<td>0.8410</tr><tr><td>2026-12-15T18:46<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45299.99">KXBTCD-26DEC1514-T45299.99</a> · <a href="https://kalshi.com/events/KXBTCD-26DEC1514">event</a><td>crypto<td>0.2500<td>no<td>0.3450<td>0.0159<td>1.0000<td>0.6391</tr><tr><td>2026-12-15T18:46<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45399.99">KXBTCD-26DEC1514-T45399.99</a> · <a href="https://kalshi.com/events/KXBTCD-26DEC1514">event</a><td>crypto<td>0.1900<td>no<td>0.6550<td>0.0159<td>1.0000<td>0.3291</tr><tr><td>2026-12-15T19:06<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXNATGASD-26DEC1517-T3.355">KXNATGASD-26DEC1517-T3.355</a> · <a href="https://kalshi.com/events/KXNATGASD-26DEC1517">event</a><td>gas<td>0.1000<td>no<td>0.7100<td>0.0145<td>1.0000<td>0.2755</tr><tr><td>2026-12-15T19:18<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1515-T45299.99">KXBTCD-26DEC1515-T45299.99</a> · <a href="https://kalshi.com/events/KXBTCD-26DEC1515">event</a><td>crypto<td>0.1100<td>no<td>0.2000<td>0.0112<td>1.0000<td>0.7888</tr><tr><td>2026-12-15T19:18<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1515-T45399.99">KXBTCD-26DEC1515-T45399.99</a> · <a href="https://kalshi.com/events/KXBTCD-26DEC1515">event</a><td>crypto<td>0.1300<td>no<td>0.3550<td>0.0161<td>1.0000<td>0.6289</tr><tr><td>2026-12-15T19:18<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1515-T45499.99">KXBTCD-26DEC1515-T45499.99</a> · <a href="https://kalshi.com/events/KXBTCD-26DEC1515">event</a><td>crypto<td>0.1100<td>no<td>0.5450<td>0.0174<td>1.0000<td>0.4376</tr><tr><td>2026-12-15T19:23<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1515-T45599.99">KXBTCD-26DEC1515-T45599.99</a> · <a href="https://kalshi.com/events/KXBTCD-26DEC1515">event</a><td>crypto<td>0.1050<td>no<td>0.4750<td>0.0175<td>1.0000<td>0.5075</tr><tr><td>2026-12-16T06:58<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1617-T81.50">KXBRENTD-26DEC1617-T81.50</a> · <a href="https://kalshi.com/events/KXBRENTD-26DEC1617">event</a><td>gas<td>-0.9100<td>yes<td>0.0400<td>0.0027<td>1.0000<td>0.9573</tr><tr><td>2026-12-16T06:58<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1617-T82">KXBRENTD-26DEC1617-T82</a> · <a href="https://kalshi.com/events/KXBRENTD-26DEC1617">event</a><td>gas<td>-0.9300<td>yes<td>0.0400<td>0.0027<td>1.0000<td>0.9573</tr><tr><td>2026-12-16T06:58<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1614-T75.49">KXWTI-26DEC1614-T75.49</a> · <a href="https://kalshi.com/events/KXWTI-26DEC1614">event</a><td>gas<td>0.9300<td>no<td>0.0300<td>0.0021<td>1.0000<td>0.9679</tr><tr><td>2026-12-16T06:58<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1614-T76.49">KXWTI-26DEC1614-T76.49</a> · <a href="https://kalshi.com/events/KXWTI-26DEC1614">event</a><td>gas<td>-0.9200<td>yes<td>0.0400<td>0.0027<td>0.0000<td>-0.0427</tr><tr><td>2026-12-17T00:59<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC17-3.3650">KXAAAGASD-26DEC17-3.3650</a> · <a href="https://kalshi.com/events/KXAAAGASD-26DEC17">event</a><td>gas<td>-0.1100<td>yes<td>0.2300<td>0.0124<td>1.0000<td>0.7576</tr><tr><td>2026-12-17T00:59<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1717-T84">KXBRENTD-26DEC1717-T84</a> · <a href="https://kalshi.com/events/KXBRENTD-26DEC1717">event</a><td>gas<td>0.9000<td>no<td>0.0600<td>0.0040<td>1.0000<td>0.9360</tr><tr><td>2026-12-17T07:09<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1717-T85">KXBRENTD-26DEC1717-T85</a> · <a href="https://kalshi.com/events/KXBRENTD-26DEC1717">event</a><td>gas<td>0.9000<td>no<td>0.0600<td>0.0040<td>1.0000<td>0.9360</tr><tr><td>2026-12-17T07:09<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1714-T75.99">KXWTI-26DEC1714-T75.99</a> · <a href="https://kalshi.com/events/KXWTI-26DEC1714">event</a><td>gas<td>-0.6800<td>yes<td>0.0300<td>0.0021<td>1.0000<td>0.9679</tr><tr><td>2026-12-17T14:25<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1714-T77.99">KXWTI-26DEC1714-T77.99</a> · <a href="https://kalshi.com/events/KXWTI-26DEC1714">event</a><td>gas<td>0.8900<td>no<td>0.0500<td>0.0034<td>0.0000<td>-0.0534</tr></tbody></table></div></details></section><section><small>H-EED-2 · REJECTED</small><h2>Liquidity-filtered swing fade on settled candlesticks</h2>
-  <p>Top-third volume swing; next bar. Buy against the move and hold to settlement. Failed gates: bootstrapCiAboveZero, permutationP_lt_005, oosPositive, looNoSignFlip, survivesSlip1, survivesSlip2, filterRobustnessNoSignFlip.</p>
-  <div class="bar">All 35 trades<meter min="0" max="10" value="1.3036999999999999"></meter><b>-1.3037</b></div><div class="bar">First per event (35)<meter min="0" max="10" value="1.3036999999999999"></meter><b>-1.3037</b></div><div class="bar">Remove best event<meter min="0" max="10" value="2.2609999999999997"></meter><b>-2.2610</b></div>
-  <details><summary>Inspect 35 decisions · UTC</summary><div style="overflow:auto"><table><thead><tr><th>Signal / entry time<th>Market evidence<th>Topic<th>Move<th>Buy<th>Price<th>Fee<th>Payout<th>Net</tr></thead><tbody><tr><td>2026-03-09T19:00<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTIMAX-26DEC31-T100">KXWTIMAX-26DEC31-T100</a> · <a href="https://kalshi.com/events/KXWTIMAX-26DEC31">event</a><td>gas<td>-0.1300<td>yes<td>0.8600<td>0.0085<td>1.0000<td>0.1315</tr><tr><td>2026-03-16T02:00<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXOSCARPIC-26-SIN">KXOSCARPIC-26-SIN</a> · <a href="https://kalshi.com/events/KXOSCARPIC-26">event</a><td>culture<td>-0.1250<td>yes<td>0.0800<td>0.0052<td>0.0000<td>-0.0852</tr><tr><td>2026-05-23T06:00<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26MAY25-4.530">KXAAAGASW-26MAY25-4.530</a> · <a href="https://kalshi.com/events/KXAAAGASW-26MAY25">event</a><td>gas<td>-0.2300<td>yes<td>0.2900<td>0.0145<td>1.0000<td>0.6955</tr><tr><td>2026-05-30T11:00<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26JUN01-4.330">KXAAAGASW-26JUN01-4.330</a> · <a href="https://kalshi.com/events/KXAAAGASW-26JUN01">event</a><td>gas<td>0.1050<td>no<td>0.6600<td>0.0158<td>1.0000<td>0.3242</tr><tr><td>2026-06-15T03:00<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26JUN15-4.070">KXAAAGASW-26JUN15-4.070</a> · <a href="https://kalshi.com/events/KXAAAGASW-26JUN15">event</a><td>gas<td>0.4800<td>no<td>0.9200<td>0.0052<td>0.0000<td>-0.9252</tr><tr><td>2026-07-05T03:00<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXTAYLORSWIFTWEDDINGATTEND-28DEC-LOR">KXTAYLORSWIFTWEDDINGATTEND-28DEC-LOR</a> · <a href="https://kalshi.com/events/KXTAYLORSWIFTWEDDINGATTEND-28DEC31">event</a><td>culture<td>-0.4900<td>yes<td>0.0200<td>0.0014<td>0.0000<td>-0.0214</tr><tr><td>2026-07-08T23:00<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-MOA-40">KXRT-MOA-40</a> · <a href="https://kalshi.com/events/KXRT-MOA">event</a><td>culture<td>-0.4000<td>yes<td>0.3100<td>0.0150<td>1.0000<td>0.6750</tr><tr><td>2026-07-14T23:00<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-ODY-95">KXRT-ODY-95</a> · <a href="https://kalshi.com/events/KXRT-ODY">event</a><td>culture<td>0.3400<td>no<td>0.7900<td>0.0117<td>0.0000<td>-0.8017</tr><tr><td>2026-07-30T22:00<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-SPI-91">KXRT-SPI-91</a> · <a href="https://kalshi.com/events/KXRT-SPI">event</a><td>culture<td>0.1100<td>no<td>0.6000<td>0.0168<td>1.0000<td>0.3832</tr><tr><td>2026-08-06T06:00<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-ONE-55">KXRT-ONE-55</a> · <a href="https://kalshi.com/events/KXRT-ONE">event</a><td>culture<td>-0.4300<td>yes<td>0.0400<td>0.0027<td>1.0000<td>0.9573</tr><tr><td>2026-08-28T23:00<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASM-26AUG31-4.09">KXAAAGASM-26AUG31-4.09</a> · <a href="https://kalshi.com/events/KXAAAGASM-26AUG31">event</a><td>gas<td>-0.2750<td>yes<td>0.0400<td>0.0027<td>0.0000<td>-0.0427</tr><tr><td>2026-09-03T05:00<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26SEP07-4.160">KXAAAGASW-26SEP07-4.160</a> · <a href="https://kalshi.com/events/KXAAAGASW-26SEP07">event</a><td>gas<td>0.1800<td>no<td>0.7600<td>0.0128<td>0.0000<td>-0.7728</tr><tr><td>2026-09-18T03:00<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-RES-95">KXRT-RES-95</a> · <a href="https://kalshi.com/events/KXRT-RES">event</a><td>culture<td>0.2450<td>no<td>0.3800<td>0.0165<td>0.0000<td>-0.3965</tr><tr><td>2026-09-23T07:00<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-SENS-80">KXRT-SENS-80</a> · <a href="https://kalshi.com/events/KXRT-SENS">event</a><td>culture<td>-0.1850<td>yes<td>0.3500<td>0.0160<td>0.0000<td>-0.3660</tr><tr><td>2026-09-25T15:00<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-YOUC-96">KXRT-YOUC-96</a> · <a href="https://kalshi.com/events/KXRT-YOUC">event</a><td>culture<td>-0.1350<td>yes<td>0.4300<td>0.0172<td>0.0000<td>-0.4472</tr><tr><td>2026-09-26T09:00<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-FOR-93">KXRT-FOR-93</a> · <a href="https://kalshi.com/events/KXRT-FOR">event</a><td>culture<td>0.1050<td>no<td>0.1600<td>0.0095<td>0.0000<td>-0.1695</tr><tr><td>2026-09-29T07:00<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26OCT05-4.4400">KXAAAGASW-26OCT05-4.4400</a> · <a href="https://kalshi.com/events/KXAAAGASW-26OCT05">event</a><td>gas<td>-0.1000<td>yes<td>0.2300<td>0.0124<td>0.0000<td>-0.2424</tr><tr><td>2026-10-13T21:00<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-STRA-65">KXRT-STRA-65</a> · <a href="https://kalshi.com/events/KXRT-STRA">event</a><td>culture<td>-0.1300<td>yes<td>0.0500<td>0.0034<td>1.0000<td>0.9466</tr><tr><td>2026-10-30T05:00<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26NOV02-4.1800">KXAAAGASW-26NOV02-4.1800</a> · <a href="https://kalshi.com/events/KXAAAGASW-26NOV02">event</a><td>gas<td>-0.3450<td>yes<td>0.3000<td>0.0147<td>0.0000<td>-0.3147</tr><tr><td>2026-11-10T14:00<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26NOV16-3.8200">KXAAAGASW-26NOV16-3.8200</a> · <a href="https://kalshi.com/events/KXAAAGASW-26NOV16">event</a><td>gas<td>-0.1100<td>yes<td>0.7100<td>0.0145<td>0.0000<td>-0.7245</tr><tr><td>2026-11-17T17:00<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-IPL-85">KXRT-IPL-85</a> · <a href="https://kalshi.com/events/KXRT-IPL">event</a><td>culture<td>0.1050<td>no<td>0.3000<td>0.0147<td>1.0000<td>0.6853</tr><tr><td>2026-11-25T15:00<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26NOV30-3.5200">KXAAAGASW-26NOV30-3.5200</a> · <a href="https://kalshi.com/events/KXAAAGASW-26NOV30">event</a><td>gas<td>-0.2550<td>yes<td>0.2100<td>0.0117<td>0.0000<td>-0.2217</tr><tr><td>2026-12-01T04:00<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC01-3.4850">KXAAAGASD-26DEC01-3.4850</a> · <a href="https://kalshi.com/events/KXAAAGASD-26DEC01">event</a><td>gas<td>-0.2400<td>yes<td>0.2700<td>0.0138<td>0.0000<td>-0.2838</tr><tr><td>2026-12-01T22:00<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26DEC07-3.5000">KXAAAGASW-26DEC07-3.5000</a> · <a href="https://kalshi.com/events/KXAAAGASW-26DEC07">event</a><td>gas<td>0.3700<td>no<td>0.5400<td>0.0174<td>1.0000<td>0.4426</tr><tr><td>2026-12-09T18:00<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC10-3.4650">KXAAAGASD-26DEC10-3.4650</a> · <a href="https://kalshi.com/events/KXAAAGASD-26DEC10">event</a><td>gas<td>-0.2900<td>yes<td>0.3100<td>0.0150<td>0.0000<td>-0.3250</tr><tr><td>2026-12-17T23:48<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC171900-00">KXBTC15M-26DEC171900-00</a> · <a href="https://kalshi.com/events/KXBTC15M-26DEC171900">event</a><td>crypto<td>-0.1800<td>yes<td>0.3900<td>0.0167<td>1.0000<td>0.5933</tr><tr><td>2026-12-18T00:18<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC171930-30">KXBTC15M-26DEC171930-30</a> · <a href="https://kalshi.com/events/KXBTC15M-26DEC171930">event</a><td>crypto<td>0.2300<td>no<td>0.3400<td>0.0158<td>0.0000<td>-0.3558</tr><tr><td>2026-12-18T00:33<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC171945-45">KXBTC15M-26DEC171945-45</a> · <a href="https://kalshi.com/events/KXBTC15M-26DEC171945">event</a><td>crypto<td>-0.1100<td>yes<td>0.7200<td>0.0142<td>0.0000<td>-0.7342</tr><tr><td>2026-12-18T02:04<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC172115-15">KXBTC15M-26DEC172115-15</a> · <a href="https://kalshi.com/events/KXBTC15M-26DEC172115">event</a><td>crypto<td>-0.1700<td>yes<td>0.3200<td>0.0153<td>0.0000<td>-0.3353</tr><tr><td>2026-12-18T02:18<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC172130-30">KXBTC15M-26DEC172130-30</a> · <a href="https://kalshi.com/events/KXBTC15M-26DEC172130">event</a><td>crypto<td>-0.2000<td>yes<td>0.2200<td>0.0121<td>0.0000<td>-0.2321</tr><tr><td>2026-12-18T02:48<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC172200-00">KXBTC15M-26DEC172200-00</a> · <a href="https://kalshi.com/events/KXBTC15M-26DEC172200">event</a><td>crypto<td>-0.1850<td>yes<td>0.5800<td>0.0171<td>1.0000<td>0.4029</tr><tr><td>2026-12-18T03:03<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC172215-15">KXBTC15M-26DEC172215-15</a> · <a href="https://kalshi.com/events/KXBTC15M-26DEC172215">event</a><td>crypto<td>0.2500<td>no<td>0.0840<td>0.0054<td>1.0000<td>0.9106</tr><tr><td>2026-12-18T03:49<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC172300-00">KXBTC15M-26DEC172300-00</a> · <a href="https://kalshi.com/events/KXBTC15M-26DEC172300">event</a><td>crypto<td>0.1200<td>no<td>0.1900<td>0.0108<td>0.0000<td>-0.2008</tr><tr><td>2026-12-18T04:18<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC172330-30">KXBTC15M-26DEC172330-30</a> · <a href="https://kalshi.com/events/KXBTC15M-26DEC172330">event</a><td>crypto<td>-0.1800<td>yes<td>0.2800<td>0.0142<td>0.0000<td>-0.2942</tr><tr><td>2026-12-18T04:48<td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC180000-00">KXBTC15M-26DEC180000-00</a> · <a href="https://kalshi.com/events/KXBTC15M-26DEC180000">event</a><td>crypto<td>-0.1900<td>yes<td>0.1500<td>0.0090<td>0.0000<td>-0.1590</tr></tbody></table></div></details></section>
-<section id="flags"><h2>Flagged for Review</h2><p>Neither strategy qualifies in this replay. Consensus lacks topic breadth; midpoint signals need not be executable. Liquidity filtering failed out of sample. Next test: lock thresholds before new events, record available depth and score by event day.</p>
-<p>All market inputs and external links are unverified outside GitHub. No authenticated balance, fills, causal news or direct stock, perpetual, futures or commodity positions verified. Event contracts are not those instruments. Rotate the exposed key before authentication.</p>
-<p><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/05449ca1ffe0fc5c2ee42afe71342d94075723af/.github/workflows/strategy-lab.yml">Scheduled lab</a> runs on a six-hour schedule, not continuous coverage. GitHub only: hosting integrations, database sync, issue tracking and external document exports were not tested. For live charts, show quote age and link timestamped issuer releases as possible context, not proven causes.</p></section></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Reproducible historical fade-lab stress review; not live trading or account performance.">
+  <title>Fade lab · Executive summary</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101b2a;--card:#1a293d;--ink:#e8eef6;--muted:#b7c5d6;--line:#415167;--accent:#6ee7ce}
+    *{box-sizing:border-box}body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui;margin:0;padding:0 4% 40px;max-width:1100px;margin-left:auto;margin-right:auto}a{color:var(--accent)}nav{padding:20px 0}section.card{background:var(--card);padding:24px;border-radius:14px;margin:22px 0}h1{font-size:clamp(32px,6vw,56px);line-height:1.1;margin-bottom:12px}h2{font-size:24px}small{color:var(--accent)}.muted{color:var(--muted)}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid var(--line)}th{color:var(--muted)}code{overflow-wrap:anywhere}.notice{border:1px solid #d6b35c;background:#3b321c;padding:14px;border-radius:10px}.flags li{margin:10px 0}footer{color:var(--muted);font-size:14px}
+  </style>
+</head>
+<body>
+<nav><a href="../index.html">← Dashboard</a> / <a href="../docs/session-a7bed49f/index.html">A7 acceptance report</a> · <a href="#flags">Flagged for Review</a></nav>
+<h1>Does a sharp move reverse?</h1>
+<p>Temporary order imbalance could push prices too far. New information could instead make the move permanent. This page tests both fade rules against recorded settlement, not just the next tick. Historical simulation only; it is not a live order, account return, or profitability guarantee.</p>
+<p class="muted">USD after modeled fees · one contract per row. Stress tests keep the earliest entry per linked event (ticker breaks timestamp ties), or remove the highest-net event group. These are descriptive sensitivities, not independent samples or replacement pre-registration.</p>
+<p><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-eed557b7/lab.mjs">Frozen methodology</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-eed557b7/HYPOTHESIS.md">Pre-registration</a> · <a href="../data/session-a7bed49f/replay.json">Independent audit JSON</a></p>
+<p class="notice"><strong>0 fully gate-passing ROBUST label(s) in this replay.</strong> No strategy is promoted by this report. The frozen lab and the independent audit answer different questions; see the A7 review for methodological defects.</p>
+<section class="card">
+    <small>H-EED-1 · LOW_N</small>
+    <h2>Two-signal consensus fade (agreement filter)</h2>
+    <p>Frozen replay verdict: <strong>LOW_N</strong>. Failed listed gates: topicBreadth.
+    The independent audit also checks every listed gate; no profitability claim is made.</p>
+    <div class="table-wrap"><table class="stress">
+      <thead><tr><th scope="col">Descriptive stress</th><th scope="col">Net USD</th><th scope="col">Interpretation / source</th></tr></thead>
+      <tbody><tr><td>All 30 trades</td><td>8.9508</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-eed557b7/lab.mjs">frozen method</a></td></tr><tr><td>First entry per event (15)</td><td>2.3520</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-eed557b7/lab.mjs">frozen method</a></td></tr><tr><td>Remove highest-net event (https://kalshi.com/events/KXBTCD-26DEC1515)</td><td>6.5880</td><td>event net 2.3628 across 4 trade(s) · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-eed557b7/lab.mjs">frozen method</a></td></tr></tbody>
+    </table></div>
+    <details><summary>Inspect 30 decisions · UTC</summary><div class="table-wrap"><table>
+        <thead><tr><th scope="col">Signal / entry time</th><th scope="col">Market evidence</th><th scope="col">Topic</th><th scope="col">Move</th><th scope="col">Buy</th><th scope="col">Price</th><th scope="col">Fee</th><th scope="col">Payout</th><th scope="col">Net</th></tr></thead>
+        <tbody><tr>
+    <td><time datetime="2026-12-15T07:35:40.000Z">2026-12-15T07:35 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1503-T44199.99">KXBTCD-26DEC1503-T44199.99</a> · <a href="https://kalshi.com/events/KXBTCD-26DEC1503">event</a></td>
+    <td>crypto</td>
+    <td>-0.1600</td>
+    <td>yes</td>
+    <td>0.4750</td>
+    <td>0.0175</td>
+    <td>0.0000</td>
+    <td>-0.4925</td>
+  </tr><tr>
+    <td><time datetime="2026-12-15T07:35:40.000Z">2026-12-15T07:35 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1503-T44299.99">KXBTCD-26DEC1503-T44299.99</a> · <a href="https://kalshi.com/events/KXBTCD-26DEC1503">event</a></td>
+    <td>crypto</td>
+    <td>-0.1600</td>
+    <td>yes</td>
+    <td>0.2850</td>
+    <td>0.0143</td>
+    <td>0.0000</td>
+    <td>-0.2993</td>
+  </tr><tr>
+    <td><time datetime="2026-12-15T07:42:27.000Z">2026-12-15T07:42 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1503-T44099.99">KXBTCD-26DEC1503-T44099.99</a> · <a href="https://kalshi.com/events/KXBTCD-26DEC1503">event</a></td>
+    <td>crypto</td>
+    <td>0.1600</td>
+    <td>no</td>
+    <td>0.0750</td>
+    <td>0.0049</td>
+    <td>1.0000</td>
+    <td>0.9201</td>
+  </tr><tr>
+    <td><time datetime="2026-12-15T08:38:53.000Z">2026-12-15T08:38 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1517-T82.50">KXBRENTD-26DEC1517-T82.50</a> · <a href="https://kalshi.com/events/KXBRENTD-26DEC1517">event</a></td>
+    <td>gas</td>
+    <td>-0.9100</td>
+    <td>yes</td>
+    <td>0.0600</td>
+    <td>0.0040</td>
+    <td>0.0000</td>
+    <td>-0.0640</td>
+  </tr><tr>
+    <td><time datetime="2026-12-15T08:38:53.000Z">2026-12-15T08:38 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1517-T83.50">KXBRENTD-26DEC1517-T83.50</a> · <a href="https://kalshi.com/events/KXBRENTD-26DEC1517">event</a></td>
+    <td>gas</td>
+    <td>-0.9100</td>
+    <td>yes</td>
+    <td>0.0600</td>
+    <td>0.0040</td>
+    <td>0.0000</td>
+    <td>-0.0640</td>
+  </tr><tr>
+    <td><time datetime="2026-12-15T08:38:53.000Z">2026-12-15T08:38 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1517-T84">KXBRENTD-26DEC1517-T84</a> · <a href="https://kalshi.com/events/KXBRENTD-26DEC1517">event</a></td>
+    <td>gas</td>
+    <td>0.5300</td>
+    <td>no</td>
+    <td>0.1600</td>
+    <td>0.0095</td>
+    <td>1.0000</td>
+    <td>0.8305</td>
+  </tr><tr>
+    <td><time datetime="2026-12-15T18:22:59.000Z">2026-12-15T18:22 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1514-T76.49">KXWTI-26DEC1514-T76.49</a> · <a href="https://kalshi.com/events/KXWTI-26DEC1514">event</a></td>
+    <td>gas</td>
+    <td>-0.2000</td>
+    <td>yes</td>
+    <td>0.7700</td>
+    <td>0.0124</td>
+    <td>0.0000</td>
+    <td>-0.7824</td>
+  </tr><tr>
+    <td><time datetime="2026-12-15T18:22:59.000Z">2026-12-15T18:22 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1614-T75.99">KXWTI-26DEC1614-T75.99</a> · <a href="https://kalshi.com/events/KXWTI-26DEC1614">event</a></td>
+    <td>gas</td>
+    <td>-0.8900</td>
+    <td>yes</td>
+    <td>0.0400</td>
+    <td>0.0027</td>
+    <td>0.0000</td>
+    <td>-0.0427</td>
+  </tr><tr>
+    <td><time datetime="2026-12-15T18:22:59.000Z">2026-12-15T18:22 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1614-T77.49">KXWTI-26DEC1614-T77.49</a> · <a href="https://kalshi.com/events/KXWTI-26DEC1614">event</a></td>
+    <td>gas</td>
+    <td>-0.4100</td>
+    <td>yes</td>
+    <td>0.0900</td>
+    <td>0.0058</td>
+    <td>0.0000</td>
+    <td>-0.0958</td>
+  </tr><tr>
+    <td><time datetime="2026-12-15T18:25:42.000Z">2026-12-15T18:25 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC151330-30">KXBTC15M-26DEC151330-30</a> · <a href="https://kalshi.com/events/KXBTC15M-26DEC151330">event</a></td>
+    <td>crypto</td>
+    <td>-0.1000</td>
+    <td>yes</td>
+    <td>0.6200</td>
+    <td>0.0165</td>
+    <td>0.0000</td>
+    <td>-0.6365</td>
+  </tr><tr>
+    <td><time datetime="2026-12-15T18:25:42.000Z">2026-12-15T18:25 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXDIESELD-26DEC16-T5.185">KXDIESELD-26DEC16-T5.185</a> · <a href="https://kalshi.com/events/KXDIESELD-26DEC16">event</a></td>
+    <td>gas</td>
+    <td>0.1200</td>
+    <td>no</td>
+    <td>0.7550</td>
+    <td>0.0130</td>
+    <td>0.0000</td>
+    <td>-0.7680</td>
+  </tr><tr>
+    <td><time datetime="2026-12-15T18:32:40.000Z">2026-12-15T18:32 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC16-3.3800">KXAAAGASD-26DEC16-3.3800</a> · <a href="https://kalshi.com/events/KXAAAGASD-26DEC16">event</a></td>
+    <td>gas</td>
+    <td>-0.1400</td>
+    <td>yes</td>
+    <td>0.1600</td>
+    <td>0.0095</td>
+    <td>0.0000</td>
+    <td>-0.1695</td>
+  </tr><tr>
+    <td><time datetime="2026-12-15T18:35:03.000Z">2026-12-15T18:35 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC151345-45">KXBTC15M-26DEC151345-45</a> · <a href="https://kalshi.com/events/KXBTC15M-26DEC151345">event</a></td>
+    <td>crypto</td>
+    <td>-0.1900</td>
+    <td>yes</td>
+    <td>0.2050</td>
+    <td>0.0115</td>
+    <td>0.0000</td>
+    <td>-0.2165</td>
+  </tr><tr>
+    <td><time datetime="2026-12-15T18:46:08.000Z">2026-12-15T18:46 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45199.99">KXBTCD-26DEC1514-T45199.99</a> · <a href="https://kalshi.com/events/KXBTCD-26DEC1514">event</a></td>
+    <td>crypto</td>
+    <td>0.1450</td>
+    <td>no</td>
+    <td>0.1500</td>
+    <td>0.0090</td>
+    <td>1.0000</td>
+    <td>0.8410</td>
+  </tr><tr>
+    <td><time datetime="2026-12-15T18:46:08.000Z">2026-12-15T18:46 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45299.99">KXBTCD-26DEC1514-T45299.99</a> · <a href="https://kalshi.com/events/KXBTCD-26DEC1514">event</a></td>
+    <td>crypto</td>
+    <td>0.2500</td>
+    <td>no</td>
+    <td>0.3450</td>
+    <td>0.0159</td>
+    <td>1.0000</td>
+    <td>0.6391</td>
+  </tr><tr>
+    <td><time datetime="2026-12-15T18:46:08.000Z">2026-12-15T18:46 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45399.99">KXBTCD-26DEC1514-T45399.99</a> · <a href="https://kalshi.com/events/KXBTCD-26DEC1514">event</a></td>
+    <td>crypto</td>
+    <td>0.1900</td>
+    <td>no</td>
+    <td>0.6550</td>
+    <td>0.0159</td>
+    <td>1.0000</td>
+    <td>0.3291</td>
+  </tr><tr>
+    <td><time datetime="2026-12-15T19:06:42.000Z">2026-12-15T19:06 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXNATGASD-26DEC1517-T3.355">KXNATGASD-26DEC1517-T3.355</a> · <a href="https://kalshi.com/events/KXNATGASD-26DEC1517">event</a></td>
+    <td>gas</td>
+    <td>0.1000</td>
+    <td>no</td>
+    <td>0.7100</td>
+    <td>0.0145</td>
+    <td>1.0000</td>
+    <td>0.2755</td>
+  </tr><tr>
+    <td><time datetime="2026-12-15T19:18:54.000Z">2026-12-15T19:18 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1515-T45299.99">KXBTCD-26DEC1515-T45299.99</a> · <a href="https://kalshi.com/events/KXBTCD-26DEC1515">event</a></td>
+    <td>crypto</td>
+    <td>0.1100</td>
+    <td>no</td>
+    <td>0.2000</td>
+    <td>0.0112</td>
+    <td>1.0000</td>
+    <td>0.7888</td>
+  </tr><tr>
+    <td><time datetime="2026-12-15T19:18:54.000Z">2026-12-15T19:18 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1515-T45399.99">KXBTCD-26DEC1515-T45399.99</a> · <a href="https://kalshi.com/events/KXBTCD-26DEC1515">event</a></td>
+    <td>crypto</td>
+    <td>0.1300</td>
+    <td>no</td>
+    <td>0.3550</td>
+    <td>0.0161</td>
+    <td>1.0000</td>
+    <td>0.6289</td>
+  </tr><tr>
+    <td><time datetime="2026-12-15T19:18:54.000Z">2026-12-15T19:18 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1515-T45499.99">KXBTCD-26DEC1515-T45499.99</a> · <a href="https://kalshi.com/events/KXBTCD-26DEC1515">event</a></td>
+    <td>crypto</td>
+    <td>0.1100</td>
+    <td>no</td>
+    <td>0.5450</td>
+    <td>0.0174</td>
+    <td>1.0000</td>
+    <td>0.4376</td>
+  </tr><tr>
+    <td><time datetime="2026-12-15T19:23:37.000Z">2026-12-15T19:23 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1515-T45599.99">KXBTCD-26DEC1515-T45599.99</a> · <a href="https://kalshi.com/events/KXBTCD-26DEC1515">event</a></td>
+    <td>crypto</td>
+    <td>0.1050</td>
+    <td>no</td>
+    <td>0.4750</td>
+    <td>0.0175</td>
+    <td>1.0000</td>
+    <td>0.5075</td>
+  </tr><tr>
+    <td><time datetime="2026-12-16T06:58:23.000Z">2026-12-16T06:58 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1617-T81.50">KXBRENTD-26DEC1617-T81.50</a> · <a href="https://kalshi.com/events/KXBRENTD-26DEC1617">event</a></td>
+    <td>gas</td>
+    <td>-0.9100</td>
+    <td>yes</td>
+    <td>0.0400</td>
+    <td>0.0027</td>
+    <td>1.0000</td>
+    <td>0.9573</td>
+  </tr><tr>
+    <td><time datetime="2026-12-16T06:58:23.000Z">2026-12-16T06:58 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1617-T82">KXBRENTD-26DEC1617-T82</a> · <a href="https://kalshi.com/events/KXBRENTD-26DEC1617">event</a></td>
+    <td>gas</td>
+    <td>-0.9300</td>
+    <td>yes</td>
+    <td>0.0400</td>
+    <td>0.0027</td>
+    <td>1.0000</td>
+    <td>0.9573</td>
+  </tr><tr>
+    <td><time datetime="2026-12-16T06:58:23.000Z">2026-12-16T06:58 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1614-T75.49">KXWTI-26DEC1614-T75.49</a> · <a href="https://kalshi.com/events/KXWTI-26DEC1614">event</a></td>
+    <td>gas</td>
+    <td>0.9300</td>
+    <td>no</td>
+    <td>0.0300</td>
+    <td>0.0021</td>
+    <td>1.0000</td>
+    <td>0.9679</td>
+  </tr><tr>
+    <td><time datetime="2026-12-16T06:58:23.000Z">2026-12-16T06:58 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1614-T76.49">KXWTI-26DEC1614-T76.49</a> · <a href="https://kalshi.com/events/KXWTI-26DEC1614">event</a></td>
+    <td>gas</td>
+    <td>-0.9200</td>
+    <td>yes</td>
+    <td>0.0400</td>
+    <td>0.0027</td>
+    <td>0.0000</td>
+    <td>-0.0427</td>
+  </tr><tr>
+    <td><time datetime="2026-12-17T00:59:57.000Z">2026-12-17T00:59 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC17-3.3650">KXAAAGASD-26DEC17-3.3650</a> · <a href="https://kalshi.com/events/KXAAAGASD-26DEC17">event</a></td>
+    <td>gas</td>
+    <td>-0.1100</td>
+    <td>yes</td>
+    <td>0.2300</td>
+    <td>0.0124</td>
+    <td>1.0000</td>
+    <td>0.7576</td>
+  </tr><tr>
+    <td><time datetime="2026-12-17T00:59:57.000Z">2026-12-17T00:59 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1717-T84">KXBRENTD-26DEC1717-T84</a> · <a href="https://kalshi.com/events/KXBRENTD-26DEC1717">event</a></td>
+    <td>gas</td>
+    <td>0.9000</td>
+    <td>no</td>
+    <td>0.0600</td>
+    <td>0.0040</td>
+    <td>1.0000</td>
+    <td>0.9360</td>
+  </tr><tr>
+    <td><time datetime="2026-12-17T07:09:09.000Z">2026-12-17T07:09 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1717-T85">KXBRENTD-26DEC1717-T85</a> · <a href="https://kalshi.com/events/KXBRENTD-26DEC1717">event</a></td>
+    <td>gas</td>
+    <td>0.9000</td>
+    <td>no</td>
+    <td>0.0600</td>
+    <td>0.0040</td>
+    <td>1.0000</td>
+    <td>0.9360</td>
+  </tr><tr>
+    <td><time datetime="2026-12-17T07:09:09.000Z">2026-12-17T07:09 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1714-T75.99">KXWTI-26DEC1714-T75.99</a> · <a href="https://kalshi.com/events/KXWTI-26DEC1714">event</a></td>
+    <td>gas</td>
+    <td>-0.6800</td>
+    <td>yes</td>
+    <td>0.0300</td>
+    <td>0.0021</td>
+    <td>1.0000</td>
+    <td>0.9679</td>
+  </tr><tr>
+    <td><time datetime="2026-12-17T14:25:07.000Z">2026-12-17T14:25 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1714-T77.99">KXWTI-26DEC1714-T77.99</a> · <a href="https://kalshi.com/events/KXWTI-26DEC1714">event</a></td>
+    <td>gas</td>
+    <td>0.8900</td>
+    <td>no</td>
+    <td>0.0500</td>
+    <td>0.0034</td>
+    <td>0.0000</td>
+    <td>-0.0534</td>
+  </tr></tbody>
+      </table></div></details>
+  </section><section class="card">
+    <small>H-EED-2 · REJECTED</small>
+    <h2>Liquidity-filtered swing fade on settled candlesticks</h2>
+    <p>Frozen replay verdict: <strong>REJECTED</strong>. Failed listed gates: bootstrapCiAboveZero, permutationP_lt_005, oosPositive, looNoSignFlip, survivesSlip1, survivesSlip2, filterRobustnessNoSignFlip.
+    The independent audit also checks every listed gate; no profitability claim is made.</p>
+    <div class="table-wrap"><table class="stress">
+      <thead><tr><th scope="col">Descriptive stress</th><th scope="col">Net USD</th><th scope="col">Interpretation / source</th></tr></thead>
+      <tbody><tr><td>All 35 trades</td><td>-1.3037</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-eed557b7/lab.mjs">frozen method</a></td></tr><tr><td>First entry per event (35)</td><td>-1.3037</td><td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-eed557b7/lab.mjs">frozen method</a></td></tr><tr><td>Remove highest-net event (https://kalshi.com/events/KXRT-ONE)</td><td>-2.2610</td><td>event net 0.9573 across 1 trade(s) · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-eed557b7/lab.mjs">frozen method</a></td></tr></tbody>
+    </table></div>
+    <details><summary>Inspect 35 decisions · UTC</summary><div class="table-wrap"><table>
+        <thead><tr><th scope="col">Signal / entry time</th><th scope="col">Market evidence</th><th scope="col">Topic</th><th scope="col">Move</th><th scope="col">Buy</th><th scope="col">Price</th><th scope="col">Fee</th><th scope="col">Payout</th><th scope="col">Net</th></tr></thead>
+        <tbody><tr>
+    <td><time datetime="2026-03-09T19:00:00.000Z">2026-03-09T19:00 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTIMAX-26DEC31-T100">KXWTIMAX-26DEC31-T100</a> · <a href="https://kalshi.com/events/KXWTIMAX-26DEC31">event</a></td>
+    <td>gas</td>
+    <td>-0.1300</td>
+    <td>yes</td>
+    <td>0.8600</td>
+    <td>0.0085</td>
+    <td>1.0000</td>
+    <td>0.1315</td>
+  </tr><tr>
+    <td><time datetime="2026-03-16T02:00:00.000Z">2026-03-16T02:00 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXOSCARPIC-26-SIN">KXOSCARPIC-26-SIN</a> · <a href="https://kalshi.com/events/KXOSCARPIC-26">event</a></td>
+    <td>culture</td>
+    <td>-0.1250</td>
+    <td>yes</td>
+    <td>0.0800</td>
+    <td>0.0052</td>
+    <td>0.0000</td>
+    <td>-0.0852</td>
+  </tr><tr>
+    <td><time datetime="2026-05-23T06:00:00.000Z">2026-05-23T06:00 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26MAY25-4.530">KXAAAGASW-26MAY25-4.530</a> · <a href="https://kalshi.com/events/KXAAAGASW-26MAY25">event</a></td>
+    <td>gas</td>
+    <td>-0.2300</td>
+    <td>yes</td>
+    <td>0.2900</td>
+    <td>0.0145</td>
+    <td>1.0000</td>
+    <td>0.6955</td>
+  </tr><tr>
+    <td><time datetime="2026-05-30T11:00:00.000Z">2026-05-30T11:00 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26JUN01-4.330">KXAAAGASW-26JUN01-4.330</a> · <a href="https://kalshi.com/events/KXAAAGASW-26JUN01">event</a></td>
+    <td>gas</td>
+    <td>0.1050</td>
+    <td>no</td>
+    <td>0.6600</td>
+    <td>0.0158</td>
+    <td>1.0000</td>
+    <td>0.3242</td>
+  </tr><tr>
+    <td><time datetime="2026-06-15T03:00:00.000Z">2026-06-15T03:00 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26JUN15-4.070">KXAAAGASW-26JUN15-4.070</a> · <a href="https://kalshi.com/events/KXAAAGASW-26JUN15">event</a></td>
+    <td>gas</td>
+    <td>0.4800</td>
+    <td>no</td>
+    <td>0.9200</td>
+    <td>0.0052</td>
+    <td>0.0000</td>
+    <td>-0.9252</td>
+  </tr><tr>
+    <td><time datetime="2026-07-05T03:00:00.000Z">2026-07-05T03:00 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXTAYLORSWIFTWEDDINGATTEND-28DEC-LOR">KXTAYLORSWIFTWEDDINGATTEND-28DEC-LOR</a> · <a href="https://kalshi.com/events/KXTAYLORSWIFTWEDDINGATTEND-28DEC31">event</a></td>
+    <td>culture</td>
+    <td>-0.4900</td>
+    <td>yes</td>
+    <td>0.0200</td>
+    <td>0.0014</td>
+    <td>0.0000</td>
+    <td>-0.0214</td>
+  </tr><tr>
+    <td><time datetime="2026-07-08T23:00:00.000Z">2026-07-08T23:00 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-MOA-40">KXRT-MOA-40</a> · <a href="https://kalshi.com/events/KXRT-MOA">event</a></td>
+    <td>culture</td>
+    <td>-0.4000</td>
+    <td>yes</td>
+    <td>0.3100</td>
+    <td>0.0150</td>
+    <td>1.0000</td>
+    <td>0.6750</td>
+  </tr><tr>
+    <td><time datetime="2026-07-14T23:00:00.000Z">2026-07-14T23:00 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-ODY-95">KXRT-ODY-95</a> · <a href="https://kalshi.com/events/KXRT-ODY">event</a></td>
+    <td>culture</td>
+    <td>0.3400</td>
+    <td>no</td>
+    <td>0.7900</td>
+    <td>0.0117</td>
+    <td>0.0000</td>
+    <td>-0.8017</td>
+  </tr><tr>
+    <td><time datetime="2026-07-30T22:00:00.000Z">2026-07-30T22:00 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-SPI-91">KXRT-SPI-91</a> · <a href="https://kalshi.com/events/KXRT-SPI">event</a></td>
+    <td>culture</td>
+    <td>0.1100</td>
+    <td>no</td>
+    <td>0.6000</td>
+    <td>0.0168</td>
+    <td>1.0000</td>
+    <td>0.3832</td>
+  </tr><tr>
+    <td><time datetime="2026-08-06T06:00:00.000Z">2026-08-06T06:00 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-ONE-55">KXRT-ONE-55</a> · <a href="https://kalshi.com/events/KXRT-ONE">event</a></td>
+    <td>culture</td>
+    <td>-0.4300</td>
+    <td>yes</td>
+    <td>0.0400</td>
+    <td>0.0027</td>
+    <td>1.0000</td>
+    <td>0.9573</td>
+  </tr><tr>
+    <td><time datetime="2026-08-28T23:00:00.000Z">2026-08-28T23:00 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASM-26AUG31-4.09">KXAAAGASM-26AUG31-4.09</a> · <a href="https://kalshi.com/events/KXAAAGASM-26AUG31">event</a></td>
+    <td>gas</td>
+    <td>-0.2750</td>
+    <td>yes</td>
+    <td>0.0400</td>
+    <td>0.0027</td>
+    <td>0.0000</td>
+    <td>-0.0427</td>
+  </tr><tr>
+    <td><time datetime="2026-09-03T05:00:00.000Z">2026-09-03T05:00 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26SEP07-4.160">KXAAAGASW-26SEP07-4.160</a> · <a href="https://kalshi.com/events/KXAAAGASW-26SEP07">event</a></td>
+    <td>gas</td>
+    <td>0.1800</td>
+    <td>no</td>
+    <td>0.7600</td>
+    <td>0.0128</td>
+    <td>0.0000</td>
+    <td>-0.7728</td>
+  </tr><tr>
+    <td><time datetime="2026-09-18T03:00:00.000Z">2026-09-18T03:00 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-RES-95">KXRT-RES-95</a> · <a href="https://kalshi.com/events/KXRT-RES">event</a></td>
+    <td>culture</td>
+    <td>0.2450</td>
+    <td>no</td>
+    <td>0.3800</td>
+    <td>0.0165</td>
+    <td>0.0000</td>
+    <td>-0.3965</td>
+  </tr><tr>
+    <td><time datetime="2026-09-23T07:00:00.000Z">2026-09-23T07:00 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-SENS-80">KXRT-SENS-80</a> · <a href="https://kalshi.com/events/KXRT-SENS">event</a></td>
+    <td>culture</td>
+    <td>-0.1850</td>
+    <td>yes</td>
+    <td>0.3500</td>
+    <td>0.0160</td>
+    <td>0.0000</td>
+    <td>-0.3660</td>
+  </tr><tr>
+    <td><time datetime="2026-09-25T15:00:00.000Z">2026-09-25T15:00 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-YOUC-96">KXRT-YOUC-96</a> · <a href="https://kalshi.com/events/KXRT-YOUC">event</a></td>
+    <td>culture</td>
+    <td>-0.1350</td>
+    <td>yes</td>
+    <td>0.4300</td>
+    <td>0.0172</td>
+    <td>0.0000</td>
+    <td>-0.4472</td>
+  </tr><tr>
+    <td><time datetime="2026-09-26T09:00:00.000Z">2026-09-26T09:00 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-FOR-93">KXRT-FOR-93</a> · <a href="https://kalshi.com/events/KXRT-FOR">event</a></td>
+    <td>culture</td>
+    <td>0.1050</td>
+    <td>no</td>
+    <td>0.1600</td>
+    <td>0.0095</td>
+    <td>0.0000</td>
+    <td>-0.1695</td>
+  </tr><tr>
+    <td><time datetime="2026-09-29T07:00:00.000Z">2026-09-29T07:00 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26OCT05-4.4400">KXAAAGASW-26OCT05-4.4400</a> · <a href="https://kalshi.com/events/KXAAAGASW-26OCT05">event</a></td>
+    <td>gas</td>
+    <td>-0.1000</td>
+    <td>yes</td>
+    <td>0.2300</td>
+    <td>0.0124</td>
+    <td>0.0000</td>
+    <td>-0.2424</td>
+  </tr><tr>
+    <td><time datetime="2026-10-13T21:00:00.000Z">2026-10-13T21:00 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-STRA-65">KXRT-STRA-65</a> · <a href="https://kalshi.com/events/KXRT-STRA">event</a></td>
+    <td>culture</td>
+    <td>-0.1300</td>
+    <td>yes</td>
+    <td>0.0500</td>
+    <td>0.0034</td>
+    <td>1.0000</td>
+    <td>0.9466</td>
+  </tr><tr>
+    <td><time datetime="2026-10-30T05:00:00.000Z">2026-10-30T05:00 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26NOV02-4.1800">KXAAAGASW-26NOV02-4.1800</a> · <a href="https://kalshi.com/events/KXAAAGASW-26NOV02">event</a></td>
+    <td>gas</td>
+    <td>-0.3450</td>
+    <td>yes</td>
+    <td>0.3000</td>
+    <td>0.0147</td>
+    <td>0.0000</td>
+    <td>-0.3147</td>
+  </tr><tr>
+    <td><time datetime="2026-11-10T14:00:00.000Z">2026-11-10T14:00 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26NOV16-3.8200">KXAAAGASW-26NOV16-3.8200</a> · <a href="https://kalshi.com/events/KXAAAGASW-26NOV16">event</a></td>
+    <td>gas</td>
+    <td>-0.1100</td>
+    <td>yes</td>
+    <td>0.7100</td>
+    <td>0.0145</td>
+    <td>0.0000</td>
+    <td>-0.7245</td>
+  </tr><tr>
+    <td><time datetime="2026-11-17T17:00:00.000Z">2026-11-17T17:00 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-IPL-85">KXRT-IPL-85</a> · <a href="https://kalshi.com/events/KXRT-IPL">event</a></td>
+    <td>culture</td>
+    <td>0.1050</td>
+    <td>no</td>
+    <td>0.3000</td>
+    <td>0.0147</td>
+    <td>1.0000</td>
+    <td>0.6853</td>
+  </tr><tr>
+    <td><time datetime="2026-11-25T15:00:00.000Z">2026-11-25T15:00 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26NOV30-3.5200">KXAAAGASW-26NOV30-3.5200</a> · <a href="https://kalshi.com/events/KXAAAGASW-26NOV30">event</a></td>
+    <td>gas</td>
+    <td>-0.2550</td>
+    <td>yes</td>
+    <td>0.2100</td>
+    <td>0.0117</td>
+    <td>0.0000</td>
+    <td>-0.2217</td>
+  </tr><tr>
+    <td><time datetime="2026-12-01T04:00:00.000Z">2026-12-01T04:00 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC01-3.4850">KXAAAGASD-26DEC01-3.4850</a> · <a href="https://kalshi.com/events/KXAAAGASD-26DEC01">event</a></td>
+    <td>gas</td>
+    <td>-0.2400</td>
+    <td>yes</td>
+    <td>0.2700</td>
+    <td>0.0138</td>
+    <td>0.0000</td>
+    <td>-0.2838</td>
+  </tr><tr>
+    <td><time datetime="2026-12-01T22:00:00.000Z">2026-12-01T22:00 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26DEC07-3.5000">KXAAAGASW-26DEC07-3.5000</a> · <a href="https://kalshi.com/events/KXAAAGASW-26DEC07">event</a></td>
+    <td>gas</td>
+    <td>0.3700</td>
+    <td>no</td>
+    <td>0.5400</td>
+    <td>0.0174</td>
+    <td>1.0000</td>
+    <td>0.4426</td>
+  </tr><tr>
+    <td><time datetime="2026-12-09T18:00:00.000Z">2026-12-09T18:00 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC10-3.4650">KXAAAGASD-26DEC10-3.4650</a> · <a href="https://kalshi.com/events/KXAAAGASD-26DEC10">event</a></td>
+    <td>gas</td>
+    <td>-0.2900</td>
+    <td>yes</td>
+    <td>0.3100</td>
+    <td>0.0150</td>
+    <td>0.0000</td>
+    <td>-0.3250</td>
+  </tr><tr>
+    <td><time datetime="2026-12-17T23:48:00.000Z">2026-12-17T23:48 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC171900-00">KXBTC15M-26DEC171900-00</a> · <a href="https://kalshi.com/events/KXBTC15M-26DEC171900">event</a></td>
+    <td>crypto</td>
+    <td>-0.1800</td>
+    <td>yes</td>
+    <td>0.3900</td>
+    <td>0.0167</td>
+    <td>1.0000</td>
+    <td>0.5933</td>
+  </tr><tr>
+    <td><time datetime="2026-12-18T00:18:00.000Z">2026-12-18T00:18 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC171930-30">KXBTC15M-26DEC171930-30</a> · <a href="https://kalshi.com/events/KXBTC15M-26DEC171930">event</a></td>
+    <td>crypto</td>
+    <td>0.2300</td>
+    <td>no</td>
+    <td>0.3400</td>
+    <td>0.0158</td>
+    <td>0.0000</td>
+    <td>-0.3558</td>
+  </tr><tr>
+    <td><time datetime="2026-12-18T00:33:00.000Z">2026-12-18T00:33 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC171945-45">KXBTC15M-26DEC171945-45</a> · <a href="https://kalshi.com/events/KXBTC15M-26DEC171945">event</a></td>
+    <td>crypto</td>
+    <td>-0.1100</td>
+    <td>yes</td>
+    <td>0.7200</td>
+    <td>0.0142</td>
+    <td>0.0000</td>
+    <td>-0.7342</td>
+  </tr><tr>
+    <td><time datetime="2026-12-18T02:04:00.000Z">2026-12-18T02:04 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC172115-15">KXBTC15M-26DEC172115-15</a> · <a href="https://kalshi.com/events/KXBTC15M-26DEC172115">event</a></td>
+    <td>crypto</td>
+    <td>-0.1700</td>
+    <td>yes</td>
+    <td>0.3200</td>
+    <td>0.0153</td>
+    <td>0.0000</td>
+    <td>-0.3353</td>
+  </tr><tr>
+    <td><time datetime="2026-12-18T02:18:00.000Z">2026-12-18T02:18 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC172130-30">KXBTC15M-26DEC172130-30</a> · <a href="https://kalshi.com/events/KXBTC15M-26DEC172130">event</a></td>
+    <td>crypto</td>
+    <td>-0.2000</td>
+    <td>yes</td>
+    <td>0.2200</td>
+    <td>0.0121</td>
+    <td>0.0000</td>
+    <td>-0.2321</td>
+  </tr><tr>
+    <td><time datetime="2026-12-18T02:48:00.000Z">2026-12-18T02:48 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC172200-00">KXBTC15M-26DEC172200-00</a> · <a href="https://kalshi.com/events/KXBTC15M-26DEC172200">event</a></td>
+    <td>crypto</td>
+    <td>-0.1850</td>
+    <td>yes</td>
+    <td>0.5800</td>
+    <td>0.0171</td>
+    <td>1.0000</td>
+    <td>0.4029</td>
+  </tr><tr>
+    <td><time datetime="2026-12-18T03:03:00.000Z">2026-12-18T03:03 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC172215-15">KXBTC15M-26DEC172215-15</a> · <a href="https://kalshi.com/events/KXBTC15M-26DEC172215">event</a></td>
+    <td>crypto</td>
+    <td>0.2500</td>
+    <td>no</td>
+    <td>0.0840</td>
+    <td>0.0054</td>
+    <td>1.0000</td>
+    <td>0.9106</td>
+  </tr><tr>
+    <td><time datetime="2026-12-18T03:49:00.000Z">2026-12-18T03:49 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC172300-00">KXBTC15M-26DEC172300-00</a> · <a href="https://kalshi.com/events/KXBTC15M-26DEC172300">event</a></td>
+    <td>crypto</td>
+    <td>0.1200</td>
+    <td>no</td>
+    <td>0.1900</td>
+    <td>0.0108</td>
+    <td>0.0000</td>
+    <td>-0.2008</td>
+  </tr><tr>
+    <td><time datetime="2026-12-18T04:18:00.000Z">2026-12-18T04:18 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC172330-30">KXBTC15M-26DEC172330-30</a> · <a href="https://kalshi.com/events/KXBTC15M-26DEC172330">event</a></td>
+    <td>crypto</td>
+    <td>-0.1800</td>
+    <td>yes</td>
+    <td>0.2800</td>
+    <td>0.0142</td>
+    <td>0.0000</td>
+    <td>-0.2942</td>
+  </tr><tr>
+    <td><time datetime="2026-12-18T04:48:00.000Z">2026-12-18T04:48 UTC</time></td>
+    <td><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC180000-00">KXBTC15M-26DEC180000-00</a> · <a href="https://kalshi.com/events/KXBTC15M-26DEC180000">event</a></td>
+    <td>crypto</td>
+    <td>-0.1900</td>
+    <td>yes</td>
+    <td>0.1500</td>
+    <td>0.0090</td>
+    <td>0.0000</td>
+    <td>-0.1590</td>
+  </tr></tbody>
+      </table></div></details>
+  </section>
+<section class="card" id="provenance"><h2>Input provenance</h2><p>Hashes are read from the fresh frozen-lab replay. They identify the exact committed inputs used; they do not prove that external API responses were fetched during this GitHub-only session.</p><div class="table-wrap"><table><thead><tr><th scope="col">Input</th><th scope="col">SHA-256</th><th scope="col">Bytes</th><th scope="col">Source</th></tr></thead><tbody><tr>
+    <td><code>data/live/alerts.json</code></td><td><code>5a2393b3ccf06e5dc34162bf776cbd096618ecd1ef90dd23d12eeee016530b25</code></td><td>653433</td>
+    <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/alerts.json">repository source</a></td>
+  </tr><tr>
+    <td><code>data/live/resolutions.json</code></td><td><code>82e556faf019973b6ba5d929a13657d3a104965a800e48c14403b1b6f1e2ce1e</code></td><td>72149</td>
+    <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/resolutions.json">repository source</a></td>
+  </tr><tr>
+    <td><code>docs/strategy-lab/data/history-dataset.json</code></td><td><code>2f13c803ad6df742ea0f691605b223c3e4c1755af22eed0a2848701c44b325b0</code></td><td>1073336</td>
+    <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/strategy-lab/data/history-dataset.json">repository source</a></td>
+  </tr><tr>
+    <td><code>scripts/session-eed557b7/HYPOTHESIS.md</code></td><td><code>f246f16b5c85be0b80061ba6dcd46ba0d1a993bdba903357ffc22937917926d3</code></td><td>8805</td>
+    <td><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-eed557b7/HYPOTHESIS.md">repository source</a></td>
+  </tr></tbody></table></div></section>
+<section class="card flags" id="flags"><h2>Flagged for Review</h2>
+  <ul>
+    <li><strong>A7-01:</strong> the frozen lab describes an event-cluster bootstrap but its implementation resamples individual trades. The independent audit reports a separate cluster-bootstrap sensitivity; it does not overwrite the frozen result.</li>
+    <li><strong>A7-02:</strong> H-EED-2 code uses the 75th percentile while the frozen text says “top tercile.” The definition needs owner review before any revised test is run.</li>
+    <li><strong>A7-03:</strong> the frozen verdict helper does not enforce every listed gate (including leave-one-topic-out and filter robustness). The A7 audit reports all-gate status separately.</li>
+    <li><strong>A7-04:</strong> midpoint signals need not be executable; no queue, latency, depth, or fill model is added here.</li>
+    <li><strong>A7-05:</strong> no direct stock, perpetual, futures, or broad commodity position is verified. Event contracts are not those instruments; unavailable values remain blank.</li>
+    <li><strong>A7-06:</strong> scheduled workflows are not continuous 24/7 operation. GitHub-only hosting, database, issue-tracking and document integrations were not tested.</li>
+    <li><strong>A7-07:</strong> external market inputs and official documentation links were not fetched in this session. Rotate the exposed Demo key before any authenticated use.</li>
+  </ul>
+  <p><a href="../docs/session-a7bed49f/flagged.html">Open the full Flagged for Review register</a> · <a href="../docs/session-a7bed49f/limitations.html">Connected-tool limitations</a></p>
+</section>
+<footer>Historical Demo replay only · no orders placed · <a href="../docs/session-a7bed49f/verification.html">Verification details</a></footer>
+</body>
+</html>

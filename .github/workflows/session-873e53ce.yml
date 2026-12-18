@@ -1,0 +1,118 @@
+name: Session 873e53ce perps evidence
+
+# Isolated public-demo research workflow. There are no secrets, order routes,
+# deployment steps, or automatic commits in this file. The account command is
+# explicitly run with credential variables unset; it writes blank surfaces.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 7 * * *'
+  push:
+    branches: [main, 'arena/**']
+    paths:
+      - 'scripts/session-873e53ce/**'
+      - 'tests/session-873e53ce-*.test.mjs'
+      - 'data/session-873e53ce/**'
+      - 'docs/session-873e53ce/**'
+      - '.github/workflows/session-873e53ce.yml'
+  pull_request:
+    paths:
+      - 'scripts/session-873e53ce/**'
+      - 'tests/session-873e53ce-*.test.mjs'
+      - 'data/session-873e53ce/**'
+      - 'docs/session-873e53ce/**'
+      - '.github/workflows/session-873e53ce.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: session-873e53ce-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  offline-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Session engine and site tests
+        run: node --test tests/session-873e53ce-*.test.mjs
+      - name: Existing EED tests, read-only
+        run: node --test tests/session-eed557b7-lab.test.mjs tests/session-eed557b7-paper.test.mjs
+      - name: Offline perps replay and static site build
+        run: |
+          node scripts/session-873e53ce/paper-run.mjs --offline --tickers KXBTCPERP1,KXGOLDPERP1
+          node scripts/session-873e53ce/build-site.mjs
+          node scripts/check-links.js
+          git diff --check
+      - name: Full repository checks
+        run: npm run check
+      - name: Upload offline evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: session-873e53ce-offline-${{ github.run_number }}
+          path: |
+            data/session-873e53ce/*.json
+            docs/session-873e53ce/data/*.json
+          retention-days: 14
+
+  public-demo-probe:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    needs: offline-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Public unauthenticated Demo market and candle probe
+        run: node scripts/session-873e53ce/collect.mjs --curated
+      - name: Public scheduled paper simulation, no account calls
+        run: node scripts/session-873e53ce/paper-run.mjs --tickers KXBTCPERP1,KXGOLDPERP1
+      - name: Account adapter dry-run with credentials explicitly unset
+        run: env -u KALSHI_DEMO_ROTATED -u KALSHI_DEMO_KEY_ID -u KALSHI_DEMO_PRIVATE_KEY node scripts/session-873e53ce/account-sync.mjs
+      - name: Build and validate the isolated site
+        run: |
+          node scripts/session-873e53ce/build-site.mjs
+          node scripts/check-links.js
+          git diff --check
+      - name: Credential and scope hygiene gate
+        run: |
+          if grep -RIlE 'BEGIN [A-Z ]*PRIVATE KEY' data/session-873e53ce docs/session-873e53ce 2>/dev/null; then
+            echo 'Refusing to publish private-key material'; exit 1
+          fi
+          if find data/session-873e53ce docs/session-873e53ce -type f \( -name '*.pem' -o -name '*.key' \) | grep .; then
+            echo 'Refusing to publish key files'; exit 1
+          fi
+          echo 'No private-key material or key files in session outputs.'
+      - name: Record public probe result in the job summary
+        if: always()
+        run: |
+          {
+            echo '### Session 873e53ce public Demo probe'
+            echo 'Public GETs only; no secrets and no orders.'
+            echo '```json'
+            node -e 'const fs=require("fs");for(const f of ["markets","candles","paper-ledger","account"]){const p=`data/session-873e53ce/${f}.json`;if(fs.existsSync(p)){const x=JSON.parse(fs.readFileSync(p));console.log(f,JSON.stringify({markets:x.markets?.length,candles:x.candles?Object.keys(x.candles).length:undefined,mode:x.mode,status:x.eventContracts?.status,ordersSubmitted:x.ordersSubmitted,warnings:x.warnings?.length}))}}'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload sanitized public evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: session-873e53ce-public-${{ github.run_number }}
+          path: |
+            data/session-873e53ce/*.json
+            docs/session-873e53ce/data/*.json
+          retention-days: 14

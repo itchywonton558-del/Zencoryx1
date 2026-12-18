@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H-678-A/B — Fixed-horizon favorite carry &amp; interior-quote filter (session 678fb3c7)</title>
+<link rel="stylesheet" href="assets/s678.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top">
+  <a href="index.html">Overview</a>
+  <a class="active" href="strategy.html">Strategy test (H-678)</a>
+  <a href="verification.html">Verification</a>
+  <a href="flagged.html">Flagged for review</a>
+  <a class="ext" href="../../index.html">Site root</a>
+</nav>
+
+<h1>H-678-A / H-678-B — pre-registered strategy test</h1>
+<p class="sub">Session 678fb3c7 · 2026-12-18 · Kalshi <strong>demo</strong> · deterministic offline replay · no API calls, no orders, no account reads · not financial advice</p>
+
+<div class="badbox">
+<strong>Verdict: both hypotheses REJECTED.</strong> H-678-A (buy the favorite side 72h before close, hold to
+settlement) loses <strong>−$77.53</strong> on <strong>n=61</strong> trades after official taker fees. H-678-B
+(the interior-quote filter) adds no value (permutation p=0.60). This extends the repo-wide convergence:
+<strong>no hypothesis family has earned a robust profitability verdict on recorded demo data.</strong>
+</div>
+
+<h2>Pre-registration (committed <em>before</em> the first run)</h2>
+<p>Plan: <a href="../../scripts/session-678fb3c7/HYPOTHESIS.md">scripts/session-678fb3c7/HYPOTHESIS.md</a>
+· Runner: <a href="../../scripts/session-678fb3c7/run-h678.mjs">run-h678.mjs</a> ·
+Results (SHA-256-pinned input): <a href="../../data/session-678fb3c7/h678-results.json">h678-results.json</a> ·
+Tests: <a href="../../tests/session-678fb3c7-h678.test.mjs">8/8 passing</a></p>
+<table>
+<thead><tr><th>Fixed rule</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Data</td><td><code>docs/strategy-lab/data/history-dataset.json</code> — 379 settled demo markets, 9,077 hourly candles, collected <code>2026-12-18T05:32:17Z</code> via the public unauthenticated demo REST API (<code>authUsed:false</code>). SHA-256 <code>2f13c803ad6df742ea0f691605b223c3e4c1755af22eed0a2848701c44b325b0</code></td></tr>
+<tr><td>Observation point</td><td>Last candle with <code>t ≤ close_ts − 72h</code></td></tr>
+<tr><td>H-678-A entry</td><td><code>0.80 ≤ c ≤ 0.99</code> → buy YES at <code>c</code> · <code>0.01 ≤ c ≤ 0.20</code> → buy NO at <code>1−c</code> (10 contracts; last-price basis; held to settlement)</td></tr>
+<tr><td>Fees</td><td>Official taker <code>round_up(0.07·C·P·(1−P))</code>, centicent→conservative cent rounding, per-series multipliers (<a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf">fee schedule, effective 2026-07-07</a>); settlement fee $0.00</td></tr>
+<tr><td>Hard gates</td><td>G1 n≥30 · G2 coin-flip permutation p&lt;0.05 (2,000 draws, seed 6781) · G3 bootstrap 95% CI of mean P&amp;L/trade &gt;0 (2,000, seed 6782) · G4 both walk-forward halves &gt;0 (median <code>close_ts</code> split) · G5 +1¢ slippage &gt;0 · G6 1.5× fees &gt;0</td></tr>
+<tr><td>Pre-registered flag (not a gate)</td><td>Topic breadth &gt;60% in one topic (demo inventory is culture-heavy)</td></tr>
+<tr><td>H-678-B rule</td><td>Interior quote at the observation bar (<code>0&lt;bid&lt;1</code> and <code>0&lt;ask&lt;1</code>); label-permutation on Δmean (2,000, seed 6783); subset gates re-run (seeds 6784–6788)</td></tr>
+</tbody>
+</table>
+
+<h2>Universe accounting (no value inferred; every exclusion counted)</h2>
+<div class="cards">
+<div class="card"><div class="k">Markets in dataset</div><div class="v">379</div><div class="n">all with YES/NO result</div></div>
+<div class="card"><div class="k">≥5 candles w/ non-null close</div><div class="v">163</div><div class="n">rest too thin / no close</div></div>
+<div class="card"><div class="k">Have candle ≤ close−72h</div><div class="v">86</div><div class="n">77 excluded (no such candle)</div></div>
+<div class="card"><div class="k">Tradeable (favorite zone)</div><div class="v">61</div><div class="n">25 in gray zone 0.20–0.80 excluded</div></div>
+</div>
+
+<h2>H-678-A result</h2>
+<div class="cards">
+<div class="card"><div class="k">Net P&amp;L (61 trades)</div><div class="v" style="color:var(--bad)">−$77.53</div><div class="n">−$1.27/trade</div></div>
+<div class="card"><div class="k">Win rate</div><div class="v">81.97%</div><div class="n">50/61 — but breakeven ≈ 94.7%</div></div>
+<div class="card"><div class="k">Mean entry price</div><div class="v">$0.9426</div><div class="n">favorite side priced ~94¢</div></div>
+<div class="card"><div class="k">Total fees</div><div class="v">$2.53</div><div class="n">fees are small; price is the problem</div></div>
+</div>
+<p>The failure is <strong>structural, not a fee artifact</strong>: buying at ~94.3¢ wins 82% of the time,
+but the 18% that lose cost ~$0.94 each while wins pay ~$0.06. Breakeven win rate at the mean entry is
+≈ <strong>94.7%</strong> (price + fees); observed is 82.0%. The demo favorite at 72h-before-close is simply
+<em>overpriced</em> relative to its settlement frequency.</p>
+
+<h3>Gate scorecard (H-678-A)</h3>
+<table>
+<thead><tr><th>Gate</th><th>Result</th><th>Pass</th></tr></thead>
+<tbody>
+<tr><td>G1 sample (n≥30)</td><td>n=61</td><td><span class="tag ok">PASS</span></td></tr>
+<tr><td>G2 coin-flip permutation (p&lt;0.05)</td><td>p=0.0000 (observed net is far <em>worse</em> than the null — the “pass” is in the wrong direction; see critique)</td><td><span class="tag bad">FAIL (direction)</span></td></tr>
+<tr><td>G2b calibrated null (sensitivity)</td><td>p=0.0000 — the miscalibration is real even under a fair-price null</td><td><span class="tag mut">sensitivity</span></td></tr>
+<tr><td>G3 bootstrap 95% CI of mean P&amp;L/trade</td><td>[−$2.267, −$0.354] — entirely below 0</td><td><span class="tag bad">FAIL</span></td></tr>
+<tr><td>G4 walk-forward (both halves &gt;0)</td><td>first −$53.74 / second −$23.79</td><td><span class="tag bad">FAIL</span></td></tr>
+<tr><td>G5 +1¢ slippage</td><td>−$83.16</td><td><span class="tag bad">FAIL</span></td></tr>
+<tr><td>G6 1.5× fees</td><td>−$78.79</td><td><span class="tag bad">FAIL</span></td></tr>
+<tr><td>Breadth flag</td><td>culture = 68.9% of trades (42/61) — flagged, structural</td><td><span class="tag warn">FLAGGED</span></td></tr>
+</tbody>
+</table>
+<figure><img src="assets/h678a-pnl.svg" alt="H-678-A per-trade P&amp;L"><figcaption>Per-trade P&amp;L after fees, ordered by market close date. Red = loss, green = win. Hover a bar for ticker/side/price/P&amp;L. Net −$77.53.</figcaption></figure>
+
+<h2>Descriptive finding: the calibration curve bows convex</h2>
+<p>Across all 86 observation bars (72h-before-close), cheap contracts resolve YES <em>more</em> often than their price implies and expensive contracts <em>less</em> often. Brier score 0.1762. This is the mirror image of what H-678-A exploited — and the reason a future <strong>longshot-side</strong> rule (H-678-C candidate) is the honest next experiment. It was <em>not</em> tested here (would violate pre-registration).</p>
+<figure><img src="assets/calibration.svg" alt="Calibration curve"><figcaption>Binned price vs empirical P(YES) at 72h-before-close. Small-n bins (n=1–5) are noisy; the convex bow is the signal of interest, not any single point.</figcaption></figure>
+
+<h2>H-678-B result (interior-quote filter)</h2>
+<table>
+<thead><tr><th>Measure</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Interior-quote trades</td><td>49 (of 61 tradeable; 12 one-sided)</td></tr>
+<tr><td>Δ mean P&amp;L/trade (interior − one-sided)</td><td>−$0.2710</td></tr>
+<tr><td>Label permutation p (2,000, seed 6783)</td><td>0.5995 — no evidence the filter helps</td></tr>
+<tr><td>Subset net P&amp;L / gates</td><td>−$64.89; gates fail (net ≤ 0)</td></tr>
+<tr><td>Verdict</td><td><span class="tag bad">REJECTED</span></td></tr>
+</tbody>
+</table>
+
+<h2>Vigorous critique (steelman the null, attack the result)</h2>
+<ol>
+<li><strong>Gate G2 direction.</strong> A one-sided “p&lt;0.05” gate can technically “pass” when the observed net is far <em>negative</em> (all nulls beat it). The verdict map correctly forces REJECTED via net≤0, but a future run should report G2 as “significant in either direction” and require positive net separately, to avoid a vacuous pass. Noted for the next pre-registration.</li>
+<li><strong>Small-n calibration bins.</strong> The convex bow is suggestive but rests partly on bins with n=1–5 (e.g., [0.9,1.0) n=4, [0.7,0.8) n=1). It is a hypothesis generator, not evidence of an exploitable longshot edge.</li>
+<li><strong>Topic concentration.</strong> 68.9% culture trades; the demo inventory skews to culture/gas. Gas (16) and elections (3) are too small to conclude the result generalizes across asset classes.</li>
+<li><strong>Last-price basis, no fill model.</strong> Entries use the hourly close; a real order pays the ask (worse) and may not fill. The ±1¢/±2¢ slippage stress partially bounds this but is a coarse proxy. The conclusion (favorite overpriced) is if anything <em>more</em> true with adverse selection, but the exact dollar figure is not a live forecast.</li>
+<li><strong>Survivorship / selection in the dataset.</strong> The frozen set is 379 markets selected for having candles (71 candle-empty candidates dropped). Results describe <em>this</em> universe, not all demo markets.</li>
+<li><strong>Demo ≠ production.</strong> Demo prices are thin and noisy (known F-17); nothing here implies production behaviour.</li>
+<li><strong>Multiple comparisons.</strong> Fifth independent hypothesis family; a lone p&lt;0.05 is not discovery. No gate here was met in the profitable direction anyway.</li>
+<li><strong>Fee schedule coverage.</strong> Official multipliers applied per series (KXAAAGASM maker+taker, KXBTCY zero-fee, etc.); series absent from the verified override table default to taker=1/maker=0, a conservative bound.</li>
+</ol>
+
+<h2>Relationship to prior art</h2>
+<p>Different quantity from every earlier family: a <em>fixed calendar horizon</em> (72h-before-close price level),
+<em>two-sided</em> (YES- and NO-favorite), and a quote-geometry microstructure signal. The tick-lab and EED
+families test <em>move triggers</em>; H-678 tests a <em>price level at a fixed time</em>. Convergence is the
+robust finding: across 5 families and 4+ datasets, the demo edge is not positive after costs.</p>
+
+<h2>Next step (proposed, not executed)</h2>
+<div class="note">
+<strong>H-678-C candidate (longshot side).</strong> The convex calibration suggests the <em>longshot</em> side
+(prices 0.01–0.20) resolves in-favour more often than priced. A properly pre-registered, two-sided,
+fee-aware test at the same 72h horizon — with small-n bin guards and a topic-breadth gate — is the honest
+follow-up. It is deliberately deferred to a future session so this session’s pre-registration stays intact.
+Promotion to any live use still requires the owner-gated prospective forward-test loop.
+</div>
+
+<h2>All 61 H-678-A trades</h2>
+<p class="small">Payoff 1 = side won (settled $1); 0 = lost (settled $0). Fee = official taker entry fee for 10 contracts. “Obs” = the 72h-before-close candle timestamp (UTC). Every row links to the official Kalshi event.</p>
+<table>
+<thead><tr><th>Market</th><th>Topic</th><th>Side</th><th class="num">Entry</th><th class="num">Payoff</th><th class="num">Fee</th><th class="num">P&amp;L</th><th>Obs (UTC)</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td><code>KXOSCARACTO-26-WAG</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.94</td><td class='num'>1</td><td class='num'>0.04</td><td class='num'><span class='tag ok'>$0.56</span></td><td>2026-03-13 03:00</td><td><a href='https://kalshi.com/events/KXOSCARACTO-26'>event</a></td></tr>
+<tr><td><code>KXOSCARACTR-26-ROS</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.96</td><td class='num'>1</td><td class='num'>0.03</td><td class='num'><span class='tag ok'>$0.37</span></td><td>2026-03-09 02:00</td><td><a href='https://kalshi.com/events/KXOSCARACTR-26'>event</a></td></tr>
+<tr><td><code>KXWTIMAX-26DEC31-T100</code></td><td>gas</td><td>YES-fav</td><td class='num'>0.89</td><td class='num'>1</td><td class='num'>0.07</td><td class='num'><span class='tag ok'>$1.03</span></td><td>2026-03-17 02:00</td><td><a href='https://kalshi.com/events/KXWTIMAX-26DEC31'>event</a></td></tr>
+<tr><td><code>KXTRUMPADMINLEAVE-26DEC31-LCHA</code></td><td>culture</td><td>YES-fav</td><td class='num'>0.80</td><td class='num'>1</td><td class='num'>0.12</td><td class='num'><span class='tag ok'>$1.88</span></td><td>2026-04-15 01:00</td><td><a href='https://kalshi.com/events/KXTRUMPADMINLEAVE-26DEC31'>event</a></td></tr>
+<tr><td><code>KXRT-TOY-94</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.88</td><td class='num'>1</td><td class='num'>0.08</td><td class='num'><span class='tag ok'>$1.12</span></td><td>2026-06-19 14:00</td><td><a href='https://kalshi.com/events/KXRT-TOY'>event</a></td></tr>
+<tr><td><code>KXTVSEASONRELEASETHELASTOFUS-26-JUL</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.99</td><td class='num'>1</td><td class='num'>0.01</td><td class='num'><span class='tag ok'>$0.09</span></td><td>2026-05-14 04:00</td><td><a href='https://kalshi.com/events/KXTVSEASONRELEASETHELASTOFUS'>event</a></td></tr>
+<tr><td><code>KXSWIFTKELCEWEDDINGLOCATION-30-TEN</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.98</td><td class='num'>1</td><td class='num'>0.02</td><td class='num'><span class='tag ok'>$0.18</span></td><td>2026-05-16 04:00</td><td><a href='https://kalshi.com/events/KXSWIFTKELCEWEDDINGLOCATION-30'>event</a></td></tr>
+<tr><td><code>KXRT-MOA-40</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.90</td><td class='num'>0</td><td class='num'>0.07</td><td class='num'><span class='tag bad'>$-9.07</span></td><td>2026-07-09 16:00</td><td><a href='https://kalshi.com/events/KXRT-MOA'>event</a></td></tr>
+<tr><td><code>KXAAAGASM-26JUL31-4.18</code></td><td>gas</td><td>NO-fav</td><td class='num'>0.94</td><td class='num'>1</td><td class='num'>0.04</td><td class='num'><span class='tag ok'>$0.56</span></td><td>2026-07-27 14:00</td><td><a href='https://kalshi.com/events/KXAAAGASM-26JUL31'>event</a></td></tr>
+<tr><td><code>KXAAAGASW-26AUG03-4.100</code></td><td>gas</td><td>NO-fav</td><td class='num'>0.81</td><td class='num'>0</td><td class='num'>0.11</td><td class='num'><span class='tag bad'>$-8.21</span></td><td>2026-07-29 16:00</td><td><a href='https://kalshi.com/events/KXAAAGASW-26AUG03'>event</a></td></tr>
+<tr><td><code>KXRT-ONE-55</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.94</td><td class='num'>0</td><td class='num'>0.04</td><td class='num'><span class='tag bad'>$-9.44</span></td><td>2026-08-06 17:00</td><td><a href='https://kalshi.com/events/KXRT-ONE'>event</a></td></tr>
+<tr><td><code>KXRT-END-85</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.98</td><td class='num'>1</td><td class='num'>0.02</td><td class='num'><span class='tag ok'>$0.18</span></td><td>2026-07-31 22:00</td><td><a href='https://kalshi.com/events/KXRT-END'>event</a></td></tr>
+<tr><td><code>KXRT-RUN-80</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.86</td><td class='num'>1</td><td class='num'>0.09</td><td class='num'><span class='tag ok'>$1.31</span></td><td>2026-09-04 13:00</td><td><a href='https://kalshi.com/events/KXRT-RUN'>event</a></td></tr>
+<tr><td><code>KXRT-PRI-87</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.94</td><td class='num'>0</td><td class='num'>0.04</td><td class='num'><span class='tag bad'>$-9.44</span></td><td>2026-09-25 14:00</td><td><a href='https://kalshi.com/events/KXRT-PRI'>event</a></td></tr>
+<tr><td><code>KXRT-HEA-95</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.99</td><td class='num'>1</td><td class='num'>0.01</td><td class='num'><span class='tag ok'>$0.09</span></td><td>2026-09-24 13:00</td><td><a href='https://kalshi.com/events/KXRT-HEA'>event</a></td></tr>
+<tr><td><code>KXAAAGASW-26OCT05-4.4400</code></td><td>gas</td><td>NO-fav</td><td class='num'>0.91</td><td class='num'>1</td><td class='num'>0.06</td><td class='num'><span class='tag ok'>$0.84</span></td><td>2026-10-01 19:00</td><td><a href='https://kalshi.com/events/KXAAAGASW-26OCT05'>event</a></td></tr>
+<tr><td><code>KXRT-DIG-80</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.98</td><td class='num'>1</td><td class='num'>0.02</td><td class='num'><span class='tag ok'>$0.18</span></td><td>2026-09-30 15:00</td><td><a href='https://kalshi.com/events/KXRT-DIG'>event</a></td></tr>
+<tr><td><code>KXTAKEOVERACQWB-27JUN30-NFLX</code></td><td>culture</td><td>YES-fav</td><td class='num'>0.90</td><td class='num'>0</td><td class='num'>0.07</td><td class='num'><span class='tag bad'>$-9.07</span></td><td>2026-09-16 04:00</td><td><a href='https://kalshi.com/events/KXTAKEOVERACQWB-27JUN30'>event</a></td></tr>
+<tr><td><code>KXRT-SOC-70</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.98</td><td class='num'>1</td><td class='num'>0.02</td><td class='num'><span class='tag ok'>$0.18</span></td><td>2026-10-08 18:00</td><td><a href='https://kalshi.com/events/KXRT-SOC'>event</a></td></tr>
+<tr><td><code>KXAAAGASW-26OCT19-4.4200</code></td><td>gas</td><td>NO-fav</td><td class='num'>0.98</td><td class='num'>1</td><td class='num'>0.02</td><td class='num'><span class='tag ok'>$0.18</span></td><td>2026-10-15 08:00</td><td><a href='https://kalshi.com/events/KXAAAGASW-26OCT19'>event</a></td></tr>
+<tr><td><code>KXRT-STRA-65</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.96</td><td class='num'>0</td><td class='num'>0.03</td><td class='num'><span class='tag bad'>$-9.63</span></td><td>2026-10-16 14:00</td><td><a href='https://kalshi.com/events/KXRT-STRA'>event</a></td></tr>
+<tr><td><code>KXRT-WHA-80</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.98</td><td class='num'>1</td><td class='num'>0.02</td><td class='num'><span class='tag ok'>$0.18</span></td><td>2026-10-16 06:00</td><td><a href='https://kalshi.com/events/KXRT-WHA'>event</a></td></tr>
+<tr><td><code>KXRT-SENS-80</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.95</td><td class='num'>1</td><td class='num'>0.04</td><td class='num'><span class='tag ok'>$0.46</span></td><td>2026-10-16 13:00</td><td><a href='https://kalshi.com/events/KXRT-SENS'>event</a></td></tr>
+<tr><td><code>KXRT-KLA-40</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.98</td><td class='num'>1</td><td class='num'>0.02</td><td class='num'><span class='tag ok'>$0.18</span></td><td>2026-10-22 15:00</td><td><a href='https://kalshi.com/events/KXRT-KLA'>event</a></td></tr>
+<tr><td><code>KXRT-CLA-80</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.95</td><td class='num'>1</td><td class='num'>0.04</td><td class='num'><span class='tag ok'>$0.46</span></td><td>2026-10-23 10:00</td><td><a href='https://kalshi.com/events/KXRT-CLA'>event</a></td></tr>
+<tr><td><code>KXRT-WILDW-90</code></td><td>culture</td><td>YES-fav</td><td class='num'>0.98</td><td class='num'>1</td><td class='num'>0.02</td><td class='num'><span class='tag ok'>$0.18</span></td><td>2026-10-21 18:00</td><td><a href='https://kalshi.com/events/KXRT-WILDW'>event</a></td></tr>
+<tr><td><code>KXAAAGASM-26OCT31-4.40</code></td><td>gas</td><td>NO-fav</td><td class='num'>0.98</td><td class='num'>0</td><td class='num'>0.02</td><td class='num'><span class='tag bad'>$-9.82</span></td><td>2026-10-21 17:00</td><td><a href='https://kalshi.com/events/KXAAAGASM-26OCT31'>event</a></td></tr>
+<tr><td><code>KXAAAGASW-26NOV09-4.1000</code></td><td>gas</td><td>NO-fav</td><td class='num'>0.97</td><td class='num'>1</td><td class='num'>0.03</td><td class='num'><span class='tag ok'>$0.27</span></td><td>2026-11-06 04:00</td><td><a href='https://kalshi.com/events/KXAAAGASW-26NOV09'>event</a></td></tr>
+<tr><td><code>KXRT-CAT-65</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.99</td><td class='num'>1</td><td class='num'>0.01</td><td class='num'><span class='tag ok'>$0.09</span></td><td>2026-11-05 14:00</td><td><a href='https://kalshi.com/events/KXRT-CAT'>event</a></td></tr>
+<tr><td><code>KXRT-GOD-92</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.96</td><td class='num'>1</td><td class='num'>0.03</td><td class='num'><span class='tag ok'>$0.37</span></td><td>2026-11-06 15:00</td><td><a href='https://kalshi.com/events/KXRT-GOD'>event</a></td></tr>
+<tr><td><code>KXAAAGASW-26NOV16-3.8200</code></td><td>gas</td><td>NO-fav</td><td class='num'>0.94</td><td class='num'>1</td><td class='num'>0.04</td><td class='num'><span class='tag ok'>$0.56</span></td><td>2026-11-13 04:00</td><td><a href='https://kalshi.com/events/KXAAAGASW-26NOV16'>event</a></td></tr>
+<tr><td><code>KXRT-EBE-60</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.97</td><td class='num'>1</td><td class='num'>0.03</td><td class='num'><span class='tag ok'>$0.27</span></td><td>2026-11-13 15:00</td><td><a href='https://kalshi.com/events/KXRT-EBE'>event</a></td></tr>
+<tr><td><code>KXRT-HOWT-55</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.99</td><td class='num'>1</td><td class='num'>0.01</td><td class='num'><span class='tag ok'>$0.09</span></td><td>2026-11-13 03:00</td><td><a href='https://kalshi.com/events/KXRT-HOWT'>event</a></td></tr>
+<tr><td><code>KXRT-EBE-55</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.94</td><td class='num'>1</td><td class='num'>0.04</td><td class='num'><span class='tag ok'>$0.56</span></td><td>2026-11-13 15:00</td><td><a href='https://kalshi.com/events/KXRT-EBE'>event</a></td></tr>
+<tr><td><code>KXRT-HOWT-60</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.99</td><td class='num'>1</td><td class='num'>0.01</td><td class='num'><span class='tag ok'>$0.09</span></td><td>2026-11-13 05:00</td><td><a href='https://kalshi.com/events/KXRT-HOWT'>event</a></td></tr>
+<tr><td><code>KXBOND-30-HAR</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.97</td><td class='num'>1</td><td class='num'>0.03</td><td class='num'><span class='tag ok'>$0.27</span></td><td>2026-11-13 05:00</td><td><a href='https://kalshi.com/events/KXBOND-30'>event</a></td></tr>
+<tr><td><code>KXBOND-30-JN</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.97</td><td class='num'>1</td><td class='num'>0.03</td><td class='num'><span class='tag ok'>$0.27</span></td><td>2026-11-13 05:00</td><td><a href='https://kalshi.com/events/KXBOND-30'>event</a></td></tr>
+<tr><td><code>KXGRAMMYNOMROTY-69-SOE</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.99</td><td class='num'>1</td><td class='num'>0.01</td><td class='num'><span class='tag ok'>$0.09</span></td><td>2026-08-03 04:00</td><td><a href='https://kalshi.com/events/KXGRAMMYNOMROTY-69'>event</a></td></tr>
+<tr><td><code>KXGTA6SONGS-30-MAS</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.99</td><td class='num'>1</td><td class='num'>0.01</td><td class='num'><span class='tag ok'>$0.09</span></td><td>2026-08-03 04:00</td><td><a href='https://kalshi.com/events/KXGTA6SONGS-30'>event</a></td></tr>
+<tr><td><code>KXAAAGASW-26NOV23-3.6400</code></td><td>gas</td><td>NO-fav</td><td class='num'>0.92</td><td class='num'>1</td><td class='num'>0.06</td><td class='num'><span class='tag ok'>$0.74</span></td><td>2026-11-19 23:00</td><td><a href='https://kalshi.com/events/KXAAAGASW-26NOV23'>event</a></td></tr>
+<tr><td><code>KXRT-HUN-90</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.98</td><td class='num'>1</td><td class='num'>0.02</td><td class='num'><span class='tag ok'>$0.18</span></td><td>2026-11-19 01:00</td><td><a href='https://kalshi.com/events/KXRT-HUN'>event</a></td></tr>
+<tr><td><code>KXRT-IPL-90</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.97</td><td class='num'>1</td><td class='num'>0.03</td><td class='num'><span class='tag ok'>$0.27</span></td><td>2026-11-20 15:00</td><td><a href='https://kalshi.com/events/KXRT-IPL'>event</a></td></tr>
+<tr><td><code>KXRT-HUN-77</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.88</td><td class='num'>1</td><td class='num'>0.08</td><td class='num'><span class='tag ok'>$1.12</span></td><td>2026-11-20 13:00</td><td><a href='https://kalshi.com/events/KXRT-HUN'>event</a></td></tr>
+<tr><td><code>KXRT-IPL-85</code></td><td>culture</td><td>YES-fav</td><td class='num'>0.86</td><td class='num'>0</td><td class='num'>0.09</td><td class='num'><span class='tag bad'>$-8.69</span></td><td>2026-11-20 07:00</td><td><a href='https://kalshi.com/events/KXRT-IPL'>event</a></td></tr>
+<tr><td><code>KXAAAGASM-26NOV30-4.70</code></td><td>gas</td><td>NO-fav</td><td class='num'>0.98</td><td class='num'>1</td><td class='num'>0.02</td><td class='num'><span class='tag ok'>$0.18</span></td><td>2026-11-11 15:00</td><td><a href='https://kalshi.com/events/KXAAAGASM-26NOV30'>event</a></td></tr>
+<tr><td><code>KXAAAGASW-26NOV30-3.5200</code></td><td>gas</td><td>NO-fav</td><td class='num'>0.98</td><td class='num'>1</td><td class='num'>0.02</td><td class='num'><span class='tag ok'>$0.18</span></td><td>2026-11-26 19:00</td><td><a href='https://kalshi.com/events/KXAAAGASW-26NOV30'>event</a></td></tr>
+<tr><td><code>KXRT-FUR-85</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.88</td><td class='num'>1</td><td class='num'>0.08</td><td class='num'><span class='tag ok'>$1.12</span></td><td>2026-11-26 16:00</td><td><a href='https://kalshi.com/events/KXRT-FUR'>event</a></td></tr>
+<tr><td><code>KXRT-HEX-90</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.98</td><td class='num'>1</td><td class='num'>0.02</td><td class='num'><span class='tag ok'>$0.18</span></td><td>2026-11-25 16:00</td><td><a href='https://kalshi.com/events/KXRT-HEX'>event</a></td></tr>
+<tr><td><code>KXRT-FOC-45</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.98</td><td class='num'>1</td><td class='num'>0.02</td><td class='num'><span class='tag ok'>$0.18</span></td><td>2026-11-24 20:00</td><td><a href='https://kalshi.com/events/KXRT-FOC'>event</a></td></tr>
+<tr><td><code>KXRT-FUR-80</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.88</td><td class='num'>1</td><td class='num'>0.08</td><td class='num'><span class='tag ok'>$1.12</span></td><td>2026-11-27 10:00</td><td><a href='https://kalshi.com/events/KXRT-FUR'>event</a></td></tr>
+<tr><td><code>KXRT-HEX-70</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.93</td><td class='num'>1</td><td class='num'>0.05</td><td class='num'><span class='tag ok'>$0.65</span></td><td>2026-11-27 10:00</td><td><a href='https://kalshi.com/events/KXRT-HEX'>event</a></td></tr>
+<tr><td><code>KXRT-FOC-65</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.93</td><td class='num'>1</td><td class='num'>0.05</td><td class='num'><span class='tag ok'>$0.65</span></td><td>2026-11-25 03:00</td><td><a href='https://kalshi.com/events/KXRT-FOC'>event</a></td></tr>
+<tr><td><code>KXAAAGASW-26DEC07-3.5000</code></td><td>gas</td><td>NO-fav</td><td class='num'>0.87</td><td class='num'>1</td><td class='num'>0.08</td><td class='num'><span class='tag ok'>$1.22</span></td><td>2026-12-03 20:00</td><td><a href='https://kalshi.com/events/KXAAAGASW-26DEC07'>event</a></td></tr>
+<tr><td><code>KXRT-VIO-85</code></td><td>culture</td><td>NO-fav</td><td class='num'>0.97</td><td class='num'>1</td><td class='num'>0.03</td><td class='num'><span class='tag ok'>$0.27</span></td><td>2026-11-25 17:00</td><td><a href='https://kalshi.com/events/KXRT-VIO'>event</a></td></tr>
+<tr><td><code>KXISRAELPM-26OCT27-BNET</code></td><td>elections</td><td>NO-fav</td><td class='num'>0.97</td><td class='num'>1</td><td class='num'>0.03</td><td class='num'><span class='tag ok'>$0.27</span></td><td>2026-12-07 05:00</td><td><a href='https://kalshi.com/events/KXISRAELPM-26OCT27'>event</a></td></tr>
+<tr><td><code>KXNEXTOUTSANNET-26NOV29-BNET</code></td><td>elections</td><td>YES-fav</td><td class='num'>0.81</td><td class='num'>1</td><td class='num'>0.11</td><td class='num'><span class='tag ok'>$1.79</span></td><td>2026-12-01 19:00</td><td><a href='https://kalshi.com/events/KXNEXTOUTSANNET-26NOV29'>event</a></td></tr>
+<tr><td><code>KXACTBLUETOP-26DEC11-GHIN</code></td><td>elections</td><td>YES-fav</td><td class='num'>0.84</td><td class='num'>0</td><td class='num'>0.10</td><td class='num'><span class='tag bad'>$-8.50</span></td><td>2026-12-08 02:00</td><td><a href='https://kalshi.com/events/KXACTBLUETOP-26DEC11'>event</a></td></tr>
+<tr><td><code>KXAAAGASW-26DEC14-3.4200</code></td><td>gas</td><td>YES-fav</td><td class='num'>0.98</td><td class='num'>0</td><td class='num'>0.02</td><td class='num'><span class='tag bad'>$-9.82</span></td><td>2026-12-10 21:00</td><td><a href='https://kalshi.com/events/KXAAAGASW-26DEC14'>event</a></td></tr>
+<tr><td><code>KXWTI-26DEC1414-T76.99</code></td><td>gas</td><td>NO-fav</td><td class='num'>0.97</td><td class='num'>0</td><td class='num'>0.03</td><td class='num'><span class='tag bad'>$-9.73</span></td><td>2026-12-11 19:00</td><td><a href='https://kalshi.com/events/KXWTI-26DEC1414'>event</a></td></tr>
+<tr><td><code>KXBRENTD-26DEC1417-T83</code></td><td>gas</td><td>YES-fav</td><td class='num'>0.97</td><td class='num'>1</td><td class='num'>0.03</td><td class='num'><span class='tag ok'>$0.27</span></td><td>2026-12-11 21:00</td><td><a href='https://kalshi.com/events/KXBRENTD-26DEC1417'>event</a></td></tr>
+<tr><td><code>KXWTI-26DEC1514-T77.99</code></td><td>gas</td><td>NO-fav</td><td class='num'>0.97</td><td class='num'>1</td><td class='num'>0.03</td><td class='num'><span class='tag ok'>$0.27</span></td><td>2026-12-12 17:00</td><td><a href='https://kalshi.com/events/KXWTI-26DEC1514'>event</a></td></tr>
+</tbody>
+</table>
+
+<p class="small">Session 678fb3c7 · deterministic replay of committed demo data · <a href="index.html">overview</a> · <a href="verification.html">verification</a> · <a href="flagged.html">flagged</a></p>
+</div>
+</body>
+</html>
