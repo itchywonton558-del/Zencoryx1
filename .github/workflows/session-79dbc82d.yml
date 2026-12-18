@@ -1,0 +1,57 @@
+name: Session 79dbc82d hypothesis lab and paper ledger
+
+# Scheduled repeatable simulation on committed snapshot data. This does not
+# connect to Kalshi or place orders: the hosted runner is deliberately limited
+# to repository inputs, and no credentials are required or configured.
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/session-79dbc82d/**'
+      - 'docs/strategy-lab/data/history-dataset.json'
+      - 'tests/session-79dbc82d-*.test.mjs'
+      - '.github/workflows/session-79dbc82d.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: session-79dbc82d
+  cancel-in-progress: false
+
+jobs:
+  lab-and-paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run frozen lab and simulated paper ledger
+        run: |
+          node scripts/session-79dbc82d/lab.mjs
+          node scripts/session-79dbc82d/paper-ledger.mjs
+          node scripts/session-79dbc82d/chart-data.mjs
+          node --test tests/session-79dbc82d-lab.test.mjs
+          mkdir -p docs/session-79dbc82d/data
+          cp data/session-79dbc82d/results.json data/session-79dbc82d/paper-ledger.json data/session-79dbc82d/chart-data.json docs/session-79dbc82d/data/
+      - name: Test session lab
+        run: node --test tests/session-79dbc82d-lab.test.mjs
+      - name: Publish refreshed evidence to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/session-79dbc82d docs/session-79dbc82d/data
+          if git diff --cached --quiet; then
+            echo "Evidence unchanged; no commit needed."
+          else
+            git commit -m "chore(session-79dbc82d): refresh scheduled paper evidence"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
