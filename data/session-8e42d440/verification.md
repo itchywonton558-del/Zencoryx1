@@ -1,6 +1,6 @@
 # Frozen replay verification
 
-Generated: 2026-12-18T07:19:42.631Z
+Generated: 2026-12-18T07:21:00.506Z
 
 Scope: Offline line-by-line audit of committed replay inputs and six public Demo resolution spot checks. No authenticated account call or order.
 
@@ -12,8 +12,8 @@ Public Demo resolution spot checks: 6/6 matched the replay resolution and settle
 
 | Input | SHA-256 | Bytes | Status |
 |---|---|---:|---|
-| `data/live/alerts.json` | `208dc170eb98915d939c366bce4a87f82be7b5013a3edded6d1556a2fb80af43` | 653433 | pass |
-| `data/live/resolutions.json` | `8a7abf3d978dafdcd91d404da3b985e6d081cba4bdfe82ced7638e2126289a26` | 72149 | pass |
+| `data/live/alerts.json` | `572ed26f8f618b446076f7503cd25c8a5a4b5d2c6ed977b382cdfdb7d4f73703` | 653433 | pass |
+| `data/live/resolutions.json` | `bd88dd67c28ba3d04be8b3c48d25a3d5f34defa80fec72fe918902ae8e7ee2d6` | 72149 | pass |
 | `docs/strategy-lab/data/history-dataset.json` | `2f13c803ad6df742ea0f691605b223c3e4c1755af22eed0a2848701c44b325b0` | 1073336 | pass |
 | `scripts/session-eed557b7/HYPOTHESIS.md` | `f246f16b5c85be0b80061ba6dcd46ba0d1a993bdba903357ffc22937917926d3` | 8805 | pass |
 
