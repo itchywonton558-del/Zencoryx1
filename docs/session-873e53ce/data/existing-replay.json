@@ -1,0 +1,126 @@
+{
+  "schema": "zencoryx-873-existing-replay-v1",
+  "generatedAt": "2026-12-18T07:30:12.051Z",
+  "mode": "read-only-summary",
+  "sourceFiles": [
+    {
+      "path": "data/session-eed557b7/results.json",
+      "sha256": "705ad569ca49e1f8377f29aab25ab2024b0c3e40b2c45fbcebf207e3210fe0ad"
+    },
+    {
+      "path": "data/live/robustness.json",
+      "sha256": "64fbb59317b625671c85f2093c0a45c319a1e79457e620c981dc655ebc8970e5"
+    },
+    {
+      "path": "data/live/demo-account.json",
+      "sha256": "b5b104353a17a6e6bac369f487d8c249dfc9533d10f2e64c33243bba1b410405"
+    },
+    {
+      "path": "data/live/demo-trades.json",
+      "sha256": "c4a6bb6e8453ab3d89031c6db400a6678707af3ac233dd5a790d9cdcd0215995"
+    }
+  ],
+  "existingTests": {
+    "command": "node --test tests/session-eed557b7-lab.test.mjs tests/session-eed557b7-paper.test.mjs",
+    "passed": 11,
+    "failed": 0,
+    "ordersPlaced": 0
+  },
+  "hypotheses": [
+    {
+      "id": "H-EED-1",
+      "verdict": "LOW_N",
+      "base": {
+        "n": 30,
+        "wins": 17,
+        "losses": 13,
+        "winRate": 0.5667,
+        "wilson95": {
+          "lo": 0.392,
+          "hi": 0.7262
+        },
+        "net": 8.9508,
+        "meanPerTrade": 0.2984,
+        "grossPayout": 17,
+        "totalFees": 0.2792,
+        "totalStake": 7.77,
+        "roiOnStake": 1.152
+      },
+      "gates": {
+        "sampleGate": true,
+        "topicBreadth": false,
+        "bootstrapCiAboveZero": true,
+        "permutationP_lt_005": true,
+        "oosPositive": true,
+        "looNoSignFlip": true,
+        "survivesSlip1": true,
+        "survivesSlip2": true
+      },
+      "trades": 30
+    },
+    {
+      "id": "H-EED-2",
+      "verdict": "REJECTED",
+      "base": {
+        "n": 35,
+        "wins": 12,
+        "losses": 23,
+        "winRate": 0.3429,
+        "wilson95": {
+          "lo": 0.2083,
+          "hi": 0.5085
+        },
+        "net": -1.6093,
+        "meanPerTrade": -0.046,
+        "grossPayout": 12,
+        "totalFees": 0.4393,
+        "totalStake": 13.17,
+        "roiOnStake": -0.1222
+      },
+      "gates": {
+        "sampleGate": true,
+        "topicBreadth": true,
+        "bootstrapCiAboveZero": false,
+        "permutationP_lt_005": false,
+        "oosPositive": false,
+        "looNoSignFlip": false,
+        "survivesSlip1": false,
+        "survivesSlip2": false,
+        "filterRobustnessNoSignFlip": false
+      },
+      "trades": 35
+    }
+  ],
+  "liveRobustness": {
+    "generatedIso": "2026-12-18T07:27:09.000Z",
+    "verdict": "insufficient-sample",
+    "overall": {
+      "n": 24,
+      "wins": 6,
+      "losses": 18,
+      "winRate": 0.25,
+      "wilson95": {
+        "lo": 0.12,
+        "hi": 0.449
+      },
+      "totalPnl": -106,
+      "totalCost": 166,
+      "expectancy": -4.4167,
+      "roiOnCost": -0.6386,
+      "meanEntry": 0.6917,
+      "breakevenWinRate": 0.6917,
+      "clearsBreakeven": false,
+      "avgHoldHours": 23.82,
+      "maxLoss": -9.8
+    },
+    "source": "data/live/engine-state.json (SIMULATED paper trades only; no Kalshi account orders)",
+    "critique": [
+      "n is far below the 30-trade minimum for any profitability claim.",
+      "All closed trades so far are crypto (2 distinct markets) — topic concentration, not diversification.",
+      "Four strategies were compared on the same tiny sample — multiple-comparison risk; the best of four on n=6 proves nothing.",
+      "Fees excluded from paper P&L; entries at quoted ask with no slippage model.",
+      "Demo-exchange prices are noisy (F-17) and do not imply production-market behaviour."
+    ]
+  },
+  "note": "Committed historical records only; no fresh EED trades or account orders were created by this session. Shared live input hashes are from the latest rebased main snapshot."
+}
