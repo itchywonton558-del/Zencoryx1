@@ -1,0 +1,70 @@
+{
+  "schema": "zencoryx-d69d5d37-connectors-v1",
+  "checkedDate": "2026-12-18",
+  "policy": "GitHub only for repository work and external writes. Connector status lookups are read-only; no Vercel, Supabase, Linear, Notion, or Google resource was written.",
+  "connectors": [
+    {
+      "name": "GitHub",
+      "status": "enabled",
+      "observedUse": "git/gh CLI, GitHub Actions, and GitHub Pages",
+      "limitation": "Repository owner must manage Actions secrets and approve any future credential rotation; no secret value is read or stored here.",
+      "sourceUrl": "https://docs.github.com/en/actions"
+    },
+    {
+      "name": "Vercel",
+      "status": "enabled",
+      "observedUse": "read-only schema/status inspection only; no deployment, environment, secret, domain, or project write",
+      "limitation": "Earlier project-list response was truncated and is not a complete inventory. Vercel is not used for this dashboard or deployment.",
+      "sourceUrl": "https://vercel.com/docs"
+    },
+    {
+      "name": "Supabase",
+      "status": "disconnected",
+      "observedUse": "none",
+      "limitation": "No database, migration, query, or external write was performed; manual review is required if persistence is desired.",
+      "sourceUrl": "https://supabase.com/docs"
+    },
+    {
+      "name": "Linear",
+      "status": "disconnected",
+      "observedUse": "none",
+      "limitation": "No issue, project, comment, or external write was performed; manual review is required for external tracking.",
+      "sourceUrl": "https://linear.app/docs"
+    },
+    {
+      "name": "Notion",
+      "status": "disconnected",
+      "observedUse": "none",
+      "limitation": "No page search, read, or write was performed; the repository dashboard is the canonical deliverable.",
+      "sourceUrl": "https://developers.notion.com/docs"
+    },
+    {
+      "name": "Google Docs",
+      "status": "disconnected",
+      "observedUse": "none",
+      "limitation": "No document read or write was performed; no Google document is a source of truth for this dashboard.",
+      "sourceUrl": "https://developers.google.com/workspace"
+    },
+    {
+      "name": "Google Sheets",
+      "status": "disconnected",
+      "observedUse": "none",
+      "limitation": "No spreadsheet read or write was performed; no live spreadsheet feed is claimed.",
+      "sourceUrl": "https://developers.google.com/workspace"
+    },
+    {
+      "name": "Google Drive",
+      "status": "disconnected",
+      "observedUse": "none",
+      "limitation": "No file search, sharing, permission, or write was performed.",
+      "sourceUrl": "https://developers.google.com/workspace"
+    },
+    {
+      "name": "Google Slides",
+      "status": "disconnected",
+      "observedUse": "none",
+      "limitation": "No presentation read or write was performed; no Slides deliverable is claimed.",
+      "sourceUrl": "https://developers.google.com/workspace"
+    }
+  ]
+}
