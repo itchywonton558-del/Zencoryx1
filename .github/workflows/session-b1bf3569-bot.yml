@@ -1,0 +1,130 @@
+name: b1bf3569 cross-asset perps bot (paper loop + fail-closed demo executor)
+
+# One cycle = public Kalshi DEMO market data (no auth) → frozen rules
+# (scripts/session-b1bf3569/hypotheses.json) → PAPER fills against the live public order book
+# → categorised reason ledger → optional authenticated DEMO orders (fail-closed; see
+# lib/executor.mjs) → commit data/session-b1bf3569/live/** to main.
+#
+# Clock. GitHub runs `schedule` only on the default branch and delays or drops it under load
+# (https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule),
+# and in this repository scheduled runs arrive hours apart. So the bot listens to several
+# clocks: its own cron, the completion of the repository's other scheduled collectors
+# (workflow_run), pushes that change the bot, and manual runs. A triggered run does nothing
+# if the previous cycle is younger than control.json → min_interval_seconds.
+#
+# Default mode is EVENT-DRIVEN: each run does one short cycle and exits; no runner is held.
+# control.json → "continuous": true switches to a self-dispatching loop that holds one
+# GitHub-hosted runner around the clock for an exact cadence. That is an owner decision:
+# read docs/session-b1bf3569/flagged.html (F-b1bf-08, GitHub Actions terms) first.
+
+on:
+  schedule:
+    - cron: '4,14,24,34,44,54 * * * *'
+  workflow_run:
+    workflows:
+      - 'Kalshi demo live collector'
+      - 'Portfolio sync (demo)'
+      - 'CORS & WS probe'
+      - 'Strategy Lab (Collect, Backtest & Demo Paper Runner)'
+      - 'Session eed557b7 lab and paper loop'
+      - 'Strategy lab 82e871ee (demo paper)'
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+  push:
+    branches: [main, 'arena/b1bf3569-zencoryx1']
+    paths:
+      - 'scripts/session-b1bf3569/bot.mjs'
+      - 'scripts/session-b1bf3569/lib/**'
+      - 'scripts/session-b1bf3569/hypotheses.json'
+      - 'data/session-b1bf3569/control.json'
+      - '.github/workflows/session-b1bf3569-bot.yml'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: session-b1bf3569-bot-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    env:
+      # Secrets are exposed only on main and only when the owner has confirmed rotation.
+      KALSHI_DEMO_KEY_ID: ${{ github.ref == 'refs/heads/main' && vars.KALSHI_DEMO_KEY_ROTATED == '1' && secrets.KALSHI_DEMO_KEY_ID || '' }}
+      KALSHI_DEMO_PRIVATE_KEY: ${{ github.ref == 'refs/heads/main' && vars.KALSHI_DEMO_KEY_ROTATED == '1' && secrets.KALSHI_DEMO_PRIVATE_KEY || '' }}
+      KALSHI_DEMO_KEY_ROTATED: ${{ github.ref == 'refs/heads/main' && vars.KALSHI_DEMO_KEY_ROTATED || '' }}
+      KALSHI_DEMO_EXECUTION: ${{ github.ref == 'refs/heads/main' && vars.KALSHI_DEMO_EXECUTION || '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 30
+      - name: Should this trigger do anything?
+        id: guard
+        run: |
+          git pull -q --rebase origin "${GITHUB_REF_NAME}" || { git rebase --abort 2>/dev/null || true; }
+          node -e '
+            const fs = require("fs");
+            const c = JSON.parse(fs.readFileSync("data/session-b1bf3569/control.json", "utf8"));
+            let age = 1e9;
+            try { age = (Date.now() - Date.parse(JSON.parse(fs.readFileSync("data/session-b1bf3569/live/status.json", "utf8")).generated_at)) / 1000; } catch {}
+            const ev = process.env.GITHUB_EVENT_NAME;
+            const forced = ev === "workflow_dispatch" || ev === "push";
+            const run = c.enabled !== false && (forced || age >= (c.min_interval_seconds || 600));
+            const continuous = c.continuous === true && process.env.GITHUB_REF_NAME === "main";
+            console.log(`enabled=${c.enabled !== false} previous cycle ${Math.round(age)} s ago, event=${ev} -> run=${run} continuous=${continuous}`);
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `run=${run}\ncontinuous=${continuous}\n`);
+          '
+      - uses: actions/setup-node@v4
+        if: steps.guard.outputs.run == 'true'
+        with:
+          node-version: '22'
+      - name: Offline self-test (no network, throwaway keys)
+        if: steps.guard.outputs.run == 'true' && github.event_name != 'schedule' && github.event_name != 'workflow_run'
+        run: node --test tests/session-b1bf3569-*.test.mjs
+      - name: Run
+        id: loop
+        if: steps.guard.outputs.run == 'true'
+        env:
+          CONTINUOUS: ${{ steps.guard.outputs.continuous }}
+        run: |
+          set -u
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          publish() {
+            git add data/session-b1bf3569/live
+            if git diff --cached --quiet; then return 0; fi
+            git commit -q -m "data(b1bf3569): bot cycle $(date -u +%FT%H:%MZ) [skip ci]"
+            for i in 1 2 3 4 5 6; do
+              if git push -q origin "HEAD:${GITHUB_REF_NAME}"; then return 0; fi
+              git pull -q --rebase origin "${GITHUB_REF_NAME}" || { git rebase --abort 2>/dev/null || true; sleep $((i * 3)); }
+            done
+            echo "::warning::could not push this cycle; it goes out with the next one"
+          }
+          setting() { node -e "const c=require('./data/session-b1bf3569/control.json');console.log(Number(c['$1'])||$2)"; }
+          if [ "${CONTINUOUS}" != "true" ]; then
+            node scripts/session-b1bf3569/bot.mjs || echo "::warning::cycle failed"
+            publish
+            echo "chain=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          RUN_MIN=$(setting run_minutes 50); CADENCE=$(setting cadence_seconds 900)
+          END=$((SECONDS + RUN_MIN * 60))
+          while :; do
+            git pull -q --rebase origin main || { git rebase --abort 2>/dev/null || true; }
+            if ! node -e "const c=require('./data/session-b1bf3569/control.json');process.exit(c.enabled!==false&&c.continuous===true?0:1)"; then echo "control.json changed — leaving continuous mode"; echo "chain=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+            node scripts/session-b1bf3569/bot.mjs || echo "::warning::cycle failed"
+            publish
+            NOW=$(date +%s); NEXT=$(( (NOW / CADENCE + 1) * CADENCE + 100 )); WAIT=$(( NEXT - NOW ))
+            if [ $((SECONDS + WAIT + 150)) -gt "$END" ]; then break; fi
+            sleep "$WAIT"
+          done
+          echo "chain=true" >> "$GITHUB_OUTPUT"
+      - name: Hand over to the next run (continuous mode only)
+        if: always() && github.ref == 'refs/heads/main' && steps.guard.outputs.continuous == 'true' && steps.loop.outputs.chain == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run session-b1bf3569-bot.yml --ref main

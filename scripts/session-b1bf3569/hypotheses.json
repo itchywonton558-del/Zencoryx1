@@ -1,0 +1,144 @@
+{
+  "registry": "b1bf3569 cross-asset perps pre-registration",
+  "version": 1,
+  "frozen_at": "2026-12-18T07:50:00Z",
+  "environment": "Kalshi DEMO perps exchange (mock funds). Public unauthenticated market data only.",
+  "data_seen_before_freeze": [
+    "One /margin/markets snapshot (336 rows) and the pinned official documents in data/session-b1bf3569/probe/.",
+    "Probe samples pinned in data/session-b1bf3569/probe/: 30 days of hourly candles for KXBTCPERP1, KXAAPLPERP1 and KXWTIFUTURE1; daily candles for KXBTCPERP1 and KXUS500PERP1; one day of 1-minute KXGOLDPERP1 candles; funding prints (7 days, all markets; full history for BTC, AAPL, WTI); one order-book sample for 8 markets.",
+    "From those samples the author saw BEFORE freezing: (a) BTC, ETH and LINK demo funding prints were persistently positive (BTC about +0.75% per 8 hours over the last 7 days); (b) the BTC demo price fell from about 7.6 to about 4.5 between 2026-11-06 and 2026-12-18; (c) quoted spreads and depth by market. No rule in this file was run on any data before the freeze. Because of (a) and (b) the author expects XA-H1 to look good on BTC for demo-specific reasons; that expectation is disclosed here and is the reason XA-H1 must pass the concentration, challenger and funding-decomposition gates below."
+  ],
+  "universe": {
+    "asset_classes": ["Equities", "Indices", "Energy", "Metals", "Crypto", "FX", "Rates", "GPU"],
+    "status": "active",
+    "exclude": "Kalshi test listings (underlying MOCK, tickers containing MOCK or TEST) and asset_class EventContracts",
+    "min_bars": 200
+  },
+  "bars": {
+    "interval_minutes": 60,
+    "history_start_ts": 1788220800,
+    "history_start_iso": "2026-09-01T00:00:00Z",
+    "quote_rule": "A bar side is usable when bid > 0, ask > bid and (ask - bid) / mid <= max_spread.",
+    "max_spread": 0.01
+  },
+  "execution_model": {
+    "decision": "Rules are evaluated at the close of hourly bar t using bars with end time <= t and funding prints with funding_time <= t only.",
+    "fill": "Entry and exit fill at the OPEN quotes of the next bar (buy at ask.open, sell at bid.open). The next bar must end exactly 3600 s after bar t and its open quotes must be usable. An entry that cannot fill is dropped; an exit that cannot fill is retried on each following bar.",
+    "notional_per_leg_usd": 100,
+    "quantity": "floor(notional / fill price) on the market's quantity grid (0.01 contracts when fractional_trading_enabled, else whole contracts); zero quantity means no trade.",
+    "taker_fee_rate_per_side": 0.0012,
+    "taker_fee_note": "ASSUMPTION. The perps fee rate of the account is only available from the authenticated GET /margin/fee_tiers. 0.0012 is the worked example in the official OpenAPI schema description, not a published schedule. Stress values below.",
+    "impact_bps_per_side": "Per-market depth-walk cost of a 100 USD taker order beyond the touch, measured once from the public order book at research time (median of both sides), capped at 100 bps. ASSUMPTION: depth at research time is representative of the whole history.",
+    "funding": "For each funding print with entry_fill_ts < funding_time < exit_fill_ts: cash = -side * quantity * mark_price * funding_rate (side +1 long, -1 short). Prints at exactly the entry or exit second are charged when they are a cost and ignored when they are a gain.",
+    "funding_sign_note": "ASSUMPTION. The pinned official pages do not state who pays whom. The standard perpetual convention (positive rate: longs pay shorts) is assumed and flagged; it can be verified only with an authenticated GET /margin/funding_history row for a real position.",
+    "max_open_positions_per_hypothesis": 40,
+    "one_position_per_market_per_hypothesis": true
+  },
+  "hypotheses": [
+    {
+      "id": "XA-H1",
+      "name": "Funding carry (time series)",
+      "claim": "Holding the side that receives funding earns a positive net return after spread, assumed fees, depth impact and price changes.",
+      "retrospective": true,
+      "params": { "lookback_prints": 3, "enter_abs_rate": 0.001, "exit_abs_rate": 0.0005 },
+      "rule": "At each funding print of a market, f = mean of its last 3 prints (needs 3). f >= +0.0010: target short. f <= -0.0010: target long. |f| <= 0.0005: target flat. Otherwise keep the current target. The decision bar is the first hourly bar whose end time is >= the print time.",
+      "sensitivity": [ { "enter_abs_rate": 0.0005, "exit_abs_rate": 0.00025 }, { "enter_abs_rate": 0.0015, "exit_abs_rate": 0.00075 }, { "lookback_prints": 1 }, { "lookback_prints": 6 } ]
+    },
+    {
+      "id": "XA-H2",
+      "name": "Cross-sectional funding carry (crypto, market neutral)",
+      "claim": "Within crypto perps, shorting the highest-funding markets and buying the lowest-funding markets earns a positive net return.",
+      "retrospective": true,
+      "params": { "asset_class": "Crypto", "legs_each_side": 3, "min_markets": 12, "rebalance_hours_utc_mod": 8 },
+      "rule": "At each crypto funding time (prints sharing one funding_time across >= 12 eligible crypto markets), rank markets by that print. Target short the 3 highest and long the 3 lowest; all others flat. Ties broken by ticker. Legs already on the correct side are not re-traded.",
+      "sensitivity": [ { "legs_each_side": 2 }, { "legs_each_side": 5 } ]
+    },
+    {
+      "id": "XA-H3",
+      "name": "Time-series momentum, 24 h signal / 24 h hold",
+      "claim": "The sign of a market's last 24-hour return predicts its next 24-hour return net of costs.",
+      "retrospective": true,
+      "params": { "decision_hour_utc": 15, "lookback_hours": 24, "lookback_tolerance_hours": 4, "min_abs_return": 0.01 },
+      "rule": "Once per day at the bar ending 15:00 UTC: r = mid(t) / mid(t0) - 1 where t0 is the latest usable bar with end time in [t-28h, t-24h]. r >= +1%: target long. r <= -1%: target short. Otherwise flat. The target is held until the next daily decision (same-side targets are not re-traded). No usable t0 or no usable bar at t: target flat.",
+      "sensitivity": [ { "min_abs_return": 0.005 }, { "min_abs_return": 0.02 }, { "lookback_hours": 12, "lookback_tolerance_hours": 2 }, { "lookback_hours": 72, "lookback_tolerance_hours": 6 } ]
+    },
+    {
+      "id": "XA-H4",
+      "name": "Short-horizon reversal after an outsized hourly move",
+      "claim": "An hourly move larger than 2.5 trailing standard deviations partly reverses over the next 4 hours net of costs.",
+      "retrospective": true,
+      "params": { "sigma_window": 48, "sigma_min_obs": 36, "k_sigma": 2.5, "min_abs_return": 0.005, "hold_bars": 4 },
+      "rule": "At each bar close: r1 = mid(t) / mid(t-1h) - 1 (both bars usable and consecutive). sigma = sample standard deviation of the 48 preceding consecutive hourly returns ending at t-1h (>= 36 available). r1 <= -2.5 sigma and |r1| >= 0.5%: enter long. r1 >= +2.5 sigma and |r1| >= 0.5%: enter short. Exit 4 bars after the entry fill. No new entry in a market while a position is open.",
+      "sensitivity": [ { "k_sigma": 2.0 }, { "k_sigma": 3.5 }, { "hold_bars": 2 }, { "hold_bars": 8 } ]
+    },
+    {
+      "id": "XA-H5",
+      "name": "Pairs reversion (relative value)",
+      "claim": "The log price ratio of closely related perps reverts after a 2-sigma dislocation net of costs.",
+      "retrospective": true,
+      "params": {
+        "pairs": [
+          ["KXUS500PERP1", "KXSPYPERP1"],
+          ["KXUSTECH100PERP1", "KXQQQPERP1"],
+          ["KXBRENTFUTURE1", "KXWTIFUTURE1"],
+          ["KXGOLDPERP1", "KXSILVERPERP1"],
+          ["KXBTCPERP1", "KXETHPERP1"],
+          ["KXEURUSDPERP1", "KXGBPUSDPERP1"]
+        ],
+        "z_window": 72, "z_min_obs": 60, "z_enter": 2.0, "z_exit": 0.5, "z_stop": 4.0, "max_hold_bars": 48
+      },
+      "rule": "s(t) = ln mid_A(t) - ln mid_B(t) on bars where both are usable. z = (s(t) - mean) / sd over the 72 preceding common bars (>= 60). Flat and z >= +2: short A, long B. Flat and z <= -2: long A, short B. Exit both legs when |z| <= 0.5, when |z| >= 4 (stop), or 48 bars after entry. Both legs must be fillable at the next bar or neither is opened. One pair trade counts as one trade with two legs.",
+      "sensitivity": [ { "z_enter": 1.5 }, { "z_enter": 2.5 }, { "z_window": 36, "z_min_obs": 30 }, { "z_window": 168, "z_min_obs": 140 } ]
+    },
+    {
+      "id": "XA-H6",
+      "name": "Basis reversion to the reference index (forward only)",
+      "claim": "A perp quoted more than 0.75% away from its reference price converges back within 24 hours net of costs.",
+      "retrospective": false,
+      "retrospective_reason": "Candles carry no reference price and the public premium-index endpoint serves windows of at most one hour, so this rule is tested only on the live paper ledger collected after the freeze.",
+      "params": { "enter_abs_premium": 0.0075, "exit_abs_premium": 0.0025, "max_hold_hours": 24, "max_reference_age_seconds": 180 },
+      "rule": "premium = mid / reference_price - 1 from one /margin/markets snapshot (reference_price.ts_ms no older than 180 s). premium >= +0.75%: short. premium <= -0.75%: long. Exit when |premium| <= 0.25% or 24 hours after entry."
+    }
+  ],
+  "primary_test": {
+    "series": "Daily net P&L in USD of each hypothesis (UTC days; realised and unrealised marked at the last usable bar mid of the day; fees, impact and funding booked when incurred), from the first day with an open position to the last bar of the dataset.",
+    "statistic": "Mean daily net P&L > 0, one-sided.",
+    "inference": "Moving-block bootstrap of the daily series, block length 3 days, 10,000 resamples, seed 31337 + hypothesis index; p = share of resampled means <= 0.",
+    "multiple_testing": "Holm-Bonferroni across the 5 retrospective hypotheses at family-wise alpha 0.05. Sensitivity variants are reported but never promoted."
+  },
+  "robustness_battery": [
+    "Cost stress: taker fee 0, 0.0006, 0.0012 (baseline), 0.0024 per side; impact x0, x1 (baseline), x2.",
+    "Execution delay: fill one bar later than the baseline.",
+    "Chronological halves of the daily series: both must be positive.",
+    "Concentration: share of total net P&L from the best market and from the best day; result after removing each.",
+    "Decomposition of net P&L into price, funding, fees and impact.",
+    "Challenger A (random direction): the same trades with the direction of every trade drawn at random (2,000 seeded draws); the actual total net P&L must exceed the 95th percentile.",
+    "Challenger B (drift): the same entry/exit slots always long and always short.",
+    "Per asset class and per site category breakdown.",
+    "Parameter sensitivity table (reported only)."
+  ],
+  "verdicts": {
+    "INSUFFICIENT_SAMPLE": "Fewer than 30 closed trades or fewer than 20 days in the daily series.",
+    "REJECTED_NET": "Enough sample and mean daily net P&L <= 0 at baseline costs.",
+    "SUPPORTED_ON_DEMO": "Holm-adjusted p <= 0.05 AND both halves positive AND positive at fee 0.0024 with impact x2 AND positive with a one-bar delay AND positive after removing the best market AND after removing the best day AND best-market share <= 50% AND total net P&L above the 95th percentile of Challenger A.",
+    "INCONCLUSIVE": "Everything else.",
+    "note": "SUPPORTED_ON_DEMO is a statement about the Kalshi DEMO exchange only. Demo prices and behaviour need not reflect real markets (official demo page), so no verdict here is evidence of profitability with real money."
+  },
+  "forward_test": {
+    "definition": "The live paper ledger written by the bot after the freeze is the out-of-sample record. The same rules, sizes and cost assumptions apply, except that live fills walk the real public order book instead of using the impact estimate.",
+    "minimum_before_any_claim": "30 closed forward trades and 20 forward days per hypothesis."
+  },
+  "amendments": [
+    {
+      "id": "A1",
+      "logged_at": "2026-12-18T08:05:00Z",
+      "after_first_results": true,
+      "type": "data integrity (not a rule change)",
+      "finding": "The first evaluation showed gains of about 90 USD per 100 USD leg on short positions in KXETHPERP1 and KXXRPPERP1 on 2026-09-14. The candles show that Kalshi re-denominated four DEMO perps by a factor of ten on 2026-09-14/15 (KXETHPERP1, KXXRPPERP1, KXXLMPERP1, KXBCHPERP1; each after a gap with no usable quotes). A holder would not have realised that as profit or loss.",
+      "rule": "Level shift = consecutive usable mids differing by a factor in [8,12] or its inverse AND the medians of the 24 usable bars before and after differing by the same kind of factor. Every earlier price of that market (bars and funding mark prices) is multiplied by the power of ten, like a split adjustment. Nothing else changes.",
+      "direction_of_effect": "Removes artefact gains from XA-H1, XA-H2 and XA-H4, i.e. makes the published numbers less favourable.",
+      "reporting": "Both evaluations are published: as registered (raw candles) and amended (A1). The verdict shown for a hypothesis is the LESS favourable of the two.",
+      "not_adjusted": "KXLINKPERP1 swings of 2-4x within hours with usable quotes and funding at the +/-2% cap. They are not a persistent level shift, so they stay in the data and are flagged as a demo anomaly."
+    }
+  ]
+}

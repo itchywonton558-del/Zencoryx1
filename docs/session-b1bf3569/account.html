@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo account · Cross-asset perps desk (Kalshi demo)</title>
+<meta name="description" content="State of the authenticated Kalshi demo executor: what is switched on, what is missing, limits, and how to enable it.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="account">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<div class="top-in"><a class="brand" href="index.html"><b>Cross-asset perps desk</b><span>Kalshi demo · paper</span></a><div class="status" id="xa-status" aria-live="polite"><span class="pill plain warn">loading status…</span></div></div>
+<nav class="tabs" aria-label="Sections"><a href="index.html">Dashboard</a><a href="stocks.html">Stocks</a><a href="commodities.html">Commodities</a><a href="futures.html">Futures</a><a href="crypto.html">Crypto</a><a href="macro.html">FX &amp; rates</a><a href="perps.html">All perps</a><span class="sep" aria-hidden="true"></span><a href="trades.html">Trades &amp; reasons</a><a href="strategies.html">Strategies</a><a href="robustness.html">Robustness</a><a href="account.html" aria-current="page">Demo account</a><span class="sep" aria-hidden="true"></span><a href="executive-summary.html">Summary</a><a href="limitations.html">Limitations</a><a href="flagged.html">Flagged</a><a href="suggestions.html">Suggestions</a><a href="sources.html">Sources</a></nav>
+</header>
+<main id="main">
+
+<div class="eyebrow">Authenticated demo executor</div>
+<h1>Demo account</h1>
+<p class="lede">The bot can mirror its paper trades as small orders on the Kalshi demo account. That part is built, tested offline and switched off: it refuses to sign anything until a demo API key is stored as GitHub Actions secrets and the owner confirms the key is a new one.</p>
+<section aria-label="Executor state" class="grid g4" id="ac-mode"><div class="empty">Loading…</div></section>
+<h2>Switches</h2>
+<div id="ac-flags"></div>
+<h2>How to turn it on</h2>
+<div class="card"><div id="ac-steps"></div>
+<p class="small">Why the bot cannot do this itself: the access this work session had to GitHub may push code and run workflows but may not create or read Actions secrets or variables (the API answers 403). A key must never be written into a file, a workflow input, a URL or a commit, so the repository settings page is the only place for it.</p></div>
+<h2>Account as seen by the bot</h2>
+<div id="ac-account"></div>
+<h2>Hard limits in code</h2>
+<div class="card" id="ac-limits"></div>
+<p class="small">Signing follows the official guide (timestamp + method + path, Ed25519 or RSA-PSS): <a href="https://docs.kalshi.com/getting_started/api_keys" target="_blank" rel="noopener noreferrer">docs.kalshi.com/getting_started/api_keys</a>. Stock perps additionally need an approved stocks application on the account; without it the exchange answers 409 and the bot records the rejection. Code: <a href="../../scripts/session-b1bf3569/lib/executor.mjs">lib/executor.mjs</a>; tests: <a href="../../tests/session-b1bf3569-bot.test.mjs">bot tests</a>.</p>
+<h2>Executor log</h2>
+<div id="ac-events"></div>
+</main>
+<footer><div class="in">
+<div>Session b1bf3569 · Kalshi <b>demo</b> exchange (mock funds) · trades shown are <b>simulated paper trades</b> unless a row says “demo order” · not investment advice · nothing here is evidence about real markets.</div>
+<div>Data: public Kalshi demo API (<a href="https://docs.kalshi.com/margin" target="_blank" rel="noopener noreferrer">official perps documentation</a>). Rules frozen 2026-12-18T07:50:00Z · registry sha256 <code>1fe360b6b8136862…</code> · pages built 2026-12-18T08:31Z.</div>
+<div>Elsewhere in this repository: <a href="../../index.html">site hub</a> · <a href="../terminal/index.html">canonical live terminal (event contracts)</a> · <a href="../kalshi-live/executive-summary.html">desk executive summary</a> · <a href="../kalshi-live/flagged.html">desk review flags</a> · <a href="../session-873e53ce/index.html">perps evidence (session 873e53ce)</a> · <a href="../session-8e42d440/dashboard.html">acceptance dashboard (session 8e42d440)</a> · <a href="../session-9f1c13dc/coverage.html">coverage map (session 9f1c13dc)</a></div>
+</div></footer>
+<script src="app.js"></script>
+<script src="pages.js"></script>
+</body>
+</html>

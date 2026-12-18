@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "continuous": false,
+  "min_interval_seconds": 600,
+  "cadence_seconds": 900,
+  "run_minutes": 50,
+  "demo_execution": false,
+  "_help": {
+    "enabled": "false stops the bot completely.",
+    "continuous": "false (default): short runs whenever GitHub fires a trigger; cadence is irregular. true: one GitHub-hosted runner is held around the clock and the bot cycles every cadence_seconds exactly. Read the flagged page (F-b1bf-08) about GitHub's Actions terms before turning this on.",
+    "min_interval_seconds": "in event-driven mode a triggered run does nothing if the previous cycle is younger than this.",
+    "demo_execution": "true (plus repository variables KALSHI_DEMO_KEY_ROTATED=1 and KALSHI_DEMO_EXECUTION=1 and the two KALSHI_DEMO_* secrets) lets the bot send small DEMO orders."
+  }
+}

@@ -1,0 +1,58 @@
+name: b1bf3569 research (public demo history + frozen-rule backtests)
+
+# Collects PUBLIC Kalshi DEMO perps history (unauthenticated GET only) and evaluates the
+# rules frozen in scripts/session-b1bf3569/hypotheses.json. No secret is read by this workflow.
+
+# Manual only. The committed dataset (collected 2026-12-18T07:46Z) is the one the frozen rules
+# were first evaluated on; re-collecting replaces it, so it has to be asked for explicitly.
+on:
+  workflow_dispatch:
+    inputs:
+      collect:
+        description: 'Re-download the history dataset (true) or re-evaluate the committed one (false)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: session-b1bf3569-research-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Collect public demo history
+        if: inputs.collect
+        run: node scripts/session-b1bf3569/collect-history.mjs
+      - name: Evaluate frozen rules
+        run: |
+          if [ -f scripts/session-b1bf3569/research.mjs ]; then
+            node scripts/session-b1bf3569/research.mjs
+          else
+            echo "research.mjs not present yet — dataset only"
+          fi
+      - name: Rebuild the static pages from the new results
+        run: |
+          if [ -f scripts/session-b1bf3569/build-site.mjs ] && [ -f data/session-b1bf3569/research/results.json ]; then
+            node scripts/session-b1bf3569/build-site.mjs
+          fi
+      - name: Commit dataset, results and pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/session-b1bf3569/research data/session-b1bf3569/sources.json docs/session-b1bf3569
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -q -m "data(b1bf3569): research dataset/results $(date -u +%FT%H:%MZ) [skip ci]"
+          for i in 1 2 3 4 5; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
+            git pull --rebase origin "${GITHUB_REF_NAME}" || { git rebase --abort || true; sleep 5; }
+          done
+          exit 1
