@@ -252,13 +252,20 @@ function priorTable() {
   if (!prior) {
     return `<p class="muted">Prior strategy-lab report not found — blank + flagged.</p>`;
   }
-  const rows = prior.hypotheses.map((h, i) => [
-    `<strong>prior-${i + 1}</strong>`,
-    `<span class="muted">${esc(String(h.hypothesis).slice(0, 160))}${String(h.hypothesis).length > 160 ? '…' : ''}</span>`,
-    h.closed_trades != null ? String(h.closed_trades) : '—',
-    esc(String(h.verdict)),
-    external(`${GITHUB}/data/strategy-lab/report.json`, 'report.json'),
-  ]);
+  const rows = prior.hypotheses.map((h, i) => {
+    const hyp = h.hypothesis && typeof h.hypothesis === 'object' ? h.hypothesis : { claim: String(h.hypothesis || '') };
+    const ref = hyp.id || `prior-${i + 1}`;
+    const name = hyp.name || '';
+    const claim = hyp.claim || '';
+    const closed = Array.isArray(h.closed_trades) ? h.closed_trades.length : h.closed_trades ?? '—';
+    return [
+      `<strong>${esc(ref)}</strong>`,
+      `<span class="muted">${esc(name)}${name && claim ? ' — ' : ''}${esc(String(claim).slice(0, 160))}${String(claim).length > 160 ? '…' : ''}</span>`,
+      String(closed),
+      esc(String(h.verdict)),
+      external(`${GITHUB}/data/strategy-lab/report.json`, 'report.json'),
+    ];
+  });
   return table(['Ref', 'Hypothesis (prior session)', 'Closed', 'Verdict', 'Source'], rows, { empty: 'No prior report.' });
 }
 
