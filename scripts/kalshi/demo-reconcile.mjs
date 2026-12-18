@@ -43,7 +43,20 @@ if (!PEM && process.env.KALSHI_PRIVATE_KEY_FILE) {
 if (PEM.includes('\\n')) PEM = PEM.replace(/\\n/g, '\n');
 const ALLOW_TRADES = process.env.ALLOW_DEMO_TRADES === 'true';
 const configured = Boolean(KEY_ID && PEM);
-const isDemoBase = BASE.includes('demo.kalshi.co');
+// Never send authentication headers to a URL merely containing a demo hostname.
+// Only the two documented HTTPS demo endpoints, at the exact API path, qualify.
+function isAllowedDemoBase(base) {
+  try {
+    const url = new URL(base);
+    return url.protocol === 'https:' &&
+      ['external-api.demo.kalshi.co', 'demo-api.kalshi.co'].includes(url.hostname) &&
+      !url.port && !url.username && !url.password && !url.search && !url.hash &&
+      url.pathname === '/trade-api/v2';
+  } catch {
+    return false;
+  }
+}
+const isDemoBase = isAllowedDemoBase(BASE);
 
 function sign(method, path) {
   const ts = String(Date.now());
@@ -94,7 +107,7 @@ async function main() {
   // Live path: exactly one read-only signed GET. No orders, ever.
   try {
     const headers = Object.assign({ Accept: 'application/json' }, sign('GET', '/portfolio/balance'));
-    const res = await fetch(BASE + '/portfolio/balance', { headers, signal: AbortSignal.timeout(15000) });
+    const res = await fetch(BASE + '/portfolio/balance', { headers, redirect: 'error', signal: AbortSignal.timeout(15000) });
     const text = await res.text();
     let json = null;
     try { json = JSON.parse(text); } catch { json = null; }
