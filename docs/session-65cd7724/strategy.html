@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hypothesis &amp; rule — Zencoryx session 65cd7724</title>
+<link rel="stylesheet" href="style.css">
+<script src="charts.js" defer></script>
+</head>
+<body data-page="strategy">
+<header class="site"><div class="bar">
+  <div class="brand">Zencoryx · session 65cd7724 <small>late cheap-YES longshot · pre-registered lab · 24/7 paper loop</small></div>
+  <nav class="top" aria-label="Session pages">
+    <a href="index.html">Executive summary</a>
+    <a href="strategy.html" class="active">Hypothesis &amp; rule</a>
+    <a href="lab.html">Lab results</a>
+    <a href="portfolio.html">Paper portfolio</a>
+    <a href="charts.html">Live chart</a>
+    <a href="actual.html">Actual account</a>
+    <a href="verification.html">Verification</a>
+    <a href="limitations.html">Limitations</a>
+    <a href="flagged.html">Flagged for review</a>
+  </nav>
+</div></header>
+<div class="wrap">
+
+  <h1>Pre-registered hypothesis &amp; rule (H-65CD-1 / H-65CD-2)</h1>
+  <p class="lead">Frozen in <a href="../../scripts/session-65cd7724/HYPOTHESIS.md">scripts/session-65cd7724/HYPOTHESIS.md</a> before the first scored run.
+  The runner (<code>scripts/session-65cd7724/lab.mjs</code>) cannot change these rules at run time and aborts if the input hash changes.</p>
+  <div class="disclaimer">⚠️ Research on Kalshi <b>demo</b> data (mock funds, <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">official demo environment ↗</a>).
+No real money, no live orders, no profitability claim — <b>not financial advice</b>. Where a value cannot be verified from an official source it is left blank and listed on <a href="flagged.html">Flagged for review</a>.</div>
+
+  <h2>Claim (H-65CD-1, primary)</h2>
+  <div class="card">
+    <p>In settled Kalshi <b>demo</b> markets, a YES contract offered at <b>ask ≤ $0.05</b> with a live two-sided quote and non-zero traded volume in the
+    <b>last 24 hours before <code>close_time</code></b> — bought at the ask and held to settlement — is under-priced relative to its fee-adjusted payoff.
+    Equivalently: the demo book over-prices very cheap YES tails (favorite–longshot bias read from the longshot side).</p>
+  </div>
+
+  <h2>Frozen rule</h2>
+  <div class="table-scroll"><table class="data">
+    <thead><tr><th>Parameter</th><th>Frozen value</th><th>Why / source</th></tr></thead>
+    <tbody>
+      <tr><td>Window before close</td><td class="mono">close_ts − 24h … close_ts − 1h</td><td>Last day of trading, with ≥ 1 h lead so the entry is not the close bar. Anchored on <code>close_ts</code> because <code>settlement_ts</code> trails the last trade by 9–20 h (<a href="https://docs.kalshi.com/getting_started/market_lifecycle">market lifecycle ↗</a>).</td></tr>
+      <tr><td>Valid quote</td><td class="mono">v &gt; 0 · 0 &lt; bid &lt; ask &lt; 1 · ask ≤ 0.05</td><td>Rejects the degenerate final bar (bid 0 / ask 1) and stale one-sided quotes.</td></tr>
+      <tr><td>Entry bar</td><td>Last valid bar in the window</td><td>No look-ahead; missing fields are missing (no carry-forward).</td></tr>
+      <tr><td>Clustering</td><td>1 contract per <code>event_ticker</code>; keep highest-volume bar</td><td>Event-level bootstrap; avoids double-counting sibling strikes.</td></tr>
+      <tr><td>Sizing</td><td class="mono">1 contract</td><td>Per-contract P&amp;L comparable to prior labs.</td></tr>
+      <tr><td>Fee</td><td class="mono">takerFee(ask, 1, {seriesTicker, rounding:'cent'})</td><td>Official taker fee <code>0.07·P·(1−P)</code> per contract (<a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf">fee schedule ↗</a>), rounded up to the next cent via <code>scripts/strategy-lab/fees.mjs</code>. Kalshi rounds to $0.000001 (<a href="https://docs.kalshi.com/getting_started/fee_rounding">fee rounding ↗</a>), so cent rounding is conservative.</td></tr>
+      <tr><td>Settlement</td><td class="mono">payout $1 if result=yes else $0; fee $0</td><td><a href="https://docs.kalshi.com/getting_started/market_lifecycle">Market lifecycle ↗</a> · fee schedule.</td></tr>
+      <tr><td>P&amp;L identity</td><td class="mono">result(0/1) − ask − fee</td><td>Per trade; NO side derived from YES book only (<code>no_ask = 1 − yes_bid</code>, <a href="https://docs.kalshi.com/api-reference/orders/create-order-v2">create-order-v2 ↗</a>).</td></tr>
+      
+    </tbody>
+  </table></div>
+
+  <h2>Falsification gates (all must hold for ROBUST)</h2>
+  <div class="table-scroll"><table class="data">
+    <thead><tr><th>Gate</th><th>Test</th><th>Pass condition</th></tr></thead>
+    <tbody>
+      <tr><td>G1</td><td>Sample size (events)</td><td>n ≥ 30</td></tr>
+      <tr><td>G2</td><td>Bootstrap over event P&amp;L, 5,000 draws, seed 6501</td><td>95% percentile CI of mean P&amp;L excludes 0 (favorable side)</td></tr>
+      <tr><td>G3</td><td>Calibrated-null permutation, 5,000 draws, seed 6502: each entry settles YES independently with probability = its ask</td><td>p &lt; 0.05</td></tr>
+      <tr><td>G4</td><td>Walk-forward: 4 contiguous folds by <code>close_ts</code></td><td>≥ 3 of 4 folds net-positive</td></tr>
+      <tr><td>G5</td><td>+$0.01 adverse fill on every entry (fee recomputed)</td><td>Net &gt; 0</td></tr>
+      <tr><td>G6</td><td>1.5× fee stress</td><td>Net &gt; 0</td></tr>
+      <tr><td>G7</td><td>Concentration flag: single winning event share of gross positive P&amp;L</td><td>Flag if &gt; 50% (caps verdict at NOT ROBUST)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Verdict map</h2>
+  <p><code>net ≤ 0 → REJECTED</code> · <code>n &lt; 30 → UNDERPOWERED</code> · <code>net &gt; 0 but any of G2–G6 fails → NOT ROBUST (positive but fragile)</code> ·
+  <code>G1–G6 pass, G7 flag → NOT ROBUST (concentrated)</code> · <code>all pass → ROBUST</code>.</p>
+
+  <h2>Control arm (H-65CD-2)</h2>
+  <p>The mirror trade at the other bound: YES <code>bid ≥ $0.95</code> (so NO is offered at <code>1 − bid ≤ $0.05</code>) in the same window, 1 contract per event, hold to settlement.
+  It exists to test whether any positive result is specific to the YES longshot tail or is a generic "buy any 5-cent contract" artifact. It is a control, never promoted.</p>
+
+  <h2>Prior art — why this is not a duplicate</h2>
+  <div class="table-scroll"><table class="data">
+    <thead><tr><th>Prior test</th><th>Side traded</th><th>Verdict / status</th></tr></thead>
+    <tbody>
+      <tr><td><a href="../../scripts/strategy-lab/strategies.mjs">H2b-extreme-longshot-fade</a></td><td><b>Favorite</b> (buy NO when the longshot side ≤ $0.12, favored ask ∈ [$0.88,$0.96])</td><td>Different side and bound</td></tr>
+      <tr><td><a href="../../scripts/session-79dbc82d/HYPOTHESIS.md">H-79-1</a> · <a href="../../scripts/session-79dbc82d/HYPOTHESIS.md">H-79-2</a></td><td><b>Favorites</b> ≥ $0.85 in final 24 h; opening-window fade</td><td>Committed record</td></tr>
+      <tr><td><a href="../../scripts/session-678fb3c7/HYPOTHESIS.md">H-678-A / B</a></td><td><b>Favorites</b> at fixed 72 h horizon, two-sided</td><td>Committed record</td></tr>
+      <tr><td><a href="../../scripts/session-eed557b7/HYPOTHESIS.md">H-EED-1 / H-EED-2</a></td><td>Swing-fade at alert time</td><td>H-EED-1 REJECTED; H-EED-2 REJECTED / fragile</td></tr>
+      <tr><td><a href="../../data/strategy-lab/HYPOTHESIS.md">Strategy lab H1–H3</a></td><td>Tick-level swing/target/stop rules</td><td>Not robust</td></tr>
+      <tr><td><b>H-65CD-1 (this session)</b></td><td><b>Longshot</b> side: buy <b>YES at ask ≤ $0.05</b> near close, 1 contract per event</td><td><a href="lab.html">See lab results</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Forward paper protocol (pre-declared)</h2>
+  <ul class="tight">
+    <li><b>Universe each run:</b> public demo <code>GET /markets?min_close_ts=now+1h&amp;max_close_ts=now+24h&amp;mve_filter=exclude&amp;limit=1000</code> (<a href="https://docs.kalshi.com/api-reference/market/get-markets">Get Markets ↗</a>), paginated up to 6 pages, deduplicated by ticker.</li>
+    <li><b>Qualify:</b> binary market, status active/open, no recorded result, not multivariate, <code>0 &lt; yes_bid &lt; yes_ask &lt; 1</code>, <code>yes_ask ≤ 0.05</code>, <code>volume_24h_fp &gt; 0</code>.</li>
+    <li><b>Open:</b> at most <b>one new position per run</b>, one per event ever, one per ticker ever, max 10 open; size 1 contract; entry price = observed <code>yes_ask</code>; fee = cent-rounded taker fee; reasoning log + categories attached.</li>
+    <li><b>Settle:</b> only when the public API returns a recorded <code>result</code> (yes/no) for the ticker. Never inferred from price.</li>
+    <li><b>Retire (kill):</b> 14 days from first run with no qualifying entry, or ≥ 20 settled trades with realized paper P&amp;L ≤ 0. A retired loop stops opening and says so on the site.</li>
+    <li><b>Cadence:</b> GitHub Actions <code>schedule</code> (cron) + manual dispatch; outputs committed under <code>data/session-65cd7724/</code>. Vercel Hobby cron cannot run sub-daily (<a href="https://vercel.com/docs/schedules/cron-jobs/usage-and-pricing">Vercel docs ↗</a>).</li>
+    <li><b>No credentials:</b> public unauthenticated reads only. No order is placed. Actual-account data is a read-only public relay projection, clearly separated.</li>
+  </ul>
+  <div class="notice">The pre-registration is <b>data-informed</b>: a scripted exploratory pass preceded it (see the Status note in HYPOTHESIS.md). This is disclosed on <a href="limitations.html">Limitations</a> and charged against the result.</div>
+
+<footer class="site">
+  <div>Kalshi <b>DEMO</b> environment only (mock funds) — research and simulation, <b>not financial advice</b>.
+  Session <code>65cd7724</code> · branch <code>arena/65cd7724-zencoryx1</code> · generated by
+  <code>scripts/session-65cd7724/site.mjs</code> from committed data under <code>data/session-65cd7724/</code>.</div>
+  <div class="linkrow" style="margin-top:6px;">
+    <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">Demo environment docs ↗</a>
+    <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments ↗</a>
+    <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get markets ↗</a>
+    <a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Candlesticks ↗</a>
+    <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Fee schedule (PDF) ↗</a>
+    <a href="../../COORDINATION.md">COORDINATION.md</a>
+  </div>
+</footer>
+</div>
+</body>
+</html>

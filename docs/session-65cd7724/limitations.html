@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limitations — Zencoryx session 65cd7724</title>
+<link rel="stylesheet" href="style.css">
+<script src="charts.js" defer></script>
+</head>
+<body data-page="limitations">
+<header class="site"><div class="bar">
+  <div class="brand">Zencoryx · session 65cd7724 <small>late cheap-YES longshot · pre-registered lab · 24/7 paper loop</small></div>
+  <nav class="top" aria-label="Session pages">
+    <a href="index.html">Executive summary</a>
+    <a href="strategy.html">Hypothesis &amp; rule</a>
+    <a href="lab.html">Lab results</a>
+    <a href="portfolio.html">Paper portfolio</a>
+    <a href="charts.html">Live chart</a>
+    <a href="actual.html">Actual account</a>
+    <a href="verification.html">Verification</a>
+    <a href="limitations.html" class="active">Limitations</a>
+    <a href="flagged.html">Flagged for review</a>
+  </nav>
+</div></header>
+<div class="wrap">
+
+  <h1>Limitations &amp; connected tools</h1>
+  <p class="lead">What is connected, what is not, and what that means for the numbers on this site.</p>
+  <div class="disclaimer">⚠️ Research on Kalshi <b>demo</b> data (mock funds, <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">official demo environment ↗</a>).
+No real money, no live orders, no profitability claim — <b>not financial advice</b>. Where a value cannot be verified from an official source it is left blank and listed on <a href="flagged.html">Flagged for review</a>.</div>
+
+  <h2>Connected tools observed this session</h2>
+  <div class="table-scroll"><table class="data">
+    <thead><tr><th>Tool</th><th>State</th><th>What was / was not done</th><th>Official source</th></tr></thead>
+    <tbody><tr><td>Vercel</td><td><span class="chip ok">enabled (connected)</span></td><td>Read-only project/env listing done earlier in this session (names only; env values not read). No deploy, no cron created, no setting changed; Hobby cron cannot run sub-daily.</td><td><a href="https://vercel.com/docs/schedules/cron-jobs/usage-and-pricing" target="_blank" rel="noopener">cron pricing ↗</a> · <a href="https://vercel.com/docs" target="_blank" rel="noopener">docs ↗</a></td></tr><tr><td>Supabase</td><td><span class="chip ">disconnected</span></td><td>Not used. No DB read/write. Reported disconnected by the connector state.</td><td><a href="https://supabase.com/docs" target="_blank" rel="noopener">docs ↗</a></td></tr><tr><td>Linear</td><td><span class="chip ">disconnected</span></td><td>Not used. No issue created or updated.</td><td><a href="https://linear.app/docs" target="_blank" rel="noopener">docs ↗</a></td></tr><tr><td>Notion</td><td><span class="chip ">disconnected</span></td><td>Not used. No page created.</td><td><a href="https://developers.notion.com/reference/intro" target="_blank" rel="noopener">docs ↗</a></td></tr><tr><td>Google Docs</td><td><span class="chip ">disconnected</span></td><td>Not used. No doc created.</td><td><a href="https://developers.google.com/workspace/docs/api/reference/rest" target="_blank" rel="noopener">docs ↗</a></td></tr><tr><td>Google Sheets</td><td><span class="chip ">disconnected</span></td><td>Not used. No sheet created.</td><td><a href="https://developers.google.com/workspace/sheets/api/reference/rest" target="_blank" rel="noopener">docs ↗</a></td></tr><tr><td>GitHub</td><td><span class="chip ">git / gh CLI in sandbox</span></td><td>Only external channel: commits, PR, merge, Actions workflow, Pages. GitHub connector tool is &quot;unsupported&quot; in this session, so gh CLI is used.</td><td><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows" target="_blank" rel="noopener">Actions docs ↗</a></td></tr></tbody>
+  </table></div>
+  <div class="notice">GitHub-only external operations. No mirror to Notion/Linear/Docs/Sheets is claimed or attempted. The Vercel relay <code>zencoryx1-kalshi-relay.vercel.app</code> was read once for its public account summary; it is owned by another session and was not modified.</div>
+
+  <h2>Environmental constraints</h2>
+  <ul class="tight">
+    <li><b>Sandbox egress:</b> direct <code>curl</code>/Node HTTPS from this sandbox to Kalshi and Vercel fails (TLS egress blocked). Official facts were verified by fetching the docs pages through the platform's page-fetch tool and by reading public API responses; the scheduled GitHub Actions runner has open internet and performs the live demo reads.</li>
+    <li><b>No credentials used:</b> this session does not read the signed account directly. The actual-account page mirrors a sanitized public relay projection.</li>
+    <li><b>No live orders:</b> no order was placed from this session, paper or actual. Demo order placement is not part of this session's scope.</li>
+  </ul>
+
+  <h2>Data &amp; method caveats</h2>
+  <ul class="tight">
+    <li><b>Data-informed pre-registration.</b> A scripted exploratory pass ran before HYPOTHESIS.md was written. The spec was then frozen to the exact cell inspected, with no further search and a control arm; nominal p-values are optimistic.</li>
+    <li><b>Time skew in the history sample.</b> 220 of 379 settled markets in the committed dataset settle in 2026-12 and 80 in 2026-11; the six cheap-tail winners sit in 2026-05..10. The walk-forward gate surfaces this; the recent folds are negative.</li>
+    <li><b>Small sample.</b> Only 37 primary events (6 wins) and 8 control events (2 wins). Per-event clusters are used for the bootstrap; sibling-strike independence could not be established, so everything is clustered by <code>event_ticker</code>.</li>
+    <li><b>Last-bar quote staleness.</b> The replay fills at the bar's displayed ask; a live fill could differ (spread, size, latency). +1¢ slippage and 1.5× fee stress are reported, but depth is not modeled from hourly bars.</li>
+    <li><b>Sparse entries in the forward loop.</b> Live demo markets closing within 24 h rarely show a cheap YES tail with a live bid; the kill rule (14 days no entry) is pre-declared so silence is a result, not a failure.</li>
+    <li><b>Topic classifier.</b> Uses the repo's existing keyword/category classifier; unknown markets are grouped as <code>other</code> rather than forced into a topic.</li>
+    <li><b>Relay snapshot freshness.</b> The actual-account mirror can lag; if the relay is unreachable the last snapshot is kept and marked <code>stale</code>.</li>
+    <li><b>Fees.</b> Cent-rounded taker fee is conservative vs Kalshi's $0.000001 rounding; series overrides come from the repo calculator's verified table.</li>
+    <li><b>Not financial advice; demo only.</b> Mock funds, paper ledger. Nothing here implies live profitability.</li>
+  </ul>
+
+  <h2>Why GitHub Actions instead of Vercel cron</h2>
+  <p>Vercel Hobby cron jobs cannot run more often than once per day (per-hour ±59 min precision); per-minute schedules require Pro (<a href="https://vercel.com/docs/schedules/cron-jobs/usage-and-pricing" target="_blank" rel="noopener">Vercel cron usage &amp; pricing ↗</a>).
+  A 24/7 loop therefore uses GitHub Actions <code>schedule</code> plus output commits (<a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows" target="_blank" rel="noopener">Actions schedule docs ↗</a>).</p>
+
+<footer class="site">
+  <div>Kalshi <b>DEMO</b> environment only (mock funds) — research and simulation, <b>not financial advice</b>.
+  Session <code>65cd7724</code> · branch <code>arena/65cd7724-zencoryx1</code> · generated by
+  <code>scripts/session-65cd7724/site.mjs</code> from committed data under <code>data/session-65cd7724/</code>.</div>
+  <div class="linkrow" style="margin-top:6px;">
+    <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">Demo environment docs ↗</a>
+    <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments ↗</a>
+    <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get markets ↗</a>
+    <a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Candlesticks ↗</a>
+    <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Fee schedule (PDF) ↗</a>
+    <a href="../../COORDINATION.md">COORDINATION.md</a>
+  </div>
+</footer>
+</div>
+</body>
+</html>
