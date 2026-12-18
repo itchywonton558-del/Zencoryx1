@@ -128,6 +128,19 @@ data is published as-is. Re-testing is allowed only on **newly committed** data
 is not weakened. Thresholds (0.85 / 0.10 / 1.05 / 0.03 legs) are frozen; a
 threshold sweep is reported only as *sensitivity*, never as the primary result.
 
+## Amendment (recorded 2026-12-18, AFTER first lab run — implementation detail only)
+
+The first run of `lab.mjs` revealed that three `markets.json` rows carried a
+final `last` price above the executable maximum (`0.995`, `0.997`, `0.999`). An
+**execution-feasibility guard** was therefore made explicit in code: entries are
+skipped when the entry price falls outside `[0.01, 0.99]`, the cap/floor reported
+by the live demo-exec relay (`minPrice 0.01`, `maxPrice 0.99`, verified
+2026-12-18: https://zencoryx1-kalshi-relay.vercel.app/api/demo-exec?action=health).
+Effect on this run: **H-Z-1 lost exactly 3 candidate rows (all settled YES)**, so
+the guard makes the H-Z-1 rejection *more* conservative, never less. H-Z-2 lost
+0 rows; H-Z-3 lost 0 groups. No threshold, gate, seed, or verdict rule changed.
+This amendment does not alter any pre-registered claim.
+
 ## Sources
 
 - https://kalshi.com/docs/kalshi-fee-schedule.pdf (fetched 2026-12-18; formulas, multipliers, no settlement fee)
