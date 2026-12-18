@@ -33,6 +33,9 @@ node --test tests/session-b1bf3569-*.test.mjs      # offline; site rendering tes
 node scripts/session-b1bf3569/research.mjs         # offline, deterministic, ~3 s
 node scripts/session-b1bf3569/build-site.mjs       # offline
 node scripts/session-b1bf3569/bot.mjs              # needs outbound HTTPS to the Kalshi demo host
+# a whole cycle offline, against the committed dataset, with a fixed clock, into a scratch dir:
+B1BF_FAKE_NOW=1797512700 B1BF_LIVE_DIR=/tmp/b1bf-live B1BF_MIN_GAP_MS=0 \
+  node --import ./tests/fixtures/session-b1bf3569-mock-net.mjs scripts/session-b1bf3569/bot.mjs
 ```
 
 The build sandbox used for this work cannot reach Kalshi, so collection and the bot run on
