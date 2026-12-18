@@ -1,0 +1,53 @@
+name: Session 043a4aeb site build check
+
+# Proves the published dashboard cannot drift from the committed data:
+# build-site --check (byte-match), full-repo link check (no broken links),
+# and the site test suite (page inventory, sourced rows, outbound-host
+# allowlist, flagged-register completeness). Runs on every relevant push/PR.
+on:
+  push:
+    branches: [main, 'arena/**']
+    paths:
+      - 'docs/session-043a4aeb/**'
+      - 'scripts/session-043a4aeb/**'
+      - 'data/session-043a4aeb/**'
+      - 'tests/session-043a4aeb-site.test.mjs'
+      - '.github/workflows/session-043a4aeb-site.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/session-043a4aeb/**'
+      - 'scripts/session-043a4aeb/**'
+      - 'data/session-043a4aeb/**'
+      - 'tests/session-043a4aeb-site.test.mjs'
+      - '.github/workflows/session-043a4aeb-site.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Pages byte-match committed data
+        run: node scripts/session-043a4aeb/build-site.mjs --check
+
+      - name: Site tests (inventory, sourced rows, host allowlist, flags)
+        run: node --test tests/session-043a4aeb-site.test.mjs
+
+      - name: Repo link check (every relative href/src resolves)
+        run: node scripts/check-links.js
+
+      - name: Full repo checks
+        run: npm run check

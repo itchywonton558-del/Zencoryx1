@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analysis · Zencoryx1 Kalshi Demo</title>
+<meta name="description" content="Session 043a4aeb: pre-registered Kalshi demo hypotheses, deterministic lab, 24/7 paper-trading loop. No strategy claimed profitable.">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="site">
+  <div class="brandrow">
+    <span class="brand">Zencoryx1 · Kalshi Demo Research<small>session 043a4aeb</small></span>
+    <span class="src">paper trading only — no orders placed</span>
+  </div>
+  <nav class="pages">
+    <a href="index.html">Home</a>
+    <a href="executive-summary.html">Executive Summary</a>
+    <a href="analysis.html" class="active" aria-current="page">Analysis</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="flagged.html">Flagged for Review</a>
+    <a href="limitations.html">Limitations</a>
+    <a href="interactivity.html">Interactivity</a>
+    <a href="verification.html">Verification</a>
+  </nav>
+</header>
+<main class="wrap">
+
+<h1>Analysis</h1>
+<p class="muted">Deterministic re-test of the three pre-registered hypotheses on committed demo snapshots.
+Reproduce with <code>node scripts/session-043a4aeb/lab.mjs</code> — output must match <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a> byte-for-byte.</p>
+<h2>Methodology</h2>
+<div class="tablewrap"><table class="sortable">
+<thead><tr><th>Component</th><th>Specification</th><th>Official source</th><th>Doc</th></tr></thead>
+<tbody>
+<tr>Taker fee (this lab)<code>ceil_to_0.0001(ceil_6dp(M * 0.07 * C * P * (1 - P))), C=1</code><a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">PDF</a><a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">doc</a></tr>
+<tr>Settlement feenone (official fee schedule PDF)<a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">PDF</a></tr>
+<tr>MultipliersM=1 default; KXBTCY and KXCITRINI M=0 (official July 7, 2026 fee schedule PDF)<a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">PDF</a></tr>
+<tr>Live reconciliation5 contracts @ $0.26 → model 0.06734 → ceil to $0.0001 grid = <strong>$0.0674</strong>, matching the observed demo fee (session fc965e31)<a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab fee function</a></tr>
+</tbody>
+</table></div>
+<ul class="tight">
+  <li>Permutation: 10,000 sign-flip draws, seed <code>20261218</code>, alternative mean&gt;0. Bootstrap: 10,000 draws, seed <code>20261219</code>.</li>
+  <li>Walk-forward: 2 chronological folds (both must be positive). LOEO: leave-one-event-out (min mean must stay &gt; −$0.001).</li>
+  <li>Verdict ladder and ROBUST gate frozen in <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-043a4aeb/HYPOTHESIS.md" target="_blank" rel="noopener">HYPOTHESIS.md</a> before any result existed.</li>
+</ul>
+
+<h2 id="H-Z-1">H-Z-1 — <span class="verdict rejected">REJECTED</span></h2>
+<p><strong>Claim:</strong> <span class="muted">Markets whose last observed YES price &gt;= 0.85 settle YES more often than price + taker fee implies (favorite-side convergence).</span></p>
+<p class="note"><strong>Universe:</strong> markets.json finalized rows (last &gt;= 0.85) + tick-history fallback for resolved tickers · sources: <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">kalshi.com/docs/kalshi-fee-schedule.pdf</a> · <a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">docs.kalshi.com/getting_started/fee_rounding</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">docs.kalshi.com/api-reference/market/get-markets</a></p>
+<h3>Statistics <span class="tag ">derived from committed trades</span></h3>
+<div class="tablewrap"><table class="sortable">
+<thead><tr><th>Metric</th><th>Value</th><th>Kind</th><th>Source</th></tr></thead>
+<tbody>
+<tr>n (closed trades)27<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>Wins / win rate15 / 55.6%<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>Mean entry price0.9633<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>Mean net / total net-$0.4102 / -$11.0766<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>Permutation (sign-flip)p=0.999600 (10,000 draws, seed 20261218, mean &gt; 0 (sign-flip))<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-043a4aeb/HYPOTHESIS.md" target="_blank" rel="noopener">pre-reg</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">output</a></tr>
+<tr>Bootstrap 95% CI[$-0.5937, $-0.2261] (10,000 draws, seed 20261219)<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>Walk-forward (2 folds)A n=14 mean -$0.3892 · B n=13 mean -$0.4329 → fail<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>LOEO (leave-one-event-out)18 events · min mean -$0.4468 → fail<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>Concentration (HHI)0.1807 · top event KXBTCD-26DEC1517 → ok<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>Slippage sensitivity0¢ → -$0.4102 · 1¢ → -$0.4202 · 2¢ → -$0.4302<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>Primary slippage used1¢<span class="tag ">pre-registered</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-043a4aeb/HYPOTHESIS.md" target="_blank" rel="noopener">HYPOTHESIS.md</a></tr>
+<tr>Guard exclusions3 rows (entry price outside [0.01, 0.99])<span class="tag ">policy</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-043a4aeb/HYPOTHESIS.md" target="_blank" rel="noopener">amendment</a></tr>
+</tbody>
+</table></div>
+<h3>Trade-level results (27 rows — every row linked to its official event)</h3>
+<div class="tablewrap"><table class="sortable">
+<thead><tr><th>Ticker (official event)</th><th>Event · topic</th><th>Side</th><th>Entry</th><th>Result</th><th>Fee</th><th>Net</th><th>Source</th></tr></thead>
+<tbody>
+<tr><a href="https://kalshi.com/events/GTA6" target="_blank" rel="noopener">GTA6-25DEC31</a><span class="muted">GTA6 · culture</span>YES<span class="num">0.99</span>NO<span class="num">0.0007</span><span class="num neg">-$0.9907</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/GTA6-25DEC31" target="_blank" rel="noopener">demo API</a> · markets.json</span></tr>
+<tr><a href="https://kalshi.com/events/KXOSCARNOMDIR-26" target="_blank" rel="noopener">KXOSCARNOMDIR-26-RC</a><span class="muted">KXOSCARNOMDIR-26 · culture</span>YES<span class="num">0.97</span>YES<span class="num">0.0021</span><span class="num pos">$0.0279</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXOSCARNOMDIR-26-RC" target="_blank" rel="noopener">demo API</a> · markets.json</span></tr>
+<tr><a href="https://kalshi.com/events/KXLEADERSOUT-27JAN01" target="_blank" rel="noopener">KXLEADERSOUT-27JAN01-JJERPERU</a><span class="muted">KXLEADERSOUT-27JAN01 · elections</span>YES<span class="num">0.94</span>YES<span class="num">0.0040</span><span class="num pos">$0.0560</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXLEADERSOUT-27JAN01-JJERPERU" target="_blank" rel="noopener">demo API</a> · markets.json</span></tr>
+<tr><a href="https://kalshi.com/events/KXWTIMAX-26DEC31" target="_blank" rel="noopener">KXWTIMAX-26DEC31-T95</a><span class="muted">KXWTIMAX-26DEC31 · gas</span>YES<span class="num">0.99</span>YES<span class="num">0.0007</span><span class="num pos">$0.0093</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTIMAX-26DEC31-T95" target="_blank" rel="noopener">demo API</a> · markets.json</span></tr>
+<tr><a href="https://kalshi.com/events/KXLEADERSOUT-27JAN01" target="_blank" rel="noopener">KXLEADERSOUT-27JAN01-GPETCOL</a><span class="muted">KXLEADERSOUT-27JAN01 · elections</span>YES<span class="num">0.93</span>NO<span class="num">0.0046</span><span class="num neg">-$0.9346</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXLEADERSOUT-27JAN01-GPETCOL" target="_blank" rel="noopener">demo API</a> · markets.json</span></tr>
+<tr><a href="https://kalshi.com/events/KXDEMOCRACYUS-28" target="_blank" rel="noopener">KXDEMOCRACYUS-28-7.70</a><span class="muted">KXDEMOCRACYUS-28 · elections</span>YES<span class="num">0.99</span>YES<span class="num">0.0007</span><span class="num pos">$0.0093</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXDEMOCRACYUS-28-7.70" target="_blank" rel="noopener">demo API</a> · markets.json</span></tr>
+<tr><a href="https://kalshi.com/events/KXDEMOCRACYUS-28" target="_blank" rel="noopener">KXDEMOCRACYUS-28-7.75</a><span class="muted">KXDEMOCRACYUS-28 · elections</span>YES<span class="num">0.99</span>YES<span class="num">0.0007</span><span class="num pos">$0.0093</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXDEMOCRACYUS-28-7.75" target="_blank" rel="noopener">demo API</a> · markets.json</span></tr>
+<tr><a href="https://kalshi.com/events/KXELECTIONBILL" target="_blank" rel="noopener">KXELECTIONBILL-26MAY01</a><span class="muted">KXELECTIONBILL · elections</span>YES<span class="num">0.99</span>NO<span class="num">0.0007</span><span class="num neg">-$0.9907</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXELECTIONBILL-26MAY01" target="_blank" rel="noopener">demo API</a> · markets.json</span></tr>
+<tr><a href="https://kalshi.com/events/KXWTIMIN-26DEC31" target="_blank" rel="noopener">KXWTIMIN-26DEC31-T75</a><span class="muted">KXWTIMIN-26DEC31 · gas</span>YES<span class="num">0.99</span>YES<span class="num">0.0007</span><span class="num pos">$0.0093</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTIMIN-26DEC31-T75" target="_blank" rel="noopener">demo API</a> · markets.json</span></tr>
+<tr><a href="https://kalshi.com/events/KXTRUMPADMINLEAVE-26DEC31" target="_blank" rel="noopener">KXTRUMPADMINLEAVE-26DEC31-SMIL</a><span class="muted">KXTRUMPADMINLEAVE-26DEC31 · culture</span>YES<span class="num">0.98</span>YES<span class="num">0.0014</span><span class="num pos">$0.0186</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXTRUMPADMINLEAVE-26DEC31-SMIL" target="_blank" rel="noopener">demo API</a> · markets.json</span></tr>
+<tr><a href="https://kalshi.com/events/KXELECTIONBILL" target="_blank" rel="noopener">KXELECTIONBILL-26DEC01</a><span class="muted">KXELECTIONBILL · elections</span>YES<span class="num">0.90</span>NO<span class="num">0.0063</span><span class="num neg">-$0.9063</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXELECTIONBILL-26DEC01" target="_blank" rel="noopener">demo API</a> · markets.json</span></tr>
+<tr><a href="https://kalshi.com/events/KXBTCPRICE-85000" target="_blank" rel="noopener">KXBTCPRICE-85000-26DEC11</a><span class="muted">KXBTCPRICE-85000 · crypto</span>YES<span class="num">0.99</span>NO<span class="num">0.0007</span><span class="num neg">-$0.9907</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCPRICE-85000-26DEC11" target="_blank" rel="noopener">demo API</a> · markets.json</span></tr>
+<tr><a href="https://kalshi.com/events/KXBTCD-26DEC1517" target="_blank" rel="noopener">KXBTCD-26DEC1517-T41749.99</a><span class="muted">KXBTCD-26DEC1517 · crypto</span>YES<span class="num">0.96</span>NO<span class="num">0.0027</span><span class="num neg">-$0.9627</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1517-T41749.99" target="_blank" rel="noopener">demo API</a> · engine-state.history</span></tr>
+<tr><a href="https://kalshi.com/events/KXBTCD-26DEC1517" target="_blank" rel="noopener">KXBTCD-26DEC1517-T40999.99</a><span class="muted">KXBTCD-26DEC1517 · crypto</span>YES<span class="num">0.96</span>NO<span class="num">0.0027</span><span class="num neg">-$0.9627</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1517-T40999.99" target="_blank" rel="noopener">demo API</a> · engine-state.history</span></tr>
+<tr><a href="https://kalshi.com/events/KXBTCD-26DEC1517" target="_blank" rel="noopener">KXBTCD-26DEC1517-T41499.99</a><span class="muted">KXBTCD-26DEC1517 · crypto</span>YES<span class="num">0.96</span>NO<span class="num">0.0027</span><span class="num neg">-$0.9627</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1517-T41499.99" target="_blank" rel="noopener">demo API</a> · engine-state.history</span></tr>
+<tr><a href="https://kalshi.com/events/KXBTCD-26DEC1517" target="_blank" rel="noopener">KXBTCD-26DEC1517-T42249.99</a><span class="muted">KXBTCD-26DEC1517 · crypto</span>YES<span class="num">0.96</span>NO<span class="num">0.0027</span><span class="num neg">-$0.9627</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1517-T42249.99" target="_blank" rel="noopener">demo API</a> · engine-state.history</span></tr>
+<tr><a href="https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY" target="_blank" rel="noopener">KXROLEINPRODUCTIONDOOMSDAY-HUG</a><span class="muted">KXROLEINPRODUCTIONDOOMSDAY · culture</span>YES<span class="num">0.96</span>YES<span class="num">0.0027</span><span class="num pos">$0.0373</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-HUG" target="_blank" rel="noopener">demo API</a> · markets.json</span></tr>
+<tr><a href="https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY" target="_blank" rel="noopener">KXROLEINPRODUCTIONDOOMSDAY-TOB</a><span class="muted">KXROLEINPRODUCTIONDOOMSDAY · culture</span>YES<span class="num">0.96</span>YES<span class="num">0.0027</span><span class="num pos">$0.0373</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-TOB" target="_blank" rel="noopener">demo API</a> · markets.json</span></tr>
+<tr><a href="https://kalshi.com/events/KXDIESELD-26DEC16" target="_blank" rel="noopener">KXDIESELD-26DEC16-T5.185</a><span class="muted">KXDIESELD-26DEC16 · gas</span>YES<span class="num">0.98</span>YES<span class="num">0.0014</span><span class="num pos">$0.0186</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXDIESELD-26DEC16-T5.185" target="_blank" rel="noopener">demo API</a> · engine-state.history</span></tr>
+<tr><a href="https://kalshi.com/events/KXBRENTD-26DEC1617" target="_blank" rel="noopener">KXBRENTD-26DEC1617-T81.50</a><span class="muted">KXBRENTD-26DEC1617 · gas</span>YES<span class="num">0.96</span>YES<span class="num">0.0027</span><span class="num pos">$0.0373</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1617-T81.50" target="_blank" rel="noopener">demo API</a> · engine-state.history</span></tr>
+<tr><a href="https://kalshi.com/events/KXBRENTD-26DEC1617" target="_blank" rel="noopener">KXBRENTD-26DEC1617-T82</a><span class="muted">KXBRENTD-26DEC1617 · gas</span>YES<span class="num">0.94</span>YES<span class="num">0.0040</span><span class="num pos">$0.0560</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1617-T82" target="_blank" rel="noopener">demo API</a> · engine-state.history</span></tr>
+<tr><a href="https://kalshi.com/events/KXWTI-26DEC1614" target="_blank" rel="noopener">KXWTI-26DEC1614-T75.49</a><span class="muted">KXWTI-26DEC1614 · gas</span>YES<span class="num">0.97</span>NO<span class="num">0.0021</span><span class="num neg">-$0.9721</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1614-T75.49" target="_blank" rel="noopener">demo API</a> · engine-state.history</span></tr>
+<tr><a href="https://kalshi.com/events/KXAAAGASD-26DEC17" target="_blank" rel="noopener">KXAAAGASD-26DEC17-3.3650</a><span class="muted">KXAAAGASD-26DEC17 · gas</span>YES<span class="num">0.97</span>YES<span class="num">0.0021</span><span class="num pos">$0.0279</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC17-3.3650" target="_blank" rel="noopener">demo API</a> · engine-state.history</span></tr>
+<tr><a href="https://kalshi.com/events/KXBRENTD-26DEC1717" target="_blank" rel="noopener">KXBRENTD-26DEC1717-T84</a><span class="muted">KXBRENTD-26DEC1717 · gas</span>YES<span class="num">0.93</span>NO<span class="num">0.0046</span><span class="num neg">-$0.9346</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1717-T84" target="_blank" rel="noopener">demo API</a> · engine-state.history</span></tr>
+<tr><a href="https://kalshi.com/events/KXBRENTD-26DEC1717" target="_blank" rel="noopener">KXBRENTD-26DEC1717-T85</a><span class="muted">KXBRENTD-26DEC1717 · gas</span>YES<span class="num">0.95</span>NO<span class="num">0.0034</span><span class="num neg">-$0.9534</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1717-T85" target="_blank" rel="noopener">demo API</a> · engine-state.history</span></tr>
+<tr><a href="https://kalshi.com/events/KXWTI-26DEC1714" target="_blank" rel="noopener">KXWTI-26DEC1714-T77.99</a><span class="muted">KXWTI-26DEC1714 · gas</span>YES<span class="num">0.95</span>YES<span class="num">0.0034</span><span class="num pos">$0.0466</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1714-T77.99" target="_blank" rel="noopener">demo API</a> · engine-state.history</span></tr>
+<tr><a href="https://kalshi.com/events/KXBILLS" target="_blank" rel="noopener">KXBILLS-EFTA2</a><span class="muted">KXBILLS · elections</span>YES<span class="num">0.95</span>YES<span class="num">0.0034</span><span class="num pos">$0.0466</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBILLS-EFTA2" target="_blank" rel="noopener">demo API</a> · markets.json</span></tr>
+</tbody>
+</table></div>
+<p class="note">Entry ordering key: entry ordered by resolved_ts (final observed price; ordering key only).</p>
+
+<h2 id="H-Z-2">H-Z-2 — <span class="verdict not-supported">NOT SUPPORTED</span></h2>
+<p><strong>Claim:</strong> <span class="muted">Catalyst-less &gt;= $0.10 quote_mid swings confirmed by a two-sided book are overreactions; fading them to settlement has positive fee-adjusted expectancy.</span></p>
+<p class="note"><strong>Universe:</strong> alerts.json: basis=quote_mid, |delta|&gt;=0.10, no catalysts, two-sided stored book, final result known · sources: <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">kalshi.com/docs/kalshi-fee-schedule.pdf</a> · <a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">docs.kalshi.com/getting_started/fee_rounding</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">docs.kalshi.com/api-reference/market/get-markets</a></p>
+<h3>Statistics <span class="tag ">derived from committed trades</span></h3>
+<div class="tablewrap"><table class="sortable">
+<thead><tr><th>Metric</th><th>Value</th><th>Kind</th><th>Source</th></tr></thead>
+<tbody>
+<tr>n (closed trades)13<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>Wins / win rate7 / 53.8%<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>Mean entry price0.3415<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>Mean net / total net$0.1840 / $2.3926<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>Permutation (sign-flip)p=0.108789 (10,000 draws, seed 20261218, mean &gt; 0 (sign-flip))<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-043a4aeb/HYPOTHESIS.md" target="_blank" rel="noopener">pre-reg</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">output</a></tr>
+<tr>Bootstrap 95% CI[$-0.0822, $0.4460] (10,000 draws, seed 20261219)<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>Walk-forward (2 folds)A n=7 mean $0.2553 · B n=6 mean $0.1009 → pass<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>LOEO (leave-one-event-out)8 events · min mean $0.0690 → pass<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>Concentration (HHI)0.2248 · top event KXBTCD-26DEC1514 → ok<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>Slippage sensitivity0¢ → $0.1840 · 1¢ → $0.1740 · 2¢ → $0.1640<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>Primary slippage used1¢<span class="tag ">pre-registered</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-043a4aeb/HYPOTHESIS.md" target="_blank" rel="noopener">HYPOTHESIS.md</a></tr>
+<tr>Guard exclusions0 rows (entry price outside [0.01, 0.99])<span class="tag ">policy</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-043a4aeb/HYPOTHESIS.md" target="_blank" rel="noopener">amendment</a></tr>
+</tbody>
+</table></div>
+<h3>Trade-level results (13 rows — every row linked to its official event)</h3>
+<div class="tablewrap"><table class="sortable">
+<thead><tr><th>Ticker (official event)</th><th>Event · topic</th><th>Side</th><th>Entry</th><th>Result</th><th>Fee</th><th>Net</th><th>Source</th></tr></thead>
+<tbody>
+<tr><a href="https://kalshi.com/events/KXBTCD-26DEC1503" target="_blank" rel="noopener">KXBTCD-26DEC1503-T44299.99</a><span class="muted">KXBTCD-26DEC1503 · crypto</span>NO<span class="num">0.48</span>NO<span class="num">0.0175</span><span class="num pos">$0.4975</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1503-T44299.99" target="_blank" rel="noopener">demo API</a> · alerts.json</span></tr>
+<tr><a href="https://kalshi.com/events/KXWTI-26DEC1614" target="_blank" rel="noopener">KXWTI-26DEC1614-T77.49</a><span class="muted">KXWTI-26DEC1614 · gas</span>YES<span class="num">0.09</span>NO<span class="num">0.0058</span><span class="num neg">-$0.0958</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1614-T77.49" target="_blank" rel="noopener">demo API</a> · alerts.json</span></tr>
+<tr><a href="https://kalshi.com/events/KXDIESELD-26DEC16" target="_blank" rel="noopener">KXDIESELD-26DEC16-T5.185</a><span class="muted">KXDIESELD-26DEC16 · gas</span>NO<span class="num">0.76</span>YES<span class="num">0.0130</span><span class="num neg">-$0.7680</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXDIESELD-26DEC16-T5.185" target="_blank" rel="noopener">demo API</a> · alerts.json</span></tr>
+<tr><a href="https://kalshi.com/events/KXBTCD-26DEC1514" target="_blank" rel="noopener">KXBTCD-26DEC1514-T45199.99</a><span class="muted">KXBTCD-26DEC1514 · crypto</span>NO<span class="num">0.15</span>NO<span class="num">0.0090</span><span class="num pos">$0.8410</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45199.99" target="_blank" rel="noopener">demo API</a> · alerts.json</span></tr>
+<tr><a href="https://kalshi.com/events/KXBTCD-26DEC1514" target="_blank" rel="noopener">KXBTCD-26DEC1514-T45299.99</a><span class="muted">KXBTCD-26DEC1514 · crypto</span>NO<span class="num">0.34</span>NO<span class="num">0.0159</span><span class="num pos">$0.6391</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45299.99" target="_blank" rel="noopener">demo API</a> · alerts.json</span></tr>
+<tr><a href="https://kalshi.com/events/KXBTCD-26DEC1514" target="_blank" rel="noopener">KXBTCD-26DEC1514-T45399.99</a><span class="muted">KXBTCD-26DEC1514 · crypto</span>YES<span class="num">0.20</span>NO<span class="num">0.0110</span><span class="num neg">-$0.2060</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45399.99" target="_blank" rel="noopener">demo API</a> · alerts.json</span></tr>
+<tr><a href="https://kalshi.com/events/KXBTCD-26DEC1514" target="_blank" rel="noopener">KXBTCD-26DEC1514-T45299.99</a><span class="muted">KXBTCD-26DEC1514 · crypto</span>NO<span class="num">0.48</span>NO<span class="num">0.0175</span><span class="num pos">$0.4975</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1514-T45299.99" target="_blank" rel="noopener">demo API</a> · alerts.json</span></tr>
+<tr><a href="https://kalshi.com/events/KXAAAGASD-26DEC16" target="_blank" rel="noopener">KXAAAGASD-26DEC16-3.3800</a><span class="muted">KXAAAGASD-26DEC16 · gas</span>YES<span class="num">0.29</span>NO<span class="num">0.0145</span><span class="num neg">-$0.3045</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC16-3.3800" target="_blank" rel="noopener">demo API</a> · alerts.json</span></tr>
+<tr><a href="https://kalshi.com/events/KXNATGASD-26DEC1517" target="_blank" rel="noopener">KXNATGASD-26DEC1517-T3.355</a><span class="muted">KXNATGASD-26DEC1517 · gas</span>NO<span class="num">0.71</span>NO<span class="num">0.0145</span><span class="num pos">$0.2755</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXNATGASD-26DEC1517-T3.355" target="_blank" rel="noopener">demo API</a> · alerts.json</span></tr>
+<tr><a href="https://kalshi.com/events/KXBTCD-26DEC1515" target="_blank" rel="noopener">KXBTCD-26DEC1515-T45399.99</a><span class="muted">KXBTCD-26DEC1515 · crypto</span>NO<span class="num">0.35</span>NO<span class="num">0.0161</span><span class="num pos">$0.6289</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1515-T45399.99" target="_blank" rel="noopener">demo API</a> · alerts.json</span></tr>
+<tr><a href="https://kalshi.com/events/KXBTCD-26DEC1515" target="_blank" rel="noopener">KXBTCD-26DEC1515-T45399.99</a><span class="muted">KXBTCD-26DEC1515 · crypto</span>NO<span class="num">0.17</span>NO<span class="num">0.0097</span><span class="num pos">$0.8253</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1515-T45399.99" target="_blank" rel="noopener">demo API</a> · alerts.json</span></tr>
+<tr><a href="https://kalshi.com/events/KXNATGASD-26DEC1517" target="_blank" rel="noopener">KXNATGASD-26DEC1517-T3.355</a><span class="muted">KXNATGASD-26DEC1517 · gas</span>YES<span class="num">0.24</span>NO<span class="num">0.0130</span><span class="num neg">-$0.2580</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXNATGASD-26DEC1517-T3.355" target="_blank" rel="noopener">demo API</a> · alerts.json</span></tr>
+<tr><a href="https://kalshi.com/events/KXWTI-26DEC1714" target="_blank" rel="noopener">KXWTI-26DEC1714-T75.99</a><span class="muted">KXWTI-26DEC1714 · gas</span>NO<span class="num">0.17</span>YES<span class="num">0.0099</span><span class="num neg">-$0.1799</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1714-T75.99" target="_blank" rel="noopener">demo API</a> · alerts.json</span></tr>
+</tbody>
+</table></div>
+<p class="note">Entry ordering key: resolved time.</p>
+
+<h2 id="H-Z-3">H-Z-3 — <span class="verdict insufficient-sample">INSUFFICIENT_SAMPLE</span></h2>
+<p><strong>Claim:</strong> <span class="muted">When same-timestamp YES-mid sums across &gt;= 3 legs of a resolved event reach &gt;= 1.05, the richest leg is overpriced; buying NO on it has positive fee-adjusted expectancy.</span></p>
+<p class="note"><strong>Universe:</strong> engine-state history grouped by (event, ts); first qualifying ts per event · sources: <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">kalshi.com/docs/kalshi-fee-schedule.pdf</a> · <a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">docs.kalshi.com/getting_started/fee_rounding</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">docs.kalshi.com/api-reference/market/get-markets</a></p>
+<h3>Statistics <span class="tag ">derived from committed trades</span></h3>
+<div class="tablewrap"><table class="sortable">
+<thead><tr><th>Metric</th><th>Value</th><th>Kind</th><th>Source</th></tr></thead>
+<tbody>
+<tr>n (closed trades)3<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>Wins / win rate2 / 66.7%<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>Mean entry price0.0433<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>Mean net / total net$0.6204 / $1.8612<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>Permutation (sign-flip)p=0.242876 (10,000 draws, seed 20261218, mean &gt; 0 (sign-flip))<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-043a4aeb/HYPOTHESIS.md" target="_blank" rel="noopener">pre-reg</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">output</a></tr>
+<tr>Bootstrap 95% CI[$-0.0534, $0.9573] (10,000 draws, seed 20261219)<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>Walk-forward (2 folds)A n=2 mean $0.4520 · B n=1 mean $0.9573 → pass<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>LOEO (leave-one-event-out)3 events · min mean $0.4520 → pass<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>Concentration (HHI)0.4740 · top event KXBTCD-26DEC1517 → FLAG >0.25<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>Slippage sensitivity0¢ → $0.6204 · 1¢ → $0.6104 · 2¢ → $0.6004<span class="tag ">derived</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+<tr>Primary slippage used1¢<span class="tag ">pre-registered</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-043a4aeb/HYPOTHESIS.md" target="_blank" rel="noopener">HYPOTHESIS.md</a></tr>
+<tr>Guard exclusions0 rows (entry price outside [0.01, 0.99])<span class="tag ">policy</span><a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-043a4aeb/HYPOTHESIS.md" target="_blank" rel="noopener">amendment</a></tr>
+</tbody>
+</table></div>
+<h3>Trade-level results (3 rows — every row linked to its official event)</h3>
+<div class="tablewrap"><table class="sortable">
+<thead><tr><th>Ticker (official event)</th><th>Event · topic</th><th>Side</th><th>Entry</th><th>Result</th><th>Fee</th><th>Net</th><th>Source</th></tr></thead>
+<tbody>
+<tr><a href="https://kalshi.com/events/KXBTCD-26DEC1517" target="_blank" rel="noopener">KXBTCD-26DEC1517-T40999.99</a><span class="muted">KXBTCD-26DEC1517 · crypto</span>NO<span class="num">0.04</span>NO<span class="num">0.0027</span><span class="num pos">$0.9573</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1517-T40999.99" target="_blank" rel="noopener">demo API</a> · engine-state.history</span></tr>
+<tr><a href="https://kalshi.com/events/KXWTI-26DEC1614" target="_blank" rel="noopener">KXWTI-26DEC1614-T76.49</a><span class="muted">KXWTI-26DEC1614 · gas</span>NO<span class="num">0.04</span>NO<span class="num">0.0027</span><span class="num pos">$0.9573</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1614-T76.49" target="_blank" rel="noopener">demo API</a> · engine-state.history</span></tr>
+<tr><a href="https://kalshi.com/events/KXWTI-26DEC1714" target="_blank" rel="noopener">KXWTI-26DEC1714-T77.99</a><span class="muted">KXWTI-26DEC1714 · gas</span>NO<span class="num">0.05</span>YES<span class="num">0.0034</span><span class="num neg">-$0.0534</span><span class="src"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC1714-T77.99" target="_blank" rel="noopener">demo API</a> · engine-state.history</span></tr>
+</tbody>
+</table></div>
+<p class="note">Entry ordering key: resolved time.</p>
+<h2>Slippage sensitivity (mean net per trade)</h2>
+<div class="tablewrap"><table class="sortable">
+<thead><tr><th>Slippage assumption</th><th>H-Z-1</th><th>H-Z-2</th><th>H-Z-3</th></tr></thead>
+<tbody>
+<tr>0¢<span class="num neg">-$0.4102</span><span class="num pos">$0.1840</span><span class="num pos">$0.6204</span></tr>
+<tr>1¢ (primary)<span class="num neg">-$0.4202</span><span class="num pos">$0.1740</span><span class="num pos">$0.6104</span></tr>
+<tr>2¢<span class="num neg">-$0.4302</span><span class="num pos">$0.1640</span><span class="num pos">$0.6004</span></tr>
+</tbody>
+</table></div>
+<h2>Robustness critique</h2>
+<ul class="tight">
+  <li><strong>H-Z-1 (REJECTED):</strong> mean net is negative at every slippage level, walk-forward and LOEO both fail, and the sign-flip p=0.9996 says the sample actively contradicts the claim. The three guard-excluded rows (last&gt;0.99) all settled YES, so the exclusion makes the rejection <em>more</em> conservative, not less — the rejection stands with or without them.</li>
+  <li><strong>H-Z-2 (NOT SUPPORTED):</strong> mean is positive (+$0.1840) but p=0.108789 ≥ 0.05 — underpowered, not evidence of edge. The catalyst/news confirmation required by the claim cannot be checked inside an offline snapshot loop, so every forward H-Z-2-F trade carries deviation flag F-043-02.</li>
+  <li><strong>H-Z-3 (INSUFFICIENT_SAMPLE):</strong> n=3 &lt; 10 despite 100 qualifying event groups existing in history — the gap is per-event 24h-window and cap constraints, not a profit verdict. HHI=0.474 also trips the &gt;0.25 concentration flag; one event dominates.</li>
+  <li><strong>Multiple comparisons:</strong> three hypotheses were pre-registered; no post-hoc hypotheses were added, and thresholds were never edited after seeing results (commit chain proves it — see <a href="verification.html">Verification</a>).</li>
+  <li><strong>Costs:</strong> every net is after the official taker fee at 1¢ primary slippage; at 2¢ slippage no hypothesis improves.</li>
+</ul>
+<h2>Comparison with prior sessions (context only)</h2>
+<div class="tablewrap"><table class="sortable">
+<thead><tr><th>Ref</th><th>Hypothesis (prior session)</th><th>Closed</th><th>Verdict</th><th>Source</th></tr></thead>
+<tbody>
+<tr><strong>prior-1</strong><span class="muted">[object Object]</span>[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object]NOT SUPPORTED — negative expected value after costs on recorded data<a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/report.json" target="_blank" rel="noopener">report.json</a></tr>
+<tr><strong>prior-2</strong><span class="muted">[object Object]</span>[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object]NOT SUPPORTED — negative expected value after costs on recorded data<a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/report.json" target="_blank" rel="noopener">report.json</a></tr>
+<tr><strong>prior-3</strong><span class="muted">[object Object]</span>NOT TESTABLE — 0 trades passed the pre-registered rule on recorded data (data gap, not a profit verdict)<a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/strategy-lab/report.json" target="_blank" rel="noopener">report.json</a></tr>
+</tbody>
+</table></div>
+<p class="note">Prior verdicts belong to their own sessions and pre-registrations; this session neither re-runs nor overrules them. Cross-links: <a href="../session-eed557b7/verification.html" target="_blank" rel="noopener">eed557b7 verification</a> · <a href="../kalshi-live/strategy-lab.html" target="_blank" rel="noopener">live desk strategy lab</a>.</p>
+</main>
+<footer class="site">
+  Data as of <strong>2026-12-18T07:44:35.057Z</strong> · generated by <code>scripts/session-043a4aeb/build-site.mjs</code><br>
+  Official sources: <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">fee schedule PDF</a> · <a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">fee rounding</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">get markets</a> · <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments</a><br>
+  <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/" target="_blank" rel="noopener">Repository</a> · <a href="verification.html">How every row was verified</a> · <a href="flagged.html">Flagged items</a>
+</footer>
+</body>
+</html>

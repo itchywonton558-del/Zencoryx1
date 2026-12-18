@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limitations · Zencoryx1 Kalshi Demo</title>
+<meta name="description" content="Session 043a4aeb: pre-registered Kalshi demo hypotheses, deterministic lab, 24/7 paper-trading loop. No strategy claimed profitable.">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="site">
+  <div class="brandrow">
+    <span class="brand">Zencoryx1 · Kalshi Demo Research<small>session 043a4aeb</small></span>
+    <span class="src">paper trading only — no orders placed</span>
+  </div>
+  <nav class="pages">
+    <a href="index.html">Home</a>
+    <a href="executive-summary.html">Executive Summary</a>
+    <a href="analysis.html">Analysis</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="flagged.html">Flagged for Review</a>
+    <a href="limitations.html" class="active" aria-current="page">Limitations</a>
+    <a href="interactivity.html">Interactivity</a>
+    <a href="verification.html">Verification</a>
+  </nav>
+</header>
+<main class="wrap">
+
+<h1>Connected-Tools Limitations &amp; Manual Review</h1>
+<p class="muted">What each connector can and cannot verify for this project, and what a human must check by hand.</p>
+<h2>Connected tools</h2>
+<div class="tablewrap"><table class="sortable">
+<thead><tr><th>Tool</th><th>Status</th><th>Impact on verification</th><th>Manual review step</th><th>Link</th></tr></thead>
+<tbody>
+<tr>githubunsupported (CLI instead)GitHub connector is not offered; all git/gh operations run through the sandbox CLI with configured auth.Verify PRs/merges via the repository Actions tab and COORDINATION.md records.<a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md" target="_blank" rel="noopener">COORDINATION.md</a></tr>
+<tr>vercelconnected (read-only)Deployment-status checks for the relay/site projects (read-only inspection).Confirm production URL and latest deployment in the Vercel dashboard after merge.—</tr>
+<tr>supabasenot connectedNo database reads/writes verified; migrations and functions in supabase/ are untouched by this session.Review supabase/ migrations manually if database state matters.—</tr>
+<tr>linearnot connectedNo issue-tracker sync; task state lives only in COORDINATION.md.Cross-check task claims against GitHub issues manually.—</tr>
+<tr>notionnot connectedNo document sync; nothing in this session was written to or read from Notion.If a Notion mirror exists, treat it as unverified.—</tr>
+<tr>google_docs / google_sheetsnot connectedNo spreadsheets or docs verified; all tables here derive from committed JSON.Ask the owner for any sheet-based source and re-verify rows manually.—</tr>
+</tbody>
+</table></div>
+<h2>Standing limitations</h2>
+<div class="tablewrap"><table class="sortable">
+<thead><tr><th>Area</th><th>Limitation</th><th>Reference</th></tr></thead>
+<tbody>
+<tr>ExecutionPaper/simulated only. Issue #118 / F-B3-3 requires deliberate opt-in (dispatch input + repository variables + rotated keys) before any workflow may submit a demo order. This session added no order path.<a href="../kalshi-live/index.html" target="_blank" rel="noopener">prior execution gates</a></tr>
+<tr>Network egressThe sandbox blocks *.kalshi.co from shell commands; live REST probes were performed through the page-fetch tool, and CI runs fully offline against committed snapshots.<a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">official environments</a></tr>
+<tr>Data freshnessSettlements depend on the collector committing newer data/live snapshots; between collector commits the loop re-evaluates the same snapshot (material-change gate skips quiet cycles).<a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">markets API doc</a></tr>
+<tr>WebSocketNot used: demo WS egress is blocked in the sandbox and no session workflow subscribes to ticks. Swing detection uses REST snapshot mids.<a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">environments</a></tr>
+<tr>Account dataRead-only public relay projection (see F-043-04); no credentials are used by this session anywhere.<a href="https://zencoryx1-kalshi-relay.vercel.app/api/account/summary" target="_blank" rel="noopener">relay</a></tr>
+<tr>ScopeStocks / perps / futures / commodities are covered only insofar as the committed snapshot contains those Kalshi series (KXWTI commodity, KXBTCY crypto, equity-index-linked series). No broker outside Kalshi is tracked.<a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">series list</a></tr>
+<tr>Statistical powerAll three verdicts rest on n=27 / 13 / 3 — small samples. Nothing here generalizes beyond the recorded snapshot.<a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/session-043a4aeb/lab-results.json" target="_blank" rel="noopener">lab-results.json</a></tr>
+</tbody>
+</table></div>
+<h2>What is verified anyway</h2>
+<ul class="tight">
+  <li>Every market row on this site links to an official Kalshi event page and demo REST URL — see <a href="verification.html">Verification</a>.</li>
+  <li>Fee math is reconciled against the live-observed demo fee ($0.0674 on 5 @ $0.26) and tested in CI.</li>
+  <li>Determinism: the lab output is commit-locked (<code>b51a1cf</code> → <code>1321719</code>) and re-checked every cycle.</li>
+</ul>
+</main>
+<footer class="site">
+  Data as of <strong>2026-12-18T07:44:35.057Z</strong> · generated by <code>scripts/session-043a4aeb/build-site.mjs</code><br>
+  Official sources: <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">fee schedule PDF</a> · <a href="https://docs.kalshi.com/getting_started/fee_rounding" target="_blank" rel="noopener">fee rounding</a> · <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">get markets</a> · <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments</a><br>
+  <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/" target="_blank" rel="noopener">Repository</a> · <a href="verification.html">How every row was verified</a> · <a href="flagged.html">Flagged items</a>
+</footer>
+</body>
+</html>
