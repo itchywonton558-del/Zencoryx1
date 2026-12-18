@@ -10,7 +10,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
+import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import {
   LIMITS,
@@ -163,12 +164,22 @@ test('marketTradable only allows active/open markets', () => {
 // ---------------------------------------------------------------------------
 // CLI tests against a temporary fixture tree (no repo data/, no network orders)
 // ---------------------------------------------------------------------------
-function makeFixture({ alertTs, bookFetchedAt, book }) {
+function makeFixture({ alertTs, bookFetchedAt, book, baseUrl = null }) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zcx-safety-'));
   fs.mkdirSync(path.join(dir, 'scripts/kalshi'), { recursive: true });
   fs.mkdirSync(path.join(dir, 'data/live'), { recursive: true });
   fs.mkdirSync(path.join(dir, 'data/strategy-lab'), { recursive: true });
-  fs.copyFileSync(SCRIPT, path.join(dir, 'scripts/kalshi/demo-trade.mjs'));
+  const copiedScript = path.join(dir, 'scripts/kalshi/demo-trade.mjs');
+  if (baseUrl) {
+    // Test-only copy: preserve the production file's hard-coded demo host while
+    // directing this fixture to an asynchronous loopback mock exchange.
+    const source = fs.readFileSync(SCRIPT, 'utf8');
+    const needle = "const DEMO_BASE = 'https://external-api.demo.kalshi.co/trade-api/v2';";
+    assert.ok(source.includes(needle), 'fixture must replace the exact demo base');
+    fs.writeFileSync(copiedScript, source.replace(needle, `const DEMO_BASE = ${JSON.stringify(baseUrl)};`));
+  } else {
+    fs.copyFileSync(SCRIPT, copiedScript);
+  }
   const ticker = 'KXSAFE-26DEC31-T50';
   const market = {
     ticker, event_ticker: 'KXSAFE-26DEC31', topic: 'crypto', title: 'Safety fixture market',
@@ -196,6 +207,52 @@ function runCli(dir, args, env = {}) {
   return execFileSync(process.execPath, [path.join(dir, 'scripts/kalshi/demo-trade.mjs'), ...args], { env: clean, encoding: 'utf8' });
 }
 
+const execFileAsync = promisify(execFile);
+function runCliAsync(dir, args, env = {}) {
+  const clean = { PATH: process.env.PATH, HOME: process.env.HOME, ...env };
+  return execFileAsync(process.execPath, [path.join(dir, 'scripts/kalshi/demo-trade.mjs'), ...args], { env: clean, encoding: 'utf8' });
+}
+
+async function startMockExchange({ publicKey, failAccount = false, receivedOrders = [] }) {
+  const http = await import('node:http');
+  const server = http.createServer((req, res) => {
+    let raw = '';
+    req.on('data', (chunk) => { raw += chunk; });
+    req.on('end', () => {
+      const url = new URL(req.url, 'http://127.0.0.1');
+      const ts = req.headers['kalshi-access-timestamp'];
+      const sig = req.headers['kalshi-access-signature'];
+      const message = Buffer.from(`${ts}${req.method}${url.pathname}`, 'utf8');
+      const verified = sig && crypto.verify(null, message, publicKey, Buffer.from(sig, 'base64'));
+      res.setHeader('Content-Type', 'application/json');
+      if (!verified) { res.writeHead(401); res.end(JSON.stringify({ code: 'bad_sig' })); return; }
+      if (failAccount && url.pathname === '/trade-api/v2/portfolio/balance') {
+        res.writeHead(500); res.end(JSON.stringify({ code: 'mock_account_unavailable' })); return;
+      }
+      if (req.method === 'GET' && url.pathname === '/trade-api/v2/portfolio/balance') {
+        res.end(JSON.stringify({ balance: 150000, balance_dollars: '1500.0000' })); return;
+      }
+      if (req.method === 'GET' && url.pathname === '/trade-api/v2/portfolio/positions') {
+        res.end(JSON.stringify({ market_positions: [] })); return;
+      }
+      if (req.method === 'GET' && url.pathname === '/trade-api/v2/portfolio/orders') {
+        res.end(JSON.stringify({ orders: [] })); return;
+      }
+      if (req.method === 'POST' && url.pathname === '/trade-api/v2/portfolio/events/orders') {
+        const body = JSON.parse(raw);
+        receivedOrders.push(body);
+        res.writeHead(201);
+        res.end(JSON.stringify({ order_id: 'mock-order-1', client_order_id: body.client_order_id, fill_count: '0.00', remaining_count: body.count, ts_ms: Date.now() }));
+        return;
+      }
+      res.writeHead(404); res.end(JSON.stringify({ code: 'not_found' }));
+    });
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const baseUrl = `http://127.0.0.1:${server.address().port}/trade-api/v2`;
+  return { server, baseUrl, close: () => new Promise((resolve) => server.close(resolve)) };
+}
+
 test('CLI dry-run: fresh alert with fresh two-sided book records one lane only, re-priced at the implied ask', () => {
   const dir = makeFixture({ alertTs: nowSec() - 10, bookFetchedAt: nowSec() - 5, book: goodBook });
   const out = runCli(dir, ['--dry-run']);
@@ -205,9 +262,13 @@ test('CLI dry-run: fresh alert with fresh two-sided book records one lane only, 
   const e = ledger.ledger[0];
   assert.equal(e.strategy, 'demo-swing-fade');
   assert.equal(e.status, 'dry-run');
-  // Up-swing fade buys NO at 1 - bestYesBid = 0.40 (book-implied NO ask).
+  // Up-swing fade buys NO at 1 - bestYesBid = 0.40. V2 sells YES at
+  // the complementary 0.60; the economic and book prices must not be conflated.
   assert.equal(e.economic_side, 'no');
-  assert.equal(e.yes_price, 0.4);
+  assert.equal(e.outcome_price, 0.4);
+  assert.equal(e.yes_price, 0.6);
+  assert.equal(e.v2_payload.side, 'ask');
+  assert.equal(e.v2_payload.price, '0.6000');
   assert.ok(e.quote.available >= e.count);
   assert.ok(ledger.blocked.some((b) => b.reasons.includes('opposing-lane-skipped')), 'momentum lane recorded as skipped');
   assert.equal(ledger.execution.requested, 'read-only');
@@ -255,7 +316,10 @@ test('CLI dry-run: one thin side still allows the other lane once (fallback with
   assert.equal(ledger.ledger.length, 1);
   assert.equal(ledger.ledger[0].strategy, 'demo-swing-momentum');
   assert.equal(ledger.ledger[0].economic_side, 'yes');
+  assert.equal(ledger.ledger[0].outcome_price, 0.62);
   assert.equal(ledger.ledger[0].yes_price, 0.62); // 1 - bestNoBid 0.38
+  assert.equal(ledger.ledger[0].v2_payload.side, 'bid');
+  assert.equal(ledger.ledger[0].v2_payload.price, '0.6200');
   assert.ok(ledger.blocked.some((b) => b.strategy === 'demo-swing-fade' && b.reasons.includes('insufficient-depth')));
 });
 
@@ -269,37 +333,61 @@ test('CLI: --place WITHOUT KALSHI_ALLOW_DEMO_ORDERS=1 never submits (double opt-
   assert.equal(ledger.ledger[0].order_id, null);
 });
 
-test('CLI: place mode with unreadable account fails closed (no POST, blocked-by-gate)', () => {
-  const { privateKey } = crypto.generateKeyPairSync('ed25519');
+test('CLI: loopback V2 POST uses complementary YES price for economic NO', async () => {
+  const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519');
   const pem = privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
-  const dir = makeFixture({ alertTs: nowSec() - 10, bookFetchedAt: nowSec() - 5, book: goodBook });
-  // Unroutable demo base is impossible (hard-coded), so the fetch to the demo
-  // host with a fake key fails or 401s — either way the account reads are
-  // incomplete and the fail-closed gate must block execution.
-  let out = '';
+  const receivedOrders = [];
+  const mock = await startMockExchange({ publicKey, receivedOrders });
   try {
-    out = runCli(dir, ['--place'], {
-      KALSHI_DEMO_KEY_ID: 'fake-key-id-for-test',
+    const dir = makeFixture({ alertTs: nowSec() - 10, bookFetchedAt: nowSec() - 5, book: goodBook, baseUrl: mock.baseUrl });
+    await runCliAsync(dir, ['--place'], {
+      KALSHI_DEMO_KEY_ID: 'ephemeral-loopback-key',
       KALSHI_DEMO_PRIVATE_KEY: pem,
       KALSHI_ALLOW_DEMO_ORDERS: '1',
     });
-  } catch (e) {
-    out = String(e.stdout || '') + String(e.stderr || '');
+    assert.equal(receivedOrders.length, 1, 'exactly one mock order, no external request');
+    assert.equal(receivedOrders[0].side, 'ask');
+    assert.equal(receivedOrders[0].price, '0.6000');
+    assert.equal(receivedOrders[0].count, '2.00');
+    const ledger = JSON.parse(fs.readFileSync(path.join(dir, 'data/live/demo-trades.json'), 'utf8'));
+    assert.equal(ledger.ledger[0].outcome_price, 0.4);
+    assert.equal(ledger.ledger[0].yes_price, 0.6);
+    assert.deepEqual(ledger.ledger[0].v2_payload, receivedOrders[0]);
+    assert.equal(ledger.ledger[0].status, 'submitted');
+  } finally {
+    await mock.close();
   }
-  const ledger = JSON.parse(fs.readFileSync(path.join(dir, 'data/live/demo-trades.json'), 'utf8'));
-  assert.equal(ledger.ledger.length, 1, 'intent recorded');
-  const e = ledger.ledger[0];
-  assert.equal(e.status, 'blocked-by-gate', 'no order was submitted');
-  assert.equal(e.order_id, null);
-  assert.match(ledger.execution.blocked || '', /^account-read-incomplete/);
-  assert.equal(ledger.execution.accountStateOk, false);
-  assert.equal(ledger.mode, 'read-only', 'mode downgraded after the gate');
-  const account = JSON.parse(fs.readFileSync(path.join(dir, 'data/live/demo-account.json'), 'utf8'));
-  assert.equal(account.execution.accountStateOk, false);
-  assert.equal(account.reads.balance && account.reads.positions && account.reads.orders, false);
-  // The private key must never appear in any output file.
-  for (const f of ['data/live/demo-trades.json', 'data/live/demo-account.json']) {
-    assert.ok(!fs.readFileSync(path.join(dir, f), 'utf8').includes('BEGIN PRIVATE KEY'));
+});
+
+test('CLI: loopback account failure fails closed with zero POST', async () => {
+  const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519');
+  const pem = privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
+  const receivedOrders = [];
+  const mock = await startMockExchange({ publicKey, failAccount: true, receivedOrders });
+  try {
+    const dir = makeFixture({ alertTs: nowSec() - 10, bookFetchedAt: nowSec() - 5, book: goodBook, baseUrl: mock.baseUrl });
+    await runCliAsync(dir, ['--place'], {
+      KALSHI_DEMO_KEY_ID: 'ephemeral-loopback-key',
+      KALSHI_DEMO_PRIVATE_KEY: pem,
+      KALSHI_ALLOW_DEMO_ORDERS: '1',
+    });
+    assert.equal(receivedOrders.length, 0);
+    const ledger = JSON.parse(fs.readFileSync(path.join(dir, 'data/live/demo-trades.json'), 'utf8'));
+    assert.equal(ledger.ledger.length, 1, 'intent recorded');
+    const e = ledger.ledger[0];
+    assert.equal(e.status, 'blocked-by-gate');
+    assert.equal(e.order_id, null);
+    assert.match(ledger.execution.blocked || '', /^account-read-incomplete/);
+    assert.equal(ledger.execution.accountStateOk, false);
+    assert.equal(ledger.mode, 'read-only');
+    const account = JSON.parse(fs.readFileSync(path.join(dir, 'data/live/demo-account.json'), 'utf8'));
+    assert.equal(account.execution.accountStateOk, false);
+    assert.equal(account.reads.balance, false);
+    for (const f of ['data/live/demo-trades.json', 'data/live/demo-account.json']) {
+      assert.ok(!fs.readFileSync(path.join(dir, f), 'utf8').includes('BEGIN PRIVATE KEY'));
+    }
+  } finally {
+    await mock.close();
   }
 });
 

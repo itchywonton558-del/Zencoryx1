@@ -1,0 +1,129 @@
+name: Session 1c3faa12 independent acceptance audit
+
+on:
+  push:
+    branches: ["arena/1c3faa12-zencoryx1", "main"]
+    paths:
+      - "scripts/session-1c3faa12/**"
+      - "tests/session-1c3faa12-*.test.mjs"
+      - "data/session-1c3faa12/**"
+      - "docs/session-1c3faa12/**"
+      - "scripts/kalshi/demo-trade.mjs"
+      - "scripts/strategy-lab/demo-trader.mjs"
+      - "scripts/strategy-lab/strategies.mjs"
+      - "scripts/strategy-lab/fees.mjs"
+      - "scripts/strategy-lab/test.mjs"
+      - "tests/lab-demo-trade.test.mjs"
+      - "tests/demo-runner-safety.test.mjs"
+      - ".github/workflows/session-1c3faa12.yml"
+      - "package-lock.json"
+      - "package.json"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "scripts/session-1c3faa12/**"
+      - "tests/session-1c3faa12-*.test.mjs"
+      - "data/session-1c3faa12/**"
+      - "docs/session-1c3faa12/**"
+      - "scripts/kalshi/demo-trade.mjs"
+      - "scripts/strategy-lab/demo-trader.mjs"
+      - "scripts/strategy-lab/strategies.mjs"
+      - "scripts/strategy-lab/fees.mjs"
+      - "scripts/strategy-lab/test.mjs"
+      - "tests/lab-demo-trade.test.mjs"
+      - "tests/demo-runner-safety.test.mjs"
+      - ".github/workflows/session-1c3faa12.yml"
+      - "package-lock.json"
+      - "package.json"
+  workflow_dispatch:
+    inputs:
+      sealed_batch:
+        description: "Optional sealed public-snapshot JSON; never paste credentials or private keys"
+        required: false
+        default: ""
+        type: string
+      expected_batch_sha256:
+        description: "Independently reviewed SHA-256 of the canonical sealed batch (required with sealed_batch)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: session-1c3faa12-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout read-only
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install pinned dependencies
+        run: npm ci
+
+      - name: Run combined repository QA
+        run: npm run check
+
+      - name: Reproduce frozen artifacts byte-for-byte
+        run: |
+          set -e
+          node scripts/session-1c3faa12/causal-replay.mjs --check
+          node scripts/session-1c3faa12/paper-harness.mjs --check
+          node scripts/session-1c3faa12/forward-ledger.mjs --check
+          node scripts/session-1c3faa12/build-report.mjs --check
+
+      - name: Run isolated causal, artifact, mock, forward, and report tests
+        run: node --test tests/session-1c3faa12-*.test.mjs
+
+      - name: Run corrected V2 and fail-closed execution regressions
+        run: |
+          set -e
+          node --test tests/lab-demo-trade.test.mjs tests/demo-runner-safety.test.mjs
+          node --test scripts/strategy-lab/test.mjs
+
+      - name: Validate optional sealed batch without network or repository writes
+        if: ${{ inputs.sealed_batch != '' }}
+        env:
+          SEALED_BATCH: ${{ inputs.sealed_batch }}
+          EXPECTED_BATCH_SHA256: ${{ inputs.expected_batch_sha256 }}
+        run: |
+          set -e
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import { canonicalBatchHash } from './scripts/session-1c3faa12/forward-ledger.mjs';
+          const expected = process.env.EXPECTED_BATCH_SHA256 || '';
+          if (!/^[0-9a-f]{64}$/.test(expected)) throw new Error('An independently reviewed 64-hex expected_batch_sha256 is required');
+          const batch = JSON.parse(process.env.SEALED_BATCH || '');
+          const actual = canonicalBatchHash(batch);
+          if (actual !== expected || batch.batchSha256 !== expected) throw new Error('Sealed batch does not match the independently supplied hash');
+          fs.writeFileSync(`${process.env.RUNNER_TEMP}/sealed-batch.json`, JSON.stringify(batch));
+          fs.copyFileSync('data/session-1c3faa12/forward-ledger.json', `${process.env.RUNNER_TEMP}/forward-ledger.json`);
+          console.log(`Reviewed batch hash: ${actual}`);
+          NODE
+          node scripts/session-1c3faa12/forward-ledger.mjs \
+            --input "$RUNNER_TEMP/sealed-batch.json" \
+            --out "$RUNNER_TEMP/forward-ledger.json"
+          node scripts/session-1c3faa12/forward-ledger.mjs \
+            --check --out "$RUNNER_TEMP/forward-ledger.json"
+
+      - name: Upload optional local forward result
+        if: ${{ success() && inputs.sealed_batch != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: session-1c3faa12-forward-${{ github.run_id }}
+          path: ${{ runner.temp }}/forward-ledger.json
+          if-no-files-found: error
+          retention-days: 7

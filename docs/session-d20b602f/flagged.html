@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flagged for Review — session d20b602f</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="brand">Zencoryx1 · <span>trade intelligence</span> · session d20b602f</div>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="analysis.html">Trade analysis</a>
+    <a href="candidate.html">Candidate strategy</a>
+    <a href="robustness.html">Robustness &amp; challenges</a>
+    <a href="verification.html">Verification</a>
+    <a href="limitations.html">Limitations</a>
+    <a class="active" href="flagged.html">Flagged for Review</a>
+    <a href="../../index.html">Repo home</a>
+  </nav>
+</header>
+<main>
+  <h1>Flagged for Review</h1>
+  <p class="lead">Unverified items, open risks and irregularities found by session d20b602f. None of these block the site; all are here so the owner can review after the site is live and request changes.</p>
+
+  <h2>Open flags</h2>
+  <table>
+    <thead><tr><th>ID</th><th>Severity</th><th>Item</th><th>Detail</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="mono">F-01</td><td><span class="badge warn">MEDIUM</span></td>
+        <td>Demo Ed25519 key pasted in chat remains exposed</td>
+        <td>Carry-forward across sessions: the demo API key material repeated in the original project prompt is treated as compromised. It was not copied into any tracked file this session (scanned), and no authenticated call was made. <strong>Owner action: rotate/revoke the demo keypair.</strong> Rotation status is unverifiable from the integration token (secrets read-back returns 403).</td>
+        <td>COORDINATION.md F-01 · <a class="ext" href="https://docs.kalshi.com/getting_started/api_keys">Kalshi API keys</a></td>
+      </tr>
+      <tr>
+        <td class="mono">F-D-01</td><td><span class="badge warn">MEDIUM</span></td>
+        <td>H-D-1/H-D-2 verdicts NOT ROBUST + LOW_N</td>
+        <td>4 settled trades only (pre-registered minimum 30); permutation gate p=0.0639. The positive mean (+$0.35/contract) is <strong>not</strong> an established edge. Blank where unverified: no claim is made about future performance.</td>
+        <td><a class="ext" href="data/results.json">results.json</a></td>
+      </tr>
+      <tr>
+        <td class="mono">F-D-02</td><td><span class="badge warn">MEDIUM</span></td>
+        <td>Positive trades cluster in one instrument family</td>
+        <td>All 4 qualifying trades are KXAAAGASD daily gas thresholds — mechanism vs instrument luck cannot be separated at this sample size.</td>
+        <td><a class="ext" href="data/results.json">results.json</a></td>
+      </tr>
+      <tr>
+        <td class="mono">F-D-03</td><td><span class="badge warn">MEDIUM</span></td>
+        <td>Repeated-looks risk on the frozen rule</td>
+        <td>The 24/7 pipeline re-tests H-D-1 as data accrues; any future upgrade to SUPPORTED must survive the multiple-testing discount described in challenge C-03.</td>
+        <td><a class="ext" href="data/challenge-log.json">challenge-log.json</a></td>
+      </tr>
+      <tr>
+        <td class="mono">F-D-04</td><td><span class="badge bad">HIGH</span></td>
+        <td>Connector state regression (5 of 7 disconnected)</td>
+        <td>Supabase, Linear, Notion, Google Docs, Google Sheets were enabled on 2026-12-15 and are disconnected on 2026-12-18. Cross-app records are stale; owner may want to reconnect or accept the GitHub-only mode the brief prefers.</td>
+        <td><a href="limitations.html">limitations log</a></td>
+      </tr>
+      <tr>
+        <td class="mono">F-D-05</td><td><span class="badge mute">INFO</span></td>
+        <td>Publish-race failure in another session's scheduled workflow</td>
+        <td><code>session-79dbc82d.yml</code> run 50247163046 failed at "Publish refreshed evidence to main" (push race with [skip ci] snapshot commits). Diagnosed and logged in COORDINATION.md D-1 for the owning session; their files were not edited. This session's own workflow uses a retry loop.</td>
+        <td>GitHub Actions run 50247163046</td>
+      </tr>
+      <tr>
+        <td class="mono">F-D-06</td><td><span class="badge mute">INFO</span></td>
+        <td>Unverified by design (left blank)</td>
+        <td>Production-account performance: blank (no authenticated call). Demo fill quality for the strategy rows: blank (offline replay only). Series fee multipliers for series not legible in the fee schedule extract: defaulted to M=1 per the official general rule and labelled <code>default-1</code> per row.</td>
+        <td><a href="verification.html">verification matrix</a></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Full challenge log</h2>
+  <p>The complete machine-regenerated critique (10 items, 3 high severity) with evidence links is on the
+    <a href="robustness.html">Robustness &amp; challenges</a> page and in
+    <a class="ext" href="data/challenge-log.json">challenge-log.json</a>.</p>
+
+  <h2>How to request changes</h2>
+  <p>Open an issue or PR in
+    <a class="ext" href="https://github.com/itchywonton558-del/Zencoryx1">the repository</a> referencing the flag ID above;
+    the maintained log on the <a href="limitations.html">Limitations</a> page records every resolution.</p>
+</main>
+<footer class="site">Flags are informational and non-blocking, per the project brief. Nothing on this page is financial advice.</footer>
+</body>
+</html>

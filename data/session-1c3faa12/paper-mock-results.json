@@ -1,0 +1,322 @@
+{
+  "version": 1,
+  "mode": "deterministic_in_memory_paper_mock",
+  "networkRequests": 0,
+  "authenticatedCalls": 0,
+  "realOrders": 0,
+  "pass": true,
+  "summary": {
+    "cases": 5,
+    "syntheticRoundTrips": 2,
+    "syntheticNetPnlEach": 0.09,
+    "accountBalance": null,
+    "accountRealizedPnl": null,
+    "note": "Synthetic mock accounting only; blank account fields are intentional and no profitability inference is allowed."
+  },
+  "cases": [
+    {
+      "id": "paper_yes_round_trip",
+      "synthetic": true,
+      "payload": {
+        "ticker": "SYNTHETIC-YES",
+        "client_order_id": "zcx1c3-paper-a00000000000",
+        "side": "bid",
+        "count": "1.00",
+        "price": "0.9000",
+        "time_in_force": "fill_or_kill",
+        "self_trade_prevention_type": "taker_at_cross",
+        "post_only": false,
+        "cancel_order_on_pause": false,
+        "reduce_only": false,
+        "subaccount": 0,
+        "exchange_index": 0
+      },
+      "submitted": {
+        "accepted": true,
+        "order_id": "paper-local-1",
+        "fill_count": "1.00",
+        "remaining_count": "0.00",
+        "average_fill_price": "0.9000",
+        "average_fee_paid": "0.010000",
+        "ts_ms": 1000,
+        "paper": true
+      },
+      "idempotentReplay": true,
+      "earlySettlementRejected": true,
+      "settled": {
+        "accepted": true,
+        "payout": 1,
+        "netPnl": 0.09,
+        "cash": 0.09,
+        "orderId": "paper-local-1"
+      },
+      "reconciliation": {
+        "balanced": true,
+        "cash": 0.09,
+        "expectedCash": 0.09,
+        "openPaperPositions": 0,
+        "submitAttempts": 2,
+        "acceptedOrders": 1,
+        "realOrders": 0,
+        "networkRequests": 0
+      },
+      "reasonLedger": [
+        {
+          "sequence": 1,
+          "mode": "in_memory_paper_mock",
+          "type": "paper_fill",
+          "reasonCode": "yes_bid_matched",
+          "ticker": "SYNTHETIC-YES",
+          "orderId": "paper-local-1",
+          "economicSide": "yes",
+          "economicPrice": 0.9,
+          "yesFillPrice": 0.9,
+          "fee": 0.01,
+          "cash": -0.91,
+          "source": "synthetic orderbook; not an exchange response"
+        },
+        {
+          "sequence": 2,
+          "mode": "in_memory_paper_mock",
+          "type": "idempotent_replay",
+          "reasonCode": "same_client_order_id_no_new_fill",
+          "orderId": "paper-local-1"
+        },
+        {
+          "sequence": 3,
+          "mode": "in_memory_paper_mock",
+          "type": "settlement_rejected",
+          "reasonCode": "settlement_not_after_entry",
+          "ticker": "SYNTHETIC-YES"
+        },
+        {
+          "sequence": 4,
+          "mode": "in_memory_paper_mock",
+          "type": "paper_settlement",
+          "reasonCode": "recorded_synthetic_result_after_entry",
+          "ticker": "SYNTHETIC-YES",
+          "orderId": "paper-local-1",
+          "result": "yes",
+          "payout": 1,
+          "netPnl": 0.09,
+          "cash": 0.09,
+          "source": "synthetic result supplied directly to mock; never used for signal evaluation"
+        }
+      ]
+    },
+    {
+      "id": "paper_no_round_trip",
+      "synthetic": true,
+      "payload": {
+        "ticker": "SYNTHETIC-NO",
+        "client_order_id": "zcx1c3-paper-b00000000000",
+        "side": "ask",
+        "count": "1.00",
+        "price": "0.1000",
+        "time_in_force": "fill_or_kill",
+        "self_trade_prevention_type": "taker_at_cross",
+        "post_only": false,
+        "cancel_order_on_pause": false,
+        "reduce_only": false,
+        "subaccount": 0,
+        "exchange_index": 0
+      },
+      "submitted": {
+        "accepted": true,
+        "order_id": "paper-local-1",
+        "fill_count": "1.00",
+        "remaining_count": "0.00",
+        "average_fill_price": "0.1000",
+        "average_fee_paid": "0.010000",
+        "ts_ms": 1000,
+        "paper": true
+      },
+      "idempotentReplay": true,
+      "earlySettlementRejected": true,
+      "settled": {
+        "accepted": true,
+        "payout": 1,
+        "netPnl": 0.09,
+        "cash": 0.09,
+        "orderId": "paper-local-1"
+      },
+      "reconciliation": {
+        "balanced": true,
+        "cash": 0.09,
+        "expectedCash": 0.09,
+        "openPaperPositions": 0,
+        "submitAttempts": 2,
+        "acceptedOrders": 1,
+        "realOrders": 0,
+        "networkRequests": 0
+      },
+      "reasonLedger": [
+        {
+          "sequence": 1,
+          "mode": "in_memory_paper_mock",
+          "type": "paper_fill",
+          "reasonCode": "no_economic_buy_via_yes_ask_matched",
+          "ticker": "SYNTHETIC-NO",
+          "orderId": "paper-local-1",
+          "economicSide": "no",
+          "economicPrice": 0.9,
+          "yesFillPrice": 0.1,
+          "fee": 0.01,
+          "cash": -0.91,
+          "source": "synthetic orderbook; not an exchange response"
+        },
+        {
+          "sequence": 2,
+          "mode": "in_memory_paper_mock",
+          "type": "idempotent_replay",
+          "reasonCode": "same_client_order_id_no_new_fill",
+          "orderId": "paper-local-1"
+        },
+        {
+          "sequence": 3,
+          "mode": "in_memory_paper_mock",
+          "type": "settlement_rejected",
+          "reasonCode": "settlement_not_after_entry",
+          "ticker": "SYNTHETIC-NO"
+        },
+        {
+          "sequence": 4,
+          "mode": "in_memory_paper_mock",
+          "type": "paper_settlement",
+          "reasonCode": "recorded_synthetic_result_after_entry",
+          "ticker": "SYNTHETIC-NO",
+          "orderId": "paper-local-1",
+          "result": "no",
+          "payout": 1,
+          "netPnl": 0.09,
+          "cash": 0.09,
+          "source": "synthetic result supplied directly to mock; never used for signal evaluation"
+        }
+      ]
+    },
+    {
+      "id": "paper_depth_fail_closed",
+      "synthetic": true,
+      "payload": {
+        "ticker": "SYNTHETIC-YES",
+        "client_order_id": "zcx1c3-paper-c00000000000",
+        "side": "bid",
+        "count": "1.00",
+        "price": "0.9000",
+        "time_in_force": "fill_or_kill",
+        "self_trade_prevention_type": "taker_at_cross",
+        "post_only": false,
+        "cancel_order_on_pause": false,
+        "reduce_only": false,
+        "subaccount": 0,
+        "exchange_index": 0
+      },
+      "submitted": {
+        "accepted": false,
+        "reason": "insufficient_depth",
+        "fill_count": "0.00",
+        "remaining_count": "0.00"
+      },
+      "reconciliation": {
+        "balanced": true,
+        "cash": 0,
+        "expectedCash": 0,
+        "openPaperPositions": 0,
+        "submitAttempts": 1,
+        "acceptedOrders": 0,
+        "realOrders": 0,
+        "networkRequests": 0
+      },
+      "reasonLedger": [
+        {
+          "sequence": 1,
+          "mode": "in_memory_paper_mock",
+          "type": "order_rejected",
+          "reasonCode": "insufficient_depth",
+          "ticker": "SYNTHETIC-YES",
+          "clientOrderId": "zcx1c3-paper-c00000000000"
+        }
+      ]
+    },
+    {
+      "id": "paper_client_id_conflict",
+      "synthetic": true,
+      "first": {
+        "accepted": true,
+        "order_id": "paper-local-1",
+        "fill_count": "1.00",
+        "remaining_count": "0.00",
+        "average_fill_price": "0.9000",
+        "average_fee_paid": "0.010000",
+        "ts_ms": 1000,
+        "paper": true
+      },
+      "conflicting": {
+        "accepted": false,
+        "reason": "client_order_id_conflict",
+        "fill_count": "0.00"
+      },
+      "reconciliation": {
+        "balanced": true,
+        "cash": -0.91,
+        "expectedCash": -0.91,
+        "openPaperPositions": 1,
+        "submitAttempts": 2,
+        "acceptedOrders": 1,
+        "realOrders": 0,
+        "networkRequests": 0
+      },
+      "reasonLedger": [
+        {
+          "sequence": 1,
+          "mode": "in_memory_paper_mock",
+          "type": "paper_fill",
+          "reasonCode": "yes_bid_matched",
+          "ticker": "SYNTHETIC-YES",
+          "orderId": "paper-local-1",
+          "economicSide": "yes",
+          "economicPrice": 0.9,
+          "yesFillPrice": 0.9,
+          "fee": 0.01,
+          "cash": -0.91,
+          "source": "synthetic orderbook; not an exchange response"
+        },
+        {
+          "sequence": 2,
+          "mode": "in_memory_paper_mock",
+          "type": "order_rejected",
+          "reasonCode": "client_order_id_conflict",
+          "ticker": "SYNTHETIC-YES"
+        }
+      ]
+    },
+    {
+      "id": "paper_malformed_price_rejected",
+      "synthetic": true,
+      "submitted": {
+        "accepted": false,
+        "reason": "price_must_be_fixed4",
+        "fill_count": "0.00"
+      },
+      "reconciliation": {
+        "balanced": true,
+        "cash": 0,
+        "expectedCash": 0,
+        "openPaperPositions": 0,
+        "submitAttempts": 1,
+        "acceptedOrders": 0,
+        "realOrders": 0,
+        "networkRequests": 0
+      },
+      "reasonLedger": [
+        {
+          "sequence": 1,
+          "mode": "in_memory_paper_mock",
+          "type": "order_rejected",
+          "reasonCode": "price_must_be_fixed4",
+          "ticker": "SYNTHETIC-NO"
+        }
+      ]
+    }
+  ]
+}

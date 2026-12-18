@@ -1,8 +1,8 @@
 # Frozen replay verification
 
-Generated: 2026-12-18T07:21:00.506Z
+Generated: 2026-12-18T07:34:09.807Z
 
-Scope: Offline line-by-line audit of committed replay inputs and six public Demo resolution spot checks. No authenticated account call or order.
+Scope: Offline line-by-line audit of the frozen input copies (byte-identical to the inputs the replay consumed) and six public Demo resolution spot checks. No authenticated account call or order.
 
 Input checks: 4/4 passed.
 Trade-row checks: 1175/1175 passed across 65 rows; failures: 0.

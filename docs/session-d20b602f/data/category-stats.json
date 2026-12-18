@@ -1,0 +1,506 @@
+{
+ "schema": "zencoryx-category-stats-v1",
+ "session": "d20b602f",
+ "method": {
+  "bootstrap": "percentile bootstrap of the mean, 2000 resamples, seeded 20261218+",
+  "fee_stress": "nets recomputed with 2x the official taker fee (official formula, centicent rounding)",
+  "dedup": "within forward_execution, rows for the same (ticker, category, strategy) prefer realized settlement PnL over simulated holds",
+  "separation": "forward_execution and offline_replay are never summed"
+ },
+ "totals": {
+  "rows": 368,
+  "forward_rows": 12,
+  "forward_deduplicated_rows": 12,
+  "replay_rows": 356
+ },
+ "byCategory": {
+  "consensus-fade": {
+   "forward_all": {
+    "rows": 0,
+    "settled": 0,
+    "open_or_unsettled": 0,
+    "wins": 0,
+    "losses": 0,
+    "win_rate": null,
+    "net_total": 0,
+    "net_per_contract": null,
+    "net_per_contract_ci95": null,
+    "fee2x_net_per_contract": null
+   },
+   "forward_deduplicated": {
+    "rows": 0,
+    "settled": 0,
+    "open_or_unsettled": 0,
+    "wins": 0,
+    "losses": 0,
+    "win_rate": null,
+    "net_total": 0,
+    "net_per_contract": null,
+    "net_per_contract_ci95": null,
+    "fee2x_net_per_contract": null
+   },
+   "offline_replay": {
+    "rows": 37,
+    "settled": 0,
+    "open_or_unsettled": 37,
+    "wins": 0,
+    "losses": 0,
+    "win_rate": null,
+    "net_total": 0,
+    "net_per_contract": null,
+    "net_per_contract_ci95": null,
+    "fee2x_net_per_contract": null
+   }
+  },
+  "favorite-longshot": {
+   "forward_all": {
+    "rows": 0,
+    "settled": 0,
+    "open_or_unsettled": 0,
+    "wins": 0,
+    "losses": 0,
+    "win_rate": null,
+    "net_total": 0,
+    "net_per_contract": null,
+    "net_per_contract_ci95": null,
+    "fee2x_net_per_contract": null
+   },
+   "forward_deduplicated": {
+    "rows": 0,
+    "settled": 0,
+    "open_or_unsettled": 0,
+    "wins": 0,
+    "losses": 0,
+    "win_rate": null,
+    "net_total": 0,
+    "net_per_contract": null,
+    "net_per_contract_ci95": null,
+    "fee2x_net_per_contract": null
+   },
+   "offline_replay": {
+    "rows": 54,
+    "settled": 54,
+    "open_or_unsettled": 0,
+    "wins": 35,
+    "losses": 19,
+    "win_rate": 0.6481,
+    "net_total": -14.7217,
+    "net_per_contract": -0.2726,
+    "net_per_contract_ci95": {
+     "lo": -0.3976,
+     "hi": -0.1515,
+     "reps": 2000
+    },
+    "fee2x_net_per_contract": -0.2775
+   }
+  },
+  "liquidity-fade": {
+   "forward_all": {
+    "rows": 0,
+    "settled": 0,
+    "open_or_unsettled": 0,
+    "wins": 0,
+    "losses": 0,
+    "win_rate": null,
+    "net_total": 0,
+    "net_per_contract": null,
+    "net_per_contract_ci95": null,
+    "fee2x_net_per_contract": null
+   },
+   "forward_deduplicated": {
+    "rows": 0,
+    "settled": 0,
+    "open_or_unsettled": 0,
+    "wins": 0,
+    "losses": 0,
+    "win_rate": null,
+    "net_total": 0,
+    "net_per_contract": null,
+    "net_per_contract_ci95": null,
+    "fee2x_net_per_contract": null
+   },
+   "offline_replay": {
+    "rows": 69,
+    "settled": 0,
+    "open_or_unsettled": 69,
+    "wins": 0,
+    "losses": 0,
+    "win_rate": null,
+    "net_total": 0,
+    "net_per_contract": null,
+    "net_per_contract_ci95": null,
+    "fee2x_net_per_contract": null
+   }
+  },
+  "mean-reversion": {
+   "forward_all": {
+    "rows": 6,
+    "settled": 3,
+    "open_or_unsettled": 3,
+    "wins": 1,
+    "losses": 2,
+    "win_rate": 0.3333,
+    "net_total": -2.8825,
+    "net_per_contract": -0.4296,
+    "net_per_contract_ci95": {
+     "lo": -0.8304,
+     "hi": 0.3047,
+     "reps": 2000
+    },
+    "fee2x_net_per_contract": -0.4426
+   },
+   "forward_deduplicated": {
+    "rows": 6,
+    "settled": 3,
+    "open_or_unsettled": 3,
+    "wins": 1,
+    "losses": 2,
+    "win_rate": 0.3333,
+    "net_total": -2.8825,
+    "net_per_contract": -0.4296,
+    "net_per_contract_ci95": {
+     "lo": -0.8304,
+     "hi": 0.3047,
+     "reps": 2000
+    },
+    "fee2x_net_per_contract": -0.4426
+   },
+   "offline_replay": {
+    "rows": 51,
+    "settled": 48,
+    "open_or_unsettled": 3,
+    "wins": 13,
+    "losses": 35,
+    "win_rate": 0.2708,
+    "net_total": -71.836,
+    "net_per_contract": -0.0292,
+    "net_per_contract_ci95": {
+     "lo": -0.0637,
+     "hi": 0.0048,
+     "reps": 2000
+    },
+    "fee2x_net_per_contract": -0.3907
+   }
+  },
+  "momentum": {
+   "forward_all": {
+    "rows": 6,
+    "settled": 3,
+    "open_or_unsettled": 3,
+    "wins": 2,
+    "losses": 1,
+    "win_rate": 0.6667,
+    "net_total": 2.6752,
+    "net_per_contract": 0.3832,
+    "net_per_contract_ci95": {
+     "lo": -0.3762,
+     "hi": 0.7992,
+     "reps": 2000
+    },
+    "fee2x_net_per_contract": 0.3697
+   },
+   "forward_deduplicated": {
+    "rows": 6,
+    "settled": 3,
+    "open_or_unsettled": 3,
+    "wins": 2,
+    "losses": 1,
+    "win_rate": 0.6667,
+    "net_total": 2.6752,
+    "net_per_contract": 0.3832,
+    "net_per_contract_ci95": {
+     "lo": -0.3762,
+     "hi": 0.7992,
+     "reps": 2000
+    },
+    "fee2x_net_per_contract": 0.3697
+   },
+   "offline_replay": {
+    "rows": 74,
+    "settled": 62,
+    "open_or_unsettled": 12,
+    "wins": 6,
+    "losses": 56,
+    "win_rate": 0.0968,
+    "net_total": -79.664,
+    "net_per_contract": -0.0959,
+    "net_per_contract_ci95": {
+     "lo": -0.128,
+     "hi": -0.0658,
+     "reps": 2000
+    },
+    "fee2x_net_per_contract": -0.6641
+   }
+  },
+  "overreaction-fade": {
+   "forward_all": {
+    "rows": 0,
+    "settled": 0,
+    "open_or_unsettled": 0,
+    "wins": 0,
+    "losses": 0,
+    "win_rate": null,
+    "net_total": 0,
+    "net_per_contract": null,
+    "net_per_contract_ci95": null,
+    "fee2x_net_per_contract": null
+   },
+   "forward_deduplicated": {
+    "rows": 0,
+    "settled": 0,
+    "open_or_unsettled": 0,
+    "wins": 0,
+    "losses": 0,
+    "win_rate": null,
+    "net_total": 0,
+    "net_per_contract": null,
+    "net_per_contract_ci95": null,
+    "fee2x_net_per_contract": null
+   },
+   "offline_replay": {
+    "rows": 71,
+    "settled": 71,
+    "open_or_unsettled": 0,
+    "wins": 15,
+    "losses": 56,
+    "win_rate": 0.2113,
+    "net_total": -3.5879,
+    "net_per_contract": -0.0505,
+    "net_per_contract_ci95": {
+     "lo": -0.1462,
+     "hi": 0.0477,
+     "reps": 2000
+    },
+    "fee2x_net_per_contract": -0.0597
+   }
+  }
+ },
+ "byTopic": {
+  "crypto": {
+   "forward_all": {
+    "rows": 6,
+    "settled": 4,
+    "open_or_unsettled": 2,
+    "wins": 2,
+    "losses": 2,
+    "win_rate": 0.5,
+    "net_total": -0.1358,
+    "net_per_contract": -0.017,
+    "net_per_contract_ci95": {
+     "lo": -0.7968,
+     "hi": 0.7629,
+     "reps": 2000
+    },
+    "fee2x_net_per_contract": -0.0289
+   },
+   "forward_deduplicated": {
+    "rows": 6,
+    "settled": 4,
+    "open_or_unsettled": 2,
+    "wins": 2,
+    "losses": 2,
+    "win_rate": 0.5,
+    "net_total": -0.1358,
+    "net_per_contract": -0.017,
+    "net_per_contract_ci95": {
+     "lo": -0.7968,
+     "hi": 0.7629,
+     "reps": 2000
+    },
+    "fee2x_net_per_contract": -0.0289
+   },
+   "offline_replay": {
+    "rows": 131,
+    "settled": 91,
+    "open_or_unsettled": 40,
+    "wins": 34,
+    "losses": 57,
+    "win_rate": 0.3736,
+    "net_total": -7.338,
+    "net_per_contract": -0.0806,
+    "net_per_contract_ci95": {
+     "lo": -0.1699,
+     "hi": 0.0037,
+     "reps": 2000
+    },
+    "fee2x_net_per_contract": -0.0881
+   }
+  },
+  "culture": {
+   "forward_all": {
+    "rows": 4,
+    "settled": 0,
+    "open_or_unsettled": 4,
+    "wins": 0,
+    "losses": 0,
+    "win_rate": null,
+    "net_total": 0,
+    "net_per_contract": null,
+    "net_per_contract_ci95": null,
+    "fee2x_net_per_contract": null
+   },
+   "forward_deduplicated": {
+    "rows": 4,
+    "settled": 0,
+    "open_or_unsettled": 4,
+    "wins": 0,
+    "losses": 0,
+    "win_rate": null,
+    "net_total": 0,
+    "net_per_contract": null,
+    "net_per_contract_ci95": null,
+    "fee2x_net_per_contract": null
+   },
+   "offline_replay": {
+    "rows": 98,
+    "settled": 69,
+    "open_or_unsettled": 29,
+    "wins": 19,
+    "losses": 50,
+    "win_rate": 0.2754,
+    "net_total": -98.3416,
+    "net_per_contract": -0.0834,
+    "net_per_contract_ci95": {
+     "lo": -0.1283,
+     "hi": -0.0446,
+     "reps": 2000
+    },
+    "fee2x_net_per_contract": -0.522
+   }
+  },
+  "elections": {
+   "forward_all": {
+    "rows": 0,
+    "settled": 0,
+    "open_or_unsettled": 0,
+    "wins": 0,
+    "losses": 0,
+    "win_rate": null,
+    "net_total": 0,
+    "net_per_contract": null,
+    "net_per_contract_ci95": null,
+    "fee2x_net_per_contract": null
+   },
+   "forward_deduplicated": {
+    "rows": 0,
+    "settled": 0,
+    "open_or_unsettled": 0,
+    "wins": 0,
+    "losses": 0,
+    "win_rate": null,
+    "net_total": 0,
+    "net_per_contract": null,
+    "net_per_contract_ci95": null,
+    "fee2x_net_per_contract": null
+   },
+   "offline_replay": {
+    "rows": 11,
+    "settled": 8,
+    "open_or_unsettled": 3,
+    "wins": 1,
+    "losses": 7,
+    "win_rate": 0.125,
+    "net_total": -7.92,
+    "net_per_contract": -0.0455,
+    "net_per_contract_ci95": {
+     "lo": -0.1181,
+     "hi": 0.0052,
+     "reps": 2000
+    },
+    "fee2x_net_per_contract": -0.4962
+   }
+  },
+  "gas": {
+   "forward_all": {
+    "rows": 2,
+    "settled": 2,
+    "open_or_unsettled": 0,
+    "wins": 1,
+    "losses": 1,
+    "win_rate": 0.5,
+    "net_total": -0.0715,
+    "net_per_contract": -0.0357,
+    "net_per_contract_ci95": {
+     "lo": -0.3762,
+     "hi": 0.3047,
+     "reps": 2000
+    },
+    "fee2x_net_per_contract": -0.0515
+   },
+   "forward_deduplicated": {
+    "rows": 2,
+    "settled": 2,
+    "open_or_unsettled": 0,
+    "wins": 1,
+    "losses": 1,
+    "win_rate": 0.5,
+    "net_total": -0.0715,
+    "net_per_contract": -0.0357,
+    "net_per_contract_ci95": {
+     "lo": -0.3762,
+     "hi": 0.3047,
+     "reps": 2000
+    },
+    "fee2x_net_per_contract": -0.0515
+   },
+   "offline_replay": {
+    "rows": 111,
+    "settled": 62,
+    "open_or_unsettled": 49,
+    "wins": 15,
+    "losses": 47,
+    "win_rate": 0.2419,
+    "net_total": -42.206,
+    "net_per_contract": -0.1905,
+    "net_per_contract_ci95": {
+     "lo": -0.2861,
+     "hi": -0.0998,
+     "reps": 2000
+    },
+    "fee2x_net_per_contract": -0.4634
+   }
+  },
+  "golf": {
+   "forward_all": {
+    "rows": 0,
+    "settled": 0,
+    "open_or_unsettled": 0,
+    "wins": 0,
+    "losses": 0,
+    "win_rate": null,
+    "net_total": 0,
+    "net_per_contract": null,
+    "net_per_contract_ci95": null,
+    "fee2x_net_per_contract": null
+   },
+   "forward_deduplicated": {
+    "rows": 0,
+    "settled": 0,
+    "open_or_unsettled": 0,
+    "wins": 0,
+    "losses": 0,
+    "win_rate": null,
+    "net_total": 0,
+    "net_per_contract": null,
+    "net_per_contract_ci95": null,
+    "fee2x_net_per_contract": null
+   },
+   "offline_replay": {
+    "rows": 5,
+    "settled": 5,
+    "open_or_unsettled": 0,
+    "wins": 0,
+    "losses": 5,
+    "win_rate": 0,
+    "net_total": -14.004,
+    "net_per_contract": -0.077,
+    "net_per_contract_ci95": {
+     "lo": -0.1896,
+     "hi": -0.0143,
+     "reps": 2000
+    },
+    "fee2x_net_per_contract": -0.4835
+   }
+  }
+ }
+}

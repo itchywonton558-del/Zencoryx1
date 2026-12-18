@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trade analysis — session d20b602f</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="brand">Zencoryx1 · <span>trade intelligence</span> · session d20b602f</div>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a class="active" href="analysis.html">Trade analysis</a>
+    <a href="candidate.html">Candidate strategy</a>
+    <a href="robustness.html">Robustness &amp; challenges</a>
+    <a href="verification.html">Verification</a>
+    <a href="limitations.html">Limitations</a>
+    <a href="flagged.html">Flagged for Review</a>
+    <a href="../../index.html">Repo home</a>
+  </nav>
+</header>
+<main>
+  <h1>Trade analysis by category and topic</h1>
+  <p class="lead">Every committed trade record, one vocabulary, per-row provenance. Forward decisions and offline replays are reported separately and never summed. Refreshed <span class="refresh-stamp mono">…</span>.</p>
+
+  <div class="note">
+    <strong>Reading the tables.</strong> "Forward" rows are decisions recorded before their outcome was known (live dry-run ledger + forward paper loop); "replay" rows are pre-registered rules replayed over recorded history. Win rate and mean net are per contract after the official taker fee. Bootstrap intervals are seeded (2,000 resamples). Fee-2× columns recompute every net at double the official fee.
+  </div>
+
+  <h2>Category performance</h2>
+  <div class="loading" id="categoryTable">Loading category stats…</div>
+
+  <h2>Topic performance</h2>
+  <div class="loading" id="topicTable">Loading topic stats…</div>
+
+  <h2>Evidence inventory (unified ledger sources)</h2>
+  <div class="loading" id="ledgerSources">Loading ledger sources…</div>
+
+  <h2>Full ledger</h2>
+  <p>The complete normalized ledger (318 rows at first run) is published as
+    <a class="ext" href="data/unified-ledger.json">unified-ledger.json</a> — each row carries
+    <code>source_file</code>, <code>source_pointer</code> and a GitHub blob link. No value is filled in by inference;
+    fields the source never recorded are <code>null</code>.</p>
+</main>
+<footer class="site">
+  Sources: committed repository evidence (links per row). Methodology claims verified against
+  <a class="ext" href="https://kalshi.com/docs/kalshi-fee-schedule.pdf">kalshi.com/docs/kalshi-fee-schedule.pdf</a> and
+  <a class="ext" href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks">docs.kalshi.com candlesticks</a> on 2026-12-18.
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

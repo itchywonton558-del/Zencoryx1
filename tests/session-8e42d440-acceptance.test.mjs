@@ -25,7 +25,8 @@ test('frozen replay and offline audit retain the recorded acceptance results', (
   assert.equal(rows.length, 65); assert.equal(verification.summary.checks, 1175); assert.equal(verification.summary.failedChecks, 0);
   assert.equal(verification.summary.inputFailures, 0); assert.equal(verification.summary.spotResolutionMatches, 6); assert.equal(verification.summary.spotPayoutMatches, 6);
   for (const input of verification.inputs) {
-    const bytes = fs.readFileSync(path.join(ROOT, input.path));
+    assert.ok(input.snapshotPath.startsWith('data/session-8e42d440/frozen/inputs/'), 'audit must use the immutable session input copy');
+    const bytes = fs.readFileSync(path.join(ROOT, input.snapshotPath));
     assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), input.actualSha256);
     assert.equal(bytes.length, input.actualBytes);
   }

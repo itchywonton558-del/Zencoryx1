@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab results — Zencoryx session 65cd7724</title>
+<link rel="stylesheet" href="style.css">
+<script src="charts.js" defer></script>
+</head>
+<body data-page="lab">
+<header class="site"><div class="bar">
+  <div class="brand">Zencoryx · session 65cd7724 <small>late cheap-YES longshot · pre-registered lab · 24/7 paper loop</small></div>
+  <nav class="top" aria-label="Session pages">
+    <a href="index.html">Executive summary</a>
+    <a href="strategy.html">Hypothesis &amp; rule</a>
+    <a href="lab.html" class="active">Lab results</a>
+    <a href="portfolio.html">Paper portfolio</a>
+    <a href="charts.html">Live chart</a>
+    <a href="actual.html">Actual account</a>
+    <a href="verification.html">Verification</a>
+    <a href="limitations.html">Limitations</a>
+    <a href="flagged.html">Flagged for review</a>
+  </nav>
+</div></header>
+<div class="wrap">
+
+  <h1>Lab results — deterministic replay of the frozen rule</h1>
+  <p class="lead">Input: <code>docs/strategy-lab/data/history-dataset.json</code> (Kalshi DEMO official hourly candlesticks, 376 markets, collected 2026-12-18 07:42:56Z),
+  current SHA-256 <span class="hash">0f6606d09a29260159293c7b6ece92352814ea29026e47c0ddffc50cd4afe5ff</span>. Runner: <code>scripts/session-65cd7724/lab.mjs</code>. Seeds frozen. Two runs produce identical numbers (asserted in tests).</p>
+  <div class="notice"><b>Frozen-input check:</b> <code>frozen-rows-reproduced-on-refreshed-dataset</code> — the 37 primary + 8 control frozen rows are reproduced exactly on the current dataset (initial SHA <span class="hash">2f13c803ad6df742…</span>, frozen 2026-12-18 05:32:17Z; current universe 376 markets vs 379 initially). The upstream collector refreshed the dataset (newly settled 15-minute markets); every frozen scored row is reproduced exactly and no new qualifying row appeared.</div>
+  <div class="disclaimer">⚠️ Research on Kalshi <b>demo</b> data (mock funds, <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">official demo environment ↗</a>).
+No real money, no live orders, no profitability claim — <b>not financial advice</b>. Where a value cannot be verified from an official source it is left blank and listed on <a href="flagged.html">Flagged for review</a>.</div>
+
+  <h2>Verdicts</h2>
+  <div class="grid cards">
+    <div class="card">
+      <h3>H-65CD-1 · primary</h3>
+      <p class="verdict NOT_ROBUST" style="font-size:20px;">NOT ROBUST (positive but fragile)</p>
+      <div class="pill-grid">
+        <span class="chip">events 37</span>
+        <span class="chip up">wins 6 (16.2%)</span>
+        <span class="chip">avg ask $0.03</span>
+        <span class="chip">avg fee $0.01</span>
+        <span class="chip">break-even 4.0%</span>
+        <span class="chip up">net +$4.52</span>
+        <span class="chip">per trade $0.12</span>
+        <span class="chip">ROI on cost 3.054×</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>H-65CD-2 · control (cheap-NO tail)</h3>
+      <p class="verdict UNDERPOWERED" style="font-size:20px;">UNDERPOWERED</p>
+      <div class="pill-grid">
+        <span class="chip">events 8</span>
+        <span class="chip up">wins 2 (25.0%)</span>
+        <span class="chip">avg ask $0.03</span>
+        <span class="chip">break-even 4.4%</span>
+        <span class="chip up">net +$1.65</span>
+        <span class="chip">ROI on cost 4.65×</span>
+      </div>
+    </div>
+  </div>
+
+  <h2>H-65CD-1 gate battery</h2>
+  
+    <div class="table-scroll"><table class="data">
+      <thead><tr><th>Gate</th><th>Result</th><th>Detail</th></tr></thead>
+      <tbody>
+        <tr><td>G1 sample ≥ 30 events</td><td><span class="chip ok">PASS</span></td><td>n = 37 events (one row per event)</td></tr>
+        <tr><td>G2 bootstrap 95% CI excludes 0</td><td><span class="chip ok">PASS</span></td><td>seeded 5000 draws seed 6501 · 95% CI [0.0143, 0.2557] per event</td></tr>
+        <tr><td>G3 calibrated-null permutation p &lt; 0.05</td><td><span class="chip ok">PASS</span></td><td>p = 0.001 (settle traded side with probability = entry price)</td></tr>
+        <tr><td>G4 walk-forward ≥ 3 of 4 folds positive</td><td><span class="chip bad">FAIL</span></td><td>2/4 folds positive; nets = [2.59, 2.67, -0.35, -0.39]</td></tr>
+        <tr><td>G5 +1¢ slippage net &gt; 0</td><td><span class="chip ok">PASS</span></td><td>net = 4.15</td></tr>
+        <tr><td>G6 1.5× fee net &gt; 0</td><td><span class="chip ok">PASS</span></td><td>net = 4.335</td></tr>
+        <tr><td>G7 concentration flag</td><td><span class="chip ok">not triggered</span></td><td>largest winning event KXAAAGASM-26OCT31 = 16.9% of gross positive P&amp;L · top topic gas = 64.9% of rows</td></tr>
+      </tbody>
+    </table></div>
+
+  <h3>Walk-forward folds (H-65CD-1)</h3>
+  <div class="table-scroll"><table class="data">
+    <thead><tr><th>Fold</th><th class="num">n</th><th class="num">wins</th><th class="num">net</th><th>close_ts range</th></tr></thead>
+    <tbody><tr><td>1</td><td class="num">9</td><td class="num">3</td><td class="num">+2.59</td><td class="mono">2026-03-16 03:24:32Z → 2026-08-03 14:00:00Z</td></tr><tr><td>2</td><td class="num">9</td><td class="num">3</td><td class="num">+2.67</td><td class="mono">2026-09-07 03:59:00Z → 2026-11-12 19:30:00Z</td></tr><tr><td>3</td><td class="num">9</td><td class="num">0</td><td class="num">-0.35</td><td class="mono">2026-11-16 04:59:00Z → 2026-12-03 04:59:00Z</td></tr><tr><td>4 <span class="chip warn">out-of-sample</span></td><td class="num">10</td><td class="num">0</td><td class="num">-0.39</td><td class="mono">2026-12-04 04:59:00Z → 2026-12-17 04:59:00Z</td></tr></tbody>
+  </table></div>
+  <div class="notice"><b>Why the verdict is NOT ROBUST.</b> The gate battery is pre-registered and scored mechanically. H-65CD-1 passes sample, bootstrap, calibrated-null permutation, +1¢ slippage and 1.5× fees, but <b>fails G4 walk-forward</b>: the two most recent folds are negative because most settled demo markets in the dataset fall in Nov–Dec 2026, where no cheap-tail entry won, while the six winners sit in May–Oct 2026. A rule that only worked in earlier months is not promoted.</div>
+
+  <h3>Topic composition (H-65CD-1)</h3>
+  <div class="table-scroll"><table class="data">
+    <thead><tr><th>Topic</th><th class="num">events</th><th class="num">wins</th><th class="num">net ($)</th><th>note</th></tr></thead>
+    <tbody><tr><td>culture</td><td class="num">12</td><td class="num">2</td><td class="num">1.53</td><td><span class="chip up">net +1.53</span></td></tr><tr><td>gas</td><td class="num">24</td><td class="num">4</td><td class="num">3.02</td><td><span class="chip up">net +3.02</span></td></tr><tr><td>elections</td><td class="num">1</td><td class="num">0</td><td class="num">-0.03</td><td><span class="chip">no wins</span></td></tr></tbody>
+  </table></div>
+
+  <h2>H-65CD-2 control gate battery</h2>
+  
+    <div class="table-scroll"><table class="data">
+      <thead><tr><th>Gate</th><th>Result</th><th>Detail</th></tr></thead>
+      <tbody>
+        <tr><td>G1 sample ≥ 30 events</td><td><span class="chip bad">FAIL</span></td><td>n = 8 events (one row per event)</td></tr>
+        <tr><td>G2 bootstrap 95% CI excludes 0</td><td><span class="chip bad">FAIL</span></td><td>seeded 5000 draws seed 6511 · 95% CI [-0.0492, 0.5788] per event</td></tr>
+        <tr><td>G3 calibrated-null permutation p &lt; 0.05</td><td><span class="chip ok">PASS</span></td><td>p = 0.0296 (settle traded side with probability = entry price)</td></tr>
+        <tr><td>G4 walk-forward ≥ 3 of 4 folds positive</td><td><span class="chip bad">FAIL</span></td><td>2/4 folds positive; nets = [0.936, 0.92, -0.11, -0.1]</td></tr>
+        <tr><td>G5 +1¢ slippage net &gt; 0</td><td><span class="chip ok">PASS</span></td><td>net = 1.566</td></tr>
+        <tr><td>G6 1.5× fee net &gt; 0</td><td><span class="chip ok">PASS</span></td><td>net = 1.606</td></tr>
+        <tr><td>G7 concentration flag</td><td><span class="chip flag">TRIGGERED</span></td><td>largest winning event KXRT-MIN = 50.5% of gross positive P&amp;L · top topic gas = 50.0% of rows</td></tr>
+      </tbody>
+    </table></div>
+
+  <h2>Calibration of the cheap tail (descriptive, not a gate)</h2>
+  <p>Every market's last valid two-sided bar with <code>ask ≤ 0.5</code> inside the 24 h window, binned by ask: mean ask vs realized YES frequency. Universe n=72, Brier 0.1401.</p>
+  <div class="table-scroll"><table class="data">
+    <thead><tr><th>Ask bucket</th><th class="num">n</th><th class="num">mean ask</th><th class="num">realized YES rate</th><th>implied edge</th></tr></thead>
+    <tbody><tr><td class="mono">[0, 0.1)</td><td class="num">46</td><td class="num">0.0378</td><td class="num">0.1304</td><td><span class="chip up">+</span> 0.093</td></tr><tr><td class="mono">[0.1, 0.2)</td><td class="num">9</td><td class="num">0.13</td><td class="num">0.2222</td><td><span class="chip up">+</span> 0.092</td></tr><tr><td class="mono">[0.2, 0.3)</td><td class="num">7</td><td class="num">0.24</td><td class="num">0.1429</td><td><span class="chip down">−</span> -0.097</td></tr><tr><td class="mono">[0.3, 0.4)</td><td class="num">3</td><td class="num">0.37</td><td class="num">0</td><td><span class="chip down">−</span> -0.370</td></tr><tr><td class="mono">[0.4, 0.5)</td><td class="num">6</td><td class="num">0.435</td><td class="num">0.1667</td><td><span class="chip down">−</span> -0.268</td></tr><tr><td class="mono">[0.5, 0.6)</td><td class="num">1</td><td class="num">0.5</td><td class="num">1</td><td><span class="chip up">+</span> 0.500</td></tr></tbody>
+  </table></div>
+
+  <h2>H-65CD-1 trade rows (n=37)</h2>
+  <div class="table-scroll"><table class="data">
+    <thead><tr><th>#</th><th>Ticker</th><th>Topic</th><th>Market (event · close)</th><th class="num">h to close</th><th class="num">bid/ask</th><th class="num">bar vol</th><th class="num">entry</th><th class="num">fee</th><th>Result</th><th class="num">P&amp;L</th><th>Sources</th></tr></thead>
+    <tbody>
+    <tr>
+      <td class="num">1</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXOSCARACTR-26-ROS" target="_blank" rel="noopener">KXOSCARACTR-26-ROS</a></td>
+      <td>culture</td>
+      <td>Will Rose Byrne win Best Actress at the Oscars?<br><span class="badge-source">KXOSCARACTR-26 · close 2026-03-16 03:24:32Z</span></td>
+      <td class="num">1.4089h</td>
+      <td class="num">0.02 / 0.03</td>
+      <td class="num">183,372</td>
+      <td class="num">$0.03</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.04</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXOSCARACTR-26" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXOSCARACTR/markets/KXOSCARACTR-26-ROS/candlesticks?start_ts=1769743472&amp;end_ts=1773635072&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">2</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26MAY25-4.530" target="_blank" rel="noopener">KXAAAGASW-26MAY25-4.530</a></td>
+      <td>gas</td>
+      <td>Will average **gas prices** be above $4.530?<br><span class="badge-source">KXAAAGASW-26MAY25 · close 2026-05-25 03:59:00Z</span></td>
+      <td class="num">17.9833h</td>
+      <td class="num">0.01 / 0.04</td>
+      <td class="num">13.36</td>
+      <td class="num">$0.04</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip up">YES</span></td>
+      <td class="num">+$0.95</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXAAAGASW-26MAY25" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASW/markets/KXAAAGASW-26MAY25-4.530/candlesticks?start_ts=1779386574&amp;end_ts=1779685140&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">3</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASM-26MAY31-4.35" target="_blank" rel="noopener">KXAAAGASM-26MAY31-4.35</a></td>
+      <td>gas</td>
+      <td>Will average **gas prices** be above $4.35?<br><span class="badge-source">KXAAAGASM-26MAY31 · close 2026-05-31 03:59:00Z</span></td>
+      <td class="num">1.9833h</td>
+      <td class="num">0.03 / 0.04</td>
+      <td class="num">14.54</td>
+      <td class="num">$0.04</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.05</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXAAAGASM-26MAY31" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26MAY31-4.35/candlesticks?start_ts=1779813916&amp;end_ts=1780203540&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">4</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26JUN15-4.070" target="_blank" rel="noopener">KXAAAGASW-26JUN15-4.070</a></td>
+      <td>gas</td>
+      <td>Will average **gas prices** be above $4.070?<br><span class="badge-source">KXAAAGASW-26JUN15 · close 2026-06-15 03:59:00Z</span></td>
+      <td class="num">2.9833h</td>
+      <td class="num">0.03 / 0.04</td>
+      <td class="num">13.66</td>
+      <td class="num">$0.04</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip up">YES</span></td>
+      <td class="num">+$0.95</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXAAAGASW-26JUN15" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASW/markets/KXAAAGASW-26JUN15-4.070/candlesticks?start_ts=1781221150&amp;end_ts=1781499540&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">5</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-TOY-94" target="_blank" rel="noopener">KXRT-TOY-94</a></td>
+      <td>culture</td>
+      <td>Toy Story 5 Rotten Tomatoes score?<br><span class="badge-source">KXRT-TOY · close 2026-06-22 14:00:00Z</span></td>
+      <td class="num">1h</td>
+      <td class="num">0.01 / 0.02</td>
+      <td class="num">21.98</td>
+      <td class="num">$0.02</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.03</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXRT-TOY" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXRT/markets/KXRT-TOY-94/candlesticks?start_ts=1781725105&amp;end_ts=1782140400&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">6</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXTAYLORSWIFTWEDDINGATTEND-28DEC-LOR" target="_blank" rel="noopener">KXTAYLORSWIFTWEDDINGATTEND-28DEC-LOR</a></td>
+      <td>culture</td>
+      <td>Will Lorde attend Taylor Swift and Travis Kelce&#39;s Wedding?<br><span class="badge-source">KXTAYLORSWIFTWEDDINGATTEND-28DEC31 · close 2026-07-05 15:48:03Z</span></td>
+      <td class="num">1.8008h</td>
+      <td class="num">0.02 / 0.03</td>
+      <td class="num">56,176.56</td>
+      <td class="num">$0.03</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.04</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXTAYLORSWIFTWEDDINGATTEND-28DEC31" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXTAYLORSWIFTWEDDINGATTEND/markets/KXTAYLORSWIFTWEDDINGATTEND-28DEC-LOR/candlesticks?start_ts=1782276532&amp;end_ts=1783270083&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">7</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXTRAVISKELCEWEDDING-30JAN01-AUS" target="_blank" rel="noopener">KXTRAVISKELCEWEDDING-30JAN01-AUS</a></td>
+      <td>culture</td>
+      <td>Will Austin Swift be a Groomsman for the wedding of Travis Kelce and Taylor Swift?<br><span class="badge-source">KXTRAVISKELCEWEDDING-30JAN01 · close 2026-07-05 20:43:13Z</span></td>
+      <td class="num">16.7203h</td>
+      <td class="num">0.02 / 0.04</td>
+      <td class="num">844,279.39</td>
+      <td class="num">$0.04</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.05</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXTRAVISKELCEWEDDING-30JAN01" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXTRAVISKELCEWEDDING/markets/KXTRAVISKELCEWEDDING-30JAN01-AUS/candlesticks?start_ts=1756934801&amp;end_ts=1783370593&amp;period_interval=1440" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">8</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-ODY-95" target="_blank" rel="noopener">KXRT-ODY-95</a></td>
+      <td>culture</td>
+      <td>The Odyssey Rotten Tomatoes score?<br><span class="badge-source">KXRT-ODY · close 2026-07-20 14:00:00Z</span></td>
+      <td class="num">1h</td>
+      <td class="num">0.03 / 0.04</td>
+      <td class="num">732.02</td>
+      <td class="num">$0.04</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip up">YES</span></td>
+      <td class="num">+$0.95</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXRT-ODY" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXRT/markets/KXRT-ODY-95/candlesticks?start_ts=1783380772&amp;end_ts=1784559600&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">9</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-SPI-91" target="_blank" rel="noopener">KXRT-SPI-91</a></td>
+      <td>culture</td>
+      <td>Spider-Man: Brand New Day Rotten Tomatoes score?<br><span class="badge-source">KXRT-SPI · close 2026-08-03 14:00:00Z</span></td>
+      <td class="num">1h</td>
+      <td class="num">0.01 / 0.04</td>
+      <td class="num">26,202.09</td>
+      <td class="num">$0.04</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.05</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXRT-SPI" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXRT/markets/KXRT-SPI-91/candlesticks?start_ts=1785270840&amp;end_ts=1785769200&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">10</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26SEP07-4.160" target="_blank" rel="noopener">KXAAAGASW-26SEP07-4.160</a></td>
+      <td>gas</td>
+      <td>Will average **gas prices** be above $4.160?<br><span class="badge-source">KXAAAGASW-26SEP07 · close 2026-09-07 03:59:00Z</span></td>
+      <td class="num">1.9833h</td>
+      <td class="num">0.02 / 0.03</td>
+      <td class="num">4.83</td>
+      <td class="num">$0.03</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip up">YES</span></td>
+      <td class="num">+$0.96</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXAAAGASW-26SEP07" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASW/markets/KXAAAGASW-26SEP07-4.160/candlesticks?start_ts=1788203139&amp;end_ts=1788757140&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">11</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26SEP21-4.5200" target="_blank" rel="noopener">KXAAAGASW-26SEP21-4.5200</a></td>
+      <td>gas</td>
+      <td>Will average **gas prices** be above $4.5200?<br><span class="badge-source">KXAAAGASW-26SEP21 · close 2026-09-21 03:59:00Z</span></td>
+      <td class="num">9.9833h</td>
+      <td class="num">0.02 / 0.04</td>
+      <td class="num">1</td>
+      <td class="num">$0.04</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.05</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXAAAGASW-26SEP21" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASW/markets/KXAAAGASW-26SEP21-4.5200/candlesticks?start_ts=1789397362&amp;end_ts=1789966740&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">12</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-PRI-87" target="_blank" rel="noopener">KXRT-PRI-87</a></td>
+      <td>culture</td>
+      <td>Primetime Rotten Tomatoes score?<br><span class="badge-source">KXRT-PRI · close 2026-09-28 14:00:00Z</span></td>
+      <td class="num">1h</td>
+      <td class="num">0.02 / 0.03</td>
+      <td class="num">5,555.55</td>
+      <td class="num">$0.03</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip up">YES</span></td>
+      <td class="num">+$0.96</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXRT-PRI" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXRT/markets/KXRT-PRI-87/candlesticks?start_ts=1788559448&amp;end_ts=1790607600&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">13</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASM-26OCT31-4.40" target="_blank" rel="noopener">KXAAAGASM-26OCT31-4.40</a></td>
+      <td>gas</td>
+      <td>Will average **gas prices** be above $4.40?<br><span class="badge-source">KXAAAGASM-26OCT31 · close 2026-10-31 03:59:00Z</span></td>
+      <td class="num">9.9833h</td>
+      <td class="num">0.01 / 0.02</td>
+      <td class="num">20</td>
+      <td class="num">$0.02</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip up">YES</span></td>
+      <td class="num">+$0.97</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXAAAGASM-26OCT31" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASM/markets/KXAAAGASM-26OCT31-4.40/candlesticks?start_ts=1790780946&amp;end_ts=1793422740&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">14</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26NOV02-4.1800" target="_blank" rel="noopener">KXAAAGASW-26NOV02-4.1800</a></td>
+      <td>gas</td>
+      <td>Will average **gas prices** be above $4.1800?<br><span class="badge-source">KXAAAGASW-26NOV02 · close 2026-11-02 04:59:00Z</span></td>
+      <td class="num">5.9833h</td>
+      <td class="num">0.01 / 0.02</td>
+      <td class="num">13,888.88</td>
+      <td class="num">$0.02</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.03</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXAAAGASW-26NOV02" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASW/markets/KXAAAGASW-26NOV02-4.1800/candlesticks?start_ts=1793030643&amp;end_ts=1793599140&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">15</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26NOV03-4.1600" target="_blank" rel="noopener">KXAAAGASD-26NOV03-4.1600</a></td>
+      <td>gas</td>
+      <td>Will average **gas prices** be above $4.1600?<br><span class="badge-source">KXAAAGASD-26NOV03 · close 2026-11-03 04:59:00Z</span></td>
+      <td class="num">1.9833h</td>
+      <td class="num">0.01 / 0.02</td>
+      <td class="num">3</td>
+      <td class="num">$0.02</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.03</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXAAAGASD-26NOV03" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASD/markets/KXAAAGASD-26NOV03-4.1600/candlesticks?start_ts=1793624725&amp;end_ts=1793685540&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">16</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-CAT-55" target="_blank" rel="noopener">KXRT-CAT-55</a></td>
+      <td>culture</td>
+      <td>The Cat in the Hat Rotten Tomatoes score?<br><span class="badge-source">KXRT-CAT · close 2026-11-09 15:00:00Z</span></td>
+      <td class="num">23h</td>
+      <td class="num">0.01 / 0.02</td>
+      <td class="num">2</td>
+      <td class="num">$0.02</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.03</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXRT-CAT" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXRT/markets/KXRT-CAT-55/candlesticks?start_ts=1791488036&amp;end_ts=1794240000&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">17</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26NOV0914-T88.99" target="_blank" rel="noopener">KXWTI-26NOV0914-T88.99</a></td>
+      <td>gas</td>
+      <td>Will the WTI crude oil settlement price be above 88.99 USD/Bbl on Nov 9, 2026?<br><span class="badge-source">KXWTI-26NOV0914 · close 2026-11-09 19:30:00Z</span></td>
+      <td class="num">1.5h</td>
+      <td class="num">0.02 / 0.03</td>
+      <td class="num">1,429.34</td>
+      <td class="num">$0.03</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.04</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXWTI-26NOV0914" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXWTI/markets/KXWTI-26NOV0914-T88.99/candlesticks?start_ts=1793927068&amp;end_ts=1794256200&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">18</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26NOV1214-T89.49" target="_blank" rel="noopener">KXWTI-26NOV1214-T89.49</a></td>
+      <td>gas</td>
+      <td>Will the WTI crude oil settlement price be above 89.49 USD/Bbl on Nov 12, 2026?<br><span class="badge-source">KXWTI-26NOV1214 · close 2026-11-12 19:30:00Z</span></td>
+      <td class="num">2.5h</td>
+      <td class="num">0.02 / 0.03</td>
+      <td class="num">6</td>
+      <td class="num">$0.03</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.04</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXWTI-26NOV1214" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXWTI/markets/KXWTI-26NOV1214-T89.49/candlesticks?start_ts=1794272679&amp;end_ts=1794515400&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">19</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26NOV16-3.8200" target="_blank" rel="noopener">KXAAAGASW-26NOV16-3.8200</a></td>
+      <td>gas</td>
+      <td>Will average **gas prices** be above $3.8200?<br><span class="badge-source">KXAAAGASW-26NOV16 · close 2026-11-16 04:59:00Z</span></td>
+      <td class="num">7.9833h</td>
+      <td class="num">0.03 / 0.04</td>
+      <td class="num">234.25</td>
+      <td class="num">$0.04</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.05</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXAAAGASW-26NOV16" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASW/markets/KXAAAGASW-26NOV16-3.8200/candlesticks?start_ts=1794240263&amp;end_ts=1794808740&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">20</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-EBE-55" target="_blank" rel="noopener">KXRT-EBE-55</a></td>
+      <td>culture</td>
+      <td>Ebenezer Rotten Tomatoes score?<br><span class="badge-source">KXRT-EBE · close 2026-11-16 15:00:00Z</span></td>
+      <td class="num">4h</td>
+      <td class="num">0.01 / 0.02</td>
+      <td class="num">18,058.54</td>
+      <td class="num">$0.02</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.03</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXRT-EBE" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXRT/markets/KXRT-EBE-55/candlesticks?start_ts=1790953200&amp;end_ts=1794844800&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">21</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBOND-30-JN" target="_blank" rel="noopener">KXBOND-30-JN</a></td>
+      <td>culture</td>
+      <td>Will James Norton be the next James Bond?<br><span class="badge-source">KXBOND-30 · close 2026-11-16 16:52:19Z</span></td>
+      <td class="num">11.8719h</td>
+      <td class="num">0.01 / 0.04</td>
+      <td class="num">41,666.64</td>
+      <td class="num">$0.04</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.05</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXBOND-30" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXBOND/markets/KXBOND-30-JN/candlesticks?start_ts=1763311939&amp;end_ts=1794934339&amp;period_interval=1440" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">22</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXGRAMMYNOMNAOTY-69-CLE" target="_blank" rel="noopener">KXGRAMMYNOMNAOTY-69-CLE</a></td>
+      <td>culture</td>
+      <td>2026 Grammy nominees for Best New Artist?<br><span class="badge-source">KXGRAMMYNOMNAOTY-69 · close 2026-11-16 16:52:19Z</span></td>
+      <td class="num">11.8719h</td>
+      <td class="num">0.01 / 0.02</td>
+      <td class="num">13,889.88</td>
+      <td class="num">$0.02</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.03</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXGRAMMYNOMNAOTY-69" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXGRAMMYNOMNAOTY/markets/KXGRAMMYNOMNAOTY-69-CLE/candlesticks?start_ts=1770679402&amp;end_ts=1794934339&amp;period_interval=1440" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">23</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26NOV1817-T92" target="_blank" rel="noopener">KXBRENTD-26NOV1817-T92</a></td>
+      <td>gas</td>
+      <td>Will the brent crude oil close price be above 92 USD/Bbl on November 18, 2026 at 5:00 PM EST?<br><span class="badge-source">KXBRENTD-26NOV1817 · close 2026-11-18 22:00:00Z</span></td>
+      <td class="num">1h</td>
+      <td class="num">0.02 / 0.03</td>
+      <td class="num">10</td>
+      <td class="num">$0.03</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.04</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXBRENTD-26NOV1817" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXBRENTD/markets/KXBRENTD-26NOV1817-T92/candlesticks?start_ts=1794911658&amp;end_ts=1795042800&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">24</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26NOV23-3.6400" target="_blank" rel="noopener">KXAAAGASW-26NOV23-3.6400</a></td>
+      <td>gas</td>
+      <td>Will average **gas prices** be above $3.6400?<br><span class="badge-source">KXAAAGASW-26NOV23 · close 2026-11-23 04:59:00Z</span></td>
+      <td class="num">1.9833h</td>
+      <td class="num">0.01 / 0.02</td>
+      <td class="num">187.98</td>
+      <td class="num">$0.02</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.03</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXAAAGASW-26NOV23" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASW/markets/KXAAAGASW-26NOV23-3.6400/candlesticks?start_ts=1794778480&amp;end_ts=1795413540&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">25</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26NOV30-3.5200" target="_blank" rel="noopener">KXAAAGASW-26NOV30-3.5200</a></td>
+      <td>gas</td>
+      <td>Will average **gas prices** be above $3.5200?<br><span class="badge-source">KXAAAGASW-26NOV30 · close 2026-11-30 04:59:00Z</span></td>
+      <td class="num">15.9833h</td>
+      <td class="num">0.01 / 0.02</td>
+      <td class="num">10</td>
+      <td class="num">$0.02</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.03</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXAAAGASW-26NOV30" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASW/markets/KXAAAGASW-26NOV30-3.5200/candlesticks?start_ts=1795449863&amp;end_ts=1796018340&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">26</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC02-3.5100" target="_blank" rel="noopener">KXAAAGASD-26DEC02-3.5100</a></td>
+      <td>gas</td>
+      <td>Will average **gas prices** be above $3.5100?<br><span class="badge-source">KXAAAGASD-26DEC02 · close 2026-12-02 04:59:00Z</span></td>
+      <td class="num">1.9833h</td>
+      <td class="num">0.01 / 0.02</td>
+      <td class="num">449.57</td>
+      <td class="num">$0.02</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.03</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXAAAGASD-26DEC02" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASD/markets/KXAAAGASD-26DEC02-3.5100/candlesticks?start_ts=1796126659&amp;end_ts=1796191140&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">27</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC03-3.5050" target="_blank" rel="noopener">KXAAAGASD-26DEC03-3.5050</a></td>
+      <td>gas</td>
+      <td>Will average **gas prices** be above $3.5050?<br><span class="badge-source">KXAAAGASD-26DEC03 · close 2026-12-03 04:59:00Z</span></td>
+      <td class="num">1.9833h</td>
+      <td class="num">0.04 / 0.05</td>
+      <td class="num">781.43</td>
+      <td class="num">$0.05</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.06</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXAAAGASD-26DEC03" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASD/markets/KXAAAGASD-26DEC03-3.5050/candlesticks?start_ts=1796213073&amp;end_ts=1796277540&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">28</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC04-3.5000" target="_blank" rel="noopener">KXAAAGASD-26DEC04-3.5000</a></td>
+      <td>gas</td>
+      <td>Will average **gas prices** be above $3.5000?<br><span class="badge-source">KXAAAGASD-26DEC04 · close 2026-12-04 04:59:00Z</span></td>
+      <td class="num">2.9833h</td>
+      <td class="num">0.03 / 0.04</td>
+      <td class="num">10</td>
+      <td class="num">$0.04</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.05</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXAAAGASD-26DEC04" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASD/markets/KXAAAGASD-26DEC04-3.5000/candlesticks?start_ts=1796301264&amp;end_ts=1796363940&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">29</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC06-3.4850" target="_blank" rel="noopener">KXAAAGASD-26DEC06-3.4850</a></td>
+      <td>gas</td>
+      <td>Will average **gas prices** be above $3.4850?<br><span class="badge-source">KXAAAGASD-26DEC06 · close 2026-12-06 04:59:00Z</span></td>
+      <td class="num">1.9833h</td>
+      <td class="num">0.01 / 0.02</td>
+      <td class="num">19,443</td>
+      <td class="num">$0.02</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.03</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXAAAGASD-26DEC06" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASD/markets/KXAAAGASD-26DEC06-3.4850/candlesticks?start_ts=1796506469&amp;end_ts=1796536740&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">30</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC07-3.4800" target="_blank" rel="noopener">KXAAAGASD-26DEC07-3.4800</a></td>
+      <td>gas</td>
+      <td>Will average **gas prices** be above $3.4800?<br><span class="badge-source">KXAAAGASD-26DEC07 · close 2026-12-07 04:59:00Z</span></td>
+      <td class="num">1.9833h</td>
+      <td class="num">0.03 / 0.04</td>
+      <td class="num">10.56</td>
+      <td class="num">$0.04</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.05</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXAAAGASD-26DEC07" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASD/markets/KXAAAGASD-26DEC07-3.4800/candlesticks?start_ts=1796546069&amp;end_ts=1796623140&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">31</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXISRAELPM-26OCT27-BNET" target="_blank" rel="noopener">KXISRAELPM-26OCT27-BNET</a></td>
+      <td>elections</td>
+      <td>Will Benjamin Netanyahu become Prime Minister of Israel following the 2026 Israeli legislative election?<br><span class="badge-source">KXISRAELPM-26OCT27 · close 2026-12-10 20:49:42Z</span></td>
+      <td class="num">15.8283h</td>
+      <td class="num">0.01 / 0.02</td>
+      <td class="num">680,056.08</td>
+      <td class="num">$0.02</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.03</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXISRAELPM-26OCT27" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXISRAELPM/markets/KXISRAELPM-26OCT27-BNET/candlesticks?start_ts=1775845381&amp;end_ts=1797022182&amp;period_interval=1440" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">32</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC13-3.4250" target="_blank" rel="noopener">KXAAAGASD-26DEC13-3.4250</a></td>
+      <td>gas</td>
+      <td>Will average **gas prices** be above $3.4250?<br><span class="badge-source">KXAAAGASD-26DEC13 · close 2026-12-13 04:59:00Z</span></td>
+      <td class="num">1.9833h</td>
+      <td class="num">0.03 / 0.04</td>
+      <td class="num">11.53</td>
+      <td class="num">$0.04</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.05</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXAAAGASD-26DEC13" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASD/markets/KXAAAGASD-26DEC13-3.4250/candlesticks?start_ts=1797075368&amp;end_ts=1797141540&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">33</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC14-3.4200" target="_blank" rel="noopener">KXAAAGASD-26DEC14-3.4200</a></td>
+      <td>gas</td>
+      <td>Will average **gas prices** be above $3.4200?<br><span class="badge-source">KXAAAGASD-26DEC14 · close 2026-12-14 04:59:00Z</span></td>
+      <td class="num">4.9833h</td>
+      <td class="num">0.01 / 0.02</td>
+      <td class="num">1</td>
+      <td class="num">$0.02</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.03</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXAAAGASD-26DEC14" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASD/markets/KXAAAGASD-26DEC14-3.4200/candlesticks?start_ts=1797163559&amp;end_ts=1797227940&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">34</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26DEC14-3.4200" target="_blank" rel="noopener">KXAAAGASW-26DEC14-3.4200</a></td>
+      <td>gas</td>
+      <td>Will average **gas prices** be above $3.4200?<br><span class="badge-source">KXAAAGASW-26DEC14 · close 2026-12-14 04:59:00Z</span></td>
+      <td class="num">1.9833h</td>
+      <td class="num">0.01 / 0.02</td>
+      <td class="num">0.53</td>
+      <td class="num">$0.02</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.03</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXAAAGASW-26DEC14" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASW/markets/KXAAAGASW-26DEC14-3.4200/candlesticks?start_ts=1796600074&amp;end_ts=1797227940&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">35</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-ZER-50" target="_blank" rel="noopener">KXRT-ZER-50</a></td>
+      <td>culture</td>
+      <td>ZERO A.D.: The Birth of Christ Rotten Tomatoes score?<br><span class="badge-source">KXRT-ZER · close 2026-12-14 15:00:00Z</span></td>
+      <td class="num">15h</td>
+      <td class="num">0.01 / 0.02</td>
+      <td class="num">19,395.01</td>
+      <td class="num">$0.02</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.03</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXRT-ZER" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXRT/markets/KXRT-ZER-50/candlesticks?start_ts=1794265462&amp;end_ts=1797264000&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">36</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC15-3.4000" target="_blank" rel="noopener">KXAAAGASD-26DEC15-3.4000</a></td>
+      <td>gas</td>
+      <td>Will average **gas prices** be above $3.4000?<br><span class="badge-source">KXAAAGASD-26DEC15 · close 2026-12-15 04:59:00Z</span></td>
+      <td class="num">12.9833h</td>
+      <td class="num">0.04 / 0.05</td>
+      <td class="num">2</td>
+      <td class="num">$0.05</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.06</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXAAAGASD-26DEC15" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASD/markets/KXAAAGASD-26DEC15-3.4000/candlesticks?start_ts=1797248162&amp;end_ts=1797314340&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr>
+    <tr>
+      <td class="num">37</td>
+      <td class="mono"><a href="https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC17-3.3700" target="_blank" rel="noopener">KXAAAGASD-26DEC17-3.3700</a></td>
+      <td>gas</td>
+      <td>Will average **gas prices** be above $3.3700?<br><span class="badge-source">KXAAAGASD-26DEC17 · close 2026-12-17 04:59:00Z</span></td>
+      <td class="num">12.9833h</td>
+      <td class="num">0.01 / 0.02</td>
+      <td class="num">2</td>
+      <td class="num">$0.02</td>
+      <td class="num">$0.01</td>
+      <td><span class="chip down">no</span></td>
+      <td class="num">$-0.03</td>
+      <td class="linkrow"><a href="https://kalshi.com/events/KXAAAGASD-26DEC17" target="_blank" rel="noopener">Kalshi ↗</a><a href="https://external-api.demo.kalshi.co/trade-api/v2/series/KXAAAGASD/markets/KXAAAGASD-26DEC17-3.3700/candlesticks?start_ts=1797420978&amp;end_ts=1797487140&amp;period_interval=60" target="_blank" rel="noopener">candles ↗</a></td>
+    </tr></tbody>
+  </table></div>
+  <p class="badge-source">Source links: every ticker links to its official demo API record (<a href="https://docs.kalshi.com/api-reference/market/get-markets">Get Markets ↗</a>) and its official candlestick query (<a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks">candlesticks ↗</a>). Fee per row from <code>takerFee</code> (<a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf">fee schedule ↗</a>).</p>
+
+<footer class="site">
+  <div>Kalshi <b>DEMO</b> environment only (mock funds) — research and simulation, <b>not financial advice</b>.
+  Session <code>65cd7724</code> · branch <code>arena/65cd7724-zencoryx1</code> · generated by
+  <code>scripts/session-65cd7724/site.mjs</code> from committed data under <code>data/session-65cd7724/</code>.</div>
+  <div class="linkrow" style="margin-top:6px;">
+    <a href="https://docs.kalshi.com/getting_started/demo_env" target="_blank" rel="noopener">Demo environment docs ↗</a>
+    <a href="https://docs.kalshi.com/getting_started/api_environments" target="_blank" rel="noopener">API environments ↗</a>
+    <a href="https://docs.kalshi.com/api-reference/market/get-markets" target="_blank" rel="noopener">Get markets ↗</a>
+    <a href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks" target="_blank" rel="noopener">Candlesticks ↗</a>
+    <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf" target="_blank" rel="noopener">Fee schedule (PDF) ↗</a>
+    <a href="../../COORDINATION.md">COORDINATION.md</a>
+  </div>
+</footer>
+</div>
+</body>
+</html>

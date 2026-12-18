@@ -21,7 +21,7 @@ import {
 } from './robustness.mjs';
 import {
   assertDemoBase, loadPrivateKey, signMessage, buildAuthHeaders,
-  buildV2OrderPayload, deterministicUuid, availableTakerDepth, runTrader,
+  buildV2OrderPayload, deterministicUuid, availableTakerDepth, checkRiskGuards, runTrader,
 } from './demo-trader.mjs';
 
 // 1) Official Kalshi July 7, 2026 General Trading Fees Table (all 21 rows, C=1 and C=100)
@@ -251,6 +251,19 @@ test('demo-trader: ephemeral Ed25519 single-line PEM signing + query stripping +
   assert.equal(depth, 7);
 });
 
+test('demo-trader: taker depth fails closed unless a paper scan explicitly opts out', () => {
+  const candidate = {
+    ticker: 'KXTEST-1', eventTicker: 'KXTEST', seriesTicker: 'KXTEST', outcomeSide: 'yes',
+    limitPrice: 0.5, contracts: 1, spread: 0.02, bookDepth: null, role: 'taker', depthRequired: true,
+  };
+  const state = { ordersThisRun: 0, notionalThisRun: 0, eventsUsed: new Set(), existingTickers: new Set(), demoBalanceDollars: 1500 };
+  const limits = { maxContractsPerOrder: 1, maxNotionalPerRun: 5, maxOrdersPerRun: 3, maxSpread: 0.06, minPrice: 0.02, maxPrice: 0.96, minCashReserve: 100 };
+  assert.equal(checkRiskGuards(candidate, state, limits).reason, 'depth_unavailable');
+  assert.match(checkRiskGuards({ ...candidate, bookDepth: 0 }, state, limits).reason, /insufficient_depth/);
+  assert.equal(checkRiskGuards({ ...candidate, bookDepth: 1 }, state, limits).ok, true);
+  assert.equal(checkRiskGuards({ ...candidate, depthRequired: false }, state, limits).ok, true, 'paper proposal only');
+});
+
 test('demo-trader: end-to-end against local mock Kalshi V2 server (reconcile + gated V2 order)', async () => {
   const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
   const pem = privateKey.export({ type: 'pkcs8', format: 'pem' });
@@ -310,6 +323,8 @@ test('demo-trader: end-to-end against local mock Kalshi V2 server (reconcile + g
     assert.equal(paper.authConfigured, true);
     assert.equal(paper.liveEnabled, false);
     assert.equal(paper.reconciliation.balance.balance_dollars, '1500.0000');
+    assert.equal(paper.reconciliation.complete, true);
+    assert.deepEqual(paper.reconciliation.reads, { balance: true, positions: true, orders: true, fills: true });
     assert.equal(paper.proposalsCount, 1);
     assert.equal(paper.submittedCount, 0);
     assert.equal(receivedOrders.length, 0);
@@ -332,6 +347,85 @@ test('demo-trader: end-to-end against local mock Kalshi V2 server (reconcile + g
   } finally {
     server.close();
   }
+});
+
+test('demo-trader: incomplete reconciliation, cursors and missing depth fail closed offline', async () => {
+  const { privateKey } = crypto.generateKeyPairSync('ed25519');
+  const pem = privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
+  const baseUrl = 'http://127.0.0.1:43117/trade-api/v2';
+  const marketsSnapshot = [{
+    ticker: 'EV1-A', event_ticker: 'EV1', series_ticker: 'EV1', topic: 'crypto', title: 'Offline fixture',
+    status: 'active', last: 0.85, yes_bid: 0.84, yes_ask: 0.86, volume: 1000,
+    close_time: '2026-12-19T07:00:00.000Z',
+  }];
+
+  async function scenario({ failBalance = false, failFills = false, cursorMode = 'none', missingDepth = false } = {}) {
+    const calls = [];
+    const posts = [];
+    const fetchImpl = async (rawUrl, options = {}) => {
+      const url = new URL(rawUrl);
+      calls.push({ method: options.method || 'GET', path: `${url.pathname}${url.search}` });
+      let status = 200;
+      let body = {};
+      if (url.pathname === '/trade-api/v2/portfolio/balance') {
+        if (failBalance) { status = 500; body = { code: 'mock_balance_failure' }; }
+        else body = { balance: 150000, balance_dollars: '1500.0000' };
+      } else if (url.pathname === '/trade-api/v2/portfolio/positions') {
+        if (cursorMode === 'loop') body = { market_positions: [], cursor: 'loop' };
+        else if (cursorMode === 'once' && !url.searchParams.has('cursor')) body = { market_positions: [], cursor: 'next' };
+        else body = { market_positions: [] };
+      } else if (url.pathname === '/trade-api/v2/portfolio/orders') {
+        body = { orders: [] };
+      } else if (url.pathname === '/trade-api/v2/portfolio/fills') {
+        if (failFills) { status = 500; body = { code: 'mock_fills_failure' }; }
+        else body = { fills: [] };
+      } else if (url.pathname.endsWith('/orderbook')) {
+        body = missingDepth ? {} : { orderbook_fp: { no_dollars: [['0.14', '50']], yes_dollars: [['0.84', '50']] } };
+      } else if (url.pathname === '/trade-api/v2/portfolio/events/orders' && options.method === 'POST') {
+        const payload = JSON.parse(options.body);
+        posts.push(payload);
+        status = 201;
+        body = { order_id: 'offline-order', client_order_id: payload.client_order_id, fill_count: '0.00', remaining_count: payload.count };
+      } else {
+        status = 404;
+        body = { code: 'unexpected_mock_path' };
+      }
+      return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+    };
+    const result = await runTrader({
+      baseUrl, mode: 'live-demo', allowLiveEnv: true, keyId: 'ephemeral-offline-key', privateKeyPem: pem,
+      marketsSnapshot, fetchImpl, nowIso: '2026-12-18T07:00:00.000Z', runBucket: 'offline-test',
+    });
+    return { result, calls, posts };
+  }
+
+  const incomplete = await scenario({ failBalance: true, failFills: true });
+  assert.equal(incomplete.result.reconciliation.complete, false);
+  assert.equal(incomplete.result.liveRequested, true);
+  assert.equal(incomplete.result.liveEnabled, false);
+  assert.equal(incomplete.result.liveGateReason, 'reconciliation_incomplete');
+  assert.equal(incomplete.posts.length, 0);
+  assert.ok(incomplete.result.reconciliation.errors.some((e) => e.includes('balance')));
+  assert.ok(incomplete.result.reconciliation.errors.some((e) => e.includes('fills')));
+
+  const noDepth = await scenario({ missingDepth: true });
+  assert.equal(noDepth.result.reconciliation.complete, true);
+  assert.equal(noDepth.result.liveEnabled, true);
+  assert.equal(noDepth.posts.length, 0);
+  assert.ok(noDepth.result.rejected.some((r) => r.rejectReason === 'depth_unavailable'));
+
+  const paginated = await scenario({ cursorMode: 'once' });
+  assert.equal(paginated.result.reconciliation.complete, true);
+  assert.equal(paginated.result.reconciliation.pages.positions, 2);
+  assert.equal(paginated.calls.filter((c) => c.path.startsWith('/trade-api/v2/portfolio/positions')).length, 2);
+  assert.ok(paginated.calls.some((c) => c.path.includes('cursor=next')));
+  assert.equal(paginated.posts.length, 1);
+
+  const repeatedCursor = await scenario({ cursorMode: 'loop' });
+  assert.equal(repeatedCursor.result.reconciliation.complete, false);
+  assert.equal(repeatedCursor.result.liveEnabled, false);
+  assert.equal(repeatedCursor.posts.length, 0);
+  assert.ok(repeatedCursor.result.reconciliation.errors.some((e) => e.includes('repeated pagination cursor')));
 });
 
 test('strategies: every strategy exposes unique id, hypothesis, nullHypothesis, mechanism', () => {

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robustness &amp; challenges — session d20b602f</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="brand">Zencoryx1 · <span>trade intelligence</span> · session d20b602f</div>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="analysis.html">Trade analysis</a>
+    <a href="candidate.html">Candidate strategy</a>
+    <a class="active" href="robustness.html">Robustness &amp; challenges</a>
+    <a href="verification.html">Verification</a>
+    <a href="limitations.html">Limitations</a>
+    <a href="flagged.html">Flagged for Review</a>
+    <a href="../../index.html">Repo home</a>
+  </nav>
+</header>
+<main>
+  <h1>Robustness battery &amp; fundamental challenge log</h1>
+  <p class="lead">The brief requires any profitable-looking strategy to be "vigorously critiqued for robustness".
+    Gates are pre-registered; challenges are machine-regenerated on every refresh. Refreshed <span class="refresh-stamp mono">…</span>.</p>
+
+  <h2>Pre-registered falsification gates</h2>
+  <div class="loading" id="gatesTable">Loading gates…</div>
+
+  <h2>Fundamental challenge log</h2>
+  <div class="note warn">
+    These challenges explain <em>why the observed numbers might not be an edge</em>, in plain reasoning.
+    High-severity items are open by design until enough independent evidence accumulates.
+  </div>
+  <div class="loading" id="challengeTable">Loading challenge log…</div>
+
+  <h2>Method notes (verified sources)</h2>
+  <table>
+    <thead><tr><th>Method element</th><th>Rule used</th><th>Official source</th></tr></thead>
+    <tbody>
+      <tr><td>Taker fee</td><td><code>round_up(M × 0.07 × C × P × (1−P))</code>, fee + positionCost rounded up to a centicent</td><td><a class="ext" href="https://kalshi.com/docs/kalshi-fee-schedule.pdf">Kalshi Fee Schedule</a> (eff. July 7, 2026)</td></tr>
+      <tr><td>Fee multiplier M</td><td>Per-series Non-Standard Fees table where legibly listed; otherwise the documented default of 1</td><td><a class="ext" href="https://kalshi.com/docs/kalshi-fee-schedule.pdf">Kalshi Fee Schedule</a></td></tr>
+      <tr><td>Settlement fee</td><td>None (documented: "There is no settlement fee")</td><td><a class="ext" href="https://kalshi.com/docs/kalshi-fee-schedule.pdf">Kalshi Fee Schedule</a></td></tr>
+      <tr><td>Price data</td><td>Official hourly candlesticks (period_interval 60), fields <code>yes_bid/yes_ask/price</code></td><td><a class="ext" href="https://docs.kalshi.com/api-reference/market/get-market-candlesticks">Get Market Candlesticks</a></td></tr>
+      <tr><td>Demo environment</td><td>Mock funds; prices "may not be reflective of those in real markets"</td><td><a class="ext" href="https://docs.kalshi.com/getting_started/demo_env">Test In The Demo Environment</a></td></tr>
+      <tr><td>Bootstrap / permutation</td><td>Seeded (20261218…21); 2,000 bootstrap resamples; 500 permutation draws; null = coin-flip entry side</td><td>Internal method, implemented in <a class="ext" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-d20b602f/lib.mjs">lib.mjs</a></td></tr>
+    </tbody>
+  </table>
+</main>
+<footer class="site">
+  Verdicts are computed from trade rows by
+  <a class="ext" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-d20b602f/lab.mjs">lab.mjs</a>
+  against the frozen battery in
+  <a class="ext" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-d20b602f/HYPOTHESIS.md">HYPOTHESIS.md</a>.
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+name: Session 3fbef4a3 lab and paper loop
+
+# Pre-registered H4-FL lab (rules frozen in scripts/session-3fbef4a3/HYPOTHESIS.md
+# before the first outcome run) plus the forward paper/simulated trade loop
+# against the Kalshi DEMO public REST API. No credentials are required: market
+# reads are unauthenticated; no authenticated order path exists in this
+# workflow (paper only, double-gated elsewhere and OFF).
+#
+# Official docs:
+#   https://docs.kalshi.com/getting_started/demo_env
+#   https://docs.kalshi.com/getting_started/api_environments
+#   https://docs.kalshi.com/api-reference/market/get-markets
+#
+# Schedule events have been unreliable on this repo — every push to main
+# touching this session's inputs and every manual dispatch also refreshes.
+
+on:
+  schedule:
+    - cron: '23,53 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/session-3fbef4a3/**'
+      - 'tests/session-3fbef4a3-*.test.mjs'
+      - 'data/session-3fbef4a3/**'
+      - '.github/workflows/session-3fbef4a3.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: session-3fbef4a3
+  cancel-in-progress: false
+
+jobs:
+  lab-and-paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Self-tests (offline, fixtures only, no credentials)
+        run: >
+          node --test
+          tests/session-3fbef4a3-lab.test.mjs
+          tests/session-3fbef4a3-paper.test.mjs
+          tests/session-3fbef4a3-site.test.mjs
+
+      - name: Score pre-registered H4-FL (deterministic)
+        run: node scripts/session-3fbef4a3/lab.mjs
+
+      - name: Forward paper/simulated run (live demo REST, offline fallback)
+        run: node scripts/session-3fbef4a3/paper-run.mjs
+
+      - name: Rebuild static session site from fresh outputs
+        run: node scripts/session-3fbef4a3/build-site.mjs
+
+      - name: Credential hygiene gate (fail if any key material is staged)
+        run: |
+          if git diff --cached --name-only | grep -qiE 'private.*key|\.pem$'; then
+            echo "Refusing to commit credential-like file"; exit 1; fi
+          if grep -RIlE 'BEGIN [A-Z ]*PRIVATE KEY' data/session-3fbef4a3 docs/session-3fbef4a3 scripts/session-3fbef4a3 2>/dev/null; then
+            echo "PEM material found in outputs"; exit 1; fi
+          if grep -RIl '6a77cab2-a10a-41ff-a364-14c9a32fee8d' data/session-3fbef4a3 docs/session-3fbef4a3 scripts/session-3fbef4a3 2>/dev/null; then
+            echo "API key id found in outputs"; exit 1; fi
+          echo "hygiene ok"
+
+      - name: Commit refreshed lab, ledger and site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/session-3fbef4a3 docs/session-3fbef4a3 || true
+          if git diff --cached --quiet; then
+            echo "No session data changes to commit."; exit 0
+          fi
+          git commit -m "data(3fbef4a3): lab + paper loop snapshot $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
+          git pull --rebase=merges origin main
+          git push

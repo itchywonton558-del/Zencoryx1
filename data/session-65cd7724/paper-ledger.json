@@ -1,0 +1,314 @@
+{
+  "schema": "zencoryx-session-65cd7724-paper-ledger-v1",
+  "hypothesis": "H-65CD-1",
+  "note": "Simulated paper trades only (1 contract each, Kalshi DEMO data, public unauthenticated reads). No order was placed.",
+  "trades": [
+    {
+      "id": "H-65CD-1|KXLOWTNYC-26DEC18-B32.5|1797580045",
+      "strategy": "H-65CD-1",
+      "label": "H-65CD-1 late cheap-YES longshot (pre-registered, paper)",
+      "ticker": "KXLOWTNYC-26DEC18-B32.5",
+      "event_ticker": "KXLOWTNYC-26DEC18",
+      "series_ticker": "KXLOWTNYC",
+      "topic": "other",
+      "title": "Will the minimum temperature be 32-33° on Dec 18, 2026?",
+      "side": "yes",
+      "contracts": 1,
+      "entry_price": 0.05,
+      "entry_fee": 0.01,
+      "entry_bid": 0.02,
+      "entry_spread": 0.03,
+      "volume_24h": 60,
+      "hours_to_close_at_entry": 21.1928,
+      "window_tag": "24h",
+      "price_bucket": "0.04-0.05",
+      "status": "open",
+      "result": null,
+      "payout": null,
+      "pnl": null,
+      "opened_ts": 1797580045,
+      "opened_iso": "2026-12-18T07:47:25.994Z",
+      "close_time": "2026-12-19T04:59:00Z",
+      "settled_ts": null,
+      "settled_iso": null,
+      "reasoning": {
+        "rule": "ask <= $0.05, 0 < bid < ask < 1, volume_24h > 0, 1h..24h before close_time, 1 contract, hold to settlement",
+        "why": "qualifies",
+        "ask_vs_fair": "market implies 5.0% YES; historical demo calibration for this ask bucket was higher (see lab.html)",
+        "fee_model": "takerFee(0.05, 1) cent-rounded = 0.01",
+        "breakeven_win_rate": 0.06,
+        "categories": {
+          "topic": "other",
+          "series": "KXLOWTNYC",
+          "price_bucket": "0.04-0.05",
+          "hours_to_close_bucket": "12-24h"
+        }
+      },
+      "catalysts": [
+        {
+          "title": "Daily Low Temperature in Washington DC December 18 2026 - Robinhood",
+          "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxOSmdfOEhMRURPQnNYQ0NYc2lQNEpnVWo0Umw4VHRVczF4Z05ZU0hDWWJ3V3V5SWR4cWhXNG9XQXRCdmdyVzRPYXBWZjdBYy12VHBXV1N1ZVZmaFIzTG45cmo4NF9pbVQ4dy1yN2w1eTZLY0g3X29pSjFtbXpDeHZPREFTaGJsS0RTQUlPanJmMktrRFRwbW92dWdDRFlmOFM1czZUSnZpUFdxenN4aDRBWG1YN1hNWkFPQU0yQlE4YldGWmVxeXhIVV93?oc=5",
+          "published": "Fri, 18 Dec 2026 05:32:42 GMT",
+          "source": "Robinhood",
+          "note": "candidate headline from Google News RSS; causality with the market price is NOT established"
+        },
+        {
+          "title": "Lowest temperature in NYC on December 18? - Decrypt",
+          "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9ybFFLY2dPLUc1TnZMeTFzSDFYYUNjS0xvUHV0UTRsTy1kVUk3OU5OM0ZnbUlXWExUbVJmRnBSZUUxQXFTb1lMY0JfaUVXOHI0eVl1SW5kQ1U3WkhLQVFYTURBOEFrNHI2ME4wYnlud2lSTDJfZ0NPWE5OOGlSNXc?oc=5",
+          "published": "Thu, 17 Dec 2026 14:04:19 GMT",
+          "source": "Decrypt",
+          "note": "candidate headline from Google News RSS; causality with the market price is NOT established"
+        },
+        {
+          "title": "Daily Low Temperature in Miami December 18 2026 - Robinhood",
+          "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQRjBZclRETmNmME5BMjBSYjhsUnJoZlBlVnpqd1VVTFkySlBtRDZJamRmc0hoTkljNlpPWDV2Y2NTdmJDb0NtX0UtaldPNDU2SXVPdkxmaDBRV3lONFVBcGpFektrdGxCOUNWRnFtSVZSc2l1SC1yUWY5XzNobTI3ejg5ZGR4VnllUVhZNGw4S0E0Yi1MUzRJS203NG5QSTFtTWZuUDR3dUdrdmotU3BSRWtucmdmYUo5azAwU1hpbw?oc=5",
+          "published": "Fri, 18 Dec 2026 05:23:46 GMT",
+          "source": "Robinhood",
+          "note": "candidate headline from Google News RSS; causality with the market price is NOT established"
+        }
+      ],
+      "sources": {
+        "market_api": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXLOWTNYC-26DEC18-B32.5",
+        "kalshi_event": "https://kalshi.com/events/KXLOWTNYC-26DEC18",
+        "candles_api": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXLOWTNYC/markets/KXLOWTNYC-26DEC18-B32.5/candlesticks?period_interval=60",
+        "hypothesis": "scripts/session-65cd7724/HYPOTHESIS.md",
+        "fee_schedule": "https://kalshi.com/docs/kalshi-fee-schedule.pdf",
+        "lifecycle": "https://docs.kalshi.com/getting_started/market_lifecycle",
+        "markets_doc": "https://docs.kalshi.com/api-reference/market/get-markets"
+      }
+    },
+    {
+      "id": "H-65CD-1|KXBTCD-26DEC1817-T47999.99|1797580440",
+      "strategy": "H-65CD-1",
+      "label": "H-65CD-1 late cheap-YES longshot (pre-registered, paper)",
+      "ticker": "KXBTCD-26DEC1817-T47999.99",
+      "event_ticker": "KXBTCD-26DEC1817",
+      "series_ticker": "KXBTCD",
+      "topic": "crypto",
+      "title": "Bitcoin price on Dec 18, 2026?",
+      "side": "yes",
+      "contracts": 1,
+      "entry_price": 0.02,
+      "entry_fee": 0.01,
+      "entry_bid": 0.01,
+      "entry_spread": 0.01,
+      "volume_24h": 936427.03,
+      "hours_to_close_at_entry": 14.0998,
+      "window_tag": "24h",
+      "price_bucket": "<=0.02",
+      "status": "open",
+      "result": null,
+      "payout": null,
+      "pnl": null,
+      "opened_ts": 1797580440,
+      "opened_iso": "2026-12-18T07:54:00.888Z",
+      "close_time": "2026-12-18T22:00:00Z",
+      "settled_ts": null,
+      "settled_iso": null,
+      "reasoning": {
+        "rule": "ask <= $0.05, 0 < bid < ask < 1, volume_24h > 0, 1h..24h before close_time, 1 contract, hold to settlement",
+        "why": "qualifies",
+        "ask_vs_fair": "market implies 2.0% YES; historical demo calibration for this ask bucket was higher (see lab.html)",
+        "fee_model": "takerFee(0.02, 1) cent-rounded = 0.01",
+        "breakeven_win_rate": 0.03,
+        "categories": {
+          "topic": "crypto",
+          "series": "KXBTCD",
+          "price_bucket": "<=0.02",
+          "hours_to_close_bucket": "12-24h"
+        }
+      },
+      "catalysts": [
+        {
+          "title": "BTC price at 2 AM EST on Dec 18, 2026 - Robinhood",
+          "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQZURzUm4zYWt3cGdxWVdSZDlIT1F0aThHTG5rMkN5QWloTkVvVGhETTJXWHU1U2x0X19ERHM5elZFYnRiQUs4TWs5R1ByNERvOVh0NlM1V3VaRU45RFpZZk8yREwyX3pDcTRCMHVDeFRPMXV0TE9vVUlRNE94Tm5BTmlYWURlUnVYeC05RUlDeDAwX2NZZXdYVUFZT2ZyMWpUZ1Z2NzlFSVRXYXp1RUtj?oc=5",
+          "published": "Fri, 18 Dec 2026 06:02:47 GMT",
+          "source": "Robinhood",
+          "note": "candidate headline from Google News RSS; causality with the market price is NOT established"
+        },
+        {
+          "title": "BTC price on Dec 18, 2026 at 2am EST? | Prediction Markets - Coinbase",
+          "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFAyb0IzQnIyV3ZuZU00ZUE5RVJYclhtMHc3Qk9RTHZLaHlteDA3QktrcnBzSjdleXNPV3lPVnVOZVd3WXJmTm5GN0RxMjRLTUtGelhGZTU2ZndCVzdWaXhhemc0LV91MXktRXpr?oc=5",
+          "published": "Fri, 18 Dec 2026 06:18:39 GMT",
+          "source": "Coinbase",
+          "note": "candidate headline from Google News RSS; causality with the market price is NOT established"
+        },
+        {
+          "title": "BTC price range on Dec 18, 2026 at 12am EST Crypto Prediction Market - Robinhood",
+          "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNUkVzRExxWTJTRjRkQ09lY3JpNTJNSXBFUXd0eF9EVXhLa1U3cmowNTdfblFOVUtTN3NydlNEZTBGNVQxRVQ3NzRKcVlSQlllYlJ5YTZGZXJKNFBEV0ppbUQ0eVlqQVk2dE9sb2NIajhaZ3RUM2ppcUtoNlVTTDhvZm50TXUyT0pxYXlocDdOWmtPUFFKX3hwa0tpNnEwcXExekhvaG9EX1Rkb3lObjh4S3BLVGROUW8?oc=5",
+          "published": "Fri, 18 Dec 2026 04:05:37 GMT",
+          "source": "Robinhood",
+          "note": "candidate headline from Google News RSS; causality with the market price is NOT established"
+        }
+      ],
+      "sources": {
+        "market_api": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1817-T47999.99",
+        "kalshi_event": "https://kalshi.com/events/KXBTCD-26DEC1817",
+        "candles_api": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXBTCD/markets/KXBTCD-26DEC1817-T47999.99/candlesticks?period_interval=60",
+        "hypothesis": "scripts/session-65cd7724/HYPOTHESIS.md",
+        "fee_schedule": "https://kalshi.com/docs/kalshi-fee-schedule.pdf",
+        "lifecycle": "https://docs.kalshi.com/getting_started/market_lifecycle",
+        "markets_doc": "https://docs.kalshi.com/api-reference/market/get-markets"
+      }
+    },
+    {
+      "id": "H-65CD-1|KXETHD-26DEC1817-T1529.99|1797580677",
+      "strategy": "H-65CD-1",
+      "label": "H-65CD-1 late cheap-YES longshot (pre-registered, paper)",
+      "ticker": "KXETHD-26DEC1817-T1529.99",
+      "event_ticker": "KXETHD-26DEC1817",
+      "series_ticker": "KXETHD",
+      "topic": "crypto",
+      "title": "Ethereum price at Dec 18, 2026 at 5pm EST?",
+      "side": "yes",
+      "contracts": 1,
+      "entry_price": 0.02,
+      "entry_fee": 0.01,
+      "entry_bid": 0.01,
+      "entry_spread": 0.01,
+      "volume_24h": 814,
+      "hours_to_close_at_entry": 14.0341,
+      "window_tag": "24h",
+      "price_bucket": "<=0.02",
+      "status": "open",
+      "result": null,
+      "payout": null,
+      "pnl": null,
+      "opened_ts": 1797580677,
+      "opened_iso": "2026-12-18T07:57:57.412Z",
+      "close_time": "2026-12-18T22:00:00Z",
+      "settled_ts": null,
+      "settled_iso": null,
+      "reasoning": {
+        "rule": "ask <= $0.05, 0 < bid < ask < 1, volume_24h > 0, 1h..24h before close_time, 1 contract, hold to settlement",
+        "why": "qualifies",
+        "ask_vs_fair": "market implies 2.0% YES; historical demo calibration for this ask bucket was higher (see lab.html)",
+        "fee_model": "takerFee(0.02, 1) cent-rounded = 0.01",
+        "breakeven_win_rate": 0.03,
+        "categories": {
+          "topic": "crypto",
+          "series": "KXETHD",
+          "price_bucket": "<=0.02",
+          "hours_to_close_bucket": "12-24h"
+        }
+      },
+      "catalysts": [
+        {
+          "title": "ETH price at 2 AM EST on Dec 18, 2026 - Robinhood",
+          "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOYU92aUliblRzd2s4QTRFWjNQU2ZMaVJibEJ0X1VDVkp1bWVITHhLMmlzbkZDMTJKdDFvaXJCSkJuTnNrZ3h5eVMyNUs3OEM2NG84eVpkR2l6VVB5Tl9sQVJ1RjdDelFBcE11ZUFTZHVRQmViOGlMV3lKYldfVUp5U0ZLVVdITzM2T2hCaWVDRklxSHR0RUE5YTVpSHRMX0NVNzJ5dExzb1BVTVlRUU1z?oc=5",
+          "published": "Fri, 18 Dec 2026 06:08:48 GMT",
+          "source": "Robinhood",
+          "note": "candidate headline from Google News RSS; causality with the market price is NOT established"
+        },
+        {
+          "title": "Highest temperature in Austin on Dec 18, 2026? - Coinbase",
+          "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE0zdnlEN3h5bjFEWEg5bnE3VG5mdmNpcjNFeWZUdWU0ZXduVFZVcHRHZVdOekVrY2M0eWhmTW9JSGNjRG1BV2xTaXA3cDhjR2dhWXJnZkhaakpOOEtMUkNlZ1haWjhGQzYxUkN3WA?oc=5",
+          "published": "Fri, 18 Dec 2026 06:58:44 GMT",
+          "source": "Coinbase",
+          "note": "candidate headline from Google News RSS; causality with the market price is NOT established"
+        },
+        {
+          "title": "ETH price range on Dec 18, 2026 at 5pm EST Crypto Prediction Market - Robinhood",
+          "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNY2ZYdjNnYnVPZzh5MzdQNzJPbmZ4d3RIN1VmWVZEWGZ4VUpPcVAwNnNXbjh0ejdoNHpCcXZhTEY0RnhLMXpzZjJ1a3VQSnFscWJFdmRPUWR1TUZGc0dRQ1dXa2IwTXYxMW9NQVduekRLd3FGMDd6ZGpKcW1ERy0weUJ6czkyYnFQM2EzS04yLU1VbmpUenZ4cmJtLVluRVc2eFNDLXZPN2hnR1pXZk90by1rSENwdw?oc=5",
+          "published": "Wed, 16 Dec 2026 21:42:42 GMT",
+          "source": "Robinhood",
+          "note": "candidate headline from Google News RSS; causality with the market price is NOT established"
+        }
+      ],
+      "sources": {
+        "market_api": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXETHD-26DEC1817-T1529.99",
+        "kalshi_event": "https://kalshi.com/events/KXETHD-26DEC1817",
+        "candles_api": "https://external-api.demo.kalshi.co/trade-api/v2/series/KXETHD/markets/KXETHD-26DEC1817-T1529.99/candlesticks?period_interval=60",
+        "hypothesis": "scripts/session-65cd7724/HYPOTHESIS.md",
+        "fee_schedule": "https://kalshi.com/docs/kalshi-fee-schedule.pdf",
+        "lifecycle": "https://docs.kalshi.com/getting_started/market_lifecycle",
+        "markets_doc": "https://docs.kalshi.com/api-reference/market/get-markets"
+      }
+    }
+  ],
+  "generatedAtMs": 1797580773743,
+  "generatedIso": "2026-12-18T07:59:33.743Z",
+  "summary": {
+    "total": 3,
+    "open": 3,
+    "settled": 0,
+    "wins": 0,
+    "losses": 0,
+    "winRate": null,
+    "realizedPnl": 0,
+    "feesPaid": 0.03,
+    "avgEntryPrice": 0.03,
+    "byTopic": {
+      "other": {
+        "trades": 1,
+        "open": 1,
+        "settled": 0,
+        "wins": 0,
+        "realizedPnl": 0,
+        "fees": 0.01
+      },
+      "crypto": {
+        "trades": 2,
+        "open": 2,
+        "settled": 0,
+        "wins": 0,
+        "realizedPnl": 0,
+        "fees": 0.02
+      }
+    },
+    "bySeries": {
+      "KXLOWTNYC": {
+        "trades": 1,
+        "open": 1,
+        "settled": 0,
+        "wins": 0,
+        "realizedPnl": 0,
+        "fees": 0.01
+      },
+      "KXBTCD": {
+        "trades": 1,
+        "open": 1,
+        "settled": 0,
+        "wins": 0,
+        "realizedPnl": 0,
+        "fees": 0.01
+      },
+      "KXETHD": {
+        "trades": 1,
+        "open": 1,
+        "settled": 0,
+        "wins": 0,
+        "realizedPnl": 0,
+        "fees": 0.01
+      }
+    },
+    "byStatus": {
+      "open": {
+        "trades": 3,
+        "open": 3,
+        "settled": 0,
+        "wins": 0,
+        "realizedPnl": 0,
+        "fees": 0.03
+      }
+    },
+    "byPriceBucket": {
+      "0.04-0.05": {
+        "trades": 1,
+        "open": 1,
+        "settled": 0,
+        "wins": 0,
+        "realizedPnl": 0,
+        "fees": 0.01
+      },
+      "<=0.02": {
+        "trades": 2,
+        "open": 2,
+        "settled": 0,
+        "wins": 0,
+        "realizedPnl": 0,
+        "fees": 0.02
+      }
+    }
+  }
+}
