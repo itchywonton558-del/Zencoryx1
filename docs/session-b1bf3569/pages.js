@@ -25,7 +25,7 @@
         var t = S.totals || {}, closed = t.closed_trades || 0, wins = 0;
         Object.keys(S.sleeves || {}).forEach(function (k) { wins += S.sleeves[k].wins || 0; });
         put('kpis', [
-          kpi('Paper P&L since start', fmt.susd(t.equity), 'simulated · $' + S.paper.notional_per_leg_usd + ' per leg · fees assumed ' + (S.paper.fee_rate_assumed * 1e4) + ' bp', X.signClass(t.equity)),
+          kpi('Paper P&L since start', fmt.susd(t.equity), 'simulated · $' + S.paper.notional_per_leg_usd + ' per leg · fees assumed ' + (S.paper.fee_rate_assumed * 1e4).toFixed(0) + ' bp', X.signClass(t.equity)),
           kpi('Today (UTC)', fmt.susd(t.day_pnl), 'all six rule sleeves', X.signClass(t.day_pnl)),
           kpi('Open paper positions', fmt.int(t.open_positions), 'max ' + S.paper.max_open_per_sleeve + ' per sleeve'),
           kpi('Closed paper trades', fmt.int(closed), closed ? 'hit rate ' + fmt.upct(wins / closed) : 'none closed yet'),
@@ -385,7 +385,7 @@
         { key: 'p', label: 'Published', render: function (id) { return X.chip(VERDICT_TEXT[R.results[id].published_verdict], R.results[id].published_verdict); } }
       ], ids));
       var fees = [0, 0.0006, 0.0012, 0.0024];
-      put('rb-stress', X.table([{ key: 'id', label: 'Rule', render: function (id) { return id; } }].concat([].concat.apply([], fees.map(function (f) { return [0, 1, 2].map(function (m) { return { key: f + '_' + m, label: (f * 1e4) + 'bp · ×' + m, num: true, title: 'taker fee ' + (f * 1e4) + ' bp per side, depth cost ×' + m, render: function (id) { return money(R.results[id].stress['fee_' + f + '_impact_x' + m]); } }; }); }))), ids));
+      put('rb-stress', X.table([{ key: 'id', label: 'Rule', render: function (id) { return id; } }].concat([].concat.apply([], fees.map(function (f) { return [0, 1, 2].map(function (m) { return { key: f + '_' + m, label: (f * 1e4).toFixed(0) + 'bp · ×' + m, num: true, title: 'taker fee ' + (f * 1e4).toFixed(0) + ' bp per side, depth cost ×' + m, render: function (id) { return money(R.results[id].stress['fee_' + f + '_impact_x' + m]); } }; }); }))), ids));
       put('rb-conc', X.table([
         { key: 'id', label: 'Rule', render: function (id) { return id; } },
         { key: 'net', label: 'Net', num: true, render: function (id) { return money(R.results[id].total_net); } },
@@ -423,7 +423,7 @@
         el('dt', { text: 'Left out (short history)' }), el('dd', { text: U.excluded_short_history.map(function (x) { return x[0] + ' (' + x[1] + ')'; }).join(', ') || 'none' }),
         el('dt', { text: 'Registry (frozen core)' }), el('dd', { text: 'sha256 ' + R.registry.frozen_core_sha256 }),
         el('dt', { text: 'Dataset' }), el('dd', { text: 'sha256 ' + R.dataset.sha256_gz + ' · collected ' + fmt.time(R.dataset.generated_at) }),
-        el('dt', { text: 'Assumed taker fee' }), el('dd', { text: (R.assumptions.taker_fee_rate_per_side * 1e4) + ' bp per side (assumption, see limitations)' })));
+        el('dt', { text: 'Assumed taker fee' }), el('dd', { text: (R.assumptions.taker_fee_rate_per_side * 1e4).toFixed(0) + ' bp per side (assumption, see limitations)' })));
     });
   }
 
@@ -448,7 +448,7 @@
         flag('control.json demo_execution = true', ex.execution_control, 'Second, in-repository switch for order placement.')))));
       put('ac-steps', el('ol', { class: 'steps' }, (A.how_to_enable || []).map(function (s) { return el('li', { text: s }); })));
       put('ac-limits', el('dl', { class: 'spec' },
-        el('dt', { text: 'Order type' }), el('dd', { text: 'limit, immediate-or-cancel, at most ' + (ex.limits.max_price_slip * 100) + '% through the touch' }),
+        el('dt', { text: 'Order type' }), el('dd', { text: 'limit, immediate-or-cancel, at most ' + (ex.limits.max_price_slip * 100).toFixed(0) + '% through the touch' }),
         el('dt', { text: 'Per order' }), el('dd', { text: '$' + ex.limits.order_notional_usd + ' notional (paper legs are $100; demo mirrors are smaller)' }),
         el('dt', { text: 'Account gross cap' }), el('dd', { text: '$' + ex.limits.max_gross_usd }),
         el('dt', { text: 'Orders' }), el('dd', { text: ex.limits.max_orders_per_cycle + ' per cycle · ' + ex.limits.max_orders_per_day + ' per day' }),

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robustness · Cross-asset perps desk (Kalshi demo)</title>
+<meta name="description" content="Robustness battery and challenger critique for the pre-registered rules: gates, cost stress, concentration, random-direction and drift benchmarks.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="robustness">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<div class="top-in"><a class="brand" href="index.html"><b>Cross-asset perps desk</b><span>Kalshi demo · paper</span></a><div class="status" id="xa-status" aria-live="polite"><span class="pill plain warn">loading status…</span></div></div>
+<nav class="tabs" aria-label="Sections"><a href="index.html">Dashboard</a><a href="stocks.html">Stocks</a><a href="commodities.html">Commodities</a><a href="futures.html">Futures</a><a href="crypto.html">Crypto</a><a href="macro.html">FX &amp; rates</a><a href="perps.html">All perps</a><span class="sep" aria-hidden="true"></span><a href="trades.html">Trades &amp; reasons</a><a href="strategies.html">Strategies</a><a href="robustness.html" aria-current="page">Robustness</a><a href="account.html">Demo account</a><span class="sep" aria-hidden="true"></span><a href="executive-summary.html">Summary</a><a href="limitations.html">Limitations</a><a href="flagged.html">Flagged</a><a href="suggestions.html">Suggestions</a><a href="sources.html">Sources</a></nav>
+</header>
+<main id="main">
+
+<div class="eyebrow">Robustness and challenger critique</div>
+<h1>Does anything survive being attacked?</h1>
+<p class="lede">Each rule is run through the same frozen battery: a significance test corrected for testing five rules at once, both halves of the sample, double costs, a one-hour execution delay, removal of its best market and best day, and a comparison with the same trades taken in a random direction. A rule is called “supported on demo” only if it passes all of them.</p>
+<div class="note bad"><b>Verdict.</b> Nothing passes. Time-series momentum, 24 h signal / 24 h hold loses +$3,245 on $100 legs and is rejected. The other four show a paper gain, and each one fails the concentration gates: remove one demo market and the gain shrinks to a fraction or turns into a loss.</div>
+
+<h2>The gates, rule by rule</h2>
+<div id="rb-gates"></div>
+
+<h2>Published verdicts</h2>
+<p class="small">Two evaluations are published: on the raw candles exactly as registered, and with amendment A1 (below). The published verdict is the less favourable of the two.</p>
+<div id="rb-verdicts"></div>
+
+<h2>A skeptic’s reading</h2>
+<div class="card">
+<ul class="clean">
+<li><b>One erratic demo market carries the results.</b> KXLINKPERP1 moved more than 20% in a single hour 158 times in the sample while quoting spreads under 1%, and 220 of its 325 funding prints sat at the ±2% cap. It supplies 69% of the funding-carry gain; without it the cross-sectional carry rule is at −$65 and the reversal rule at −$477. A rule that needs one broken market is not a rule.</li>
+<li><b>The “carry” gain is mostly price, not funding.</b> Of the funding-carry rule’s +$1,191, +$897 is price change and +$384 is funding. Crypto fell during the window and the rule was mostly short; an always-short benchmark in the same slots makes +$154.</li>
+<li><b>Timing is fragile.</b> Filling one hourly bar later cuts funding carry to +$453, cross-sectional carry to +$158, and turns reversal into −$372. The live bot runs when GitHub lets it, so delays of that size are normal.</li>
+<li><b>Costs are assumed, not observed.</b> The 12 bp taker fee is an example from the API schema text, and depth cost was measured once. At double fees and double depth cost the reversal rule is at −$855 and the pairs rule at +$95.</li>
+<li><b>The funding sign is an assumption.</b> The official pages read for this work do not say who pays whom. If the convention were the opposite, every funding number here would flip sign.</li>
+<li><b>The sample is short and one regime.</b> 109 days, one falling crypto market, most non-crypto markets younger than ten weeks, daily funding outside crypto.</li>
+<li><b>The author had seen some of the data.</b> Before freezing the rules the author had already seen that BTC demo funding was persistently positive and that BTC had fallen for six weeks. That is disclosed in the registry and is why the concentration and challenger gates exist.</li>
+<li><b>Demo is not a market.</b> Kalshi’s demo page says prices and behaviour “may not be reflective of those in real markets”. A pass here would still not be evidence about real money.</li>
+</ul></div>
+
+<h2>Concentration, halves and execution delay</h2>
+<div id="rb-conc"></div>
+<h2>Challengers: random direction and drift</h2>
+<p class="small">Random direction: the same entry and exit slots with each trade’s direction drawn by coin flip, 2,000 times. A rule with no directional skill lands inside that distribution. Drift: the same slots always long or always short.</p>
+<div id="rb-chal"></div>
+<h2>Cost stress</h2>
+<p class="small">Net P&amp;L on $100 legs for taker fees of 0, 6, 12 (assumed) and 24 bp per side and depth cost ×0, ×1, ×2.</p>
+<div id="rb-stress"></div>
+<h2>Parameter sensitivity</h2>
+<p class="small">Reported only. No variant is ever promoted to “the” rule.</p>
+<div id="rb-sens"></div>
+<h2>By asset class</h2>
+<div id="rb-class"></div>
+
+<h2 id="a1">Amendment A1: ten-fold re-denominations</h2>
+<p>The first evaluation showed gains of about $90 per $100 leg on short ETH and XRP positions on 2026-09-14. The candles show why: Kalshi re-denominated four demo perps by a factor of ten that week, each after a gap with no usable quotes. A raw series reads that as a 90% fall that no holder would have realised. The amendment scales earlier prices of those markets, like a split adjustment. It was logged <em>after</em> the first results, it only removes artefact gains, and both evaluations are published.</p>
+<div id="rb-a1"></div>
+<p class="small">KXLINKPERP1 is deliberately <em>not</em> adjusted: its swings are not a persistent level shift, so they stay in the data and are flagged instead.</p>
+
+<h2>Data and method</h2>
+<div class="card" id="rb-universe"></div>
+<p class="small">Method in one paragraph: rules are evaluated at the close of each hourly bar using earlier data only; orders fill at the next bar’s opening bid or ask; funding prints are booked from the public history with the assumed sign; daily net P&amp;L is tested with a moving-block bootstrap (block 3 days, 10,000 resamples) and Holm–Bonferroni across the five rules. Code: <a href="../../scripts/session-b1bf3569/lib/engine.mjs">lib/engine.mjs</a>, <a href="../../scripts/session-b1bf3569/research.mjs">research.mjs</a>; tests: <a href="../../tests/session-b1bf3569-engine.test.mjs">engine tests</a>; raw results: <a href="../../data/session-b1bf3569/research/results.json">results.json</a>.</p>
+</main>
+<footer><div class="in">
+<div>Session b1bf3569 · Kalshi <b>demo</b> exchange (mock funds) · trades shown are <b>simulated paper trades</b> unless a row says “demo order” · not investment advice · nothing here is evidence about real markets.</div>
+<div>Data: public Kalshi demo API (<a href="https://docs.kalshi.com/margin" target="_blank" rel="noopener noreferrer">official perps documentation</a>). Rules frozen 2026-12-18T07:50:00Z · registry sha256 <code>1fe360b6b8136862…</code> · pages built 2026-12-18T08:23Z.</div>
+<div>Elsewhere in this repository: <a href="../../index.html">site hub</a> · <a href="../terminal/index.html">canonical live terminal (event contracts)</a> · <a href="../kalshi-live/executive-summary.html">desk executive summary</a> · <a href="../kalshi-live/flagged.html">desk review flags</a> · <a href="../session-873e53ce/index.html">perps evidence (session 873e53ce)</a> · <a href="../session-8e42d440/dashboard.html">acceptance dashboard (session 8e42d440)</a> · <a href="../session-9f1c13dc/coverage.html">coverage map (session 9f1c13dc)</a></div>
+</div></footer>
+<script src="app.js"></script>
+<script src="pages.js"></script>
+</body>
+</html>

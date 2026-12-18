@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suggestions · Cross-asset perps desk (Kalshi demo)</title>
+<meta name="description" content="Concrete next steps, in order of value.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="static">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<div class="top-in"><a class="brand" href="index.html"><b>Cross-asset perps desk</b><span>Kalshi demo · paper</span></a><div class="status" id="xa-status" aria-live="polite"><span class="pill plain warn">loading status…</span></div></div>
+<nav class="tabs" aria-label="Sections"><a href="index.html">Dashboard</a><a href="stocks.html">Stocks</a><a href="commodities.html">Commodities</a><a href="futures.html">Futures</a><a href="crypto.html">Crypto</a><a href="macro.html">FX &amp; rates</a><a href="perps.html">All perps</a><span class="sep" aria-hidden="true"></span><a href="trades.html">Trades &amp; reasons</a><a href="strategies.html">Strategies</a><a href="robustness.html">Robustness</a><a href="account.html">Demo account</a><span class="sep" aria-hidden="true"></span><a href="executive-summary.html">Summary</a><a href="limitations.html">Limitations</a><a href="flagged.html">Flagged</a><a href="suggestions.html" aria-current="page">Suggestions</a><a href="sources.html">Sources</a></nav>
+</header>
+<main id="main">
+
+<div class="eyebrow">Suggestions</div>
+<h1>What to do next</h1>
+<p class="lede">In order of how much each step would reduce what is unknown.</p>
+<div class="grid g2">
+<div class="card"><h3>1 · Put a fresh demo key into GitHub secrets</h3><p>Ten minutes of your time unlocks the three biggest unknowns at once: the real fee rate, the funding direction and whether the account can trade perps at all. Read-only mode is enough for all three; you do not have to allow orders. Steps are on <a href="account.html">Demo account</a>.</p></div>
+<div class="card"><h3>2 · Let the forward test run before reading it</h3><p>The rules were frozen on 2026-12-18. Nothing should be concluded from the paper ledger until a rule has 30 closed trades and 20 days. The dashboard shows the count; resist reading the equity line before then.</p></div>
+<div class="card"><h3>3 · Then allow small demo orders</h3><p>Paper fills assume the displayed depth is real. Mirroring them as $25 demo orders shows actual fills, fees and funding rows next to the paper numbers. Limits are in code: $25 per order, $500 in total, 100 orders a day.</p></div>
+<div class="card"><h3>4 · Register a data-quality rule before any new test</h3><p>One demo market drives every paper gain. A filter written down in advance — for example, exclude a market for a week after any hourly move above 20% or any funding print at the cap — would stop that. It has to be registered before it is run, or it is just tuning.</p></div>
+<div class="card"><h3>5 · Test passive orders, not only taking</h3><p>Every rule here crosses the spread and pays the assumed taker fee twice. With spreads of 1–40 bp and a 12 bp fee, most hourly edges are gone before they start. Resting orders change that arithmetic and need the user-orders feed, which requires a key.</p></div>
+<div class="card"><h3>6 · Decide on the clock</h3><p>For hourly rules the irregular GitHub cadence is a real handicap. Either accept it, turn on the continuous runner knowing the terms risk (<a href="flagged.html">F-b1bf-08</a>), or run the same script on any small always-on machine; it needs only Node 22 and outbound HTTPS.</p></div>
+<div class="card"><h3>7 · Make one page canonical</h3><p>Several sessions now publish stock, commodity and perps pages. Pick one as the entry point and link the rest from it; this site already links to the others in its footer.</p></div>
+<div class="card"><h3>8 · Do not move any of this to real money</h3><p>Nothing here supports that. A rule would first have to pass the frozen gates on real-market data, and Kalshi’s production perps API was still rolling out member by member when this was written.</p></div>
+</div>
+</main>
+<footer><div class="in">
+<div>Session b1bf3569 · Kalshi <b>demo</b> exchange (mock funds) · trades shown are <b>simulated paper trades</b> unless a row says “demo order” · not investment advice · nothing here is evidence about real markets.</div>
+<div>Data: public Kalshi demo API (<a href="https://docs.kalshi.com/margin" target="_blank" rel="noopener noreferrer">official perps documentation</a>). Rules frozen 2026-12-18T07:50:00Z · registry sha256 <code>1fe360b6b8136862…</code> · pages built 2026-12-18T08:23Z.</div>
+<div>Elsewhere in this repository: <a href="../../index.html">site hub</a> · <a href="../terminal/index.html">canonical live terminal (event contracts)</a> · <a href="../kalshi-live/executive-summary.html">desk executive summary</a> · <a href="../kalshi-live/flagged.html">desk review flags</a> · <a href="../session-873e53ce/index.html">perps evidence (session 873e53ce)</a> · <a href="../session-8e42d440/dashboard.html">acceptance dashboard (session 8e42d440)</a> · <a href="../session-9f1c13dc/coverage.html">coverage map (session 9f1c13dc)</a></div>
+</div></footer>
+<script src="app.js"></script>
+<script src="pages.js"></script>
+</body>
+</html>
