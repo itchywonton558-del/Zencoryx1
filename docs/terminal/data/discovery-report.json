@@ -2,12 +2,12 @@
   "demo": true,
   "environment": "Kalshi Demo",
   "schema_version": 1,
-  "generated_at": "2026-12-18T09:06:50.000Z",
+  "generated_at": "2026-12-18T15:15:07.000Z",
   "data_tier": "github_actions_verified_snapshot",
   "collector": "scripts/kalshi/collect.mjs + scripts/z7/export.mjs",
   "complete_scan": true,
   "series_catalog_count": 18373,
-  "series_cataloged_at": "2026-12-18T09:06:50.000Z",
+  "series_cataloged_at": "2026-12-18T15:15:07.000Z",
   "in_scope_series": {
     "gas": 145,
     "elections": 2908,
@@ -15,19 +15,19 @@
     "crypto": 364,
     "golf": 87
   },
-  "open_events_scanned": 20038,
-  "open_event_pages": 101,
+  "open_events_scanned": 20339,
+  "open_event_pages": 102,
   "cursor_exhausted": true,
-  "in_scope_open_events": 8611,
-  "nested_markets_evaluated": 72902,
+  "in_scope_open_events": 8605,
+  "nested_markets_evaluated": 66365,
   "candidate_events_per_topic": {
-    "gas": 76,
+    "gas": 78,
     "elections": 7138,
-    "culture": 859,
-    "crypto": 505,
+    "culture": 860,
+    "crypto": 496,
     "golf": 33
   },
-  "quote_ticker_count": 69,
+  "quote_ticker_count": 71,
   "ranking": "Complete cursor-exhausted open nested-event scan -> official series-scope filter -> sum volume_24h_fp * notional_value_dollars over all child binary markets; lifetime payout notional breaks ties.",
   "swing_definition": "YES last-trade move >= $0.1000 from consecutive public trades (last 10 minutes) or rolling observed last trades (5-minute anchor); quote-only changes do not alert.",
   "model_caveat": "Execution-quality heuristic only. Gross winning payoff != expected ROI; expected ROI is null until a calibrated probability model exists.",
@@ -51,28 +51,39 @@
     {
       "topic": "gas",
       "rank": 1,
-      "event_ticker": "KXAAAGASM-26DEC31",
-      "title": "Gas prices in the US in Dec 2026?",
-      "market_count": 5,
-      "dollar_volume_24h": 692113.92,
-      "lifetime_dollar_volume": 2942423.66,
-      "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXAAAGASM-26DEC31?with_nested_markets=true",
-      "website_url": "https://demo.kalshi.co/markets/kxaaagasm/us-gas-price/kxaaagasm-26dec31"
-    },
-    {
-      "topic": "gas",
-      "rank": 2,
       "event_ticker": "KXAAAGASW-26DEC21",
       "title": "US gas prices this week",
       "market_count": 21,
-      "dollar_volume_24h": 641197.24,
-      "lifetime_dollar_volume": 647183.73,
+      "dollar_volume_24h": 1093381.08,
+      "lifetime_dollar_volume": 1095947.05,
       "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXAAAGASW-26DEC21?with_nested_markets=true",
       "website_url": "https://demo.kalshi.co/markets/kxaaagasw/us-gas-price-up/kxaaagasw-26dec21"
     },
     {
       "topic": "gas",
+      "rank": 2,
+      "event_ticker": "KXAAAGASM-26DEC31",
+      "title": "Gas prices in the US in Dec 2026?",
+      "market_count": 5,
+      "dollar_volume_24h": 788520.76,
+      "lifetime_dollar_volume": 3199625.46,
+      "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXAAAGASM-26DEC31?with_nested_markets=true",
+      "website_url": "https://demo.kalshi.co/markets/kxaaagasm/us-gas-price/kxaaagasm-26dec31"
+    },
+    {
+      "topic": "gas",
       "rank": 3,
+      "event_ticker": "KXAAAGASD-26DEC19",
+      "title": "US gas prices tomorrow",
+      "market_count": 17,
+      "dollar_volume_24h": 332,
+      "lifetime_dollar_volume": 332,
+      "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXAAAGASD-26DEC19?with_nested_markets=true",
+      "website_url": "https://demo.kalshi.co/markets/kxaaagasd/us-gas-price-up/kxaaagasd-26dec19"
+    },
+    {
+      "topic": "gas",
+      "rank": 4,
       "event_ticker": "KXDIESELMON-26DEC31",
       "title": "Diesel prices in Dec 2026",
       "market_count": 21,
@@ -83,25 +94,14 @@
     },
     {
       "topic": "gas",
-      "rank": 4,
-      "event_ticker": "KXDIESELW-26DEC21",
-      "title": "Diesel prices this week",
-      "market_count": 21,
-      "dollar_volume_24h": 50,
-      "lifetime_dollar_volume": 257,
-      "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXDIESELW-26DEC21?with_nested_markets=true",
-      "website_url": "https://demo.kalshi.co/markets/kxdieselw/diesel-price-week/kxdieselw-26dec21"
-    },
-    {
-      "topic": "gas",
       "rank": 5,
       "event_ticker": "KXAAAGASMINTX-26DEC31",
       "title": "How low will gas prices in Texas get this year?",
       "market_count": 6,
-      "dollar_volume_24h": 29,
+      "dollar_volume_24h": 20,
       "lifetime_dollar_volume": 495.75,
       "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXAAAGASMINTX-26DEC31?with_nested_markets=true",
-      "website_url": "https://demo.kalshi.co/markets/kxaaagasmintx/texas-lowest-gas-price-yearly/kxaaagasmintx-26dec31"
+      "website_url": "https://demo.kalshi.co/markets/kxaaagasmintx"
     },
     {
       "topic": "elections",
@@ -109,10 +109,10 @@
       "event_ticker": "KXPRESNOMD-28",
       "title": "Who will be the Democratic nominee in 2028?",
       "market_count": 87,
-      "dollar_volume_24h": 25789462.75,
-      "lifetime_dollar_volume": 8271787434.940001,
+      "dollar_volume_24h": 27987632.11,
+      "lifetime_dollar_volume": 8278785657.52,
       "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXPRESNOMD-28?with_nested_markets=true",
-      "website_url": "https://demo.kalshi.co/markets/kxpresnomd/democratic-primary-winner/kxpresnomd-28"
+      "website_url": "https://demo.kalshi.co/markets/kxpresnomd"
     },
     {
       "topic": "elections",
@@ -120,8 +120,8 @@
       "event_ticker": "KXPRESNOMR-28",
       "title": "Who will be the Republican nominee in 2028?",
       "market_count": 67,
-      "dollar_volume_24h": 22599379.22,
-      "lifetime_dollar_volume": 1286470996.190001,
+      "dollar_volume_24h": 24594531.57,
+      "lifetime_dollar_volume": 1292702017.26,
       "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXPRESNOMR-28?with_nested_markets=true",
       "website_url": "https://demo.kalshi.co/markets/kxpresnomr/republican-primary-winner/kxpresnomr-28"
     },
@@ -131,8 +131,8 @@
       "event_ticker": "KXPRESPERSON-28",
       "title": "Who will win the next presidential election?",
       "market_count": 54,
-      "dollar_volume_24h": 22494792.36,
-      "lifetime_dollar_volume": 1697053595.719999,
+      "dollar_volume_24h": 24410080.06,
+      "lifetime_dollar_volume": 1703214035.44,
       "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXPRESPERSON-28?with_nested_markets=true",
       "website_url": "https://demo.kalshi.co/markets/kxpresperson/pres-person/kxpresperson-28"
     },
@@ -142,7 +142,7 @@
       "event_ticker": "KXSENATESEATSD-29",
       "title": "How many Senate seats will Democrats hold after the 2028 election?",
       "market_count": 18,
-      "dollar_volume_24h": 2538168.86,
+      "dollar_volume_24h": 644580.41,
       "lifetime_dollar_volume": 4968475.73,
       "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXSENATESEATSD-29?with_nested_markets=true",
       "website_url": "https://demo.kalshi.co/markets/kxsenateseatsd"
@@ -153,8 +153,8 @@
       "event_ticker": "KXFRENCHPRES-27",
       "title": "Who will win the 2027 French presidential election?",
       "market_count": 31,
-      "dollar_volume_24h": 2420870.81,
-      "lifetime_dollar_volume": 18994210.18,
+      "dollar_volume_24h": 271896.69,
+      "lifetime_dollar_volume": 18994211.18,
       "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXFRENCHPRES-27?with_nested_markets=true",
       "website_url": "https://demo.kalshi.co/markets/kxfrenchpres/french-presidential-election/kxfrenchpres-27"
     },
@@ -164,8 +164,8 @@
       "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
       "title": "Avengers: Doomsday: Which actors will perform these roles?",
       "market_count": 20,
-      "dollar_volume_24h": 7028067.67,
-      "lifetime_dollar_volume": 22962629.14,
+      "dollar_volume_24h": 7072379.08,
+      "lifetime_dollar_volume": 24506129.78,
       "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXROLEINPRODUCTIONDOOMSDAY?with_nested_markets=true",
       "website_url": "https://demo.kalshi.co/markets/kxroleinproductiondoomsday/who-will-be-playing-what-in-avengers-doomsday/kxroleinproductiondoomsday"
     },
@@ -175,8 +175,8 @@
       "event_ticker": "KXRT-WER",
       "title": "Werwulf · Rotten Tomatoes score",
       "market_count": 10,
-      "dollar_volume_24h": 3344712.75,
-      "lifetime_dollar_volume": 15192045.23,
+      "dollar_volume_24h": 3277629.88,
+      "lifetime_dollar_volume": 15989257.1,
       "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXRT-WER?with_nested_markets=true",
       "website_url": "https://demo.kalshi.co/markets/kxrt"
     },
@@ -186,32 +186,32 @@
       "event_ticker": "KXGTA6UNITS-01JAN27",
       "title": "GTA VI · Reported units sold before 2027",
       "market_count": 18,
-      "dollar_volume_24h": 2292317.9,
-      "lifetime_dollar_volume": 18218401.05,
+      "dollar_volume_24h": 2291281.22,
+      "lifetime_dollar_volume": 18807119.93,
       "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXGTA6UNITS-01JAN27?with_nested_markets=true",
       "website_url": "https://demo.kalshi.co/markets/kxgta6units/gta-vi-reported-units-soldin/kxgta6units-01jan27"
     },
     {
       "topic": "culture",
       "rank": 4,
-      "event_ticker": "KXRT-JUM",
-      "title": "Jumanji: Open World · Rotten Tomatoes score",
-      "market_count": 10,
-      "dollar_volume_24h": 1813262.71,
-      "lifetime_dollar_volume": 7779700.82,
-      "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXRT-JUM?with_nested_markets=true",
-      "website_url": "https://demo.kalshi.co/markets/kxrt"
+      "event_ticker": "KXOSCARPIC-27",
+      "title": "Oscar for Best Picture?",
+      "market_count": 44,
+      "dollar_volume_24h": 2162043.54,
+      "lifetime_dollar_volume": 48895611.28,
+      "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXOSCARPIC-27?with_nested_markets=true",
+      "website_url": "https://demo.kalshi.co/markets/kxoscarpic/oscar-for-best-picture/kxoscarpic-27"
     },
     {
       "topic": "culture",
       "rank": 5,
-      "event_ticker": "KXOSCARPIC-27",
-      "title": "Oscar for Best Picture?",
-      "market_count": 44,
-      "dollar_volume_24h": 1712489.18,
-      "lifetime_dollar_volume": 47951819.54,
-      "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXOSCARPIC-27?with_nested_markets=true",
-      "website_url": "https://demo.kalshi.co/markets/kxoscarpic/oscar-for-best-picture/kxoscarpic-27"
+      "event_ticker": "KXRT-JUM",
+      "title": "Jumanji: Open World · Rotten Tomatoes score",
+      "market_count": 10,
+      "dollar_volume_24h": 2049960.71,
+      "lifetime_dollar_volume": 8012712.26,
+      "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXRT-JUM?with_nested_markets=true",
+      "website_url": "https://demo.kalshi.co/markets/kxrt"
     },
     {
       "topic": "crypto",
@@ -219,8 +219,8 @@
       "event_ticker": "KXBTCD-26DEC1817",
       "title": "BTC price on Dec 18, 2026 at 5pm EST?",
       "market_count": 50,
-      "dollar_volume_24h": 20425848.08,
-      "lifetime_dollar_volume": 84702343.2,
+      "dollar_volume_24h": 19769297.37,
+      "lifetime_dollar_volume": 89327354.3,
       "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXBTCD-26DEC1817?with_nested_markets=true",
       "website_url": "https://demo.kalshi.co/markets/kxbtcd"
     },
@@ -230,8 +230,8 @@
       "event_ticker": "KXBTCY-27JAN0100",
       "title": "Bitcoin price at the end of 2026",
       "market_count": 28,
-      "dollar_volume_24h": 6929587.44,
-      "lifetime_dollar_volume": 2066530308.54,
+      "dollar_volume_24h": 7352175.47,
+      "lifetime_dollar_volume": 2068405643.19,
       "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXBTCY-27JAN0100?with_nested_markets=true",
       "website_url": "https://demo.kalshi.co/markets/kxbtcy/btc-price-range-eoy/kxbtcy-27jan0100"
     },
@@ -241,7 +241,7 @@
       "event_ticker": "KXBTCMAXMON-BTC-26DEC31",
       "title": "How high will BTC get in December?",
       "market_count": 8,
-      "dollar_volume_24h": 79741.4,
+      "dollar_volume_24h": 79708.4,
       "lifetime_dollar_volume": 9455559.64,
       "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXBTCMAXMON-BTC-26DEC31?with_nested_markets=true",
       "website_url": "https://demo.kalshi.co/markets/kxbtcmaxmon/bitcoin-monthly-one-touch/kxbtcmaxmon-btc-26dec31"
@@ -252,7 +252,7 @@
       "event_ticker": "KXBTC40VS50-BTC-27DEC30",
       "title": "Will BTC hit $40,000 before $50,000?",
       "market_count": 1,
-      "dollar_volume_24h": 63029.98,
+      "dollar_volume_24h": 1570.9,
       "lifetime_dollar_volume": 362699.77,
       "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXBTC40VS50-BTC-27DEC30?with_nested_markets=true",
       "website_url": "https://demo.kalshi.co/markets/kxbtc40vs50/will-btc-hit-40000-before-50000/kxbtc40vs50-btc-27dec30"
@@ -260,13 +260,13 @@
     {
       "topic": "crypto",
       "rank": 5,
-      "event_ticker": "KXBTC25VS100-BTC-27DEC31",
-      "title": "Will BTC hit $25,000 before $100,000 by end of next year?",
-      "market_count": 1,
-      "dollar_volume_24h": 58570.38,
-      "lifetime_dollar_volume": 59042.32,
-      "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXBTC25VS100-BTC-27DEC31?with_nested_markets=true",
-      "website_url": "https://demo.kalshi.co/markets/kxbtc25vs100/will-btc-hit-25000-before-100000/kxbtc25vs100-btc-27dec31"
+      "event_ticker": "KXETHD-26DEC1817",
+      "title": "ETH price on Dec 18, 2026 at 5pm EST?",
+      "market_count": 50,
+      "dollar_volume_24h": 1436,
+      "lifetime_dollar_volume": 1538,
+      "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXETHD-26DEC1817?with_nested_markets=true",
+      "website_url": "https://demo.kalshi.co/markets/kxethd"
     },
     {
       "topic": "golf",
@@ -274,36 +274,14 @@
       "event_ticker": "KXPGATOUR-MAST27",
       "title": "2027 The Masters Champion",
       "market_count": 52,
-      "dollar_volume_24h": 192.55,
-      "lifetime_dollar_volume": 3001685.93,
+      "dollar_volume_24h": 6.71,
+      "lifetime_dollar_volume": 3001689.93,
       "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXPGATOUR-MAST27?with_nested_markets=true",
       "website_url": "https://demo.kalshi.co/markets/kxpgatour/pga-tour/kxpgatour-mast27"
     },
     {
       "topic": "golf",
       "rank": 2,
-      "event_ticker": "KXCHAMPTOUR-PNC26",
-      "title": "PNC Championship Winner",
-      "market_count": 20,
-      "dollar_volume_24h": 104,
-      "lifetime_dollar_volume": 104,
-      "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXCHAMPTOUR-PNC26?with_nested_markets=true",
-      "website_url": "https://demo.kalshi.co/markets/kxchamptour/pga-champions-tour/kxchamptour-pnc26"
-    },
-    {
-      "topic": "golf",
-      "rank": 3,
-      "event_ticker": "KXLIVCOMPETE-27APR",
-      "title": "Golfers to Compete in a LIV Golf Tournament in Q1 2027",
-      "market_count": 15,
-      "dollar_volume_24h": 14,
-      "lifetime_dollar_volume": 570.41,
-      "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXLIVCOMPETE-27APR?with_nested_markets=true",
-      "website_url": "https://demo.kalshi.co/markets/kxlivcompete/golfers-to-compete-in-a-liv-event/kxlivcompete-27apr"
-    },
-    {
-      "topic": "golf",
-      "rank": 4,
       "event_ticker": "KXPGAR1LEAD-MAST27",
       "title": "The Masters End of Round 1 Leader",
       "market_count": 3,
@@ -314,7 +292,18 @@
     },
     {
       "topic": "golf",
-      "rank": 5,
+      "rank": 3,
+      "event_ticker": "KXLIVCOMPETE-27APR",
+      "title": "Golfers to Compete in a LIV Golf Tournament in Q1 2027",
+      "market_count": 15,
+      "dollar_volume_24h": 0,
+      "lifetime_dollar_volume": 570.41,
+      "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXLIVCOMPETE-27APR?with_nested_markets=true",
+      "website_url": "https://demo.kalshi.co/markets/kxlivcompete/golfers-to-compete-in-a-liv-event/kxlivcompete-27apr"
+    },
+    {
+      "topic": "golf",
+      "rank": 4,
       "event_ticker": "KXPGATIGER-26",
       "title": "Tiger Woods to compete in any PGA event in 2026",
       "market_count": 1,
@@ -322,6 +311,17 @@
       "lifetime_dollar_volume": 212.18,
       "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXPGATIGER-26?with_nested_markets=true",
       "website_url": "https://demo.kalshi.co/markets/kxpgatiger/tiger-woods-pga/kxpgatiger-26"
+    },
+    {
+      "topic": "golf",
+      "rank": 5,
+      "event_ticker": "KXCHAMPTOUR-PNC26",
+      "title": "PNC Championship Winner",
+      "market_count": 20,
+      "dollar_volume_24h": 0,
+      "lifetime_dollar_volume": 104,
+      "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/events/KXCHAMPTOUR-PNC26?with_nested_markets=true",
+      "website_url": "https://demo.kalshi.co/markets/kxchamptour/pga-champions-tour/kxchamptour-pnc26"
     }
   ]
 }

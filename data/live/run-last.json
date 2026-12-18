@@ -1,6 +1,6 @@
 {
-  "now": 1797584810,
-  "iso": "2026-12-18T09:06:50.000Z",
+  "now": 1797606907,
+  "iso": "2026-12-18T15:15:07.000Z",
   "apiBase": "https://external-api.demo.kalshi.co/trade-api/v2",
   "dryRun": false,
   "steps": [
@@ -14,9 +14,9 @@
     {
       "step": "open_events_sweep",
       "ok": true,
-      "pages": 101,
+      "pages": 102,
       "cursor_exhausted": true,
-      "events": 20038
+      "events": 20339
     },
     {
       "step": "series_sweep",
@@ -29,23 +29,23 @@
       "step": "z7_terminal_snapshot",
       "ok": true,
       "events": 25,
-      "quote_markets": 69,
-      "contract_rows": 612,
-      "in_scope_open_events": 8611,
+      "quote_markets": 71,
+      "contract_rows": 657,
+      "in_scope_open_events": 8605,
       "candidate_events_per_topic": {
-        "gas": 76,
+        "gas": 78,
         "elections": 7138,
-        "culture": 859,
-        "crypto": 505,
+        "culture": 860,
+        "crypto": 496,
         "golf": 33
       },
-      "bytes": 1054649
+      "bytes": 1117117
     },
     {
       "step": "classify",
       "ok": true,
-      "classifiedEvents": 10016,
-      "classifiedMarkets": 89506
+      "classifiedEvents": 10034,
+      "classifiedMarkets": 83953
     },
     {
       "step": "refresh_watch",
@@ -54,16 +54,16 @@
       "missing": 29,
       "requested": 29,
       "found": 29,
-      "resolved": 27
+      "resolved": 29
     },
     {
       "step": "candlesticks",
-      "ok": 13,
+      "ok": 12,
       "requested": 25,
-      "empty": 12,
+      "empty": 13,
       "failed": 0,
-      "points": 1196,
-      "swings": 34,
+      "points": 1197,
+      "swings": 33,
       "markets": 25
     },
     {
@@ -74,26 +74,242 @@
   ],
   "warnings": [],
   "stats": {
-    "seen": 873,
-    "newAlerts": 0,
-    "highRoiAlerts": 0,
-    "newTicks": 67,
-    "newResolutions": 0,
-    "opened": 0,
-    "settled": 0,
-    "skipped": []
+    "seen": 871,
+    "newAlerts": 15,
+    "highRoiAlerts": 5,
+    "newTicks": 153,
+    "newResolutions": 2,
+    "opened": 1,
+    "settled": 1,
+    "skipped": [
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXWTI-26DEC2118-T79.49",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXWTI-26DEC2118-T80.49",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXBRENTMON-26DEC3117-T85.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXDIESELW-26DEC21-T5.04",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXROLEINPRODUCTIONDOOMSDAY-BRI",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXROLEINPRODUCTIONDOOMSDAY-TOM",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXRT-DUNE-75",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXRT-DUNE-75",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXTRUMPADMINLEAVE-26DEC31-MWAL",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXTRUMPADMINLEAVE-26DEC31-MWAL",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXBTCD-26DEC1817-T43499.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXBTCD-26DEC1817-T43499.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXBTCMINY-27JAN01-40000.00",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "model-high-roi",
+        "ticker": "KXWTI-26DEC2118-T79.49",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "model-high-roi",
+        "ticker": "KXWTI-26DEC2118-T80.49",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "model-high-roi",
+        "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "model-high-roi",
+        "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "model-high-roi",
+        "ticker": "KXBTCMINY-27JAN01-40000.00",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXWTI-26DEC2118-T79.49",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXWTI-26DEC2118-T80.49",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXBRENTMON-26DEC3117-T85.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXDIESELW-26DEC21-T5.04",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXROLEINPRODUCTIONDOOMSDAY-BRI",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXROLEINPRODUCTIONDOOMSDAY-TOM",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXRT-DUNE-75",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXRT-DUNE-75",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXTRUMPADMINLEAVE-26DEC31-MWAL",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXTRUMPADMINLEAVE-26DEC31-MWAL",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXBTCD-26DEC1817-T43499.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXBTCD-26DEC1817-T43499.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXBTCMINY-27JAN01-40000.00",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "resolution-hold",
+        "ticker": "KXWTI-26DEC2118-T80.49",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "resolution-hold",
+        "ticker": "KXBRENTD-26DEC2117-T85.50",
+        "reason": "no_ask"
+      },
+      {
+        "strategy": "resolution-hold",
+        "ticker": "KXBRENTD-26DEC2117-T86.50",
+        "reason": "no_ask"
+      },
+      {
+        "strategy": "resolution-hold",
+        "ticker": "KXBRENTD-26DEC2117-T87",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "resolution-hold",
+        "ticker": "KXBRENTD-26DEC2117-T89.50",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "resolution-hold",
+        "ticker": "KXBRENTD-26DEC2117-T88.50",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "resolution-hold",
+        "ticker": "KXAAAGASD-26DEC19-3.3500",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "resolution-hold",
+        "ticker": "KXBTC1M-M-26DEC2509-T56779.76",
+        "reason": "max_open"
+      }
+    ]
   },
-  "equity": 39857.4,
+  "equity": 39853,
   "counts": {
-    "events": 10016,
-    "markets": 89506,
-    "watch": 873,
+    "events": 10034,
+    "markets": 83953,
+    "watch": 871,
     "alerts": 400,
-    "highRoiAlerts": 170,
-    "resolutions": 148,
+    "highRoiAlerts": 168,
+    "resolutions": 150,
     "openPositions": 48,
-    "closedTrades": 25,
-    "runs": 147
+    "closedTrades": 26,
+    "runs": 148
   },
   "supabase": false
 }
