@@ -3030,3 +3030,32 @@ Claim: isolated execution-evidence acceptance audit (`reports/03ce53fc/`, `scrip
 03ce53fc audit done; verification: pinned portfolio and robustness totals reconcile, event-group sensitivity and GitHub Actions schedule evidence published at `reports/03ce53fc/`. Rebuild with `node scripts/session-03ce53fc/build.mjs --check`; `npm run check` passed. Needs review: intermittent schedule, exposed credential, unauthenticated snapshot, underlying-instrument coverage and external connector verification. No shared navigation edited; request final integrator link the report.
 
 03ce53fc rebase: resolved append-only coordination conflict by retaining main entries and appending this claim.
+
+## Arena Session `dbcae2ad` — perps/stocks/futures/commodities mapping, H-DBCAE2AD-1, 24/7 paper bot & live site (2026-12-18)
+- **Session ID:** `dbcae2ad` · **Branch:** `arena/dbcae2ad-zencoryx1` (Arena-fixed; branched from `0d39310c992f8d6bddcf41f80251e538c86c3db1` on `main`). All work, commits, push and PR stay on this branch.
+- **Claimed at:** 2026-12-18. **Non-overlapping scope** (checked against open PR #180 `arena/efbd3a5a-zencoryx1` touching `COORDINATION.md`, `reports/efbd.html`, `scripts/efbd.mjs` — this session does not touch those paths):
+  - `COORDINATION.md` (this append-only section + final PR/merge/Pages record)
+  - `docs/session-dbcae2ad/**` (new isolated Pages: landing, bot, strategy lab, trade ledger, verification, flagged, limitations, executive summary)
+  - `scripts/session-dbcae2ad/**` (new: underlying-mapping audit, H-DBCAE2AD-1 runner, 24/7 paper bot + reasoning ledger)
+  - `data/session-dbcae2ad/**` (new: mapping, backtest, bot ledger, verification evidence)
+  - `tests/session-dbcae2ad-*.test.mjs` (new)
+  - `.github/workflows/session-dbcae2ad-bot.yml` (new 24/7 paper-bot workflow; no edits to existing workflows)
+  - Additive append-only sections at end of `EXECUTIVE_SUMMARY.md` and `LIMITATIONS.md` (one section each; rebase before push)
+  - **Not touched:** `index.html`, `docs/kalshi-live/**`, `docs/terminal/**`, `scripts/kalshi/**`, `scripts/strategy/**`, `data/live/**`, `data/strategy-lab/**`, `api/**`, `server/**`, `supabase/**`, other sessions' `docs/session-*/**`, `reports/efbd.html`, `scripts/efbd.mjs`.
+- **Credential boundary:** user-supplied demo Ed25519 key material is treated as EXPOSED (F-01 carry-forward). It is never written to any file, log, URL or external document. Scripts read credentials only from environment / GitHub Actions secrets (`KALSHI_DEMO_KEY_ID`, `KALSHI_DEMO_PRIVATE_KEY`) and fail closed to dry-run without them. No production endpoint is permitted. Owner must rotate/revoke the pasted key before any authenticated use.
+- **Interpretation boundary:** Official Kalshi docs now describe a Perps API under `/margin` with a demo REST base and published rollout tickers for equities, metals, energy, indices and crypto. The published rollout list is not proof that each ticker is currently active/available on the demo exchange; availability remains unverified until the credential-free GitHub runner reads the official demo endpoint. Energy tickers ending in `FUTURE` are reported under the official rollout page's Energy category; no settlement/expiry behavior will be inferred. No strategy is claimed profitable unless it passes pre-registered falsification gates; prior event-contract H1–H3 verdicts are preserved.
+- **Connected apps:** This session honors the GitHub-only constraint. GitHub is used through `git`/`gh`; the Vercel connector was listed as enabled but will not be used. No Supabase, Linear, Notion or Google app connector checks or writes are made; session-specific availability is not asserted. Each limitation will be stated with an official vendor documentation link where possible.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| D1 Claim + baseline QA | in progress | dbcae2ad | `COORDINATION.md` | Claim pushed before other work; `npm run check` baseline exit 0 after `npm install` |
+| D2 Underlying mapping audit (perps/stocks/futures/commodities) | unclaimed | dbcae2ad | `scripts/session-dbcae2ad/mapping.mjs`, `data/session-dbcae2ad/mapping.json`, `docs/session-dbcae2ad/mapping.html` | Committed-data only; unverified left blank + flagged |
+| D3 H-DBCAE2AD-1 pre-register + backtest + 7-axis critique | unclaimed | dbcae2ad | `scripts/session-dbcae2ad/lab.mjs`, `data/session-dbcae2ad/lab.json`, `docs/session-dbcae2ad/strategy.html` | Causal replay; permutation/bootstrap/WFO/cost/fee/DSR |
+| D4 24/7 paper bot + reasoning ledger + demo dry-run | unclaimed | dbcae2ad | `scripts/session-dbcae2ad/bot.mjs`, `data/session-dbcae2ad/trades.json`, `.github/workflows/session-dbcae2ad-bot.yml` | Schedule 15m; demo orders stay gated (manual-only existing workflow) |
+| D5 Live site pages (charts + event links) + verification/flagged/limitations/exec summary | unclaimed | dbcae2ad | `docs/session-dbcae2ad/**`, addenda in `EXECUTIVE_SUMMARY.md`/`LIMITATIONS.md` | Every row source-linked or blank+flagged; SVG charts, no external JS |
+| D6 QA + PR → merge → Pages + final record | unclaimed | dbcae2ad | repo, PR metadata | Rebase before every push; do not merge broken checks |
+
+### Rebase note — 2026-12-18
+`git pull --rebase origin main` encountered an append-only `COORDINATION.md` conflict because concurrent sessions appended board entries after this session's base. Resolved by preserving the complete main-side additions and this session's claim; no other session text was discarded. Open PR inventory was refreshed (PR #181, #120, #119, #84, #76); this scope remains isolated from their files.
+
+
