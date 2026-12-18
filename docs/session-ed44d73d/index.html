@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A curated, source-linked library for the Zencoryx Kalshi demo desk: operations, strategy research, account readiness, limitations and review flags.">
+  <meta name="color-scheme" content="light">
+  <title>Research &amp; Review Library · Zencoryx</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="../../index.html" aria-label="Zencoryx operator home">
+        <span class="brand-mark" aria-hidden="true">Z</span>
+        <span><strong>Zencoryx</strong><small>Kalshi demo desk</small></span>
+      </a>
+      <nav aria-label="Primary">
+        <a href="../terminal/index.html">Operator terminal</a>
+        <a href="../kalshi-live/executive-summary.html">Executive summary</a>
+        <a href="../kalshi-live/flagged.html">Flagged for Review</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="eyebrow"><span class="pulse" aria-hidden="true"></span> Evidence index · GitHub Pages</div>
+      <h1 id="page-title">Research &amp; Review Library</h1>
+      <p class="lede">A clear route through the operator desk, paper-strategy research, demo-account evidence and manual-review notes. This page organizes existing project evidence; it does not place orders or make a profitability claim.</p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="../terminal/index.html">Open the operator terminal <span aria-hidden="true">→</span></a>
+        <a class="button button-secondary" href="../kalshi-live/flagged.html">Review open flags</a>
+      </div>
+      <div class="scope-note" role="note">
+        <strong>Scope, at a glance</strong>
+        <span>Use the dated source reports below for the latest values. Simulated portfolio results, Kalshi demo-account reads and actual fills are separate evidence classes.</span>
+      </div>
+    </section>
+
+    <section class="summary-grid" aria-label="Executive summary">
+      <article class="summary-card">
+        <div class="card-label">01 · Market desk</div>
+        <h2>Kalshi demo event markets</h2>
+        <p>Start with the live terminal and topic desk. Product coverage is defined by the linked collector and pages—not by assumptions about underlying stocks, perpetuals, futures or spot commodities.</p>
+        <a href="../kalshi-live/index.html">Browse the market desk <span aria-hidden="true">↗</span></a>
+      </article>
+      <article class="summary-card">
+        <div class="card-label">02 · Strategy evidence</div>
+        <h2>Paper results are research</h2>
+        <p>Open the current strategy lab and the preregistered hypothesis pages. Read each run’s timestamp, sample and robustness gates; do not treat a simulated trade as an exchange fill.</p>
+        <a href="../kalshi-live/strategy-lab.html">Open strategy lab <span aria-hidden="true">↗</span></a>
+      </article>
+      <article class="summary-card">
+        <div class="card-label">03 · Account evidence</div>
+        <h2>Separate actual from simulated</h2>
+        <p>Use the account page and execution evidence for authenticated status. This library does not assert a current balance, position, fill or account return.</p>
+        <a href="../kalshi-live/demo-account.html">Review demo-account status <span aria-hidden="true">↗</span></a>
+      </article>
+      <article class="summary-card summary-card-alert">
+        <div class="card-label">04 · Manual review</div>
+        <h2>Safety and coverage flags</h2>
+        <p>The private key pasted into the request is treated as exposed. Rotate it outside chat before any authenticated use. External connectors were not queried in this GitHub-only session.</p>
+        <a href="../kalshi-live/flagged.html">Open Flagged for Review <span aria-hidden="true">↗</span></a>
+      </article>
+    </section>
+
+    <section class="library-section" aria-labelledby="library-heading">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">Browse by category</div>
+          <h2 id="library-heading">Evidence and site destinations</h2>
+          <p>Each row links to a project page and the repository implementation or evidence file behind it.</p>
+        </div>
+      </div>
+
+      <div class="filters" role="search">
+        <label for="library-search">Search this library</label>
+        <input id="library-search" type="search" placeholder="Try “account”, “strategy”, or “charts”" autocomplete="off">
+        <label for="category-filter">Category</label>
+        <select id="category-filter">
+          <option value="all">All categories</option>
+          <option value="operations">Operations</option>
+          <option value="markets">Markets &amp; events</option>
+          <option value="strategy">Strategy &amp; paper</option>
+          <option value="account">Demo account &amp; safety</option>
+          <option value="review">Limitations &amp; review</option>
+        </select>
+        <span id="result-count" class="result-count" aria-live="polite">Showing all entries</span>
+      </div>
+
+      <div class="table-wrap">
+        <table id="evidence-table">
+          <caption class="sr-only">Curated links to the Zencoryx operator site, evidence reports and GitHub source files</caption>
+          <thead>
+            <tr><th scope="col">Category</th><th scope="col">Start here</th><th scope="col">What it contains</th><th scope="col">Repository source</th></tr>
+          </thead>
+          <tbody>
+            <tr data-category="operations" data-search="operator terminal live desk market operations topic dashboard">
+              <td><span class="tag tag-blue">Operations</span></td>
+              <td><a href="../terminal/index.html">Canonical operator terminal</a></td>
+              <td>Primary market workspace, topic navigation and status surfaces.</td>
+              <td><a class="source-link" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/.github/workflows/kalshi-live.yml">Collector workflow</a></td>
+            </tr>
+            <tr data-category="markets" data-search="markets events price swing ledger charts catalyst links context">
+              <td><span class="tag tag-teal">Markets &amp; events</span></td>
+              <td><a href="../kalshi-live/event-ledger.html">Event and swing ledger</a></td>
+              <td>Timestamped event/price-move context; linked events are context, not proof of causation.</td>
+              <td><a class="source-link" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/kalshi-live/app.js">Ledger renderer</a></td>
+            </tr>
+            <tr data-category="strategy" data-search="portfolio paper simulated pnl strategies categories">
+              <td><span class="tag tag-purple">Strategy &amp; paper</span></td>
+              <td><a href="../kalshi-live/portfolio.html">Simulated portfolio</a></td>
+              <td>Paper positions and performance categorized by strategy and topic.</td>
+              <td><a class="source-link" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/portfolio.json">Portfolio snapshot</a></td>
+            </tr>
+            <tr data-category="strategy" data-search="hypothesis preregistration robust lab favorite longshot overreaction">
+              <td><span class="tag tag-purple">Strategy &amp; paper</span></td>
+              <td><a href="../session-79dbc82d/index.html">Preregistered strategy lab</a></td>
+              <td>Hypotheses, test results, paper ledger and chart pages; consult the run-specific sample and gates.</td>
+              <td><a class="source-link" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/session-79dbc82d/HYPOTHESIS.md">Frozen hypotheses</a></td>
+            </tr>
+            <tr data-category="strategy" data-search="strategy robustness replay fade stress critique historical">
+              <td><span class="tag tag-purple">Strategy &amp; paper</span></td>
+              <td><a href="../../reports/efbd.html">Independent fade replay</a></td>
+              <td>Historical stress views and event-group sensitivities; read the stated fill and sample caveats.</td>
+              <td><a class="source-link" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/efbd.mjs">Replay builder</a></td>
+            </tr>
+            <tr data-category="operations" data-search="schedule actions run history freshness intermittent collector execution evidence">
+              <td><span class="tag tag-blue">Operations</span></td>
+              <td><a href="../../reports/03ce53fc/index.html">Execution and schedule evidence</a></td>
+              <td>GitHub Actions observations, run cadence and operational caveats.</td>
+              <td><a class="source-link" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/reports/03ce53fc/schedule.json">Observed run snapshot</a></td>
+            </tr>
+            <tr data-category="account" data-search="demo account balance positions orders fills authenticated dry run">
+              <td><span class="tag tag-orange">Demo account &amp; safety</span></td>
+              <td><a href="../kalshi-live/demo-account.html">Demo-account status</a></td>
+              <td>Authenticated account status when a verified snapshot exists; blank/unavailable is not paper P&amp;L.</td>
+              <td><a class="source-link" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/live/demo-account.json">Sanitized account snapshot</a></td>
+            </tr>
+            <tr data-category="account" data-search="execution gate demo orders bounds safety credential rotation">
+              <td><span class="tag tag-orange">Demo account &amp; safety</span></td>
+              <td><a href="../session-90276244/index.html">Bounded demo forward test</a></td>
+              <td>Separate signal, paper and demo-execution evidence with safety gates and operator notes.</td>
+              <td><a class="source-link" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/scripts/kalshi/demo-trade.mjs">Demo runner</a></td>
+            </tr>
+            <tr data-category="review" data-search="flagged review limitations exposed key direct stocks perps futures commodities verification">
+              <td><span class="tag tag-red">Limitations &amp; review</span></td>
+              <td><a href="../kalshi-live/flagged.html">Flagged for Review</a></td>
+              <td>Credential hygiene, account verification, asset coverage, freshness and source-review items.</td>
+              <td><a class="source-link" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/data/flagged.json">Flag register</a></td>
+            </tr>
+            <tr data-category="review" data-search="connected tools github vercel supabase linear notion google docs sheets limitations">
+              <td><span class="tag tag-red">Limitations &amp; review</span></td>
+              <td><a href="../connections.html">Connected tools and limitations</a></td>
+              <td>Historical connector records and limitations; this session used GitHub only and did not re-check other apps.</td>
+              <td><a class="source-link" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/CONNECTOR_LIMITATIONS.md">Connector limitations log</a></td>
+            </tr>
+            <tr data-category="review" data-search="official sources verification api environments fees market api">
+              <td><span class="tag tag-red">Limitations &amp; review</span></td>
+              <td><a href="../kalshi-live/sources.html">Source register</a></td>
+              <td>Existing official-source references and verification notes. External documentation was not re-fetched in this session.</td>
+              <td><a class="source-link" href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/docs/kalshi-live/sources.html">Source register file</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p id="no-results" class="no-results" hidden>No entries match those filters. Clear the search or choose another category.</p>
+      <noscript><p class="noscript-note">Search filters need JavaScript; all evidence rows remain visible without it.</p></noscript>
+    </section>
+
+    <section class="review-panel" id="review" aria-labelledby="review-heading">
+      <div>
+        <div class="eyebrow">Manual review</div>
+        <h2 id="review-heading">Flagged for Review</h2>
+        <p>This navigation page does not replace the canonical issue log. The items below link to the pages where findings, source references and follow-up actions are maintained.</p>
+      </div>
+      <ul class="review-list">
+        <li><span><strong>Rotate the exposed demo key.</strong> Do not reuse or paste it into GitHub, issues, logs or pages.</span><a href="../kalshi-live/flagged.html">Credential flag <span aria-hidden="true">↗</span></a></li>
+        <li><span><strong>Do not conflate paper P&amp;L with account returns.</strong> Require a fresh authenticated balance, positions and fills before reporting actual performance.</span><a href="../kalshi-live/demo-account.html">Account evidence <span aria-hidden="true">↗</span></a></li>
+        <li><span><strong>Underlying-instrument coverage is not established.</strong> Kalshi event contracts are not direct stock, perpetual, futures or spot-commodity positions.</span><a href="../kalshi-live/executive-summary.html">Coverage notes <span aria-hidden="true">↗</span></a></li>
+        <li><span><strong>Scheduled automation is not a continuous-service guarantee.</strong> Check the timestamped Actions run evidence and freshness before unattended use.</span><a href="../../reports/03ce53fc/index.html">Schedule evidence <span aria-hidden="true">↗</span></a></li>
+        <li><span><strong>External connector state is not current here.</strong> Only GitHub was used in this session; Vercel, Supabase, Linear, Notion and Google integrations were not queried.</span><a href="../connections.html">Connections log <span aria-hidden="true">↗</span></a></li>
+        <li><span><strong>Price-move links are context, not causality.</strong> Show source timestamps and stale-data status before suggesting a catalyst.</span><a href="../kalshi-live/event-ledger.html">Event ledger <span aria-hidden="true">↗</span></a></li>
+      </ul>
+    </section>
+
+    <footer class="page-footer">
+      <span>Evidence library · no order routing · no independent external-source verification in this session.</span>
+      <span><a href="../../index.html">Operator home</a> · <a href="https://github.com/itchywonton558-del/Zencoryx1/blob/main/COORDINATION.md">Coordination log</a></span>
+    </footer>
+  </main>
+  <script src="app.js" defer></script>
+</body>
+</html>
