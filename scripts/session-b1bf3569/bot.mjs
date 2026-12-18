@@ -13,7 +13,8 @@ import { EXEC_LIMITS, createExecutor, planMirrorOrders } from './lib/executor.mj
 import { CATEGORIES, categoryOf, reasonText } from './lib/reasons.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
-const LIVE = path.join(ROOT, process.env.B1BF_LIVE_DIR || 'data/session-b1bf3569/live');
+const LIVE_ENV = process.env.B1BF_LIVE_DIR || 'data/session-b1bf3569/live';
+const LIVE = path.isAbsolute(LIVE_ENV) ? LIVE_ENV : path.join(ROOT, LIVE_ENV);
 const rd = async (p, fallback) => { try { return JSON.parse(await readFile(p, 'utf8')); } catch { return fallback; } };
 const wr = (p, obj) => writeFile(p, `${JSON.stringify(obj)}\n`);
 
@@ -49,7 +50,7 @@ state.cache ||= { derived: {}, corp: [], closures: [], closures_day: null };
 state.exec ||= { notice_day: null, orders_day: null, orders_today: 0, funding_check_day: null };
 state.cycle += 1;
 const ctx = { nowIso, nowSec, cycle: state.cycle, categoriesOf: siteCategories };
-const c = createPublicClient({ minGapMs: 230 });
+const c = createPublicClient({ minGapMs: process.env.B1BF_MIN_GAP_MS !== undefined ? Number(process.env.B1BF_MIN_GAP_MS) : 230 });
 const events = []; const errors = []; const dur = {};
 const step = async (name, fn) => { const s = Date.now(); try { return await fn(); } catch (err) { errors.push({ step: name, message: String(err?.message || err).slice(0, 200) }); return undefined; } finally { dur[name] = Date.now() - s; } };
 const dataEvent = (code, inputs) => events.push({ ts: nowIso, cycle: state.cycle, category: categoryOf(code), code, hyp: null, ticker: null, asset_class: null, categories: null, side: null, qty: null, price: null, touch: null, slip_bps: null, notional: null, fee: null, trade_id: null, pnl: null, text: reasonText(code, inputs), inputs, evidence: [] });
@@ -181,7 +182,18 @@ if (orders.length) {
   books = (await step('orderbooks', () => orderbooks(c, tickers))) || {};
   if (Object.keys(books).length || !tickers.length) {
     const r = executePaper(state, orders, books, byTicker, ctx, CFG);
-    events.push(...r.events); closed = r.closed;
+    closed = r.closed;
+    // one row per sleeve for signals refused by the position cap (the tickers stay in the inputs)
+    const capped = new Map();
+    for (const e of r.events) {
+      if (e.code !== 'SKIP_MAX_OPEN_POSITIONS') { events.push(e); continue; }
+      const g = capped.get(e.hyp) || capped.set(e.hyp, { first: e, tickers: [] }).get(e.hyp);
+      g.tickers.push(e.ticker);
+    }
+    for (const [, g] of capped) {
+      const inputs = { open: g.first.inputs.open, limit: g.first.inputs.limit, skipped: g.tickers.length, tickers: g.tickers.slice(0, 40) };
+      events.push({ ...g.first, ticker: null, asset_class: null, categories: null, inputs, text: reasonText('SKIP_MAX_OPEN_POSITIONS', inputs), evidence: [] });
+    }
   } else dataEvent('DATA_CYCLE_ERROR', { message: 'order books unavailable; no paper order was simulated this cycle' });
 }
 markToMarket(state, byTicker, CFG.maxSpread);
