@@ -1,6 +1,6 @@
 {
-  "now": 1797583434,
-  "iso": "2026-12-18T08:43:54.000Z",
+  "now": 1797584419,
+  "iso": "2026-12-18T09:00:19.000Z",
   "apiBase": "https://external-api.demo.kalshi.co/trade-api/v2",
   "dryRun": false,
   "steps": [
@@ -16,7 +16,7 @@
       "ok": true,
       "pages": 100,
       "cursor_exhausted": true,
-      "events": 19966
+      "events": 19928
     },
     {
       "step": "series_sweep",
@@ -30,22 +30,22 @@
       "ok": true,
       "events": 25,
       "quote_markets": 69,
-      "contract_rows": 579,
-      "in_scope_open_events": 8623,
+      "contract_rows": 612,
+      "in_scope_open_events": 8611,
       "candidate_events_per_topic": {
         "gas": 76,
         "elections": 7138,
         "culture": 859,
-        "crypto": 517,
+        "crypto": 505,
         "golf": 33
       },
-      "bytes": 1006907
+      "bytes": 1050263
     },
     {
       "step": "classify",
       "ok": true,
-      "classifiedEvents": 10026,
-      "classifiedMarkets": 91386
+      "classifiedEvents": 10012,
+      "classifiedMarkets": 89459
     },
     {
       "step": "refresh_watch",
@@ -75,25 +75,61 @@
   "warnings": [],
   "stats": {
     "seen": 873,
-    "newAlerts": 0,
-    "highRoiAlerts": 0,
-    "newTicks": 75,
+    "newAlerts": 3,
+    "highRoiAlerts": 1,
+    "newTicks": 94,
     "newResolutions": 0,
     "opened": 0,
     "settled": 0,
-    "skipped": []
+    "skipped": [
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXWTI-26DEC1818-T80.49",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXBRENTMON-26DEC3117-T87.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXBRENTMON-26DEC3117-T85.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "model-high-roi",
+        "ticker": "KXBRENTMON-26DEC3117-T85.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXWTI-26DEC1818-T80.49",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXBRENTMON-26DEC3117-T87.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXBRENTMON-26DEC3117-T85.99",
+        "reason": "max_open"
+      }
+    ]
   },
-  "equity": 39858.5,
+  "equity": 39857.2,
   "counts": {
-    "events": 10026,
-    "markets": 91386,
+    "events": 10012,
+    "markets": 89459,
     "watch": 873,
     "alerts": 400,
     "highRoiAlerts": 170,
     "resolutions": 148,
     "openPositions": 48,
     "closedTrades": 25,
-    "runs": 143
+    "runs": 145
   },
   "supabase": false
 }
