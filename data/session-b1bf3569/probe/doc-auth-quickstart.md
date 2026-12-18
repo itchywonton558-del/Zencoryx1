@@ -23,7 +23,7 @@ This guide shows you how to make authenticated requests to the Kalshi API in thr
 3. Click **Create Key**
 4. Save both:
    * **Private Key**: Downloaded as a PEM text file
-   * **API Key ID**: Displayed on screen (looks like `a952bcbe-ec3b-4b5b-b8f9-11dae589608c`)
+   * **API Key ID**: Displayed on screen (looks like `<example-uuid-masked-by-probe>`)
 
 > [!WARNING]
 >
@@ -35,7 +35,7 @@ Every authenticated request to Kalshi requires three headers:
 
 | Header | Description | Example |
 | - | - | - |
-| `KALSHI-ACCESS-KEY` | Your API Key ID | `a952bcbe-ec3b-4b5b-b8f9-11dae589608c` |
+| `KALSHI-ACCESS-KEY` | Your API Key ID | `<example-uuid-masked-by-probe>` |
 | `KALSHI-ACCESS-TIMESTAMP` | Current time in milliseconds | `1703123456789` |
 | `KALSHI-ACCESS-SIGNATURE` | Request signature (see below) | `base64_encoded_signature` |
 

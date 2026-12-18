@@ -7017,7 +7017,7 @@ components:
           description: Name for the API key. This helps identify the key's purpose
         public_key:
           type: string
-          description: RSA or Ed25519 public key in PEM format (`-----BEGIN PUBLIC KEY-----`). This will be used to verify signatures on API requests - RSA-PSS with SHA-256 for RSA keys, Ed25519 for Ed25519 keys
+          description: RSA or Ed25519 public key in PEM format (`[PEM marker masked by probe: BEGIN PUBLIC KEY]`). This will be used to verify signatures on API requests - RSA-PSS with SHA-256 for RSA keys, Ed25519 for Ed25519 keys
         scopes:
           type: array
           description: List of scopes to grant to the API key. If the broad `write` parent scope is included, `read` must also be included. Child scopes may be granted without the broad parent scope. Defaults to full access (`read`, `write`) if not provided.
@@ -7082,7 +7082,7 @@ components:
           $ref: '#/components/schemas/ApiKeyType'
         private_key:
           type: string
-          description: Private key in PEM format - PKCS#1 (`-----BEGIN RSA PRIVATE KEY-----`) for `rsa`, PKCS#8 (`-----BEGIN PRIVATE KEY-----`) for `ed25519`. This must be stored securely and cannot be retrieved again after this response
+          description: Private key in PEM format - PKCS#1 (`[PEM marker masked by probe: BEGIN RSA PRIVATE KEY]`) for `rsa`, PKCS#8 (`[PEM marker masked by probe: BEGIN PRIVATE KEY]`) for `ed25519`. This must be stored securely and cannot be retrieved again after this response
         warning:
           type: string
           nullable: true
@@ -11574,7 +11574,7 @@ components:
         - self_trade_prevention_type
       example:
         ticker: HIGHNY-24JAN01-T60
-        client_order_id: 8c35ecb3-328f-4f52-8c7c-0f4b9862f8d1
+        client_order_id: <example-uuid-masked-by-probe>
         side: bid
         count: "10.00"
         price: "0.5600"
@@ -11662,8 +11662,8 @@ components:
         - remaining_count
         - ts_ms
       example:
-        order_id: 3b23c1c7-f4ef-4f0d-8b9a-9e53c61f1a0d
-        client_order_id: 8c35ecb3-328f-4f52-8c7c-0f4b9862f8d1
+        order_id: <example-uuid-masked-by-probe>
+        client_order_id: <example-uuid-masked-by-probe>
         fill_count: "0.00"
         remaining_count: "10.00"
         ts_ms: 1715793600123
@@ -11696,8 +11696,8 @@ components:
         - reduced_by
         - ts_ms
       example:
-        order_id: 3b23c1c7-f4ef-4f0d-8b9a-9e53c61f1a0d
-        client_order_id: 8c35ecb3-328f-4f52-8c7c-0f4b9862f8d1
+        order_id: <example-uuid-masked-by-probe>
+        client_order_id: <example-uuid-masked-by-probe>
         reduced_by: "10.00"
         ts_ms: 1715793660456
       properties:
@@ -11743,8 +11743,8 @@ components:
         - remaining_count
         - ts_ms
       example:
-        order_id: 3b23c1c7-f4ef-4f0d-8b9a-9e53c61f1a0d
-        client_order_id: 8c35ecb3-328f-4f52-8c7c-0f4b9862f8d1
+        order_id: <example-uuid-masked-by-probe>
+        client_order_id: <example-uuid-masked-by-probe>
         remaining_count: "8.00"
         ts_ms: 1715793680789
       properties:
@@ -11772,8 +11772,8 @@ components:
         side: bid
         price: "0.5700"
         count: "8.00"
-        client_order_id: 8c35ecb3-328f-4f52-8c7c-0f4b9862f8d1
-        updated_client_order_id: 2a0e3fc9-b593-4aa3-96e5-82f7f7566c2a
+        client_order_id: <example-uuid-masked-by-probe>
+        updated_client_order_id: <example-uuid-masked-by-probe>
         exchange_index: 0
       properties:
         ticker:
@@ -11824,8 +11824,8 @@ components:
         - order_id
         - ts_ms
       example:
-        order_id: 3b23c1c7-f4ef-4f0d-8b9a-9e53c61f1a0d
-        client_order_id: 2a0e3fc9-b593-4aa3-96e5-82f7f7566c2a
+        order_id: <example-uuid-masked-by-probe>
+        client_order_id: <example-uuid-masked-by-probe>
         remaining_count: "8.00"
         fill_count: "0.00"
         ts_ms: 1715793690123
@@ -11866,7 +11866,7 @@ components:
       example:
         orders:
           - ticker: HIGHNY-24JAN01-T60
-            client_order_id: 8c35ecb3-328f-4f52-8c7c-0f4b9862f8d1
+            client_order_id: <example-uuid-masked-by-probe>
             side: bid
             count: "10.00"
             price: "0.5600"
@@ -11874,7 +11874,7 @@ components:
             self_trade_prevention_type: taker_at_cross
             exchange_index: 0
           - ticker: HIGHNY-24JAN01-T60
-            client_order_id: 2a0e3fc9-b593-4aa3-96e5-82f7f7566c2a
+            client_order_id: <example-uuid-masked-by-probe>
             side: ask
             count: "5.00"
             price: "0.5800"
@@ -11895,13 +11895,13 @@ components:
         - orders
       example:
         orders:
-          - order_id: 3b23c1c7-f4ef-4f0d-8b9a-9e53c61f1a0d
-            client_order_id: 8c35ecb3-328f-4f52-8c7c-0f4b9862f8d1
+          - order_id: <example-uuid-masked-by-probe>
+            client_order_id: <example-uuid-masked-by-probe>
             fill_count: "0.00"
             remaining_count: "10.00"
             ts_ms: 1715793600123
-          - order_id: a6d6010d-6d5f-40a1-a7e7-5501386bb621
-            client_order_id: 2a0e3fc9-b593-4aa3-96e5-82f7f7566c2a
+          - order_id: <example-uuid-masked-by-probe>
+            client_order_id: <example-uuid-masked-by-probe>
             fill_count: "5.00"
             remaining_count: "0.00"
             average_fill_price: "0.5800"
@@ -11955,10 +11955,10 @@ components:
         - orders
       example:
         orders:
-          - order_id: 3b23c1c7-f4ef-4f0d-8b9a-9e53c61f1a0d
+          - order_id: <example-uuid-masked-by-probe>
             subaccount: 0
             exchange_index: 0
-          - order_id: a6d6010d-6d5f-40a1-a7e7-5501386bb621
+          - order_id: <example-uuid-masked-by-probe>
             subaccount: 0
             exchange_index: 0
       properties:
@@ -11994,12 +11994,12 @@ components:
         - orders
       example:
         orders:
-          - order_id: 3b23c1c7-f4ef-4f0d-8b9a-9e53c61f1a0d
-            client_order_id: 8c35ecb3-328f-4f52-8c7c-0f4b9862f8d1
+          - order_id: <example-uuid-masked-by-probe>
+            client_order_id: <example-uuid-masked-by-probe>
             reduced_by: "10.00"
             ts_ms: 1715793660456
-          - order_id: a6d6010d-6d5f-40a1-a7e7-5501386bb621
-            client_order_id: 2a0e3fc9-b593-4aa3-96e5-82f7f7566c2a
+          - order_id: <example-uuid-masked-by-probe>
+            client_order_id: <example-uuid-masked-by-probe>
             reduced_by: "5.00"
             ts_ms: 1715793660789
       properties:

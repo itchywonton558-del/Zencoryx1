@@ -28,6 +28,13 @@ function expand(u) {
     .replaceAll('{NOW_MINUS_30D}', String(now - 30 * 86400));
 }
 
+export function sanitizeDoc(text) {
+  const counts = { uuid_examples: 0, pem_markers: 0 };
+  let out = text.replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, () => { counts.uuid_examples += 1; return '<example-uuid-masked-by-probe>'; });
+  out = out.replace(/-----(BEGIN|END) ([A-Z0-9 ]*?)-----/g, (_m, a, b) => { counts.pem_markers += 1; return `[PEM marker masked by probe: ${a} ${b}]`; });
+  return { text: out, counts, changed: counts.uuid_examples + counts.pem_markers > 0 };
+}
+
 async function fetchOne(t) {
   const url = expand(t.url);
   const host = new URL(url).host;
@@ -54,8 +61,20 @@ async function fetchOne(t) {
     rec.bytes = buf.length;
     rec.sha256 = createHash('sha256').update(buf).digest('hex');
     const max = t.max_bytes ?? 4_000_000;
-    const body = buf.length > max ? buf.subarray(0, max) : buf;
+    let body = buf.length > max ? buf.subarray(0, max) : buf;
     rec.truncated = buf.length > max;
+    // Official DOCUMENT pages contain placeholder key IDs and PEM header examples. They are not
+    // credentials, but the repository hygiene checks (scripts/verify_site.py) rightly refuse any
+    // key-ID-shaped or PEM-shaped text. Store documents with those examples masked; `sha256`
+    // above is still the hash of the bytes as served, `sha256_stored` the hash of the stored file.
+    if (t.group === 'docs' || String(t.id).startsWith('doc-')) {
+      const masked = sanitizeDoc(body.toString('utf8'));
+      if (masked.changed) {
+        body = Buffer.from(masked.text, 'utf8');
+        rec.sanitized = masked.counts;
+        rec.sha256_stored = createHash('sha256').update(body).digest('hex');
+      }
+    }
     const file = `${t.id}.${t.ext || 'json'}`;
     await writeFile(path.join(OUT, file), body);
     rec.file = `data/session-b1bf3569/probe/${file}`;

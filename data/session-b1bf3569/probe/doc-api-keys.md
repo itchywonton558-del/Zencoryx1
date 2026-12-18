@@ -26,15 +26,15 @@ Two key types are supported:
 
 | Key type | Signature | Private key PEM Kalshi generates | When to use |
 | - | - | - | - |
-| **Ed25519** (recommended) | Ed25519 (RFC 8032) over the pre-sign text | `-----BEGIN PRIVATE KEY-----` (PKCS#8) | Clients that support Ed25519. Lower signing cost than RSA-PSS; 64-byte signatures |
-| **RSA** (2048-bit) | RSA-PSS with SHA-256 over the pre-sign text | `-----BEGIN RSA PRIVATE KEY-----` (PKCS#1) | Clients limited to RSA-PSS, including SDK versions before 3.31.0 |
+| **Ed25519** (recommended) | Ed25519 (RFC 8032) over the pre-sign text | `[PEM marker masked by probe: BEGIN PRIVATE KEY]` (PKCS#8) | Clients that support Ed25519. Lower signing cost than RSA-PSS; 64-byte signatures |
+| **RSA** (2048-bit) | RSA-PSS with SHA-256 over the pre-sign text | `[PEM marker masked by probe: BEGIN RSA PRIVATE KEY]` (PKCS#1) | Clients limited to RSA-PSS, including SDK versions before 3.31.0 |
 
 Headers, pre-sign text, permissions and errors are identical for both types. Kalshi
 selects the verification algorithm from the registered public key; sign with the
 algorithm that matches your key.
 
 The PEM header does not identify the key type: PKCS#8 RSA keys, including
-`openssl genpkey` output, also begin with `-----BEGIN PRIVATE KEY-----`.
+`openssl genpkey` output, also begin with `[PEM marker masked by probe: BEGIN PRIVATE KEY]`.
 Determine the type from the parsed key, as the samples below do.
 
 ## Generating an API Key
@@ -164,7 +164,7 @@ msg_string = timestampt_str + method + path_without_query
 sig = sign_text(private_key, msg_string)
 
 headers = {
-    'KALSHI-ACCESS-KEY': 'a952bcbe-ec3b-4b5b-b8f9-11dae589608c',
+    'KALSHI-ACCESS-KEY': '<example-uuid-masked-by-probe>',
     'KALSHI-ACCESS-SIGNATURE': sig,
     'KALSHI-ACCESS-TIMESTAMP': timestampt_str
 }
