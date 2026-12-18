@@ -2985,6 +2985,10 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 - **Strategy/safety outcome:** both frozen hypotheses remain rejected. H-EED-1's seven rows span five event groups, with three sibling markets in `KXBTCD-26DEC1503`; its side-implied ask reprice is a timestamp-matched descriptive sensitivity, not a fill or replacement test. No Kalshi API call, order, or live-account performance verification occurred. The supplied Demo private key remains treated as exposed; revoke/rotate it before any authenticated use. Official external documentation was not fetched under the GitHub-only boundary.
 - **Build/tool warnings:** Pages logs noted the existing Node.js 20 action-runtime deprecation warning; local checks emitted existing Node module-type warnings. They did not fail the successful checks/deployment.
 
+### efbd3a5a — 2026-12-18 07:11 UTC | in progress
+Fixed Arena branch arena/efbd3a5a-zencoryx1. Isolated strategy stress replay and executive/flagged dashboard: scripts/efbd.mjs, reports/efbd.html, COORDINATION.md. No shared navigation edits; request final integrator link reports/efbd.html.
+EFBD replay done: node scripts/efbd.mjs checked 65 market URL patterns, counts and net reconciliation against [frozen lab](https://github.com/itchywonton558-del/Zencoryx1/blob/0d39310/scripts/session-eed557b7/lab.mjs). npm run check passed. Needs review: topic clustering, midpoint execution, external verification, exposed credential and scheduling limitations in reports/efbd.html#flags. Isolated report integration only; other PR scopes untouched.
+
 ## Arena Session `arena/9fd364f4` (2026-12-18, IN PROGRESS)
 
 - **Session ID:** `9fd364f4`
@@ -3016,3 +3020,5 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 - Y3 needs review: scheduled read-only replay replaces the proposed forward trader in this scope; no signed access or actual demo performance verified. Disclosed key not used. GitHub cron is not continuous uptime.
 - Y4 done for isolated page; shared navigation unchanged. GitHub runs the experiment; Vercel deployment readiness is not account access. Supabase, Linear, Notion, Google Docs and Google Sheets were not exercised; existing connector limits are documented in `docs/CONNECTOR_LIMITATIONS.md`.
 - Sources: [official demo hosts verified](https://docs.kalshi.com/getting_started/api_environments); [candle field reference](https://docs.kalshi.com/api-reference/market/get-market-candlesticks). Input rows were replayed from the committed snapshot, not independently refetched. `npm run check` and both H7 unit tests passed.
+
+- PR [#183](https://github.com/itchywonton558-del/Zencoryx1/pull/183): resolved concurrent coordination append by retaining both session logs. Merge and deployment not yet confirmed.
