@@ -3032,3 +3032,26 @@ Claim: isolated execution-evidence acceptance audit (`reports/03ce53fc/`, `scrip
 03ce53fc rebase: resolved append-only coordination conflict by retaining main entries and appending this claim.
 
 03ce53fc completion: [PR #186](https://github.com/itchywonton558-del/Zencoryx1/pull/186) merged as `eb974574`; [Pages run 50246935217](https://github.com/itchywonton558-del/Zencoryx1/actions/runs/50246935217) build/deploy/report succeeded. Coordination append conflicts resolved by retaining main entries. GitHub validate/test/evaluate passed on the reviewed PR head; external Vercel GitHub contexts reported rate-limit failures.
+---
+
+## Arena Session `arena/8e42d440` — read-only Demo reconciliation remediation + verified operator desk (2026-12-18, ACTIVE)
+
+- **Session ID:** `8e42d440`. **Branch:** `arena/8e42d440-zencoryx1` (Arena-fixed; branched from `0d39310c992f8d6bddcf41f80251e538c86c3db1`). Per platform constraint, no branch switch, worktree, or push to another branch is permitted; any PR uses this branch.
+- **Board review:** no existing entry for `8e42d440`. Open PRs #120, #119, #84, and #76 were inspected and do not touch the claimed files. Session `82e871ee` completed PR #107; its account adapter/workflow has no active claim. This session takes over only the narrow account-reconciliation remediation described below, not the whole lab or its generated site.
+- **Connected apps checked this session:** Vercel `enabled`; Supabase, Linear, Notion, Google Docs, and Google Sheets `disconnected`; GitHub connector `unsupported`, with `git`/`gh` CLI working. User directed GitHub-only session operations: all writes, PRs, and deployment use GitHub. Official Kalshi/GitHub documentation was fetched read-only for verification; no non-GitHub app was used for project writes or deployment.
+- **Credential boundary:** the Demo private key supplied in chat is treated as exposed and is not copied, logged, committed, or used. Authenticated reads remain fail-closed unless a replacement key exists in GitHub Actions secrets and the owner-controlled rotation variable is `1`. No order submission is enabled by this remediation.
+- **Claimed scope:**
+  - `COORDINATION.md` (this claim, verification, conflicts, and final PR/Pages record)
+  - `research/strategy-lab-82e871ee/account.mjs` and `README.md` (official-field projections, pagination/completeness, read-only reconciliation documentation)
+  - `tests/strategy-lab-82e871ee.test.mjs` (targeted offline account-adapter regression tests)
+  - `.github/workflows/strategy-lab-82e871ee.yml` (scheduled read-only account reconciliation; order execution remains separately gated and is not requested)
+  - new isolated `scripts/session-8e42d440/**`, `data/session-8e42d440/**`, `tests/session-8e42d440-*.test.mjs`, and `docs/session-8e42d440/**` (fresh frozen-strategy replay, executive summary, source/verification tables, simple charts, connected-tool limits, and Flagged for Review)
+- **Not touched:** root `index.html`, shared navigation, other collectors/runners, other workflows, other sessions' data/site trees, Vercel/Supabase/Linear/Notion/Google resources, credentials, or order-placement code.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| 8E-1 Claim, board review, official-source baseline | done | `8e42d440` | `COORDINATION.md` | Claim committed/pushed before implementation; baseline dependency/test state recorded separately. |
+| 8E-2 Correct and test read-only Demo account adapter | in progress | `8e42d440` | `research/strategy-lab-82e871ee/account.mjs`, `tests/strategy-lab-82e871ee.test.mjs`, `README.md` | Use official fields, preserve unavailable blanks, exclude account identifiers, and mark incomplete pagination partial. |
+| 8E-3 Run scheduled read-only reconciliation without enabling orders | in progress | `8e42d440` | `.github/workflows/strategy-lab-82e871ee.yml` | Existing 15-minute paper loop will request account reads on every run; missing rotation/credentials still produce an honest blocked status and zero signed calls. |
+| 8E-4 Fresh strategy replay + isolated source-linked operator desk | unclaimed | `8e42d440` | isolated session paths above | Re-run frozen hypotheses on latest committed inputs; do not overwrite prior lab outputs or claim profitability. |
+| 8E-5 Full QA, PR → merge → GitHub Pages verification | unclaimed | `8e42d440` | claimed scope + repo | Fix failures and retry; flagged security/coverage items remain non-blocking but are published. |
