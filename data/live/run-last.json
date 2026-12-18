@@ -1,6 +1,6 @@
 {
-  "now": 1797579138,
-  "iso": "2026-12-18T07:32:18.000Z",
+  "now": 1797579497,
+  "iso": "2026-12-18T07:38:17.000Z",
   "apiBase": "https://external-api.demo.kalshi.co/trade-api/v2",
   "dryRun": false,
   "steps": [
@@ -16,7 +16,7 @@
       "ok": true,
       "pages": 100,
       "cursor_exhausted": true,
-      "events": 19950
+      "events": 19965
     },
     {
       "step": "series_sweep",
@@ -39,7 +39,7 @@
         "crypto": 535,
         "golf": 33
       },
-      "bytes": 1016461
+      "bytes": 1026096
     },
     {
       "step": "classify",
@@ -51,10 +51,10 @@
       "step": "refresh_watch",
       "ok": true,
       "watch": 900,
-      "missing": 27,
-      "requested": 27,
-      "found": 27,
-      "resolved": 25
+      "missing": 28,
+      "requested": 28,
+      "found": 28,
+      "resolved": 26
     },
     {
       "step": "candlesticks",
@@ -74,26 +74,67 @@
   ],
   "warnings": [],
   "stats": {
-    "seen": 875,
-    "newAlerts": 0,
-    "highRoiAlerts": 0,
-    "newTicks": 92,
+    "seen": 874,
+    "newAlerts": 3,
+    "highRoiAlerts": 2,
+    "newTicks": 71,
     "newResolutions": 0,
-    "opened": 0,
+    "opened": 1,
     "settled": 0,
-    "skipped": []
+    "skipped": [
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXBRENTMON-26DEC3117-T87.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXBRENTMON-26DEC3117-T85.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "swing-reversion",
+        "ticker": "KXOSCARPIC-27-ODY",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "model-high-roi",
+        "ticker": "KXBRENTMON-26DEC3117-T87.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "model-high-roi",
+        "ticker": "KXOSCARPIC-27-ODY",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXBRENTMON-26DEC3117-T87.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXBRENTMON-26DEC3117-T85.99",
+        "reason": "max_open"
+      },
+      {
+        "strategy": "momentum",
+        "ticker": "KXOSCARPIC-27-ODY",
+        "reason": "max_open"
+      }
+    ]
   },
-  "equity": 39866,
+  "equity": 39866.5,
   "counts": {
     "events": 10045,
     "markets": 93388,
-    "watch": 875,
+    "watch": 874,
     "alerts": 400,
-    "highRoiAlerts": 164,
+    "highRoiAlerts": 165,
     "resolutions": 145,
-    "openPositions": 46,
+    "openPositions": 47,
     "closedTrades": 24,
-    "runs": 126
+    "runs": 128
   },
   "supabase": false
 }
