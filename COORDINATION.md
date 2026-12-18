@@ -3032,3 +3032,34 @@ Claim: isolated execution-evidence acceptance audit (`reports/03ce53fc/`, `scrip
 03ce53fc rebase: resolved append-only coordination conflict by retaining main entries and appending this claim.
 
 03ce53fc completion: [PR #186](https://github.com/itchywonton558-del/Zencoryx1/pull/186) merged as `eb974574`; [Pages run 50246935217](https://github.com/itchywonton558-del/Zencoryx1/actions/runs/50246935217) build/deploy/report succeeded. Coordination append conflicts resolved by retaining main entries. GitHub validate/test/evaluate passed on the reviewed PR head; external Vercel GitHub contexts reported rate-limit failures.
+## Arena Session `79dbc82d` — new pre-registered hypotheses (favorite-longshot bias + opening overreaction), paper-trade reasoning ledger, live-chart sub-site (2026-12-18, ACTIVE)
+
+- **Branch:** `arena/79dbc82d-zencoryx1` (Arena-fixed; branched from `0d39310c992f8d6bddcf41f80251e538c86c3db1` on `main`). Per platform constraint, all work and any PR stay on this branch; no branch switch/worktree is permitted.
+- **Claimed scope (non-overlapping; all prior sessions' claims are done/merged):**
+  - `COORDINATION.md` (append-only claim + final PR/merge/Pages record)
+  - `scripts/session-79dbc82d/**` — pre-registered hypothesis lab (`HYPOTHESIS.md`, `run-lab.mjs`, `paper-ledger.mjs`, `chart-data.mjs`)
+  - `data/session-79dbc82d/**` — lab results, paper-trade reasoning ledger, chart data (evidence)
+  - `tests/session-79dbc82d-*.test.mjs` — targeted tests
+  - `docs/session-79dbc82d/**` — session sub-site (index, hypothesis, results, trades, portfolio, charts, verification, limitations, flagged, suggestions)
+  - `.github/workflows/session-79dbc82d.yml` — scheduled 24/7 paper-loop workflow (GitHub Actions only; the sandbox cannot reach Kalshi hosts, so the always-on loop runs in CI)
+  - Root `index.html` — one additive link to the session sub-site
+  - `EXECUTIVE_SUMMARY.md` — append-only addendum
+  - `LIMITATIONS.md` — append-only addendum
+  - **Not touched:** `scripts/kalshi/**`, `scripts/strategy*/**`, `data/live/**`, `docs/kalshi-live/**`, `docs/session-eed557b7/**`, `docs/session-ffe0fb23/**`, `server/**`, `api/**`, `supabase/**`, other sessions' trees, and every other root HTML page.
+- **Tool boundary (user: "Use only github for these sessions"):** `git`/`gh` CLI, GitHub Actions and GitHub Pages only. No Vercel/Supabase/Linear/Notion/Google connector is used this session; their limits are documented for manual review instead. No Kalshi API call is made: this sandbox's outbound allowlist is `github.com`, `codeload.github.com`, `api.github.com`, `registry.npmjs.org`, `pypi.org`, `files.pythonhosted.org` (verified 2026-12-18: `external-api.demo.kalshi.co` and `docs.kalshi.com` both unreachable, curl exit `000`). All market data comes from committed snapshots collected by the repo's GitHub Actions workflows.
+- **Credential handling:** the demo API key material pasted in the request is treated as **exposed**. It will not be copied into any tracked file, log, command, or URL, and will not be used for authenticated requests. Rotation/revocation is flagged as an owner action (F-01 lineage). No authenticated demo-account performance claim is made this session.
+- **Baseline (2026-12-18, before edits):** `npm ci` (0 vulnerabilities) then `npm run check` exit 0 — terminal 39/39, research 24/24, connections 7/7, event ledger 5/5. Live snapshots fresh at `2026-12-18T02:00:24Z` (`data/live/meta.json`); history dataset `docs/strategy-lab/data/history-dataset.json` holds 379 markets / 9,077 hourly bars with results.
+- **Hypotheses (pre-registered in `scripts/session-79dbc82d/HYPOTHESIS.md` BEFORE any run; rules, seeds, gates and verdict mapping frozen there):**
+  - **H-79-1 (PRIMARY) — favorite–longshot bias, "late favorite hold":** last hourly bar close ≥ $0.85 within 24h of `close_ts` → buy YES, hold to resolution, official taker fees.
+  - **H-79-2 (SECONDARY) — opening overreaction fade:** within the first 6h after `open_ts`, if |price − first bar close| ≥ $0.15 → fade (buy the side that got cheaper), hold to resolution, official taker fees.
+  - **Falsification battery (matches the established lab):** permutation p < 0.05; bootstrap 95% CI of mean per-trade P&L excludes 0; walk-forward positive in ≥ 2 of 4 settlement-time folds; survives +$0.02 adverse quote stress; survives 1.5x fee stress; Deflated Sharpe reported; **plus a project-wide multiplicity critique** (7 hypotheses ever run: H1, H2, H3, H-EED-1, H-EED-2, H-79-1, H-79-2 → Holm/Bonferroni-adjusted significance).
+  - **Paper-trade reasoning ledger:** every simulated trade carries a categorized reason (e.g. `favorite-longshot-bias`, `opening-overreaction-fade`), entry/exit rationale, fees, and P&L, rendered as a source-linked table.
+  - **Charts:** SVG price charts from committed hourly bars for the largest-move markets, annotated with Kalshi event links and clearly-labeled news-search context links (search links are context, never claimed as verified causes).
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| 79-1 Claim + baseline audit | done | 79dbc82d | `COORDINATION.md` | Claim pushed before implementation; baseline `npm run check` exit 0; sandbox network allowlist verified (Kalshi hosts unreachable) |
+| 79-2 Pre-register hypotheses + run lab + robustness critique | in progress | 79dbc82d | `scripts/session-79dbc82d/**`, `data/session-79dbc82d/**`, `tests/session-79dbc82d-*.test.mjs` | HYPOTHESIS.md frozen before first run; inputs SHA-256 hashed into results; verdicts computed by the runner, not hand-written |
+| 79-3 Paper-trade reasoning ledger + portfolio + charts | in progress | 79dbc82d | `scripts/session-79dbc82d/**`, `data/session-79dbc82d/**` | Every trade categorized with reasoning; portfolio from committed `data/live/portfolio.json` snapshot; charts from committed bars with event/context links |
+| 79-4 Session sub-site + executive summary + limitations | in progress | 79dbc82d | `docs/session-79dbc82d/**`, root `index.html` (one link), `EXECUTIVE_SUMMARY.md`, `LIMITATIONS.md` (append-only) | Every table row carries an official source link; unverifiable values blank + flagged; no invented numbers |
+| 79-5 Tests + PR → merge → Pages → final record | in progress | 79dbc82d | claimed scope + `COORDINATION.md` | `npm run check` must pass; merge without waiting; confirm Pages build; record PR link + merge result here |
