@@ -1,0 +1,231 @@
+{
+  "schema": "zencoryx-d69d5d37-paper-replay-ledger-v1",
+  "generatedIso": "2026-12-18T07:14:30.000Z",
+  "mode": "simulated-paper",
+  "accountPerformance": null,
+  "accountPerformanceStatus": "not-verified-no-authenticated-request",
+  "source": "Unchanged paper runner in a temporary shadow root; eligibility filtered against the two pinned Git snapshots.",
+  "summary": {
+    "total": 3,
+    "open": 3,
+    "settled": 0,
+    "realizedPnl": 0,
+    "totalFees": 0.049,
+    "excluded": 1,
+    "byStrategy": {
+      "H-EED-1": {
+        "n": 3,
+        "open": 3,
+        "settled": 0,
+        "fees": 0.049,
+        "pnl": 0
+      }
+    },
+    "byTopic": {
+      "gas": {
+        "n": 1,
+        "open": 1,
+        "settled": 0,
+        "fees": 0.0153,
+        "pnl": 0
+      },
+      "culture": {
+        "n": 2,
+        "open": 2,
+        "settled": 0,
+        "fees": 0.0337,
+        "pnl": 0
+      }
+    },
+    "bySide": {
+      "no": {
+        "n": 1,
+        "open": 1,
+        "settled": 0,
+        "fees": 0.0153,
+        "pnl": 0
+      },
+      "yes": {
+        "n": 2,
+        "open": 2,
+        "settled": 0,
+        "fees": 0.0337,
+        "pnl": 0
+      }
+    },
+    "byStatus": {
+      "open": {
+        "n": 3,
+        "open": 3,
+        "settled": 0,
+        "fees": 0.049,
+        "pnl": 0
+      }
+    }
+  },
+  "trades": [
+    {
+      "id": "eed-h1|KXAAAGASW-26DEC21-3.3400|1797578070",
+      "strategy": "H-EED-1",
+      "strategyLabel": "H-EED-1 fade (pre-registered)",
+      "tradeType": "mean_reversion",
+      "ticker": "KXAAAGASW-26DEC21-3.3400",
+      "event_ticker": "KXAAAGASW-26DEC21",
+      "topic": "gas",
+      "title": "Will average **gas prices** be above $3.3400?",
+      "side": "no",
+      "entry": 0.32,
+      "fee": 0.0153,
+      "contracts": 1,
+      "ts": 1797578070,
+      "iso": "2026-12-18T07:14:30.000Z",
+      "status": "open",
+      "result": null,
+      "payout": null,
+      "pnl": null,
+      "alertId": "KXAAAGASW-26DEC21-3.3400|last_price||1797559224",
+      "delta": 0.18,
+      "direction": "up",
+      "modelProb": 0.617,
+      "modelEdge": 0.063,
+      "openedAt": 1797578070000,
+      "openedIso": "2026-12-18T07:14:30.000Z",
+      "settledAt": null,
+      "settledIso": null,
+      "mode": "paper",
+      "sources": {
+        "market": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26DEC21-3.3400",
+        "hypothesis": "scripts/session-eed557b7/HYPOTHESIS.md",
+        "fee_schedule": "https://kalshi.com/docs/kalshi-fee-schedule.pdf",
+        "docs_market": "https://docs.kalshi.com/api-reference/market/get-markets"
+      },
+      "category": "gas",
+      "reasonCode": "upward-swing-fade",
+      "reasoning": "Recorded price rose by at least $0.10; pre-registered fade side is NO at the model price.",
+      "replay": {
+        "baselineCommit": "0cc7c048210db5a3ccdce82a255f84eeaff60099",
+        "entryCommit": "9568ad52deec2557382d1d40c92b953fd848a5b4",
+        "baselineObservedAt": "2026-12-18T02:00:24.000Z",
+        "entryObservedAt": "2026-12-18T07:14:30.000Z",
+        "from": 0.5,
+        "to": 0.68,
+        "delta": 0.18,
+        "mode": "simulated-paper",
+        "settlementInferred": false
+      }
+    },
+    {
+      "id": "eed-h1|KXROLEINPRODUCTIONDOOMSDAY-MAR|1797578070",
+      "strategy": "H-EED-1",
+      "strategyLabel": "H-EED-1 fade (pre-registered)",
+      "tradeType": "mean_reversion",
+      "ticker": "KXROLEINPRODUCTIONDOOMSDAY-MAR",
+      "event_ticker": "KXROLEINPRODUCTIONDOOMSDAY",
+      "topic": "culture",
+      "title": "Will Mark Ruffalo perform as Hulk in Avengers: Doomsday?",
+      "side": "yes",
+      "entry": 0.61,
+      "fee": 0.0167,
+      "contracts": 1,
+      "ts": 1797578070,
+      "iso": "2026-12-18T07:14:30.000Z",
+      "status": "open",
+      "result": null,
+      "payout": null,
+      "pnl": null,
+      "alertId": "KXROLEINPRODUCTIONDOOMSDAY-MAR|last_price||1797559224",
+      "delta": -0.1,
+      "direction": "down",
+      "modelProb": 0.645,
+      "modelEdge": 0.035,
+      "openedAt": 1797578070000,
+      "openedIso": "2026-12-18T07:14:30.000Z",
+      "settledAt": null,
+      "settledIso": null,
+      "mode": "paper",
+      "sources": {
+        "market": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-MAR",
+        "hypothesis": "scripts/session-eed557b7/HYPOTHESIS.md",
+        "fee_schedule": "https://kalshi.com/docs/kalshi-fee-schedule.pdf",
+        "docs_market": "https://docs.kalshi.com/api-reference/market/get-markets"
+      },
+      "category": "culture",
+      "reasonCode": "downward-swing-fade",
+      "reasoning": "Recorded price fell by at least $0.10; pre-registered fade side is YES at the model price.",
+      "replay": {
+        "baselineCommit": "0cc7c048210db5a3ccdce82a255f84eeaff60099",
+        "entryCommit": "9568ad52deec2557382d1d40c92b953fd848a5b4",
+        "baselineObservedAt": "2026-12-18T02:00:24.000Z",
+        "entryObservedAt": "2026-12-18T07:14:30.000Z",
+        "from": 0.71,
+        "to": 0.61,
+        "delta": -0.1,
+        "mode": "simulated-paper",
+        "settlementInferred": false
+      }
+    },
+    {
+      "id": "eed-h1|KXTRUMPADMINLEAVE-26DEC31-MWAL|1797578070",
+      "strategy": "H-EED-1",
+      "strategyLabel": "H-EED-1 fade (pre-registered)",
+      "tradeType": "mean_reversion",
+      "ticker": "KXTRUMPADMINLEAVE-26DEC31-MWAL",
+      "event_ticker": "KXTRUMPADMINLEAVE-26DEC31",
+      "topic": "culture",
+      "title": "Will Mike Waltz leaves Ambassador to the United Nations in before 2027?",
+      "side": "yes",
+      "entry": 0.41,
+      "fee": 0.017,
+      "contracts": 1,
+      "ts": 1797578070,
+      "iso": "2026-12-18T07:14:30.000Z",
+      "status": "open",
+      "result": null,
+      "payout": null,
+      "pnl": null,
+      "alertId": "KXTRUMPADMINLEAVE-26DEC31-MWAL|last_price||1797559224",
+      "delta": -0.13,
+      "direction": "down",
+      "modelProb": 0.4555,
+      "modelEdge": 0.0455,
+      "openedAt": 1797578070000,
+      "openedIso": "2026-12-18T07:14:30.000Z",
+      "settledAt": null,
+      "settledIso": null,
+      "mode": "paper",
+      "sources": {
+        "market": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXTRUMPADMINLEAVE-26DEC31-MWAL",
+        "hypothesis": "scripts/session-eed557b7/HYPOTHESIS.md",
+        "fee_schedule": "https://kalshi.com/docs/kalshi-fee-schedule.pdf",
+        "docs_market": "https://docs.kalshi.com/api-reference/market/get-markets"
+      },
+      "category": "culture",
+      "reasonCode": "downward-swing-fade",
+      "reasoning": "Recorded price fell by at least $0.10; pre-registered fade side is YES at the model price.",
+      "replay": {
+        "baselineCommit": "0cc7c048210db5a3ccdce82a255f84eeaff60099",
+        "entryCommit": "9568ad52deec2557382d1d40c92b953fd848a5b4",
+        "baselineObservedAt": "2026-12-18T02:00:24.000Z",
+        "entryObservedAt": "2026-12-18T07:14:30.000Z",
+        "from": 0.54,
+        "to": 0.41,
+        "delta": -0.13,
+        "mode": "simulated-paper",
+        "settlementInferred": false
+      }
+    }
+  ],
+  "excluded": [
+    {
+      "ticker": "KXAAAGASD-26DEC18-3.3600",
+      "reason": "market-not-active-at-both-snapshots",
+      "status": "open",
+      "sourceUrl": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC18-3.3600"
+    }
+  ],
+  "limitations": [
+    "These are simulated entries, not Kalshi demo-account fills or account performance.",
+    "No open trade is settled without a recorded result and a valid post-entry settlement timestamp.",
+    "The source runner is unchanged; this harness adds the eligibility filter only to its published output."
+  ]
+}
