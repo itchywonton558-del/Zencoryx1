@@ -42,10 +42,20 @@ function loadJson(rel) {
   return JSON.parse(readFileSync(join(ROOT, rel), 'utf8'));
 }
 
-const markets = loadJson('data/live/markets.json');
-const resolutionsDoc = loadJson('data/live/resolutions.json');
-const alertsDoc = loadJson('data/live/alerts.json');
-const engineState = loadJson('data/live/engine-state.json');
+// Pre-registered input snapshot: the exact data/live bytes this lab was first
+// run against (branch base 0d39310, 2026-12-18). Collector commits keep
+// updating data/live, so the lab pins its inputs here — otherwise --check
+// would fail (inputs drifted) and the published verdicts could not be
+// reproduced. Refreshing the snapshot would be a NEW experiment under a new
+// pre-registration, never a silent re-run.
+const SNAPSHOT_DIR = 'data/session-043a4aeb/snapshot';
+const inputPath = (file) =>
+  existsSync(join(ROOT, SNAPSHOT_DIR, file)) ? `${SNAPSHOT_DIR}/${file}` : `data/live/${file}`;
+
+const markets = loadJson(inputPath('markets.json'));
+const resolutionsDoc = loadJson(inputPath('resolutions.json'));
+const alertsDoc = loadJson(inputPath('alerts.json'));
+const engineState = loadJson(inputPath('engine-state.json'));
 
 const history = engineState.history || {};
 const tracked = engineState.tracked || {};

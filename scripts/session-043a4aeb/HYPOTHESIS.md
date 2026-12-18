@@ -148,3 +148,13 @@ This amendment does not alter any pre-registered claim.
 - https://docs.kalshi.com/getting_started/api_environments (fetched 2026-12-18; demo REST base URLs)
 - https://docs.kalshi.com/api-reference/market/get-markets (fetched 2026-12-18; `last_price_dollars`, `result`, `status` fields)
 - https://docs.kalshi.com/getting_started/quick_start_market_data (fetched 2026-12-18; unauthenticated market-data endpoints)
+
+### Post-run infrastructure note (2026-12-18 — no rule changes)
+
+The lab now pins its inputs to `data/session-043a4aeb/snapshot/` — byte-for-byte copies of the `data/live`
+files the first run consumed (branch base `0d39310`). Collector commits keep updating `data/live`; without
+pinned inputs `lab.mjs --check` would fail on input drift and the published verdicts could not be reproduced
+(observed live: collector snapshots 08:01–08:22Z arrived mid-session and broke reproduction until pinned).
+This changes **no** hypothesis, threshold, gate, seed, universe or verdict: the snapshot **is** the
+"committed demo snapshot (2026-12-18)" the pre-registration refers to. A future re-test on newer data would
+be a new experiment under a new pre-registration, never a silent re-run.
