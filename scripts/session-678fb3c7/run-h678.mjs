@@ -10,7 +10,8 @@
  *
  * Usage: node scripts/session-678fb3c7/run-h678.mjs [--out <path>]
  */
-import { readFileSync, writeFileSync, mkdirSync, createHash } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { takerFee, FEE_SCHEDULE_URL } from '../strategy-lab/fees.mjs';

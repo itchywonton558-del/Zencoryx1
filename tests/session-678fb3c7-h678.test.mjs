@@ -120,10 +120,16 @@ test('H-678-B interior flag: one-sided bars -> n_interior = 0 -> LOW_N', () => {
   assert.equal(res.h678b.verdict, 'LOW_N');
 });
 
-test('NO-favorite side: c=0.10 -> side=no, price=0.90, payoff on yes settlement', () => {
-  const res = runH678(synthDataset([synthMarket({ i: 0, c: 0.1, result: 'yes', interior: true })]));
-  const t = res.h678a && res.trades[0];
-  assert.equal(t.side, 'no');
-  assert.equal(t.price, 0.9);
-  assert.equal(t.payoff, 1);
+test('NO-favorite side: c=0.10 -> side=no, price=0.90; payoff 0 on yes settlement, 1 on no settlement', () => {
+  const res = runH678(synthDataset([
+    synthMarket({ i: 0, c: 0.1, result: 'yes', interior: true }),
+    synthMarket({ i: 1, c: 0.1, result: 'no', interior: true }),
+  ]));
+  const tYes = res.trades.find((t) => t.ticker === 'SYNTH-0');
+  const tNo = res.trades.find((t) => t.ticker === 'SYNTH-1');
+  assert.equal(tYes.side, 'no');
+  assert.equal(tYes.price, 0.9);
+  assert.equal(tYes.payoff, 0); // NO bet loses when market settles YES
+  assert.equal(tNo.side, 'no');
+  assert.equal(tNo.payoff, 1); // NO bet wins when market settles NO
 });
