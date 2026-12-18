@@ -237,3 +237,27 @@ test('hygiene: no key material or key-ID-shaped text anywhere in this session\'s
   for (const d of dirs) { try { walk(path.join(root, d)); } catch { /* directory may not exist yet */ } }
   assert.deepEqual(bad, []);
 });
+
+// ---------------------------------------------------------------------------
+// Trigger guard
+// ---------------------------------------------------------------------------
+test('guard: a trigger runs a cycle only when it should', async () => {
+  const { shouldRun } = await import('../scripts/session-b1bf3569/guard.mjs');
+  const at = (iso) => Date.parse(iso);
+  const status = { generated_at: '2026-12-18T08:44:06Z', last_decided_hour: '2026-12-18T08:00:00.000Z' };
+  const c = { enabled: true, min_interval_seconds: 600 };
+  assert.equal(shouldRun({ control: c, status, nowMs: at('2026-12-18T08:53:11Z'), event: 'workflow_run', ref: 'main' }).run, false, '9 minutes after the last cycle, same hour');
+  assert.equal(shouldRun({ control: c, status, nowMs: at('2026-12-18T08:54:07Z'), event: 'schedule', ref: 'main' }).run, true, '10 minutes after');
+  const soon = { generated_at: '2026-12-18T08:58:00Z', last_decided_hour: '2026-12-18T08:00:00.000Z' };
+  assert.equal(shouldRun({ control: c, status: soon, nowMs: at('2026-12-18T09:00:40Z'), event: 'workflow_run', ref: 'main' }).run, false, 'the new hour is not yet 90 s old');
+  const r = shouldRun({ control: c, status: soon, nowMs: at('2026-12-18T09:01:35Z'), event: 'workflow_run', ref: 'main' });
+  assert.equal(r.run, true); assert.match(r.reason, /completed hour/);
+  assert.equal(shouldRun({ control: c, status: { generated_at: '2026-12-18T09:02:00Z', last_decided_hour: '2026-12-18T09:00:00.000Z' }, nowMs: at('2026-12-18T09:05:00Z'), event: 'workflow_run', ref: 'main' }).run, false, 'hour already decided');
+  assert.equal(shouldRun({ control: c, status, nowMs: at('2026-12-18T08:45:00Z'), event: 'push', ref: 'main' }).run, true);
+  assert.equal(shouldRun({ control: c, status, nowMs: at('2026-12-18T08:45:00Z'), event: 'workflow_dispatch', ref: 'main' }).run, true);
+  assert.equal(shouldRun({ control: { enabled: false }, status, nowMs: at('2026-12-18T12:00:00Z'), event: 'workflow_dispatch', ref: 'main' }).run, false, 'kill switch beats everything');
+  assert.equal(shouldRun({ control: c, status: null, nowMs: at('2026-12-18T12:00:00Z'), event: 'schedule', ref: 'main' }).run, true, 'first run ever');
+  assert.equal(shouldRun({ control: { ...c, continuous: true }, status, nowMs: at('2026-12-18T12:00:00Z'), event: 'schedule', ref: 'main' }).continuous, true);
+  assert.equal(shouldRun({ control: { ...c, continuous: true }, status, nowMs: at('2026-12-18T12:00:00Z'), event: 'push', ref: 'some-branch' }).continuous, false, 'continuous mode only on main');
+  assert.equal(shouldRun({ control: {}, status, nowMs: at('2026-12-18T12:00:00Z'), event: 'schedule', ref: 'main' }).continuous, false, 'continuous is off unless switched on');
+});

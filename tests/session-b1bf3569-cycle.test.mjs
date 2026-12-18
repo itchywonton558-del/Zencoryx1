@@ -54,6 +54,9 @@ test('bot: seven cycles with gaps — rules fire, gaps are logged, nothing is si
     const sum = Object.values(st.sleeves).reduce((s, x) => s + x.equity, 0);
     assert.ok(Math.abs(sum - st.totals.equity) < 1e-3);
     const eq = J('equity.json'); assert.equal(eq.rows.length, 7); assert.ok(Math.abs(eq.rows[6][eq.columns.indexOf('total')] - st.totals.equity) < 1e-3);
+    // light cycles rewrite a small state file; hourly material sits in cache.json
+    assert.ok(readFileSync(path.join(dir, 'state.json'), 'utf8').length < 60000 && !('cache' in J('state.json')));
+    assert.ok(Object.keys(J('cache.json').derived).length > 100);
     // account file: blocked, with instructions, and no identifier
     const acc = J('account.json');
     assert.equal(acc.executor.mode, 'off'); assert.equal(acc.account.available, false); assert.ok(acc.how_to_enable.length >= 3);

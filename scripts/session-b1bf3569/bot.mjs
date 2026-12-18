@@ -46,7 +46,9 @@ if (!control.enabled) {
 
 const state = await rd(path.join(LIVE, 'state.json'), null) || Object.assign(newState(nowIso, HYP_IDS), { last_funding_ts: nowSec });
 for (const id of HYP_IDS) if (!state.sleeves[id]) Object.assign(state.sleeves, newState(nowIso, [id]).sleeves);
-state.cache ||= { derived: {}, corp: [], closures: [], closures_day: null };
+// hourly-only material lives in cache.json so that light cycles rewrite a small state.json
+state.cache = (await rd(path.join(LIVE, 'cache.json'), null)) || state.cache || { derived: {}, corp: [], closures: [], closures_day: null };
+const cacheBefore = JSON.stringify(state.cache);
 state.exec ||= { notice_day: null, orders_day: null, orders_today: 0, funding_check_day: null };
 state.cycle += 1;
 const ctx = { nowIso, nowSec, cycle: state.cycle, categoriesOf: siteCategories };
@@ -63,7 +65,7 @@ if (!listed) {
   await appendFile(path.join(LIVE, 'ledger', `${today}.jsonl`), events.map((e) => JSON.stringify(e)).join('\n') + '\n');
   const prev = await rd(path.join(LIVE, 'status.json'), {});
   await wr(path.join(LIVE, 'status.json'), { ...prev, generated_at: nowIso, last_error_at: nowIso, errors, runner });
-  await wr(path.join(LIVE, 'state.json'), state);
+  { const { cache: _c, ...slimState } = state; await wr(path.join(LIVE, 'state.json'), slimState); }
   console.log('markets unavailable — cycle aborted without decisions');
   process.exit(0);
 }
@@ -308,5 +310,7 @@ await wr(path.join(LIVE, 'status.json'), {
   cycles_with_errors: (prevStatus.cycles_with_errors || 0) + (errors.length ? 1 : 0),
 });
 state.last_cycle_ts = nowSec;
-await wr(path.join(LIVE, 'state.json'), state);
+const { cache, ...slim } = state;
+if (JSON.stringify(cache) !== cacheBefore || !(await rd(path.join(LIVE, 'cache.json'), null))) await wr(path.join(LIVE, 'cache.json'), cache);
+await wr(path.join(LIVE, 'state.json'), slim);
 console.log(JSON.stringify({ cycle: state.cycle, hourly, orders: orders.length, events: events.length, by_category: cats, closed: closed.length, open: sum.positions.length, equity: totals.equity, executor: exec.mode.mode, requests: c.stats.requests, http429: c.stats.http429, errors: errors.length, ms: Date.now() - t0 }));
