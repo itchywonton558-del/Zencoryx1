@@ -275,7 +275,7 @@ pages.push({ file: 'executive-summary.html', page: 'static', title: 'Executive s
 <li>Collector for all ${U.markets_in_dataset} eligible demo perps in ${DM ? Object.keys(DM.by_asset_class).length : 8} asset classes, public data only.</li>
 <li>Six rules frozen before testing; five tested on ${days} days of hourly history, all six running forward on paper.</li>
 <li>Paper fills against the live public order book, with a categorised reason for every trade and every skip.</li>
-<li>This site: dashboard, five category pages, per-market charts with sourced events, trade ledger, strategy and robustness pages.</li>
+<li>This site: dashboard, six category pages, per-market charts with sourced events, trade ledger, strategy and robustness pages.</li>
 </ul></div>
 <div class="card"><h3>What the evidence says</h3><ul class="clean">
 <li>${counts.SUPPORTED_ON_DEMO || 0} of 5 rules passed the frozen gates.</li>
