@@ -211,6 +211,14 @@ function findings() {
       sources: [github('tests/session-ffe0fb23-quote-entry-audit.test.mjs'), github('scripts/session-ffe0fb23/quote-entry-audit.mjs'), github('data/live/alerts.json')],
       unverifiedValue: null,
     },
+    {
+      id: 'A7-09', severity: 'high', status: 'needs review',
+      title: 'Concurrent 8e42d440 evidence is stale after live snapshot drift',
+      evidence: 'The PR evaluate workflow failed in tests/session-8e42d440-acceptance.test.mjs: recorded input hashes no longer match refreshed live inputs, and an isolated site rebuild differs from the committed account page after a newer research snapshot. A7 does not modify those session files.',
+      manualAction: 'The 8e42d440 owner should refresh its verification inputs and generated desk, or make its reproducibility checks explicitly snapshot-pinned. A7 validate and offline-audit checks are reported separately from this inherited failure.',
+      sources: [github('tests/session-8e42d440-acceptance.test.mjs'), github('data/session-8e42d440/verification.json'), github('docs/session-8e42d440/account.html'), github('data/live/alerts.json')],
+      unverifiedValue: null,
+    },
   ];
 }
 
