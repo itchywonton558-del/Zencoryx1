@@ -155,9 +155,11 @@ export function isRestingOrder(o) {
  */
 export function evaluateAccountState({ reads = {}, balance = null, positions = null, orders = null } = {}) {
   const errors = [];
-  if (!reads.balance || !balance || !Number.isFinite(Number(balance.balance))) errors.push('balance');
-  if (!reads.positions || !Array.isArray(positions)) errors.push('positions');
-  if (!reads.orders || !Array.isArray(orders)) errors.push('orders');
+  const numeric = (value) => (typeof value === 'number' || (typeof value === 'string' && value.trim() !== '')) && Number.isFinite(Number(value));
+  const knownStatuses = new Set(['executed', 'canceled', 'cancelled', 'rejected', 'resting', 'open', 'pending', 'submitted']);
+  if (!reads.balance || !balance || !numeric(balance.balance)) errors.push('balance');
+  if (!reads.positions || !Array.isArray(positions) || positions.some((p) => !p || typeof p !== 'object' || !numeric(p.position_fp ?? p.position))) errors.push('positions');
+  if (!reads.orders || !Array.isArray(orders) || orders.some((o) => !o || typeof o !== 'object' || typeof o.status !== 'string' || !knownStatuses.has(o.status.toLowerCase()))) errors.push('orders');
   const openPositions = Array.isArray(positions) ? positions.filter(hasOpenPosition) : [];
   const restingOrders = Array.isArray(orders) ? orders.filter(isRestingOrder) : [];
   return { ok: errors.length === 0, errors, openPositions, restingOrders };
