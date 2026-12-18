@@ -2988,3 +2988,24 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 ### efbd3a5a — 2026-12-18 07:11 UTC | in progress
 Fixed Arena branch arena/efbd3a5a-zencoryx1. Isolated strategy stress replay and executive/flagged dashboard: scripts/efbd.mjs, reports/efbd.html, COORDINATION.md. No shared navigation edits; request final integrator link reports/efbd.html.
 EFBD replay done: node scripts/efbd.mjs checked 65 market URL patterns, counts and net reconciliation against [frozen lab](https://github.com/itchywonton558-del/Zencoryx1/blob/0d39310/scripts/session-eed557b7/lab.mjs). npm run check passed. Needs review: topic clustering, midpoint execution, external verification, exposed credential and scheduling limitations in reports/efbd.html#flags. Isolated report integration only; other PR scopes untouched.
+
+## Arena Session `e3118877` — current-branch test drift correction (2026-12-18)
+- **Session ID:** `e3118877`; **branch:** `arena/e3118877-zencoryx1` (fixed by Arena; all work and any PR remain on this branch).
+- **Claim:** after reading the coordination board and checking open PR file scopes (#119, #120, #84, #76), claim only the stale fixture-dependent assertion in `tests/session-90276244-core.test.mjs` plus this append-only coordination record. No open PR touches the test file. Existing cross-app, live account, integration/nav and strategy-execution scopes are not claimed.
+- **Reason:** baseline full `npm run check` could not begin because lockfile dependencies were not installed. `npm ci` installed pinned packages (0 reported vulnerabilities). After that, `npm run check` passed, but additional targeted tests exposed one failure: a test hardcodes 25 “leaders” and a cursor boundary, whereas the current checked-in snapshot produces 24 distinct eligible leader events. The snapshot advertises 25 events; not all meet the scanner's active/in-scope eligibility rules. Scope is limited to making those test expectations derive from the fixture and validating leader/cursor behavior without fabricated counts.
+- **Use boundary:** GitHub repository/workflow/local test evidence only. No external app connector, Kalshi endpoint, credential, signed request, order or live-account action is used. The pasted Demo private key is treated as exposed and is not copied or used; revoke/rotate it before any future authenticated use.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| E311-1 inspect board, open scopes and reproduce tests | done | e3118877 | `COORDINATION.md` | Checked open PR file lists; full check passed after `npm ci`; targeted suite reproduced 1 stale count assertion (61/62). |
+| E311-2 correct snapshot-dependent scanner assertions | done | e3118877 | `tests/session-90276244-core.test.mjs` | Derives eligible leader count from active in-scope fixture rows; checks unique leader events and derives rotation slicing from leader counts. |
+| E311-3 rerun targeted and full verification, PR/Pages record | in progress | e3118877 | `tests/session-90276244-core.test.mjs`, `COORDINATION.md` | Targeted demo/strategy suite 62/62; `npm run check` PASS; PR/Pages record pending. |
+
+### E311 rebase note (2026-12-18)
+- `git pull --rebase origin main` encountered append-only `COORDINATION.md` conflicts with concurrent session `efbd3a5a` and a later E311 progress append. Resolved by preserving the concurrent session's record, recording the resolution, and retaining the E311 completion evidence; no other session text was discarded.
+
+### E311 verification — test correction completed (2026-12-18)
+- The source fixture has 25 reported event rows, but `prepareUniverse` returns only 24 eligible leader events after active/binary/topic-scope filtering; a fixed test expectation incorrectly equated those different quantities. The test now derives the expected eligible event set from the committed fixture and uses the resulting leader count, rather than `25`, for leader and rotation boundaries. The implementation and live/paper trading configuration were not changed.
+- **Verification:** `node --test tests/session-90276244-core.test.mjs` passed 14/14; combined demo/strategy targeted suite passed 62/62; `npm run check` passed (76 JS files, 299 HTML documents, 3,941 relative links, 0 broken; terminal 39/39, research 24/24, connector snapshot 7/7, event ledger 5/5); `git diff --check` passed. A harmless pre-existing Node module-type warning appeared.
+- **GitHub review links:** [scanner test](https://github.com/itchywonton558-del/Zencoryx1/blob/main/tests/session-90276244-core.test.mjs), [snapshot fixture](https://github.com/itchywonton558-del/Zencoryx1/tree/main/docs/terminal/data).
+- No live account probe, Kalshi API call, trade/order, or external connector action was performed. No claim is made here about current account state, deployment health, or strategy profitability.
