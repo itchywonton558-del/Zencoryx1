@@ -3230,3 +3230,12 @@ Claim: isolated execution-evidence acceptance audit (`reports/03ce53fc/`, `scrip
 
 ### E44 rebase conflict log — PR #202 refresh after concurrent merges (2026-12-18)
 - `main` advanced again during PR review. Rebase conflicted only in the append-only coordination log; preserved the complete updated main board and this session's original claim.
+
+### E44 scope amendment — avoid duplicate live/strategy audits; integrate evidence navigation only (2026-12-18, before implementation)
+- After the claim was pushed, the refreshed coordination board and merged reports showed that sessions `1758c27c` and `03ce53fc` already published the current coverage/snapshot gap and GitHub Actions schedule/account-status evidence; session `79dbc82d` published a new pre-registered lab/dashboard. Active PRs #183, #187–#189, #193 and #194 cover further strategy, execution-safety, reconciliation, readiness, and release-record work. Their file scopes will not be edited here.
+- **Revised deliverable:** do not build another market/strategy/performance audit, trading loop, or duplicate Flagged page. Build a concise, searchable **Research & Review Library** under `docs/session-ed44d73d/` that organizes the existing canonical dashboard, strategy, account, operations, limitations, and flagged evidence pages by category. Every row is a navigation entry with links to existing GitHub-hosted pages and repository code/data sources. The page makes no new performance or API claims; readers are directed to each dated report for current values.
+- **Revised scope:** `COORDINATION.md`, new `docs/session-ed44d73d/index.html`, and `tests/session-ed44d73d.test.mjs` for local-link/source-row checks. The previously listed `scripts/session-ed44d73d/**` and `data/session-ed44d73d/**` are dropped. One additive link from root `index.html` to the library and links to newly merged reports are deferred until the concurrent PR scopes are complete, per the shared-navigation integration rule.
+- **Updated task board:** E44-1 baseline review/claim is done; E44-2 read existing evidence and avoid duplicate work is done; E44-3 build/test isolated evidence library is in progress; E44-4 final shared-nav integration, checks, PR, merge, and Pages confirmation remains pending.
+
+### E44 rebase conflict log — navigation-only scope replay (2026-12-18)
+- Restored the E44 library-only scope amendment after preserving all current main entries; no concurrent coordination text was lost.
