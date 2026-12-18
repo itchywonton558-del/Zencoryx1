@@ -10,7 +10,8 @@ name: b1bf3569 cross-asset perps bot (paper loop + fail-closed demo executor)
 # and in this repository scheduled runs arrive hours apart. So the bot listens to several
 # clocks: its own cron, the completion of the repository's other scheduled collectors
 # (workflow_run), pushes that change the bot, and manual runs. A triggered run does nothing
-# if the previous cycle is younger than control.json → min_interval_seconds.
+# if the previous cycle is younger than control.json → min_interval_seconds, unless a completed
+# hour is still undecided (scripts/session-b1bf3569/guard.mjs).
 #
 # Default mode is EVENT-DRIVEN: each run does one short cycle and exits; no runner is held.
 # control.json → "continuous": true switches to a self-dispatching loop that holds one
@@ -66,18 +67,7 @@ jobs:
         id: guard
         run: |
           git pull -q --rebase origin "${GITHUB_REF_NAME}" || { git rebase --abort 2>/dev/null || true; }
-          node -e '
-            const fs = require("fs");
-            const c = JSON.parse(fs.readFileSync("data/session-b1bf3569/control.json", "utf8"));
-            let age = 1e9;
-            try { age = (Date.now() - Date.parse(JSON.parse(fs.readFileSync("data/session-b1bf3569/live/status.json", "utf8")).generated_at)) / 1000; } catch {}
-            const ev = process.env.GITHUB_EVENT_NAME;
-            const forced = ev === "workflow_dispatch" || ev === "push";
-            const run = c.enabled !== false && (forced || age >= (c.min_interval_seconds || 600));
-            const continuous = c.continuous === true && process.env.GITHUB_REF_NAME === "main";
-            console.log(`enabled=${c.enabled !== false} previous cycle ${Math.round(age)} s ago, event=${ev} -> run=${run} continuous=${continuous}`);
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, `run=${run}\ncontinuous=${continuous}\n`);
-          '
+          node scripts/session-b1bf3569/guard.mjs
       - uses: actions/setup-node@v4
         if: steps.guard.outputs.run == 'true'
         with:
