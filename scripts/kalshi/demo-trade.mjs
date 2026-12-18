@@ -272,6 +272,9 @@ export function intentsFromAlert(alert, market, opts = {}) {
       trade_type: strategy.includes('fade') ? 'mean_reversion' : strategy.includes('momentum') ? 'trend_continuation' : 'model_candidate',
       economic_side: economicSide,
       book_side: economicSide === 'yes' ? 'bid' : 'ask',
+      // Keep the economic outcome price separate from the YES-book price.
+      // Create Order V2 always quotes `price` from the YES leg, including ask.
+      outcome_price: Number((economicSide === 'yes' ? yesPrice : 1 - yesPrice).toFixed(4)),
       yes_price: yesPrice,
       count: limits.contractsPerOrder,
       ticker: market.ticker,
@@ -419,15 +422,20 @@ async function main() {
       if (recentKeys.has(`${intent.ticker}|${intent.strategy}`)) { blocked.push({ ticker: alert.ticker, alert_id: alert.id || null, strategy: intent.strategy, reasons: ['cooldown'] }); continue; }
       if (takenThisTicker) { blocked.push({ ticker: alert.ticker, alert_id: alert.id || null, strategy: intent.strategy, reasons: ['opposing-lane-skipped'] }); continue; }
       // Re-price at the fresh executable quote and require enough depth.
+      // execPrice is the economic YES/NO outcome price. V2 instead requires the
+      // YES-book price, so a NO ask of 0.40 becomes an ask at YES price 0.60.
       const execPrice = intent.economic_side === 'yes' ? execYesAsk : execNoAsk;
+      const execYesPrice = intent.economic_side === 'yes' ? execPrice : 1 - execPrice;
       const size = availableSize(book, intent.economic_side);
-      if (!Number.isFinite(execPrice) || execPrice < LIMITS.minYesPrice || execPrice > LIMITS.maxYesPrice) {
-        blocked.push({ ticker: alert.ticker, alert_id: alert.id || null, strategy: intent.strategy, reasons: ['exec-price-out-of-bounds'], execPrice }); continue;
+      if (!Number.isFinite(execPrice) || execPrice <= 0 || execPrice >= 1 ||
+          !Number.isFinite(execYesPrice) || execYesPrice < LIMITS.minYesPrice || execYesPrice > LIMITS.maxYesPrice) {
+        blocked.push({ ticker: alert.ticker, alert_id: alert.id || null, strategy: intent.strategy, reasons: ['exec-price-out-of-bounds'], execPrice, yesPrice: execYesPrice }); continue;
       }
       if (size === null || size < intent.count) {
         blocked.push({ ticker: alert.ticker, alert_id: alert.id || null, strategy: intent.strategy, reasons: ['insufficient-depth'], available: size }); continue;
       }
-      intent.yes_price = Number(execPrice.toFixed(4));
+      intent.outcome_price = Number(execPrice.toFixed(4));
+      intent.yes_price = Number(execYesPrice.toFixed(4));
       intent.quote = { fetchedAt: book.fetchedAt, quoteAgeSeconds: qf.ageSeconds, available: size, source: 'orderbook-implied-ask' };
       if (candidate && intent.strategy === 'demo-candidate') intent.params = candidate.params;
       intents.push(intent);
@@ -610,17 +618,19 @@ async function main() {
         kalshi_event: `https://kalshi.com/events/${intent.event_ticker || ''}`,
       },
     };
+    // Build the exact V2 body for dry-run/read-only evidence as well as live
+    // submission. Tests can therefore verify the payload without any network.
+    entry.v2_payload = buildOrderPayload({
+      ticker: intent.ticker,
+      bookSide: intent.book_side,
+      yesPrice: intent.yes_price,
+      count: intent.count,
+      clientOrderId: entry.client_order_id,
+    });
     if (creds.configured && place) {
       try {
-        const payload = buildOrderPayload({
-          ticker: intent.ticker,
-          bookSide: intent.book_side,
-          yesPrice: intent.yes_price,
-          count: intent.count,
-          clientOrderId: entry.client_order_id,
-        });
         const headers = signHeaders({ method: 'POST', path: '/portfolio/events/orders', keyId: creds.keyId, pem: creds.pem, nowMs: Date.now() });
-        const res = await fetch(DEMO_BASE + '/portfolio/events/orders', { method: 'POST', headers, body: JSON.stringify(payload) });
+        const res = await fetch(DEMO_BASE + '/portfolio/events/orders', { method: 'POST', headers, body: JSON.stringify(entry.v2_payload) });
         const text = await res.text();
         let json = null;
         try { json = JSON.parse(text); } catch { /* raw below */ }
@@ -686,7 +696,7 @@ async function main() {
   writeFileSync(ledgerPath, JSON.stringify(redact(outLedger), null, 2));
   writeFileSync(accountPath, JSON.stringify(redact(account), null, 2));
   console.log(`[demo-trade] mode=${mode} intents=${intents.length} placed=${placed.length} blocked=${blocked.length} ledger=${ledger.length} positions=${account.positions.length} errors=${account.errors.length}${execution.blocked ? ` gate=${execution.blocked}` : ''}`);
-  for (const p of placed) console.log(`  ${p.status.padEnd(12)} ${p.strategy.padEnd(20)} ${p.ticker} ${p.book_side} @ ${p.yes_price} x${p.count}`);
+  for (const p of placed) console.log(`  ${p.status.padEnd(12)} ${p.strategy.padEnd(20)} ${p.ticker} ${p.economic_side} @ ${p.outcome_price} (V2 YES ${p.book_side} @ ${p.yes_price}) x${p.count}`);
 }
 
 // Run as CLI (not when imported by tests).
