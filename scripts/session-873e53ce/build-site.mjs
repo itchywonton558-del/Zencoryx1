@@ -130,8 +130,9 @@ for (const [file, title, predicate, description] of [
     ['Existing EED lab + paper tests', `<code>${esc(existing.existingTests?.command || 'read-only test command')}</code><br>${esc(existing.existingTests ? `${existing.existingTests.passed} passed / ${existing.existingTests.failed} failed; orders placed: ${existing.existingTests.ordersPlaced}` : 'not run')}`],
     ['Public collection', marketsDoc.warnings?.length ? 'Completed with warnings; see Flagged for review.' : 'No warnings recorded.'],
     ['Authenticated account reads', account.credentialsConfigured ? 'Attempted; inspect portfolio page.' : 'Not attempted; no rotated credentials used.'],
+    ['GitHub Actions public probe', verification.actionsProbe?.runUrl ? `${source(verification.actionsProbe.runUrl, `run ${verification.actionsProbe.runId}`)}<br>${esc(verification.actionsProbe.result)}` : 'Not yet recorded'],
     ['Orders placed', '0'],
-  ])}${sectionTitle('Evidence files', '')}<ul>${['markets.json', 'candles.json', 'research.json', 'paper-ledger.json', 'paper-state.json', 'account.json', 'existing-replay.json', 'verification.json'].map((f) => `<li>${local(`data/${f}`, `data/${f}`)}</li>`).join('')}</ul>${sectionTitle('Sandbox network note', '')}<p>${esc(verification.networkNote || 'Direct sandbox requests to the Demo API failed TLS/network verification. Public evidence was obtained through the page-reading tool; no certificate verification was disabled.')}</p>`;
+  ].map(([check, result]) => `<tr><td>${check}</td><td>${result}</td></tr>`))}${sectionTitle('Evidence files', '')}<ul>${['markets.json', 'candles.json', 'research.json', 'paper-ledger.json', 'paper-state.json', 'account.json', 'existing-replay.json', 'verification.json'].map((f) => `<li>${local(`data/${f}`, `data/${f}`)}</li>`).join('')}</ul>${sectionTitle('Sandbox network note', '')}<p>${esc(verification.networkNote || 'Direct sandbox requests to the Demo API failed TLS/network verification. Public evidence was obtained through the page-reading tool; no certificate verification was disabled.')}</p>`;
   write('verification.html', page('Verification & sources', body, 'verification.html'));
 }
 {

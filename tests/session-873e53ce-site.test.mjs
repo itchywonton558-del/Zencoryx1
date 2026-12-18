@@ -40,6 +40,9 @@ test('energy expiration and account values stay blank and flagged', () => {
   const flagged = read('flagged.html');
   assert.match(flagged, /Bid-low|bid-low/);
   assert.match(flagged, /Account performance is not configured or verified/);
+  const verification = read('verification.html');
+  assert.match(verification, /<tbody><tr><td>Session engine tests<\/td><td><code>/);
+  assert.doesNotMatch(verification, /<tbody>Session engine tests/);
 });
 
 test('published session data contains no private-key material or credential assignment', () => {
