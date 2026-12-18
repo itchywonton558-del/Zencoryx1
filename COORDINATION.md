@@ -3112,3 +3112,29 @@ Claim: isolated execution-evidence acceptance audit (`reports/03ce53fc/`, `scrip
 - **Automation follow-up:** initial post-merge scheduled workflow successfully ran the lab and targeted tests but its attempt to publish refreshed JSON directly to `main` failed (run `50247163046`, publish step). The reason could not be verified from logs (GitHub log endpoint returned EOF). To prevent unsafe/concurrent writes and recurring red runs, workflow changed to read-only permissions and artifact-only uploads, retention 30 days. It still replays committed snapshot data every 30 minutes; it does **not** refresh the static Pages data or contact Kalshi. This is explicitly reflected in the executive summary and is a limitation, not a live-bot claim.
 - **Final research outcome:** H-79-1 n=54 net −$14.7217 REJECTED; H-79-2 n=71 net −$3.5879 REJECTED. The paper ledger is simulated only, no orders/account claims. Kalshi API/docs unreachable; supplied private key was not used and must be rotated.
 - **Task status:** 79-1 through 79-5 done for PR #185 and Pages publication. Follow-up workflow hardening is a separate small PR on the same Arena-fixed branch; no branch switch.
+---
+
+## Arena Session `1c3faa12` — GitHub-only acceptance, robustness and paper-forward verification (2026-12-18, IN PROGRESS)
+
+- **Session ID:** `1c3faa12`
+- **Branch:** `arena/1c3faa12-zencoryx1` (Arena-fixed; branched from `0d39310c992f8d6bddcf41f80251e538c86c3db1`). Platform rules prohibit switching/creating/pushing another branch or worktree, so this fixed branch is also the eventual integration branch; the requested alternate branch names are logged as a coordination limitation.
+- **Claimed at:** 2026-12-18 UTC, before implementation edits. `origin/main` matched the base at claim time. Open PRs #76, #84, #119 and #120 are stale (last updated 2026-12-15); their files/branches are not claimed or edited here and remain flagged for integration review rather than silently overwritten.
+- **Tool boundary:** the request says “Use only github for these sessions.” Git/`gh`, Actions and Pages are the only project platforms used for writes. The connected-apps note lists only Vercel as enabled; its tool list was inspected read-only, but no Vercel resource or other external app is modified under the GitHub-only boundary. Other requested connectors are not enabled by the latest note; this limitation will be published rather than filled with historical claims.
+- **Credential boundary:** the chat-supplied demo key ID/private key are treated as exposed. They are not copied, committed, logged, sent in URLs, or used for authenticated calls/orders. Paper and mock-exchange tests are allowed; actual demo execution remains blocked pending owner rotation and explicit repo-admin secret/gate configuration.
+- **Claimed non-overlapping scope:**
+  - `COORDINATION.md` (this append-only claim and final record)
+  - NEW `scripts/session-1c3faa12/**`
+  - NEW `tests/session-1c3faa12-*.test.mjs`
+  - NEW `data/session-1c3faa12/**`
+  - NEW `docs/session-1c3faa12/**`
+  - NEW `.github/workflows/session-1c3faa12.yml`
+  - Shared root navigation/summary files only if explicitly added by a later integration-scope amendment after combined QA; collector-owned `data/live/**`, `docs/kalshi-live/data/**`, existing strategy/runner code and other sessions' paths are not touched in this initial claim.
+- **Objective:** independently reproduce the current frozen strategy results; add an isolated causal paper/mock-exchange acceptance harness with explicit reasoning logs, source-linked evidence and fail-closed execution gates; publish a clean executive summary, verification matrix, connected-tool limitations and Flagged for Review page. No profitability claim without out-of-sample and robustness evidence.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| C1 Claim + baseline repo/official-source review | in progress | `1c3faa12` | `COORDINATION.md` | Claim commit/push precedes implementation. |
+| C2 Reproduce frozen strategy results and identify concrete acceptance gaps | unclaimed | `1c3faa12` | isolated scope above | Values must derive from committed official-API snapshots or fresh official docs; blanks + flags otherwise. |
+| C3 Isolated paper/mock E2E harness + reason ledger + safety tests | unclaimed | `1c3faa12` | isolated scope above | No real orders; deterministic simulated fills labelled as such. |
+| C4 Source-linked sub-site, executive summary, limitations and flags | unclaimed | `1c3faa12` | isolated scope above | Every evidence row has an official/primary source or is blank + flagged. |
+| C5 Combined QA, integration amendment if clear, PR → merge → Pages verification | unclaimed | `1c3faa12` | repo/integration record | Do not merge a broken site; preserve all concurrent work. |
