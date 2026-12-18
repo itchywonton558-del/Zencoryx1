@@ -5,7 +5,7 @@ import path from 'node:path';
 import { buildQuoteEntryAudit } from '../scripts/session-ffe0fb23/quote-entry-audit.mjs';
 
 const root = process.cwd();
-const alertsDoc = JSON.parse(readFileSync(path.join(root, 'data/live/alerts.json'), 'utf8'));
+const alertsDoc = JSON.parse(readFileSync(path.join(root, 'data/session-ffe0fb23/quote-entry-alerts.json'), 'utf8'));
 const resultsDoc = JSON.parse(readFileSync(path.join(root, 'data/session-ffe0fb23/results.json'), 'utf8'));
 const generatedAt = '2026-12-16T00:00:00.000Z';
 
@@ -62,4 +62,22 @@ test('audit excludes a stored book if it is not timestamp-aligned to the replay'
   assert.equal(audit.trades[0].timestampsAligned, false);
   assert.equal(audit.trades[0].askRelation, 'unavailable');
   assert.equal(audit.trades[0].includedInAskSensitivity, false);
+});
+
+test('audit uses immutable historical evidence and fails closed when an alert is missing', () => {
+  assert.equal(alertsDoc.schema, 'zencoryx-ffe0fb23-historical-alerts-v1');
+  assert.equal(alertsDoc.source.commit, '3618e0148b92e65369b92c7efb121248d164ed10');
+  assert.equal(alertsDoc.source.sha256, '8d70d3b46aeb90190d062cba64cb70be22fb6032295afab5553fb81523cca727');
+  assert.equal(alertsDoc.alerts.length, 7);
+
+  const audit = build();
+  assert.equal(audit.sources.alerts, 'data/session-ffe0fb23/quote-entry-alerts.json');
+  assert.deepEqual(audit.sources.alertProvenance, alertsDoc.source);
+
+  const incomplete = structuredClone(alertsDoc);
+  incomplete.alerts.pop();
+  assert.throws(
+    () => build(incomplete),
+    /missing from data\/session-ffe0fb23\/quote-entry-alerts\.json/,
+  );
 });
