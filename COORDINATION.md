@@ -2988,3 +2988,15 @@ Arena-fixed branch; no edits to shared navigation, datasets, trading jobs or oth
 ### efbd3a5a — 2026-12-18 07:11 UTC | in progress
 Fixed Arena branch arena/efbd3a5a-zencoryx1. Isolated strategy stress replay and executive/flagged dashboard: scripts/efbd.mjs, reports/efbd.html, COORDINATION.md. No shared navigation edits; request final integrator link reports/efbd.html.
 EFBD replay done: node scripts/efbd.mjs checked 65 market URL patterns, counts and net reconciliation against [frozen lab](https://github.com/itchywonton558-del/Zencoryx1/blob/0d39310/scripts/session-eed557b7/lab.mjs). npm run check passed. Needs review: topic clustering, midpoint execution, external verification, exposed credential and scheduling limitations in reports/efbd.html#flags. Isolated report integration only; other PR scopes untouched.
+## Arena Session `9f1c13dc` — requested asset coverage and automation-boundary audit (2026-12-18, ACTIVE)
+- **Session/branch:** `9f1c13dc`; `arena/9f1c13dc-zencoryx1` (fixed by Arena, based on `0d39310c992f8d6bddcf41f80251e538c86c3db1`). Work remains on this branch; no other session's active files will be edited.
+- **Claimed scope:** `COORDINATION.md`; new `docs/session-9f1c13dc/coverage.html`; new `tests/session-9f1c13dc-coverage.test.mjs`; and the additive Strategy Lab nav entry in `docs/strategy-lab/app.js` only.
+- **Goal:** reconcile the user's requested stocks/perpetuals/futures/commodities coverage and 24/7 operation against the actual repo implementation. Publish a transparent source-linked audit that distinguishes Kalshi event-contract coverage from direct asset-market adapters, makes scheduling limits explicit, and avoids unsupported profitability/account claims.
+- **Constraints:** GitHub-only activity; no connected-app writes, no external API calls, no demo account reads/orders, no credentials in files/logs/commands. User-pasted private key material is treated as exposed; recommend revoke/rotate. External official links on the page are for manual review unless fetched in this session; code-derived findings cite exact repository files/lines.
+- **Task table:**
+  | Task | Status | Owner | Files | Notes |
+  |---|---|---|---|---|
+  | 9F-1 Claim + inspect implementation and task board | in progress | 9f1c13dc | `COORDINATION.md` | Reviewed current branch, active task history, Strategy Lab collector/runner/workflow. |
+  | 9F-2 Publish asset-class/automation coverage audit | in progress | `docs/session-9f1c13dc/coverage.html`, `docs/strategy-lab/app.js` | Explicitly distinguish event contracts from stocks/perps/futures/commodity instruments and 6-hour schedule from always-on operation. |
+  | 9F-3 Add regression test + run relevant checks | unclaimed | `tests/session-9f1c13dc-coverage.test.mjs` | Check that public coverage claims match the tracked code/workflow and every data row has source links. |
+  | 9F-4 PR / merge / deployment record | unclaimed | `COORDINATION.md` | Only after local checks; document GitHub permissions/check/deploy outcomes without claiming unobserved status. |
