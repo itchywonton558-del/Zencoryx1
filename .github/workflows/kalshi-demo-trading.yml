@@ -64,7 +64,7 @@ jobs:
           node-version: '22'
 
       - name: Self-tests (offline, no credentials)
-        run: node --test tests/lab-demo-trade.test.mjs tests/lab-strategy.test.mjs tests/demo-runner-safety.test.mjs
+        run: node --test tests/lab-demo-trade.test.mjs tests/lab-strategy.test.mjs tests/demo-runner-safety.test.mjs tests/session-18beb3cc-account-gate.test.mjs
 
       - name: Refresh Strategy Lab report from current engine state
         run: node scripts/strategy/run-lab.mjs --quiet
