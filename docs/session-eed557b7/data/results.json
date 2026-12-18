@@ -1,7 +1,7 @@
 {
   "schema": "zencoryx-eed-lab-v1",
-  "generatedAt": 1797583985206,
-  "generatedIso": "2026-12-18T08:53:05.206Z",
+  "generatedAt": 1797609062928,
+  "generatedIso": "2026-12-18T15:51:02.928Z",
   "environment": "kalshi-demo",
   "preRegistration": "scripts/session-eed557b7/HYPOTHESIS.md",
   "seeds": {
@@ -13,18 +13,18 @@
   "inputs": [
     {
       "path": "data/live/alerts.json",
-      "sha256": "ccad8e89e181b493812a330fda1d6c408e7f6eb446017ff3bc08979e384a9cb3",
-      "bytes": 642079
+      "sha256": "46d8ea71a2258e97b3c700e2ab5be64f5d5b8d9834d3ddfa4086896cd0811b15",
+      "bytes": 630254
     },
     {
       "path": "data/live/resolutions.json",
-      "sha256": "a1caa1d901d544f1771278141ae62ebf6c71232fc9244649819b7b1298315ac3",
-      "bytes": 73530
+      "sha256": "469c5d89bbb6a7fba72933f9f6eec4d8353051cd2243228358af87fab56b7e6b",
+      "bytes": 74470
     },
     {
       "path": "docs/strategy-lab/data/history-dataset.json",
-      "sha256": "0f6606d09a29260159293c7b6ece92352814ea29026e47c0ddffc50cd4afe5ff",
-      "bytes": 1068732
+      "sha256": "12a90ca25de4e3cddc7f3b2a95df200c95570d92367a1a2ff90736be1525d10b",
+      "bytes": 1059655
     },
     {
       "path": "scripts/session-eed557b7/HYPOTHESIS.md",
@@ -51,75 +51,75 @@
       "claim": "Consensus swing-fade entries (fade side == model side), held to resolution, are net-positive after official Kalshi taker fees.",
       "universe": {
         "alertsTotal": 400,
-        "uniqueTickers": 109,
+        "uniqueTickers": 108,
         "excludedDirection": 0,
         "excludedModel": 0,
         "excludedPrice": 0,
-        "pendingUnresolved": 76,
-        "resolvedUniverse": 33,
-        "agreementTrades": 33,
-        "b1PricedRows": 33
+        "pendingUnresolved": 77,
+        "resolvedUniverse": 31,
+        "agreementTrades": 31,
+        "b1PricedRows": 31
       },
       "threshold": 0.1,
       "base": {
-        "n": 33,
+        "n": 31,
         "wins": 18,
-        "losses": 15,
-        "winRate": 0.5455,
+        "losses": 13,
+        "winRate": 0.5806,
         "wilson95": {
-          "lo": 0.3799,
-          "hi": 0.7016
+          "lo": 0.4077,
+          "hi": 0.7358
         },
-        "net": 9.9253,
-        "meanPerTrade": 0.3008,
+        "net": 10.2582,
+        "meanPerTrade": 0.3309,
         "grossPayout": 18,
-        "totalFees": 0.2852,
-        "totalStake": 7.7895,
-        "roiOnStake": 1.2742
+        "totalFees": 0.2673,
+        "totalStake": 7.4745,
+        "roiOnStake": 1.3724
       },
       "controls": {
         "B1_fade_only": {
-          "n": 33,
+          "n": 31,
           "wins": 18,
-          "losses": 15,
-          "winRate": 0.5455,
+          "losses": 13,
+          "winRate": 0.5806,
           "wilson95": {
-            "lo": 0.3799,
-            "hi": 0.7016
+            "lo": 0.4077,
+            "hi": 0.7358
           },
-          "net": 9.9253,
-          "meanPerTrade": 0.3008,
+          "net": 10.2582,
+          "meanPerTrade": 0.3309,
           "grossPayout": 18,
-          "totalFees": 0.2852,
-          "totalStake": 7.7895,
-          "roiOnStake": 1.2742,
+          "totalFees": 0.2673,
+          "totalStake": 7.4745,
+          "roiOnStake": 1.3724,
           "note": "full deduped resolved universe, fade side, recorded-last-price basis (erratum §1)"
         },
         "B2_model_only": {
-          "n": 33,
+          "n": 31,
           "wins": 18,
-          "losses": 15,
-          "winRate": 0.5455,
+          "losses": 13,
+          "winRate": 0.5806,
           "wilson95": {
-            "lo": 0.3799,
-            "hi": 0.7016
+            "lo": 0.4077,
+            "hi": 0.7358
           },
-          "net": 9.9253,
-          "meanPerTrade": 0.3008,
+          "net": 10.2582,
+          "meanPerTrade": 0.3309,
           "grossPayout": 18,
-          "totalFees": 0.2852,
-          "totalStake": 7.7895,
-          "roiOnStake": 1.2742,
+          "totalFees": 0.2673,
+          "totalStake": 7.4745,
+          "roiOnStake": 1.3724,
           "note": "full deduped resolved universe, model side at model price"
         },
         "B3": "coin-flip null scored by the permutation test"
       },
       "agreement": {
-        "resolvedUniverse": 33,
-        "agreeCount": 33,
+        "resolvedUniverse": 31,
+        "agreeCount": 31,
         "agreeRate": 1,
         "wilson95": {
-          "lo": 0.8957,
+          "lo": 0.8897,
           "hi": 1
         },
         "structuralNote": "model.side is DEFINED as the fade side by modelScore() in scripts/kalshi/lib.mjs (side = d > 0 ? no : yes), so agreement holds by construction whenever direction is up/down. The filter is vacuous on this data: H-EED-1 is effectively the plain fade rule held to resolution. Recorded as a structural finding, not evidence.",
@@ -127,40 +127,40 @@
       },
       "battery": {
         "bootstrap": {
-          "n": 33,
-          "mean": 0.2962,
+          "n": 31,
+          "mean": 0.3312,
           "ci95": [
-            0.1024,
-            0.4786
+            0.1304,
+            0.5272
           ],
           "reps": 2000,
           "seed": 5577
         },
         "permutation": {
-          "actual": 9.9253,
-          "nullMean": -0.1564,
-          "nullP95": 6.0358,
-          "p": 0.002,
+          "actual": 10.2582,
+          "nullMean": -0.3171,
+          "nullP95": 5.6582,
+          "p": 0.0005,
           "reps": 2000,
           "seed": 5578
         },
         "walkForward": {
-          "trainN": 16,
-          "testN": 17,
-          "trainNet": 0.4564,
-          "testNet": 9.4689,
+          "trainN": 15,
+          "testN": 16,
+          "trainNet": 2.663,
+          "testNet": 7.5952,
           "oosPositive": true
         },
         "leaveOneTopicOut": {
-          "overall": 9.9253,
+          "overall": 10.2582,
           "rows": [
             {
               "topic": "crypto",
-              "netWithout": 5.5035
+              "netWithout": 6.4925
             },
             {
               "topic": "gas",
-              "netWithout": 4.4218
+              "netWithout": 3.7657
             }
           ],
           "signFlipsWhenRemoved": [],
@@ -168,23 +168,23 @@
         },
         "topicBreadth": {
           "byTopic": {
-            "crypto": 15,
-            "gas": 18
+            "gas": 19,
+            "crypto": 12
           },
           "topicsWith3": [
-            "crypto",
-            "gas"
+            "gas",
+            "crypto"
           ],
-          "maxShare": 0.5455,
+          "maxShare": 0.6129,
           "ok": false
         },
         "costStress": {
           "slip1": {
-            "net": 9.5953,
+            "net": 9.9482,
             "ok": true
           },
           "slip2": {
-            "net": 9.2653,
+            "net": 9.6382,
             "ok": true
           }
         }
@@ -201,144 +201,6 @@
       },
       "verdict": "LOW_N",
       "trades": [
-        {
-          "ticker": "KXBTCD-26DEC1503-T44099.99",
-          "topic": "crypto",
-          "ts": 1797321130,
-          "iso": "2026-12-15T07:52:10.000Z",
-          "direction": "up",
-          "fadeSide": "no",
-          "modelSide": "no",
-          "agree": true,
-          "modelPrice": 0.095,
-          "fadeEntryLast": 0.095,
-          "settlementTs": "2026-12-15T08:25:08.221699Z",
-          "result": "no",
-          "delta": 0.13,
-          "alertId": "KXBTCD-26DEC1503-T44099.99|quote_mid|1797321130",
-          "kalshi_url": "https://kalshi.com/events/KXBTCD-26DEC1503",
-          "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1503-T44099.99",
-          "strategy": "H-EED-1",
-          "side": "no",
-          "entry": 0.095,
-          "fee": 0.0061,
-          "payout": 1
-        },
-        {
-          "ticker": "KXBTCD-26DEC1503-T44299.99",
-          "topic": "crypto",
-          "ts": 1797321375,
-          "iso": "2026-12-15T07:56:15.000Z",
-          "direction": "down",
-          "fadeSide": "yes",
-          "modelSide": "yes",
-          "agree": true,
-          "modelPrice": 0.01,
-          "fadeEntryLast": 0.01,
-          "settlementTs": "2026-12-15T08:25:08.221699Z",
-          "result": "no",
-          "delta": -0.13,
-          "alertId": "KXBTCD-26DEC1503-T44299.99|last_price|1797321375",
-          "kalshi_url": "https://kalshi.com/events/KXBTCD-26DEC1503",
-          "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1503-T44299.99",
-          "strategy": "H-EED-1",
-          "side": "yes",
-          "entry": 0.01,
-          "fee": 0.0007,
-          "payout": 0
-        },
-        {
-          "ticker": "KXBTCD-26DEC1503-T44199.99",
-          "topic": "crypto",
-          "ts": 1797321375,
-          "iso": "2026-12-15T07:56:15.000Z",
-          "direction": "down",
-          "fadeSide": "yes",
-          "modelSide": "yes",
-          "agree": true,
-          "modelPrice": 0.22,
-          "fadeEntryLast": 0.22,
-          "settlementTs": "2026-12-15T08:25:08.221699Z",
-          "result": "no",
-          "delta": -0.35,
-          "alertId": "KXBTCD-26DEC1503-T44199.99|last_price|1797321375",
-          "kalshi_url": "https://kalshi.com/events/KXBTCD-26DEC1503",
-          "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTCD-26DEC1503-T44199.99",
-          "strategy": "H-EED-1",
-          "side": "yes",
-          "entry": 0.22,
-          "fee": 0.0121,
-          "payout": 0
-        },
-        {
-          "ticker": "KXBRENTD-26DEC1517-T82.50",
-          "topic": "gas",
-          "ts": 1797323933,
-          "iso": "2026-12-15T08:38:53.000Z",
-          "direction": "down",
-          "fadeSide": "yes",
-          "modelSide": "yes",
-          "agree": true,
-          "modelPrice": 0.06,
-          "fadeEntryLast": 0.06,
-          "settlementTs": "2026-12-15T23:56:34.491376Z",
-          "result": "no",
-          "delta": -0.91,
-          "alertId": "KXBRENTD-26DEC1517-T82.50|last_price|1797323933",
-          "kalshi_url": "https://kalshi.com/events/KXBRENTD-26DEC1517",
-          "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1517-T82.50",
-          "strategy": "H-EED-1",
-          "side": "yes",
-          "entry": 0.06,
-          "fee": 0.004,
-          "payout": 0
-        },
-        {
-          "ticker": "KXBRENTD-26DEC1517-T83.50",
-          "topic": "gas",
-          "ts": 1797323933,
-          "iso": "2026-12-15T08:38:53.000Z",
-          "direction": "down",
-          "fadeSide": "yes",
-          "modelSide": "yes",
-          "agree": true,
-          "modelPrice": 0.06,
-          "fadeEntryLast": 0.06,
-          "settlementTs": "2026-12-15T23:56:34.491376Z",
-          "result": "no",
-          "delta": -0.91,
-          "alertId": "KXBRENTD-26DEC1517-T83.50|last_price|1797323933",
-          "kalshi_url": "https://kalshi.com/events/KXBRENTD-26DEC1517",
-          "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1517-T83.50",
-          "strategy": "H-EED-1",
-          "side": "yes",
-          "entry": 0.06,
-          "fee": 0.004,
-          "payout": 0
-        },
-        {
-          "ticker": "KXBRENTD-26DEC1517-T84",
-          "topic": "gas",
-          "ts": 1797323933,
-          "iso": "2026-12-15T08:38:53.000Z",
-          "direction": "up",
-          "fadeSide": "no",
-          "modelSide": "no",
-          "agree": true,
-          "modelPrice": 0.16,
-          "fadeEntryLast": 0.16,
-          "settlementTs": "2026-12-15T23:56:34.491376Z",
-          "result": "no",
-          "delta": 0.53,
-          "alertId": "KXBRENTD-26DEC1517-T84|last_price|1797323933",
-          "kalshi_url": "https://kalshi.com/events/KXBRENTD-26DEC1517",
-          "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1517-T84",
-          "strategy": "H-EED-1",
-          "side": "no",
-          "entry": 0.16,
-          "fee": 0.0095,
-          "payout": 1
-        },
         {
           "ticker": "KXWTI-26DEC1614-T75.99",
           "topic": "gas",
@@ -384,6 +246,52 @@
           "entry": 0.09,
           "fee": 0.0058,
           "payout": 0
+        },
+        {
+          "ticker": "KXBRENTD-26DEC1517-T82.50",
+          "topic": "gas",
+          "ts": 1797358979,
+          "iso": "2026-12-15T18:22:59.000Z",
+          "direction": "up",
+          "fadeSide": "no",
+          "modelSide": "no",
+          "agree": true,
+          "modelPrice": 0.06,
+          "fadeEntryLast": 0.06,
+          "settlementTs": "2026-12-15T23:56:34.491376Z",
+          "result": "no",
+          "delta": 0.88,
+          "alertId": "KXBRENTD-26DEC1517-T82.50|last_price|1797358979",
+          "kalshi_url": "https://kalshi.com/events/KXBRENTD-26DEC1517",
+          "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1517-T82.50",
+          "strategy": "H-EED-1",
+          "side": "no",
+          "entry": 0.06,
+          "fee": 0.004,
+          "payout": 1
+        },
+        {
+          "ticker": "KXBRENTD-26DEC1517-T83.50",
+          "topic": "gas",
+          "ts": 1797358979,
+          "iso": "2026-12-15T18:22:59.000Z",
+          "direction": "up",
+          "fadeSide": "no",
+          "modelSide": "no",
+          "agree": true,
+          "modelPrice": 0.06,
+          "fadeEntryLast": 0.06,
+          "settlementTs": "2026-12-15T23:56:34.491376Z",
+          "result": "no",
+          "delta": 0.88,
+          "alertId": "KXBRENTD-26DEC1517-T83.50|last_price|1797358979",
+          "kalshi_url": "https://kalshi.com/events/KXBRENTD-26DEC1517",
+          "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBRENTD-26DEC1517-T83.50",
+          "strategy": "H-EED-1",
+          "side": "no",
+          "entry": 0.06,
+          "fee": 0.004,
+          "payout": 1
         },
         {
           "ticker": "KXWTI-26DEC1514-T76.49",
@@ -892,6 +800,52 @@
           "payout": 0
         },
         {
+          "ticker": "KXAAAGASD-26DEC18-3.3650",
+          "topic": "gas",
+          "ts": 1797548013,
+          "iso": "2026-12-17T22:53:33.000Z",
+          "direction": "down",
+          "fadeSide": "yes",
+          "modelSide": "yes",
+          "agree": true,
+          "modelPrice": 0.025,
+          "fadeEntryLast": 0.025,
+          "settlementTs": "2026-12-18T15:02:11.845475Z",
+          "result": "no",
+          "delta": -0.245,
+          "alertId": "KXAAAGASD-26DEC18-3.3650|quote_mid|1797548013",
+          "kalshi_url": "https://kalshi.com/events/KXAAAGASD-26DEC18",
+          "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC18-3.3650",
+          "strategy": "H-EED-1",
+          "side": "yes",
+          "entry": 0.025,
+          "fee": 0.0018,
+          "payout": 0
+        },
+        {
+          "ticker": "KXAAAGASD-26DEC18-3.3600",
+          "topic": "gas",
+          "ts": 1797559224,
+          "iso": "2026-12-18T02:00:24.000Z",
+          "direction": "down",
+          "fadeSide": "yes",
+          "modelSide": "yes",
+          "agree": true,
+          "modelPrice": 0.145,
+          "fadeEntryLast": 0.145,
+          "settlementTs": "2026-12-18T15:02:11.845475Z",
+          "result": "no",
+          "delta": -0.53,
+          "alertId": "KXAAAGASD-26DEC18-3.3600|quote_mid|1797559224",
+          "kalshi_url": "https://kalshi.com/events/KXAAAGASD-26DEC18",
+          "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASD-26DEC18-3.3600",
+          "strategy": "H-EED-1",
+          "side": "yes",
+          "entry": 0.145,
+          "fee": 0.0087,
+          "payout": 0
+        },
+        {
           "ticker": "KXBTC15M-26DEC180245-45",
           "topic": "crypto",
           "ts": 1797579636,
@@ -967,19 +921,19 @@
       "name": "Liquidity-filtered swing fade on settled candlesticks",
       "claim": "First ≥$0.10 bar-to-bar swing with volume in the topic top tercile, fade side at next-bar ask (spread ≤ $0.06), held to resolution, is net-positive after taker fees.",
       "universe": {
-        "marketsTotal": 376,
-        "strictWithResult": 354,
-        "trades": 35,
+        "marketsTotal": 366,
+        "strictWithResult": 344,
+        "trades": 32,
         "excluded": {
           "noSwing": 141,
-          "volume": 162,
+          "volume": 155,
           "other": 16
         },
         "datasetStats": {
-          "totalBars": 9046,
-          "marketsStored": 376,
+          "totalBars": 8998,
+          "marketsStored": 366,
           "earliestSettlementIso": "2026-01-01T06:30:28.000Z",
-          "latestSettlementIso": "2026-12-18T07:30:05.000Z"
+          "latestSettlementIso": "2026-12-18T12:45:05.000Z"
         }
       },
       "volumeThresholds": {
@@ -996,100 +950,100 @@
           "bars": 388
         },
         "crypto": {
-          "threshold": 670.16,
-          "bars": 549
+          "threshold": 734,
+          "bars": 501
         }
       },
       "base": {
-        "n": 35,
-        "wins": 12,
-        "losses": 23,
-        "winRate": 0.3429,
+        "n": 32,
+        "wins": 11,
+        "losses": 21,
+        "winRate": 0.3438,
         "wilson95": {
-          "lo": 0.2083,
-          "hi": 0.5085
+          "lo": 0.2041,
+          "hi": 0.5169
         },
-        "net": -1.197,
-        "meanPerTrade": -0.0342,
-        "grossPayout": 12,
-        "totalFees": 0.423,
-        "totalStake": 12.774,
-        "roiOnStake": -0.0937
+        "net": -1.6367,
+        "meanPerTrade": -0.0511,
+        "grossPayout": 11,
+        "totalFees": 0.3967,
+        "totalStake": 12.24,
+        "roiOnStake": -0.1337
       },
       "controls": {
         "B1_unfiltered_fade": {
           "n": 101,
-          "wins": 36,
-          "losses": 65,
-          "winRate": 0.3564,
+          "wins": 39,
+          "losses": 62,
+          "winRate": 0.3861,
           "wilson95": {
-            "lo": 0.2699,
-            "hi": 0.4535
+            "lo": 0.297,
+            "hi": 0.4836
           },
-          "net": 1.768,
-          "meanPerTrade": 0.0175,
-          "grossPayout": 36,
-          "totalFees": 1.105,
-          "totalStake": 33.127,
-          "roiOnStake": 0.0534,
+          "net": 3.9101,
+          "meanPerTrade": 0.0387,
+          "grossPayout": 39,
+          "totalFees": 1.1469,
+          "totalStake": 33.943,
+          "roiOnStake": 0.1152,
           "note": "same first-swing trigger, no volume filter",
           "excluded": {
             "noSwing": 141,
             "volume": 0,
-            "other": 112
+            "other": 102
           }
         },
         "B2_momentum": {
-          "n": 35,
-          "wins": 23,
-          "losses": 12,
-          "winRate": 0.6571,
+          "n": 32,
+          "wins": 21,
+          "losses": 11,
+          "winRate": 0.6563,
           "wilson95": {
-            "lo": 0.4915,
-            "hi": 0.7917
+            "lo": 0.4831,
+            "hi": 0.7959
           },
-          "net": -0.2651,
-          "meanPerTrade": -0.0076,
-          "grossPayout": 23,
-          "totalFees": 0.4181,
-          "totalStake": 22.847,
-          "roiOnStake": -0.0116,
+          "net": 0.2375,
+          "meanPerTrade": 0.0074,
+          "grossPayout": 21,
+          "totalFees": 0.3925,
+          "totalStake": 20.37,
+          "roiOnStake": 0.0117,
           "note": "same trigger + filter, opposite (moved) side",
           "excluded": {
             "noSwing": 141,
-            "volume": 162,
+            "volume": 155,
             "other": 16
           }
         }
       },
       "battery": {
         "bootstrap": {
-          "n": 35,
-          "mean": -0.0337,
+          "n": 32,
+          "mean": -0.0533,
           "ci95": [
-            -0.2154,
-            0.1449
+            -0.2355,
+            0.1313
           ],
           "reps": 2000,
           "seed": 5579
         },
         "permutation": {
-          "actual": -1.197,
-          "nullMean": -0.3195,
-          "nullP95": 4.963,
-          "p": 0.6065,
+          "actual": -1.6367,
+          "nullMean": -0.3873,
+          "nullP95": 4.6043,
+          "p": 0.659,
           "reps": 2000,
           "seed": 5580
         },
         "walkForward": {
-          "trainN": 17,
-          "testN": 18,
-          "trainNet": -1.1039,
-          "testNet": -0.0931,
+          "trainN": 16,
+          "testN": 16,
+          "trainNet": -0.8615,
+          "testNet": -0.7752,
           "oosPositive": false
         },
         "leaveOneTopicOut": {
-          "overall": -1.197,
+          "overall": -1.6367,
           "rows": [
             {
               "topic": "crypto",
@@ -1097,11 +1051,11 @@
             },
             {
               "topic": "culture",
-              "netWithout": -2.5569
+              "netWithout": -2.9966
             },
             {
               "topic": "gas",
-              "netWithout": 1.062
+              "netWithout": 0.6223
             }
           ],
           "signFlipsWhenRemoved": [
@@ -1115,35 +1069,35 @@
           "byTopic": {
             "gas": 13,
             "culture": 12,
-            "crypto": 10
+            "crypto": 7
           },
           "topicsWith3": [
             "gas",
             "culture",
             "crypto"
           ],
-          "maxShare": 0.3714,
+          "maxShare": 0.4063,
           "ok": true
         },
         "costStress": {
           "slip1": {
-            "net": -1.547,
+            "net": -1.9567,
             "ok": false
           },
           "slip2": {
-            "net": -1.897,
+            "net": -2.2767,
             "ok": false
           }
         },
         "filterRobustness": {
-          "halfTs": 1791925200,
+          "halfTs": 1790665200,
           "fullDataOos": {
-            "n": 18,
-            "net": -0.0931
+            "n": 16,
+            "net": -0.7752
           },
           "foldDerivedOos": {
-            "n": 31,
-            "net": 1.1282
+            "n": 29,
+            "net": 4.2165
           },
           "signFlipped": true,
           "note": "Sign comparison only when both scans produce OOS trades; an empty scan is recorded and the gate is not applicable."
@@ -1763,174 +1717,6 @@
           "ts": 1796839200
         },
         {
-          "ticker": "KXBTC15M-26DEC172115-15",
-          "topic": "crypto",
-          "result": "no",
-          "swingTs": 1797559380,
-          "swingMid": 0.335,
-          "prevMid": 0.505,
-          "delta": -0.17,
-          "direction": "down",
-          "swingVolume": 1146.45,
-          "volThreshold": 670.16,
-          "excluded": null,
-          "side": "yes",
-          "entry": 0.32,
-          "entryTs": 1797559440,
-          "settlementTs": 1797561218,
-          "settlementIso": "2026-12-18T02:33:38.000Z",
-          "api_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC172115-15",
-          "kalshi_url": "https://kalshi.com/events/KXBTC15M-26DEC172115",
-          "title": "BTC price up in next 15 mins?",
-          "fee": 0.0153,
-          "payout": 0,
-          "ts": 1797559440
-        },
-        {
-          "ticker": "KXBTC15M-26DEC172200-00",
-          "topic": "crypto",
-          "result": "yes",
-          "swingTs": 1797562020,
-          "swingMid": 0.57,
-          "prevMid": 0.755,
-          "delta": -0.185,
-          "direction": "down",
-          "swingVolume": 1445.55,
-          "volThreshold": 670.16,
-          "excluded": null,
-          "side": "yes",
-          "entry": 0.58,
-          "entryTs": 1797562080,
-          "settlementTs": 1797562804,
-          "settlementIso": "2026-12-18T03:00:04.000Z",
-          "api_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC172200-00",
-          "kalshi_url": "https://kalshi.com/events/KXBTC15M-26DEC172200",
-          "title": "BTC price up in next 15 mins?",
-          "fee": 0.0171,
-          "payout": 1,
-          "ts": 1797562080
-        },
-        {
-          "ticker": "KXBTC15M-26DEC172215-15",
-          "topic": "crypto",
-          "result": "no",
-          "swingTs": 1797562920,
-          "swingMid": 0.805,
-          "prevMid": 0.555,
-          "delta": 0.25,
-          "direction": "up",
-          "swingVolume": 1016.53,
-          "volThreshold": 670.16,
-          "excluded": null,
-          "side": "no",
-          "entry": 0.084,
-          "entryTs": 1797562980,
-          "settlementTs": 1797566433,
-          "settlementIso": "2026-12-18T04:00:33.000Z",
-          "api_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC172215-15",
-          "kalshi_url": "https://kalshi.com/events/KXBTC15M-26DEC172215",
-          "title": "BTC price up in next 15 mins?",
-          "fee": 0.0054,
-          "payout": 1,
-          "ts": 1797562980
-        },
-        {
-          "ticker": "KXBTC15M-26DEC172300-00",
-          "topic": "crypto",
-          "result": "yes",
-          "swingTs": 1797565680,
-          "swingMid": 0.855,
-          "prevMid": 0.735,
-          "delta": 0.12,
-          "direction": "up",
-          "swingVolume": 904.05,
-          "volThreshold": 670.16,
-          "excluded": null,
-          "side": "no",
-          "entry": 0.19,
-          "entryTs": 1797565740,
-          "settlementTs": 1797566403,
-          "settlementIso": "2026-12-18T04:00:03.000Z",
-          "api_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC172300-00",
-          "kalshi_url": "https://kalshi.com/events/KXBTC15M-26DEC172300",
-          "title": "BTC price up in next 15 mins?",
-          "fee": 0.0108,
-          "payout": 0,
-          "ts": 1797565740
-        },
-        {
-          "ticker": "KXBTC15M-26DEC172330-30",
-          "topic": "crypto",
-          "result": "no",
-          "swingTs": 1797567420,
-          "swingMid": 0.25,
-          "prevMid": 0.43,
-          "delta": -0.18,
-          "direction": "down",
-          "swingVolume": 3063.72,
-          "volThreshold": 670.16,
-          "excluded": null,
-          "side": "yes",
-          "entry": 0.28,
-          "entryTs": 1797567480,
-          "settlementTs": 1797568203,
-          "settlementIso": "2026-12-18T04:30:03.000Z",
-          "api_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC172330-30",
-          "kalshi_url": "https://kalshi.com/events/KXBTC15M-26DEC172330",
-          "title": "BTC price up in next 15 mins?",
-          "fee": 0.0142,
-          "payout": 0,
-          "ts": 1797567480
-        },
-        {
-          "ticker": "KXBTC15M-26DEC180000-00",
-          "topic": "crypto",
-          "result": "no",
-          "swingTs": 1797569220,
-          "swingMid": 0.215,
-          "prevMid": 0.405,
-          "delta": -0.19,
-          "direction": "down",
-          "swingVolume": 1742.64,
-          "volThreshold": 670.16,
-          "excluded": null,
-          "side": "yes",
-          "entry": 0.15,
-          "entryTs": 1797569280,
-          "settlementTs": 1797570003,
-          "settlementIso": "2026-12-18T05:00:03.000Z",
-          "api_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC180000-00",
-          "kalshi_url": "https://kalshi.com/events/KXBTC15M-26DEC180000",
-          "title": "BTC price up in next 15 mins?",
-          "fee": 0.009,
-          "payout": 0,
-          "ts": 1797569280
-        },
-        {
-          "ticker": "KXBTC15M-26DEC180030-30",
-          "topic": "crypto",
-          "result": "no",
-          "swingTs": 1797571200,
-          "swingMid": 0.625,
-          "prevMid": 0.735,
-          "delta": -0.11,
-          "direction": "down",
-          "swingVolume": 1752,
-          "volThreshold": 670.16,
-          "excluded": null,
-          "side": "yes",
-          "entry": 0.47,
-          "entryTs": 1797571260,
-          "settlementTs": 1797571803,
-          "settlementIso": "2026-12-18T05:30:03.000Z",
-          "api_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC180030-30",
-          "kalshi_url": "https://kalshi.com/events/KXBTC15M-26DEC180030",
-          "title": "BTC price up in next 15 mins?",
-          "fee": 0.0175,
-          "payout": 0,
-          "ts": 1797571260
-        },
-        {
           "ticker": "KXBTC15M-26DEC180100-00",
           "topic": "crypto",
           "result": "yes",
@@ -1940,7 +1726,7 @@
           "delta": -0.29,
           "direction": "down",
           "swingVolume": 1417.16,
-          "volThreshold": 670.16,
+          "volThreshold": 734,
           "excluded": null,
           "side": "yes",
           "entry": 0.29,
@@ -1955,30 +1741,6 @@
           "ts": 1797573180
         },
         {
-          "ticker": "KXBTC15M-26DEC180115-15",
-          "topic": "crypto",
-          "result": "yes",
-          "swingTs": 1797573840,
-          "swingMid": 0.865,
-          "prevMid": 0.665,
-          "delta": 0.2,
-          "direction": "up",
-          "swingVolume": 2697.53,
-          "volThreshold": 670.16,
-          "excluded": null,
-          "side": "no",
-          "entry": 0.24,
-          "entryTs": 1797573900,
-          "settlementTs": 1797574503,
-          "settlementIso": "2026-12-18T06:15:03.000Z",
-          "api_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC180115-15",
-          "kalshi_url": "https://kalshi.com/events/KXBTC15M-26DEC180115",
-          "title": "BTC price up in next 15 mins?",
-          "fee": 0.0128,
-          "payout": 0,
-          "ts": 1797573900
-        },
-        {
           "ticker": "KXBTC15M-26DEC180230-30",
           "topic": "crypto",
           "result": "no",
@@ -1988,7 +1750,7 @@
           "delta": -0.14,
           "direction": "down",
           "swingVolume": 746,
-          "volThreshold": 670.16,
+          "volThreshold": 734,
           "excluded": null,
           "side": "yes",
           "entry": 0.56,
@@ -2001,6 +1763,126 @@
           "fee": 0.0173,
           "payout": 0,
           "ts": 1797578280
+        },
+        {
+          "ticker": "KXBTC15M-26DEC180415-15",
+          "topic": "crypto",
+          "result": "no",
+          "swingTs": 1797584520,
+          "swingMid": 0.365,
+          "prevMid": 0.535,
+          "delta": -0.17,
+          "direction": "down",
+          "swingVolume": 1596.42,
+          "volThreshold": 734,
+          "excluded": null,
+          "side": "yes",
+          "entry": 0.39,
+          "entryTs": 1797584580,
+          "settlementTs": 1797585305,
+          "settlementIso": "2026-12-18T09:15:05.000Z",
+          "api_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC180415-15",
+          "kalshi_url": "https://kalshi.com/events/KXBTC15M-26DEC180415",
+          "title": "BTC price up in next 15 mins?",
+          "fee": 0.0167,
+          "payout": 0,
+          "ts": 1797584580
+        },
+        {
+          "ticker": "KXBTC15M-26DEC180530-30",
+          "topic": "crypto",
+          "result": "no",
+          "swingTs": 1797589080,
+          "swingMid": 0.67,
+          "prevMid": 0.555,
+          "delta": 0.115,
+          "direction": "up",
+          "swingVolume": 849.88,
+          "volThreshold": 734,
+          "excluded": null,
+          "side": "no",
+          "entry": 0.47,
+          "entryTs": 1797589140,
+          "settlementTs": 1797589805,
+          "settlementIso": "2026-12-18T10:30:05.000Z",
+          "api_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC180530-30",
+          "kalshi_url": "https://kalshi.com/events/KXBTC15M-26DEC180530",
+          "title": "BTC price up in next 15 mins?",
+          "fee": 0.0175,
+          "payout": 1,
+          "ts": 1797589140
+        },
+        {
+          "ticker": "KXBTC15M-26DEC180615-15",
+          "topic": "crypto",
+          "result": "no",
+          "swingTs": 1797591720,
+          "swingMid": 0.425,
+          "prevMid": 0.565,
+          "delta": -0.14,
+          "direction": "down",
+          "swingVolume": 1782.78,
+          "volThreshold": 734,
+          "excluded": null,
+          "side": "yes",
+          "entry": 0.34,
+          "entryTs": 1797591780,
+          "settlementTs": 1797592505,
+          "settlementIso": "2026-12-18T11:15:05.000Z",
+          "api_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC180615-15",
+          "kalshi_url": "https://kalshi.com/events/KXBTC15M-26DEC180615",
+          "title": "BTC price up in next 15 mins?",
+          "fee": 0.0158,
+          "payout": 0,
+          "ts": 1797591780
+        },
+        {
+          "ticker": "KXBTC15M-26DEC180715-15",
+          "topic": "crypto",
+          "result": "yes",
+          "swingTs": 1797595320,
+          "swingMid": 0.665,
+          "prevMid": 0.545,
+          "delta": 0.12,
+          "direction": "up",
+          "swingVolume": 1134.14,
+          "volThreshold": 734,
+          "excluded": null,
+          "side": "no",
+          "entry": 0.44,
+          "entryTs": 1797595380,
+          "settlementTs": 1797596105,
+          "settlementIso": "2026-12-18T12:15:05.000Z",
+          "api_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC180715-15",
+          "kalshi_url": "https://kalshi.com/events/KXBTC15M-26DEC180715",
+          "title": "BTC price up in next 15 mins?",
+          "fee": 0.0173,
+          "payout": 0,
+          "ts": 1797595380
+        },
+        {
+          "ticker": "KXBTC15M-26DEC180745-45",
+          "topic": "crypto",
+          "result": "no",
+          "swingTs": 1797597180,
+          "swingMid": 0.105,
+          "prevMid": 0.215,
+          "delta": -0.11,
+          "direction": "down",
+          "swingVolume": 1670.67,
+          "volThreshold": 734,
+          "excluded": null,
+          "side": "yes",
+          "entry": 0.14,
+          "entryTs": 1797597240,
+          "settlementTs": 1797597905,
+          "settlementIso": "2026-12-18T12:45:05.000Z",
+          "api_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC180745-45",
+          "kalshi_url": "https://kalshi.com/events/KXBTC15M-26DEC180745",
+          "title": "BTC price up in next 15 mins?",
+          "fee": 0.0085,
+          "payout": 0,
+          "ts": 1797597240
         }
       ],
       "sourceDocs": [
@@ -2018,7 +1900,7 @@
   },
   "critique": [
     "STRUCTURAL: the \"agreement filter\" of H-EED-1 is vacuous — model.side is defined as the fade side in scripts/kalshi/lib.mjs modelScore() (side = d > 0 ? no : yes), so agreement holds by construction. H-EED-1 therefore tests the plain fade rule held to resolution on n deduped resolved alerts; a non-vacuous consensus test would need a side signal independent of the swing, which this repo does not produce.",
-    "Sample sizes at run time: H-EED-1 n=33, H-EED-2 n=35; promotion gate is N>=30.",
+    "Sample sizes at run time: H-EED-1 n=31, H-EED-2 n=32; promotion gate is N>=30.",
     "Multiple comparisons: this is the fourth independent hypothesis family in this repo; raw p-values are reported and a lone p<0.05 would not constitute discovery without prospective confirmation.",
     "Fees use the frozen standard taker formula without series overrides (erratum §3); any fee-free series present makes reported costs conservative (higher than actual).",
     "H-EED-1 entries are the model ask at alert time — an observed quote, but fills are assumed at that price with no queue/latency model; the ±1¢/±2¢ stress is the only slippage model.",
