@@ -44,24 +44,101 @@ export function orderPayload(position, clientId) {
 }
 export function clientId(signalId) { return `lab82-${crypto.createHash('sha256').update(String(signalId)).digest('hex').slice(0, 32)}`; }
 
-function rows(data, fields) { if (!Array.isArray(data)) return null; return data.slice(0, 100).map((row) => Object.fromEntries(fields.filter((key) => row[key] != null).map((key) => [key, row[key]]))); }
+// Project only documented, non-identifying fields. In particular, do not copy
+// user_id, subaccount_number, order_id, fill_id, trade_id, or client_order_id.
+const POSITION_FIELDS = ['ticker', 'exchange_index', 'total_traded_dollars', 'position_fp', 'market_exposure_dollars', 'realized_pnl_dollars', 'fees_paid_dollars', 'last_updated_ts', 'netting_enabled'];
+const ORDER_FIELDS = ['ticker', 'outcome_side', 'book_side', 'type', 'status', 'yes_price_dollars', 'no_price_dollars', 'fill_count_fp', 'remaining_count_fp', 'initial_count_fp', 'taker_fill_cost_dollars', 'maker_fill_cost_dollars', 'taker_fees_dollars', 'maker_fees_dollars', 'side', 'action', 'expiration_time', 'created_time', 'last_update_time', 'cancel_order_on_pause', 'exchange_index'];
+const FILL_FIELDS = ['ticker', 'market_ticker', 'outcome_side', 'book_side', 'count_fp', 'yes_price_dollars', 'no_price_dollars', 'is_taker', 'fee_cost', 'side', 'action', 'created_time', 'ts', 'exchange_index'];
 
-export async function reconcile({ env = process.env, fetcher = fetch, base = API_BASE } = {}) {
-  const result = { status: 'not_requested', observedAt: null, balance: null, portfolioValue: null, positions: null, ordersSummary: null, fills: null, errors: [], sources: { balance: SOURCES.balance, positions: SOURCES.positions, orders: 'https://docs.kalshi.com/api-reference/orders/get-orders', fills: SOURCES.fills } };
+function rows(data, fields) {
+  if (!Array.isArray(data)) return null;
+  // Do not silently truncate: positions pagination is by event, so one page
+  // may contain more than 100 market rows. The API/page limits bound the read.
+  return data.filter((row) => row && typeof row === 'object').map((row) => Object.fromEntries(fields.filter((key) => row[key] != null).map((key) => [key, row[key]])));
+}
+
+function cursorPath(path, cursor) {
+  const [base, query = ''] = String(path).split('?');
+  const params = new URLSearchParams(query);
+  params.set('cursor', cursor);
+  return `${base}?${params.toString()}`;
+}
+
+function sumField(list, field) {
+  if (!Array.isArray(list) || !list.length) return null;
+  const values = list.map((row) => number(row?.[field]));
+  if (values.some((value) => value == null)) return null;
+  return Math.round(values.reduce((sum, value) => sum + value, 0) * 10000) / 10000;
+}
+
+export async function reconcile({ env = process.env, fetcher = fetch, base = API_BASE, delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), maxPages = 5 } = {}) {
+  const result = { status: 'not_requested', observedAt: null, balance: null, portfolioValue: null, updatedTs: null, positions: null, ordersSummary: null, fills: null, errors: [], sources: { balance: SOURCES.balance, positions: SOURCES.positions, orders: 'https://docs.kalshi.com/api-reference/orders/get-orders', fills: SOURCES.fills } };
   const gate = accountGate(env, { reads: true });
   if (!gate.reads) { result.status = gate.reason || 'reads_disabled'; return result; }
   result.observedAt = Math.floor(Date.now() / 1000);
-  for (const [key, path] of [['balance', '/portfolio/balance'], ['positions', '/portfolio/positions?limit=100&settlement_status=unsettled'], ['orders', '/portfolio/orders?limit=100'], ['fills', '/portfolio/fills?limit=100']]) {
-    try {
-      const d = await signedRequest(path, { env, fetcher, base });
-      if (key === 'balance') { result.balance = number(d.balance_dollars) ?? (number(d.balance) != null ? number(d.balance) / 100 : null); result.portfolioValue = number(d.portfolio_value_dollars) ?? (number(d.portfolio_value) != null ? number(d.portfolio_value) / 100 : null); }
-      if (key === 'positions') result.positions = { pageCount: Array.isArray(d.market_positions) ? d.market_positions.length : null, complete: !d.cursor, rows: rows(d.market_positions, ['ticker', 'position', 'position_fp', 'market_exposure', 'market_exposure_dollars', 'realized_pnl', 'realized_pnl_dollars', 'resting_orders_count', 'total_traded']), source: SOURCES.positions };
-      if (key === 'orders') result.ordersSummary = { pageCount: Array.isArray(d.orders) ? d.orders.length : null, complete: !d.cursor, rows: rows(d.orders, ['ticker', 'status', 'side', 'action', 'count_fp', 'remaining_count_fp', 'initial_count_fp', 'fill_count_fp', 'yes_price_dollars', 'no_price_dollars', 'created_time', 'updated_time']), source: result.sources.orders };
-      if (key === 'fills') result.fills = { pageCount: Array.isArray(d.fills) ? d.fills.length : null, complete: !d.cursor, rows: rows(d.fills, ['ticker', 'side', 'action', 'count', 'count_fp', 'yes_price_dollars', 'no_price_dollars', 'price', 'created_time', 'is_taker']), source: SOURCES.fills };
-    } catch (e) { result.errors.push({ endpoint: key, error: e.message }); }
+  const pageLimit = Math.max(1, Math.floor(Number(maxPages) || 5));
+  let requests = 0;
+
+  // Balance has a dedicated one-second bucket on Basic/Advanced tiers. Pace all
+  // reads conservatively and back off exponentially on 429; never retry a write.
+  async function get(path) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (requests++ > 0) await delay(1100);
+      try { return await signedRequest(path, { env, fetcher, base }); }
+      catch (error) {
+        if (error?.status === 429 && attempt < 2) { await delay(500 * (2 ** attempt)); continue; }
+        throw error;
+      }
+    }
+    throw new Error('request failed after retries');
   }
-  const incomplete = [result.positions, result.ordersSummary, result.fills].some((v) => v?.complete === false);
+
+  async function paged(key, path, arrayKey, fields, source) {
+    const collected = [];
+    let cursor = null;
+    let pages = 0;
+    let complete = false;
+    try {
+      while (pages < pageLimit) {
+        const data = await get(cursor ? cursorPath(path, cursor) : path);
+        if (!Array.isArray(data?.[arrayKey])) throw new Error(`${arrayKey} missing from response`);
+        collected.push(...(rows(data[arrayKey], fields) || []));
+        pages += 1;
+        cursor = typeof data.cursor === 'string' && data.cursor ? data.cursor : null;
+        if (!cursor) { complete = true; break; }
+      }
+    } catch (error) {
+      result.errors.push({ endpoint: key, error: error.message });
+    }
+    return { pageCount: pages, complete, rows: collected, source };
+  }
+
+  try {
+    const data = await get('/portfolio/balance');
+    result.balance = number(data.balance_dollars) ?? (number(data.balance) != null ? number(data.balance) / 100 : null);
+    result.portfolioValue = number(data.portfolio_value_dollars) ?? (number(data.portfolio_value) != null ? number(data.portfolio_value) / 100 : null);
+    result.updatedTs = data.updated_ts ?? null;
+  } catch (error) { result.errors.push({ endpoint: 'balance', error: error.message }); }
+
+  result.positions = await paged('positions', '/portfolio/positions?limit=100&settlement_status=all', 'market_positions', POSITION_FIELDS, SOURCES.positions);
+  result.ordersSummary = await paged('orders', '/portfolio/orders?limit=100', 'orders', ORDER_FIELDS, result.sources.orders);
+  result.fills = await paged('fills', '/portfolio/fills?limit=100', 'fills', FILL_FIELDS, result.sources.fills);
+
+  const incomplete = [result.positions, result.ordersSummary, result.fills].some((value) => !value?.complete);
   result.status = result.errors.length || incomplete ? 'partial' : 'verified';
+  const positionRows = result.positions?.rows || [];
+  const orderRows = result.ordersSummary?.rows || [];
+  const fillRows = result.fills?.rows || [];
+  const orderStatusCounts = {};
+  for (const row of orderRows) { const status = String(row.status || 'unknown'); orderStatusCounts[status] = (orderStatusCounts[status] || 0) + 1; }
+  result.summary = {
+    openPositionRows: positionRows.filter((row) => { const value = Number(row.position_fp); return Number.isFinite(value) && value !== 0; }).length,
+    orderStatusCounts,
+    returnedFills: fillRows.length,
+    returnedFeeCostSum: sumField(fillRows, 'fee_cost'),
+    returnedRealizedPnlSum: sumField(positionRows, 'realized_pnl_dollars'),
+    scope: 'Returned rows only; not lifetime account P&L and not a strategy return.',
+  };
   return result;
 }
 

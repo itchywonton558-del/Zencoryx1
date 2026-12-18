@@ -7,6 +7,10 @@ on:
       - 'research/strategy-lab-82e871ee/**'
       - 'docs/session-82e871ee/**'
       - 'tests/strategy-lab-82e871ee.test.mjs'
+      - 'tests/session-8e42d440-*.test.mjs'
+      - 'scripts/session-8e42d440/**'
+      - 'data/session-8e42d440/**'
+      - 'docs/session-8e42d440/**'
       - '.github/workflows/strategy-lab-82e871ee.yml'
   pull_request:
     branches: [main]
@@ -47,7 +51,7 @@ jobs:
         run: npm ci
       - name: Deterministic strategy tests and full repository checks
         run: |
-          node --test tests/strategy-lab-82e871ee.test.mjs
+          node --test tests/strategy-lab-82e871ee.test.mjs tests/session-8e42d440-acceptance.test.mjs
           npm run check
       - name: Generate synthetic fixture (offline)
         run: node research/strategy-lab-82e871ee/collect.mjs --fixture --out "$RUNNER_TEMP/strategy-lab-fixture"
@@ -62,7 +66,11 @@ jobs:
         run: |
           set -e
           args=()
-          if [ "${{ github.event.inputs.account_reads }}" = 'true' ]; then args+=(--account-reads); fi
+          # Account reads are read-only and require BOTH the existing rotation
+          # gate and an explicit scheduled-read opt-in. Existing secrets alone
+          # never activate them. Order execution remains separately manual and
+          # independently gated by KALSHI_LAB_ALLOW_DEMO_ORDERS.
+          if [ "${{ github.event.inputs.account_reads }}" = 'true' ] || [ "${{ github.ref == 'refs/heads/main' && vars.KALSHI_LAB_SCHEDULED_ACCOUNT_READS == '1' }}" = 'true' ]; then args+=(--account-reads); fi
           if [ "${{ github.event.inputs.execute_demo }}" = 'true' ]; then args+=(--execute-demo); fi
           node research/strategy-lab-82e871ee/collect.mjs --live --pages 3 --refresh-limit 60 "${args[@]}"
       - name: Validate generated data and summarize
