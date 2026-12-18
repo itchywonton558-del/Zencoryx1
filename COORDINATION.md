@@ -3009,3 +3009,29 @@ EFBD replay done: node scripts/efbd.mjs checked 65 market URL patterns, counts a
 - **Verification:** `node --test tests/session-90276244-core.test.mjs` passed 14/14; combined demo/strategy targeted suite passed 62/62; `npm run check` passed (76 JS files, 299 HTML documents, 3,941 relative links, 0 broken; terminal 39/39, research 24/24, connector snapshot 7/7, event ledger 5/5); `git diff --check` passed. A harmless pre-existing Node module-type warning appeared.
 - **GitHub review links:** [scanner test](https://github.com/itchywonton558-del/Zencoryx1/blob/main/tests/session-90276244-core.test.mjs), [snapshot fixture](https://github.com/itchywonton558-del/Zencoryx1/tree/main/docs/terminal/data).
 - No live account probe, Kalshi API call, trade/order, or external connector action was performed. No claim is made here about current account state, deployment health, or strategy profitability.
+
+---
+
+## Arena Session `3b09bca7` — strategy-lab audit, autonomous paper evidence & integration (2026-12-18, IN PROGRESS)
+- **Session ID:** `3b09bca7`
+- **Branch:** `arena/3b09bca7-zencoryx1` (Arena-fixed; branched from `0d39310c992f8d6bddcf41f80251e538c86c3db1` of `main`). Platform rules prohibit switching/creating/pushing another branch or worktree, so the requested `session-<id>/<task>` branch convention cannot be used; all work and any PR use this fixed branch.
+- **Claim basis:** board and open PRs checked 2026-12-18 UTC. Every prior board claim is dated 2026-12-16 or earlier; open PRs #76, #84, #119 and #120 were last updated 2026-12-15. They exceed the board's 60-minute stale-claim threshold. Their files are not taken over; this claim is limited to the current strategy lab and new isolated outputs below. Existing open PRs are left untouched.
+- **Connected apps measured now:** `vercel` = enabled; `github` = unsupported connector (`git`/`gh` CLI used); `supabase`, `linear`, `notion`, `google_docs`, `google_sheets` = disconnected. No external app writes are claimed while disconnected. Prior mirrors are historical records, not re-verified as currently available.
+- **Security:** the Kalshi Demo private key pasted in chat is treated as exposed. It will not be copied into files, commands, logs, URLs, connector arguments, or authenticated requests. Authenticated execution remains disabled until a rotated key is provisioned through approved secret storage. No profitability or actual-account performance will be inferred from simulations.
+- **Claimed scope:**
+  - `COORDINATION.md` (this append-only claim, sources, verification, irregularities and final PR/Pages record)
+  - `scripts/strategy-lab/**` and `.github/workflows/strategy-lab.yml` (audit and hardening of the current automated lab only)
+  - new `tests/session-3b09bca7-*.test.mjs`, `data/session-3b09bca7/**`, and `docs/session-3b09bca7/**`
+  - `index.html` (one additive link to the new report after local QA)
+  - read-only Vercel project/deployment inspection; no environment-variable reads or writes
+- **Explicitly not touched:** other sessions' `scripts/**`, `research/**`, `docs/**`, `data/**`, `api/**`, `server/**`, `backend/**`, `supabase/**`, shared root documents, and other workflows.
+
+| Task | Status | Owner | Files | Notes |
+|---|---|---|---|---|
+| A-1 Claim, baseline and official-source review | in progress | 3b09bca7 | `COORDINATION.md` | Claim to be committed/pushed before implementation. |
+| A-2 Line-by-line strategy/demo-runner audit and focused fixes | unclaimed→claimed | 3b09bca7 | `scripts/strategy-lab/**`, `.github/workflows/strategy-lab.yml`, new targeted tests | Verify signatures, order routes/bodies, fee and fill assumptions, scheduling, fail-closed behavior and ledger reasoning; no exposed-key use. |
+| A-3 Reproducible hypothesis/robustness run and source-linked report | unclaimed→claimed | 3b09bca7 | `data/session-3b09bca7/**`, `docs/session-3b09bca7/**` | Separate historical simulation, forward paper evidence and actual demo-account evidence; blank + flag unavailable values. |
+| A-4 Full QA, additive site link, PR/merge/Pages verification | unclaimed→claimed | 3b09bca7 | claimed scope + one `index.html` link | Run all relevant checks, rebase before pushes, do not merge a broken site, record exact evidence and unresolved flags. |
+
+### `3b09bca7` rebase conflict log (2026-12-18)
+- `git pull --rebase origin main` stopped while replaying the initial claim because concurrent sessions `efbd3a5a` and `e3118877` had appended their own records. Resolved by retaining the complete incoming board and appending this session's claim after it; no concurrent text or files were discarded. Their scopes (`scripts/efbd.mjs`, `reports/efbd.html`, and `tests/session-90276244-core.test.mjs`) do not overlap this session's claimed strategy-lab files. Implementation remained paused during the conflict.
