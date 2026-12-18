@@ -1,6 +1,6 @@
 # Session eed557b7 — pre-registered lab report
 
-- Generated: 2026-12-18T07:15:19.000Z (deterministic run; seeds fixed)
+- Generated: 2026-12-18T07:19:42.000Z (deterministic run; seeds fixed)
 - Pre-registration: `scripts/session-eed557b7/HYPOTHESIS.md`
 - Environment: Kalshi **demo** — https://docs.kalshi.com/getting_started/demo_env
 - Fee formula: round_up(0.07 * P * (1 - P)) per contract, $0.0001 units (Kalshi Fee Schedule, July 7 2026)
@@ -9,8 +9,8 @@
 
 | File | SHA-256 | Bytes |
 |---|---|---|
-| `data/live/alerts.json` | `0ca6a26c4749310e0e004c0f9be825a847167a402fc32244715e5a0273933aeb` | 658767 |
-| `data/live/resolutions.json` | `b9855ae8d43fede8e5598f6426304588c156c863d5030ac840ca11ba5a458934` | 71689 |
+| `data/live/alerts.json` | `208dc170eb98915d939c366bce4a87f82be7b5013a3edded6d1556a2fb80af43` | 653433 |
+| `data/live/resolutions.json` | `8a7abf3d978dafdcd91d404da3b985e6d081cba4bdfe82ced7638e2126289a26` | 72149 |
 | `docs/strategy-lab/data/history-dataset.json` | `2f13c803ad6df742ea0f691605b223c3e4c1755af22eed0a2848701c44b325b0` | 1073336 |
 | `scripts/session-eed557b7/HYPOTHESIS.md` | `f246f16b5c85be0b80061ba6dcd46ba0d1a993bdba903357ffc22937917926d3` | 8805 |
 
@@ -20,7 +20,7 @@
 
 **Verdict: `LOW_N`** — n=30, net=$8.9508, mean/trade=$0.2984, win rate=0.5667 (Wilson95 0.392–0.7262), fees=$0.2792.
 
-Universe accounting: {"alertsTotal":400,"uniqueTickers":94,"excludedDirection":0,"excludedModel":0,"excludedPrice":0,"pendingUnresolved":64,"resolvedUniverse":30,"agreementTrades":30,"b1PricedRows":30}
+Universe accounting: {"alertsTotal":400,"uniqueTickers":95,"excludedDirection":0,"excludedModel":0,"excludedPrice":0,"pendingUnresolved":65,"resolvedUniverse":30,"agreementTrades":30,"b1PricedRows":30}
 
 | Gate | Result |
 |---|---|
