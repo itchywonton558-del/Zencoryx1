@@ -1,9 +1,9 @@
 {
   "schema": "zencoryx-8e42d440-verification-v1",
-  "generatedAt": 1797578460506,
-  "generatedIso": "2026-12-18T07:21:00.506Z",
+  "generatedAt": 1797579249807,
+  "generatedIso": "2026-12-18T07:34:09.807Z",
   "replayGeneratedIso": "2026-12-18T07:21:00.000Z",
-  "scope": "Offline line-by-line audit of committed replay inputs and six public Demo resolution spot checks. No authenticated account call or order.",
+  "scope": "Offline line-by-line audit of the frozen input copies (byte-identical to the inputs the replay consumed) and six public Demo resolution spot checks. No authenticated account call or order.",
   "officialSources": {
     "feeSchedule": "https://kalshi.com/docs/kalshi-fee-schedule.pdf",
     "markets": "https://docs.kalshi.com/api-reference/market/get-markets",
@@ -24,39 +24,47 @@
   "inputs": [
     {
       "path": "data/live/alerts.json",
+      "snapshotPath": "data/session-8e42d440/frozen/inputs/alerts.json",
       "expectedSha256": "572ed26f8f618b446076f7503cd25c8a5a4b5d2c6ed977b382cdfdb7d4f73703",
       "actualSha256": "572ed26f8f618b446076f7503cd25c8a5a4b5d2c6ed977b382cdfdb7d4f73703",
       "expectedBytes": 653433,
       "actualBytes": 653433,
       "status": "pass",
-      "source": "../../data/live/alerts.json"
+      "source": "../../data/session-8e42d440/frozen/inputs/alerts.json",
+      "provenance": "data/live/alerts.json"
     },
     {
       "path": "data/live/resolutions.json",
+      "snapshotPath": "data/session-8e42d440/frozen/inputs/resolutions.json",
       "expectedSha256": "bd88dd67c28ba3d04be8b3c48d25a3d5f34defa80fec72fe918902ae8e7ee2d6",
       "actualSha256": "bd88dd67c28ba3d04be8b3c48d25a3d5f34defa80fec72fe918902ae8e7ee2d6",
       "expectedBytes": 72149,
       "actualBytes": 72149,
       "status": "pass",
-      "source": "../../data/live/resolutions.json"
+      "source": "../../data/session-8e42d440/frozen/inputs/resolutions.json",
+      "provenance": "data/live/resolutions.json"
     },
     {
       "path": "docs/strategy-lab/data/history-dataset.json",
+      "snapshotPath": "data/session-8e42d440/frozen/inputs/history-dataset.json",
       "expectedSha256": "2f13c803ad6df742ea0f691605b223c3e4c1755af22eed0a2848701c44b325b0",
       "actualSha256": "2f13c803ad6df742ea0f691605b223c3e4c1755af22eed0a2848701c44b325b0",
       "expectedBytes": 1073336,
       "actualBytes": 1073336,
       "status": "pass",
-      "source": "../../docs/strategy-lab/data/history-dataset.json"
+      "source": "../../data/session-8e42d440/frozen/inputs/history-dataset.json",
+      "provenance": "docs/strategy-lab/data/history-dataset.json"
     },
     {
       "path": "scripts/session-eed557b7/HYPOTHESIS.md",
+      "snapshotPath": "data/session-8e42d440/frozen/inputs/HYPOTHESIS.md",
       "expectedSha256": "f246f16b5c85be0b80061ba6dcd46ba0d1a993bdba903357ffc22937917926d3",
       "actualSha256": "f246f16b5c85be0b80061ba6dcd46ba0d1a993bdba903357ffc22937917926d3",
       "expectedBytes": 8805,
       "actualBytes": 8805,
       "status": "pass",
-      "source": "../../scripts/session-eed557b7/HYPOTHESIS.md"
+      "source": "../../data/session-8e42d440/frozen/inputs/HYPOTHESIS.md",
+      "provenance": "scripts/session-eed557b7/HYPOTHESIS.md"
     }
   ],
   "checks": [

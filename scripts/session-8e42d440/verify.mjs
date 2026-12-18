@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Offline, reproducible audit of the frozen replay. This verifies the committed
-// input bytes and every stored trade against its source rows; it does not make
-// authenticated requests or turn a quote into an account fill.
+// Offline, reproducible audit of the frozen replay. This verifies the frozen
+// input copies (byte-identical to what the replay consumed) and every stored
+// trade against its source rows; it does not make authenticated requests or
+// turn a quote into an account fill.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -10,7 +11,14 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const OUT = path.join(ROOT, 'data/session-8e42d440');
 const results = JSON.parse(fs.readFileSync(path.join(OUT, 'frozen/results.json'), 'utf8'));
-const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
+const inputManifest = JSON.parse(fs.readFileSync(path.join(OUT, 'frozen/inputs.json'), 'utf8'));
+const manifestBySource = new Map(inputManifest.inputs.map((input) => [input.sourcePath, input]));
+const snapshotPath = (sourcePath) => {
+  const input = manifestBySource.get(sourcePath);
+  if (!input) throw new Error(`No frozen input snapshot for ${sourcePath}`);
+  return path.join(ROOT, input.snapshotPath);
+};
+const read = (sourcePath) => JSON.parse(fs.readFileSync(snapshotPath(sourcePath), 'utf8'));
 const alertsDoc = read('data/live/alerts.json');
 const resolutionsDoc = read('data/live/resolutions.json');
 const history = read('docs/strategy-lab/data/history-dataset.json');
@@ -47,9 +55,11 @@ function quantile(sorted, q) {
 }
 
 for (const input of results.inputs) {
-  const bytes = fs.readFileSync(path.join(ROOT, input.path));
+  const manifestInput = manifestBySource.get(input.path);
+  if (!manifestInput) throw new Error(`Missing frozen input manifest entry for ${input.path}`);
+  const bytes = fs.readFileSync(snapshotPath(input.path));
   const actualHash = crypto.createHash('sha256').update(bytes).digest('hex');
-  inputChecks.push({ path: input.path, expectedSha256: input.sha256, actualSha256: actualHash, expectedBytes: input.bytes, actualBytes: bytes.length, status: actualHash === input.sha256 && bytes.length === input.bytes ? 'pass' : 'fail', source: `../../${input.path}` });
+  inputChecks.push({ path: input.path, snapshotPath: manifestInput.snapshotPath, expectedSha256: input.sha256, actualSha256: actualHash, expectedBytes: input.bytes, actualBytes: bytes.length, status: actualHash === input.sha256 && bytes.length === input.bytes && actualHash === manifestInput.sha256 && bytes.length === manifestInput.bytes ? 'pass' : 'fail', source: `../../${manifestInput.snapshotPath}`, provenance: input.path });
 }
 
 // H-EED-1: independently follow the frozen first-alert/resolution joins.
@@ -176,7 +186,7 @@ const spotChecks = [
 
 const verification = {
   schema: 'zencoryx-8e42d440-verification-v1', generatedAt: generatedMs, generatedIso, replayGeneratedIso: results.generatedIso,
-  scope: 'Offline line-by-line audit of committed replay inputs and six public Demo resolution spot checks. No authenticated account call or order.',
+  scope: 'Offline line-by-line audit of the frozen input copies (byte-identical to the inputs the replay consumed) and six public Demo resolution spot checks. No authenticated account call or order.',
   officialSources: {
     feeSchedule: 'https://kalshi.com/docs/kalshi-fee-schedule.pdf', markets: 'https://docs.kalshi.com/api-reference/market/get-markets',
     events: 'https://docs.kalshi.com/api-reference/events/get-events', candles: 'https://docs.kalshi.com/api-reference/market/get-market-candlesticks',
