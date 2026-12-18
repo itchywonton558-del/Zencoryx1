@@ -170,3 +170,31 @@ forward paper loop (`scripts/session-65cd7724/forward.mjs`) over ≥ 14 days and
 owner review. The seed, gates and exact rule text above are fixed. The
 exploratory pre-pass already inspected this cell, so nominal p-values are
 optimistic and are reported as such.
+
+---
+
+## Forward-protocol clarifications (2026-12-18T07:50Z, **no rule change**)
+
+Recorded after the first live Actions run so the written protocol matches the code.
+
+1. **Sweep breadth.** The 1–24 h close window is queried in four contiguous 6 h
+   sub-windows (`min_close_ts`/`max_close_ts`, `mve_filter=exclude`, `limit=1000`),
+   up to 50 pages per sub-window. Coverage is reported (`coverage.complete`); an
+   incomplete sweep is flagged, never silently treated as complete.
+2. **Topic scope (updated 2026-12-18T07:52Z after the first live candidates).**
+   The **historical scoring** above does not filter by topic (its qualifying rows
+   were gas 24, culture 12, elections 1 — all inside the brief's five topics).
+   The **forward paper loop** restricts *new* entries to the five brief topics
+   (gas, elections, culture, crypto, golf) via the repo's topic classifier;
+   out-of-topic candidates are counted and reported (`outOfTopicSkipped`), and
+   markets the classifier cannot place are grouped as `other`. Rationale: the
+   brief's bot covers those five topics, and the first live sweep's qualifying
+   candidates were weather markets (`other`). The first paper position
+   (`KXLOWTNYC-26DEC18-B32.5`, opened 07:47:25Z before this scoping was added)
+   is kept and labelled `other` (F-65CD-09) rather than deleted. This is a
+   **forward-protocol scoping decision**, not a change to the scored
+   hypothesis, gates, seeds or verdict map.
+3. **Entry selection.** Among qualifying candidates the loop takes the highest
+   `volume_24h_fp` first, one per run.
+4. Nothing above changes the historical scoring rules, gates, seeds or verdict
+   map in the sections above.

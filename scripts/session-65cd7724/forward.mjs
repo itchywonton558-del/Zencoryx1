@@ -44,6 +44,7 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const API_BASE = 'https://external-api.demo.kalshi.co/trade-api/v2'; // demo ONLY
 export const RELAY_SUMMARY_URL = 'https://zencoryx1-kalshi-relay.vercel.app/api/account/summary';
 export const HYPOTHESIS_ID = 'H-65CD-1';
+export const TOPICS = ['gas', 'elections', 'culture', 'crypto', 'golf'];
 export const RULE = Object.freeze({
   windowSeconds: 86400,
   minLeadSeconds: 3600,
@@ -162,7 +163,7 @@ export function inWindow(m, now) {
  * Is this market a valid H-65CD-1 entry candidate right now?
  * Returns { ok, reason, ... } — reason documents every rejection.
  */
-export function qualify(m, now) {
+export function qualify(m, now, opts = {}) {
   if (!m) return { ok: false, reason: 'unparseable row' };
   if (m.mve) return { ok: false, reason: 'multivariate (MVE) combo market — not a single binary' };
   if (!m.is_binary) return { ok: false, reason: `market_type=${m.market_type} (not binary)` };
@@ -175,21 +176,27 @@ export function qualify(m, now) {
   if (!(m.yes_bid < m.yes_ask)) return { ok: false, reason: 'crossed/locked quote' };
   if (!(m.yes_ask <= RULE.maxAskCheapYes)) return { ok: false, reason: `yes_ask ${m.yes_ask} > ${RULE.maxAskCheapYes}` };
   if (!(m.volume_24h > 0)) return { ok: false, reason: 'no volume in last 24h (volume_24h_fp = 0 or null)' };
+  if (!opts || opts.topicScope !== false) {
+    const topic = topicOf(m);
+    if (!TOPICS.includes(topic)) return { ok: false, reason: `topic ${topic} outside the five brief topics`, outOfTopic: true };
+  }
   return { ok: true, reason: 'qualifies', side: 'yes', price: m.yes_ask };
 }
 
 /** Scan the universe, return candidates + near-miss diagnostics. */
-export function scanUniverse(markets, now) {
+export function scanUniverse(markets, now, opts = {}) {
   const inWin = markets.filter((m) => inWindow(m, now));
   const candidates = [];
   const rejected = {};
   const validAsks = [];
+  let outOfTopic = 0;
   for (const m of inWin) {
-    const q = qualify(m, now);
+    const q = qualify(m, now, opts);
     if (q.ok) candidates.push({ market: m, reason: q.reason });
     else {
       const key = q.reason.replace(/\d+\.\d+/g, '#');
       rejected[key] = (rejected[key] || 0) + 1;
+      if (q.outOfTopic) outOfTopic += 1;
     }
     if (!m.mve && m.is_binary && m.yes_bid > 0 && m.yes_ask > 0 && m.yes_ask < 1 && m.yes_bid < m.yes_ask) {
       validAsks.push(m);
@@ -365,7 +372,7 @@ async function getJson(url, { fetchImpl = fetch, timeout = 20000 } = {}) {
   return res.json();
 }
 
-export async function fetchUniverse(now, { fetchImpl = fetch, maxPagesPerWindow = 5, windows = 4 } = {}) {
+export async function fetchUniverse(now, { fetchImpl = fetch, maxPagesPerWindow = 50, windows = 4 } = {}) {
   // Split the 24 h window into `windows` contiguous chunks so pagination order
   // (close-time desc) cannot hide the soonest-closing markets behind a cursor cap.
   const out = [];
@@ -617,6 +624,15 @@ export async function runOnce(opts = {}) {
 
   // 2) scan + open at most one new position
   const scan = scanUniverse(universe.markets, now);
+  for (const c of scan.candidates) c.topic = topicOf(c.market);
+  const candidateTopicCounts = {};
+  for (const c of scan.candidates) candidateTopicCounts[c.topic] = (candidateTopicCounts[c.topic] || 0) + 1;
+  const coverage = {
+    windows: universe.windows || null,
+    cursorExhausted: universe.cursorExhausted === true,
+    pages: universe.pages || 0,
+    complete: universe.cursorExhausted === true,
+  };
   const kill = killCheck(state, ledger, now);
   if (kill.killed && !state.killed) {
     state.killed = true;
@@ -711,6 +727,7 @@ export async function runOnce(opts = {}) {
     generatedIso: iso(now),
     source,
     exchange,
+    coverage,
     windowSeconds: RULE.windowSeconds,
     minLeadSeconds: RULE.minLeadSeconds,
     maxAskCheapYes: RULE.maxAskCheapYes,
@@ -718,6 +735,9 @@ export async function runOnce(opts = {}) {
     scannedMarkets: scan.scanned,
     validTwoSidedQuotes: scan.validQuoteCount,
     cheapYesCandidates: scan.candidates.length,
+    outOfTopicSkipped: scan.outOfTopic,
+    topicScope: TOPICS,
+    candidateTopicCounts,
     cheapNoCandidates: scan.cheapNoCandidates,
     candidates: scan.candidates.slice(0, 25).map((c) => ({
       ticker: c.market.ticker,
