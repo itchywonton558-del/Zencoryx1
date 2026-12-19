@@ -1,18 +1,18 @@
 {
   "version": 1,
-  "generatedIso": "2026-12-19T05:23:51.526Z",
+  "generatedIso": "2026-12-19T12:22:50.403Z",
   "environment": "demo",
   "contractsPerTrade": 10,
   "dataset": {
     "mode": "kalshi_demo_historical_api",
-    "collectedAt": "2026-12-19T05:23:50.654Z",
+    "collectedAt": "2026-12-19T12:22:49.183Z",
     "apiBase": "https://external-api.demo.kalshi.co/trade-api/v2",
-    "marketsCount": 383,
-    "strictMarketsCount": 360,
-    "uniqueEventsCount": 362,
-    "totalBars": 9164,
+    "marketsCount": 388,
+    "strictMarketsCount": 365,
+    "uniqueEventsCount": 367,
+    "totalBars": 9289,
     "earliestSettlementIso": "2026-01-01T06:30:28.000Z",
-    "latestSettlementIso": "2026-12-19T05:15:02.000Z",
+    "latestSettlementIso": "2026-12-19T12:15:02.000Z",
     "topics": [
       {
         "topic": "culture",
@@ -43,27 +43,27 @@
       },
       {
         "topic": "crypto",
-        "markets": 83,
-        "strictMarkets": 83,
-        "uniqueEvents": 83,
-        "yes": 45,
-        "no": 38,
-        "bars": 674
+        "markets": 88,
+        "strictMarkets": 88,
+        "uniqueEvents": 88,
+        "yes": 46,
+        "no": 42,
+        "bars": 799
       }
     ],
     "collectorStats": {
-      "totalCandidates": 14793,
+      "totalCandidates": 14828,
       "selectedForCandles": 450,
-      "candleOk": 383,
-      "candleEmpty": 67,
+      "candleOk": 388,
+      "candleEmpty": 62,
       "candleFail": 0,
-      "marketsStored": 383,
-      "uniqueEventsStored": 362,
-      "totalBars": 9164,
+      "marketsStored": 388,
+      "uniqueEventsStored": 367,
+      "totalBars": 9289,
       "eventSweepPages": 15,
       "eventSweepKept": 8949,
       "earliestSettlementIso": "2026-01-01T06:30:28.000Z",
-      "latestSettlementIso": "2026-12-19T05:15:02.000Z",
+      "latestSettlementIso": "2026-12-19T12:15:02.000Z",
       "topicCounts": {
         "gas": {
           "candidates": 1059,
@@ -74,12 +74,12 @@
           "noCount": 84
         },
         "crypto": {
-          "candidates": 2851,
-          "marketsWithBars": 83,
-          "strictMarkets": 83,
-          "uniqueEvents": 83,
-          "yesCount": 45,
-          "noCount": 38
+          "candidates": 2886,
+          "marketsWithBars": 88,
+          "strictMarkets": 88,
+          "uniqueEvents": 88,
+          "yesCount": 46,
+          "noCount": 42
         },
         "elections": {
           "candidates": 8582,
@@ -120,11 +120,11 @@
     "overridesCount": 18
   },
   "liveSnapshotMeta": {
-    "generatedIso": "2026-12-19T02:34:30.000Z",
-    "runs": 151,
+    "generatedIso": "2026-12-19T08:39:42.000Z",
+    "runs": 152,
     "alerts": 400,
-    "highRoiAlerts": 171,
-    "resolutions": 166,
+    "highRoiAlerts": 173,
+    "resolutions": 168,
     "openPositions": 48,
     "closedTrades": 31
   },
@@ -5520,7 +5520,7 @@
         {
           "id": "G1_min_events_prod",
           "label": "Production sample size (≥ 200 independent events)",
-          "value": "159 events",
+          "value": "155 events",
           "threshold": "≥ 200",
           "pass": false,
           "severity": "sample"
@@ -5528,7 +5528,7 @@
         {
           "id": "G2_min_events_exp",
           "label": "Exploratory sample size (≥ 30 independent events)",
-          "value": "159 events",
+          "value": "155 events",
           "threshold": "≥ 30",
           "pass": true,
           "severity": "sample"
@@ -5536,7 +5536,7 @@
         {
           "id": "G3_net_base",
           "label": "Base net P&L > $0 (after official Kalshi fees)",
-          "value": "$-163.54",
+          "value": "$-125.80",
           "threshold": "> $0",
           "pass": false,
           "severity": "core"
@@ -5544,7 +5544,7 @@
         {
           "id": "G4_oos_net",
           "label": "Chronological OOS holdout (40%) net P&L > $0",
-          "value": "$-44.90 (64 ev)",
+          "value": "$-7.65 (62 ev)",
           "threshold": "> $0",
           "pass": false,
           "severity": "core"
@@ -5552,7 +5552,7 @@
         {
           "id": "G5_boot_ci",
           "label": "Event-clustered bootstrap 95% CI lower bound > $0",
-          "value": "[$-272.62, $-54.23]",
+          "value": "[$-245.15, $-13.44]",
           "threshold": "low > $0",
           "pass": false,
           "severity": "stat"
@@ -5568,7 +5568,7 @@
         {
           "id": "G7_loeo",
           "label": "Leave-one-event-out net P&L > $0",
-          "value": "$-173.43",
+          "value": "$-135.69",
           "threshold": "> $0",
           "pass": false,
           "severity": "conc"
@@ -5576,7 +5576,7 @@
         {
           "id": "G8_slip_1c",
           "label": "Survives official fee + 1¢ adverse slippage",
-          "value": "$-180.29",
+          "value": "$-142.07",
           "threshold": "> $0",
           "pass": false,
           "severity": "cost"
@@ -5584,7 +5584,7 @@
         {
           "id": "G9_delay1",
           "label": "Survives 1-bar execution delay + 1¢ slippage",
-          "value": "$-162.85",
+          "value": "$-112.98",
           "threshold": "> $0",
           "pass": false,
           "severity": "cost"
@@ -5599,41 +5599,41 @@
         }
       ],
       "metrics": {
-        "signals": 165,
+        "signals": 161,
         "unfilled": 0,
         "skippedCap": 0,
         "fillRate": 1,
-        "tradesCount": 165,
-        "eventCount": 159,
-        "wins": 51,
-        "losses": 114,
-        "winRate": 0.3091,
-        "totalCost": 653.8,
-        "grossPnl": -143.8,
-        "totalFees": 19.74,
-        "netPnl": -163.54,
-        "roiOnCost": -0.2501,
-        "profitFactor": 0.5732,
-        "maxDrawdown": 201.84,
-        "meanEventPnl": -1.0286,
-        "eventTStat": -2.9641
+        "tradesCount": 161,
+        "eventCount": 155,
+        "wins": 53,
+        "losses": 108,
+        "winRate": 0.3292,
+        "totalCost": 636.45,
+        "grossPnl": -106.45,
+        "totalFees": 19.35,
+        "netPnl": -125.8,
+        "roiOnCost": -0.1977,
+        "profitFactor": 0.6581,
+        "maxDrawdown": 166.67,
+        "meanEventPnl": -0.8116,
+        "eventTStat": -2.2077
       },
       "strictTopicCheck": {
-        "trades": 156,
-        "events": 150,
-        "netPnl": -137.8,
+        "trades": 152,
+        "events": 146,
+        "netPnl": -100.06,
         "verdict": "FAIL"
       },
       "byTopic": [
         {
           "topic": "crypto",
-          "trades": 67,
-          "events": 67,
-          "wins": 18,
-          "winRate": 0.2687,
-          "cost": 219.5,
-          "netPnl": -48.34,
-          "roi": -0.2202
+          "trades": 63,
+          "events": 63,
+          "wins": 20,
+          "winRate": 0.3175,
+          "cost": 202.15,
+          "netPnl": -10.6,
+          "roi": -0.0524
         },
         {
           "topic": "gas",
@@ -5667,37 +5667,37 @@
         }
       ],
       "split": {
-        "splitTs": 1797639306,
-        "splitIso": "2026-12-19T00:15:06.000Z",
+        "splitTs": 1797664502,
+        "splitIso": "2026-12-19T07:15:02.000Z",
         "is": {
-          "events": 95,
-          "netPnl": -118.64,
-          "mean": -1.2488,
-          "winEvents": 32
+          "events": 93,
+          "netPnl": -118.15,
+          "mean": -1.2704,
+          "winEvents": 31
         },
         "oos": {
-          "events": 64,
-          "netPnl": -44.9,
-          "mean": -0.7016,
-          "winEvents": 17
+          "events": 62,
+          "netPnl": -7.65,
+          "mean": -0.1234,
+          "winEvents": 20
         }
       },
       "boot": {
-        "n": 159,
+        "n": 155,
         "iterations": 2000,
-        "mean": -1.0286,
-        "ci95Low": -1.7146,
-        "ci95High": -0.3411,
-        "totalCi95Low": -272.62,
-        "totalCi95High": -54.23,
-        "probPositive": 0.001
+        "mean": -0.8116,
+        "ci95Low": -1.5816,
+        "ci95High": -0.0867,
+        "totalCi95Low": -245.15,
+        "totalCi95High": -13.44,
+        "probPositive": 0.0135
       },
       "perm": {
-        "n": 159,
+        "n": 155,
         "iterations": 2000,
-        "observed": -163.54,
-        "pOneSided": 0.998,
-        "pTwoSided": 0.005
+        "observed": -125.8,
+        "pOneSided": 0.984,
+        "pTwoSided": 0.0325
       },
       "multipleTesting": {
         "mTested": 10,
@@ -5705,46 +5705,46 @@
         "bonferroniP": 1
       },
       "concentration": {
-        "totalNet": -163.54,
+        "totalNet": -125.8,
         "bestEvent": {
           "event_ticker": "KXTVSEASONRELEASETHELASTOFUS",
           "topic": "culture",
           "netPnl": 9.89,
           "trades": 1
         },
-        "loeoNet": -173.43,
-        "leaveTop3Net": -191.19,
+        "loeoNet": -135.69,
+        "leaveTop3Net": -154.72,
         "topEventShare": null,
-        "worstTopicDropNet": -148.65,
+        "worstTopicDropNet": -115.2,
         "byTopicDrop": [
+          {
+            "droppedTopic": "crypto",
+            "topicNetPnl": -10.6,
+            "remainingNetPnl": -115.2
+          },
           {
             "droppedTopic": "elections",
             "topicNetPnl": -14.89,
-            "remainingNetPnl": -148.65
+            "remainingNetPnl": -110.91
           },
           {
             "droppedTopic": "culture",
             "topicNetPnl": -25.93,
-            "remainingNetPnl": -137.61
-          },
-          {
-            "droppedTopic": "crypto",
-            "topicNetPnl": -48.34,
-            "remainingNetPnl": -115.2
+            "remainingNetPnl": -99.87
           },
           {
             "droppedTopic": "gas",
             "topicNetPnl": -74.38,
-            "remainingNetPnl": -89.16
+            "remainingNetPnl": -51.42
           }
         ],
-        "hhi": 0.0095
+        "hhi": 0.0096
       },
       "power": {
-        "n": 159,
-        "mean": -1.0286,
-        "sd": 4.3756,
-        "cohenD": -0.2351,
+        "n": 155,
+        "mean": -0.8116,
+        "sd": 4.5768,
+        "cohenD": -0.1773,
         "nRequired80Pct": null
       },
       "stress": [
@@ -5754,12 +5754,12 @@
           "feeMode": "zero",
           "slippage": 0,
           "delayBars": 0,
-          "trades": 165,
-          "events": 159,
+          "trades": 161,
+          "events": 155,
           "fillRate": 1,
-          "netPnl": -143.8,
-          "roiOnCost": -0.2199,
-          "maxDrawdown": 186.3
+          "netPnl": -106.45,
+          "roiOnCost": -0.1673,
+          "maxDrawdown": 153.95
         },
         {
           "id": "base_0c_d0",
@@ -5767,12 +5767,12 @@
           "feeMode": "official",
           "slippage": 0,
           "delayBars": 0,
-          "trades": 165,
-          "events": 159,
+          "trades": 161,
+          "events": 155,
           "fillRate": 1,
-          "netPnl": -163.54,
-          "roiOnCost": -0.2501,
-          "maxDrawdown": 201.84
+          "netPnl": -125.8,
+          "roiOnCost": -0.1977,
+          "maxDrawdown": 166.67
         },
         {
           "id": "centicent_0c_d0",
@@ -5780,12 +5780,12 @@
           "feeMode": "official",
           "slippage": 0,
           "delayBars": 0,
-          "trades": 165,
-          "events": 159,
+          "trades": 161,
+          "events": 155,
           "fillRate": 1,
-          "netPnl": -162.71,
-          "roiOnCost": -0.2489,
-          "maxDrawdown": 201.17
+          "netPnl": -124.95,
+          "roiOnCost": -0.1963,
+          "maxDrawdown": 166.09
         },
         {
           "id": "slip_1c_d0",
@@ -5793,12 +5793,12 @@
           "feeMode": "official",
           "slippage": 0.01,
           "delayBars": 0,
-          "trades": 165,
-          "events": 159,
+          "trades": 161,
+          "events": 155,
           "fillRate": 1,
-          "netPnl": -180.29,
-          "roiOnCost": -0.269,
-          "maxDrawdown": 215.36
+          "netPnl": -142.07,
+          "roiOnCost": -0.2177,
+          "maxDrawdown": 177.65
         },
         {
           "id": "slip_2c_d0",
@@ -5806,12 +5806,12 @@
           "feeMode": "official",
           "slippage": 0.02,
           "delayBars": 0,
-          "trades": 165,
-          "events": 159,
+          "trades": 161,
+          "events": 155,
           "fillRate": 1,
-          "netPnl": -197.03,
-          "roiOnCost": -0.2869,
-          "maxDrawdown": 228.9
+          "netPnl": -158.43,
+          "roiOnCost": -0.2369,
+          "maxDrawdown": 188.76
         },
         {
           "id": "slip_3c_d0",
@@ -5819,12 +5819,12 @@
           "feeMode": "official",
           "slippage": 0.03,
           "delayBars": 0,
-          "trades": 165,
-          "events": 159,
+          "trades": 161,
+          "events": 155,
           "fillRate": 1,
-          "netPnl": -212.77,
-          "roiOnCost": -0.303,
-          "maxDrawdown": 241.49
+          "netPnl": -173.85,
+          "roiOnCost": -0.2542,
+          "maxDrawdown": 198.87
         },
         {
           "id": "slip_5c_d0",
@@ -5832,12 +5832,12 @@
           "feeMode": "official",
           "slippage": 0.05,
           "delayBars": 0,
-          "trades": 165,
-          "events": 159,
+          "trades": 161,
+          "events": 155,
           "fillRate": 1,
-          "netPnl": -244.1,
-          "roiOnCost": -0.3329,
-          "maxDrawdown": 267.47
+          "netPnl": -204.56,
+          "roiOnCost": -0.2864,
+          "maxDrawdown": 219.94
         },
         {
           "id": "delay1_0c",
@@ -5845,12 +5845,12 @@
           "feeMode": "official",
           "slippage": 0,
           "delayBars": 1,
-          "trades": 143,
-          "events": 137,
-          "fillRate": 0.8667,
-          "netPnl": -148.37,
-          "roiOnCost": -0.2554,
-          "maxDrawdown": 195.65
+          "trades": 147,
+          "events": 141,
+          "fillRate": 0.913,
+          "netPnl": -98.13,
+          "roiOnCost": -0.1662,
+          "maxDrawdown": 158.99
         },
         {
           "id": "delay1_1c",
@@ -5858,12 +5858,12 @@
           "feeMode": "official",
           "slippage": 0.01,
           "delayBars": 1,
-          "trades": 143,
-          "events": 137,
-          "fillRate": 0.8667,
-          "netPnl": -162.85,
-          "roiOnCost": -0.2736,
-          "maxDrawdown": 207.31
+          "trades": 147,
+          "events": 141,
+          "fillRate": 0.913,
+          "netPnl": -112.98,
+          "roiOnCost": -0.1867,
+          "maxDrawdown": 168.93
         },
         {
           "id": "delay1_2c",
@@ -5871,12 +5871,12 @@
           "feeMode": "official",
           "slippage": 0.02,
           "delayBars": 1,
-          "trades": 143,
-          "events": 137,
-          "fillRate": 0.8667,
-          "netPnl": -177.37,
-          "roiOnCost": -0.291,
-          "maxDrawdown": 219.04
+          "trades": 147,
+          "events": 141,
+          "fillRate": 0.913,
+          "netPnl": -127.89,
+          "roiOnCost": -0.2064,
+          "maxDrawdown": 178.99
         }
       ],
       "grid": null,
@@ -6372,344 +6372,324 @@
           "netPnl": -113.29
         },
         {
-          "t": 1797638121,
-          "equity": 9879.07,
-          "netPnl": -120.93
+          "t": 1797641721,
+          "equity": 9884.8,
+          "netPnl": -115.2
         },
         {
-          "t": 1797638121,
-          "equity": 9876.95,
-          "netPnl": -123.05
+          "t": 1797663602,
+          "equity": 9881.85,
+          "netPnl": -118.15
         },
         {
-          "t": 1797638406,
-          "equity": 9881.77,
-          "netPnl": -118.23
+          "t": 1797664502,
+          "equity": 9877.98,
+          "netPnl": -122.02
         },
         {
-          "t": 1797638406,
-          "equity": 9881.36,
-          "netPnl": -118.64
+          "t": 1797665402,
+          "equity": 9874.62,
+          "netPnl": -125.38
         },
         {
-          "t": 1797639306,
-          "equity": 9877.7,
-          "netPnl": -122.3
+          "t": 1797665402,
+          "equity": 9870.75,
+          "netPnl": -129.25
         },
         {
-          "t": 1797639306,
-          "equity": 9875.17,
-          "netPnl": -124.83
+          "t": 1797665402,
+          "equity": 9870.33,
+          "netPnl": -129.67
         },
         {
-          "t": 1797639306,
-          "equity": 9874.74,
-          "netPnl": -125.26
+          "t": 1797666302,
+          "equity": 9868.53,
+          "netPnl": -131.47
         },
         {
-          "t": 1797639306,
-          "equity": 9874.18,
-          "netPnl": -125.82
+          "t": 1797666302,
+          "equity": 9873.55,
+          "netPnl": -126.45
         },
         {
-          "t": 1797640546,
-          "equity": 9879,
-          "netPnl": -121
+          "t": 1797666777,
+          "equity": 9869.78,
+          "netPnl": -130.22
         },
         {
-          "t": 1797641106,
-          "equity": 9877.41,
-          "netPnl": -122.59
+          "t": 1797666777,
+          "equity": 9875.2,
+          "netPnl": -124.8
         },
         {
-          "t": 1797641106,
-          "equity": 9877.08,
-          "netPnl": -122.92
+          "t": 1797666777,
+          "equity": 9869.13,
+          "netPnl": -130.87
         },
         {
-          "t": 1797641106,
-          "equity": 9876.65,
-          "netPnl": -123.35
+          "t": 1797666777,
+          "equity": 9865.16,
+          "netPnl": -134.84
         },
         {
-          "t": 1797641716,
-          "equity": 9872.38,
-          "netPnl": -127.62
+          "t": 1797666777,
+          "equity": 9870.89,
+          "netPnl": -129.11
         },
         {
-          "t": 1797641716,
-          "equity": 9870.16,
-          "netPnl": -129.84
+          "t": 1797666777,
+          "equity": 9877.74,
+          "netPnl": -122.26
         },
         {
-          "t": 1797641716,
+          "t": 1797667202,
+          "equity": 9873.06,
+          "netPnl": -126.94
+        },
+        {
+          "t": 1797667202,
+          "equity": 9871.36,
+          "netPnl": -128.64
+        },
+        {
+          "t": 1797668102,
+          "equity": 9875.88,
+          "netPnl": -124.12
+        },
+        {
+          "t": 1797668102,
+          "equity": 9875.42,
+          "netPnl": -124.58
+        },
+        {
+          "t": 1797669002,
+          "equity": 9871.65,
+          "netPnl": -128.35
+        },
+        {
+          "t": 1797669002,
+          "equity": 9871.54,
+          "netPnl": -128.46
+        },
+        {
+          "t": 1797669902,
+          "equity": 9866.26,
+          "netPnl": -133.74
+        },
+        {
+          "t": 1797669902,
+          "equity": 9862.8,
+          "netPnl": -137.2
+        },
+        {
+          "t": 1797670337,
+          "equity": 9859.55,
+          "netPnl": -140.45
+        },
+        {
+          "t": 1797670337,
+          "equity": 9855.17,
+          "netPnl": -144.83
+        },
+        {
+          "t": 1797670397,
+          "equity": 9854.42,
+          "netPnl": -145.58
+        },
+        {
+          "t": 1797670802,
+          "equity": 9861.06,
+          "netPnl": -138.94
+        },
+        {
+          "t": 1797670802,
+          "equity": 9858.01,
+          "netPnl": -141.99
+        },
+        {
+          "t": 1797671702,
+          "equity": 9852.53,
+          "netPnl": -147.47
+        },
+        {
+          "t": 1797672602,
+          "equity": 9856.16,
+          "netPnl": -143.84
+        },
+        {
+          "t": 1797672602,
+          "equity": 9855.8,
+          "netPnl": -144.2
+        },
+        {
+          "t": 1797673882,
+          "equity": 9852.34,
+          "netPnl": -147.66
+        },
+        {
+          "t": 1797673882,
+          "equity": 9850.22,
+          "netPnl": -149.78
+        },
+        {
+          "t": 1797673882,
+          "equity": 9842.97,
+          "netPnl": -157.03
+        },
+        {
+          "t": 1797673882,
+          "equity": 9848.29,
+          "netPnl": -151.71
+        },
+        {
+          "t": 1797673882,
+          "equity": 9856.8,
+          "netPnl": -143.2
+        },
+        {
+          "t": 1797673882,
+          "equity": 9865.42,
+          "netPnl": -134.58
+        },
+        {
+          "t": 1797673882,
+          "equity": 9860.84,
+          "netPnl": -139.16
+        },
+        {
+          "t": 1797673942,
+          "equity": 9870.3,
+          "netPnl": -129.7
+        },
+        {
+          "t": 1797674402,
+          "equity": 9866.53,
+          "netPnl": -133.47
+        },
+        {
+          "t": 1797674402,
+          "equity": 9863.89,
+          "netPnl": -136.11
+        },
+        {
+          "t": 1797675302,
+          "equity": 9863.28,
+          "netPnl": -136.72
+        },
+        {
+          "t": 1797675302,
+          "equity": 9862.77,
+          "netPnl": -137.23
+        },
+        {
+          "t": 1797676202,
+          "equity": 9868.7,
+          "netPnl": -131.3
+        },
+        {
+          "t": 1797676202,
+          "equity": 9866.69,
+          "netPnl": -133.31
+        },
+        {
+          "t": 1797676202,
+          "equity": 9866.06,
+          "netPnl": -133.94
+        },
+        {
+          "t": 1797677722,
+          "equity": 9870.28,
+          "netPnl": -129.72
+        },
+        {
+          "t": 1797677722,
+          "equity": 9867.64,
+          "netPnl": -132.36
+        },
+        {
+          "t": 1797677782,
+          "equity": 9866.15,
+          "netPnl": -133.85
+        },
+        {
+          "t": 1797678002,
+          "equity": 9871.27,
+          "netPnl": -128.73
+        },
+        {
+          "t": 1797678002,
+          "equity": 9870.87,
+          "netPnl": -129.13
+        },
+        {
+          "t": 1797678902,
+          "equity": 9865.79,
+          "netPnl": -134.21
+        },
+        {
+          "t": 1797678902,
+          "equity": 9863.67,
+          "netPnl": -136.33
+        },
+        {
+          "t": 1797679802,
+          "equity": 9868.29,
+          "netPnl": -131.71
+        },
+        {
+          "t": 1797680702,
+          "equity": 9864.02,
+          "netPnl": -135.98
+        },
+        {
+          "t": 1797680702,
+          "equity": 9861.07,
+          "netPnl": -138.93
+        },
+        {
+          "t": 1797681387,
           "equity": 9865.89,
           "netPnl": -134.11
         },
         {
-          "t": 1797641721,
-          "equity": 9863.98,
-          "netPnl": -136.02
+          "t": 1797681387,
+          "equity": 9870.11,
+          "netPnl": -129.89
         },
         {
-          "t": 1797642006,
-          "equity": 9871.14,
-          "netPnl": -128.86
+          "t": 1797681387,
+          "equity": 9874.23,
+          "netPnl": -125.77
         },
         {
-          "t": 1797642006,
-          "equity": 9870.07,
-          "netPnl": -129.93
+          "t": 1797681387,
+          "equity": 9870.06,
+          "netPnl": -129.94
         },
         {
-          "t": 1797642902,
-          "equity": 9874.19,
-          "netPnl": -125.81
+          "t": 1797681447,
+          "equity": 9879.63,
+          "netPnl": -120.37
         },
         {
-          "t": 1797642902,
-          "equity": 9873.02,
-          "netPnl": -126.98
+          "t": 1797681602,
+          "equity": 9873.65,
+          "netPnl": -126.35
         },
         {
-          "t": 1797643802,
-          "equity": 9868.34,
-          "netPnl": -131.66
+          "t": 1797681602,
+          "equity": 9877.38,
+          "netPnl": -122.62
         },
         {
-          "t": 1797644702,
-          "equity": 9863.86,
-          "netPnl": -136.14
+          "t": 1797682502,
+          "equity": 9876.21,
+          "netPnl": -123.79
         },
         {
-          "t": 1797645307,
-          "equity": 9861.22,
-          "netPnl": -138.78
-        },
-        {
-          "t": 1797645307,
-          "equity": 9867.56,
-          "netPnl": -132.44
-        },
-        {
-          "t": 1797645307,
-          "equity": 9861.68,
-          "netPnl": -138.32
-        },
-        {
-          "t": 1797645307,
-          "equity": 9857.61,
-          "netPnl": -142.39
-        },
-        {
-          "t": 1797645307,
-          "equity": 9855.08,
-          "netPnl": -144.92
-        },
-        {
-          "t": 1797645307,
-          "equity": 9852.03,
-          "netPnl": -147.97
-        },
-        {
-          "t": 1797645602,
-          "equity": 9847.76,
-          "netPnl": -152.24
-        },
-        {
-          "t": 1797645607,
-          "equity": 9844.51,
-          "netPnl": -155.49
-        },
-        {
-          "t": 1797646502,
-          "equity": 9838.63,
-          "netPnl": -161.37
-        },
-        {
-          "t": 1797646502,
-          "equity": 9835.27,
-          "netPnl": -164.73
-        },
-        {
-          "t": 1797646502,
-          "equity": 9833.57,
-          "netPnl": -166.43
-        },
-        {
-          "t": 1797647402,
-          "equity": 9830.42,
-          "netPnl": -169.58
-        },
-        {
-          "t": 1797647402,
-          "equity": 9827.17,
-          "netPnl": -172.83
-        },
-        {
-          "t": 1797648302,
-          "equity": 9823.81,
-          "netPnl": -176.19
-        },
-        {
-          "t": 1797649012,
-          "equity": 9819.33,
-          "netPnl": -180.67
-        },
-        {
-          "t": 1797649012,
-          "equity": 9824.35,
-          "netPnl": -175.65
-        },
-        {
-          "t": 1797649012,
-          "equity": 9819.77,
-          "netPnl": -180.23
-        },
-        {
-          "t": 1797649012,
-          "equity": 9828.49,
-          "netPnl": -171.51
-        },
-        {
-          "t": 1797649202,
-          "equity": 9828.38,
-          "netPnl": -171.62
-        },
-        {
-          "t": 1797649202,
-          "equity": 9825.74,
-          "netPnl": -174.26
-        },
-        {
-          "t": 1797650102,
-          "equity": 9824.88,
-          "netPnl": -175.12
-        },
-        {
-          "t": 1797650102,
-          "equity": 9823.81,
-          "netPnl": -176.19
-        },
-        {
-          "t": 1797651902,
-          "equity": 9829.33,
-          "netPnl": -170.67
-        },
-        {
-          "t": 1797652547,
-          "equity": 9832.47,
-          "netPnl": -167.53
-        },
-        {
-          "t": 1797652547,
-          "equity": 9839.22,
-          "netPnl": -160.78
-        },
-        {
-          "t": 1797652547,
-          "equity": 9838.36,
-          "netPnl": -161.64
-        },
-        {
-          "t": 1797652547,
-          "equity": 9834.19,
-          "netPnl": -165.81
-        },
-        {
-          "t": 1797652562,
-          "equity": 9830.73,
-          "netPnl": -169.27
-        },
-        {
-          "t": 1797652562,
-          "equity": 9827.07,
-          "netPnl": -172.93
-        },
-        {
-          "t": 1797652802,
-          "equity": 9820.6,
-          "netPnl": -179.4
-        },
-        {
-          "t": 1797652802,
-          "equity": 9818.59,
-          "netPnl": -181.41
-        },
-        {
-          "t": 1797652802,
-          "equity": 9818.48,
-          "netPnl": -181.52
-        },
-        {
-          "t": 1797653702,
-          "equity": 9814.31,
-          "netPnl": -185.69
-        },
-        {
-          "t": 1797653702,
-          "equity": 9811.26,
-          "netPnl": -188.74
-        },
-        {
-          "t": 1797653702,
-          "equity": 9807.8,
-          "netPnl": -192.2
-        },
-        {
-          "t": 1797655502,
-          "equity": 9814.96,
-          "netPnl": -185.04
-        },
-        {
-          "t": 1797655502,
-          "equity": 9810.69,
-          "netPnl": -189.31
-        },
-        {
-          "t": 1797656057,
-          "equity": 9810.89,
-          "netPnl": -189.11
-        },
-        {
-          "t": 1797656057,
-          "equity": 9817.74,
-          "netPnl": -182.26
-        },
-        {
-          "t": 1797656057,
-          "equity": 9820.88,
-          "netPnl": -179.12
-        },
-        {
-          "t": 1797656057,
-          "equity": 9816.81,
-          "netPnl": -183.19
-        },
-        {
-          "t": 1797656057,
-          "equity": 9821.63,
-          "netPnl": -178.37
-        },
-        {
-          "t": 1797656402,
-          "equity": 9826.75,
-          "netPnl": -173.25
-        },
-        {
-          "t": 1797656402,
-          "equity": 9826.62,
-          "netPnl": -173.38
-        },
-        {
-          "t": 1797657302,
-          "equity": 9831.14,
-          "netPnl": -168.86
-        },
-        {
-          "t": 1797657302,
-          "equity": 9836.46,
-          "netPnl": -163.54
+          "t": 1797682502,
+          "equity": 9874.2,
+          "netPnl": -125.8
         }
       ]
     },
@@ -6737,7 +6717,7 @@
         {
           "id": "G1_min_events_prod",
           "label": "Production sample size (≥ 200 independent events)",
-          "value": "126 events",
+          "value": "123 events",
           "threshold": "≥ 200",
           "pass": false,
           "severity": "sample"
@@ -6745,7 +6725,7 @@
         {
           "id": "G2_min_events_exp",
           "label": "Exploratory sample size (≥ 30 independent events)",
-          "value": "126 events",
+          "value": "123 events",
           "threshold": "≥ 30",
           "pass": true,
           "severity": "sample"
@@ -6753,7 +6733,7 @@
         {
           "id": "G3_net_base",
           "label": "Base net P&L > $0 (after official Kalshi fees)",
-          "value": "$-17.34",
+          "value": "$-6.15",
           "threshold": "> $0",
           "pass": false,
           "severity": "core"
@@ -6761,7 +6741,7 @@
         {
           "id": "G4_oos_net",
           "label": "Chronological OOS holdout (40%) net P&L > $0",
-          "value": "$-42.64 (51 ev)",
+          "value": "$-33.26 (50 ev)",
           "threshold": "> $0",
           "pass": false,
           "severity": "core"
@@ -6769,7 +6749,7 @@
         {
           "id": "G5_boot_ci",
           "label": "Event-clustered bootstrap 95% CI lower bound > $0",
-          "value": "[$-119.74, $89.64]",
+          "value": "[$-107.46, $98.66]",
           "threshold": "low > $0",
           "pass": false,
           "severity": "stat"
@@ -6785,7 +6765,7 @@
         {
           "id": "G7_loeo",
           "label": "Leave-one-event-out net P&L > $0",
-          "value": "$-30.54",
+          "value": "$-19.35",
           "threshold": "> $0",
           "pass": false,
           "severity": "conc"
@@ -6793,7 +6773,7 @@
         {
           "id": "G8_slip_1c",
           "label": "Survives official fee + 1¢ adverse slippage",
-          "value": "$-30.70",
+          "value": "$-19.30",
           "threshold": "> $0",
           "pass": false,
           "severity": "cost"
@@ -6801,7 +6781,7 @@
         {
           "id": "G9_delay1",
           "label": "Survives 1-bar execution delay + 1¢ slippage",
-          "value": "$-17.36",
+          "value": "$-0.16",
           "threshold": "> $0",
           "pass": false,
           "severity": "cost"
@@ -6816,41 +6796,41 @@
         }
       ],
       "metrics": {
-        "signals": 131,
+        "signals": 128,
         "unfilled": 0,
         "skippedCap": 0,
         "fillRate": 1,
-        "tradesCount": 131,
-        "eventCount": 126,
-        "wins": 40,
-        "losses": 91,
-        "winRate": 0.3053,
-        "totalCost": 404.13,
-        "grossPnl": -4.13,
-        "totalFees": 13.21,
-        "netPnl": -17.34,
-        "roiOnCost": -0.0429,
-        "profitFactor": 0.9263,
-        "maxDrawdown": 90.6,
-        "meanEventPnl": -0.1376,
-        "eventTStat": -0.3318
+        "tradesCount": 128,
+        "eventCount": 123,
+        "wins": 38,
+        "losses": 90,
+        "winRate": 0.2969,
+        "totalCost": 373.51,
+        "grossPnl": 6.49,
+        "totalFees": 12.64,
+        "netPnl": -6.15,
+        "roiOnCost": -0.0165,
+        "profitFactor": 0.9728,
+        "maxDrawdown": 86.84,
+        "meanEventPnl": -0.05,
+        "eventTStat": -0.1173
       },
       "strictTopicCheck": {
-        "trades": 124,
-        "events": 119,
-        "netPnl": -11,
+        "trades": 121,
+        "events": 116,
+        "netPnl": 0.19,
         "verdict": "FAIL"
       },
       "byTopic": [
         {
           "topic": "crypto",
-          "trades": 50,
-          "events": 50,
-          "wins": 9,
-          "winRate": 0.18,
-          "cost": 125.43,
-          "netPnl": -40.73,
-          "roi": -0.3247
+          "trades": 47,
+          "events": 47,
+          "wins": 7,
+          "winRate": 0.1489,
+          "cost": 94.81,
+          "netPnl": -29.54,
+          "roi": -0.3116
         },
         {
           "topic": "gas",
@@ -6884,37 +6864,37 @@
         }
       ],
       "split": {
-        "splitTs": 1797638121,
-        "splitIso": "2026-12-18T23:55:21.000Z",
+        "splitTs": 1797606131,
+        "splitIso": "2026-12-18T15:02:11.000Z",
         "is": {
-          "events": 75,
-          "netPnl": 25.3,
-          "mean": 0.3373,
+          "events": 73,
+          "netPnl": 27.11,
+          "mean": 0.3714,
           "winEvents": 29
         },
         "oos": {
-          "events": 51,
-          "netPnl": -42.64,
-          "mean": -0.8361,
-          "winEvents": 9
+          "events": 50,
+          "netPnl": -33.26,
+          "mean": -0.6652,
+          "winEvents": 7
         }
       },
       "boot": {
-        "n": 126,
+        "n": 123,
         "iterations": 2000,
-        "mean": -0.1376,
-        "ci95Low": -0.9503,
-        "ci95High": 0.7114,
-        "totalCi95Low": -119.74,
-        "totalCi95High": 89.64,
-        "probPositive": 0.354
+        "mean": -0.05,
+        "ci95Low": -0.8736,
+        "ci95High": 0.8021,
+        "totalCi95Low": -107.46,
+        "totalCi95High": 98.66,
+        "probPositive": 0.461
       },
       "perm": {
-        "n": 126,
+        "n": 123,
         "iterations": 2000,
-        "observed": -17.34,
-        "pOneSided": 0.6342,
-        "pTwoSided": 0.7481
+        "observed": -6.15,
+        "pOneSided": 0.5492,
+        "pTwoSided": 0.912
       },
       "multipleTesting": {
         "mTested": 10,
@@ -6922,46 +6902,46 @@
         "bonferroniP": 1
       },
       "concentration": {
-        "totalNet": -17.34,
+        "totalNet": -6.15,
         "bestEvent": {
           "event_ticker": "KXRT-FOC",
           "topic": "culture",
           "netPnl": 13.2,
           "trades": 2
         },
-        "loeoNet": -30.54,
-        "leaveTop3Net": -50.1,
+        "loeoNet": -19.35,
+        "leaveTop3Net": -38.91,
         "topEventShare": null,
-        "worstTopicDropNet": -78,
+        "worstTopicDropNet": -66.81,
         "byTopicDrop": [
           {
             "droppedTopic": "culture",
             "topicNetPnl": 60.66,
-            "remainingNetPnl": -78
+            "remainingNetPnl": -66.81
           },
           {
             "droppedTopic": "elections",
             "topicNetPnl": -7.71,
-            "remainingNetPnl": -9.63
+            "remainingNetPnl": 1.56
+          },
+          {
+            "droppedTopic": "crypto",
+            "topicNetPnl": -29.54,
+            "remainingNetPnl": 23.39
           },
           {
             "droppedTopic": "gas",
             "topicNetPnl": -29.56,
-            "remainingNetPnl": 12.22
-          },
-          {
-            "droppedTopic": "crypto",
-            "topicNetPnl": -40.73,
-            "remainingNetPnl": 23.39
+            "remainingNetPnl": 23.41
           }
         ],
-        "hhi": 0.0139
+        "hhi": 0.0144
       },
       "power": {
-        "n": 126,
-        "mean": -0.1376,
-        "sd": 4.6558,
-        "cohenD": -0.0296,
+        "n": 123,
+        "mean": -0.05,
+        "sd": 4.7282,
+        "cohenD": -0.0106,
         "nRequired80Pct": null
       },
       "stress": [
@@ -6971,12 +6951,12 @@
           "feeMode": "zero",
           "slippage": 0,
           "delayBars": 0,
-          "trades": 131,
-          "events": 126,
+          "trades": 128,
+          "events": 123,
           "fillRate": 1,
-          "netPnl": -4.13,
-          "roiOnCost": -0.0102,
-          "maxDrawdown": 85.11
+          "netPnl": 6.49,
+          "roiOnCost": 0.0174,
+          "maxDrawdown": 81.58
         },
         {
           "id": "base_0c_d0",
@@ -6984,12 +6964,12 @@
           "feeMode": "official",
           "slippage": 0,
           "delayBars": 0,
-          "trades": 131,
-          "events": 126,
+          "trades": 128,
+          "events": 123,
           "fillRate": 1,
-          "netPnl": -17.34,
-          "roiOnCost": -0.0429,
-          "maxDrawdown": 90.6
+          "netPnl": -6.15,
+          "roiOnCost": -0.0165,
+          "maxDrawdown": 86.84
         },
         {
           "id": "centicent_0c_d0",
@@ -6997,12 +6977,12 @@
           "feeMode": "official",
           "slippage": 0,
           "delayBars": 0,
-          "trades": 131,
-          "events": 126,
+          "trades": 128,
+          "events": 123,
           "fillRate": 1,
-          "netPnl": -16.73,
-          "roiOnCost": -0.0414,
-          "maxDrawdown": 90.34
+          "netPnl": -5.54,
+          "roiOnCost": -0.0148,
+          "maxDrawdown": 86.57
         },
         {
           "id": "slip_1c_d0",
@@ -7010,12 +6990,12 @@
           "feeMode": "official",
           "slippage": 0.01,
           "delayBars": 0,
-          "trades": 131,
-          "events": 126,
+          "trades": 128,
+          "events": 123,
           "fillRate": 1,
-          "netPnl": -30.7,
-          "roiOnCost": -0.0736,
-          "maxDrawdown": 98.07
+          "netPnl": -19.3,
+          "roiOnCost": -0.05,
+          "maxDrawdown": 92.43
         },
         {
           "id": "slip_2c_d0",
@@ -7023,12 +7003,12 @@
           "feeMode": "official",
           "slippage": 0.02,
           "delayBars": 0,
-          "trades": 131,
-          "events": 126,
+          "trades": 128,
+          "events": 123,
           "fillRate": 1,
-          "netPnl": -44.19,
-          "roiOnCost": -0.1027,
-          "maxDrawdown": 106.11
+          "netPnl": -32.51,
+          "roiOnCost": -0.0815,
+          "maxDrawdown": 98.05
         },
         {
           "id": "slip_3c_d0",
@@ -7036,12 +7016,12 @@
           "feeMode": "official",
           "slippage": 0.03,
           "delayBars": 0,
-          "trades": 131,
-          "events": 126,
+          "trades": 128,
+          "events": 123,
           "fillRate": 1,
-          "netPnl": -56.5,
-          "roiOnCost": -0.1278,
-          "maxDrawdown": 113.5
+          "netPnl": -44.81,
+          "roiOnCost": -0.109,
+          "maxDrawdown": 103.11
         },
         {
           "id": "slip_5c_d0",
@@ -7049,12 +7029,12 @@
           "feeMode": "official",
           "slippage": 0.05,
           "delayBars": 0,
-          "trades": 131,
-          "events": 126,
+          "trades": 128,
+          "events": 123,
           "fillRate": 1,
-          "netPnl": -81.22,
-          "roiOnCost": -0.1742,
-          "maxDrawdown": 128.26
+          "netPnl": -69.31,
+          "roiOnCost": -0.1594,
+          "maxDrawdown": 116.35
         },
         {
           "id": "delay1_0c",
@@ -7062,12 +7042,12 @@
           "feeMode": "official",
           "slippage": 0,
           "delayBars": 1,
-          "trades": 114,
-          "events": 109,
-          "fillRate": 0.8702,
-          "netPnl": -5.7,
-          "roiOnCost": -0.0161,
-          "maxDrawdown": 82.95
+          "trades": 117,
+          "events": 112,
+          "fillRate": 0.9141,
+          "netPnl": 11.85,
+          "roiOnCost": 0.0342,
+          "maxDrawdown": 77.3
         },
         {
           "id": "delay1_1c",
@@ -7075,12 +7055,12 @@
           "feeMode": "official",
           "slippage": 0.01,
           "delayBars": 1,
-          "trades": 114,
-          "events": 109,
-          "fillRate": 0.8702,
-          "netPnl": -17.36,
-          "roiOnCost": -0.0475,
-          "maxDrawdown": 88.1
+          "trades": 117,
+          "events": 112,
+          "fillRate": 0.9141,
+          "netPnl": -0.16,
+          "roiOnCost": -0.0004,
+          "maxDrawdown": 82.13
         },
         {
           "id": "delay1_2c",
@@ -7088,12 +7068,12 @@
           "feeMode": "official",
           "slippage": 0.02,
           "delayBars": 1,
-          "trades": 114,
-          "events": 109,
-          "fillRate": 0.8702,
-          "netPnl": -29.2,
-          "roiOnCost": -0.0776,
-          "maxDrawdown": 93.37
+          "trades": 117,
+          "events": 112,
+          "fillRate": 0.9141,
+          "netPnl": -12.22,
+          "roiOnCost": -0.0331,
+          "maxDrawdown": 87.02
         }
       ],
       "grid": null,
@@ -7504,259 +7484,244 @@
           "netPnl": 25.3
         },
         {
-          "t": 1797638121,
-          "equity": 10023.18,
-          "netPnl": 23.18
-        },
-        {
-          "t": 1797638406,
-          "equity": 10021.27,
-          "netPnl": 21.27
-        },
-        {
-          "t": 1797638406,
-          "equity": 10020.86,
-          "netPnl": 20.86
-        },
-        {
-          "t": 1797639306,
-          "equity": 10017.2,
-          "netPnl": 17.2
-        },
-        {
-          "t": 1797639306,
-          "equity": 10014.67,
-          "netPnl": 14.67
-        },
-        {
-          "t": 1797639306,
-          "equity": 10014.11,
-          "netPnl": 14.11
-        },
-        {
-          "t": 1797640546,
-          "equity": 10012.2,
-          "netPnl": 12.2
-        },
-        {
-          "t": 1797641106,
-          "equity": 10011.87,
-          "netPnl": 11.87
-        },
-        {
-          "t": 1797641106,
-          "equity": 10011.44,
-          "netPnl": 11.44
-        },
-        {
-          "t": 1797641716,
-          "equity": 10007.17,
-          "netPnl": 7.17
-        },
-        {
-          "t": 1797641716,
-          "equity": 10006.53,
-          "netPnl": 6.53
-        },
-        {
           "t": 1797641721,
-          "equity": 10004.62,
-          "netPnl": 4.62
+          "equity": 10023.39,
+          "netPnl": 23.39
         },
         {
-          "t": 1797642006,
-          "equity": 10013.72,
-          "netPnl": 13.72
+          "t": 1797663602,
+          "equity": 10022.48,
+          "netPnl": 22.48
         },
         {
-          "t": 1797642006,
-          "equity": 10012.65,
-          "netPnl": 12.65
+          "t": 1797664502,
+          "equity": 10018.61,
+          "netPnl": 18.61
         },
         {
-          "t": 1797642902,
-          "equity": 10009.91,
-          "netPnl": 9.91
+          "t": 1797665402,
+          "equity": 10016.81,
+          "netPnl": 16.81
         },
         {
-          "t": 1797643802,
-          "equity": 10005.64,
-          "netPnl": 5.64
+          "t": 1797665402,
+          "equity": 10016.59,
+          "netPnl": 16.59
         },
         {
-          "t": 1797644702,
-          "equity": 10004.15,
-          "netPnl": 4.15
+          "t": 1797665402,
+          "equity": 10016.17,
+          "netPnl": 16.17
         },
         {
-          "t": 1797645307,
-          "equity": 10010.49,
-          "netPnl": 10.49
+          "t": 1797666302,
+          "equity": 10014.37,
+          "netPnl": 14.37
         },
         {
-          "t": 1797645307,
-          "equity": 10004.61,
-          "netPnl": 4.61
+          "t": 1797666777,
+          "equity": 10010.6,
+          "netPnl": 10.6
         },
         {
-          "t": 1797645307,
-          "equity": 10002.08,
-          "netPnl": 2.08
+          "t": 1797666777,
+          "equity": 10007.96,
+          "netPnl": 7.96
         },
         {
-          "t": 1797645307,
-          "equity": 9999.03,
-          "netPnl": -0.97
+          "t": 1797666777,
+          "equity": 10013.28,
+          "netPnl": 13.28
         },
         {
-          "t": 1797645602,
-          "equity": 9995.37,
-          "netPnl": -4.63
+          "t": 1797666777,
+          "equity": 10020.13,
+          "netPnl": 20.13
         },
         {
-          "t": 1797646502,
-          "equity": 9992.01,
-          "netPnl": -7.99
+          "t": 1797667202,
+          "equity": 10018.43,
+          "netPnl": 18.43
         },
         {
-          "t": 1797646502,
-          "equity": 9990.31,
-          "netPnl": -9.69
+          "t": 1797668102,
+          "equity": 10016.21,
+          "netPnl": 16.21
         },
         {
-          "t": 1797647402,
-          "equity": 9986.04,
-          "netPnl": -13.96
+          "t": 1797668102,
+          "equity": 10015.75,
+          "netPnl": 15.75
         },
         {
-          "t": 1797647402,
-          "equity": 9986.06,
-          "netPnl": -13.94
+          "t": 1797669002,
+          "equity": 10015.64,
+          "netPnl": 15.64
         },
         {
-          "t": 1797649012,
-          "equity": 9981.89,
-          "netPnl": -18.11
+          "t": 1797669002,
+          "equity": 10015.44,
+          "netPnl": 15.44
         },
         {
-          "t": 1797649012,
-          "equity": 9990.61,
-          "netPnl": -9.39
+          "t": 1797669902,
+          "equity": 10011.27,
+          "netPnl": 11.27
         },
         {
-          "t": 1797649202,
-          "equity": 9990.5,
-          "netPnl": -9.5
+          "t": 1797670337,
+          "equity": 10008.02,
+          "netPnl": 8.02
         },
         {
-          "t": 1797649202,
-          "equity": 9987.86,
-          "netPnl": -12.14
+          "t": 1797670397,
+          "equity": 10007.27,
+          "netPnl": 7.27
         },
         {
-          "t": 1797650102,
-          "equity": 9987,
-          "netPnl": -13
+          "t": 1797670802,
+          "equity": 10004.22,
+          "netPnl": 4.22
         },
         {
-          "t": 1797650102,
-          "equity": 9985.93,
-          "netPnl": -14.07
+          "t": 1797670802,
+          "equity": 10001.17,
+          "netPnl": 1.17
         },
         {
-          "t": 1797651902,
-          "equity": 9994.44,
-          "netPnl": -5.56
+          "t": 1797671702,
+          "equity": 9998.53,
+          "netPnl": -1.47
         },
         {
-          "t": 1797652547,
-          "equity": 10001.19,
-          "netPnl": 1.19
+          "t": 1797672602,
+          "equity": 9995.38,
+          "netPnl": -4.62
         },
         {
-          "t": 1797652547,
-          "equity": 10007.02,
-          "netPnl": 7.02
+          "t": 1797672602,
+          "equity": 9995.02,
+          "netPnl": -4.98
         },
         {
-          "t": 1797652562,
-          "equity": 10003.56,
-          "netPnl": 3.56
+          "t": 1797673882,
+          "equity": 9992.9,
+          "netPnl": -7.1
         },
         {
-          "t": 1797652562,
-          "equity": 10000.41,
-          "netPnl": 0.41
+          "t": 1797673882,
+          "equity": 9985.65,
+          "netPnl": -14.35
         },
         {
-          "t": 1797652802,
-          "equity": 9998.4,
-          "netPnl": -1.6
+          "t": 1797673882,
+          "equity": 9994.16,
+          "netPnl": -5.84
         },
         {
-          "t": 1797652802,
-          "equity": 9998.29,
-          "netPnl": -1.71
+          "t": 1797673882,
+          "equity": 10002.78,
+          "netPnl": 2.78
         },
         {
-          "t": 1797652802,
-          "equity": 9998.26,
-          "netPnl": -1.74
+          "t": 1797673942,
+          "equity": 10012.24,
+          "netPnl": 12.24
         },
         {
-          "t": 1797653702,
-          "equity": 9994.8,
-          "netPnl": -5.2
+          "t": 1797674402,
+          "equity": 10010.23,
+          "netPnl": 10.23
         },
         {
-          "t": 1797655502,
-          "equity": 9992.68,
-          "netPnl": -7.32
+          "t": 1797674402,
+          "equity": 10007.59,
+          "netPnl": 7.59
         },
         {
-          "t": 1797655502,
-          "equity": 9988.41,
-          "netPnl": -11.59
+          "t": 1797675302,
+          "equity": 10006.98,
+          "netPnl": 6.98
         },
         {
-          "t": 1797656057,
-          "equity": 9988.61,
-          "netPnl": -11.39
+          "t": 1797675302,
+          "equity": 10006.47,
+          "netPnl": 6.47
         },
         {
-          "t": 1797656057,
-          "equity": 9984.54,
-          "netPnl": -15.46
+          "t": 1797676202,
+          "equity": 10005.09,
+          "netPnl": 5.09
         },
         {
-          "t": 1797656057,
-          "equity": 9982.01,
-          "netPnl": -17.99
+          "t": 1797676202,
+          "equity": 10003.08,
+          "netPnl": 3.08
         },
         {
-          "t": 1797656057,
-          "equity": 9986.83,
-          "netPnl": -13.17
+          "t": 1797676202,
+          "equity": 10002.45,
+          "netPnl": 2.45
         },
         {
-          "t": 1797656402,
-          "equity": 9984.92,
-          "netPnl": -15.08
+          "t": 1797678002,
+          "equity": 10001.07,
+          "netPnl": 1.07
         },
         {
-          "t": 1797656402,
-          "equity": 9984.79,
-          "netPnl": -15.21
+          "t": 1797678902,
+          "equity": 9998.95,
+          "netPnl": -1.05
         },
         {
-          "t": 1797657302,
-          "equity": 9983.2,
-          "netPnl": -16.8
+          "t": 1797678902,
+          "equity": 9998.84,
+          "netPnl": -1.16
         },
         {
-          "t": 1797657302,
-          "equity": 9982.66,
-          "netPnl": -17.34
+          "t": 1797679802,
+          "equity": 9996.31,
+          "netPnl": -3.69
+        },
+        {
+          "t": 1797680702,
+          "equity": 9995.14,
+          "netPnl": -4.86
+        },
+        {
+          "t": 1797680702,
+          "equity": 9993.02,
+          "netPnl": -6.98
+        },
+        {
+          "t": 1797681387,
+          "equity": 9997.24,
+          "netPnl": -2.76
+        },
+        {
+          "t": 1797681387,
+          "equity": 9994.6,
+          "netPnl": -5.4
+        },
+        {
+          "t": 1797681447,
+          "equity": 10004.17,
+          "netPnl": 4.17
+        },
+        {
+          "t": 1797681602,
+          "equity": 9998.19,
+          "netPnl": -1.81
+        },
+        {
+          "t": 1797681602,
+          "equity": 9995.86,
+          "netPnl": -4.14
+        },
+        {
+          "t": 1797682502,
+          "equity": 9993.85,
+          "netPnl": -6.15
         }
       ]
     },
@@ -7781,7 +7746,7 @@
         {
           "id": "G1_min_events_prod",
           "label": "Production sample size (≥ 200 independent events)",
-          "value": "142 events",
+          "value": "152 events",
           "threshold": "≥ 200",
           "pass": false,
           "severity": "sample"
@@ -7789,7 +7754,7 @@
         {
           "id": "G2_min_events_exp",
           "label": "Exploratory sample size (≥ 30 independent events)",
-          "value": "142 events",
+          "value": "152 events",
           "threshold": "≥ 30",
           "pass": true,
           "severity": "sample"
@@ -7797,7 +7762,7 @@
         {
           "id": "G3_net_base",
           "label": "Base net P&L > $0 (after official Kalshi fees)",
-          "value": "$-67.91",
+          "value": "$-92.04",
           "threshold": "> $0",
           "pass": false,
           "severity": "core"
@@ -7805,7 +7770,7 @@
         {
           "id": "G4_oos_net",
           "label": "Chronological OOS holdout (40%) net P&L > $0",
-          "value": "$-34.84 (57 ev)",
+          "value": "$-49.45 (61 ev)",
           "threshold": "> $0",
           "pass": false,
           "severity": "core"
@@ -7813,7 +7778,7 @@
         {
           "id": "G5_boot_ci",
           "label": "Event-clustered bootstrap 95% CI lower bound > $0",
-          "value": "[$-179.65, $39.27]",
+          "value": "[$-205.09, $19.94]",
           "threshold": "low > $0",
           "pass": false,
           "severity": "stat"
@@ -7829,7 +7794,7 @@
         {
           "id": "G7_loeo",
           "label": "Leave-one-event-out net P&L > $0",
-          "value": "$-76.47",
+          "value": "$-100.60",
           "threshold": "> $0",
           "pass": false,
           "severity": "conc"
@@ -7837,7 +7802,7 @@
         {
           "id": "G8_slip_1c",
           "label": "Survives official fee + 1¢ adverse slippage",
-          "value": "$-82.44",
+          "value": "$-107.48",
           "threshold": "> $0",
           "pass": false,
           "severity": "cost"
@@ -7845,7 +7810,7 @@
         {
           "id": "G9_delay1",
           "label": "Survives 1-bar execution delay + 1¢ slippage",
-          "value": "$-46.97",
+          "value": "$-81.00",
           "threshold": "> $0",
           "pass": false,
           "severity": "cost"
@@ -7860,32 +7825,42 @@
         }
       ],
       "metrics": {
-        "signals": 149,
+        "signals": 159,
         "unfilled": 0,
         "skippedCap": 0,
         "fillRate": 1,
-        "tradesCount": 149,
-        "eventCount": 142,
-        "wins": 99,
-        "losses": 50,
-        "winRate": 0.6644,
-        "totalCost": 1040.76,
-        "grossPnl": -50.76,
-        "totalFees": 17.15,
-        "netPnl": -67.91,
-        "roiOnCost": -0.0653,
-        "profitFactor": 0.7825,
-        "maxDrawdown": 91.61,
-        "meanEventPnl": -0.4782,
-        "eventTStat": -1.2068
+        "tradesCount": 159,
+        "eventCount": 152,
+        "wins": 105,
+        "losses": 54,
+        "winRate": 0.6604,
+        "totalCost": 1123.6,
+        "grossPnl": -73.6,
+        "totalFees": 18.44,
+        "netPnl": -92.04,
+        "roiOnCost": -0.0819,
+        "profitFactor": 0.7396,
+        "maxDrawdown": 115.46,
+        "meanEventPnl": -0.6055,
+        "eventTStat": -1.5438
       },
       "strictTopicCheck": {
-        "trades": 137,
-        "events": 131,
-        "netPnl": -69.43,
+        "trades": 147,
+        "events": 141,
+        "netPnl": -93.56,
         "verdict": "FAIL"
       },
       "byTopic": [
+        {
+          "topic": "crypto",
+          "trades": 55,
+          "events": 55,
+          "wins": 35,
+          "winRate": 0.6364,
+          "cost": 382.3,
+          "netPnl": -39.71,
+          "roi": -0.1039
+        },
         {
           "topic": "culture",
           "trades": 51,
@@ -7907,16 +7882,6 @@
           "roi": -0.0576
         },
         {
-          "topic": "crypto",
-          "trades": 45,
-          "events": 45,
-          "wins": 29,
-          "winRate": 0.6444,
-          "cost": 299.46,
-          "netPnl": -15.58,
-          "roi": -0.052
-        },
-        {
           "topic": "elections",
           "trades": 6,
           "events": 6,
@@ -7928,37 +7893,37 @@
         }
       ],
       "split": {
-        "splitTs": 1797296094,
-        "splitIso": "2026-12-15T00:54:54.000Z",
+        "splitTs": 1797468900,
+        "splitIso": "2026-12-17T00:55:00.000Z",
         "is": {
-          "events": 85,
-          "netPnl": -33.07,
-          "mean": -0.3891,
-          "winEvents": 55
+          "events": 91,
+          "netPnl": -42.59,
+          "mean": -0.468,
+          "winEvents": 59
         },
         "oos": {
-          "events": 57,
-          "netPnl": -34.84,
-          "mean": -0.6112,
-          "winEvents": 37
+          "events": 61,
+          "netPnl": -49.45,
+          "mean": -0.8107,
+          "winEvents": 39
         }
       },
       "boot": {
-        "n": 142,
+        "n": 152,
         "iterations": 2000,
-        "mean": -0.4782,
-        "ci95Low": -1.2652,
-        "ci95High": 0.2765,
-        "totalCi95Low": -179.65,
-        "totalCi95High": 39.27,
-        "probPositive": 0.1065
+        "mean": -0.6055,
+        "ci95Low": -1.3493,
+        "ci95High": 0.1312,
+        "totalCi95Low": -205.09,
+        "totalCi95High": 19.94,
+        "probPositive": 0.063
       },
       "perm": {
-        "n": 142,
+        "n": 152,
         "iterations": 2000,
-        "observed": -67.91,
-        "pOneSided": 0.8806,
-        "pTwoSided": 0.2419
+        "observed": -92.04,
+        "pOneSided": 0.9285,
+        "pTwoSided": 0.1319
       },
       "multipleTesting": {
         "mTested": 10,
@@ -7966,46 +7931,46 @@
         "bonferroniP": 1
       },
       "concentration": {
-        "totalNet": -67.91,
+        "totalNet": -92.04,
         "bestEvent": {
           "event_ticker": "KXRT-GOD",
           "topic": "culture",
           "netPnl": 8.56,
           "trades": 2
         },
-        "loeoNet": -76.47,
-        "leaveTop3Net": -91.2,
+        "loeoNet": -100.6,
+        "leaveTop3Net": -115.33,
         "topEventShare": null,
-        "worstTopicDropNet": -72.11,
+        "worstTopicDropNet": -96.24,
         "byTopicDrop": [
           {
             "droppedTopic": "elections",
             "topicNetPnl": 4.2,
-            "remainingNetPnl": -72.11
-          },
-          {
-            "droppedTopic": "crypto",
-            "topicNetPnl": -15.58,
-            "remainingNetPnl": -52.33
+            "remainingNetPnl": -96.24
           },
           {
             "droppedTopic": "gas",
             "topicNetPnl": -19.87,
-            "remainingNetPnl": -48.04
+            "remainingNetPnl": -72.17
           },
           {
             "droppedTopic": "culture",
             "topicNetPnl": -36.66,
-            "remainingNetPnl": -31.25
+            "remainingNetPnl": -55.38
+          },
+          {
+            "droppedTopic": "crypto",
+            "topicNetPnl": -39.71,
+            "remainingNetPnl": -52.33
           }
         ],
-        "hhi": 0.0109
+        "hhi": 0.01
       },
       "power": {
-        "n": 142,
-        "mean": -0.4782,
-        "sd": 4.7222,
-        "cohenD": -0.1013,
+        "n": 152,
+        "mean": -0.6055,
+        "sd": 4.8358,
+        "cohenD": -0.1252,
         "nRequired80Pct": null
       },
       "stress": [
@@ -8015,12 +7980,12 @@
           "feeMode": "zero",
           "slippage": 0,
           "delayBars": 0,
-          "trades": 149,
-          "events": 142,
+          "trades": 159,
+          "events": 152,
           "fillRate": 1,
-          "netPnl": -50.76,
-          "roiOnCost": -0.0488,
-          "maxDrawdown": 79.9
+          "netPnl": -73.6,
+          "roiOnCost": -0.0655,
+          "maxDrawdown": 97.9
         },
         {
           "id": "base_0c_d0",
@@ -8028,12 +7993,12 @@
           "feeMode": "official",
           "slippage": 0,
           "delayBars": 0,
-          "trades": 149,
-          "events": 142,
+          "trades": 159,
+          "events": 152,
           "fillRate": 1,
-          "netPnl": -67.91,
-          "roiOnCost": -0.0653,
-          "maxDrawdown": 91.61
+          "netPnl": -92.04,
+          "roiOnCost": -0.0819,
+          "maxDrawdown": 115.46
         },
         {
           "id": "centicent_0c_d0",
@@ -8041,12 +8006,12 @@
           "feeMode": "official",
           "slippage": 0,
           "delayBars": 0,
-          "trades": 149,
-          "events": 142,
+          "trades": 159,
+          "events": 152,
           "fillRate": 1,
-          "netPnl": -67.19,
-          "roiOnCost": -0.0646,
-          "maxDrawdown": 91.09
+          "netPnl": -91.28,
+          "roiOnCost": -0.0812,
+          "maxDrawdown": 114.75
         },
         {
           "id": "slip_1c_d0",
@@ -8054,12 +8019,12 @@
           "feeMode": "official",
           "slippage": 0.01,
           "delayBars": 0,
-          "trades": 149,
-          "events": 142,
+          "trades": 159,
+          "events": 152,
           "fillRate": 1,
-          "netPnl": -82.44,
-          "roiOnCost": -0.0781,
-          "maxDrawdown": 103.61
+          "netPnl": -107.48,
+          "roiOnCost": -0.0943,
+          "maxDrawdown": 130.14
         },
         {
           "id": "slip_2c_d0",
@@ -8067,12 +8032,12 @@
           "feeMode": "official",
           "slippage": 0.02,
           "delayBars": 0,
-          "trades": 149,
-          "events": 142,
+          "trades": 159,
+          "events": 152,
           "fillRate": 1,
-          "netPnl": -96.18,
-          "roiOnCost": -0.0899,
-          "maxDrawdown": 116.77
+          "netPnl": -122.41,
+          "roiOnCost": -0.106,
+          "maxDrawdown": 144.3
         },
         {
           "id": "slip_3c_d0",
@@ -8080,12 +8045,12 @@
           "feeMode": "official",
           "slippage": 0.03,
           "delayBars": 0,
-          "trades": 149,
-          "events": 142,
+          "trades": 159,
+          "events": 152,
           "fillRate": 1,
-          "netPnl": -108.91,
-          "roiOnCost": -0.1006,
-          "maxDrawdown": 128.91
+          "netPnl": -136.27,
+          "roiOnCost": -0.1166,
+          "maxDrawdown": 157.38
         },
         {
           "id": "slip_5c_d0",
@@ -8093,12 +8058,12 @@
           "feeMode": "official",
           "slippage": 0.05,
           "delayBars": 0,
-          "trades": 149,
-          "events": 142,
+          "trades": 159,
+          "events": 152,
           "fillRate": 1,
-          "netPnl": -133.4,
-          "roiOnCost": -0.1204,
-          "maxDrawdown": 152.22
+          "netPnl": -162.68,
+          "roiOnCost": -0.136,
+          "maxDrawdown": 182.23
         },
         {
           "id": "delay1_0c",
@@ -8106,12 +8071,12 @@
           "feeMode": "official",
           "slippage": 0,
           "delayBars": 1,
-          "trades": 139,
-          "events": 132,
-          "fillRate": 0.9329,
-          "netPnl": -33.43,
-          "roiOnCost": -0.0346,
-          "maxDrawdown": 73.81
+          "trades": 149,
+          "events": 142,
+          "fillRate": 0.9371,
+          "netPnl": -66.57,
+          "roiOnCost": -0.0628,
+          "maxDrawdown": 85.87
         },
         {
           "id": "delay1_1c",
@@ -8119,12 +8084,12 @@
           "feeMode": "official",
           "slippage": 0.01,
           "delayBars": 1,
-          "trades": 139,
-          "events": 132,
-          "fillRate": 0.9329,
-          "netPnl": -46.97,
-          "roiOnCost": -0.0479,
-          "maxDrawdown": 83.92
+          "trades": 149,
+          "events": 142,
+          "fillRate": 0.9371,
+          "netPnl": -81,
+          "roiOnCost": -0.0754,
+          "maxDrawdown": 99.64
         },
         {
           "id": "delay1_2c",
@@ -8132,12 +8097,12 @@
           "feeMode": "official",
           "slippage": 0.02,
           "delayBars": 1,
-          "trades": 139,
-          "events": 132,
-          "fillRate": 0.9329,
-          "netPnl": -59.83,
-          "roiOnCost": -0.0602,
-          "maxDrawdown": 93.49
+          "trades": 149,
+          "events": 142,
+          "fillRate": 0.9371,
+          "netPnl": -95.05,
+          "roiOnCost": -0.0873,
+          "maxDrawdown": 113.01
         }
       ],
       "grid": null,
@@ -8663,234 +8628,284 @@
           "netPnl": -53.26
         },
         {
-          "t": 1797638121,
-          "equity": 9952.16,
-          "netPnl": -47.84
-        },
-        {
-          "t": 1797638121,
-          "equity": 9946.78,
-          "netPnl": -53.22
-        },
-        {
-          "t": 1797638406,
-          "equity": 9941.5,
-          "netPnl": -58.5
-        },
-        {
-          "t": 1797639306,
-          "equity": 9943.38,
-          "netPnl": -56.62
-        },
-        {
-          "t": 1797639306,
-          "equity": 9945.74,
-          "netPnl": -54.26
-        },
-        {
-          "t": 1797640546,
-          "equity": 9940.46,
-          "netPnl": -59.54
-        },
-        {
-          "t": 1797641106,
-          "equity": 9941.77,
-          "netPnl": -58.23
-        },
-        {
-          "t": 1797641106,
-          "equity": 9941.34,
-          "netPnl": -58.66
-        },
-        {
-          "t": 1797641106,
-          "equity": 9941.43,
-          "netPnl": -58.57
-        },
-        {
           "t": 1797641721,
-          "equity": 9942.36,
-          "netPnl": -57.64
+          "equity": 9947.67,
+          "netPnl": -52.33
         },
         {
-          "t": 1797642006,
-          "equity": 9934.82,
-          "netPnl": -65.18
+          "t": 1797663602,
+          "equity": 9950.23,
+          "netPnl": -49.77
         },
         {
-          "t": 1797642902,
-          "equity": 9930.14,
-          "netPnl": -69.86
+          "t": 1797664502,
+          "equity": 9952.11,
+          "netPnl": -47.89
         },
         {
-          "t": 1797643802,
-          "equity": 9934.36,
-          "netPnl": -65.64
+          "t": 1797665402,
+          "equity": 9955.06,
+          "netPnl": -44.94
         },
         {
-          "t": 1797644702,
-          "equity": 9938.38,
-          "netPnl": -61.62
+          "t": 1797666302,
+          "equity": 9956.18,
+          "netPnl": -43.82
         },
         {
-          "t": 1797645307,
-          "equity": 9932.11,
-          "netPnl": -67.89
+          "t": 1797666302,
+          "equity": 9959.22,
+          "netPnl": -40.78
         },
         {
-          "t": 1797645307,
-          "equity": 9935.06,
-          "netPnl": -64.94
+          "t": 1797666302,
+          "equity": 9953.05,
+          "netPnl": -46.95
         },
         {
-          "t": 1797645307,
-          "equity": 9939.58,
-          "netPnl": -60.42
+          "t": 1797666777,
+          "equity": 9955.32,
+          "netPnl": -44.68
         },
         {
-          "t": 1797645602,
-          "equity": 9942.43,
-          "netPnl": -57.57
+          "t": 1797666777,
+          "equity": 9948.36,
+          "netPnl": -51.64
         },
         {
-          "t": 1797645607,
-          "equity": 9945.28,
-          "netPnl": -54.72
+          "t": 1797666777,
+          "equity": 9953.88,
+          "netPnl": -46.12
         },
         {
-          "t": 1797646502,
-          "equity": 9950.7,
-          "netPnl": -49.3
+          "t": 1797666777,
+          "equity": 9949.91,
+          "netPnl": -50.09
         },
         {
-          "t": 1797646502,
-          "equity": 9951.16,
-          "netPnl": -48.84
+          "t": 1797666777,
+          "equity": 9942.27,
+          "netPnl": -57.73
         },
         {
-          "t": 1797646502,
-          "equity": 9951.86,
-          "netPnl": -48.14
+          "t": 1797666777,
+          "equity": 9935.02,
+          "netPnl": -64.98
         },
         {
-          "t": 1797647402,
-          "equity": 9954.61,
-          "netPnl": -45.39
+          "t": 1797667202,
+          "equity": 9939.24,
+          "netPnl": -60.76
         },
         {
-          "t": 1797647402,
-          "equity": 9955.35,
-          "netPnl": -44.65
+          "t": 1797668102,
+          "equity": 9934.26,
+          "netPnl": -65.74
         },
         {
-          "t": 1797648302,
-          "equity": 9958.3,
-          "netPnl": -41.7
+          "t": 1797668102,
+          "equity": 9936.43,
+          "netPnl": -63.57
         },
         {
-          "t": 1797649012,
-          "equity": 9960.47,
-          "netPnl": -39.53
+          "t": 1797669002,
+          "equity": 9929.28,
+          "netPnl": -70.72
         },
         {
-          "t": 1797649012,
-          "equity": 9962.74,
-          "netPnl": -37.26
+          "t": 1797669002,
+          "equity": 9932.62,
+          "netPnl": -67.38
         },
         {
-          "t": 1797651902,
-          "equity": 9956.76,
-          "netPnl": -43.24
+          "t": 1797669902,
+          "equity": 9936.35,
+          "netPnl": -63.65
         },
         {
-          "t": 1797652547,
-          "equity": 9958.55,
-          "netPnl": -41.45
+          "t": 1797669902,
+          "equity": 9939.39,
+          "netPnl": -60.61
         },
         {
-          "t": 1797652547,
-          "equity": 9959.28,
-          "netPnl": -40.72
+          "t": 1797670337,
+          "equity": 9940.42,
+          "netPnl": -59.58
         },
         {
-          "t": 1797652547,
-          "equity": 9953.11,
-          "netPnl": -46.89
+          "t": 1797670337,
+          "equity": 9944.35,
+          "netPnl": -55.65
         },
         {
-          "t": 1797652562,
-          "equity": 9956.06,
-          "netPnl": -43.94
+          "t": 1797670397,
+          "equity": 9944.91,
+          "netPnl": -55.09
         },
         {
-          "t": 1797652562,
-          "equity": 9959.3,
-          "netPnl": -40.7
+          "t": 1797670802,
+          "equity": 9937.86,
+          "netPnl": -62.14
         },
         {
-          "t": 1797652802,
-          "equity": 9965.33,
-          "netPnl": -34.67
+          "t": 1797671702,
+          "equity": 9942.88,
+          "netPnl": -57.12
         },
         {
-          "t": 1797652802,
-          "equity": 9967.89,
-          "netPnl": -32.11
+          "t": 1797672602,
+          "equity": 9938.81,
+          "netPnl": -61.19
         },
         {
-          "t": 1797653702,
-          "equity": 9970.54,
-          "netPnl": -29.46
+          "t": 1797673882,
+          "equity": 9944.84,
+          "netPnl": -55.16
         },
         {
-          "t": 1797655502,
-          "equity": 9963,
-          "netPnl": -37
+          "t": 1797673882,
+          "equity": 9948.57,
+          "netPnl": -51.43
         },
         {
-          "t": 1797655502,
-          "equity": 9958.73,
-          "netPnl": -41.27
+          "t": 1797673882,
+          "equity": 9939.69,
+          "netPnl": -60.31
         },
         {
-          "t": 1797656057,
-          "equity": 9960.14,
-          "netPnl": -39.86
+          "t": 1797673882,
+          "equity": 9934.61,
+          "netPnl": -65.39
         },
         {
-          "t": 1797656057,
-          "equity": 9952.5,
-          "netPnl": -47.5
+          "t": 1797673942,
+          "equity": 9924.98,
+          "netPnl": -75.02
         },
         {
-          "t": 1797656057,
-          "equity": 9945.25,
-          "netPnl": -54.75
+          "t": 1797674402,
+          "equity": 9928.32,
+          "netPnl": -71.68
         },
         {
-          "t": 1797656057,
-          "equity": 9940.77,
-          "netPnl": -59.23
+          "t": 1797674402,
+          "equity": 9929.2,
+          "netPnl": -70.8
         },
         {
-          "t": 1797656402,
-          "equity": 9935.19,
-          "netPnl": -64.81
+          "t": 1797675302,
+          "equity": 9930.89,
+          "netPnl": -69.11
         },
         {
-          "t": 1797656402,
-          "equity": 9936.98,
-          "netPnl": -63.02
+          "t": 1797675302,
+          "equity": 9931.3,
+          "netPnl": -68.7
         },
         {
-          "t": 1797657302,
-          "equity": 9932,
-          "netPnl": -68
+          "t": 1797676202,
+          "equity": 9924.93,
+          "netPnl": -75.07
         },
         {
-          "t": 1797657302,
-          "equity": 9932.09,
-          "netPnl": -67.91
+          "t": 1797676202,
+          "equity": 9926.24,
+          "netPnl": -73.76
+        },
+        {
+          "t": 1797677102,
+          "equity": 9928.6,
+          "netPnl": -71.4
+        },
+        {
+          "t": 1797677722,
+          "equity": 9931.16,
+          "netPnl": -68.84
+        },
+        {
+          "t": 1797677782,
+          "equity": 9932.38,
+          "netPnl": -67.62
+        },
+        {
+          "t": 1797678002,
+          "equity": 9926.8,
+          "netPnl": -73.2
+        },
+        {
+          "t": 1797678002,
+          "equity": 9928.3,
+          "netPnl": -71.7
+        },
+        {
+          "t": 1797678902,
+          "equity": 9930.66,
+          "netPnl": -69.34
+        },
+        {
+          "t": 1797679802,
+          "equity": 9925.58,
+          "netPnl": -74.42
+        },
+        {
+          "t": 1797680702,
+          "equity": 9929.41,
+          "netPnl": -70.59
+        },
+        {
+          "t": 1797680702,
+          "equity": 9931.39,
+          "netPnl": -68.61
+        },
+        {
+          "t": 1797681387,
+          "equity": 9923.66,
+          "netPnl": -76.34
+        },
+        {
+          "t": 1797681387,
+          "equity": 9915.93,
+          "netPnl": -84.07
+        },
+        {
+          "t": 1797681387,
+          "equity": 9911.25,
+          "netPnl": -88.75
+        },
+        {
+          "t": 1797681387,
+          "equity": 9914,
+          "netPnl": -86
+        },
+        {
+          "t": 1797681387,
+          "equity": 9916.46,
+          "netPnl": -83.54
+        },
+        {
+          "t": 1797681447,
+          "equity": 9906.73,
+          "netPnl": -93.27
+        },
+        {
+          "t": 1797681602,
+          "equity": 9910.46,
+          "netPnl": -89.54
+        },
+        {
+          "t": 1797681602,
+          "equity": 9906.29,
+          "netPnl": -93.71
+        },
+        {
+          "t": 1797682502,
+          "equity": 9907.22,
+          "netPnl": -92.78
+        },
+        {
+          "t": 1797682502,
+          "equity": 9907.96,
+          "netPnl": -92.04
         }
       ]
     },
@@ -8916,7 +8931,7 @@
         {
           "id": "G1_min_events_prod",
           "label": "Production sample size (≥ 200 independent events)",
-          "value": "90 events",
+          "value": "97 events",
           "threshold": "≥ 200",
           "pass": false,
           "severity": "sample"
@@ -8924,7 +8939,7 @@
         {
           "id": "G2_min_events_exp",
           "label": "Exploratory sample size (≥ 30 independent events)",
-          "value": "90 events",
+          "value": "97 events",
           "threshold": "≥ 30",
           "pass": true,
           "severity": "sample"
@@ -8932,7 +8947,7 @@
         {
           "id": "G3_net_base",
           "label": "Base net P&L > $0 (after official Kalshi fees)",
-          "value": "$-293.38",
+          "value": "$-333.30",
           "threshold": "> $0",
           "pass": false,
           "severity": "core"
@@ -8940,7 +8955,7 @@
         {
           "id": "G4_oos_net",
           "label": "Chronological OOS holdout (40%) net P&L > $0",
-          "value": "$-28.91 (36 ev)",
+          "value": "$-44.30 (39 ev)",
           "threshold": "> $0",
           "pass": false,
           "severity": "core"
@@ -8948,7 +8963,7 @@
         {
           "id": "G5_boot_ci",
           "label": "Event-clustered bootstrap 95% CI lower bound > $0",
-          "value": "[$-387.46, $-205.09]",
+          "value": "[$-430.56, $-232.36]",
           "threshold": "low > $0",
           "pass": false,
           "severity": "stat"
@@ -8964,7 +8979,7 @@
         {
           "id": "G7_loeo",
           "label": "Leave-one-event-out net P&L > $0",
-          "value": "$-297.90",
+          "value": "$-337.03",
           "threshold": "> $0",
           "pass": false,
           "severity": "conc"
@@ -8972,7 +8987,7 @@
         {
           "id": "G8_slip_1c",
           "label": "Survives official fee + 1¢ adverse slippage",
-          "value": "$-301.85",
+          "value": "$-342.53",
           "threshold": "> $0",
           "pass": false,
           "severity": "cost"
@@ -8980,7 +8995,7 @@
         {
           "id": "G9_delay1",
           "label": "Survives 1-bar execution delay + 1¢ slippage",
-          "value": "$-295.61",
+          "value": "$-334.48",
           "threshold": "> $0",
           "pass": false,
           "severity": "cost"
@@ -8995,32 +9010,42 @@
         }
       ],
       "metrics": {
-        "signals": 90,
+        "signals": 97,
         "unfilled": 0,
         "skippedCap": 0,
         "fillRate": 1,
-        "tradesCount": 90,
-        "eventCount": 90,
-        "wins": 47,
-        "losses": 42,
-        "winRate": 0.5222,
-        "totalCost": 765.64,
-        "grossPnl": -285.64,
-        "totalFees": 7.74,
-        "netPnl": -293.38,
-        "roiOnCost": -0.3832,
-        "profitFactor": 0.1814,
-        "maxDrawdown": 295.17,
-        "meanEventPnl": -3.2598,
-        "eventTStat": -6.1046
+        "tradesCount": 97,
+        "eventCount": 97,
+        "wins": 49,
+        "losses": 48,
+        "winRate": 0.5052,
+        "totalCost": 814.35,
+        "grossPnl": -324.35,
+        "totalFees": 8.95,
+        "netPnl": -333.3,
+        "roiOnCost": -0.4093,
+        "profitFactor": 0.1835,
+        "maxDrawdown": 350.09,
+        "meanEventPnl": -3.4361,
+        "eventTStat": -6.5913
       },
       "strictTopicCheck": {
-        "trades": 87,
-        "events": 87,
-        "netPnl": -288.58,
+        "trades": 94,
+        "events": 94,
+        "netPnl": -328.5,
         "verdict": "FAIL"
       },
       "byTopic": [
+        {
+          "topic": "crypto",
+          "trades": 40,
+          "events": 40,
+          "wins": 28,
+          "winRate": 0.7,
+          "cost": 317.85,
+          "netPnl": -42.42,
+          "roi": -0.1335
+        },
         {
           "topic": "gas",
           "trades": 36,
@@ -9030,16 +9055,6 @@
           "cost": 316.4,
           "netPnl": -219.08,
           "roi": -0.6924
-        },
-        {
-          "topic": "crypto",
-          "trades": 33,
-          "events": 33,
-          "wins": 26,
-          "winRate": 0.7879,
-          "cost": 269.14,
-          "netPnl": -2.5,
-          "roi": -0.0093
         },
         {
           "topic": "culture",
@@ -9063,35 +9078,35 @@
         }
       ],
       "split": {
-        "splitTs": 1797550209,
-        "splitIso": "2026-12-17T23:30:09.000Z",
+        "splitTs": 1797665402,
+        "splitIso": "2026-12-19T07:30:02.000Z",
         "is": {
-          "events": 54,
-          "netPnl": -264.47,
-          "mean": -4.8976,
-          "winEvents": 21
+          "events": 58,
+          "netPnl": -289,
+          "mean": -4.9828,
+          "winEvents": 22
         },
         "oos": {
-          "events": 36,
-          "netPnl": -28.91,
-          "mean": -0.8031,
-          "winEvents": 26
+          "events": 39,
+          "netPnl": -44.3,
+          "mean": -1.1359,
+          "winEvents": 27
         }
       },
       "boot": {
-        "n": 90,
+        "n": 97,
         "iterations": 2000,
-        "mean": -3.2598,
-        "ci95Low": -4.3051,
-        "ci95High": -2.2788,
-        "totalCi95Low": -387.46,
-        "totalCi95High": -205.09,
+        "mean": -3.4361,
+        "ci95Low": -4.4388,
+        "ci95High": -2.3955,
+        "totalCi95Low": -430.56,
+        "totalCi95High": -232.36,
         "probPositive": 0
       },
       "perm": {
-        "n": 90,
+        "n": 97,
         "iterations": 2000,
-        "observed": -293.38,
+        "observed": -333.3,
         "pOneSided": 1,
         "pTwoSided": 0.0005
       },
@@ -9101,46 +9116,46 @@
         "bonferroniP": 1
       },
       "concentration": {
-        "totalNet": -293.38,
+        "totalNet": -333.3,
         "bestEvent": {
-          "event_ticker": "KXETH15M-26DEC182030",
+          "event_ticker": "KXSOL15M-26DEC190700",
           "topic": "crypto",
-          "netPnl": 4.52,
+          "netPnl": 3.73,
           "trades": 1
         },
-        "loeoNet": -297.9,
-        "leaveTop3Net": -303.7,
+        "loeoNet": -337.03,
+        "leaveTop3Net": -342.73,
         "topEventShare": null,
-        "worstTopicDropNet": -290.88,
+        "worstTopicDropNet": -326.71,
         "byTopicDrop": [
-          {
-            "droppedTopic": "crypto",
-            "topicNetPnl": -2.5,
-            "remainingNetPnl": -290.88
-          },
           {
             "droppedTopic": "elections",
             "topicNetPnl": -6.59,
-            "remainingNetPnl": -286.79
+            "remainingNetPnl": -326.71
+          },
+          {
+            "droppedTopic": "crypto",
+            "topicNetPnl": -42.42,
+            "remainingNetPnl": -290.88
           },
           {
             "droppedTopic": "culture",
             "topicNetPnl": -65.21,
-            "remainingNetPnl": -228.17
+            "remainingNetPnl": -268.09
           },
           {
             "droppedTopic": "gas",
             "topicNetPnl": -219.08,
-            "remainingNetPnl": -74.3
+            "remainingNetPnl": -114.22
           }
         ],
-        "hhi": 0.0181
+        "hhi": 0.0158
       },
       "power": {
-        "n": 90,
-        "mean": -3.2598,
-        "sd": 5.0659,
-        "cohenD": -0.6435,
+        "n": 97,
+        "mean": -3.4361,
+        "sd": 5.1343,
+        "cohenD": -0.6692,
         "nRequired80Pct": null
       },
       "stress": [
@@ -9150,12 +9165,12 @@
           "feeMode": "zero",
           "slippage": 0,
           "delayBars": 0,
-          "trades": 90,
-          "events": 90,
+          "trades": 97,
+          "events": 97,
           "fillRate": 1,
-          "netPnl": -285.64,
-          "roiOnCost": -0.3731,
-          "maxDrawdown": 287.54
+          "netPnl": -324.35,
+          "roiOnCost": -0.3983,
+          "maxDrawdown": 343.25
         },
         {
           "id": "base_0c_d0",
@@ -9163,12 +9178,12 @@
           "feeMode": "official",
           "slippage": 0,
           "delayBars": 0,
-          "trades": 90,
-          "events": 90,
+          "trades": 97,
+          "events": 97,
           "fillRate": 1,
-          "netPnl": -293.38,
-          "roiOnCost": -0.3832,
-          "maxDrawdown": 295.17
+          "netPnl": -333.3,
+          "roiOnCost": -0.4093,
+          "maxDrawdown": 350.09
         },
         {
           "id": "centicent_0c_d0",
@@ -9176,12 +9191,12 @@
           "feeMode": "official",
           "slippage": 0,
           "delayBars": 0,
-          "trades": 90,
-          "events": 90,
+          "trades": 97,
+          "events": 97,
           "fillRate": 1,
-          "netPnl": -292.92,
-          "roiOnCost": -0.3826,
-          "maxDrawdown": 294.71
+          "netPnl": -332.81,
+          "roiOnCost": -0.4087,
+          "maxDrawdown": 349.66
         },
         {
           "id": "slip_1c_d0",
@@ -9189,12 +9204,12 @@
           "feeMode": "official",
           "slippage": 0.01,
           "delayBars": 0,
-          "trades": 90,
-          "events": 90,
+          "trades": 97,
+          "events": 97,
           "fillRate": 1,
-          "netPnl": -301.85,
-          "roiOnCost": -0.3897,
-          "maxDrawdown": 303.54
+          "netPnl": -342.53,
+          "roiOnCost": -0.4157,
+          "maxDrawdown": 357.64
         },
         {
           "id": "slip_2c_d0",
@@ -9202,12 +9217,12 @@
           "feeMode": "official",
           "slippage": 0.02,
           "delayBars": 0,
-          "trades": 90,
-          "events": 90,
+          "trades": 97,
+          "events": 97,
           "fillRate": 1,
-          "netPnl": -309.68,
-          "roiOnCost": -0.3956,
-          "maxDrawdown": 311.28
+          "netPnl": -351.35,
+          "roiOnCost": -0.4217,
+          "maxDrawdown": 364.84
         },
         {
           "id": "slip_3c_d0",
@@ -9215,12 +9230,12 @@
           "feeMode": "official",
           "slippage": 0.03,
           "delayBars": 0,
-          "trades": 90,
-          "events": 90,
+          "trades": 97,
+          "events": 97,
           "fillRate": 1,
-          "netPnl": -316.67,
-          "roiOnCost": -0.4008,
-          "maxDrawdown": 318.17
+          "netPnl": -359.25,
+          "roiOnCost": -0.4269,
+          "maxDrawdown": 371.12
         },
         {
           "id": "slip_5c_d0",
@@ -9228,12 +9243,12 @@
           "feeMode": "official",
           "slippage": 0.05,
           "delayBars": 0,
-          "trades": 90,
-          "events": 90,
+          "trades": 97,
+          "events": 97,
           "fillRate": 1,
-          "netPnl": -329.4,
-          "roiOnCost": -0.41,
-          "maxDrawdown": 330.72
+          "netPnl": -373.89,
+          "roiOnCost": -0.4363,
+          "maxDrawdown": 382.52
         },
         {
           "id": "delay1_0c",
@@ -9241,12 +9256,12 @@
           "feeMode": "official",
           "slippage": 0,
           "delayBars": 1,
-          "trades": 84,
-          "events": 84,
-          "fillRate": 0.9333,
-          "netPnl": -287.74,
-          "roiOnCost": -0.405,
-          "maxDrawdown": 289.53
+          "trades": 94,
+          "events": 94,
+          "fillRate": 0.9691,
+          "netPnl": -325.54,
+          "roiOnCost": -0.4138,
+          "maxDrawdown": 342.33
         },
         {
           "id": "delay1_1c",
@@ -9254,12 +9269,12 @@
           "feeMode": "official",
           "slippage": 0.01,
           "delayBars": 1,
-          "trades": 84,
-          "events": 84,
-          "fillRate": 0.9333,
-          "netPnl": -295.61,
-          "roiOnCost": -0.4113,
-          "maxDrawdown": 297.3
+          "trades": 94,
+          "events": 94,
+          "fillRate": 0.9691,
+          "netPnl": -334.48,
+          "roiOnCost": -0.4201,
+          "maxDrawdown": 349.6
         },
         {
           "id": "delay1_2c",
@@ -9267,12 +9282,12 @@
           "feeMode": "official",
           "slippage": 0.02,
           "delayBars": 1,
-          "trades": 84,
-          "events": 84,
-          "fillRate": 0.9333,
-          "netPnl": -303.07,
-          "roiOnCost": -0.4171,
-          "maxDrawdown": 304.67
+          "trades": 94,
+          "events": 94,
+          "fillRate": 0.9691,
+          "netPnl": -343.11,
+          "roiOnCost": -0.4261,
+          "maxDrawdown": 356.6
         }
       ],
       "grid": null,
@@ -9563,184 +9578,219 @@
           "netPnl": -281.06
         },
         {
-          "t": 1797638121,
-          "equity": 9711.3,
-          "netPnl": -288.7
-        },
-        {
-          "t": 1797639306,
-          "equity": 9713.18,
-          "netPnl": -286.82
-        },
-        {
-          "t": 1797639306,
-          "equity": 9715.54,
-          "netPnl": -284.46
-        },
-        {
-          "t": 1797639306,
-          "equity": 9717.04,
-          "netPnl": -282.96
-        },
-        {
-          "t": 1797639306,
-          "equity": 9718.92,
-          "netPnl": -281.08
-        },
-        {
-          "t": 1797641106,
-          "equity": 9721.57,
-          "netPnl": -278.43
-        },
-        {
-          "t": 1797641106,
-          "equity": 9721.66,
-          "netPnl": -278.34
-        },
-        {
-          "t": 1797641106,
-          "equity": 9721.75,
-          "netPnl": -278.25
-        },
-        {
           "t": 1797641721,
-          "equity": 9711.93,
-          "netPnl": -288.07
+          "equity": 9709.12,
+          "netPnl": -290.88
         },
         {
-          "t": 1797642902,
-          "equity": 9713.91,
-          "netPnl": -286.09
+          "t": 1797664502,
+          "equity": 9711,
+          "netPnl": -289
         },
         {
-          "t": 1797643802,
-          "equity": 9713.91,
-          "netPnl": -286.09
+          "t": 1797665402,
+          "equity": 9701.09,
+          "netPnl": -298.91
         },
         {
-          "t": 1797644702,
-          "equity": 9714,
-          "netPnl": -286
+          "t": 1797665402,
+          "equity": 9703.94,
+          "netPnl": -296.06
         },
         {
-          "t": 1797644702,
-          "equity": 9715.22,
-          "netPnl": -284.78
+          "t": 1797666302,
+          "equity": 9705.06,
+          "netPnl": -294.94
         },
         {
-          "t": 1797645307,
-          "equity": 9718.17,
-          "netPnl": -281.83
+          "t": 1797666777,
+          "equity": 9707.33,
+          "netPnl": -292.67
         },
         {
-          "t": 1797645307,
-          "equity": 9722.69,
-          "netPnl": -277.31
+          "t": 1797666777,
+          "equity": 9699.69,
+          "netPnl": -300.31
         },
         {
-          "t": 1797646502,
-          "equity": 9723.39,
-          "netPnl": -276.61
+          "t": 1797666777,
+          "equity": 9692.44,
+          "netPnl": -307.56
         },
         {
-          "t": 1797646502,
-          "equity": 9724.8,
-          "netPnl": -275.2
+          "t": 1797667202,
+          "equity": 9692.53,
+          "netPnl": -307.47
         },
         {
-          "t": 1797646502,
-          "equity": 9724.89,
-          "netPnl": -275.11
+          "t": 1797667202,
+          "equity": 9694.51,
+          "netPnl": -305.49
         },
         {
-          "t": 1797649012,
-          "equity": 9727.16,
-          "netPnl": -272.84
+          "t": 1797667202,
+          "equity": 9685.63,
+          "netPnl": -314.37
         },
         {
-          "t": 1797651902,
-          "equity": 9727.9,
-          "netPnl": -272.1
+          "t": 1797668102,
+          "equity": 9688.38,
+          "netPnl": -311.62
         },
         {
-          "t": 1797652547,
-          "equity": 9730.65,
-          "netPnl": -269.35
+          "t": 1797668102,
+          "equity": 9690.26,
+          "netPnl": -309.74
         },
         {
-          "t": 1797652547,
-          "equity": 9732.44,
-          "netPnl": -267.56
+          "t": 1797669002,
+          "equity": 9682.91,
+          "netPnl": -317.09
         },
         {
-          "t": 1797652547,
-          "equity": 9734.9,
-          "netPnl": -265.1
+          "t": 1797669902,
+          "equity": 9684.13,
+          "netPnl": -315.87
         },
         {
-          "t": 1797652562,
-          "equity": 9725.55,
-          "netPnl": -274.45
+          "t": 1797670802,
+          "equity": 9676.4,
+          "netPnl": -323.6
         },
         {
-          "t": 1797652562,
-          "equity": 9718.11,
-          "netPnl": -281.89
+          "t": 1797671702,
+          "equity": 9669.05,
+          "netPnl": -330.95
         },
         {
-          "t": 1797652802,
-          "equity": 9719.42,
-          "netPnl": -280.58
+          "t": 1797672602,
+          "equity": 9671.32,
+          "netPnl": -328.68
         },
         {
-          "t": 1797652802,
-          "equity": 9721.98,
-          "netPnl": -278.02
+          "t": 1797673882,
+          "equity": 9673.68,
+          "netPnl": -326.32
         },
         {
-          "t": 1797652802,
-          "equity": 9724.73,
-          "netPnl": -275.27
+          "t": 1797673882,
+          "equity": 9664.8,
+          "netPnl": -335.2
         },
         {
-          "t": 1797653702,
-          "equity": 9727.38,
-          "netPnl": -272.62
+          "t": 1797673942,
+          "equity": 9655.17,
+          "netPnl": -344.83
         },
         {
-          "t": 1797655502,
-          "equity": 9719.84,
-          "netPnl": -280.16
+          "t": 1797674402,
+          "equity": 9656.86,
+          "netPnl": -343.14
         },
         {
-          "t": 1797655502,
-          "equity": 9720.21,
-          "netPnl": -279.79
+          "t": 1797674402,
+          "equity": 9657.74,
+          "netPnl": -342.26
         },
         {
-          "t": 1797656057,
-          "equity": 9712.48,
-          "netPnl": -287.52
+          "t": 1797674402,
+          "equity": 9659.05,
+          "netPnl": -340.95
         },
         {
-          "t": 1797656057,
-          "equity": 9714.55,
-          "netPnl": -285.45
+          "t": 1797676202,
+          "equity": 9651.7,
+          "netPnl": -348.3
         },
         {
-          "t": 1797656057,
-          "equity": 9706.62,
-          "netPnl": -293.38
+          "t": 1797677102,
+          "equity": 9653.68,
+          "netPnl": -346.32
+        },
+        {
+          "t": 1797677102,
+          "equity": 9656.04,
+          "netPnl": -343.96
+        },
+        {
+          "t": 1797677102,
+          "equity": 9657.07,
+          "netPnl": -342.93
+        },
+        {
+          "t": 1797677722,
+          "equity": 9658.76,
+          "netPnl": -341.24
+        },
+        {
+          "t": 1797678002,
+          "equity": 9659.88,
+          "netPnl": -340.12
+        },
+        {
+          "t": 1797678902,
+          "equity": 9662.15,
+          "netPnl": -337.85
+        },
+        {
+          "t": 1797679802,
+          "equity": 9664.32,
+          "netPnl": -335.68
+        },
+        {
+          "t": 1797679802,
+          "equity": 9665.54,
+          "netPnl": -334.46
+        },
+        {
+          "t": 1797680702,
+          "equity": 9667.81,
+          "netPnl": -332.19
+        },
+        {
+          "t": 1797681387,
+          "equity": 9670.66,
+          "netPnl": -329.34
+        },
+        {
+          "t": 1797681387,
+          "equity": 9662.93,
+          "netPnl": -337.07
+        },
+        {
+          "t": 1797681387,
+          "equity": 9665.68,
+          "netPnl": -334.32
+        },
+        {
+          "t": 1797681387,
+          "equity": 9668.14,
+          "netPnl": -331.86
+        },
+        {
+          "t": 1797681447,
+          "equity": 9660.41,
+          "netPnl": -339.59
+        },
+        {
+          "t": 1797681602,
+          "equity": 9662.97,
+          "netPnl": -337.03
+        },
+        {
+          "t": 1797681602,
+          "equity": 9666.7,
+          "netPnl": -333.3
         }
       ]
     }
   ],
   "calibration": {
-    "totalMarkets": 185,
-    "baseRate": 0.2216,
-    "brier": 0.2026,
-    "brierClimatology": 0.1725,
-    "brierSkill": -0.1745,
+    "totalMarkets": 188,
+    "baseRate": 0.2181,
+    "brier": 0.2087,
+    "brierClimatology": 0.1705,
+    "brierSkill": -0.224,
     "bins": [
       {
         "lo": 0,
@@ -9766,11 +9816,11 @@
         "lo": 0.2,
         "hi": 0.3,
         "label": "20–30%",
-        "count": 15,
-        "events": 15,
-        "avgPred": 0.2307,
-        "avgOutcome": 0.2,
-        "gap": -0.0307
+        "count": 16,
+        "events": 16,
+        "avgPred": 0.2328,
+        "avgOutcome": 0.1875,
+        "gap": -0.0453
       },
       {
         "lo": 0.3,
@@ -9836,17 +9886,17 @@
         "lo": 0.9,
         "hi": 1,
         "label": "90–100%",
-        "count": 19,
-        "events": 18,
-        "avgPred": 0.9555,
-        "avgOutcome": 0.5263,
-        "gap": -0.4292
+        "count": 21,
+        "events": 20,
+        "avgPred": 0.9521,
+        "avgOutcome": 0.4762,
+        "gap": -0.476
       }
     ]
   },
   "liveAudit": {
     "available": true,
-    "generatedIso": "2026-12-19T02:34:30.000Z",
+    "generatedIso": "2026-12-19T08:39:42.000Z",
     "summary": {
       "closedTrades": 31,
       "uniqueClosedTickers": 24,
@@ -9857,13 +9907,13 @@
       "allMathReconciled": true,
       "askVsModelGapCount": 9,
       "openPositions": 48,
-      "matchedBidCount": 41,
-      "unmatchedBidCount": 7,
-      "sumUnrealizedLast": -20.9,
-      "sumUnrealizedLastMatched": -20.9,
-      "sumUnrealizedBid": -160,
-      "markToLastInflation": 139.1,
-      "zeroBidOpenCount": 20,
+      "matchedBidCount": 37,
+      "unmatchedBidCount": 11,
+      "sumUnrealizedLast": -21.9,
+      "sumUnrealizedLastMatched": -21.9,
+      "sumUnrealizedBid": -152.6,
+      "markToLastInflation": 130.7,
+      "zeroBidOpenCount": 18,
       "alertsTotal": 400
     },
     "feeScheduleUrl": "https://kalshi.com/docs/kalshi-fee-schedule.pdf",
@@ -10471,18 +10521,18 @@
         "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26DEC21-3.2800"
       },
       {
-        "id": "momentum|KXRT-AVE-80|1797318453",
-        "strategy": "momentum",
-        "ticker": "KXRT-AVE-80",
-        "side": "no",
-        "entryPrice": 0.94,
-        "markLast": 0.98,
+        "id": "resolution-hold|KXWTI-26DEC2118-T82.49|1797636540",
+        "strategy": "resolution-hold",
+        "ticker": "KXWTI-26DEC2118-T82.49",
+        "side": "yes",
+        "entryPrice": 0.98,
+        "markLast": 0.97,
         "currentBid": 0,
         "spread": null,
-        "unrealizedLast": 0.4,
-        "unrealizedBid": -9.4,
-        "distortion": 9.8,
-        "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXRT-AVE-80"
+        "unrealizedLast": -0.1,
+        "unrealizedBid": -9.8,
+        "distortion": 9.7,
+        "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC2118-T82.49"
       },
       {
         "id": "model-high-roi|KXBTCY-27JAN0100-B97500|1797319626",
@@ -10555,20 +10605,6 @@
         "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26DEC21-3.3000"
       },
       {
-        "id": "resolution-hold|KXWTI-26DEC2118-T82.49|1797636540",
-        "strategy": "resolution-hold",
-        "ticker": "KXWTI-26DEC2118-T82.49",
-        "side": "yes",
-        "entryPrice": 0.98,
-        "markLast": 0.97,
-        "currentBid": 0.02,
-        "spread": 0.96,
-        "unrealizedLast": -0.1,
-        "unrealizedBid": -9.6,
-        "distortion": 9.5,
-        "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXWTI-26DEC2118-T82.49"
-      },
-      {
         "id": "resolution-hold|KXWTI-26DEC2118-T79.49|1797606907",
         "strategy": "resolution-hold",
         "ticker": "KXWTI-26DEC2118-T79.49",
@@ -10623,6 +10659,20 @@
         "unrealizedBid": -9.5,
         "distortion": 9.4,
         "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXSBHEADLINE-26-DUA"
+      },
+      {
+        "id": "momentum|KXAAAGASW-26DEC21-3.3400|1797636540",
+        "strategy": "momentum",
+        "ticker": "KXAAAGASW-26DEC21-3.3400",
+        "side": "no",
+        "entryPrice": 0.38,
+        "markLast": 0.54,
+        "currentBid": 0.43,
+        "spread": 0.11,
+        "unrealizedLast": 1.6,
+        "unrealizedBid": 0.5,
+        "distortion": 1.1,
+        "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXAAAGASW-26DEC21-3.3400"
       },
       {
         "id": "model-high-roi|KXDIESELYE-26DEC31-T5.00|1797404303",
