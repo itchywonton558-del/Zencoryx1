@@ -1,7 +1,7 @@
 {
   "schema": "zencoryx-eed-lab-v1",
-  "generatedAt": 1797657971888,
-  "generatedIso": "2026-12-19T05:26:11.888Z",
+  "generatedAt": 1797678255500,
+  "generatedIso": "2026-12-19T11:04:15.500Z",
   "environment": "kalshi-demo",
   "preRegistration": "scripts/session-eed557b7/HYPOTHESIS.md",
   "seeds": {
@@ -13,13 +13,13 @@
   "inputs": [
     {
       "path": "data/live/alerts.json",
-      "sha256": "e23c50d556fc2128ec7d16f28f882103a3d8d380caa5b29cee1f97a7ef8578e3",
-      "bytes": 654926
+      "sha256": "93f94c580291fe58497936aef0fa2419ab688aceaa3d7f710adc19d0557e702c",
+      "bytes": 656187
     },
     {
       "path": "data/live/resolutions.json",
-      "sha256": "67929c15fe41082b6014fbb2be4c0b25228ed3039270be71a02e00bf2f070800",
-      "bytes": 82628
+      "sha256": "0f649b8fa613a56ab3dad3fc9e3574b6bcf8c55d3aac3b2fd742c8cd2a94f5ac",
+      "bytes": 83606
     },
     {
       "path": "docs/strategy-lab/data/history-dataset.json",
@@ -51,11 +51,11 @@
       "claim": "Consensus swing-fade entries (fade side == model side), held to resolution, are net-positive after official Kalshi taker fees.",
       "universe": {
         "alertsTotal": 400,
-        "uniqueTickers": 110,
+        "uniqueTickers": 112,
         "excludedDirection": 0,
         "excludedModel": 0,
         "excludedPrice": 0,
-        "pendingUnresolved": 75,
+        "pendingUnresolved": 77,
         "resolvedUniverse": 35,
         "agreementTrades": 35,
         "b1PricedRows": 35
@@ -63,53 +63,53 @@
       "threshold": 0.1,
       "base": {
         "n": 35,
-        "wins": 21,
-        "losses": 14,
-        "winRate": 0.6,
+        "wins": 22,
+        "losses": 13,
+        "winRate": 0.6286,
         "wilson95": {
-          "lo": 0.4357,
-          "hi": 0.7445
+          "lo": 0.4634,
+          "hi": 0.7683
         },
-        "net": 11.6307,
-        "meanPerTrade": 0.3323,
-        "grossPayout": 21,
-        "totalFees": 0.3248,
-        "totalStake": 9.0445,
-        "roiOnStake": 1.2859
+        "net": 13.7168,
+        "meanPerTrade": 0.3919,
+        "grossPayout": 22,
+        "totalFees": 0.3022,
+        "totalStake": 7.981,
+        "roiOnStake": 1.7187
       },
       "controls": {
         "B1_fade_only": {
           "n": 35,
-          "wins": 21,
-          "losses": 14,
-          "winRate": 0.6,
+          "wins": 22,
+          "losses": 13,
+          "winRate": 0.6286,
           "wilson95": {
-            "lo": 0.4357,
-            "hi": 0.7445
+            "lo": 0.4634,
+            "hi": 0.7683
           },
-          "net": 11.6307,
-          "meanPerTrade": 0.3323,
-          "grossPayout": 21,
-          "totalFees": 0.3248,
-          "totalStake": 9.0445,
-          "roiOnStake": 1.2859,
+          "net": 13.7168,
+          "meanPerTrade": 0.3919,
+          "grossPayout": 22,
+          "totalFees": 0.3022,
+          "totalStake": 7.981,
+          "roiOnStake": 1.7187,
           "note": "full deduped resolved universe, fade side, recorded-last-price basis (erratum §1)"
         },
         "B2_model_only": {
           "n": 35,
-          "wins": 21,
-          "losses": 14,
-          "winRate": 0.6,
+          "wins": 22,
+          "losses": 13,
+          "winRate": 0.6286,
           "wilson95": {
-            "lo": 0.4357,
-            "hi": 0.7445
+            "lo": 0.4634,
+            "hi": 0.7683
           },
-          "net": 11.6307,
-          "meanPerTrade": 0.3323,
-          "grossPayout": 21,
-          "totalFees": 0.3248,
-          "totalStake": 9.0445,
-          "roiOnStake": 1.2859,
+          "net": 13.7168,
+          "meanPerTrade": 0.3919,
+          "grossPayout": 22,
+          "totalFees": 0.3022,
+          "totalStake": 7.981,
+          "roiOnStake": 1.7187,
           "note": "full deduped resolved universe, model side at model price"
         },
         "B3": "coin-flip null scored by the permutation test"
@@ -128,43 +128,43 @@
       "battery": {
         "bootstrap": {
           "n": 35,
-          "mean": 0.334,
+          "mean": 0.3935,
           "ci95": [
-            0.1631,
-            0.5098
+            0.2463,
+            0.5485
           ],
           "reps": 2000,
           "seed": 5577
         },
         "permutation": {
-          "actual": 11.6307,
-          "nullMean": -0.2691,
-          "nullP95": 5.8698,
-          "p": 0.001,
+          "actual": 13.7168,
+          "nullMean": -0.2076,
+          "nullP95": 5.867,
+          "p": 0,
           "reps": 2000,
           "seed": 5578
         },
         "walkForward": {
           "trainN": 17,
           "testN": 18,
-          "trainNet": 5.1615,
+          "trainNet": 7.2476,
           "testNet": 6.4692,
           "oosPositive": true
         },
         "leaveOneTopicOut": {
-          "overall": 11.6307,
+          "overall": 13.7168,
           "rows": [
             {
               "topic": "crypto",
-              "netWithout": 6.9555
+              "netWithout": 8.4601
             },
             {
               "topic": "culture",
-              "netWithout": 11.4923
+              "netWithout": 12.8204
             },
             {
               "topic": "gas",
-              "netWithout": 4.8136
+              "netWithout": 6.1531
             }
           ],
           "signFlipsWhenRemoved": [],
@@ -173,24 +173,24 @@
         "topicBreadth": {
           "byTopic": {
             "crypto": 13,
-            "culture": 3,
-            "gas": 19
+            "gas": 19,
+            "culture": 3
           },
           "topicsWith3": [
             "crypto",
-            "culture",
-            "gas"
+            "gas",
+            "culture"
           ],
           "maxShare": 0.5429,
           "ok": true
         },
         "costStress": {
           "slip1": {
-            "net": 11.2807,
+            "net": 13.3668,
             "ok": true
           },
           "slip2": {
-            "net": 10.9307,
+            "net": 13.0168,
             "ok": true
           }
         }
@@ -210,70 +210,24 @@
         {
           "ticker": "KXBTC15M-26DEC151330-30",
           "topic": "crypto",
-          "ts": 1797359142,
-          "iso": "2026-12-15T18:25:42.000Z",
+          "ts": 1797359352,
+          "iso": "2026-12-15T18:29:12.000Z",
           "direction": "down",
           "fadeSide": "yes",
           "modelSide": "yes",
           "agree": true,
-          "modelPrice": 0.62,
-          "fadeEntryLast": 0.62,
+          "modelPrice": 0.0515,
+          "fadeEntryLast": 0.0515,
           "settlementTs": "2026-12-15T18:30:03.021675Z",
           "result": "no",
-          "delta": -0.1,
-          "alertId": "KXBTC15M-26DEC151330-30|last_price|1797359142",
+          "delta": -0.5635,
+          "alertId": "KXBTC15M-26DEC151330-30|quote_mid|1797359352",
           "kalshi_url": "https://kalshi.com/events/KXBTC15M-26DEC151330",
           "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXBTC15M-26DEC151330-30",
           "strategy": "H-EED-1",
           "side": "yes",
-          "entry": 0.62,
-          "fee": 0.0165,
-          "payout": 0
-        },
-        {
-          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-BRI",
-          "topic": "culture",
-          "ts": 1797359142,
-          "iso": "2026-12-15T18:25:42.000Z",
-          "direction": "up",
-          "fadeSide": "no",
-          "modelSide": "no",
-          "agree": true,
-          "modelPrice": 0.32,
-          "fadeEntryLast": 0.32,
-          "settlementTs": "2026-12-18T22:21:48.148164Z",
-          "result": "yes",
-          "delta": 0.13,
-          "alertId": "KXROLEINPRODUCTIONDOOMSDAY-BRI|last_price|1797359142",
-          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY",
-          "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-BRI",
-          "strategy": "H-EED-1",
-          "side": "no",
-          "entry": 0.32,
-          "fee": 0.0153,
-          "payout": 0
-        },
-        {
-          "ticker": "KXDIESELD-26DEC16-T5.185",
-          "topic": "gas",
-          "ts": 1797359142,
-          "iso": "2026-12-15T18:25:42.000Z",
-          "direction": "up",
-          "fadeSide": "no",
-          "modelSide": "no",
-          "agree": true,
-          "modelPrice": 0.755,
-          "fadeEntryLast": 0.755,
-          "settlementTs": "2026-12-16T15:23:19.518223Z",
-          "result": "yes",
-          "delta": 0.12,
-          "alertId": "KXDIESELD-26DEC16-T5.185|quote_mid|1797359142",
-          "kalshi_url": "https://kalshi.com/events/KXDIESELD-26DEC16",
-          "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXDIESELD-26DEC16-T5.185",
-          "strategy": "H-EED-1",
-          "side": "no",
-          "entry": 0.755,
-          "fee": 0.013,
+          "entry": 0.0515,
+          "fee": 0.0035,
           "payout": 0
         },
         {
@@ -298,6 +252,29 @@
           "entry": 0.16,
           "fee": 0.0095,
           "payout": 0
+        },
+        {
+          "ticker": "KXROLEINPRODUCTIONDOOMSDAY-BRI",
+          "topic": "culture",
+          "ts": 1797359642,
+          "iso": "2026-12-15T18:34:02.000Z",
+          "direction": "down",
+          "fadeSide": "yes",
+          "modelSide": "yes",
+          "agree": true,
+          "modelPrice": 0.56,
+          "fadeEntryLast": 0.56,
+          "settlementTs": "2026-12-18T22:21:48.148164Z",
+          "result": "yes",
+          "delta": -0.13,
+          "alertId": "KXROLEINPRODUCTIONDOOMSDAY-BRI|last_price|1797359642",
+          "kalshi_url": "https://kalshi.com/events/KXROLEINPRODUCTIONDOOMSDAY",
+          "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXROLEINPRODUCTIONDOOMSDAY-BRI",
+          "strategy": "H-EED-1",
+          "side": "yes",
+          "entry": 0.56,
+          "fee": 0.0173,
+          "payout": 1
         },
         {
           "ticker": "KXBTC15M-26DEC151345-45",
@@ -505,6 +482,29 @@
           "entry": 0.475,
           "fee": 0.0175,
           "payout": 1
+        },
+        {
+          "ticker": "KXDIESELD-26DEC16-T5.185",
+          "topic": "gas",
+          "ts": 1797404303,
+          "iso": "2026-12-16T06:58:23.000Z",
+          "direction": "up",
+          "fadeSide": "no",
+          "modelSide": "no",
+          "agree": true,
+          "modelPrice": 0.02,
+          "fadeEntryLast": 0.02,
+          "settlementTs": "2026-12-16T15:23:19.518223Z",
+          "result": "yes",
+          "delta": 0.75,
+          "alertId": "KXDIESELD-26DEC16-T5.185|last_price|1797404303",
+          "kalshi_url": "https://kalshi.com/events/KXDIESELD-26DEC16",
+          "source_url": "https://external-api.demo.kalshi.co/trade-api/v2/markets/KXDIESELD-26DEC16-T5.185",
+          "strategy": "H-EED-1",
+          "side": "no",
+          "entry": 0.02,
+          "fee": 0.0014,
+          "payout": 0
         },
         {
           "ticker": "KXBRENTD-26DEC1617-T82",

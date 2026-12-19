@@ -1,6 +1,6 @@
 # Session eed557b7 — pre-registered lab report
 
-- Generated: 2026-12-19T05:26:11.888Z (deterministic run; seeds fixed)
+- Generated: 2026-12-19T11:04:15.500Z (deterministic run; seeds fixed)
 - Pre-registration: `scripts/session-eed557b7/HYPOTHESIS.md`
 - Environment: Kalshi **demo** — https://docs.kalshi.com/getting_started/demo_env
 - Fee formula: round_up(0.07 * P * (1 - P)) per contract, $0.0001 units (Kalshi Fee Schedule, July 7 2026)
@@ -9,8 +9,8 @@
 
 | File | SHA-256 | Bytes |
 |---|---|---|
-| `data/live/alerts.json` | `e23c50d556fc2128ec7d16f28f882103a3d8d380caa5b29cee1f97a7ef8578e3` | 654926 |
-| `data/live/resolutions.json` | `67929c15fe41082b6014fbb2be4c0b25228ed3039270be71a02e00bf2f070800` | 82628 |
+| `data/live/alerts.json` | `93f94c580291fe58497936aef0fa2419ab688aceaa3d7f710adc19d0557e702c` | 656187 |
+| `data/live/resolutions.json` | `0f649b8fa613a56ab3dad3fc9e3574b6bcf8c55d3aac3b2fd742c8cd2a94f5ac` | 83606 |
 | `docs/strategy-lab/data/history-dataset.json` | `cf0c787783cc2cc5cb4654d5cd1ee58972bd306648ac154b8be3ae6f5e05ddf9` | 1086886 |
 | `scripts/session-eed557b7/HYPOTHESIS.md` | `f246f16b5c85be0b80061ba6dcd46ba0d1a993bdba903357ffc22937917926d3` | 8805 |
 
@@ -18,9 +18,9 @@
 
 **Claim:** Consensus swing-fade entries (fade side == model side), held to resolution, are net-positive after official Kalshi taker fees.
 
-**Verdict: `ROBUST`** — n=35, net=$11.6307, mean/trade=$0.3323, win rate=0.6 (Wilson95 0.4357–0.7445), fees=$0.3248.
+**Verdict: `ROBUST`** — n=35, net=$13.7168, mean/trade=$0.3919, win rate=0.6286 (Wilson95 0.4634–0.7683), fees=$0.3022.
 
-Universe accounting: {"alertsTotal":400,"uniqueTickers":110,"excludedDirection":0,"excludedModel":0,"excludedPrice":0,"pendingUnresolved":75,"resolvedUniverse":35,"agreementTrades":35,"b1PricedRows":35}
+Universe accounting: {"alertsTotal":400,"uniqueTickers":112,"excludedDirection":0,"excludedModel":0,"excludedPrice":0,"pendingUnresolved":77,"resolvedUniverse":35,"agreementTrades":35,"b1PricedRows":35}
 
 | Gate | Result |
 |---|---|
@@ -33,17 +33,17 @@ Universe accounting: {"alertsTotal":400,"uniqueTickers":110,"excludedDirection":
 | survivesSlip1 | true |
 | survivesSlip2 | true |
 
-- Bootstrap (seed 5577, 2000 reps): mean $0.334, 95% CI [$0.1631, $0.5098]
-- Permutation (seed 5578, 2000 reps): actual $11.6307, null mean $-0.2691, p=0.001
-- Walk-forward halves: train n=17 net $5.1615 → test n=18 net $6.4692 (OOS positive: true)
+- Bootstrap (seed 5577, 2000 reps): mean $0.3935, 95% CI [$0.2463, $0.5485]
+- Permutation (seed 5578, 2000 reps): actual $13.7168, null mean $-0.2076, p=0
+- Walk-forward halves: train n=17 net $7.2476 → test n=18 net $6.4692 (OOS positive: true)
 - Leave-one-topic-out: sign flips when removed: none
-- Topic breadth: {"crypto":13,"culture":3,"gas":19} (max share 0.5429, ok=true)
-- Cost stress: +1¢ → net $11.2807; +2¢ → net $10.9307
+- Topic breadth: {"crypto":13,"gas":19,"culture":3} (max share 0.5429, ok=true)
+- Cost stress: +1¢ → net $13.3668; +2¢ → net $13.0168
 
 Controls:
 
-- B1_fade_only: n=35 net=$11.6307 mean=$0.3323 — full deduped resolved universe, fade side, recorded-last-price basis (erratum §1)
-- B2_model_only: n=35 net=$11.6307 mean=$0.3323 — full deduped resolved universe, model side at model price
+- B1_fade_only: n=35 net=$13.7168 mean=$0.3919 — full deduped resolved universe, fade side, recorded-last-price basis (erratum §1)
+- B2_model_only: n=35 net=$13.7168 mean=$0.3919 — full deduped resolved universe, model side at model price
 - B3: coin-flip null scored by the permutation test
 
 Agreement diagnostic: 35/35 resolved deduped alerts are consensus (1), Wilson95 [0.9011, 1].
